@@ -1116,8 +1116,10 @@ export function vestirParcelas(scene,renderer){
     const x1=.543*k,z1=.327*j
     occlusion(lote,dx+x1*cos(giro)+z1*sin(giro),apoyo+.003,1.379+offset+z1*cos(giro)-x1*sin(giro),.219,.235)
    }
-   mesaP(lote,cal,cal,dx,1.379+offset,giro,base)
-   if(i%3!==2)cafe(lote,tono,cal,dx,1.379+offset,.131*sin(i),base)
+   const apoyoMesa=mesaP(lote,cal,cal,dx,1.379+offset,giro,base)
+   // Compartir la matriz exacta, incluido el relieve, con el picnic vivo.
+   if(v.x===227.1&&v.z===243.76&&!estatica)scene.userData.mesaN5=apoyoMesa
+   else if(i%3!==2)cafe(lote,tono,cal,dx,1.379+offset,.131*sin(i),base)
    else juegos(lote,cal,cal,dx,1.379+offset,.131*sin(i),base)
   }
   if(modo===2)continue

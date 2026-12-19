@@ -1,3 +1,4 @@
+import {crearCola} from './cola.js'
 import {guias,pulso,tiempos} from './contactos.js'
 import {crearExtra} from './extras.js'
 import {crearBandeja} from './autoservicio.js'
@@ -24,6 +25,7 @@ export function prepararServicio(scene,audio,cancelar){
  const bandeja=crearBandeja(scene),ui=document.createElement('section')
  ui.id='autoservicio';ui.hidden=true;ui.setAttribute('aria-label','Self-service')
  document.body.appendChild(ui)
+ const cola=crearCola(scene,bandeja)
  let pedido=null,seleccion=0
  const caja=crearExtra(21,true),[cx,cz]=self(-3.104,4.099)
  caja.root.name='Self-service · caja'
@@ -31,6 +33,7 @@ export function prepararServicio(scene,audio,cancelar){
  scene.add(caja.root)
  let saludo=-8,cerca=false
  function atender(t,dt,p){
+  cola.actualizar(t,dt,p,pedido)
   const dx=p.x-cx,dz=p.z-cz,d=dx*dx+dz*dz
   caja.root.visible=d<35*35
   if(!caja.root.visible){cerca=false;return}
@@ -177,5 +180,5 @@ export function prepararServicio(scene,audio,cancelar){
   return [pose,giro(rumbo,a,1-exp(-dt*17))]
  }
 
- return {iniciar,terminar,tecla,avanzar,atender}
+ return {iniciar,terminar,tecla,avanzar,atender,cola}
 }

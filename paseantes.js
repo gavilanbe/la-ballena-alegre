@@ -1,3 +1,4 @@
+import {organizar} from './rutinas.js'
 import {cuerdaN5} from './lindes.js'
 import {equiparVecino,gesticular,saludo,costumbres} from './costumbres.js'
 import * as T from 'three'
@@ -6,7 +7,7 @@ import {crearExtra} from './extras.js'
 import {controlEntrada} from './barreras.js'
 import {contact} from './mundo.js'
 
-const {abs,min,max,cos,sin,atan2,exp}=Math
+const {abs,min,max,cos,sin,atan2,exp,PI}=Math
 const hypot=(x,z)=>Math.sqrt(x*x+z*z)
 // Ritmo habitual (m/s), punto de interés y recorrido cerrado de cada campista.
 // En los giros estrechos hay dos o tres puntos próximos para describir la curva.
@@ -14,10 +15,17 @@ const itinerarios=[
  [1.32,188,157,[[195,150.6],[202,149.5],[210,145.5],[214.4,144.1],[216,145.3],[213.9,147.4],[204.1,151.1],[197.1,150.96],[193.8,151.9]]],
  [1.11,242.6,208,[[233.5,209.1],[233.3,211.4],[234.8,216.2],[236.6,215.3],[235.8,209.6],[234.86,208.22]]],
  [1.01,cuerdaN5.x,cuerdaN5.z,[[cuerdaN5.x,cuerdaN5.parada],[239.37,249.85],[241,250.02],[244.1,251.2],[245.4,254.4],[246.2,257.6],[247,256.2],[246.9,251.1],[244,248.84],[240.37,249.48],[238.71,249.96]]],
- [1.17,236.5,249.17,[[226.7,251.3],[232,251.89],[238.5,252.11],[240.46,251.16],[244,249.8],[245.08,246.24],[244.08,244.69],[242.29,246.32],[241.4,249.74],[236.71,250.74],[229.87,249.96],[226.59,250.14]]],
+ [1.17,227.12,245.05,[
+  [219.51,215.88],[220.05,217.76],[222.17,218.55],[227.06,219.69],[233.32,224.55],
+  [236.54,230.46],[240.41,236.39],[244.02,242.29],[244.68,245.12],[243.47,248.63],
+  [241.4,250.1],[237.74,250.95],[232.14,250.42],[228.87,249.85],[227.42,248.9],
+  [227.31,247.09],[227.09,245.79],[226.93,247.41],[227.29,249.14],[229.35,250.89],
+  [236.92,251.81],[241.49,251.05],[244.85,248.52],[245.13,245.08],[243.83,241.55],
+  [240.86,235.68],[237.14,230.13],[233.79,224.14],[227.03,218.86],[220.7,218.01],
+  [219.23,217.41]]],
  [1.41,77,265,[[85.2,261.3],[77,260.3],[71,260.6],[67.6,261],[68,262.55],[75,262.2],[82.1,262.8],[86.6,262.4]]],
  [1.02,172,425,[[168.2,426.72],[162.2,427.2],[153.5,426.71],[147.3,426.4],[145.3,427.5],[147.8,428.6],[153.7,428.09],[164.6,428.21],[167.9,427.85]]],
- [1.21,219,388,[[231,394.45],[229,394.2],[225.32,392.26],[221,390.21],[220.32,387.13],[222.17,384],[224.62,383.63],[228,385.26],[229.89,389.38],[231.39,392.16]]],
+ [1.21,219,388,[[231,394.45],[229,394.2],[225.32,392.26],[222.16,390.21],[221.6,387.13],[222.7,384],[224.62,383.63],[228,385.26],[229.89,389.38],[231.39,392.16]]],
  [1.21,289,429,[[284,411.7],[283.7,414.5],[284.1,418.7],[286.4,420.2],[288.3,417.8],[290.7,413.7],[288.7,411.5],[286,411]]],
  [1.27,159.55,552,[[354,478],[358,488.4],[357.6,501],[360,514.5],[358.3,528.2],[361,533.5],[365.2,529.4],[367.2,505.1],[370,491.8],[368.8,481.1],[360,475.9]]],
  [1.18,585,347,[[574.1,337],[579,337.15],[583.5,336.6],[585.3,336.9],[584.6,337.72],[580.1,338.96],[575.3,339.4],[572.7,338.6]]],
@@ -26,7 +34,7 @@ const itinerarios=[
  [1.33,258,436,[[268,430.5],[262,429.2],[251,429.7],[246,431.3],[248.2,432.8],[254.7,432.4],[266,432.6],[270.6,431.9],[271,430.8]]],
  [.97,243,360,[[246.3,353.8],[240.7,353.5],[234.8,354],[232.6,355.4],[235.2,356.3],[244.1,355.3],[249.8,354.1],[250.3,352.9]]],
  [1.01,215.4,191,[[221.8,192.3],[222.16,189.38],[221.53,188.46],[219.63,188.54],[218.21,188.74],[219.64,189.09],[221.27,189.22],[221.5,190.45],[221.22,193.3],[221.56,194.21]]],
- [1.22,226,386,[[230.47,395.33],[228.48,395.23],[224.85,393.07],[220.29,391.03],[218.68,388.37],[217.95,383.97],[220.45,382.32],[225.68,382.69],[229.3,384.82],[230.77,389],[231.68,392.18]]],
+ [1.22,226,386,[[230.47,395.33],[228.48,395.23],[224.85,393.07],[221.02,391.03],[220.31,387.21],[220.49,384.3],[221.95,382.32],[225.68,382.69],[229.3,384.82],[230.77,389],[231.68,392.18]]],
  [1.19,239.8,193,[[244.7,195.1],[244.3,194.8],[244.1,189.2],[246.1,185.7],[249.2,186.8],[247.9,190.9],[246.61,193.1],[245.18,194.65]]],
  [.76,291,426,[[295,417.1],[299.3,418.3],[300.7,421.2],[298.1,425.2],[294.6,425.8],[292.2,423.7],[292.4,419.5]]],
  [.97,263,412,[[268.4,419.4],[260.2,419.8],[255.2,420.2],[253.8,422.1],[255.6,423.7],[267.7,422.9],[272.8,422.4],[273.1,420.2]]],
@@ -48,7 +56,14 @@ function camino(points){
   spline.getPointAt(j/n,sample)
   pts[2*j]=sample.x;pts[2*j+1]=sample.z
  }
- return {L,at(s,p){
+ return {L,marca(x,z){
+  let d=Infinity,m=0
+  for(let i=0;i<n;i++){
+   const k=i*2,r=(pts[k]-x)**2+(pts[k+1]-z)**2
+   if(r<d){d=r;m=i}
+  }
+  return m*L/n
+ },at(s,p){
   const a=s/L,u=(a-Math.floor(a))*n,i=Math.min(n-1,Math.floor(u)),k=i*2,f=u-i
   return p.set(pts[k]+(pts[k+2]-pts[k])*f,0,pts[k+1]+(pts[k+3]-pts[k+1])*f)
  }}
@@ -83,7 +98,7 @@ function visible(p,q,d){
 }
 function iniciar(b,scene,say,i,shadow){
  const actor=crearExtra(i),p=actor.root.position,rand=rng(i)
- const s=i===6||i===15?0:i===2?b.path.L*.722:i===3?b.path.L*.26:((i*.381966+.051)%1)*b.path.L
+ const s=i===6||i===15?0:i===2?b.path.L*.722:i===3?0:((i*.381966+.051)%1)*b.path.L
  const eyes=b.wet?.74:actor.altura
  b.path.at(s,p)
  b.i=i;p.y=suelo(b,p.x,p.z)
@@ -109,18 +124,25 @@ function avanzar(b,dt,p,camera,playerVX,playerVZ){
  const pace=hypot(playerVX,playerVZ)
  b.quiet=max(0,b.quiet-dt)
  b.cooldown=max(0,b.cooldown-dt)
+ b.saludoHace=max(0,(b.saludoHace||0)-dt)
+ b.asiente=max(0,(b.asiente||0)-dt)
+ b.oir=max(0,(b.oir||0)-dt)
  b.talk=max(0,b.talk-dt)
  if(d>5.3)b.encounter=false
  if(!eyeToEye||d>3.64){
   b.focus=0
   b.greeting=-1
   if(d>4.1)b.talk=0
- }else if(!b.encounter&&d<2.78&&b.cooldown<=0&&pace<2.6){
+ }else if(!b.encounter&&d<2.78&&b.cooldown<=0&&pace<2.6&&b.saludoHace<=0&&!b.entrega&&!b.tender){
+  b.saludoHace=b.conocido?45:28
+  if(b.conocido){b.asiente=1.27;b.quiet=1.3}
   b.encounter=true
   b.cooldown=18+12*rand()
   b.rest=0
-  b.focus=3.64+rand()*1.08
-  b.quiet=.24+rand()*.19
+  if(!b.conocido){
+   b.focus=3.64+rand()*1.08
+   b.quiet=.24+rand()*.19
+  }
  }
  b.focus=max(0,b.focus-dt)
  if(pace>3.1&&b.greeting<0&&b.focus>0)b.focus=0
@@ -133,7 +155,7 @@ function avanzar(b,dt,p,camera,playerVX,playerVZ){
   b.greeting=0
   b.focus=min(b.focus,2.52)
  }
- if(!meeting){
+ if(!meeting&&!b.parada){
   if(b.rest>0)b.rest=max(0,b.rest-dt)
   else if((b.breakIn-=dt)<=0){
    b.pauseType=wet?'swim':rand()<.18?'stretch':rand()<.53?'look':'idle'
@@ -153,9 +175,9 @@ function avanzar(b,dt,p,camera,playerVX,playerVZ){
  }
  b.watch=max(0,b.watch-dt)
  b.alerta=max(0,(b.alerta||0)-dt)
- const notice=b.alerta>.05?.99:eyeToEye?(meeting?1:clamp((4.8-d)*.37,0,b.encounter?.26:.87)):0
+ const notice=b.oir>.05||b.asiente>.14?.99:eyeToEye?(meeting?1:clamp((4.8-d)*.37,0,b.encounter?.26:.87)):0
  b.att=ease(b.att,notice,notice>b.att?4.6:2.55,dt)
- const still=meeting||b.rest>0||b.alerta>1.13
+ const still=meeting||b.parada||b.rest>0||b.alerta>1.13
  path.at(b.s,base)
  path.at(b.s+.27,ahead)
  path.at(b.s+1.35,far)
@@ -163,14 +185,9 @@ function avanzar(b,dt,p,camera,playerVX,playerVZ){
  const bend=wrap(future-theta)
  const orient=clamp(1.33-abs(wrap(theta-b.yaw))*.693,0,1)
  let wanted=still?0:b.pace*orient*clamp(1.08-.49*abs(bend),.36,1)
- if(b.i===6||b.i===15){
-  const junto=base.x>220&&base.z>389&&base.z<396
-  if(junto&&b.par&&!meeting){
-   const f=b.s/path.L,g=b.par.s/b.par.path.L
-   const dif=(g-f)-Math.round(g-f)
-   wanted*=clamp(1+dif*10,0,1.52)
-   if(dif<-.042&&b.par.rest===0)wanted=0
-  }
+ if(b.par&&!b.parada&&!b.par.parada&&!meeting){
+  const dif=b.par.s/b.par.path.L-b.s/path.L
+  wanted*=clamp(1+(dif-Math.round(dif))*5,.79,1.3)
  }
  const gap=hypot(base.x-q.x,base.z-q.z)
  if(gap>1.72)wanted*=clamp((2.3-gap)*1.7,0,1)
@@ -234,6 +251,12 @@ function avanzar(b,dt,p,camera,playerVX,playerVZ){
    if(abs(need)>hypot(ox,oz)){ox=cz/m*need;oz=-cx/m*need}
   }
  }else b.occlusion=0
+ if(b.encuentroParque&&!chat){
+  // Los dos salen por el lado libre de su tramo y conservan la acera.
+  const signo=b.i===6?1:-1
+  const desplazamiento=signo*(.06+(signo>0?.77:.22)*b.apartar)
+  if(libre(b,base.x+desplazamiento,base.z)&&abs(ox)<abs(desplazamiento))ox=desplazamiento
+ }
  if(chat){ox=q.x-base.x;oz=q.z-base.z}
  const ux=base.x+ox-q.x,uz=base.z+oz-q.z
  const urgency=pace>3&&(b.bypass||b.occlusion)||hypot(q.x-camera.x,q.z-camera.z)<.87
@@ -305,17 +328,23 @@ function avanzar(b,dt,p,camera,playerVX,playerVZ){
  const interest=atan2(b.tx-q.x,b.tz-q.z)
  const who=atan2(p.x-q.x,p.z-q.z)
  if(meeting&&b.speed<.56)target=who
- else if(b.rest>0&&b.speed<.25)target=interest
+ else if((b.parada||b.rest>0)&&b.speed<.25)target=interest
  const turn=clamp(wrap(target-b.yaw)*(wet?3.5:5.7),wet?-1.98:-3.35,wet?1.98:3.35)
  b.turn=ease(b.turn,turn,11.1,dt)
  b.yaw=wrap(b.yaw+b.turn*dt)
  b.actor.root.rotation.y=b.yaw
  pose.turn=b.turn
- let glance=wrap((b.rest>0?interest:future)-b.yaw)*.6+(b.watch>0?b.watchYaw:0)
+ let glance=wrap((b.parada||b.rest>0?interest:future)-b.yaw)*.6+(b.watch>0?b.watchYaw:0)
  glance=glance*(1-b.att)+clamp(wrap(who-b.yaw),-1.41,1.41)*b.att
  const pitch=atan2(q.y+b.eyes-p.y-(p.y<-.3?.86:1.34),max(.51,d))
+ if(b.oir>0&&!meeting){
+  const direccion=atan2(b.focoX-q.x,b.focoZ-q.z)
+  const peso=min(1,b.oir*3,(1.72-b.oir)*6)
+  glance+=peso*(wrap(direccion-b.yaw)-glance)
+ }
  pose.lookYaw=ease(pose.lookYaw,clamp(glance,-.97,.97),6.2,dt)
- pose.lookPitch=ease(pose.lookPitch,clamp(pitch*b.att+(b.rest>0?.033:0),-.43,.39),5.2,dt)
+ const asentir=b.asiente>0&&!chat?.192*sin((1.27-b.asiente)*6.52)*sin(PI*b.asiente/1.27):0
+ pose.lookPitch=ease(pose.lookPitch,clamp(pitch*b.att+asentir+(b.rest>0?.033:0),-.43,.39),5.2,dt)
  // Los avisos y el cruce predicho preceden al movimiento lateral.
  if(b.i===3){
   const cruce=sameHeight&&!chat&&(b.alerta>.1||b.bypass||eyeToEye&&pace>.45&&d<2.8)
@@ -344,6 +373,25 @@ export function crearPaseantes(scene,textos){
  })
  const escenas=costumbres(scene,campers)
  campers[6].par=campers[15];campers[15].par=campers[6]
+ const rutinas=organizar(campers)
+ function aviso(origen,rumbo){
+  let elegido=null,mejor=9
+  for(const b of campers){
+   if(b.wet||b.talk>0||abs(b.p.y-origen.y)>1.3)continue
+   const d=hypot(b.p.x-origen.x,b.p.z-origen.z)
+   if(d<mejor&&visible(origen,b.p,d)){elegido=b;mejor=d}
+  }
+  if(!elegido)return -1
+  const b=elegido
+  if(b.oir>.41)return b.i
+  const dx=b.p.x-origen.x,dz=b.p.z-origen.z
+  const delante=dx*sin(rumbo)+dz*cos(rumbo)
+  const lado=abs(dx*cos(rumbo)-dz*sin(rumbo))
+  b.focoX=origen.x;b.focoZ=origen.z;b.bearing=rumbo;b.oir=1.72
+  b.alerta=delante>-.22&&lado<1.53&&!b.entrega&&!b.tender?1.65:0
+  campers.ultimoAviso=b.i
+  return b.i
+ }
  let prevX=0,prevZ=0,vx=0,vz=0,lastAction=null
  function update(t,dt,camera,p,action){
   let nearest=null,best=2.8*2.8
@@ -362,6 +410,7 @@ export function crearPaseantes(scene,textos){
    if(speaker)speaker.talk=3
   }
   lastAction=action
+  rutinas.avanzar(dt,p)
   for(const b of campers){
    const {p:q,actor,shadow,pose}=b,eye=camera.position
    // El corte visual sigue en 64 m. Fuera de ambas zonas (jugador y cámara)
@@ -375,9 +424,10 @@ export function crearPaseantes(scene,textos){
    }
    let elapsed=b.pending+dt
    b.pending=0;b.interval=.1
+   b.conocido=!!campers.verano?.amistad?.includes(b.i)
    while(elapsed>.100001){avanzar(b,.1,p,eye,vx,vz);elapsed-=.1}
    const conAnahi=action?.type==='talk'&&action.vecino===b
-   if(conAnahi){b.talk=1;b.speed=0}
+   if(conAnahi){b.talk=1;b.speed=0;b.saludoHace=48;b.asiente=0}
    const sight=avanzar(b,elapsed,p,eye,vx,vz)
    pose.voz=conAnahi?action.turno?.otro:null
    if(conAnahi){
@@ -387,7 +437,7 @@ export function crearPaseantes(scene,textos){
    const distance=q.distanceToSquared(p)
    if(distance<64&&campers.verano){
     b.sellos=campers.sellos;b.tarde=campers.tarde>.55
-    b.say=saludo(b,campers.verano)
+    b.say=b.frase||saludo(b,campers.verano)
    }
    if(sight&&distance<best){nearest=b;best=distance}
    const atLens=eye.y-q.y<b.eyes+.349&&eye.y>q.y-.2&&(q.x-eye.x)**2+(q.z-eye.z)**2<.535*.535
@@ -402,7 +452,7 @@ export function crearPaseantes(scene,textos){
    const cam2=q.distanceToSquared(eye),vista=cam2<64*64
    b.factor=ease(b.factor,opaco?1:0,opaco?6.7:23,dt)
    b.f.mesh.material.opacity=b.factor
-   if(b.obj)b.obj.visible=b.factor>.57&&(b.i!==2||!b.tendida)
+   if(b.obj)b.obj.visible=b.factor>.57&&!b.dejado&&!b.tendida
    const show=vista&&b.factor>.027
    actor.root.visible=show
    shadow.visible=show&&!b.wet&&b.factor>.34
@@ -423,6 +473,7 @@ export function crearPaseantes(scene,textos){
   escenas(t,dt,p,action)
   return nearest
  }
+ campers.aviso=aviso;campers.reiniciar=rutinas.reiniciar
  update.campers=campers
  return update
 }

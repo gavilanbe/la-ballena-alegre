@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {contact} from './mundo.js'
+import {prepararPicnic} from './sobremesa.js'
+import {campana,pulso} from './contactos.js'
 import {cuerdaN5} from './lindes.js'
 import {geometriaAccesorio} from './bici.js'
 import {crearExtra} from './extras.js'
@@ -103,6 +105,7 @@ export function equiparVecino(b){
  b.original=b.say;b.factor=1;b.alerta=0
  if(b.i===3){b.say=b.original='¡Huele a pan! Me llevo dos barras a la tienda de N5.';b.obj=prop(f.m[0],'pan',pan)}
  if(b.i===2){b.say=b.original='Antes de ir a la fuente tengo que tender la toalla de rayas.';b.obj=prop(f.m[0],'toalla',toalla);b.obj.scale.set(.42,.79,.84);b.obj.position.y=-.192}
+ if(b.i===8)b.equipaje=salidas(f.m[0])
  if(b.i===12){b.say=b.original='¡Encontré las gafas de la cinta amarilla! Estaban en la tumbona.';b.obj=prop(f.m[0],'gafas',gafas)}
  if(b.i===23)b.obj=prop(f.m[0],'bandeja',bandeja)
 }
@@ -164,16 +167,33 @@ export function gesticular(b,t,escena,verano){
   cucharillas(b,golpe,.13+.87*muestra,ensayo)
   for(const m of b.cucharas)m.visible=b.factor>.62
  }
- if(!b.obj)return
+ if(b.charla&&!b.talk&&b.greeting<0){
+  brazo(f,1,-.28-.49*b.charla,.171+.26*b.charla,-.48-.94*b.charla)
+  f.cuerpo.rotation.z+=.061*b.charla
+ }
+ if(b.equipaje){
+  const cosa=b.equipaje[b.equipo||'playa']
+  for(const item of Object.values(b.equipaje))item.visible=item===cosa&&b.factor>.57
+  brazo(f,0,-.24-.1*intensidad*sin(t*7.2),-.427,-.52)
+  cosa.quaternion.copy(f.m[0].quaternion).premultiply(f.c[0].quaternion).premultiply(f.h[0].quaternion)
+  cosa.quaternion.premultiply(f.cuerpo.quaternion).invert()
+  cosa.rotateX(.131*intensidad*sin(t*6))
+ }
+ if(!b.obj||b.dejado||b.tendida&&!b.tender)return
  const alza=b.tender||0
  if(i===23)return sujetarBandeja(b,t,intensidad)
- const cubrir=pose.proteger||0
+ const cubrir=max(pose.proteger||0,b.entrega||0)
  if(i===3){
   // Adelantar la bolsa y recogerla contra el centro del pecho. La
   // segunda mano queda libre para saludar fuera del cruce.
   brazo(f,0,-.26-.16*cubrir-.097*sin(t*7.3)*intensidad*(1-cubrir),-.31+.53*cubrir,-.44-.86*cubrir)
   f.h[0].rotation.y=.34*cubrir
   f.cuerpo.rotation.y+=.21*cubrir
+  if(b.entrega){
+   f.cuerpo.rotation.x+=.177*b.entrega
+   f.h[0].rotation.x-=1.46*b.entrega
+   f.c[0].rotation.x+=.91*b.entrega
+  }
  }
  else brazo(f,0,-.212-.132*sin(t*7.3)*intensidad-1.42*alza,-.376,-.275-.528*alza)
  b.obj.quaternion.copy(f.m[0].quaternion).premultiply(f.c[0].quaternion).premultiply(f.h[0].quaternion)
@@ -276,20 +296,18 @@ export function costumbres(scene,lista){
   caja(lino,0,0,0,.12,.038,.16,.005);caja(rojo,0,.022,0,.11,.008,.15)
  })
  baraja.position.set(233.11,.962,395.45)
- let guardan=0,asistentes=[],aplauso=-1,activa=false,proxima=0,ciclo=0
+ const servir=prepararPicnic(scene,lista[3])
+ const escuchar=recepcion(scene,lista)
+ let guardan=0,asistentes=[],aplauso=-1,activa=false
  return function escenas(t,dt,p,e){
   const tarde=lista.tarde||0,b=lista[2]
   const fuera=!!lista.escena&&lista.escena!==2
   tendedero.visible=!fuera&&p.distanceToSquared(tendedero.position)<41**2
-  if(hypot(b.p.x-cuerdaN5.x,b.p.z-cuerdaN5.parada)<.748&&t>proxima){
-   proxima=t+34;b.rest=3.89;b.pauseType='idle';b.tx=cuerdaN5.x;b.tz=cuerdaN5.z;ciclo=t
-  }
-  const tau=t-ciclo
-  b.tender=ciclo&&tau<3.8?suave((tau-.6)/.87)*suave((3.64-tau)/.76):0
-  if(ciclo&&tau>1.45&&tau<2.6)tela.visible=true
-  if(tau>26)tela.visible=false
-  b.tendida=tela.visible;b.obj.visible=!tela.visible&&b.factor>.57
+  servir(p,lista.verano?.picnic?.fase||0,fuera)
+  escuchar(t,dt,p,fuera)
+  tela.visible=!!b.tendida
   if(tela.visible)tela.rotation.x=.076*sin(t*2.83)
+  b.obj.scale.set(.42,b.recogida?.37:.79,b.recogida?1.67:.84);b.obj.position.y=b.recogida?-.098:-.192
   const cerca=!fuera&&hypot(p.x-233,p.z-395)<39
   baraja.visible=cerca
   guardan+=((tarde>.6?1:0)-guardan)*(1-exp(-dt*1.16))
@@ -347,6 +365,78 @@ export function costumbres(scene,lista){
     f.cuerpo.position.y=.024+.024*palma
    }
    if(lista[i])lista[i].actor.root.visible=lista[i].shadow.visible=false
+  }
+ }
+}
+
+// El contenido de la mano distingue las cuatro paradas de Nora.
+function salidas(mano){
+ return {
+  playa:prop(mano,'esterilla',({tubo,curva})=>{
+   tubo(verde,.085,[0,-.179,-.32],[0,-.179,.32],15)
+   for(const s of [-1,1]){
+    tubo(oro,.087,[0,-.179,s*.246],[0,-.179,s*.291],15)
+    tubo(lino,.069,[0,-.179,s*.32],[0,-.179,s*.324],15)
+    tubo(verde,.048,[0,-.179,s*.324],[0,-.179,s*.328],15)
+    tubo(cuero,.088,[0,-.179,s*.122],[0,-.179,s*.146],15)
+   }
+   curva(cuero,.013,[[0,-.115,-.13],[0,-.021,-.088],[0,-.021,.088],[0,-.115,.13]])
+  }),
+  comida:prop(mano,'fiambrera',({caja,curva})=>{
+   caja(rojo,0,-.193,0,.167,.172,.292,.034)
+   caja(lino,0,-.118,0,.175,.057,.301,.021)
+   curva(verde,.015,[[0,-.101,-.104],[0,-.025,-.068],[0,-.025,.068],[0,-.101,.104]])
+   for(const s of [-1,1])caja(oro,s*.088,-.146,0,.019,.058,.068,.008)
+  }),
+  sombra:prop(mano,'novela',({caja,bola})=>{
+   caja(azul,0,-.113,0,.049,.245,.178,.009)
+   caja(lino,0,-.113,.009,.038,.232,.17)
+   caja(rojo,0,-.241,.045,.009,.044,.019)
+   bola(oro,-.025,-.089,-.018,.005,.046,.046)
+   caja(lino,-.025,-.177,0,.006,.014,.101)
+  }),
+  verbena:prop(mano,'pandereta',({tubo,bola})=>{
+   tubo(rojo,.139,[-.032,-.139,0],[.032,-.139,0],21)
+   tubo(lino,.124,[-.033,-.139,0],[.033,-.139,0],21)
+   for(let j=0;j<10;j++)bola(oro,0,-.139+.141*sin(j*PI/5),.141*cos(j*PI/5),.037,.018,.018)
+  })
+ }
+}
+// Entre la puerta y la campanilla queda libre la línea del mostrador.
+function recepcion(scene,lista){
+ const grupo=lista.grupo=[[244.86,216.61,1.28],[245.94,216.99,-1.89]].map(([x,z,a],k)=>{
+  const b=vecino(scene,k?11:4,x,z,a)
+  b.base=a;const hacia=atan2(campana.x-x,campana.z-z)-a
+  b.destino=a+atan2(sin(hacia),cos(hacia));b.giro=0
+  b.sombra=contact(scene,.81)
+  b.sombra.position.copy(b.actor.root.position);b.sombra.position.y+=.018
+  return b
+ })
+ const mapa=prop(grupo[0].f.m[0],'plano de recepción',({caja})=>{
+  for(let i=0;i<3;i++){
+   const x=.111*i-.036,z=i===1?.021:0
+   caja(i===1?0xf9dfaa:lino,x,0,z,.113,.202,.006,.001,0,(i-1)*.233)
+   caja(verde,x,.032,z+.006,.081,.09,.003,0,0,(i-1)*.233)
+   caja(azul,x,-.062,z+.006,.111,.032,.003,0,0,(i-1)*.233)
+  }
+ })
+ mapa.rotation.x=1.86
+ return (t,dt,p,fuera)=>{
+  const ver=!fuera&&hypot(p.x-245,p.z-217)<26
+  for(let i=0;i<2;i++){
+   const b=grupo[i],{actor,f,base,destino}=b
+   actor.root.visible=b.sombra.visible=ver
+   if(!ver)continue
+   const tiempo=lista.campana-i*.185
+   const atencion=pulso(tiempo,.045,.31,1.36,2.1)
+   const giro=b.giro=pulso(tiempo,.186,.81,1.54,2.46)
+   actor.root.rotation.y=base+(destino-base)*.79*giro
+   const mirar=destino-actor.root.rotation.y
+   actor.update(t+2*i,dt,{lookYaw:max(-.86,min(.86,mirar))*atencion,
+    lookPitch:.281*(1-atencion)*(.7+.3*sin(t*2.7+i))})
+   f.cuerpo.rotation.y+=.126*mirar*atencion
+   if(!i)brazo(f,0,-.71+.28*giro,-.069,-1.29+.21*giro)
+   else brazo(f,1,-.34-.18*sin(3*t)*(1-atencion),.23,-.83+.47*giro)
   }
  }
 }

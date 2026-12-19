@@ -24,9 +24,13 @@ Las fichas del archivo enlazan las fotografías de sus autores, entre ellas la [
 
 ## Desarrollo
 
+[**Seguir el pan hasta N5**](https://gavilanbe.github.io/la-ballena-alegre/#rutina=pan) · En un verano nuevo, sigue a Àlex desde el súper. Mira qué queda en [la mesa](https://gavilanbe.github.io/la-ballena-alegre/#rutina=mesa) después de grabar otro sonido. La partida recuerda el pan y la colada de Dani.
+
+[En el parque](https://gavilanbe.github.io/la-ballena-alegre/#rutina=parque) se esperan Laia y Biel. En recepción dos visitantes levantan la vista del plano cuando suena la campanilla. [En el self-service](https://gavilanbe.github.io/la-ballena-alegre/#rutina=cola) coge tu bandeja y sigue a los demás. Las rutinas y los horarios son ficción de juego. Pruebas de estas escenas con `npm run rutinas`.
+
 [Noa en recepción](https://gavilanbe.github.io/la-ballena-alegre/#vecino=noa) mira hacia la barrera cuando habla del autobús. En Levante, [Jan](https://gavilanbe.github.io/la-ballena-alegre/#vecino=jan) marca en silencio tu elección antes de hacer sonar las cucharillas. Para ver a Àlex con la bolsa de pan, cruza N5. Si pasas por delante de Roc, fíjate en cómo frena con los vasos.
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.22.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.23.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 

@@ -577,8 +577,20 @@ export function crearBandeja(scene){
   comida(t,[-.213,.041,.219][j],.038,[-.014,-.045,.082][j],id,[.74,.72,.48][j])
   opciones.push(t.unir('Plato '+id,pintura,false))
  }
+ // Copias ligeras de la bandeja. La malla de cada plato y los materiales
+ // son compartidos, la selección y la posición son propias de cada pedido.
+ function duplicar(k){
+  const copia=grupo.clone()
+  scene.add(copia);copia.name='Bandeja de la fila '+(k+1)
+  const piezas=opciones.map(o=>copia.children[grupo.children.indexOf(o)])
+  return {dibujar:presentar.bind(null,copia,piezas),ocultar(){copia.visible=false}}
+ }
  function dibujar(x,y,z,a,eleccion,edad,comiendo){
-  cubierto.visible=!comiendo;grupo.scale.setScalar(1)
+  presentar(grupo,opciones,x,y,z,a,eleccion,edad,comiendo)
+ }
+ function presentar(grupo,opciones,x,y,z,a,eleccion,edad,comiendo){
+  if(grupo===cubierto.parent)cubierto.visible=!comiendo
+  grupo.scale.setScalar(1)
   grupo.visible=true;grupo.position.set(x,y,z);grupo.rotation.y=a
   for(let i=0;i<6;i++){
    const j=i>>1,o=opciones[i]
@@ -586,5 +598,5 @@ export function crearBandeja(scene){
    o.position.y=j===eleccion.length-1?.144*(1-Math.min(1,edad/.287))**2:0
   }
  }
- return {dibujar,cobrar(v){cambio.visible=v},devolver(){cubierto.visible=true},guardar(y,k){grupo.position.y=y;grupo.scale.setScalar(k)},ocultar(){grupo.visible=cambio.visible=false}}
+ return {dibujar,duplicar,cobrar(v){cambio.visible=v},devolver(){cubierto.visible=true},guardar(y,k){grupo.position.y=y;grupo.scale.setScalar(k)},ocultar(){grupo.visible=cambio.visible=false}}
 }
