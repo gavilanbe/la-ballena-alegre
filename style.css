@@ -73,7 +73,7 @@ body:not(.playing) #stats,.shooting #stats{display:none}
 .tune{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:17px 0 2px;border-top:1px solid #23545b33;padding-top:12px}
 .tune label{font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;color:#24575d}
 .tune input{accent-color:#147273;width:17px;height:17px;margin:0}
-.mobile #stats{bottom:auto;top:104px;right:13px;font-size:10px}
+.mobile #stats{bottom:auto;top:104px;right:13px;font-size:10px;max-width:calc(100vw - 26px);text-align:right}
 @media(min-width:601px) and (max-width:970px){#stats{bottom:59px}}
 #acciones{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;bottom:67px;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw}
 #acciones>div{display:flex;align-items:center;gap:7px;max-width:100%}

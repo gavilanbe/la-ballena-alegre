@@ -36,11 +36,15 @@ Abre **Radio Ballena** con **N**. En **Efectos** puedes escuchar las voces de lo
 
 [Noa en recepción](https://gavilanbe.github.io/la-ballena-alegre/#vecino=noa) mira hacia la barrera cuando habla del autobús. En Levante, [Jan](https://gavilanbe.github.io/la-ballena-alegre/#vecino=jan) marca en silencio tu elección antes de hacer sonar las cucharillas. Para ver a Àlex con la bolsa de pan, cruza N5. Si pasas por delante de Roc, fíjate en cómo frena con los vasos.
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.25.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.26.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 
 Anahí elige el pie de apoyo al bajar de la bici, toma impulso en la pared de la piscina y se asoma por la ventana de la casita de Levante. Ejecuta `npm run actividades` para repetir los trayectos y comprobar los apoyos y las salidas.
+
+En Pausa → A tu manera, Cámara tranquila mantiene el plano de las amigas durante el baile. Se activa al detectar la preferencia del sistema para reducir el movimiento y se puede cambiar a mano. Ampliar textos también se aplica a los diálogos. Activa Mostrar FPS para leer el pico de tiempo desde que arrancaste el indicador.
+
+`npm run referencia` comprueba los apoyos de cada pie a 30, 60 y 120 Hz, el regreso de una pausa y la lectura de las charlas en seis formatos. Deja 45 vistas de ropa y 27 fotogramas de la ruta en `qa/referencia`. También mide la plaza y la verbena con el reloj de pantalla. La prueba táctil usa el navegador de escritorio en emulación. Para exigir el presupuesto de fotogramas en la máquina de referencia usa `node prueba-presupuesto.cjs --exigir`.
 
 `npm run pulso` comprueba los sonidos de los apoyos, la respiración, los accesorios, la posición de las voces, la mezcla y el ritmo de la verbena a 60 y 24 Hz de simulación.
 

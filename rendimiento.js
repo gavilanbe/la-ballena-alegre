@@ -4,6 +4,7 @@ const escalas=[1,.88,.76,.66]
 export function controlRitmo(renderer,prefs,resize,label){
  let paso=0,tiempo=0,count=0,lentos=0,bien=0,espera=1.5
  let frames=0,duracion=0,ultimo='',intentos=0,recuperacion=0
+ let pico=0
  const ultimos=new Float32Array(360)
  function reiniciar(){
   tiempo=count=lentos=bien=0;espera=1.45
@@ -17,11 +18,12 @@ export function controlRitmo(renderer,prefs,resize,label){
  }
  function mostrar(){
   label.hidden=!prefs.stats
-  if(prefs.stats){label.textContent='Midiendo…';ultimo='';frames=duracion=0}
+  if(prefs.stats){label.textContent='Midiendo…';ultimo='';pico=frames=duracion=0}
  }
  function muestra(dt,ajustable){
   if(dt<=0||dt>.35){reiniciar();return}
   if(prefs.stats){
+   pico=Math.max(pico,dt*1000)
    if(frames<ultimos.length)ultimos[frames]=dt*1000
    frames++;duracion+=dt
    if(duracion>.83){
@@ -30,6 +32,7 @@ export function controlRitmo(renderer,prefs,resize,label){
     const n=Math.min(frames,ultimos.length)
     const p95=ultimos.subarray(0,n).sort()[Math.ceil(n*.95)-1]
     s+=' · P95 '+p95.toFixed(1).replace('.',',')+' ms'
+    s+=' · Pico '+Math.round(pico)+' ms'
     if(ultimo!==s)label.textContent=ultimo=s
     frames=duracion=0
    }

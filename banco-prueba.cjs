@@ -1,10 +1,14 @@
 const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('node:assert')
-module.exports=async(fn,{width=1280,height=750,dpr=1,touch=false,prod=false,html='test.html'}={})=>{
+module.exports=async(fn,{width=1280,height=750,dpr=1,touch=false,prod=false,html='test.html',semilla,reducir=false}={})=>{
 fs.mkdirSync('qa',{recursive:true})
 const b=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined,args:process.platform==='darwin'?['--enable-gpu','--use-angle=metal','--enable-unsafe-swiftshader']:['--enable-unsafe-swiftshader']})
 try{
 let errs=[]
 const p=await b.newPage({viewport:{width,height},deviceScaleFactor:dpr,hasTouch:touch,isMobile:touch})
+if(reducir)await p.emulateMedia({reducedMotion:'reduce'})
+if(semilla!=null)await p.addInitScript(s=>{
+ Math.random=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296)
+},semilla)
 p.setDefaultTimeout(7500)
 p.on('console',m=>{if(m.type()==='error'){console.error(m.text().slice(-1100));errs.push(m.text().slice(-140))}})
 p.on('pageerror',e=>{console.log('Error',e.message.slice(0,200),e.stack?.slice(0,270));errs.push(e.message)})

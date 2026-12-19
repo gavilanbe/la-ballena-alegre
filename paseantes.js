@@ -392,9 +392,11 @@ export function crearPaseantes(scene,textos){
   campers.ultimoAviso=b.i
   return b.i
  }
+ const frente=new T.Vector3()
  let prevX=0,prevZ=0,vx=0,vz=0,lastAction=null
  function update(t,dt,camera,p,action){
   let nearest=null,best=2.8*2.8
+  camera.getWorldDirection(frente)
   const elapsed=max(.00001,dt)
   if(hypot(p.x-prevX,p.z-prevZ)<elapsed*12.7){
    vx=ease(vx,(p.x-prevX)/elapsed,11,dt)
@@ -421,6 +423,7 @@ export function crearPaseantes(scene,textos){
    if(lejos&&dt>0&&b.pending+dt+1e-8<b.interval){
     b.pending+=dt;pose.walked=0
     actor.root.visible=shadow.visible=false
+    b.esperaPose=b.pasoPendiente=0
     continue
    }
    let elapsed=b.pending+dt
@@ -457,7 +460,22 @@ export function crearPaseantes(scene,textos){
    const show=vista&&b.factor>.027
    actor.root.visible=show
    shadow.visible=show&&!b.wet&&b.factor>.34
-   if(!show)continue
+   if(!show){b.esperaPose=b.pasoPendiente=0;continue}
+   // Las rutas ya avanzaron. Reducir solo la animación de huesos a espaldas
+   // de la cámara y lejos del jugador. Conservar espejos, saludos y pisadas
+   // de cerca y recuperar el tiempo acumulado al volver a mirar.
+   const detras=cam2>24*24&&distance>24*24&&!conAnahi&&
+    (q.x-eye.x)*frente.x+(q.y-eye.y)*frente.y+(q.z-eye.z)*frente.z< -3
+   const lapso=dt+(b.esperaPose||0)
+   if(detras&&dt>0&&lapso<.065){
+    b.esperaPose=lapso
+    b.pasoPendiente=(b.pasoPendiente||0)+(pose.walked||0)
+    continue
+   }
+   if(b.esperaPose){
+    pose.walked=(pose.walked||0)+b.pasoPendiente
+    b.esperaPose=b.pasoPendiente=0
+   }
    const k=clamp((14*14-cam2)/(14*14-4*4),0,1)
    pose.detalle=conAnahi?1:k*k*(3-2*k)
    const v=conAnahi?action.turno:null
@@ -467,7 +485,7 @@ export function crearPaseantes(scene,textos){
     pose.bus=a*a*(3-2*a)
     pose.hacia=wrap(atan2(controlEntrada.x-q.x,controlEntrada.z-q.z)-b.yaw)
    }
-   actor.update(t+3.173*b.i,dt,pose)
+   actor.update(t+3.173*b.i,lapso,pose)
    gesticular(b,t,conAnahi?action:null,campers.verano)
    shadow.position.copy(q);shadow.position.y+=.018
   }

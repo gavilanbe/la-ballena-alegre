@@ -1,3 +1,4 @@
+import {Frustum,Matrix4} from 'three'
 import {tabla} from './escenario.js'
 import {invitados,senalId} from './historias.js'
 
@@ -46,15 +47,48 @@ export function escucharFila(e,audio){
  }
 }
 export function verFila(camera,e,quieto,fov){
- if(!e?.publico?.length||e.libre||e.t<8*corchea||e.t>=16*corchea)return
+ if(quieto||!e?.publico?.length||e.libre||e.t<8*corchea||e.t>=16*corchea)return
  const dos=e.publico.length===2,verticalEstrecha=dos&&camera.aspect<.82
  const u=verticalEstrecha?-2.31:dos?-2.25:camera.aspect>1.3?-2.42:-2.77,v=dos?-4.22:-4.07
  const altura=dos?1.042:e.publico[0]===9?.858:1.14
- const desplazamiento=quieto?0:(verticalEstrecha?.048:.19)*Math.cos(Math.PI*(e.t/(8*corchea)-1))
+ const desplazamiento=(verticalEstrecha?.048:.19)*Math.cos(Math.PI*(e.t/(8*corchea)-1))
  const [x,z]=tabla(u+desplazamiento-.09,verticalEstrecha?-2.47:-2.62),[X,Z]=tabla(u,v)
  camera.position.set(x,verticalEstrecha?1.95:1.66,z)
  camera.lookAt(X,altura,Z)
  const alcance=(dos?2.43:1.37)/Math.max(.32,camera.aspect)
  const vertical=2*Math.atan(alcance/3.29)*180/Math.PI
  fov(Math.min(112,Math.max(dos?62:61,vertical)))
+}
+
+// Preparar el contraplano en los primeros compases. La otra cámara no se
+// dibuja. Cada cuadro puede estrenar un material sin cortar la música.
+const preparativos=new WeakMap()
+export function anticiparFila(renderer,scene,camera,e){
+ if(!e.publico.length||e.libre||e.t<.14||e.t>=8*corchea)return
+ if(!preparativos.has(e)){
+  const segunda=camera.clone(),seleccion=[],vistos=new Set()
+  verFila(segunda,{publico:e.publico,t:8*corchea},false,f=>{
+   segunda.fov=f+5;segunda.updateProjectionMatrix()
+  })
+  segunda.updateMatrixWorld()
+  const cono=new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(segunda.projectionMatrix,segunda.matrixWorldInverse))
+  scene.traverseVisible(o=>{
+   if(!o.isMesh||o.userData.campo||Array.isArray(o.material))return
+   if(vistos.has(o.material)||renderer.properties.get(o.material).currentProgram)return
+   if(!cono.intersectsObject(o))return
+   vistos.add(o.material)
+   seleccion.push(o)
+  })
+  preparativos.set(e,{segunda,seleccion})
+ }
+ const {segunda,seleccion}=preparativos.get(e)
+ while(seleccion.length){
+  const m=seleccion.shift()
+  if(renderer.properties.get(m.material).currentProgram)continue
+  // Aislar el material de este objeto, sin preparar todos sus hijos a la vez.
+  const muestra=Object.create(m)
+  muestra.children=[]
+  renderer.compile(muestra,segunda,scene)
+  break
+ }
 }

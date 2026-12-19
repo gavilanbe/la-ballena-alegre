@@ -1,10 +1,11 @@
 {
   "name": "ballena-alegre-viladecans",
   "private": true,
-  "version": "6.25.0",
+  "version": "6.26.0",
   "scripts": {
     "build": "node web.cjs",
     "dev": "node build.cjs --dev",
+    "referencia": "npm run dev && node prueba-apoyo.cjs && node prueba-lectura.cjs && node prueba-lectura.cjs --tactil && node prueba-vestuario.cjs && node ruta-anahi.cjs && node prueba-presupuesto.cjs && node prueba-presupuesto.cjs --tactil",
     "pulso": "npm run dev && node prueba-pulso.cjs && node prueba-pulso.cjs --tactil",
     "encuadre": "npm run dev && node prueba-encuadre.cjs && node prueba-encuadre.cjs --tactil",
     "rutinas": "npm run dev && node prueba-rutinas.cjs && node prueba-rutinas.cjs --tactil",

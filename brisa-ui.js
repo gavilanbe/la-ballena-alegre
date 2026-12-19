@@ -1,5 +1,5 @@
 const $=s=>document.getElementById(s)
-const opciones=[['libre','Paseo limpio · U'],['orientado','Orientar el minimapa al caminar'],['zurda','Controles táctiles para zurdos'],['sinObjetos','Ocultar chapas y tesoros al pasear'],['fijar','Dejar las herramientas a la vista'],['quieto','Reducir balanceo y destellos'],['grande','Ampliar textos'],['agarres','Indicar agarres del trepador'],['sonoras','Mostrar avisos de sonido'],['sigue','Centrar la cámara sobre la bici'],['limpia','Ocultar objetos del juego en las fotos'],['pie','Añadir lugar y fecha a la postal']]
+const opciones=[['libre','Paseo limpio · U'],['orientado','Orientar el minimapa al caminar'],['zurda','Controles táctiles para zurdos'],['sinObjetos','Ocultar chapas y tesoros al pasear'],['fijar','Dejar las herramientas a la vista'],['quieto','Cámara tranquila y menos destellos'],['grande','Ampliar textos'],['agarres','Indicar agarres del trepador'],['sonoras','Mostrar avisos de sonido'],['sigue','Centrar la cámara sobre la bici'],['limpia','Ocultar objetos del juego en las fotos'],['pie','Añadir lugar y fecha a la postal']]
 const acciones=[['KeyW','Avanzar'],['KeyS','Atrás'],['KeyA','Izquierda'],['KeyD','Derecha'],['Space','Salto o freno'],['KeyE','Usar'],['KeyZ','Elegir'],['KeyR','Bici'],['KeyJ','Mochila'],['KeyM','Mapa'],['KeyY','Centrar cámara']]
 export function preferencias(prefs,save,sheet,help){
  const porDefecto=['sigue','limpia','pie']
@@ -27,7 +27,7 @@ export function preferencias(prefs,save,sheet,help){
   <label class="giro">Giro <input id="sens" type="range" min="0.35" max="2" step=".05" value="${prefs.sensibilidad}"><b id="porc">${Math.round(100*prefs.sensibilidad)} %</b></label>
   <h3>Teclado</h3><p class="caption" id="ayTeclas">Elige una acción y pulsa la tecla que prefieras. Dos acciones pueden intercambiarse.</p>
   <div class="nuevasTeclas">${decor()}</div><div class="row"><button id="ajVolver" class="primary">Listo</button><button class="cream" id="original">Restaurar teclas</button></div>`)
-  for(const el of document.querySelectorAll('[data-pref]'))el.oninput=()=>{prefs[el.dataset.pref]=el.checked;aplicar()}
+  for(const el of document.querySelectorAll('[data-pref]'))el.oninput=()=>{if(el.dataset.pref==='quieto')prefs.movimientoAuto=false;prefs[el.dataset.pref]=el.checked;aplicar()}
   $('sens').oninput=e=>{prefs.sensibilidad=+e.target.value;$('porc').textContent=Math.round(100*prefs.sensibilidad)+' %';save()}
   $('original').onclick=()=>{prefs.teclas={};save();ajustar()}
   $('ajVolver').onclick=help
