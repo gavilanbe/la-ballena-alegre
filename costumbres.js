@@ -128,7 +128,9 @@ export function gesticular(b,t,escena,verano){
  }
  if(b.cucharas){
   const golpe=escena&&escena.golpe>=0?exp(-9*escena.golpe):0
-  cucharillas(b,golpe,escena?1:.13)
+  // Levantar la mano durante la anticipación y bajarla al finalizar el compás.
+  const muestra=escena?.turno?.yo.mano||0
+  cucharillas(b,golpe,.13+.87*muestra)
   for(const m of b.cucharas)m.visible=b.factor>.62
  }
  if(!b.obj)return

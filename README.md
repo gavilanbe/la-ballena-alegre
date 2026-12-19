@@ -6,7 +6,7 @@
 
 Viladecans, julio de 2005. Anahí y Mar quieren guardar cinco sonidos del verano en una cinta. Busca la bici, cruza el pinar y llega al escenario para escuchar qué habéis grabado.
 
-[**Conocer a Anahí junto a la torre**](https://gavilanbe.github.io/la-ballena-alegre/#anahi) · Abre **Mochila → Equipo** para cambiar la camiseta de rayas por la blusa marfil o elegir el sombrero de paja. En **Retrato** puedes elegir entre cinco gestos y guardar una postal.
+[**Conocer a Anahí junto a la torre**](https://gavilanbe.github.io/la-ballena-alegre/#anahi) · Abre **Mochila → Equipo** para cambiar la camiseta de rayas por la blusa marfil o elegir el sombrero de paja. En **Retrato**, pulsa la doble flecha para ver las cinco expresiones nuevas o usa **H** para recorrer los diez gestos y guardar una postal.
 
 ## Cómo jugar
 
@@ -22,8 +22,8 @@ Las fichas del archivo enlazan las fotografías de sus autores, entre ellas la [
 
 ## Desarrollo
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.16.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.17.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 
-Para jugar sin conexión ejecuta `npm run offline` y abre `out/La Ballena Alegre.html`. Para probar los giros, los toques cortos en N5, la frenada, los saltos y la salida de las acciones, usa `npm run transiciones`. Para comprobar la marcha y la flexión de las rodillas, usa `npm run zancada`. Para las pruebas de interacción ejecuta `npm test` con Chromium disponible para Playwright o con `CHROME_BIN` apuntando a su ejecutable. `node visita-self.cjs out` comprueba la copia sin conexión.
+Para jugar sin conexión ejecuta `npm run offline` y abre `out/La Ballena Alegre.html`. Para comprobar las conversaciones, el ritmo de Jan, los labios y los gestos del retrato, usa `npm run caras`. Para probar los giros, los toques cortos en N5, la frenada, los saltos y la salida de las acciones, usa `npm run transiciones`. Para comprobar la marcha y la flexión de las rodillas, usa `npm run zancada`. Para las pruebas de interacción ejecuta `npm test` con Chromium disponible para Playwright o con `CHROME_BIN` apuntando a su ejecutable. `node visita-self.cjs out` comprueba la copia sin conexión.

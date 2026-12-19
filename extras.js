@@ -157,6 +157,20 @@ function materializar(g,style) {
       if(!sphereForms.has(k))sphereForms.set(k,plantilla(new T.SphereGeometry(1,k,max(4,Math.floor(k*.63)))));
       add(sphereForms.get(k),c,x,y,z,w,h,d,rx,ry,rz);
     }
+    // El rubor comparte la iluminación de la cara, incluso de perfil.
+    function pielCara(piel,rubor){
+      const inicio=vertices,tono=new T.Color(rubor);
+      ball(piel,0,0,0,radioX,radioY,radioZ,0,0,0,16);
+      for(let j=inicio;j<vertices;j++){
+        const k=3*j;
+        if(P[k+2]<=offset[bone].z)continue;
+        const x=abs(P[k]-offset[bone].x),y=P[k+1]-offset[bone].y;
+        const f=.86*exp(-(((x-.149)/.077)**2+((y+.074)/.051)**2));
+        C[k]=mix(C[k],tono.r*65535,f);
+        C[k+1]=mix(C[k+1],tono.g*65535,f);
+        C[k+2]=mix(C[k+2],tono.b*65535,f);
+      }
+    }
     function cyl(c,x,y,z,r0,r1,h,d=1,rx=0,ry=0,rz=0,k=8){
       const key=r0===r1?k:k+':'+r0/r1;
       if(!cylinderForms.has(key))cylinderForms.set(key,plantilla(new T.CylinderGeometry(r0/r1,1,1,k)));
@@ -213,7 +227,7 @@ function materializar(g,style) {
       }
     }
     function oval(c,x,y,z,w,h,d,ry,rz=0){add(ovalo,c,x,y,z,w,h,d,0,ry,rz)}
-    const kit={ball,cyl,box,profile,cord,bind,patch,labios,oval};
+    const kit={ball,cyl,box,profile,cord,bind,patch,labios,oval,pielCara};
     face(g,style,kit);outfit(g,style,kit);
     geo=new T.BufferGeometry();
     geo.setIndex(new T.BufferAttribute(I.slice(0,count),1));
@@ -231,19 +245,22 @@ function materializar(g,style) {
   mesh.scale.setScalar(style.tall);
   return mesh;
 }
-function face(g,look,{bind,ball,cyl,box,profile,cord,labios,oval}){
+function face(g,look,{bind,ball,cyl,box,profile,cord,labios,oval,pielCara}){
   const {i,child,senior,style,skin:[skin,blush],hair:[locks,glint],colors:[top,trim,short]}=look;
   const glasses=[3,8,15,16,21].includes(i), long=style==='mane'||style==='tail'||style==='buns';
   bind(g.head);
-  ball(skin,0,0,0,radioX,radioY,radioZ,0,0,0,16);
+  pielCara(skin,blush);
   ball(locks,0,.043,-.055,.279,.267,.232,0,0,0,12);
   ball(locks,0,-.045,-.111,.259,.188,.176,0,0,0,10);
   for(const s of [-1,1]){
     ball(skin,s*.251,-.049,.017,.041,.058,.044);
     ball(blush,s*.266,-.051,.051,.017,.03,.01);
     if(long)ball(sun,s*.259,-.098,.041,.014,.019,.016);
-    ball(blush,s*.153,-.076,.188,.04,.016,.009,.268,s*.633);
-    if(child)for(let k=0;k<3;k++)ball(0xa0533f,s*(.122+.019*k),-.061-k%2*.008,.217-k*.012,.0045);
+    if(child)for(let k=0;k<3;k++){
+      const x=.119+.019*k,y=-.061-k%2*.009;
+      const z=radioZ*sqrt(1-(x/radioX)**2-(y/radioY)**2);
+      ball(skin===0x844934?0x652d25:0xa0533f,s*x,y,z-.003,.0042);
+    }
     ball(locks,s*.219,.046,.128,.045,.099,.056,.1,.19*s,s*.166);
     if(long)ball(locks,s*.232,-.026,-.074,.064,.175,.137,.14,.24*s,s*.142);
   }
@@ -575,22 +592,7 @@ function piernas(f,hip,water,t,phase,flight){
   }
 }
 
-// Segundos, abertura y redondeo. La articulación sigue el reloj del
-// diálogo, con dos pausas labiales y una respiración entre las frases.
-function asentimiento(t){
-  if(t<.25||t>2.91)return 0;
-  return .73*(ramp(.38,.713,t)-ramp(.713,1.08,t))
-    -.41*(ramp(1.05,1.39,t)-ramp(1.42,1.76,t))
-    +.61*(ramp(1.77,2.13,t)-ramp(2.13,2.43,t))
-    +.32*(ramp(2.429,2.591,t)-ramp(2.591,2.887,t));
-}
-const habla=[
-  [.420,0,0],[.480,.55,.13],[.537,.18,.08],[.600,.81,.21],[.698,.10,.46],
-  [.800,.66,.79],[.865,.16,.51],[.930,.83,.21],[1.046,0,.06],[1.088,0,.03],
-  [1.19,.74,.27],[1.33,0,0],[1.54,0,0],[1.64,.53,.27],[1.70,.22,.38],
-  [1.76,.81,.19],[1.852,.14,.67],[1.95,.56,.94],[2.013,.09,.55],[2.08,.88,.18],
-  [2.209,.09,.04],[2.30,.68,.07],[2.396,0,.16],[2.435,0,.18],[2.55,.72,.72],[2.71,0,0]
-];
+// Los labios y los gestos siguen las notas de la intervención actual.
 export function crearExtra(i=0,cocina=false){
   const look=person(i);
   if(cocina)Object.assign(look,{i:24,tall:1.19,colors:[0xfff8ec,0x187577,0x234454]});
@@ -605,7 +607,7 @@ export function crearExtra(i=0,cocina=false){
   const diccion=.948+.052*sin(7.37*seed);
   const stride=.813+.019*(i%4);
   let phase=fract(i*.618),px=0,pz=0,py=0,motion=0,water=0,flight=0,dance=0;
-  let waving=0,speaking=0,seeking=0,stretching=0,yaw=0,pitch=0,lean=0,bank=0;
+  let nod=0,waving=0,speaking=0,seeking=0,stretching=0,yaw=0,pitch=0,lean=0,bank=0;
   let lastAction='',clock=0,initialized=false,wet=false;
   function update(t,dt,state={}){
     const {speed=0,grounded=true,action='idle',lookYaw=0,lookPitch=0,turn=0,accel=0}=state;
@@ -642,14 +644,15 @@ export function crearExtra(i=0,cocina=false){
     const envelope=(key,d,a,b)=>action===key&&!swim?ramp(0,a,time)*(1-ramp(d-b,d,time)):0;
     const gesture=initialized?1-exp(-dt*22):1;
     waving=mix(waving,envelope('wave',2,.36,.442),gesture);
-    speaking=mix(speaking,envelope('talk',3,.326,.383),gesture);
+    const voz=state.voz;
+    speaking=mix(speaking,voz?.habla?1:0,gesture);
     seeking=mix(seeking,envelope('look',3,.547,.603),gesture);
     stretching=mix(stretching,envelope('stretch',4,.883,.914),gesture);
     yaw=mix(yaw,limit(lookYaw,-1.34,1.34),step);
     pitch=mix(pitch,limit(lookPitch,-.534,.488),step);
     const breath=sin(t*(1.97+.052*(i%7))+seed);
     const bob=sin(t*1.121+seed),drift=sin(t*1.42+seed*.797);
-    const nod=speaking>.001?asentimiento(time)*speaking:0;
+    nod=mix(nod,voz?voz.asentir*6.8:0,step);
     const scan=sin(time*2.533-.7)*seeking,stretch=sin(time*1.965+.084)*stretching;
     const swimPhase=t*(2.897+.163*(i%4))+seed;
     const paddle=.5-.5*cos(swimPhase);
@@ -662,10 +665,10 @@ export function crearExtra(i=0,cocina=false){
       .106*scan+.07*nod,.164*yaw+.063*sin(swimPhase),water);
     const torsoRoll=mix(-.087*bank+.046*weight*sway+.045*waving*side+.147*stretch+
       .021*idle*bob,.058*cos(swimPhase),water);
-    const headPitch=limit(pitch+.037*drift+.053*nod-.107*seeking-.168*stretching+
+    const headPitch=limit(pitch+.213*(voz?.mano||0)+.037*drift+.053*nod-.107*seeking-.168*stretching+
       .012*motion*cos(2*cycle),-.57,.529);
     const headYaw=limit(yaw-torsoYaw+.499*scan+(.058-.037*speaking)*sin(t*.718+seed)+.018*speaking*drift,-1.113,1.113);
-    const headRoll=(.057-.026*speaking)*idle*drift-.033*speaking*side+.092*side*waving-.069*bank;
+    const headRoll=.061*(voz?.escucha||0)*side+(.057-.026*speaking)*idle*drift-.033*speaking*side+.092*side*waving-.069*bank;
     const hipX=mix(-.031*sway*weight+.015*bob*idle-.017*stretch,0,water);
     const hipZ=mix(.016*motion-.005*lean,-.207,water);
     let hipY=.521+.0035*breath-.007*idle*abs(drift)-.026*motion*cos(cycle*2)*.5
@@ -685,7 +688,7 @@ export function crearExtra(i=0,cocina=false){
     hip.position.set(hipX,mix(hipY,swimY,water),hipZ);
     belt.rotation.set(water*1.197,.092*swing*motion,-.033*weight*sway);
     body.rotation.set(torsoPitch,torsoYaw,torsoRoll);
-    body.scale.y=1+.009*breath+.034*stretching;
+    body.scale.y=1+.009*breath+.034*stretching+.019*(voz?.respirar||0);
     neck.rotation.set(mix(headPitch*.57-torsoPitch*.473,swimHead-torsoPitch,water),
       headYaw*(water?.084:.459),-.438*torsoRoll);
     head.rotation.set(mix(headPitch*.43-torsoPitch*.527,0,water),
@@ -694,9 +697,8 @@ export function crearExtra(i=0,cocina=false){
     // Destellos cortos y parpadeos desfasados entre veraneantes.
     const blinkT=(t+seed*.726)%(3.316+.21*(i%7));
     const blink=(delay,duration)=>sin(PI*limit((blinkT-delay)/duration,0,1))**2;
-    const pausa=action==='talk'?ramp(1.22,1.348,time)*(1-ramp(1.488,1.62,time)):0;
-    const parpado=action==='talk'?time-.024*sin(seed):0;
-    const respiro=ramp(1.301,1.371,parpado)*(1-ramp(1.395,1.493,parpado));
+    const pausa=voz?.pausa||0;
+    const respiro=pausa*.74;
     const natural=max(blink(0,.17),i%4===2?blink(.284,.119):0);
     const shut=max(mix(natural,respiro,speaking),.564*stretching);
     eyes.scale.y=max(.089,1-.951*shut-.062*waving-.026*speaking);
@@ -709,14 +711,13 @@ export function crearExtra(i=0,cocina=false){
       limit(-.005*headPitch+.0008*breath-.0017*pausa,-.0032,.0032),0);
     brows.position.y=.051+.0062*waving+.0038*speaking+.004*nod-.0047*seeking;
     brows.rotation.z=.041*seeking*side+.026*speaking*drift;
-    let abertura=0,redondeo=0;
-    if(action==='talk'&&!swim&&time>.42&&time<2.71&&!(time>=1.33&&time<=1.54)){
-      let j=1;
-      while(time>habla[j][0])j++;
-      const a=habla[j-1],b=habla[j],k=ramp(a[0],b[0],time);
-      abertura=mix(a[1],b[1],k)*diccion;
-      redondeo=mix(a[2],b[2],k);
+    if(voz){
+      brows.position.y+=.0081*voz.reaccion+.0042*voz.escucha-.005*voz.mano;
+      brows.rotation.z+=side*.098*(voz.escucha-voz.pensar);
+      eyes.scale.y*=1+.105*voz.reaccion-.112*voz.mano;
+      iris.position.y-=.0038*voz.mano;
     }
+    const abertura=voz?voz.abrir*diccion:0,redondeo=voz?voz.redondear:0;
     const ancho=1+.081*waving-.319*redondeo-.058*abertura;
     const subir=.00138*waving;
     const descender=-.0189*abertura,alzar=(.0047+.0038*redondeo)*abertura;

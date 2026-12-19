@@ -552,6 +552,22 @@ export function crearPersonaje() {
   }
   pieza(upper,cuerpo,traje,'jersey');
   const rostro=build(head,caraAnahi,'cara');
+  // Subir las mejillas en la propia piel. El color y la luz se funden
+  // con la cara también en escorzo, sin superponer otro óvalo.
+  const mejillas={value:0};
+  rostro.material=mat.clone();
+  rostro.material.onBeforeCompile=s=>{
+    rebote(s);
+    s.uniforms.sonrojo=mejillas;
+    s.vertexShader='uniform float sonrojo;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      vec2 u=(vec2(abs(position.x),position.y)-vec2(.145,-.073))/vec2(.079,.042);
+      float gesto=(1.-smoothstep(.0,1.,dot(u,u)))*smoothstep(.125,.176,position.z)*sonrojo;
+      transformed.y+=.007*gesto;
+      transformed.z+=.0025*gesto;
+      vColor.rgb=mix(vColor.rgb,vec3(.96,.105,.068),.29*gesto);
+    `);
+  };
   const pelo=build(head,melena,'melena');
   pelo.name='Melena de Anahí';
   const airePelo=movimientoPelo(pelo,head);
@@ -1113,14 +1129,16 @@ export function crearPersonaje() {
     const secarse=!swim&&grounded&&!accion&&action==='idle'?ease(seca/.23)*ease((1.67-seca)/.46):0;
     if(esBell)action='idle';
     const pose=state.portrait||'',fotoTiempo=state.portraitTime??clock;
-    const dialogo=state.dialogueTime??-1,conversa=dialogo>=0;
+    const voz=state.voz,dialogo=state.dialogueTime??-1,conversa=!!voz||dialogo>=0;
+    const expresion=pose||voz?.gesto,matiz=pose?1:voz?.intensidad||0;
+    const escucha=voz?.escucha||0,piensa=voz?.pensar||0;
     // Al interrumpir el saludo se conserva la fase del codo y la muñeca.
     if(action==='wave'||state.greeting>=0||conversa||pose)
-      relojMano=state.greeting>=0?state.greeting:conversa?dialogo:pose?fotoTiempo:clock;
+      relojMano=state.greeting>=0?state.greeting:conversa?clock:pose?fotoTiempo:clock;
     else relojMano+=dt*.47;
     const greetClock=relojMano;
     const levanta=(action==='wave'||state.greeting>=0)&&(!pose||pose==='saludo');
-    const waving=levanta?(conversa?1-ease((dialogo-.57)/.49):pose?1-ease((fotoTiempo-2.37)/.61):1):0;
+    const waving=levanta?(conversa?1-ease((clock-.57)/.49):pose?1-ease((fotoTiempo-2.37)/.61):1):0;
     if(land||state.bordillo){
       llegada=land?state.llegada:'borde';landTime=0;
       impact=land||min(.44,state.bordillo*1.35);
@@ -1227,24 +1245,26 @@ export function crearPersonaje() {
       .47*mirarMundo(accion.x,accion.z)*ease((.69-clock)/.34):0;
     const aMar=baile?mirarMundo(state.miraAMar.x,state.miraAMar.z)*(.749*ease((1.12-clock)/.451)+.27*final):0;
     const cabezaX=signed((trans.ojos&&!mirando?.47*trans.ojos+.17*gaze:gaze)+extraGaze+mirarObjeto+aMar+.137*signed(turn/4));
-    const cabezaY=signed((state.gazePitch||0)+.136*enjabonarse-.118*pulsar+.175*agarrar);
+    const cabezaY=signed((state.gazePitch||0)+.064*piensa+.136*enjabonarse-.118*pulsar+.175*agarrar);
     torsion=damp(torsion,.208*look*(1-picture),6.73);
     contrapeso=damp(contrapeso,torsion*.47,4.87);
     flex=damp(flex,previo,38);
     brusca=damp(brusca,brake-.36*speedBias,8.27);
     look=damp(look,cabezaX,mirando?10.4:trans.ojos||trans.giro?16.5:9.6);
-    cabeceo=damp(cabeceo,cabezaY,9.33);
-    const pulso=(x,a,d)=>{const u=(x-a)/d;return Math.exp(-u*u)}
-    const asentimiento=conversa?-.049*pulso(dialogo,.29,.158)+.112*pulso(dialogo,1.486,.125)-.041*pulso(dialogo,1.738,.147)
-       +.087*pulso(dialogo,2.658,.128)-.027*pulso(dialogo,2.85,.137):0;
-    asentir=damp(asentir,asentimiento,21);
-    inclinacion=damp(inclinacion,pose==='guino'?-.177:pose==='risa'?.064:pose==='sonrisa'?.071:conversa?.071*sin(2.44*dialogo):0,11.3);
-    marcar=damp(marcar,pose==='risa'?-.066+.022*cos(t*13.9):pose==='guino'?.036:0,12.7);
+    cabeceo=damp(cabeceo,cabezaY,voz?.mano?12:9.33);
+    // La respiración y el peso cambian al escuchar. La cabeza no repite
+    // el mismo asentimiento cada vez que se pulsa una respuesta.
+    asentir=damp(asentir,voz?.asentir||0,15);
+    const lado=expresion==='curiosa'?-.128:expresion==='nostalgia'?.121:expresion==='orgullo'?-.063:0;
+    inclinacion=damp(inclinacion,pose==='guino'?-.177:pose==='risa'?.064:pose==='sonrisa'?.071:lado*matiz+.036*escucha,11.3);
+    const gestoY=expresion==='orgullo'?-.127:expresion==='nostalgia'?.083:expresion==='atenta'?.059:expresion==='asombro'?-.075:0;
+    marcar=damp(marcar,pose==='risa'?-.066+.022*cos(t*13.9):pose==='guino'?.036:gestoY*matiz,12.7);
     const giroOjo=signed(cabezaX+.69*(cabezaX-look));
-    face.update(dt,{t,reloj:greetClock,bote:bounce,saludo:hello,salto:jump,ducha:shower,tiro:shoot,
+    mejillas.value=face.update(dt,{t,reloj:greetClock,bote:bounce,saludo:hello,salto:jump,ducha:shower,tiro:shoot,
       muelle:juego,tobogan:slope,choque:shock,subida:rise,bajada:dive,correr:run*active,baile:yay,vuelo:glide,
       nado:strokeMotion,paso:brake,accion:action,trepa:climb,equilibrio:balance,quieta,foto:picture,bebe:sip,
-      come:meal,gira:turn,orienta:giroOjo,cabeceo:cabezaY,pose,dialogo,mirando,fotoTiempo});
+      come:meal,gira:turn,orienta:giroOjo,cabeceo:cabezaY,pose,dialogo,mirando,fotoTiempo,
+      voz,reconoce:state.reconoce,adelanto:cabezaY-cabeceo});
     foreShift=damp(foreShift,speedBias*.023-.063*brake,12);
     hip.position.y=lerp(.511+.003*breath,hipY,active)-.086*shock-.045*brake-.144*collect+.124*bounce-.042*windup+.017*shoot;
     hip.position.y-=.1225-talon+(trajePuesto?.009*active:0);
@@ -1271,7 +1291,7 @@ export function crearPersonaje() {
        -(.121+.096*paso.paso+.059*run)*active*cos(balancePaso-.255)+.051*lean-.081*hello-.22*yay*joy-.33*windup+.38*shoot+.09*wash*sin(clock*8),
        -.029*idle*sin(t*1.41)-.032*active*sin(swing+.186+.28*run)-.209*lean-.11*hello-.041*glide+.16*yay*beat+swimRoll+.16*shoot,'YXZ');
     if(accion?.hamaca||salidaSilla?.hamaca)upper.rotation.x-=.414*rest
-    upper.position.y=.006*breath+.004*active*sin(2*swing-.88)-.013*shock;
+    upper.position.y=.008*(voz?.respirar||0)+.006*breath+.004*active*sin(2*swing-.88)-.013*shock;
     if(climb>.0001){
       hip.position.y=lerp(hip.position.y,talon+.353-.5*peldaño+.023*vaiven**2,climb);
       hip.position.x=lerp(hip.position.x,-.013*vaiven,climb);
@@ -1295,6 +1315,7 @@ export function crearPersonaje() {
     upper.rotation.y+=(torsion+trans.torso)*libre;
     upper.rotation.x+=.326*alzarse+.067*flex*impulso+(recibeCorriendo?.103:planeado?-.113:0)*shock;
     upper.rotation.z-=.081*trans.giro;
+    upper.rotation.x+=.048*escucha-.063*(voz?.respirar||0);
     hip.position.z+=.027*pulsar+.074*enjabonarse;
     upper.position.y+=.024*pulsar;
     upper.rotation.x+=(state.pendiente||0)*active*.72+.144*flex+.123*pulsar+.324*enjabonarse+.189*agarrar;

@@ -360,13 +360,13 @@ export function crearPaseantes(scene,textos){
    let elapsed=b.pending+dt
    b.pending=0;b.interval=.1
    while(elapsed>.100001){avanzar(b,.1,p,eye,vx,vz);elapsed-=.1}
-   const conAnahi=action?.historia&&action.vecino===b
+   const conAnahi=action?.type==='talk'&&action.vecino===b
    if(conAnahi){b.talk=1;b.speed=0}
    const sight=avanzar(b,elapsed,p,eye,vx,vz)
+   pose.voz=conAnahi?action.turno?.otro:null
    if(conAnahi){
-    pose.action=action.dice>=0&&action.dice<2.33?'talk':'idle'
-    pose.actionTime=pose.action==='talk'?.347+action.dice:action.t
-    if(b.i===9&&action.golpe>=0)pose.lookPitch+=.21*Math.exp(-action.golpe*4)
+    pose.action=pose.voz?.habla?'talk':'idle'
+    pose.actionTime=pose.voz?.habla?action.dice:action.t
    }
    const distance=q.distanceToSquared(p)
    if(distance<64&&campers.verano){

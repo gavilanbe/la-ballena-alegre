@@ -1,3 +1,4 @@
+import {iniciarVoces,leerVoces} from './entonacion.js'
 import {sitios,contar,senal,senalId,ritmoJan,sonidoParque,parque,paraContar,citaParque} from './historias.js'
 import {icon,$} from './ui.js'
 
@@ -74,32 +75,32 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto}){
   if(!prefs.quieto&&!quieta)el.querySelector('p').animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:164})
  }
  function voz(){
-  actual.dice=0
   audio.fx('talk',{respuesta:true,tono:k==='jan'?1.16:k==='noa'?.94:1.04})
  }
- function escenas(n,responde=false){
-  pendientes=[];transcurrido=0;actual.dice=-1;actual.golpe=-1
+ function escenas(texto,n,replica=''){
+  pendientes=[];transcurrido=0;actual.golpe=-1
   audio.fx('finConversacion')
-  if(responde)actual.contesta=0
-  if(n==null){
-   if(responde){
-    audio.fx('talk',{respuesta:true,tono:1.23,ambiente:.79})
-    pendientes.push([.62,'voz'])
-   }else voz()
-   return ''
-  }
+  const notas=compases[n],fin=notas?.at(-1)
+  const espera=notas?.length?fin+.368:typeof n==='number'?(partida.tomas?.[n]?1.58:.86):0
+  iniciarVoces(actual,texto,replica,espera)
+  const v=actual.turno
+  if(replica)audio.fx('talk',{respuesta:true,tono:1.23,ambiente:.79})
+  pendientes.push([v.inicio,'voz'])
+  // La segunda entrada respeta la pausa de la frase larga.
+  if(v.otra.total>2.9)pendientes.push([v.inicio+v.otra.pausa+.109,'voz'])
+  if(n==null)return ''
   if(typeof n==='number'){
    oir(n)
-   if(partida.tomas?.[n])pendientes.push([.82,'eco',n])
+   if(partida.tomas?.[n])pendientes.unshift([.82,'eco',n])
    return icon('music')+({0:'Timbre de N5',2:'Campanilla',23:sonidoParque(partida)})[n]+(partida.tomas?.[n]?(n===0?' + respuesta':' + llaves'):'')
   }
-  const pulso=compases[n]
-  if(!pulso)return ''
-  pendientes=pulso.map((u,i)=>[u,'ritmo',i])
-  return 'Cucharillas <span>'+pulso.map((v,i)=>'<i style="margin-left:'+(i?32*(v-pulso[i-1]):0)+'px"></i>').join('')+'</span>'
+  if(!notas)return ''
+  v.finRitmo=fin+.186
+  pendientes.unshift(...notas.map((u,i)=>[u+.186,'ritmo',i]))
+  return 'Cucharillas <span>'+notas.map((v,i)=>'<i style="margin-left:'+(i?32*(v-notas[i-1]):0)+'px"></i>').join('')+'</span>'
  }
  function quietud(){
-  actual.juntas=true
+  actual.juntas=true;actual.turno=null;actual.contesta=-1;actual.golpe=-1;pendientes=[]
   audio.escuchaN5(true)
   actual.dice=-1
   audio.fx('finConversacion')
@@ -117,13 +118,13 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto}){
   }
   paso=2
   const eco=cap.eco?.(n)
-  const titulo=escenas(eco,!!cap.opciones)
-  pintar(cap.final(n),[['E',cap.mar?'Mirar el mar':'Hasta luego',cap.mar?quietud:salir]],titulo)
+  const texto=cap.final(n),titulo=escenas(texto,eco,cap.opciones?.[n-1])
+  pintar(texto,[['E',cap.mar?'Mirar el mar':'Hasta luego',cap.mar?quietud:salir]],titulo)
  }
  function seguir(){
   paso=1
   const opciones=cap.opciones?.map((q,i)=>[i+1,q,()=>terminar(i+1)])||[['E',cap.remate||(cap.final?'Seguir':cap.mar?'Mirar el mar':'Hasta luego'),cap.final?()=>terminar():cap.mar?quietud:salir]]
-  pintar(cap.pregunta,opciones,escenas(cap.sonido))
+  pintar(cap.pregunta,opciones,escenas(cap.pregunta,cap.sonido))
  }
  function abrir(id,e){
   k=id;actual=e;cap=contar(k,partida);paso=0;eleccion=null
@@ -131,7 +132,7 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto}){
   el.hidden=false
   document.body.classList.add('conversando')
   for(const id of ['top','controls'])$(id).inert=true
-  pintar(cap.saludo,[['E',cap.boton||'Seguir',seguir]],escenas())
+  pintar(cap.saludo,[['E',cap.boton||'Seguir',seguir]],escenas(cap.saludo))
  }
  function cerrar(){
   if(!actual)return
@@ -157,8 +158,7 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto}){
  function tick(dt){
   if(!actual)return
   transcurrido+=dt
-  if(actual.dice>=0)actual.dice+=dt
-  if(actual.contesta>=0)actual.contesta=actual.contesta>.59?-1:actual.contesta+dt
+  leerVoces(actual,transcurrido)
   if(actual.golpe>=0)actual.golpe+=dt
   while(pendientes.length&&transcurrido>=pendientes[0][0]){
    const [,tipo,i]=pendientes.shift()

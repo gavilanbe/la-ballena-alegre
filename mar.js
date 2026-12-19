@@ -203,7 +203,7 @@ export function crearMar(scene){
  const rev=new T.Quaternion(),mira=new T.Euler(0,0,0,'YXZ')
  const cara={reloj:0,t:0,bote:0,saludo:0,salto:0,ducha:0,tiro:0,muelle:0,tobogan:0,choque:0,subida:0,
   bajada:0,correr:0,baile:0,vuelo:0,nado:0,paso:0,accion:'idle',trepa:0,equilibrio:0,quieta:0,
-  foto:0,bebe:0,come:0,gira:0,orienta:0,cabeceo:0,pose:'',dialogo:-1,mirando:true}
+  foto:0,bebe:0,come:0,gira:0,orienta:0,cabeceo:0,pose:'',mirando:true}
  let u=0,v=-1.11,lado=1,yaw=0,inclinacion=0
  let aviso=0,ultimo=-Infinity,desplazamiento=0,camina=0
  function colocar(){
@@ -306,11 +306,11 @@ export function crearMar(scene){
   aro.quaternion.setFromEuler(mira.set(-.176+.163*ritmo*golpe,-.29+.193*ritmo*sin(2*compas+.87),
     -.143-.587*subida-.246*ritmo*golpe-.821*coda,'YXZ')).premultiply(rev)
   discos.position.z=.006*ritmo*sin(4*compas+.33)
-  cara.dialogo=cita?.dialogo??-1
-  if(cara.dialogo>=0){
-   const f=cara.dialogo
-   cabeza.rotation.x+=.089*sin(6.78*f)*exp(-1.78*f)
-   cabeza.rotation.z+=.105*sin(4*f)*exp(-1.5*f)
+  cara.voz=cita?.voz
+  if(cara.voz){
+   cabeza.rotation.x+=cara.voz.asentir
+   cabeza.rotation.z+=.084*cara.voz.escucha-.063*cara.voz.pensar
+   torso.rotation.x-=.034*cara.voz.respirar
   }
   if(cita?.quieta)cabeza.rotation.y=.066*sin(t*1.72)
   cara.t=t;cara.reloj=baila?reloj:aviso;cara.bote=.78*pulso*ritmo+.796*coda
