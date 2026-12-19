@@ -18,6 +18,7 @@ const iconos={
  silencio:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m-6 0 6-6',
  musica:'M9 17V6l11-3v12M9 9l11-3M9 17a3 2.7 0 11-6 0 3 2.7 0 116 0Zm11-2a3 2.7 0 11-6 0 3 2.7 0 116 0Z',
  ambiente:'M2 14q2.5 2.6 5 0t5 0 5 0 5 0M2 19q2.5 2.6 5 0t5 0 5 0 5 0M6 10a6.1 6.1 0 0 1 12 0M12 1V.5M4.6 4 3.4 2.7M19.4 4l1.2-1.3',
+ voces:'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6',
  efectos:'m12 2 .3 2.1Q13.4 11 20 12q-6.6 1-7.7 7.9L12 22q-1.1-9-8-10 6.9-1 8-10ZM4 2v4M2 4h4M20 17v4M18 19h4',
  repetir:'M3 11V8a3 3 0 0 1 3-3h14m-4-3 4 3-4 3m5 5v3a3 3 0 0 1-3 3H4m4 3-4-3 4-3',
  zona:'M20 10c0 5.4-8 12-8 12S4 15.4 4 10a8 8 0 0 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
@@ -163,7 +164,7 @@ function casete(){
  </svg>`
 }
 
-const canales=[['musica','Música'],['ambiente','Ambiente'],['efectos','Efectos']]
+const canales=[['musica','Música'],['ambiente','Ambiente'],['efectos','Efectos'],['voces','Voces']]
 const luz='<span class="raluz" aria-hidden="true"></span>'
 const medidor='<span class="rametro" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'
 function panel(temas){

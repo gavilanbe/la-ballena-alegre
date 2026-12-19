@@ -82,9 +82,6 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto,senal,pas
   cartel.hidden=!titulo
   if(!prefs.quieto&&!quieta)el.querySelector('p').animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:164})
  }
- function voz(){
-  audio.fx('talk',{respuesta:true,tono:k==='jan'?1.16:k==='noa'?.94:1.04})
- }
  function escenas(texto,n,replica=''){
   pendientes=[];transcurrido=0;actual.golpe=-1
   audio.fx('finConversacion')
@@ -106,10 +103,6 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto,senal,pas
    pausa=v.inicio
   }
   if(toma){v.toma=true;v.marPrimero=primero;primero=!primero}
-  if(replica)audio.fx('talk',{respuesta:true,tono:1.23,ambiente:.79})
-  pendientes.push([v.inicio,'voz'])
-  // La segunda entrada respeta la pausa de la frase larga.
-  if(v.otra.total>2.9)pendientes.push([v.inicio+v.otra.pausa+.109,'voz'])
   if(n==null)return ''
   if(typeof n==='number'){
    if(toma)pendientes.unshift([.396,'play',n])
@@ -195,8 +188,7 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto,senal,pas
   if(actual.golpe>=0)actual.golpe+=dt
   while(pendientes.length&&transcurrido>=pendientes[0][0]){
    const [,tipo,i]=pendientes.shift()
-   if(tipo==='voz')voz()
-   else if(tipo==='play')oir(i)
+   if(tipo==='play')oir(i)
    else if(tipo==='eco')oir(i,true)
    else{
     audio.fx('cucharas',{pan:.14*(i%2?1:-1),respuesta:true,tono:i===2?.86:1.08})

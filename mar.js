@@ -1,3 +1,4 @@
+import {vibracion} from './primera-fila.js'
 import * as T from 'three'
 import {local,alpha} from './escenario.js'
 import {geometriaAccesorio} from './bici.js'
@@ -368,7 +369,9 @@ export function crearMar(scene){
   rev.copy(derecha.hombro.quaternion).multiply(derecha.codo.quaternion).multiply(derecha.puño.quaternion).invert()
   aro.quaternion.setFromEuler(mira.set(-.176+.163*ritmo*golpe,-.29+.193*ritmo*sin(2*compas+.87),
     -.143-.587*subida-.246*ritmo*golpe-.821*coda,'YXZ')).premultiply(rev)
-  discos.position.z=.006*ritmo*sin(4*compas+.33)
+  const acentoAro=baila?vibracion(reloj):0
+  aro.rotateZ(-.193*acentoAro)
+  discos.position.z=.003*ritmo*sin(4*compas+.33)+.008*acentoAro
   cara.voz=cita?.voz
   if(cara.voz){
    cabeza.rotation.x+=cara.voz.asentir

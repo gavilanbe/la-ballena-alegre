@@ -300,5 +300,74 @@
    "Pies descalzos · metal",
    0.354
   ]
+ ],
+ "Pasos y objetos": [
+  [
+   "chancla",
+   "Chanclas en la baldosa",
+   0.39
+  ],
+  [
+   "mojado",
+   "Pies mojados",
+   0.41
+  ],
+  [
+   "mochila",
+   "Mochila al caer",
+   0.33
+  ],
+  [
+   "tapon",
+   "Cantimplora",
+   0.285
+  ],
+  [
+   "carrete",
+   "Arrastre del carrete",
+   0.26
+  ],
+  [
+   "pandereta",
+   "Pandereta de Mar",
+   0.34
+  ],
+  [
+   "palmas",
+   "Palmas en la plaza",
+   0.33
+  ]
+ ],
+ "Voces": [
+  [
+   "vozAnahi",
+   "Anahí",
+   0.32
+  ],
+  [
+   "vozMar",
+   "Mar",
+   0.32
+  ],
+  [
+   "vozNoa",
+   "Noa",
+   0.32
+  ],
+  [
+   "vozJan",
+   "Jan",
+   0.32
+  ],
+  [
+   "cima",
+   "Al coronar la cuesta",
+   0.54
+  ],
+  [
+   "aliento",
+   "Recuperar el aliento",
+   0.64
+  ]
  ]
 }

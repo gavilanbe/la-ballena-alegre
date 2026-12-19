@@ -10,7 +10,7 @@ import temas from './temas.json'
 
 const nombres=temas.map(o=>o.id)
 const limite=(x,a,b)=>Math.max(a,Math.min(x,b))
-const ajusteInicial={musica:.66,ambiente:.79,efectos:.82}
+const ajusteInicial={musica:.66,ambiente:.79,efectos:.82,voces:.77}
 
 const columnas=new Set(['juegos','billares','supermercado','internet','oficina','botiquin','recepcion'])
 function lugar(x,z,tarde,inside,tipo){
@@ -34,7 +34,7 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
   }
   return false
  }
- let teclado,bajar=0,demostracion=false,ctx,principal,musica,fondo,fxbus,efectos,paisaje,baile,duck,cue,reloj=0
+ let teclado,bajar=0,demostracion=false,ctx,principal,musica,fondo,fxbus,voces,efectos,paisaje,baile,duck,cue,reloj=0
  let enUso=false,enRadio=externo,automatico=!externo,enPausa=externo,activo=null,solicitud=0,repetir=false,umbral=-1
  let zona='torre',destino='torre',cambio=0,proximo=0,reanudar=0,retraso=0
  let actual=externo?nombres[0]:null,buscando=false,pista=null,espera=null,pendiente=null,ultimo=null,intervalo=-1,interior=false
@@ -55,7 +55,7 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
  }
  function volumenes(lag){
   if(!ctx)return
-  for(const [k,g] of Object.entries({musica,ambiente:fondo,efectos:fxbus})){
+  for(const [k,g] of Object.entries({musica,ambiente:fondo,efectos:fxbus,voces})){
    const escala=nivelDe(k,mix[k])
    suave(g.gain,escala,lag)
   }
@@ -103,7 +103,8 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
    principal=bus(lim,0)
    musica=bus(principal,0);fondo=bus(principal,0);fxbus=bus(principal,0)
    duck=bus(musica);baile=bus(musica)
-   efectos=crearEfectos(ctx,fxbus,!externo)
+   voces=bus(principal,0)
+   efectos=crearEfectos(ctx,fxbus,!externo,voces)
    if(!externo){
     const sala=ctx.createDelay(.12);sala.delayTime.value=.059
     ecoCorto=ctx.createGain();ecoCorto.gain.value=0
@@ -293,6 +294,7 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
    }
    return
   }
+  if(id==='pic')efectos.fx('carrete',{delay:.268,pan:-.102})
   if(id==='bis')return
   efectos.fx(id,s)
  }
@@ -326,7 +328,7 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
   // La botonera también puede utilizarse con la cinta en pausa.
   if(!actual&&!activo)enPausa=true
   pedir()
-  fx(id,{x:200,z:250,speed:2.13,side:1})
+  fx(id,{x:200,z:250,speed:2.13,side:1,surface:id==='chancla'||id==='mojado'?'placa':undefined})
  }
  function detenerNotas(){
   teclado?.parar()
@@ -418,5 +420,5 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
  document.addEventListener('visibilitychange',visibilidad)
  for(const ev of ['pointerdown','pointerup','keydown'])window.addEventListener(ev,despertar,{passive:true,capture:true})
  return {prepararToma,recogerNota,estudio,interpretar,acentos,escuchaN5,zonaCinta,silenciarCinta,pararBici:()=>rueda?.update(0,0,{bike:false}),activar,interruptor,update,fx,escuchar,nota,detenerNotas,cortarBaile,nivel,tocar,sala,automatico:porZona,pausa,buscar,estado,radio,ir,
- ...(DEBUG?{diagnostico:()=>({ctx,principal,activo,automatico,zona,interior,cue,ocupado,duck,fxbus,musica,fondo,pista})}:{})}
+ ...(DEBUG?{diagnostico:()=>({ctx,principal,activo,automatico,zona,interior,cue,ocupado,duck,fxbus,voces,musica,fondo,pista})}:{})}
 }

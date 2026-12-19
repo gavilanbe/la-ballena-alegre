@@ -1,3 +1,4 @@
+import {cantar} from './vocales.js'
 import {cota} from './relieve.js'
 // La Ballena Alegre · objetos, movimiento y pequeños motivos de Anahí.
 // Cada contacto combina resonancias, aire y granos en un búfer estéreo.
@@ -8,6 +9,8 @@ const SR=24000,TAB=8192,onda=new Float32Array(TAB+1)
 for(let i=0;i<=TAB;i++)onda[i]=sin(2*PI*i/TAB)
 const sat=x=>min(1,max(0,x)),nota=n=>440*2**((n-69)/12)
 const segundos={
+ vozMar:.32,vozAnahi:.32,vozJan:.32,vozNoa:.32,vozVecino:.32,cima:.54,aliento:.64,
+ chancla:.39,mojado:.41,mochila:.33,tapon:.285,carrete:.26,pandereta:.34,palmas:.33,
  bandeja:1.7,cucharas:.42,step:.39,land:.56,skid:.46,stroke:.67,jump:.52,glide:1.04,sail:2.08,fold:.42,
  stamp:1.05,win:2.85,talk:.91,open:.71,close:.39,tap:.22,pic:.49,bell:2.43,
  arcade:1.24,ding:.58,atm:1.62,gate:1.39,door:1.06,wardrobe:.93,
@@ -19,8 +22,9 @@ const segundos={
 const materiales=['asfalto','placa','madera','tierra','pinaza','arena','agua','metal']
 const musica=new Set(['stamp','win','talk','open','close','tap','arcade','ding','wave','prize','shell','pinecone','jump'])
 const largos=new Set(['poste','shower','wash','poolslide','spa','laundry'])
-const pasos=new Set(['step','skid','land','climb'])
-const impacto={step:.16,land:.303,skid:.258,climb:.157,stroke:.266,spring:.257,swing:.257,sail:.261,tap:.259,ding:.273,fold:.26,close:.26}
+const pasos=new Set(['step','mojado','chancla','skid','land','climb'])
+const impacto={mojado:.192,chancla:.177,cima:.121,aliento:.097,mochila:.073,tapon:.126,carrete:.113,pandereta:.168,palmas:.152,
+ vozAnahi:.136,vozMar:.13,vozNoa:.164,vozJan:.141,vozVecino:.134,step:.16,land:.303,skid:.258,climb:.157,stroke:.266,spring:.257,swing:.257,sail:.261,tap:.259,ding:.273,fold:.26,close:.26}
 export function sintetiza(ctx,id,variante,suelo,pie){
  const n=Math.ceil(segundos[id]*SR)
  const audio=ctx.createBuffer(2,n,SR),L=audio.getChannelData(0),R=audio.getChannelData(1)
@@ -210,6 +214,75 @@ export function sintetiza(ctx,id,variante,suelo,pie){
  // Motivos de la misma familia que la partitura. Cambia la prosodia
  // de la charla, respetando Re, La, Si, Fa sostenido y Mi.
  switch(id){
+ case 'vozAnahi':case 'vozMar':case 'vozNoa':case 'vozJan':case 'vozVecino':
+  cantar(id,variante,L,R,SR)
+  aire(.001,1820,780,.112,.087,0,.92,.008,3.8)
+  if(id==='vozJan')aire(0,3200,2260,.058,.28,0,1.32,.002,5.4)
+  if(id==='vozMar')aire(.008,3210,2104,.132,.124,0,.94,.018,3.68)
+  break
+ case 'chancla':
+  pisada(.001,.49)
+  // La suela flexible se comprime y después arrastra el borde de goma.
+  aire(.003,1031,396,.082,.51,-.08,.96,.003,6)
+  tono(.034,648,323,.095,.85,0,.002,7)
+  aire(.038,2070,884,.1,.79,.055,1.54,.002)
+  aire(.087,880,1910,.191,.32,0,1.08,.04,4,46)
+  granos(.108,.113,9,1420,.116);break
+ case 'mojado':
+  pisada(.001,.68)
+  aire(.006,915,327,.128,.81,-.093,1.04,.002,5.3)
+  aire(.016,2750,1170,.096,.52,.082,.74,.003)
+  // Una película de agua bajo los dedos. Al despegar se oyen unas
+  // gotas pequeñas, con ruido corto y sin el gluglú de la fuente.
+  aire(.001,645,254,.106,.61,.039,1.8,.0012,5)
+  granos(.015,.057,12,2920,.234,-.025)
+  tono(.029,333,158,.082,.55,.013,.003,6.1)
+  aire(.057,1517,2941,.083,.32,.073,1.34,.009,5)
+  gotas(.021,.036,3,1186,.11,.14)
+  burbuja(.071,r(605,886),.068,.087,.033);break
+ case 'cima':case 'aliento':{
+  const c=id==='cima',d=c?.483:.368
+  if(!c)aire(.001,815,1520,.171,.29,0,1.45,.086,2.1)
+  const t=c?0:.208
+  aire(t,1203,530,d,.63,-.03,1.56,.058,3.52)
+  aire(t,2484,1134,d,.318,.08,.92,.057,4.78)
+  aire(t+.019,478,284,d*.83,.64,0,2.12,.071,3.45)
+  tono(t+.025,c?269:213,158,.28,.126,0,.049,4.86);break
+ }
+ case 'mochila':
+  tela(.004,.185,.88,-.091);tela(.081,.191,.61,.063)
+  tono(.017,218,122,.143,.61,.17,.004,6)
+  metal(.077,1401,.126,.144,.134);break
+ case 'tapon':
+  aire(0,766,1209,.101,.34,0,2.18,.03)
+  tono(.061,931,448,.056,.62,-.09,.001,4)
+  golpe(.079,436,.85,.073,.51);tono(.078,583,502,.132,.38,.064,.002,5.3)
+  burbuja(.113,588,.19,-.057);break
+ case 'carrete':
+  for(let i=0;i<7;i++){
+   const t=i*.015+.00082*i*i
+   aire(t,2381,1312,.021,.24,.082,1.42,.0004)
+   tono(t,927-i*33,534,.029,.31,-.07,.0006,8)
+  }
+  aire(0,490,1230,.14,.29,0,3.21,.026)
+  golpe(.151,357,.69,.031,.58);break
+ case 'pandereta':
+  tono(0,231,171,.212,.72,0,.002,6.1)
+  aire(.001,791,563,.148,.71,0,.74,.002)
+  for(let i=0;i<7;i++){
+   const a=i*.005,f=r(3200,5470)
+   metal(a,f*.58,.284,.143,r(-.24,.24))
+   aire(a,f,f*.85,.197,.26,r(-.29,.29),2.01,.003,4.1)
+  }
+  break
+ case 'palmas':
+  for(let j=0;j<3;j++){
+   const t=j*.021+r(0,.009),p=j===1?.47:-.46+j*.06
+   aire(t,1264+r(-197,207),576,.123,.87,p,1.43,.0014,6.2)
+   aire(t+.001,3461,2056,.086,.36,p,.84,.002,5)
+   tono(t+.003,r(546,786),474,.066,.32,p,.001,7.23)
+  }
+  break
  case 'step': pisada(0,1);break
  case 'land':
   pisada(.005,.91);pisada(.049,.52)
@@ -605,7 +678,7 @@ export function sintetiza(ctx,id,variante,suelo,pie){
 
 // Se lee la cota real que devuelve floorAt en el punto de contacto. Coincide
 // con las capas de model.js, incluidos los cruces y las pasarelas de playa.
-function material(s){
+export function material(s){
  const x=s.step?.x??s.x??232,z=s.step?.z??s.z??213
  const y=(typeof s.floor==='function'?s.floor(x,z):s.step?.y??s.y)-cota(x,z)
  if(s.inside)return s.inside==='chale'||s.inside==='jonas'?'madera':'placa'
@@ -627,8 +700,8 @@ function material(s){
  return z>149&&z<364&&x>30&&x<564&&y<.054?'pinaza':'tierra'
 }
 
-export function crearEfectos(ctx,salida,enJuego=false){
- const perspectiva={step:.45,land:.69,skid:.54,wardrobe:.56,climb:.745,stroke:.68,shower:.79,poolslide:.762,splash:.8,slide:.825,swing:.728,sail:.754}
+export function crearEfectos(ctx,salida,enJuego=false,voces=salida){
+ const perspectiva={mojado:.59,chancla:.58,step:.45,land:.69,skid:.54,wardrobe:.56,climb:.745,stroke:.68,shower:.79,poolslide:.762,splash:.8,slide:.825,swing:.728,sail:.754}
  const cache=new Map(),activos=new Set(),ultimo=new Map(),vueltas=new Map()
  let memoria=0,parado=false,estado={},vuelo=false,proximaRacha=0
  let anteriorBrazo=null,peldaño=null,hamaca=0,impulso=0,turno=-1
@@ -654,18 +727,20 @@ export function crearEfectos(ctx,salida,enJuego=false){
   v.nivel.gain.setTargetAtTime(0,a,.017)
   v.src.stop(a+.163)
  }
- function reproducir(id,pan=0,intensidad=1,tono=1,suelo='',pie=false,espera=0){
+ function reproducir(id,pan=0,intensidad=1,tono=1,suelo='',pie=false,espera=0,op={}){
   if(parado||!Object.hasOwn(segundos,id))return
   const inicio=ctx.currentTime,marca=inicio+espera
   const intervalo=id==='skid'?.334:id==='stroke'?.179:id==='splash'?.206:
    id==='climb'?.144:id==='jump'||id==='step'?.079:id==='wave'?.4:id==='ding'?.033:.052
-  if(marca-(ultimo.get(id)??-9)<intervalo)return
-  ultimo.set(id,marca)
+  const clave=op.vecinal?'pasoVecino':id
+  if(marca-(ultimo.get(clave)??-9)<(op.vecinal?.114:intervalo))return
+  ultimo.set(clave,marca)
   const rep=vueltas.get(id)||0
   vueltas.set(id,rep+1)
-  const libre=!musica.has(id)&&!largos.has(id)&&id!=='poolslide'&&id!=='slide'&&id!=='ball'
-  const variaciones=pasos.has(id)||id==='stroke'||id==='talk'?4:id==='spring'||id==='swing'?2:1
-  const variante=rep%variaciones
+  const voz=id.startsWith('voz')||id==='cima'||id==='aliento'
+  const libre=!voz&&!musica.has(id)&&!largos.has(id)&&id!=='poolslide'&&id!=='slide'&&id!=='ball'
+  const variaciones=pasos.has(id)||id==='stroke'||id==='talk'||id.startsWith('voz')?4:id==='spring'||id==='swing'?2:1
+  const variante=op.variante??rep%variaciones
   const veloc=tono*(libre&&rep?1+(Math.random()-.5)*(pasos.has(id)?.142:.084):1)
   const buffer=muestra(id,suelo,pie,variante),a=max(ctx.currentTime+.003,marca)
   const src=ctx.createBufferSource(),nivel=ctx.createGain(),p=pan&&ctx.createStereoPanner?ctx.createStereoPanner():null
@@ -679,22 +754,37 @@ export function crearEfectos(ctx,salida,enJuego=false){
    p.pan.value=max(-.58,min(.58,pan))
    src.connect(p);p.connect(nivel)
   }else src.connect(nivel)
-  nivel.connect(salida)
-  const v={id,src,nivel,a,sale:false}
+  let filtro,eco,retardo
+  if(voz){
+   let salidaVoz=nivel
+   if(op.corte){
+    filtro=ctx.createBiquadFilter();filtro.type='lowpass'
+    filtro.frequency.value=op.corte;filtro.Q.value=-.8
+    nivel.connect(filtro);salidaVoz=filtro
+   }
+   salidaVoz.connect(voces)
+   if(op.reflejo){
+    retardo=ctx.createDelay(.11);retardo.delayTime.value=.038
+    eco=ctx.createGain();eco.gain.value=op.reflejo
+    salidaVoz.connect(retardo).connect(eco).connect(voces)
+   }
+  }else nivel.connect(salida)
+  const v={id,src,nivel,a,voz,sale:false}
   activos.add(v)
   src.onended=()=>{
    activos.delete(v)
-   src.disconnect();p?.disconnect();nivel.disconnect()
+   src.disconnect();p?.disconnect();nivel.disconnect();filtro?.disconnect();retardo?.disconnect();eco?.disconnect()
   }
   src.start(a)
  }
  function fx(id,s={}){
   if(parado||typeof id!=='string')return
   if(id==='finConversacion'){
-   for(const v of activos)if(v.id==='talk'||v.id==='wave')fundir(v,ctx.currentTime)
+   for(const v of activos)if(v.voz||v.id==='talk'||v.id==='wave')fundir(v,ctx.currentTime)
    return
   }
-  let suelo=s.surface,descalza=s.banador??estado.banador??false
+  if(id.startsWith('voz'))for(const v of activos)if(v.voz)fundir(v,ctx.currentTime)
+  let suelo=s.surface,descalza=id==='mojado'||id==='chancla'||(s.banador??estado.banador??false)
   if(id.startsWith('step-')||id.startsWith('bare-')){
    descalza=id.startsWith('bare-');suelo=id.slice(5);id='step'
   }
@@ -709,7 +799,7 @@ export function crearEfectos(ctx,salida,enJuego=false){
   const gain=id==='step'?.788+fuerza*.224:id==='land'?.69+sat(s.land??1)*.31:1
   let demora=max(0,s.delay||0)
   if(id==='stamp'&&ctx.currentTime-(ultimo.get('win')??-5)<.2)demora+=.326
-  reproducir(id,pan,gain*(s.ambiente??1)*(s.respuesta?.64:1),id==='step'?.946+fuerza*.103:s.respuesta?(s.tono||1):1,articulado?suelo:'',(articulado||id==='jump')&&descalza,demora)
+  reproducir(id,pan,gain*(s.ambiente??1)*(s.respuesta?.64:1),id==='step'?.946+fuerza*.103:s.tono||1,articulado?suelo:'',(articulado||id==='jump')&&descalza,demora,s)
  }
  function update(t,dt,s={}){
   if(parado)return
@@ -755,8 +845,10 @@ export function crearEfectos(ctx,salida,enJuego=false){
    hamaca=recorrido
   }else hamaca=impulso=0
   if(grounded&&!swim&&peldaño===null&&!planeo){
-   if(land>.1)fx('land',s)
-   else if(step)fx('step',s)
+   if(!s.pulsoCorporal){
+    if(land>.1)fx('land',s)
+    else if(step)fx('step',s)
+   }
    if(skid>.28&&speed>.26)reproducir('skid',.083,.473+.286*sat(skid),1,material(s),banador)
   }
  }

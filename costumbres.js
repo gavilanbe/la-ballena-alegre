@@ -1,3 +1,4 @@
+import {palmada,choque} from './primera-fila.js'
 import * as T from 'three'
 import {contact} from './mundo.js'
 import {prepararPicnic} from './sobremesa.js'
@@ -290,9 +291,12 @@ export function costumbres(scene,lista){
  const tela=prop(tendedero,'toalla',toalla);tela.position.y=.945;tela.visible=false
  const mesa=[-1,1].map((s,k)=>{
   const b=vecino(scene,k?16:14,233.11+s*.889,394.57,atan2(-s,.9))
+  b.p=b.actor.root.position
+  b.vozMesa={habla:true,escucha:0,mano:0,pensar:0,respirar:0,redondear:.26,pausa:0}
   b.cartas=prop(b.f.m[0],'naipes'+k,h=>naipes(h,k));b.cartas.position.y=-.032
   return b
  })
+ lista.naipes=mesa
  const baraja=prop(scene,'baraja',({caja})=>{
   caja(lino,0,0,0,.12,.038,.16,.005);caja(rojo,0,.022,0,.11,.008,.15)
  })
@@ -313,11 +317,18 @@ export function costumbres(scene,lista){
   baraja.visible=cerca
   guardan+=((tarde>.6?1:0)-guardan)*(1-exp(-dt*1.16))
   for(let k=0;k<mesa.length;k++){
-   const {actor,f,cartas}=mesa[k]
+   const {actor,f,cartas,vozMesa}=mesa[k]
+   mesa[k].llamada=false
    actor.root.visible=cerca
    if(!cerca)continue
    const dejar=suave((guardan-.22*k)/.73),turno=sin(t*1.81+k*PI)
-   actor.update(t+k,dt,{lookPitch:.205-.143*turno,lookYaw:.33*(1-2*k)})
+   // Un jugador se asoma por encima de las cartas y el otro contesta.
+   const edad=(t+12-k*2.013)%12,gesto=edad<.38&&dejar<.06&&!e
+   mesa[k].llamada=gesto&&edad<.09
+   const abrir=gesto?sin(PI*edad/.38)**2:0
+   vozMesa.abrir=abrir*(.72+.21*sin(edad*44))
+   vozMesa.asentir=.11*abrir;vozMesa.reaccion=abrir
+   actor.update(t+k,dt,{action:gesto?'talk':'idle',voz:gesto?vozMesa:null,lookPitch:.205-.143*turno-.18*abrir,lookYaw:.33*(1-2*k)})
    f.cuerpo.rotation.x+=.07+.376*sin(PI*dejar)
    brazo(f,0,-.719+.406*dejar,-.074,-1.37+.788*dejar)
    brazo(f,1,-.563-.392*turno,.159,-.783)
@@ -349,8 +360,9 @@ export function costumbres(scene,lista){
    actor.root.rotation.y=-1.025+(i===1?.148:i===9?-.226:0)+.079*sin(j+reloj*2)+despedir*1.26
    actor.update(t+j,dt,{action:bailar?'idle':'wave',actionTime:reloj-.13*j,lookPitch:i===9?-.315:-.19})
    if(bailar){
-    const palma=.5+.5*cos((reloj-(i===9?0:.027*j))*PI*2/.307)
-    for(let k=0;k<2;k++)brazo(f,k,-1.04,(1-2*k)*(.729*palma-.082),-1.01)
+    const palma=.17*(1+cos((reloj-.027*j)*PI*2/.614))+.66*palmada(reloj,j)
+    const juntar=palmada(reloj,j)
+    for(let k=0;k<2;k++)brazo(f,k,-.96-.08*palma,(1-2*k)*(.629*juntar+.1*palma-.082),-1.01)
     const pub=asistentes[j]
     if(pub.lazo){
      pub.lazo.visible=!!lista.verano?.fila?.bus
@@ -358,8 +370,7 @@ export function costumbres(scene,lista){
      f.c[1].rotation.z=.94
     }
     if(pub.cucharas){
-     const u=Math.round(reloj/.307)%4,primero=lista.verano?.fila?.jan===1
-     const golpe=(primero?u===2:u===1)?0:Math.pow(palma,3)
+     const golpe=choque(reloj,lista.verano?.fila?.jan===1)
      cucharillas(pub,golpe,1)
     }
     f.cuerpo.rotation.z=.065*sin(6.11*reloj+j)

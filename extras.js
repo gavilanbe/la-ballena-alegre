@@ -778,9 +778,12 @@ export function crearExtra(i=0,cocina=false){
     const hipZ=mix(.016*motion-.005*lean,-.207,water);
     let hipY=.521+(perfil.pierna-1)*(A+B)+.0035*breath-.007*idle*abs(drift)-.013*perfil.vuelo*motion*cos(cycle*2)
       -.013*motion+.009*stretching-.016*abs(lean)+.006*speaking*nod;
+    state.pisada=0
     for(const f of limbs){
+      const plantado=f.stance
       paso(f,phase,stride,motion,dance,dx,dz,dyaw,
         continuous&&(active>.105||shuffle>.207||moved>.0013||abs(dyaw)>.006)&&!swim&&grounded,continuous?exp(-dt*9.5):0);
+      if(plantado===false&&f.stance&&continuous&&active>.21&&!swim&&grounded)state.pisada=f.s
       const x=f.x-hipX-f.leg.position.x,z=f.z-hipZ;
       // Ajustar la pelvis antes de resolver las piernas evita estirar el muslo.
       const h=sqrt(max(.092,((A+B)*perfil.pierna-.001)**2-x*x-z*z));

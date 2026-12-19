@@ -3,7 +3,25 @@ import {invitados,senalId} from './historias.js'
 
 // La cara B dura 24 corcheas. Miramos a quienes contestan durante la
 // segunda frase. El plano habitual y los controles permanecen disponibles.
-const corchea=.307
+export const corchea=.307
+const aro=[2,4,6,9,11,16,18,19,21]
+const aplausos=[3,7,10,17,19,21,22]
+// Golpes compartidos por el audio y el esqueleto. El ensayo central queda
+// libre para la señal de Noa y la respuesta elegida de las cucharillas.
+function acento(t,lista,ancho){
+ const q=t/corchea,n=Math.round(q)
+ if(!lista.includes(n))return 0
+ const d=(q-n)*corchea
+ return Math.exp(-((Math.max(0,Math.abs(d-.014)-.024)/ancho)**2))
+}
+export const vibracion=t=>acento(t,aro,.046)
+export function palmada(t,i){
+ const grupo=i%2
+ return acento(t-(grupo?.023:0),aplausos,.071)
+}
+export function choque(t,primero){
+ return acento(t,primero?[12,13,15]:[12,14,15],.045)
+}
 export function prepararFila(a,accion){
  accion.publico=invitados(a)
  accion.pulsos=[]
@@ -12,12 +30,19 @@ export function prepararFila(a,accion){
   const notas=a.fila.jan===1?[12,13,15]:[12,14,15]
   for(const n of notas)accion.pulsos.push([n,'cucharas'])
  }
+ for(const n of aro)accion.pulsos.push([n,'pandereta'])
+ for(const n of aplausos)accion.pulsos.push([n,'palmas'])
+ accion.pulsos.push([7.4,'vozVecino'],[21.44,'vozAnahi'])
+ accion.pulsos.sort((a,b)=>a[0]-b[0])
 }
 export function escucharFila(e,audio){
  if(!e.pulsos?.length)return
  while(e.pulsos.length&&e.t>=corchea*e.pulsos[0][0]){
   const [pulso,id]=e.pulsos.shift()
-  audio.fx(id,id==='cucharas'?{pan:.2,respuesta:true,tono:pulso===15?.86:1.08}:{pan:-.22,ambiente:.79})
+  if(id==='pandereta')audio.fx(id,{pan:-.21,ambiente:pulso%4===0?.85:.57,tono:pulso%2?.938:1.04})
+  else if(id==='palmas')audio.fx(id,{pan:pulso%2?.29:-.27,ambiente:pulso<16?.36:.68,tono:pulso%2?1.08:.95})
+  else if(id.startsWith('voz'))audio.fx(id,{variante:2,pan:pulso<9?.36:-.18,ambiente:.56})
+  else audio.fx(id,id==='cucharas'?{pan:.2,respuesta:true,tono:pulso===15?.86:1.08}:{pan:-.22,ambiente:.79})
  }
 }
 export function verFila(camera,e,quieto,fov){

@@ -110,7 +110,7 @@ export function interpreta(ctx,buses,plan,offset=0){
  }
  return {parar,inicio}
 }
-export const nivelDe=(k,v)=>v**1.49*({musica:.83,ambiente:1.04,efectos:1})[k]
+export const nivelDe=(k,v)=>v**1.49*({musica:.83,ambiente:1.04,efectos:1,voces:1})[k]
 export async function renderizar(plan,niveles){
  const sr=44100,n=Math.ceil(plan.fin*sr)
  const ctx=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,n,sr)

@@ -192,7 +192,7 @@
 }
 #radioballena .ramezcla{
  grid-area:mezcla;
- align-self:stretch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ align-self:stretch;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
  color:var(--tinta);padding:12px 4px 8px;
  background:linear-gradient(100deg,#ffefc9,#f2e4bf);
  border-radius:var(--radio);border:2px solid #103944;

@@ -24,6 +24,10 @@ Las fichas del archivo enlazan las fotografías de sus autores, entre ellas la [
 
 ## Desarrollo
 
+[**Escuchar a Jan en Levante**](https://gavilanbe.github.io/la-ballena-alegre/#vecino=jan) · Pulsa **E** o toca **Hablar**. Escucha cómo contesta con las cucharillas y vuelve a oír su ritmo en la verbena. Prueba también a correr descalza desde las duchas y a parar al final de la cuesta de Poniente.
+
+Abre **Radio Ballena** con **N**. En **Efectos** puedes escuchar las voces de los amigos y los objetos por separado. El control **Voces** ajusta los gestos vocales y la respiración sin cambiar la música ni los pasos.
+
 [**Hacer una postal con Mar**](https://gavilanbe.github.io/la-ballena-alegre/#postal) · En la orilla pulsa **P** o toca **Postal**. Anahí y Mar miran a cámara a la de tres. Espera un segundo más para ver cómo se ríen. Puedes elegir una de las fotos, guardar las dos en una tira o repetir. Desde el paseo, abre **Mochila → Álbum → Primera fila → Postal con Mar**.
 
 [**Seguir el pan hasta N5**](https://gavilanbe.github.io/la-ballena-alegre/#rutina=pan) · En un verano nuevo, sigue a Àlex desde el súper. Mira qué queda en [la mesa](https://gavilanbe.github.io/la-ballena-alegre/#rutina=mesa) después de grabar otro sonido. La partida recuerda el pan y la colada de Dani.
@@ -32,11 +36,13 @@ Las fichas del archivo enlazan las fotografías de sus autores, entre ellas la [
 
 [Noa en recepción](https://gavilanbe.github.io/la-ballena-alegre/#vecino=noa) mira hacia la barrera cuando habla del autobús. En Levante, [Jan](https://gavilanbe.github.io/la-ballena-alegre/#vecino=jan) marca en silencio tu elección antes de hacer sonar las cucharillas. Para ver a Àlex con la bolsa de pan, cruza N5. Si pasas por delante de Roc, fíjate en cómo frena con los vasos.
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.24.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.25.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 
 Anahí elige el pie de apoyo al bajar de la bici, toma impulso en la pared de la piscina y se asoma por la ventana de la casita de Levante. Ejecuta `npm run actividades` para repetir los trayectos y comprobar los apoyos y las salidas.
+
+`npm run pulso` comprueba los sonidos de los apoyos, la respiración, los accesorios, la posición de las voces, la mezcla y el ritmo de la verbena a 60 y 24 Hz de simulación.
 
 Usa `npm run encuadre` para probar la cámara de conversación, los apoyos y las fotografías con teclado y pantalla táctil emulada.
 

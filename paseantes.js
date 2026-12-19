@@ -413,6 +413,7 @@ export function crearPaseantes(scene,textos){
   rutinas.avanzar(dt,p)
   for(const b of campers){
    const {p:q,actor,shadow,pose}=b,eye=camera.position
+   pose.pisada=0
    // El corte visual sigue en 64 m. Fuera de ambas zonas (jugador y cámara)
    // se acumula tiempo real hasta 1/10 s, escalonado para repartir el trabajo.
    // Al volver se procesa inmediatamente el resto antes de probar la cercanía.

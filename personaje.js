@@ -457,7 +457,7 @@ function botellin({cyl,profile,ball}){
   ball(0x90e5e3,-.004,.007,.055,.005,.005,.002);
   cyl(sea,0,.114,0,.033,.032,.029,1,0,0,0,16);
   cyl(red,0,.135,0,.019,.021,.016);
-  cyl(0xff8565,0,.151,0,.014,.015,.016);
+
 }
 function helado({box,ball}){
   box(0xe7ae6a,0,.001,0,.025,.121,.011,.005);
@@ -706,6 +706,8 @@ export function crearPersonaje() {
   },'destelloFoto');
   chispa.position.set(-.045,.037,.053);
   const drinks={drink:build(upper,bebida,'zumo'),water:build(upper,botellin,'botellin'),ice:build(upper,helado,'polo')};
+  const tapon=build(drinks.water,({cyl})=>cyl(0xff8565,0,0,0,.014,.015,.016),'tapón');
+  tapon.name='Tapón de la cantimplora';tapon.position.y=.151
   const platoArroz=build(upper,paella,'paella'),tortilla=build(upper,({profile,cyl,box,ball})=>{
     profile(ivory,0,0,0,[[0,-.024],[.092,-.024],[.129,.003],[.143,.009],[.143,.016],[.132,.016],[.104,.004],[0,.004]],1,28)
     box(0xe59a33,0,.035,0,.142,.063,.133,.013,0,.17)
@@ -913,6 +915,7 @@ export function crearPersonaje() {
     bottle.visible=tam>.022;
     bottle.scale.setScalar(tam);
     if(agua){
+      tapon.position.y=.142+.009*ease((r-.192)/.124)*ease((1.927-r)/.121)
       bottle.rotation.set(-.092-k*(.566+.028*sin(11*r)),.023,-.159-.253*k);
       extremo.set(0,.159,0);
     }else if(polo){
@@ -1450,7 +1453,7 @@ export function crearPersonaje() {
        -(.121+.096*paso.paso+.059*run)*active*cos(balancePaso-.255)+.051*lean-.081*hello-.22*yay*joy-.33*windup+.38*shoot+.09*wash*sin(clock*8),
        -.029*idle*sin(t*1.41)-.032*active*sin(swing+.186+.28*run)-.209*lean-.11*hello-.041*glide+.16*yay*beat+swimRoll+.16*shoot,'YXZ');
     if(accion?.hamaca||salidaSilla?.hamaca)upper.rotation.x-=.414*rest
-    upper.position.y=.008*(voz?.respirar||0)+.006*breath+.004*active*sin(2*swing-.88)-.013*shock;
+    upper.position.y=.014*(state.soplo||0)+.008*(voz?.respirar||0)+.006*breath+.004*active*sin(2*swing-.88)-.013*shock;
     if(climb>.0001){
       hip.position.y=lerp(hip.position.y,talon+.353-.5*peldaño+.023*vaiven**2,climb);
       hip.position.x=lerp(hip.position.x,-.013*vaiven,climb);
@@ -1511,7 +1514,7 @@ export function crearPersonaje() {
     head.rotation.x+=.224*casita*(1-ventana)-.129*ventana+.151*poste+.151*llegadaBola
     head.rotation.y+=ventana*.172*sin(3*clock)+.168*casita*(1-ventana)
     head.rotation.z+=.119*ventana
-    head.rotation.x+=.119*frio-.193*mar.aire+.193*mar.flecha+.79*limpiar-.127*mar.recuperar
+    head.rotation.x+=.042*(state.soplo||0)+.119*frio-.193*mar.aire+.193*mar.flecha+.79*limpiar-.127*mar.recuperar
     head.rotation.z-=.215*mar.aire+.146*limpiar
     head.rotation.y-=.198*limpiar
     head.rotation.x+=.279*reajuste-.087*secarse+.133*agarrar;
