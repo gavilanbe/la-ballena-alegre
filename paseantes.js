@@ -3,6 +3,7 @@ import {equiparVecino,gesticular,saludo,costumbres} from './costumbres.js'
 import * as T from 'three'
 import {floorAt,resolve,clamp} from './fisica.js'
 import {crearExtra} from './extras.js'
+import {controlEntrada} from './barreras.js'
 import {contact} from './mundo.js'
 
 const {abs,min,max,cos,sin,atan2,exp}=Math
@@ -83,7 +84,7 @@ function visible(p,q,d){
 function iniciar(b,scene,say,i,shadow){
  const actor=crearExtra(i),p=actor.root.position,rand=rng(i)
  const s=i===6||i===15?0:i===2?b.path.L*.722:i===3?b.path.L*.26:((i*.381966+.051)%1)*b.path.L
- const eyes=b.wet?.74:i===23?1.54:[0,4,7,9,13,22].includes(i)?1.02:1.29
+ const eyes=b.wet?.74:actor.altura
  b.path.at(s,p)
  b.i=i;p.y=suelo(b,p.x,p.z)
  b.path.at(s+.35,ahead)
@@ -136,8 +137,12 @@ function avanzar(b,dt,p,camera,playerVX,playerVZ){
   if(b.rest>0)b.rest=max(0,b.rest-dt)
   else if((b.breakIn-=dt)<=0){
    b.pauseType=wet?'swim':rand()<.18?'stretch':rand()<.53?'look':'idle'
+   if(b.actor.tipo==='curioso')b.pauseType='look'
+   if(b.actor.tipo==='cuidado'||b.actor.tipo==='ligero')b.pauseType='idle'
    b.rest=wet?1.52+rand()*1.73:b.pauseType==='stretch'?4.48:b.pauseType==='look'?3.45:1.88+rand()*2.38
    b.breakIn=(wet?16:9)+rand()*(wet?14:10)
+   if(b.actor.tipo==='ligero'){b.rest*=.47;b.breakIn*=1.33}
+   if(b.actor.tipo==='curioso')b.breakIn*=.79
   }
  }
  if((b.paceIn-=dt)<=0){
@@ -311,6 +316,17 @@ function avanzar(b,dt,p,camera,playerVX,playerVZ){
  const pitch=atan2(q.y+b.eyes-p.y-(p.y<-.3?.86:1.34),max(.51,d))
  pose.lookYaw=ease(pose.lookYaw,clamp(glance,-.97,.97),6.2,dt)
  pose.lookPitch=ease(pose.lookPitch,clamp(pitch*b.att+(b.rest>0?.033:0),-.43,.39),5.2,dt)
+ // Los avisos y el cruce predicho preceden al movimiento lateral.
+ if(b.i===3){
+  const cruce=sameHeight&&!chat&&(b.alerta>.1||b.bypass||eyeToEye&&pace>.45&&d<2.8)
+  const cubrir=cruce?clamp((3.1-d)*.75,0,1):0
+  pose.proteger=ease(pose.proteger||0,cubrir,cubrir>.1?11:3.3,dt)
+ }
+ if(b.i===23){
+  // Conservar la mirada en los vasos durante el asentamiento del líquido.
+  const frena=clamp((-pose.accel-.39)/1.44,0,1)
+  pose.vasos=ease(pose.vasos||0,frena,frena>(pose.vasos||0)?11:2.55,dt)
+ }
  const act=wet?'swim':chat?'talk':b.greeting>=0?'wave':b.rest>0&&b.speed<.28?b.pauseType:'idle'
  pose.actionTime=act===pose.action?pose.actionTime+dt:0
  pose.action=act
@@ -383,7 +399,7 @@ export function crearPaseantes(scene,textos){
    const entraEnDuo=campers.duo&&(distance<8||(q.x-242.28)**2+(q.z-251.25)**2<6.4||q.distanceToSquared(eye)<8)
    const enMedio=action?.historia&&!conAnahi&&(distance<7||q.distanceToSquared(action.vecino.p)<6.25||q.distanceToSquared(eye)<3.65)
    const opaco=conAnahi||!enMedio&&!entraEnDuo&&!atLens&&!cruza&&distance>.36*.36
-   const vista=q.distanceToSquared(eye)<64*64
+   const cam2=q.distanceToSquared(eye),vista=cam2<64*64
    b.factor=ease(b.factor,opaco?1:0,opaco?6.7:23,dt)
    b.f.mesh.material.opacity=b.factor
    if(b.obj)b.obj.visible=b.factor>.57&&(b.i!==2||!b.tendida)
@@ -391,6 +407,15 @@ export function crearPaseantes(scene,textos){
    actor.root.visible=show
    shadow.visible=show&&!b.wet&&b.factor>.34
    if(!show)continue
+   const k=clamp((14*14-cam2)/(14*14-4*4),0,1)
+   pose.detalle=conAnahi?1:k*k*(3-2*k)
+   const v=conAnahi?action.turno:null
+   if(b.i===1){
+    const u=v?.barrera==null?-2:v.t-v.barrera
+    const a=clamp((u+.42)/.42,0,1)*clamp((.81-u)/.48,0,1)
+    pose.bus=a*a*(3-2*a)
+    pose.hacia=wrap(atan2(controlEntrada.x-q.x,controlEntrada.z-q.z)-b.yaw)
+   }
    actor.update(t+3.173*b.i,dt,pose)
    gesticular(b,t,conAnahi?action:null,campers.verano)
    shadow.position.copy(q);shadow.position.y+=.018

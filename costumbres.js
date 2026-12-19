@@ -35,7 +35,7 @@ function bandeja({tubo,caja,bola}){
  for(let s of [-1,1]){
   tubo(s<0?rojo:verde,.052,[s*.113,.023,-.043],[s*.113,.16,-.043],13)
   tubo(lino,.057,[s*.113,.16,-.043],[s*.113,.171,-.043],13)
-  tubo(rojo,.006,[s*.113,.17,-.043],[s*.137,.245,-.03])
+  tubo(rojo,.006,[s*.113,.17,-.043],[s*.137,.232,-.009])
   bola(oro,s*.11,.054,.084,.085,.043,.039)
  }
 }
@@ -74,16 +74,16 @@ function detalleAmigo(b){
   })
  }
 }
-function cucharillas(b,golpe,ritmo){
+function cucharillas(b,golpe,ritmo,ensayo=0){
  const peso=suave(ritmo)
  const {f}=b
- brazo(f,0,-.43-.18*peso+.12*golpe,-.216,-.83-.362*peso+.31*golpe)
+ brazo(f,0,-.43-.18*peso+.12*golpe+.11*ensayo,-.216,-.83-.362*peso+.31*golpe+.21*ensayo)
  brazo(f,1,-.38-.26*peso,.202,-.642-.478*peso)
  for(let j=0;j<2;j++){
   const m=b.cucharas[j]
   m.quaternion.copy(f.m[0].quaternion).premultiply(f.c[0].quaternion).premultiply(f.h[0].quaternion)
   m.quaternion.premultiply(f.cuerpo.quaternion).invert()
-  m.rotateY(.54);m.rotateX((j?1:-1)*(.259-golpe*.165)-.187)
+  m.rotateY(.54);m.rotateX((j?1:-1)*(.259-golpe*.165-ensayo*.062)-.187+.197*ensayo)
  }
 }
 function huesos(actor){
@@ -104,18 +104,42 @@ export function equiparVecino(b){
  if(b.i===3){b.say=b.original='¡Huele a pan! Me llevo dos barras a la tienda de N5.';b.obj=prop(f.m[0],'pan',pan)}
  if(b.i===2){b.say=b.original='Antes de ir a la fuente tengo que tender la toalla de rayas.';b.obj=prop(f.m[0],'toalla',toalla);b.obj.scale.set(.42,.79,.84);b.obj.position.y=-.192}
  if(b.i===12){b.say=b.original='¡Encontré las gafas de la cinta amarilla! Estaban en la tumbona.';b.obj=prop(f.m[0],'gafas',gafas)}
- if(b.i===23){b.obj=prop(f.m[0],'bandeja',bandeja);b.obj.position.set(.103,.024,.021)}
+ if(b.i===23)b.obj=prop(f.m[0],'bandeja',bandeja)
 }
-const q=new T.Quaternion()
+// El centro de cada muñeca queda bajo un extremo de la bandeja.
+// Resolver en el plano vertical del hombro deja la bandeja horizontal
+// aunque el camarero frene o incline el tronco para mirar los vasos.
+const q=new T.Quaternion(),palma=new T.Vector3(),eje=new T.Vector3(1,0,0)
+const arriba=new T.Vector3(0,1,0),bandejaLocal=new T.Quaternion()
+function sujetarBandeja(b,t,intensidad){
+ const {f,obj,pose}=b,mirar=pose.vasos||0
+ const avance=.261-.009*mirar,altura=-.157+.004*mirar+.006*intensidad*sin(t*5)
+ // Seguir sólo el rumbo del pecho. El cabeceo y la caída de los
+ // hombros se compensan de manera independiente en cada codo.
+ bandejaLocal.copy(f.cuerpo.quaternion).invert().multiply(q.setFromAxisAngle(arriba,f.cuerpo.rotation.y))
+ for(let j=0;j<2;j++){
+  const h=f.h[j],c=f.c[j],m=f.m[j]
+  const a=-c.position.y,d=-m.position.y
+  palma.set(j?.165:-.165,altura,avance).applyQuaternion(bandejaLocal)
+  palma.y/=f.cuerpo.scale.y
+  palma.x-=h.position.x;palma.z-=h.position.z
+  const l=min(a+d-.0001,palma.length())
+  const angulo=atan2(-hypot(palma.x,palma.z),-palma.y)
+  const flex=-Math.acos((l*l-a*a-d*d)/(2*a*d))
+  const hombro=angulo+Math.acos((a*a+l*l-d*d)/(2*a*l))
+  h.rotation.set(hombro,atan2(palma.x,palma.z),0,'YZX')
+  c.rotation.set(flex,0,0,'ZXY')
+  m.quaternion.copy(c.quaternion).premultiply(h.quaternion).invert().multiply(bandejaLocal)
+  m.quaternion.multiply(q.setFromAxisAngle(eje,-PI/2))
+ }
+ obj.position.set(.165,-.055,.061)
+ obj.rotation.set(PI/2,0,0)
+}
 export function gesticular(b,t,escena,verano){
  const {f,pose,i}=b
- const act=pose.action,libre=act==='idle'||act==='look',intensidad=min(1,pose.speed/1.26)
- const prisa=i===10?1.32:i===3?.79:i%3===0?1.12:i%4===0?.735:.99
- if(libre){
-  f.cuerpo.rotation.x+=intensidad*(prisa-1)*.243
-  f.cuerpo.position.y=.034+intensidad*.011*(prisa-.66)*sin(t*12.7+i)
-  for(const brazo of f.h)brazo.rotation.x*=prisa
- }
+ const intensidad=min(1,pose.speed/1.26)
+ // Las familias de paso se resuelven en el esqueleto, antes de colocar
+ // los objetos. Evitar alterar la postura después de resolver los pies.
  if(b.lazo){
   const n=verano?.fila
   b.lazo.visible=!!(n?.bus&&b.factor>.62)
@@ -130,19 +154,35 @@ export function gesticular(b,t,escena,verano){
   const golpe=escena&&escena.golpe>=0?exp(-9*escena.golpe):0
   // Levantar la mano durante la anticipación y bajarla al finalizar el compás.
   const muestra=escena?.turno?.yo.mano||0
-  cucharillas(b,golpe,.13+.87*muestra)
+  const v=escena?.turno
+  let ensayo=0
+  if(v?.ensayo)for(const u of v.ensayo){
+   const d=v.t-u-.186
+   if(d>-.128&&d<.147)ensayo=suave((d+.128)/.128)*suave((.147-d)/.147)
+  }
+  b.ensayo=ensayo
+  cucharillas(b,golpe,.13+.87*muestra,ensayo)
   for(const m of b.cucharas)m.visible=b.factor>.62
  }
  if(!b.obj)return
  const alza=b.tender||0
- if(i===23)brazo(f,0,-.45,-.29,-1.27)
+ if(i===23)return sujetarBandeja(b,t,intensidad)
+ const cubrir=pose.proteger||0
+ if(i===3){
+  // Adelantar la bolsa y recogerla contra el centro del pecho. La
+  // segunda mano queda libre para saludar fuera del cruce.
+  brazo(f,0,-.26-.16*cubrir-.097*sin(t*7.3)*intensidad*(1-cubrir),-.31+.53*cubrir,-.44-.86*cubrir)
+  f.h[0].rotation.y=.34*cubrir
+  f.cuerpo.rotation.y+=.21*cubrir
+ }
  else brazo(f,0,-.212-.132*sin(t*7.3)*intensidad-1.42*alza,-.376,-.275-.528*alza)
  b.obj.quaternion.copy(f.m[0].quaternion).premultiply(f.c[0].quaternion).premultiply(f.h[0].quaternion)
  b.obj.quaternion.premultiply(f.cuerpo.quaternion).invert()
- if(i===23){
-  q.copy(f.m[0].quaternion).premultiply(f.c[0].quaternion).premultiply(f.h[0].quaternion).invert()
-  b.obj.position.set(.096,.012,.019).applyQuaternion(q)
- }else if(i===3)b.obj.rotation.x+=.151*sin(t*5.7)*intensidad
+ if(i===3){
+  b.obj.position.set(0,-.016,0)
+  b.obj.rotateX(.118*sin(t*5.7)*intensidad*(1-cubrir)-.114*cubrir)
+  b.obj.rotateZ(.185*cubrir)
+ }
 }
 // Cada voz vuelve sobre lo que contó en el primer encuentro.
 // La acción o la hora cambia el remate de la frase.

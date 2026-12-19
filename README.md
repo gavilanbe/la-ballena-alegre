@@ -24,7 +24,9 @@ Las fichas del archivo enlazan las fotografías de sus autores, entre ellas la [
 
 ## Desarrollo
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.21.1**. Requiere WebGL 2.
+[Noa en recepción](https://gavilanbe.github.io/la-ballena-alegre/#vecino=noa) mira hacia la barrera cuando habla del autobús. En Levante, [Jan](https://gavilanbe.github.io/la-ballena-alegre/#vecino=jan) marca en silencio tu elección antes de hacer sonar las cucharillas. Para ver a Àlex con la bolsa de pan, cruza N5. Si pasas por delante de Roc, fíjate en cómo frena con los vasos.
+
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.22.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 

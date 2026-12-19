@@ -87,10 +87,17 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto,senal,pas
   pendientes=[];transcurrido=0;actual.golpe=-1
   audio.fx('finConversacion')
   const notas=compases[n],fin=notas?.at(-1)
-  const espera=notas?.length?fin+.368:typeof n==='number'?(partida.tomas?.[n]?1.58:.86):0
+  // Jan marca en el aire el ritmo elegido. El ensayo no añade sonido,
+  // ni tiene reloj aparte que pueda quedar en marcha tras cerrar el diálogo.
+  const ensayo=notas?.length===3?1.228:0
+  const espera=notas?.length?ensayo+fin+.368:typeof n==='number'?(partida.tomas?.[n]?1.58:.86):0
   const toma=n===23&&(k==='levante'||k==='plaza')
   iniciarVoces(actual,texto,replica,toma?1.648:espera)
   const v=actual.turno
+  if(k==='noa'){
+   const palabra=texto.search(/barrera|\bbus\b|autobús|parada|desde la entrada|ha pasado de largo/i)
+   if(palabra>=0)v.barrera=v.inicio+v.otra.total*palabra/texto.length
+  }
   pausa=0
   if(k==='orilla'&&replica){
    v.inicio=v.ella.total+1.184
@@ -109,8 +116,9 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto,senal,pas
    return icon('music')+({0:'Timbre de N5',2:'Campanilla',23:sonidoParque(partida)})[n]+(partida.tomas?.[n]?(n===0?' + respuesta':' + llaves'):'')
   }
   if(!notas)return ''
-  v.finRitmo=fin+.186
-  pendientes.unshift(...notas.map((u,i)=>[u+.186,'ritmo',i]))
+  if(ensayo)v.ensayo=notas
+  v.finRitmo=ensayo+fin+.186
+  pendientes.unshift(...notas.map((u,i)=>[ensayo+u+.186,'ritmo',i]))
   return 'Cucharillas <span>'+notas.map((v,i)=>'<i style="margin-left:'+(i?32*(v-notas[i-1]):0)+'px"></i>').join('')+'</span>'
  }
  function quietud(){

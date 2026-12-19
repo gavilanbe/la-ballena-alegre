@@ -39,7 +39,7 @@ export function crearExpresion(cabeza,anahi=false){
  }
  const boca=anahi?tira(50,10):tira(24,9)
  const lados=[-1,1].map(s=>({s,iris:anahi?tira(24,8):null,ojo:tira(anahi?26:20,8),ceja:tira(14,2),reflejo:tira(10,2),luz:tira(8,2),
-  mejilla:anahi?null:tira(16,7),pecas:anahi?null:[tira(8,2),tira(8,2),tira(8,2)]}))
+  borde:anahi?null:tira(20,3),mejilla:anahi?null:tira(16,7),pecas:anahi?null:[tira(8,2),tira(8,2),tira(8,2)]}))
  const coords=new Float32Array(3*cantidad),normales=new Float32Array(3*cantidad),color=new Float32Array(3*cantidad)
  geo.setIndex(caras)
  for(const [k,a] of [['position',coords],['normal',normales],['color',color]])
@@ -159,7 +159,7 @@ export function crearExpresion(cabeza,anahi=false){
    punto(ix+5,x,superior-d-dy*.04,z,P.interior)
    punto(ix+6,x,superior-d,z,P.interior,P.marfil,blanco*(1-.21*campanaCentro(u)))
    punto(ix+7,x,superior-d*.116,z,P.interior,P.marfil,blanco)
-   punto(ix+8,x,superior,z,P.labio)
+   punto(ix+8,x,superior+.0016*f,z,P.labio,P.rosa,.29)
    punto(ix+9,x,superior+labio*(.78+.17*sin(a*12)),z,P.rosa,P.labio,.14)
   }
  }
@@ -182,7 +182,7 @@ export function crearExpresion(cabeza,anahi=false){
    const lengua=suave((apertura-.235)/.51)*max(0,1-1.6*u2)
    const diente=dientes*suave((.88-Math.abs(u))/.34)
    const z=.00152+.0013*f
-   punto(ix,x,bajo,z,P.labio)
+   punto(ix,x,bajo-.0029*f,z,P.rosa,P.piel,.19)
    punto(ix+1,x,bajo+espesor*.101,z,P.labio,P.lengua,lengua*.74)
    punto(ix+2,x,bajo+espesor*(.143+.158*lengua),z,P.labio,P.lengua,lengua)
    punto(ix+3,x,bajo+espesor*(.186+.167*lengua),z,P.labio,P.interior,labio)
@@ -190,11 +190,11 @@ export function crearExpresion(cabeza,anahi=false){
    punto(ix+5,x,superior-espesor*(.086+.197*diente),z,P.labio,P.interior,labio)
    punto(ix+6,x,superior-espesor*(.057+.175*diente),z,P.labio,P.diente,diente)
    punto(ix+7,x,superior-espesor*.038,z,P.labio,P.diente,diente)
-   punto(ix+8,x,superior,z,P.labio)
+   punto(ix+8,x,superior+.0016*f,z,P.labio,P.rosa,.29)
   }
  }
  function ojos(l,abre,dx,dy,alegria,ceja,inclina,curiosa){
-  const {s,ojo,ceja:b,reflejo,luz}=l
+  const {s,ojo,ceja:b,reflejo,luz,borde}=l
   const cx=s*.105+dx,cy=-.006+dy+.002*alegria
   const ancho=.0267+.0026*(1-abre),alto=.0049+.0392*abre
   const arco=(1-abre)*(.0067+.008*alegria)
@@ -214,6 +214,12 @@ export function crearExpresion(cabeza,anahi=false){
    punto(base+5,x,inferior+altura*.56,relieve,P.iris)
    punto(base+6,x,inferior+altura*.877,relieve,P.iris)
    punto(base+7,x,inferior+altura,relieve,P.borde)
+   // El contorno de Mar acompaña el parpadeo hasta quedar en un arco.
+   const k=borde.indice+3*j,y0=inferior+altura
+   const grosor=f*(.0049+.0021*s*u)*pupila
+   punto(k,x,y0-.0031*f,relieve+.0004,P.pestana)
+   punto(k+1,x,y0+.26*grosor,relieve+.0004,P.borde,P.pestana,.54)
+   punto(k+2,x,y0+grosor,.0018,P.piel,P.parpado,.63)
   }
   ovalo(reflejo,cx-.0065,cy+alto*.374,.0078,.0076*pupila,.008*pupila,P.brillo)
   ovalo(luz,cx+.008,cy-alto*.3,.0075,.0031*pupila,.0033*pupila,P.brillo)

@@ -2,6 +2,7 @@ import * as T from 'three'
 
 // Las dos hojas verdes permanecen abiertas en horario de verano. Las barras
 // del control responden al paso por cada carril, también al volver a salir.
+export const controlEntrada={x:233.36,z:192.622}
 export function crearBarreras(scene){
  const dos=[],mat=new T.MeshLambertMaterial({vertexColors:true})
  const cubo=new T.BoxGeometry(),eje=new T.CylinderGeometry(.5,.5,1,16).rotateX(Math.PI/2)
@@ -36,7 +37,7 @@ export function crearBarreras(scene){
   geo.setIndex(indices)
   const mesh=new T.Mesh(geo,mat)
   mesh.name=k>0?'Barrera de entrada':'Barrera de salida'
-  mesh.position.set(x,1.158,192.622)
+  mesh.position.set(x,1.158,controlEntrada.z)
   mesh.receiveShadow=true;scene.add(mesh)
   const luz=new T.Mesh(lector,new T.MeshBasicMaterial({color:0xe74a25}))
   luz.name='Testigo del paso'
@@ -50,7 +51,7 @@ export function crearBarreras(scene){
   let suena=false
   for(const a of dos){
    const {mesh,luz,k}=a
-   const dx=Math.abs(p.x-(k>0?233.36:236.71)),dz=Math.abs(p.z-192.64)
+   const dx=Math.abs(p.x-(k>0?controlEntrada.x:236.71)),dz=Math.abs(p.z-192.64)
    const abrir=dx<(a.abierta?2.54:1.946)&&dz<(a.abierta?7.25:5.86)
    if(abrir&&!a.abierta&&t-ultimo>2.7&&dz>1.3){ultimo=t;suena=true}
    a.abierta=abrir
