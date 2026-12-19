@@ -337,7 +337,7 @@ function servicio(t,r){
   b('#c38c41',-1.297,.599,z-.258,.019,.735,.029)
  }
  b(mar,-1.326,.203,-.38,.139,.133,12.207)
- b(acero,-1.937,1.02,-.38,1.573,.115,12.25)
+ b(acero,-2.015,1.02,-.38,1.417,.115,12.25)
  for(let i=0;i<=12;i++){
   const z=-6.414+i
   b(gris,-1.088,.826,z,.526,.053,.068)
@@ -392,6 +392,10 @@ function servicio(t,r){
  }
  b(roble,-3.117,.204,4.116,.88,.156,1.3)
  // Caja registradora, rollo, pequeña pantalla, bebidas y cestas de pan.
+ // Platillo del cambio junto al final de las guías.
+ b(acero,-.853,.948,5.261,.131,.098,.096)
+ red(mar,-.853,1.002,5.261,.125,.016)
+ red('#f4dfa4',-.853,1.012,5.261,.109,.006)
  b('#ded7bb',-1.79,1.214,4.698,.654,.25,.71)
  b(tinta,-1.767,1.367,4.698,.472,.082,.608)
  for(let a=0;a<5;a++)for(let j=0;j<6;j++)b(j===5?rojo:lino,-1.941+a*.083,1.424,4.484+j*.087,.067,.041,.073)
@@ -557,9 +561,16 @@ export function crearBandeja(scene){
   t.caja(mar,0,.049,i*.213,.703,.047,.018)
  }
  t.caja(alba,.306,.042,0,.057,.014,.254)
- t.caja(acero,.304,.053,0,.017,.013,.21)
- t.bola(acero,.304,.055,.116,.039,.017,.071)
  t.unir('Bandeja verde',pintura,false)
+ t.caja(acero,-.19,.051,-.168,.163,.012,.014)
+ t.caja(mar,-.225,.052,-.168,.116,.016,.019)
+ t.bola(acero,-.092,.052,-.168,.068,.016,.042)
+ const cubierto=t.unir('Cubierto',pintura,false)
+ const cobro=taller(scene),[cx,cz]=self(-.853,5.261)
+ cobro.red('#fab631',0,0,0,.046,.006)
+ cobro.red('#ffde81',0,.003,0,.036,.002)
+ const cambio=cobro.unir('Moneda en el platillo',pintura,false)
+ cambio.position.set(cx,1.018,cz);cambio.visible=false
  const opciones=[]
  for(let id=0;id<6;id++){
   const j=id>>1
@@ -567,12 +578,13 @@ export function crearBandeja(scene){
   opciones.push(t.unir('Plato '+id,pintura,false))
  }
  function dibujar(x,y,z,a,eleccion,edad,comiendo){
+  cubierto.visible=!comiendo;grupo.scale.setScalar(1)
   grupo.visible=true;grupo.position.set(x,y,z);grupo.rotation.y=a
   for(let i=0;i<6;i++){
    const j=i>>1,o=opciones[i]
-   o.visible=eleccion[j]===i&&!(comiendo&&j===1)
+   o.visible=eleccion[j]===i
    o.position.y=j===eleccion.length-1?.144*(1-Math.min(1,edad/.287))**2:0
   }
  }
- return {dibujar,ocultar(){grupo.visible=false}}
+ return {dibujar,cobrar(v){cambio.visible=v},devolver(){cubierto.visible=true},guardar(y,k){grupo.position.y=y;grupo.scale.setScalar(k)},ocultar(){grupo.visible=cambio.visible=false}}
 }

@@ -1,3 +1,5 @@
+import {gesto,moneda,casete,manoCinta,pulgarCinta} from './manos.js'
+import {tiempos,camaraLista,pulso,hundir,campana,trago,alturaGrifo,presionGrifo} from './contactos.js'
 import {crearArticulaciones,acabados,patron,pliegues,crearCarga} from './confeccion.js';
 import {caraAnahi,sien,melena,movimientoPelo,piel as skin} from './anahi.js';
 import {crearTransiciones} from './transiciones.js';
@@ -716,9 +718,13 @@ export function crearPersonaje() {
     for(let i=0;i<5;i++)ball(i%2?0xa4b942:0xcf4029,.092*cos(i),.024,.091*sin(i),.023)
    },'tortilla')
   platoArroz.visible=tortilla.visible=false
-  const apoyoBandeja=new T.Object3D()
+  const pago=build(limbs[1].wrist,moneda,'moneda')
+  pago.name='Moneda del self-service';pago.position.set(-.01,-.003,.094);pago.visible=false
+  camera.name='Cámara de Anahí'
+  for(const [id,m] of Object.entries(drinks))m.name='Bebida · '+id
   let plate=platoArroz
   const spoon=build(upper,cuchara,'cuchara');
+  spoon.name='Cuchara de Anahí'
   const arroz=build(spoon,bocado,'bocado');
   arroz.position.set(.154,.019,0);
   let bottle=drinks.drink,relojObjeto=0;
@@ -730,7 +736,36 @@ export function crearPersonaje() {
     for(const tipo of (limb.s<0?['foto','vaso','palo','cuchara','plato']:['foto','plato'])){
       limb.punos[tipo]=build(null,tools=>agarre(tools,tipo,limb.s),'agarre'+tipo+limb.s);
     }
+    for(const tipo of ['borde','indice','pinza','barra','agua']){
+      limb.punos[tipo]=build(null,tools=>gesto(tools,tipo,limb.s),'gesto'+tipo+limb.s)
+    }
     limb.fuerza=0;
+  }
+  const conReloj=limbs[0],pulsera=limbs[1]
+  const lector=build(conReloj.wrist,casete,'lectorAnahi')
+  lector.name='Grabadora de Anahí';lector.position.set(.008,.045,.054);lector.visible=false
+  const tecla=build(lector,({box,ball})=>{
+    box(0xe93931,0,0,0,.026,.015,.029,.004)
+    ball(0xffcd83,0,.0073,0,.006,.001,.006)
+  },'teclaAnahi')
+  tecla.name='Tecla de la grabadora'
+  const pulgar=build(conReloj.wrist,pulgarCinta,'pulgarCinta')
+  pulgar.visible=false
+  conReloj.punos.cinta=build(null,manoCinta,'manoCinta')
+  let escuchar=0
+  function moverGrabadora(dt,state){
+    const ocupada=state.activa&&state.activa.type!=='bell'||state.cameraTime>=0||state.swim||state.greeting>=0
+    escuchar=ocupada?0:clamp(escuchar+(state.grabadora?dt/.314:-dt/.254))
+    lector.visible=pulgar.visible=escuchar>.04
+    if(!lector.visible)return
+    const f=ease(escuchar),presion=state.botonCinta||0
+    tocar(conReloj,f,-.229,state.bike?.969:.894,.263,-.246,.244)
+    const k=ease((escuchar-.05)/.49)
+    lector.scale.setScalar(k);pulgar.scale.setScalar(k)
+    if(escuchar>.15)conReloj.palma.geometry=conReloj.punos.cinta
+    tecla.position.set(.03,.04-.009*presion,-.055)
+    pulgar.position.set(.006,.029-.015*presion,.009)
+    pulgar.rotation.x=-.235*(1-presion)
   }
   // Todos los cálculos se hacen en el espacio del torso, antes de
   // actualizar las matrices de la escena. No se asignan vectores por fotograma.
@@ -801,7 +836,7 @@ export function crearPersonaje() {
     limb.tipoMano=tipo;
     limb.objeto=objeto;
   }
-  function llevarObjeto(t,clock,action,cameraTime,picture,meal,sip){
+  function llevarObjeto(t,clock,action,cameraTime,picture,meal,sip,servicio){
     const der=limbs[0],izq=limbs[1];
     der.fuerza=izq.fuerza=0;
     camera.visible=plate.visible=spoon.visible=bottle.visible=false;
@@ -810,16 +845,16 @@ export function crearPersonaje() {
     const foto=picture===peso,comida=!foto&&meal===peso;
     if(foto&&(action==='photo'||cameraTime>=0))relojObjeto=cameraTime>=0?cameraTime:clock;
     else if(comida?action==='meal':!!drinks[action])relojObjeto=clock;
-    const r=relojObjeto,duracion=foto?.86:2.24;
+    const r=comida&&servicio?.saliendo?servicio.tComida:relojObjeto,duracion=foto?.86:2.24;
     const fuerza=ease((peso-.027)/.57)*ease((duracion-r)/.128);
-    const escala=ease((peso-.604)/.306)*ease((duracion-.131-r)/.07);
+    const escala=ease((peso-.604)/.306)*ease((duracion-(foto?.045:.131)-r)/.07);
     const visible=escala>.022;
     if(foto){
-      const subir=ease((r-.081)/.206)*ease((.717-r)/.219);
+      const subir=camaraLista(r);
       camera.visible=visible;
       camera.scale.setScalar(escala);
       camera.position.set(0,.229+.337*subir,.243+.051*subir+.012*sin(pi*subir));
-      const clic=ease((r-.346)/.047)*ease((.475-r)/.076);
+      const clic=pulso(r,tiempos.disparo-.009,tiempos.disparo,.459,.535);
       camera.rotation.set(.144*(1-subir)-.013*clic,.012*sin(t*4),-.021*sin(r*9)+.033*clic);
       chispa.visible=clic>.006;
       chispa.scale.setScalar(clic);
@@ -827,6 +862,28 @@ export function crearPersonaje() {
       return;
     }
     puntoLabio.set(0,-.106,.238).applyQuaternion(head.quaternion).add(head.position);
+    if(comida&&servicio){
+      // La cuchara recorre el mantel, el centro del plato y la boca.
+      const k=ease((r-.071)/.194)*ease((2.12-r)/.256)
+      const recoger=pulso(r,.264,.591,1.61,1.988)
+      const subir=pulso(r,.63,1.078,1.236,1.64)
+      const q=servicio.soporte
+      const x=lerp(-.092,.029,recoger),y=lerp(.066,.123,recoger)+.051*sin(pi*recoger),z=lerp(-.168,-.075,recoger)
+      const dx=q.x-root.position.x,dz=q.z-root.position.z,a=root.rotation.y
+      invHip.copy(hip.quaternion).invert();invUpper.copy(upper.quaternion).invert()
+      ayuda.set(dx*cos(a)-dz*sin(a)+x,q.y-root.position.y+y,dx*sin(a)+dz*cos(a)+z)
+       .sub(hip.position).applyQuaternion(invHip).sub(upper.position).applyQuaternion(invUpper)
+      spoon.visible=r>.065&&r<2.1
+      spoon.scale.setScalar(1)
+      spoon.rotation.set(.019,.48*recoger-.22*subir,.19*subir-.12*recoger*(1-subir))
+      extremo.set(.154,.014,0).applyQuaternion(spoon.quaternion)
+      spoon.position.copy(ayuda).lerp(puntoLabio,subir).sub(extremo)
+      spoon.position.y+=.042*sin(pi*subir)
+      const porcion=pulso(r,.486,.62,1.127,1.27)
+      arroz.visible=porcion>.02;arroz.scale.setScalar(porcion)
+      coger(der,spoon,'cuchara',k)
+      return
+    }
     if(comida){
       // La mano de la pulsera lleva el plato y la del reloj recoge el arroz.
       const servir=ease((r-.12)/.238)*ease((2.182-r)/.374);
@@ -988,7 +1045,7 @@ export function crearPersonaje() {
   let borde=0,llegada='',salidaSilla=null,relojMano=0,retirada=1,agarreVaso=0;
   let lastX=0,lastZ=0,lastStep=.22,lastPhase=0;
   function reset(externo=true){
-    if(externo){transito=0;enSillin=false;bicicleta.visible=false;
+    if(externo){escuchar=0;lector.visible=pulgar.visible=pago.visible=camera.visible=spoon.visible=bottle.visible=plate.visible=false;transito=0;enSillin=false;bicicleta.visible=false;
       for(const l of limbs)l.palma.geometry=l.punos.libre;
     }
     for(const k in weights)weights[k]=0;
@@ -1014,9 +1071,15 @@ export function crearPersonaje() {
         ball(skin,x,-.025,.058,.015,.029,.017,-.26);
         ball(skin,x,-.049,.045,.014,.013,.024);
       }
-      ball(skin,-s*.035,-.028,.013,.021,.027,.02,.08);
+      if(s<0)ball(skin,-s*.035,-.028,.013,.021,.027,.02,.08);
     },'manillar'+s);
   }
+  const timbre=build(pulsera.wrist,({ball})=>{
+    ball(skin,-.018,-.003,.009,.034,.02,.019,0,.477)
+    ball(skin,-.048,-.006,.025,.023,.016,.018,0,.37)
+  },'pulgarTimbre')
+  timbre.name='Pulgar del timbre';timbre.visible=false
+  timbre.position.set(-.031,-.018,.021)
   function encajar(inicio,medio,fin,meta,orientacion,l1,l2,x,y,z){
     ejeBrazo.subVectors(meta,inicio.position);
     const d=max(Math.abs(l1-l2)+.0001,min(l1+l2-.0001,ejeBrazo.length()));
@@ -1034,13 +1097,16 @@ export function crearPersonaje() {
   function montarBici(t,dt,state,talon){
     const datos=bicicleta.userData,entrada=!bicicleta.visible;
     if(entrada){
-      reset(false);abrirMano(0);montaje=0;
+      pago.visible=false;reset(false);abrirMano(0);montaje=0;
       pole.visible=plate.visible=spoon.visible=bottle.visible=camera.visible=false;
       bicicleta.visible=true;
     }
     const rumbo=root.rotation.y;
     const atras=((state.vx||0)*sin(rumbo)+(state.vz||0)*cos(rumbo))<-.012;
     datos.montar(dt,state,entrada,atras);
+    const presion=state.pulsacion||0
+    timbre.position.set(-.031-.009*presion,-.018-.007*presion,.021)
+    timbre.rotation.y=-.693*(1-presion)+.087*presion
     montaje+=dt;
     const subir=1-ease(montaje/.336);
     const {avance,pedal,giro,fuerza,apoyo}=datos;
@@ -1127,8 +1193,10 @@ export function crearPersonaje() {
     const talon=trajePuesto?pieAlto:.1225;
     const cambia=!!state.bike!==enSillin;
     if(cambia)guardarPostura(!!state.bike,state);
+    timbre.visible=!!state.bike;
     if(state.bike){
       montarBici(t,dt,state,talon);
+      moverGrabadora(dt,state)
       mezclarPostura(dt,state,talon);
       vestuario(t,dt,state);return null;
     }
@@ -1154,12 +1222,17 @@ export function crearPersonaje() {
     const cerca=vy<0&&!grounded?1-ease((state.alturaLibre??Infinity)/(.134-.041*vy)):0;
     const recogerBici=accion?.type==='alManillar';
     const agarrar=recogerBici?ease(clock/.289):0,pasarBici=recogerBici?ease((clock-.24)/.545):0;
-    const pulsar=esBell?ease(clock/.44)*ease((1.49-clock)/.65):0;
+    const pulsar=esBell?pulso(clock,.23,.468,.963,1.268):0;
     const llave=accion?.lavabo?.grifo;
-    const enjabonarse=llave?ease(clock/.52)*ease((2.19-clock)/.43):0;
+    const enjabonarse=llave?pulso(clock,.094,.455,1.76,2.19):0;
+    const preparar=esBell?pulso(clock,.012,.346,.82,1.35):llave?pulso(clock,.014,.353,1.834,2.19):0
+    const alcanzarGrifo=llave?pulso(clock,.128,.432,.666,.938):0
+    const alcance=esBell?preparar:llave&&accion.lavabo.pila?.92*alcanzarGrifo:0
     const secarse=!swim&&grounded&&!accion&&action==='idle'?ease(seca/.23)*ease((1.67-seca)/.46):0;
     if(esBell)action='idle';
     const pose=state.portrait||'',fotoTiempo=state.portraitTime??clock;
+    const servicio=accion?.type==='self'?accion:null
+    const bandeja=servicio?.soporte,agarre=servicio?.agarre||0
     const voz=state.voz,dialogo=state.dialogueTime??-1,conversa=!!voz||dialogo>=0;
     const expresion=pose||voz?.gesto,matiz=pose?1:voz?.intensidad||0;
     const escucha=voz?.escucha||0,piensa=voz?.pensar||0;
@@ -1272,11 +1345,14 @@ export function crearPersonaje() {
        !(state.greeting>=0||state.cameraTime>=0)&&!swim&&grounded&&(!trajePuesto?state.tarde<.63:root.position.z>401);
     const pausa=(restTime-3.18)%13.2;
     reajuste=damp(reajuste,retocar?ease(pausa/.61)*ease((1.93-pausa)/.61):0,18);
-    const mirarObjeto=accion&&Number.isFinite(accion.x)&&Number.isFinite(accion.z)&&clock<.69&&!conversa&&!pose?
+    const mirarObjeto=!servicio&&accion&&Number.isFinite(accion.x)&&Number.isFinite(accion.z)&&clock<.69&&!conversa&&!pose?
       .47*mirarMundo(accion.x,accion.z)*ease((.69-clock)/.34):0;
     const aMar=baile?mirarMundo(state.miraAMar.x,state.miraAMar.z)*(.749*ease((1.12-clock)/.451)+.27*final):0;
-    const cabezaX=signed((trans.ojos&&!mirando?.47*trans.ojos+.17*gaze:gaze)+extraGaze+mirarObjeto+aMar+.137*signed(turn/4));
-    const cabezaY=signed((state.gazePitch||0)+.064*piensa+.136*enjabonarse-.118*pulsar+.175*agarrar);
+    const mirarPlato=meal*(.31*pulso(clock,0,.224,.646,1.018)+.19*pulso(clock,1.418,1.844,1.94,2.218))
+    const mirarVaso=sip*(.32*pulso(relojObjeto,0,.161,.394,.791)+.22*pulso(relojObjeto,1.44,1.76,1.936,2.184))
+    const atencion=servicio?.pago||0
+    const cabezaX=signed(.466*atencion-.17*mirarVaso+(trans.ojos&&!mirando?.47*trans.ojos+.17*gaze:gaze)+extraGaze+mirarObjeto+aMar+.137*signed(turn/4));
+    const cabezaY=signed(mirarPlato+mirarVaso+.184*agarre+.112*atencion-.064*sip*trago(relojObjeto)+(state.gazePitch||0)+.064*piensa+.136*enjabonarse-.118*pulsar+.175*agarrar);
     torsion=damp(torsion,.208*look*(1-picture),6.73);
     contrapeso=damp(contrapeso,torsion*.47,4.87);
     flex=damp(flex,previo,38);
@@ -1299,7 +1375,7 @@ export function crearPersonaje() {
     foreShift=damp(foreShift,speedBias*.023-.063*brake,12);
     hip.position.y=lerp(.511+.003*breath,hipY,active)-.086*shock-.045*brake-.144*collect+.124*bounce-.042*windup+.017*shoot;
     hip.position.y-=.1225-talon+(trajePuesto?.009*active:0);
-    hip.position.y+=-.059*flex-.031*active*(1-arranque)+(.046+(trajePuesto?.041:0))*pulsar;
+    hip.position.y+=-.059*flex-.031*active*(1-arranque)+(.046+(trajePuesto?.041:0))*alcance;
     // Preparar el descenso antes de cruzar el borde de una acera.
     let bajar=0;
     if(floor&&advancing&&!accion&&speed>.32&&!state.impulso){
@@ -1347,15 +1423,22 @@ export function crearPersonaje() {
     upper.rotation.x+=.326*alzarse+.067*flex*impulso+(recibeCorriendo?.103:planeado?-.113:0)*shock;
     upper.rotation.z-=.081*trans.giro;
     upper.rotation.x+=.048*escucha-.063*(voz?.respirar||0);
-    hip.position.z+=.027*pulsar+.074*enjabonarse;
-    upper.position.y+=.024*pulsar;
-    upper.rotation.x+=(state.pendiente||0)*active*.72+.144*flex+.123*pulsar+.324*enjabonarse+.189*agarrar;
-    upper.rotation.z+=.442*pulsar+.116*balance*sin(4*t)+.042*secarse*sin(t*16.4)-.117*reajuste;
+    hip.position.z+=.027*alcance+(llave?.099*preparar+.021*alcanzarGrifo+.074*alcance:0);
+    upper.position.y+=.024*alcance+(llave?(accion.lavabo.pila?.069:.021)*alcanzarGrifo:0);
+    upper.rotation.x+=(state.pendiente||0)*active*.72+.144*flex+.123*alcance+(llave?.199*preparar-.109*alcanzarGrifo+.038*alcance:0)+.189*agarrar;
+    upper.rotation.y-=.292*alcanzarGrifo
+    upper.rotation.z+=.114*alcanzarGrifo+.412*alcance+.116*balance*sin(4*t)+.042*secarse*sin(t*16.4)-.117*reajuste;
     hip.position.x-=.081*pasarBici*(1-pasarBici);
     upper.rotation.x-=.12*pasarBici;
     if(recogerBici)hip.position.y+=.014*sin(pi*pasarBici);
     upper.rotation.x+=.263*juego;
-    head.rotation.set(-.024-.72*upper.rotation.x+.021*float+.012*active*sin(2*swing-.47)-.103*sip+.22*meal+.126*dive
+    if(servicio){
+      const f=servicio.inclinar||0
+      hip.position.z+=.082*f
+      upper.rotation.x+=.38*f+.054*agarre-.063*(servicio.cargar||0)
+      upper.rotation.y-=.133*atencion
+    }
+    head.rotation.set(-.024-.72*upper.rotation.x+.021*float+.012*active*sin(2*swing-.47)-.056*sip+.042*meal+.126*dive
       -.16*climb+.153*balance-.094*rise+.16*collect+.106*shock-.104*shower+.03*hello*sin(greetClock*7.2)+.051*water*cos(swimPhase*2)+cabeceo+asentir+marcar,
       (.051+.039*paso.paso+.033*run)*active*cos(balancePaso-.41)+look+(mirando?.013:.129)*hello-.24*shoot+.31*strokeMotion*(.5+.5*cos(swimPhase))+.141*yay*joy,
       -.025*sin(t*1.51)+.123*hello+inclinacion+.017*active*carga+.103*yay*beat+.106*lean-.4*swimRoll-.095*sip);
@@ -1382,12 +1465,8 @@ export function crearPersonaje() {
     {
       plate.visible=false;plate=accion?.lista?.[1]===3?tortilla:platoArroz
     }
-    llevarObjeto(t,clock,action,state.cameraTime,picture,meal,sip);
-    if(accion?.type==='self'&&accion.agarre>.001){
-      apoyoBandeja.position.set(0,.27,accion.fase==='guias'?.307:.267)
-      apoyoBandeja.scale.x=1.493
-      for(const mano of limbs)coger(mano,apoyoBandeja,'plato',accion.agarre)
-    }
+    llevarObjeto(t,clock,action,state.cameraTime,picture,meal,sip,servicio);
+    pago.visible=atencion>.61&&servicio.edad<tiempos.pago&&!servicio.saliendo
     let contact=null;
     const a=root.rotation.y,c=cos(a),d=sin(a),cx=cos(hip.rotation.y),sx=sin(hip.rotation.y);
     const flat=1-clamp(flight+water+rest),pos=root.position;
@@ -1415,7 +1494,7 @@ export function crearPersonaje() {
         zz+=max(-.064,min(.064,dz*c+dx*d-zz))*stick;
       }
       const pie=pasos.pie(limb,xx,zz,lift*motion,pitch*motion*amplitud,pos,c,d);
-      xx=pie.x;zz=pie.z;pitch=pie.pitch+.324*pulsar;
+      xx=pie.x;zz=pie.z+s*.035*preparar;pitch=pie.pitch+.324*alcance;
       if(trans.peso>.5)limb.pin=null;
       // Rodar alrededor del punto de contacto después de colocar el pie.
       const cs=cos(pitch),sn=sin(pitch);
@@ -1640,15 +1719,37 @@ export function crearPersonaje() {
         arm.rotation.z+=s*.735*secarse;arm.rotation.x-=secarse*(.39+.113*sin(t*29+s));
         fore.rotation.x-=secarse*(.32+.219*sin(t*31+s));wrist.rotation.x+=.516*secarse*sin(t*33+s);
       }
+      if(bandeja&&agarre>.001){
+        // El apoyo sale de los bordes de la bandeja en el mundo.
+        const dx=bandeja.x-pos.x,dz=bandeja.z-pos.z,g=bandeja.a-a
+        const x=dx*c-dz*d+s*.206*cos(g)-.275*sin(g)
+        const z=dx*d+dz*c-s*.206*sin(g)-.275*cos(g)
+        tocar(limb,agarre,x,bandeja.y-pos.y+.033,z,0,g)
+        if(agarre>.42)limb.palma.geometry=limb.punos.borde
+        if(s>0&&atencion>.001){
+          const arco=sin(pi*atencion)
+          tocar(limb,atencion,.381,.897+.062*arco,.237-.049*arco,0)
+          if(atencion>.32)limb.palma.geometry=limb.punos.pinza
+        }
+      }
+      if((grip||poste||rock||climb>.51)&&!bandeja)limb.palma.geometry=limb.punos.barra
       if(pulsar&&s>0){
-        const hundir=ease((clock-.49)/.073)*ease((.777-clock)/.106);
-        const y=1.225-root.position.y-.022*hundir;
-        tocar(limb,pulsar,.16,y+.047,.261,-1.543);
+        const dx=campana.x-pos.x,dz=campana.z-pos.z
+        const retirar=ease((clock-.741)/.232)
+        const paso=sin(pi*retirar)
+        tocar(limb,pulsar,dx*c-dz*d+.025+.11*retirar,campana.y-pos.y+.015-hundir(clock)+.056*paso-.115*retirar,dx*d+dz*c-.107-.243*retirar,0)
+        if(pulsar>.34)limb.palma.geometry=limb.punos.indice
       }
       if(enjabonarse){
-        const dz=llave.z-pos.z,dx=llave.x-pos.x,z=dz*c+dx*d,x=dx*c-dz*d;
-        const empuje=sin(12*clock+s)*.014;
-        tocar(limb,enjabonarse,x+.042*s,accion.lavabo.base-pos.y+.91+empuje,z-.121+s*.017,-1.571+.127*s,-.199*s);
+        const dz=llave.z-pos.z,dx=llave.x-pos.x,z=dz*c+dx*d,x=dx*c-dz*d
+        const l=accion.lavabo,k=s>0?alcanzarGrifo:0
+        const arrimar=s>0?enjabonarse:pulso(clock,.394,.874,1.796,2.164)
+        const frotar=pulso(clock,.822,.993,1.677,1.95)
+        const y=l.base-pos.y+(l.pila?.927:.824)+.019*sin(15*clock)*s*frotar
+        tocar(limb,arrimar,lerp(x+.043*s,x+.025,k),
+          lerp(y,alturaGrifo(l)-pos.y+.015-presionGrifo(clock),k),
+          z-lerp(.086+.023*cos(15*clock)*s*frotar,.107,k),.067*(1-k))
+        if(arrimar>.35)limb.palma.geometry=k>.52?limb.punos.indice:limb.punos.agua
       }
       if(s>0&&reajuste>.001){
         const a=trajePuesto?.216:pajaPuesta?.313:.244,h=trajePuesto?.142:pajaPuesta?.119:.039;
@@ -1672,6 +1773,7 @@ export function crearPersonaje() {
         .applyQuaternion(balanceo.quaternion).add(balanceo.position)
         .applyQuaternion(root.quaternion).add(root.position);
     }
+    moverGrabadora(dt,state)
     abrirMano(hello);
     pole.visible=glide>.425;
     if(pole.visible){

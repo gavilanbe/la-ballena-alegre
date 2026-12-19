@@ -1,3 +1,4 @@
+import {tiempos,teclaCinta} from './contactos.js'
 // Grabaciones de la escena. El juego no pide el micrófono del dispositivo.
 import {frase as llamada,notas as nombres} from './melodia.js'
 import {casete} from './verano.js'
@@ -51,7 +52,13 @@ export function grabadora({audio,prefs,partida,ordenador,cerrar,aceptar,finaliza
   $('.onda').classList.toggle('corta',!cual)
   const texto=id===0?'¡Rin! Mi timbre':'¡Din! La campanilla'
   rotulo(texto)
-  if(!primera)audio.fx(id===0?'bicibell':'bell')
+  estado.repite=!primera
+  if(!primera){
+   rotulo('Rebobinando…')
+   agenda(tiempos.cinta,()=>{
+    audio.fx('tap');audio.fx(id===0?'bicibell':'bell');rotulo(texto)
+   })
+  }
   if(cual)agenda(id===2?.91:.82,()=>{respuesta(audio,id);rotulo(id===0?'¡Alguien me ha contestado!':'¡Las llaves del mostrador!')})
   if(id===2){audio.recogerNota(1.37);agenda(1.415,()=>rotulo('La guitarra recoge el La…'))}
   agenda(id===2?2.36:1.74,()=>{rotulo(estado.prev?'¿Cambiamos la toma?':'¿Qué guardamos para Mar?');el.classList.add('quieta')})
@@ -72,7 +79,7 @@ export function grabadora({audio,prefs,partida,ordenador,cerrar,aceptar,finaliza
    if(estado.guardando)return
    const elegido=estado.cual
    // Una pulsación rápida no debe omitir el segundo sonido elegido.
-   const hasta=elegido?(id===2?.945:.88):0
+   const hasta=elegido?(id===2?.945:.88):estado.repite?tiempos.cinta+.046:0
    if(reloj<hasta){
     estado.guardando=true
     $('#guardarToma').textContent='Guardando…'
@@ -159,5 +166,5 @@ export function grabadora({audio,prefs,partida,ordenador,cerrar,aceptar,finaliza
  function actualizarSonido(){
   if(estado?.lugar)$('.cabToma small').textContent=estado.lugar+' · '+(prefs.sound?'Grabadora':'Sin sonido')
  }
- return {actualizarSonido,get activa(){return !!estado},get duo(){return duo},get ritmo(){return estado?.paso==='suena'||estado?.paso==='fin'?reloj:-1},salir,toma,ensayo,tick,tecla}
+ return {actualizarSonido,get pulsacion(){return estado?.repite&&!duo?teclaCinta(reloj):0},get activa(){return !!estado},get duo(){return duo},get ritmo(){return estado?.paso==='suena'||estado?.paso==='fin'?reloj:-1},salir,toma,ensayo,tick,tecla}
 }

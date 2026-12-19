@@ -146,8 +146,7 @@ function direccion(kit){
  bola(oro,.135,.787,-.017,.03,.021,.03)
  bola(0xffefa0,.142,.801,-.007,.014,.008,.009)
  bola(oscuro,.135,.807,-.017,.006)
- tubo(oscuro,.006,[.131,.78,-.016],[.149,.777,-.059])
- bola(oscuro,.149,.777,-.059,.009)
+
  tubo(oscuro,.012,[0,.509,.014],[0,.534,.223])
  tubo(verde,.039,[0,.534,.185],[0,.534,.255],16)
  tubo(cromo,.042,[0,.534,.248],[0,.534,.258],16)
@@ -251,6 +250,10 @@ export function crearBici(color='#16ad9d'){
  const manillar=grupo(root,0,0,horquillaZ)
  pieza(root,'Cuadro',cuadro)
  pieza(manillar,'Dirección',direccion)
+ const palanca=pieza(manillar,'Palanca del timbre',({tubo,bola})=>{
+  tubo(oscuro,.006,[0,0,0],[.018,-.003,-.043])
+  bola(oscuro,.018,-.003,-.043,.011)
+ },.131,.78,-.016)
  const cesta=pieza(manillar,'Cesta',cesto)
  const atras=pieza(root,'Rueda',rueda,0,R,-dist),delante=pieza(manillar,'Rueda',rueda,0,R,dist-horquillaZ)
  const centro=pieza(root,'Plato',transmision,0,R,0)
@@ -287,6 +290,7 @@ export function crearBici(color='#16ad9d'){
  datos.pintar=pintar
  datos.montar=(dt,state,inicio,atras)=>{
   pintar(state.colorBici)
+  palanca.rotation.y=.337*(state.pulsacion||0)
   const v=Math.max(0,Math.min(13,state.cadencia??state.speed??0))
   vibracion+=dt*(27+v*3.1)
   const grava=state.firmeBici==='grava'?Math.min(v/5,1):0

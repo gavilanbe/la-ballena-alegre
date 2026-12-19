@@ -1,3 +1,4 @@
+import {tiempos,hundir,alturaGrifo,presionGrifo} from './contactos.js'
 import * as T from 'three'
 const {cos,sin,PI,hypot}=Math
 export function detallesVivos(scene,audio){
@@ -18,7 +19,10 @@ export function detallesVivos(scene,audio){
  const toalla=inst(cube,11)
  const huellas=inst(cyl,10,new T.MeshBasicMaterial({transparent:true,opacity:.38,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}))
  const punto=inst(bola,2,luz)
- const escena=[cine,timbre,chorro,gotas,spa,vaso,cartel,altavoz,toalla,huellas,punto]
+ const pulsadores=inst(cyl,96)
+ pulsadores.name='Pulsadores de los grifos'
+ let llaves
+ const escena=[pulsadores,cine,timbre,chorro,gotas,spa,vaso,cartel,altavoz,toalla,huellas,punto]
  let arcos=[],timer=0,lavar=null,ultimo=null,proxima=0,estadoSpa=0,imp=0,salida=0,prevWet=false,marcas=[],rastro=0
  for(let j=0;j<6;j++)arcos.push([186.482+j*1.015,180.833,0])
  for(let j=0;j<4;j++)arcos.push([184.987,184.881+1.106*j,-PI/2])
@@ -34,8 +38,8 @@ export function detallesVivos(scene,audio){
   }
   timbre.visible=cerca(246,215,16)
   if(timbre.visible){
-    let u=modo==='bell'?a.t-.56:-1
-    let h=u>=0&&u<.18?.022*Math.cos(8.7*u):u>=.18?.003*sin(u*50)*Math.exp(-u*3):0
+    let u=modo==='bell'?a.t-tiempos.campana:-1
+    let h=modo==='bell'?hundir(a.t):0
     put(timbre,0,0x96602b,246.636,1.094,215,.218,.019,.218)
     put(timbre,1,u>=0&&u<.18?0xffeb9f:0xfff9ea,246.636,1.225-h,215,.048,.015,.048)
     put(timbre,2,0xe6a640,246.636,1.199-h*.42,215,.021,.043-h,.021)
@@ -49,11 +53,23 @@ export function detallesVivos(scene,audio){
     put(cine,i*3+j,[0xffd457,0x8cfff3,0xff8167,0xecfff1][mod(f+j*2,4)],x+px*u-pz*v,j===2?1.39+.114*sin(f*.42):1.899,z+pz*u+px*v,j===2?.051:.129,.017,.007,r)
    }
   }
-  if(modo==='wash'){lavar=a.lavabo;timer=.55}
+  llaves??=[...wc.lavabos,...wc.pilas]
+  let n=0
+  for(const l of llaves){
+   const {x,z}=l.grifo
+   if(!cerca(x,z,8)||n>=96)continue
+   const altura=alturaGrifo(l),h=modo==='wash'&&l===a.lavabo?presionGrifo(a.t):0
+   put(pulsadores,n++,0x85969a,x,altura-.039,z,.048,.036,.048)
+   put(pulsadores,n++,0xdce9eb,x,altura-.016-h,z,.056,.028,.056)
+   put(pulsadores,n++,0x2488ac,x,altura-.003-h,z,.037,.006,.037)
+  }
+  pulsadores.count=n;pulsadores.visible=n>0
+  if(modo==='wash'&&a.abierta&&a.t<1.835){lavar=a.lavabo;timer=.29}
+  else if(modo!=='wash'||a.lavabo!==lavar||!a.abierta)timer=0
   else timer-=dt
   chorro.visible=gotas.visible=!!lavar&&timer>0&&cerca(lavar.x,lavar.z,9)
   if(chorro.visible){
-   const {grifo,base,a:r}=lavar,k=Math.min(1,Math.max(0,timer*2)),x=grifo.x,z=grifo.z
+   const {grifo,base,a:r}=lavar,k=Math.min(1,Math.max(0,timer/.29)),x=grifo.x,z=grifo.z
    const suelo=lavar.pila?.663:.751,tope=lavar.pila?1.083:.906
    const altura=(tope-suelo)*k
    put(chorro,0,0xb6eef4,x,base+tope-altura/2,z,.019*k,altura,.017*k)

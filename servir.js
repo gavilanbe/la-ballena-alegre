@@ -1,3 +1,4 @@
+import {guias,pulso,tiempos} from './contactos.js'
 import {crearExtra} from './extras.js'
 import {crearBandeja} from './autoservicio.js'
 import {self,localSelf,puestos,mesasSelf,orientacionSelf,ang} from './mostrador.js'
@@ -46,8 +47,8 @@ export function prepararServicio(scene,audio,cancelar){
    (o.espera?'<div class="escoge">'+[0,1].map(n=>'<button data-op="'+n+'">'+icono(2*i+n)+'<span>'+nombres[2*i+n]+'</span><kbd>'+(n+1)+'</kbd></button>').join('')+'</div>':'')+
    (i?'<div class="elegidos">'+o.lista.map(n=>'<span>'+icono(n)+nombres[n]+'</span>').join('')+'</div>':'')+
    (o.fase==='mesa'?'<button id="finComida">Levantarse</button>':'')
-  ui.querySelector('#dejarPedido').onclick=cancelar
-  if(o.fase==='mesa')ui.querySelector('#finComida').onclick=cancelar
+  ui.querySelector('#dejarPedido').onclick=dejar
+  if(o.fase==='mesa')ui.querySelector('#finComida').onclick=dejar
   for(const el of ui.querySelectorAll('[data-op]'))el.onclick=()=>elegir(+el.dataset.op)
   marcar(0)
  }
@@ -64,12 +65,12 @@ export function prepararServicio(scene,audio,cancelar){
    o.fase='guias';audio.fx('cucharas')
   }else{
    o.fase='andar';o.silla=k===0?1:0;o.signo=k===0?1:-1
-   audio.fx('ding')
+   audio.fx('bandeja')
   }
   pintar()
  }
  function iniciar(o){
-  pedido=o;Object.assign(o,{lista:[],espera:false,fase:'guias',edad:0,t:0,duration:Infinity,rumbo:-.854,cam:.334,zoom:2.79})
+  pedido=o;Object.assign(o,{lista:[],soporte:{},espera:false,fase:'guias',edad:0,t:0,duration:Infinity,rumbo:-.854,cam:.334,zoom:2.79})
   document.body.classList.add('enSelf')
   ui.hidden=false;pintar();audio.fx('open')
  }
@@ -79,9 +80,10 @@ export function prepararServicio(scene,audio,cancelar){
  }
  function tecla(k){
   if(!pedido)return false
-  if(k==='Escape'){cancelar();return true}
+  if(pedido.saliendo)return true
+  if(k==='Escape'){dejar();return true}
   if(k==='Enter'||k==='KeyE'||k==='Space'){
-   if(pedido.fase==='mesa')cancelar()
+   if(pedido.fase==='mesa')dejar()
    else if(pedido.espera)elegir(seleccion)
    return true
   }
@@ -91,34 +93,75 @@ export function prepararServicio(scene,audio,cancelar){
   if(k==='Digit2'||k==='Numpad2')elegir(1)
   return true
  }
+ // Primero ceder el peso y después retirar las manos. Un cierre forzado
+ // (viaje, nueva partida) conserva la salida inmediata de terminar().
+ function dejar(){
+  const o=pedido
+  if(!o||o.saliendo)return
+  o.saliendo={t:0,cuchara:o.tComida,agarre:o.agarre||0,pago:o.pago||0}
+  o.espera=false
+  ui.hidden=true
+ }
  function avanzar(o,dt,p,m,rumbo){
+  const salida=o.saliendo
+  if(salida){
+   salida.t+=dt
+   const f=suavizar(salida.t/.31)
+   o.pago=salida.pago*(1-f)
+   o.agarre=salida.agarre*(1-f)
+   if(o.fase==='mesa'){
+    m.seatMix=1
+    if(salida.cuchara>.065&&salida.cuchara<2.1){
+     o.tComida=salida.cuchara+(2.16-salida.cuchara)*suavizar(salida.t/.242)
+     if(o.tComida>=2.1)bandeja.devolver()
+    }
+   }
+   if(o.fase==='andar'){
+    // Acompañar la bajada hasta que el objeto se guarda en las manos.
+    salida.y??=o.soporte.y
+    o.soporte.y=salida.y-.162*f
+    bandeja.guardar(o.soporte.y,1-suavizar((salida.t-.09)/.18))
+   }
+   if(salida.t>=.316)cancelar()
+   return [o.fase==='mesa'?(o.tComida<2.1?'meal':'sit'):'idle',rumbo]
+  }
   o.edad+=dt
   const f=o.edad,i=o.lista.length,ox=p.x,oz=p.z
   let a=orientacionSelf,pose='idle',u=-.522,v=puestos[i],y=.126
-  let bu,bv,by=.897,ba=orientacionSelf
+  let bu,bv,by=guias.altura,ba=orientacionSelf
+  o.pago=0;o.cargar=0;o.inclinar=0
   if(o.fase==='guias'){
-   const t=suavizar((f-(i?.343:.454))/(i===3?1.66:1.55))
+   const t=suavizar((f-(i?.311:.47))/(i===3?1.32:1.55))
    v=puestos[i]+(puestos[i+1]-puestos[i])*t
-   bu=-1.045-.516*(1-suavizar(o.t/.45));bv=v;by+=.523*(1-suavizar(o.t/.45))
-   o.agarre=suavizar(o.t/.46)
+   bu=guias.centro;bv=v
+   o.agarre=suavizar((o.t-.064)/.361)
    if(t>0&&o.sonidoGuia!==i){o.sonidoGuia=i;audio.fx('bandeja')}
-   o.rumbo=-1.426+1.014*suavizar((v+5.73)/2.12)-.33*suavizar((v-2.51)/2.38);o.cam=.474;o.zoom=innerWidth<innerHeight?2.96:2.41
-   if(t===1&&!o.espera){o.espera=true;pintar();audio.fx('tap')}
+   if(i===3&&t===1){
+    o.pago=pulso(f,1.635,1.936,2.093,2.343)
+    if(!o.pagado&&f>=tiempos.pago){o.pagado=true;bandeja.cobrar(true);audio.fx('ding')}
+   }
+   o.rumbo=-1.426+1.014*suavizar((v+5.73)/2.12)-.33*suavizar((v-2.51)/2.38)
+   o.cam=.474;o.zoom=innerWidth<innerHeight?2.96:2.41
+   if(t===1&&!o.espera&&(i!==3||f>=2.345)){o.espera=true;pintar();audio.fx('tap')}
   }else{
+   if(f>.58)bandeja.cobrar(false)
    const [tx,tz]=mesasSelf[o.silla],s=o.signo
-   const giro=suavizar(f/.63),paso=suavizar((f-.28)/2.52),girar=suavizar((f-2.37)/.86)
+   const salir=suavizar((f-.284)/.65),paso=suavizar((f-.427)/2.4),girar=suavizar((f-2.371)/.853)
    const lado=suavizar((f-2.62)/.93),sentarse=suavizar((f-3.54)/.7)
-   u=-.522*(1-giro)+lado*(tx-s*1.52)+s*.59*sentarse
+   u=-.522*(1-salir)+lado*(tx-s*1.52)+s*.59*sentarse
    v=puestos[4]+paso*(tz-puestos[4])
-   a=giro*PI/2+girar*s*PI/2+orientacionSelf
-   const llevar=.522-.109*giro
-   bu=u+sin(a+ang)*llevar;bv=v+cos(a+ang)*llevar
-   by=.899+.043*giro+.008*sin(12*f)
-   const apoyar=suavizar((f-3.74)/.61)
-   bu+=(tx-.19*s-bu)*apoyar;bv+=(tz+.053-bv)*apoyar
-   by+=(.948-by)*apoyar+.134*sin(PI*apoyar)
-   ba=a;y+=.472*sentarse;m.seatMix=sentarse
-   o.agarre=1-suavizar((f-3.58)/.646)
+   a=salir*PI/2+girar*s*PI/2+orientacionSelf
+   ba=giro(rumbo,a,1-exp(-dt*17))
+   const alzar=suavizar(f/.278),apoyar=suavizar((f-3.69)/.416)
+   const recoger=Math.max(sin(PI*salir),sin(PI*girar))
+   const llevar=.523-.032*alzar-.037*recoger+.033*apoyar
+   bu=u+sin(ba+ang)*llevar;bv=v+cos(ba+ang)*llevar
+   by+=(.116+.006*sin(12*f)+.018*recoger)*alzar
+   by+=(.948-by)*apoyar
+   y+=.472*sentarse;m.seatMix=sentarse
+   o.agarre=1-suavizar((f-4.107)/.25)
+   o.inclinar=sentarse;o.cargar=alzar*(1-apoyar)
+   if(apoyar===1&&!o.apoyada){o.apoyada=true;audio.fx('tap')}
    o.rumbo=-.463*(1-sentarse)-ang-.569*s*sentarse
    o.zoom=2.744;o.cam=.271+.09*sentarse
    if(f>=4.37){
@@ -129,8 +172,10 @@ export function prepararServicio(scene,audio,cancelar){
   }
   const [x,z]=self(u,v),[x1,z1]=self(bu,bv)
   p.set(x,y,z);m.walked=hypot(x-ox,z-oz);m.speed=m.walked/(dt||1)
-  bandeja.dibujar(x1,by,z1,ba,o.lista,f,o.fase==='mesa'&&o.tComida>.19)
+  Object.assign(o.soporte,{x:x1,y:by,z:z1,a:ba})
+  bandeja.dibujar(x1,by,z1,ba,o.lista,f,o.fase==='mesa'&&o.tComida>.065&&o.tComida<2.1)
   return [pose,giro(rumbo,a,1-exp(-dt*17))]
  }
+
  return {iniciar,terminar,tecla,avanzar,atender}
 }
