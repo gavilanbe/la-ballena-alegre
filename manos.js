@@ -3,7 +3,18 @@
 import {piel} from './anahi.js'
 export function gesto({ball},tipo,s){
  const b=(x,y,z,u,v,w,rx=0,ry=0,rz=0)=>ball(piel,s*x,y,z,u,v,w,rx,ry*s,rz*s)
- if(tipo==='borde'){
+ if(tipo==='poste'){
+  // Puño vertical. Los dedos cierran por detrás del tubo de 10 cm.
+  b(0,0,.026,.032,.049,.043)
+  for(let i=0;i<4;i++){
+   const y=(i-1.5)*.021
+   b(-.017,y,.068,.018,.012,.032,0,-.663)
+   b(-.052,y,.094,.035,.012,.014,0,-.342)
+   b(-.089,y,.097,.022,.011,.013,0,.27)
+  }
+  b(-.028,.028,.007,.038,.019,.018,0,.228)
+  b(-.072,.026,-.002,.026,.016,.014)
+ }else if(tipo==='borde'){
   b(0,0,.022,.046,.032,.032)
   for(let j=0;j<4;j++){
    const x=(j-1.5)*.019,d=.005*Math.abs(j-1.35)

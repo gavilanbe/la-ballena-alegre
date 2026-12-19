@@ -734,7 +734,7 @@ export function crearEfectos(ctx,salida,enJuego=false){
   }
   if(swim){
    const brazo=sin(swimPhase-.29)<0?-1:1
-   if(speed>.3&&anteriorBrazo!=null&&brazo!==anteriorBrazo&&!land)
+   if((s.nado?s.nado.brazo:speed>.3&&anteriorBrazo!=null&&brazo!==anteriorBrazo)&&!land)
     reproducir('stroke',brazo*.21,.47+.271*sat(speed/2.67))
    anteriorBrazo=brazo
   }else anteriorBrazo=null

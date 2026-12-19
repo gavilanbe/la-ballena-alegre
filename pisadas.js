@@ -490,9 +490,16 @@ export function crearPisadas(scene){
         ripple(x,z,.246,.576+strength*.38,1.53,.44)
         idle=1.16+rand()*.28
       }
+      if(state.nado?.impulso>.5&&churn<=0){
+        ripple(x-u*.398,z-v*.398,.16,.86,.54,.79)
+        spray(x-u*.424,z-v*.424,t,.716,8,dir+PI,1.676)
+        churn=.213
+      }
       if(speed>.3){
         let strike=false
-        if(Number.isFinite(state.swimPhase)){
+        if(state.nado){
+          side=state.nado.brazo;strike=!!side
+        }else if(Number.isFinite(state.swimPhase)){
           const phase=(state.swimPhase-.29+tau)%tau
           if(previousStroke!=null&&((phase<PI)!==(previousStroke<PI))){
             side=phase<PI?1:-1;strike=true
@@ -503,12 +510,12 @@ export function crearPisadas(scene){
           stroke=PI/(2.62+2.78*clip(speed/1.48))
         }
         if(strike){
-          const X=x+v*side*.313+u*.391,Z=z-u*side*.313+v*.391
+          const X=state.nado?.x??(x+v*side*.313+u*.391),Z=state.nado?.z??(z-u*side*.313+v*.391)
           ripple(X,Z,.066,.82,.643,.74)
           spray(X,Z,t,.38*strength,3+floor(strength*3),dir+PI-side*.776,1.79)
         }
         if(churn<=0){
-          trail(x,z,u,v,strength)
+          trail(x,z,u,v,strength*(state.nado?.flecha?1-.53*state.nado.flecha:1))
           churn=.066
         }
       }

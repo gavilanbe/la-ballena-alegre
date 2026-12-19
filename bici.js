@@ -298,7 +298,7 @@ export function crearBici(color='#16ad9d'){
   cesta.rotation.z=.013*grava*sin(vibracion*.87)
   const steer=Math.max(-1,Math.min(1,state.giroBici||0))
   const k=inicio?1:1-Math.exp(-11*dt),k2=inicio?1:1-Math.exp(-15*dt)
-  if(inicio){vel=v;pendiente=0;apoyo=1;direccionActual=0;angulo=5.164;empuje=rampa=0}
+  if(inicio){vel=v;pendiente=0;apoyo=1;direccionActual=0;angulo=5.164+(state.pieBici<0?Math.PI:0);empuje=rampa=0}
   const esfuerzo=Math.max(-1,Math.min(1,(v-vel)*.75))
   pendiente+=(esfuerzo-pendiente)*k
   vel+=(v-vel)*(1-Math.exp(-6*dt))
@@ -318,12 +318,12 @@ export function crearBici(color='#16ad9d'){
   // Al quedar detenida, la rueda libre permite colocar el pie de arranque
   // a las tres y media. La rodilla opuesta sale hacia fuera para hacer pie.
   if(v<.38){
-   const objetivo=5.164
+   const objetivo=5.164+(state.pieBici<0?Math.PI:0)
    const cambio=Math.atan2(sin(objetivo-angulo),cos(objetivo-angulo))
    angulo+=cambio*(inicio?1:1-Math.exp(-7.3*dt*(1-v/.38)))
    if(angulo<0)angulo+=tau*11
   }
-  const objetivo=-steer*Math.min(.333,v*.045)-.106*apoyo
+  const objetivo=-steer*Math.min(.333,v*.045)-.106*apoyo*(state.pieBici||1)
   datos.inclinacion=inicio?objetivo:datos.inclinacion+(objetivo-datos.inclinacion)*k
   datos.pedal=angulo;datos.fuerza=pendiente+.72*Math.max(0,rampa)*empuje;datos.apoyo=apoyo
   datos.avance=v;datos.giro=direccionActual;pata.visible=false

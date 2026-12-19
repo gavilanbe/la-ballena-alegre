@@ -259,12 +259,13 @@ export function crearExpresion(cabeza,anahi=false){
   const bocado=pulso(reloj,.84,1.099,1.272,1.412)*come
   const masticar=come*pulso(reloj,1.37,1.49,2.01,2.24)
   const esfuerzo=limitar(.8*trepa+.58*equilibrio+.5*paso+.55*correr+.4*foto+.36*nado)
-  const sorpresa=limitar(.85*subida+.64*bajada+.34*vuelo)
+  const frio=estado.frio||0,aire=estado.respirar||0
+  const sorpresa=limitar(.88*frio+.806*aire+.85*subida+.64*bajada+.34*vuelo)
   const circular=voz?max(voz.redondear,.41*asombro*+!habla):
     limitar(beber+.61*helado+.7*bocado+.72*sorpresa+.32*esfuerzo+.51*asombro)
   const abrir=voz?max(voz.abrir,.19*asombro*+!habla):pose==='calma'?0:
     limitar(.57*saluda+.24*saluda*sin(reloj*9.15)+.43*salto+.36*ducha+.6*tiro+.47*baile+.22*bote+
-     .78*muelle+.75*tobogan+.25*vuelo+.15*paso+.18*correr+.14*nado+.28*beber+.58*helado+.85*bocado+
+     .78*muelle+.75*tobogan+.25*vuelo+.15*paso+.18*correr+.14*nado+.476*frio+.377*aire+.28*beber+.58*helado+.85*bocado+
      .29*asombro+(risita?.925+.065*sin(t*9.4):guino?.22:0))
   // La partitura ya está interpolada. No arrastrar la última vocal al
   // silencio o a una consonante que requiere juntar ambos labios.
@@ -292,7 +293,7 @@ export function crearExpresion(cabeza,anahi=false){
   }
   const blink=retrato?0:pulso(parpadeo,0,.059,.081,.178)
   parpadeo+=dt
-  const cerrar=max(.213*atencion+.164*orgullo,blink,.81*choque,.86*ducha,.135*gozo+.063*esfuerzo+.045*sin(t*1.38)*quieta,entreCierra)
+  const cerrar=max(.911*frio,.213*atencion+.164*orgullo,blink,.81*choque,.86*ducha,.135*gozo+.063*esfuerzo+.045*sin(t*1.38)*quieta,entreCierra)
   for(const l of lados){
    const gui=guino&&l.s===1?suave(estado.fotoTiempo/.196):foto&&l.s===1?foto:0
    const foco=max(cerrar,gui,risita?.99*suave(estado.fotoTiempo/.206):0)

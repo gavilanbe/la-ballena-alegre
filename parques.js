@@ -387,11 +387,12 @@ export function crearParques(scene){
    const sit=smooth(min(t,total-t)/montar)
    const f=sat((t-montar)/vuelo)
    const swing=sin(f*tau*2)*smooth(f/.21)*smooth((1-f)/.21)
-   const a=(.665+(desde?.impulso||0))*swing
+   const a=(.665*(desde?.amplitud??1)+(desde?.impulso||0))*swing
    s.activo=true;mesh.rotation.x=-a
    const q=move(suelo,0,(high-(len-.045)*cos(a))*sit,(len-.045)*sin(a)+mix(.625,.123,sit))
    q.centro=move(suelo,0,1.278,0);q.foco=.522;q.inclina=-a;q.empuje=desde?.empuje||0
-   q.pose=sit>0?'sit':'idle';q.seatMix=sit;q.swing=swing
+   q.pose=sit>0?'sit':'idle';q.seatMix=sit;q.swing=a/.665
+   q.bombeo=(desde?.amplitud??1)*cos(f*tau*2-.45)*smooth(f/.14)*smooth((1-f)/.18)
    return q
   },{radio:.91,arranque:entrada+montar,ciclos:2,periodo:vuelo/2,hitos:[[montar,'¡Impulso!'],[total-montar,'Pies en la arena']]})
  }
@@ -561,11 +562,13 @@ export function crearParques(scene){
     const ventana=desde?.ventana||0
     const q=along(.239*ventana,h,mix(ladder-.24,top-.182,f),PI*.5*ventana)
     q.pose=ventana>.94?'wave':'idle';q.ventana=ventana;q.foco=.74+.32*ventana
+    if(lev)q.agacharse=smooth(f/.289)*smooth((1-f)/.242)
     return q
    }
    if(t<inicio){
     const f=smooth((t-cima)/sentar),q=along(0,h+.024*f,top-.182+.305*f)
     q.pose='sit';q.seatMix=f
+    if(id==='azul')q.palma=smooth((f-.142)/.751)
     return q
    }
    if(t<pie){
@@ -575,6 +578,10 @@ export function crearParques(scene){
     q.pose='slide';q.seatMix=1;q.foco=.48
     q.inclina=atan2(pre[1]-post[1],post[0]-pre[0])
     q.velocidad=sin(PI*u)
+    if(id==='azul'){
+     q.palma=1-smooth((u-.048)/.136)
+     q.empujar=smooth(u/.091)*(1-smooth((u-.091)/.123))
+    }
     return q
    }
    const f=smooth((t-pie)/salir)
@@ -776,8 +783,11 @@ export function crearParques(scene){
      const y=arriba*(1-caer)+.032*sin(acercar*PI)
      const q=a(x,y,0,cara+s*PI/2*acercar-PI*girar)
      q.pose=fase>3.055?'idle':'firepole'
-     q.palo=true;q.desliza=fase>.918;q.agarre=agarrar*(1-soltar);q.bajada=bajada
-     q.aterriza=bajada>.982
+     q.derecha=smooth((fase-.219)/.467)*(1-smooth((fase-2.733)/.309))
+     q.izquierda=smooth((fase-.473)/.399)*(1-smooth((fase-2.536)/.303))
+     q.amortigua=smooth((fase-2.418)/.215)*(1-smooth((fase-2.633)/.396))
+     q.palo=true;q.desliza=fase>.947;q.agarre=agarrar*(1-soltar);q.bajada=bajada
+     q.aterriza=bajada>=1
      q.foco=.822
      return q
     }
@@ -1099,7 +1109,24 @@ export function crearParques(scene){
   else if(p&&Math.abs(p.x-587)<18&&Math.abs(p.z-347)<19)q.set(p.x,p.y+.006,p.z,bici?.55:.39)
   else q.w=0
  }
- return {walls,polvo,update,posicion,juegos,bancos,despejar}
+ // El primer paso busca una boca del seto o una abertura de la valla.
+ // Probar el ancho de Anahí evita salir mirando a un columpio o a un poste.
+ const bocas=[salidas.map(([z])=>A(-4.002,z)),[B(-6.92,1.975),B(-2.093,-7.75)]]
+ function haciaCamino(p,choca){
+  let mejor=-Infinity,a=0
+  for(const objetivo of bocas[p.x<300?0:1]){
+   const x=objetivo.x-p.x,z=objetivo.z-p.z,distancia=hypot(x,z)
+   for(const giro of [0,.449,-.449,.943,-.943,1.571,-1.571,PI]){
+    const angulo=atan2(x,z)+giro,dx=sin(angulo),dz=cos(angulo)
+    let d=.164
+    for(;d<1.38;d+=.161)if(choca({x:p.x+d*dx,z:p.z+d*dz},p.y,.29))break
+    const puntos=3*d-Math.abs(giro)-.081*distancia
+    if(puntos>mejor){mejor=puntos;a=angulo}
+   }
+  }
+  return a
+ }
+ return {walls,polvo,update,posicion,juegos,bancos,despejar,haciaCamino}
 }
 
 export {grupo,pintura}

@@ -62,6 +62,14 @@ export function avanzarRecreo(e,dt,quieto){
  e.mando='';e.pista='';e.marca=null;e.acierto=false
  if(j.periodo){
   const muelle=j.tipo==='muelle'
+  if(!muelle){
+   // La energía depende del tiempo real de juego. El reloj de la animación
+   // puede retroceder un periodo al encadenar un impulso.
+   const edad=max(0,e.reloj-max(j.arranque,e.inicioImpulso))
+   e.bono*=Math.exp(-dt*.44)
+   const destino=Math.exp(-.122*edad)
+   e.back.amplitud=(e.back.amplitud??1)+(destino-(e.back.amplitud??1))*(1-Math.exp(-4.2*dt))
+  }
   e.back.impulso=((e.back.impulso||0)+(e.bono*(muelle?.144:.32)-(e.back.impulso||0))*(1-Math.exp(-dt*5.7)))
   e.back.empuje=sin(PI*limitar((e.reloj-e.inicioImpulso)/(muelle?.325:.57)))
   e.t+=dt
