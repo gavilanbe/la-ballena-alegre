@@ -1,3 +1,4 @@
+import {crearArticulaciones,acabados,patron,pliegues,crearCarga} from './confeccion.js';
 import {caraAnahi,sien,melena,movimientoPelo,piel as skin} from './anahi.js';
 import {crearTransiciones} from './transiciones.js';
 import {crearZancada,trayectoria} from './zancada.js';
@@ -88,10 +89,6 @@ function paja({ball,box,profile}){
   hat(red,[[.298,.005],[.296,.014],[.283,.078],[.277,.081]]);
   hat(0xc0342a,[[.299,.004],[.296,.017]]);
   hat(0xff9271,[[.287,.06],[.286,.066]]);
-  for(let i=0;i<4;i++){
-    const r=.287-.0033*i,h=.092+.017*i;
-    hat(i%2?0xf9cb79:0xf5c371,[[r,h],[r-.00068,h+.003]]);
-  }
   // Nudo con dos colas asimétricas.
   ball(0xe34433,-.102,.231,-.289,.085,.037,.037,0,.27,-.23);
   ball(red,.036,.235,-.309,.076,.037,.032,0,-.1,.2);
@@ -133,14 +130,30 @@ function equipaje({ball,cyl,box,wire,profile}){
   cyl(sea,0,.152,-.327,.034,.034,.005,1,pi/2);
   ball(gold,0,.158,-.331,.018,.018,.004);
   for(let i=0;i<2;i++)box(ivory,0,.147-i*.012,-.334,.056-i*.012,.006,.005);
-  cyl(teal,0,.043,-.232,.057,.057,.414,1,0,0,pi/2,16);
+  // Bolsillo lateral de lona, con dobladillo bajo la tapa.
+  cyl(0xd94227,.196,.16,-.219,.052,.05,.094,1,0,0,0,18);
+  cyl(0xfd8354,.196,.203,-.219,.053,.053,.014,1,0,0,0,18);
   for(const s of [-1,1]){
-    cyl(0x93f1dc,.186*s,.043,-.232,.058,.058,.017,1,0,0,pi/2,16);
-    cyl(leather,.112*s,.043,-.232,.061,.061,.029,1,0,0,pi/2,16);
-    cyl(sea,.207*s,.043,-.232,.036,.036,.005,1,0,0,pi/2);
-    cyl(0x7ae9d4,.21*s,.043,-.232,.017,.017,.005,1,0,0,pi/2);
+    for(let i=0;i<4;i++)box(0xffaf69,s*(.025+i*.02),.244,-.307,.012,.003,.004);
+    box(leather,s*.111,.079,-.26,.027,.063,.024,.004);
   }
-  cyl(0xe34c2d,.184,.164,-.213,.049,.043,.089);
+}
+function rollo({cyl,wire,box}){
+  cyl(teal,0,.043,-.232,.057,.057,.414,1,0,0,pi/2,24);
+  for(const s of [-1,1]){
+    for(const [x,r,c,d] of [[.171,.058,0x93f1dc,.006],[.188,.058,0x93f1dc,.016],
+      [.112,.062,leather,.029],[.207,.054,sea,.005]]){
+      cyl(c,x*s,.043,-.232,r,r,d,1,0,0,pi/2,22);
+    }
+    const puntos=[];
+    for(let i=0;i<=26;i++){
+      const a=i*.45,r=.049-i*.00159;
+      puntos.push([s*.21,.043+cos(a)*r,-.232+sin(a)*r]);
+    }
+    wire(0x5bddcc,.0078,puntos,6);
+    box(0xe99938,s*.112,.04,-.294,.033,.019,.008,.003);
+    box(0x93492c,s*.112,.041,-.299,.022,.008,.003,.001);
+  }
 }
 function cuerpo({ball,cyl,box,wire,profile},blusa=false){
   // Los bordes de cada franja comparten el radio de la prenda.
@@ -161,15 +174,6 @@ function cuerpo({ball,cyl,box,wire,profile},blusa=false){
     }
     for(let i=0;i<3;i++)ball(0xecac76,0,.35-i*.042,.128+i*.004,.0076,.0076,.004)
   }
-  for(const s of [-1,1]){
-    const x=s*.112;
-    wire(0x613128,.0215,[[x,.103,-.126],[s*.177,.114,-.044],[s*.175,.118,.049],[s*.137,.152,.104],[s*.116,.276,.112],[s*.124,.351,.089],[s*.131,.381,.021],[s*.134,.372,-.082],[x,.29,-.207]],8);
-    wire(0x924931,.009,[[s*.142,.151,.117],[s*.131,.211,.125],[s*.12,.288,.126],[s*.126,.338,.114],[s*.134,.373,.068]],6);
-    box(0x502822,s*.122,.248,.128,.048,.045,.016,.004,-.05,.52*s,.135*s);
-    box(0xffc25b,s*.125,.249,.136,.045,.031,.013,.004,-.05,.52*s,.135*s);
-    box(0x8e452a,s*.128,.249,.142,.028,.014,.009,.003,-.05,.52*s,.135*s);
-    box(0xdd7e44,s*.135,.17,.121,.043,.013,.02,.004,0,.56*s,.188*s);
-  }
   // Ballena de hilo azul marino en el pecho.
   ball(blue,.047,.273,.129,.034,.017,.007,.08,.23,.106,12);
   ball(foam,.047,.269,.13,.024,.01,.007,.06,.22,.02,12);
@@ -181,30 +185,51 @@ function cuerpo({ball,cyl,box,wire,profile},blusa=false){
   ball(teal,0,-.013,0,.18,.104,.128,0,0,0,18);
   cyl(sea,0,.015,0,.181,.18,.027,.725,0,0,0,20);
 }
-function pierna({ball,cyl,box},s){
-  cyl(skin,0,-.147,0,.065,.056,.148);
-  ball(skin,0,-.218,0,.0595,.06,.0595,0,0,0,14);
-  cyl(teal,0,-.063,0,.088,.09,.133);
-  cyl(sea,0,-.121,0,.093,.092,.032);
-  box(0x5ed7bd,s*.09,-.077,0,.01,.095,.017);
+function correas({box,wire}){
+  for(const s of [-1,1]){
+    const x=s*.112;
+    wire(0x613128,.0215,[[x,.103,-.126],[s*.177,.114,-.044],[s*.175,.118,.049],[s*.137,.152,.104],[s*.116,.276,.112],[s*.124,.351,.089],[s*.131,.381,.021],[s*.134,.372,-.082],[x,.29,-.207]],8);
+    wire(0x924931,.009,[[s*.142,.151,.117],[s*.131,.211,.125],[s*.12,.288,.126],[s*.126,.338,.114],[s*.134,.373,.068]],6);
+    box(0x502822,s*.122,.248,.128,.048,.045,.016,.004,-.05,.52*s,.135*s);
+    box(0xffc25b,s*.125,.249,.136,.045,.031,.013,.004,-.05,.52*s,.135*s);
+    box(0x8e452a,s*.128,.249,.142,.028,.014,.009,.003,-.05,.52*s,.135*s);
+    box(0xdd7e44,s*.135,.17,.121,.043,.013,.02,.004,0,.56*s,.188*s);
+  }
+}
+function pierna({add,box},s){
+  patron(add,[
+    [.001,.026,teal],[.064,.022,teal],[.083,.011,teal],[.088,-.003,teal],
+    [.089,-.026,teal],[.089,-.036,teal],[.09,-.046,teal],[.091,-.056,teal],
+    [.091,-.067,teal],[.09,-.077,teal],[.089,-.087,teal],[.089,-.097,teal],
+    [.089,-.104,sea],[.093,-.108,sea],[.093,-.13,sea],[.09,-.136,0x07545d],[.049,-.134]
+  ])
+  box(0x5ed7bd,s*.09,-.069,0,.009,.078,.016,.003);
 }
 function media({ball,cyl,box},s){
-  cyl(skin,0,-.067,0,.057,.047,.136);
-  cyl(ivory,0,-.137,0,.054,.051,.097);
-  cyl(red,0,-.103,0,.055,.055,.017);
+  cyl(ivory,0,-.137,0,.055,.051,.097,1,0,0,0,24);
+  cyl(red,0,-.103,0,.056,.056,.017,1,0,0,0,24);
   ball(ivory,0,-.182,0,.052);
 }
-function bota({box,ball},s){
-  box(leather,0,-.293,.035,.15,.035,.25,.015);
-  box(ivory,0,-.273,.035,.153,.045,.251,.019);
-  box(red,0,-.218,.026,.146,.1,.221,.044);
-  box(0xf34434,0,-.2,-.003,.136,.096,.142,.028);
-  box(ivory,0,-.232,.112,.143,.056,.095,.026);
-  box(gold,0,-.214,-.075,.114,.037,.014,.006);
-  box(0xcf392c,0,-.183,-.066,.034,.044,.017,.003,-.067);
-  ball(ivory,.073*s,-.21,.004,.004,.026,.027);
-  ball(teal,.077*s,-.21,.004,.003,.018,.019);
-  for(let i=0;i<2;i++)box(ivory,0,-.164-.015*i,.06+.019*i,.091,.012,.019,.005,.55,0,.11*s);
+function bota({box,ball,wire,add},s){
+  // La suela respeta la altura de apoyo que usa el calzado en la marcha.
+  function capa(c,y,z,w,h,d,r){
+    add(new RoundedBoxGeometry(w,h,d,2,r),c,0,y,z)
+  }
+  capa(leather,-.293,.035,.15,.035,.25,.015)
+  capa(ivory,-.273,.035,.153,.045,.251,.019)
+  capa(red,-.218,.015,.146,.1,.2,.043)
+  capa(0xf34434,-.204,-.007,.139,.09,.132,.029)
+  capa(ivory,-.232,.119,.144,.059,.081,.027)
+  capa(gold,-.217,-.082,.107,.024,.013,.006)
+  box(0xcf392c,0,-.183,-.074,.034,.044,.017,.005,-.067)
+  box(0xffcd6e,0,-.17,-.084,.019,.007,.004,.002)
+  ball(ivory,.073*s,-.21,.004,.004,.026,.027,0,0,0,16)
+  ball(teal,.077*s,-.21,.004,.003,.018,.019,0,0,0,16)
+  for(let i=0;i<2;i++){
+    const y=-.157-.014*i,z=.057+.02*i
+    for(const signo of [-1,1])ball(0xcc3925,signo*.04,y-.009,z,.012,.008,.01)
+    wire(ivory,.0078,[[-.041,y-.008,z],[0,y,z+.003],[.041,y-.008,z]],7)
+  }
 }
 // Mono deportivo de baño. Las franjas siguen la misma superficie del tejido,
 // sin superponer capas en los costados ni separar el pantalón del cuerpo.
@@ -268,20 +293,14 @@ function mangaAgua({ball,cyl},s){
   cyl(pool,0,-.038,0,.072,.077,.073);
   cyl(foam,0,-.064,0,.077,.079,.014);
   cyl(poppy,0,-.078,0,.078,.079,.015);
-  cyl(skin,0,-.134,0,.058,.049,.12);
-  ball(skin,0,-.192,0,.052);
 }
 function musloAgua({ball,cyl,box},s){
-  cyl(skin,0,-.15,0,.066,.056,.14);
-  ball(skin,0,-.218,0,.0595,.06,.0595,0,0,0,14);
   cyl(blue,0,-.052,0,.088,.085,.134,1.055,0,0,0,14);
   cyl(sea,0,-.111,0,.086,.086,.019,1.057,0,0,0,14);
   cyl(mint,0,-.12,0,.086,.085,.01,1.057,0,0,0,14);
   box(pool,s*.085,-.062,0,.008,.093,.027,.004);
 }
 function pantorrilla({ball,cyl},s){
-  cyl(skin,0,-.095,0,.057,.044,.19);
-  ball(skin,0,-.181,0,.045);
   if(s<0){
     cyl(sea,0,-.148,0,.049,.049,.014);
     cyl(poppy,0,-.163,0,.048,.048,.012);
@@ -333,25 +352,19 @@ function gafas({ball,box,cyl,wire,profile}){
   ball(gold,.258,.279,-.061,.022);
 }
 
-function brazo({ball,cyl},s,blusa=false){
-  if(blusa){
-    ball(0xfffaeb,0,-.04,0,.084,.093,.083,0,0,0,18)
-    for(let j=0;j<12;j++){
-      const a=j*pi/6
-      ball(0xfff6e8,.063*sin(a),-.063,.063*cos(a),.024,.054,.024,0,a,0,8)
-    }
-    cyl(0xf5daba,0,-.112,0,.071,.068,.018,1,0,0,0,16)
-  }else{
-  ball(ivory,0,-.02,0,.077,.075,.075,0,0,0,14);
-  cyl(ivory,0,-.064,0,.075,.081,.105,1,0,0,0,16);
-  cyl(red,0,-.089,0,.081,.082,.028,1,0,0,0,16);
-  }
-  cyl(skin,0,-.148,0,.054,.049,.097);
-  ball(skin,0,-.192,0,.052);
+function brazo({add},s,blusa=false){
+  const c=blusa?0xfffaeb:ivory,borde=blusa?0xf9dfc3:red
+  patron(add,[
+    [.002,.057,c],[.037,.051,c],[.059,.037,c],[.072,.018,c],
+    [.077,.003,c],[.079,-.01,c],[.079,-.024,c],[blusa?.082:.078,-.034,c],
+    [blusa?.085:.078,-.044,c],[blusa?.085:.079,-.054,c],[blusa?.086:.079,-.064,c],
+    [blusa?.085:.08,-.075,blusa?c:borde],[blusa?.082:.081,-.085,blusa?c:borde],
+    [blusa?.074:.082,-.099,borde],[blusa?.071:.082,-.103,blusa?borde:c],
+    [blusa?.07:.081,-.115,blusa?borde:c],[blusa?.067:.077,-.119,blusa?0xe1bca2:0xe9c69e],
+    [.048,-.116]
+  ],blusa?.0046:.0004)
 }
 function antebrazo({ball,cyl,box},s){
-  cyl(skin,0,-.082,0,.051,.041,.161);
-  ball(skin,0,-.15,0,.041);
   if(s<0){
     cyl(sea,0,-.124,0,.045,.045,.031);
     ball(gold,-.039,-.124,.002,.013,.03,.03);
@@ -541,14 +554,16 @@ export function crearPersonaje() {
   const hip=joint(balanceo,0,.528,0), upper=joint(hip), head=joint(upper,0,.706,0);
   // Las dos equipaciones están completas antes de cambiar. Se mantienen los
   // mismos nodos, huesos y capas de sombra al intercambiar las geometrías.
-  const wardrobe=[];
+  const wardrobe=[],tejido=acabados(mat,rebote);
   let blusaPuesta=false;
   function pieza(joint,normal,agua,key,s=1,y=0){
     const mesh=build(joint,tools=>normal===cuerpo?cuerpo(tools):normal(tools,s),key);
     mesh.position.y=y;
     const verano=build(null,tools=>agua(tools,s),'playa'+key);
     const blusa=normal===brazo||normal===cuerpo?build(null,tools=>normal===brazo?brazo(tools,s,true):cuerpo(tools,true),'algodon'+key):null;
-    wardrobe.push({mesh,paseo:mesh.geometry,verano,y,blusa});
+    const material=normal===bota?tejido.goma:tejido.algodón;
+    mesh.material=material;
+    wardrobe.push({mesh,paseo:mesh.geometry,verano,y,blusa,material});
   }
   pieza(upper,cuerpo,traje,'jersey');
   const rostro=build(head,caraAnahi,'cara');
@@ -570,18 +585,29 @@ export function crearPersonaje() {
   };
   const pelo=build(head,melena,'melena');
   pelo.name='Melena de Anahí';
-  const airePelo=movimientoPelo(pelo,head);
   let pajaPuesta=false;
   const hat=joint(head,0,.18,-.012),pack=joint(upper,0,.32,-.14);
-  build(hat,paja,'gorra').position.set(0,-.18,.012);
-  build(pack,equipaje,'mochila').position.set(0,-.32,.14);
-  const cantimplora=joint(pack,.184,-.142,-.073);
-  build(cantimplora,({cyl})=>{
-    cyl(0x89e2df,0,.013,0,.045,.045,.137);
-    cyl(ivory,0,.092,0,.026,.045,.027);
-    cyl(sea,0,.114,0,.03,.03,.023);
+  const copa=build(hat,paja,'gorra');
+  copa.material=tejido.paja;copa.position.set(0,-.18,.012);
+  const lona=build(pack,equipaje,'mochila');
+  lona.material=tejido.lona;lona.position.set(0,-.32,.14);
+  pack.name='Mochila';
+  const toalla=joint(pack,0,-.277,-.092);
+  toalla.name='Toalla';
+  const turquesa=build(toalla,rollo,'toalla');
+  turquesa.material=tejido.algodón;turquesa.position.set(0,-.043,.232);
+  const tirantes=build(upper,correas,'tirantes');
+  tirantes.name='Tirantes';tirantes.material=tejido.lona;
+  const cantimplora=joint(pack,.196,-.146,-.079);
+  cantimplora.name='Cantimplora';
+  build(cantimplora,({cyl,wire})=>{
+    cyl(0x89e2df,0,.024,0,.044,.037,.115,1,0,0,0,20);
+    cyl(0x218b95,0,.065,0,.046,.046,.006,1,0,0,0,20);
+    cyl(ivory,0,.092,0,.026,.045,.027,1,0,0,0,20);
+    cyl(sea,0,.114,0,.03,.03,.023,1,0,0,0,16);
+    wire(0xf9aa33,.005,[[.022,.114,0],[.045,.112,0],[.051,.095,0],[.041,.079,0]]);
   },'cantimplora');
-  let vaivenCarga=0;
+  const carga=crearCarga(pack,cantimplora,toalla,tirantes);
   // Puntos de atado del carrete. Van sujetos al equipaje o al tirante
   // de la equipación de baño, incluso al inclinarse sobre el manillar.
   joint(pack,.112,-.046,-.183).name='Hebilla de la cometa';
@@ -593,9 +619,9 @@ export function crearPersonaje() {
     ball(0x74e1f7,0,0,0,.009,.014,.006);ball(0xeaffff,-.003,.005,.004,.004);
   },'gota de las gafas');
   gota.visible=false;
-  const brillo=mat.clone(),hilos=mat.clone(),cristales=mat.clone();
-  for(const m of [brillo,hilos,cristales])m.onBeforeCompile=rebote;
-  rostro.material=hilos;goggles.material=cristales;
+  const brillo=mat.clone(),hilos=rostro.material,cristales=mat.clone();
+  for(const m of [brillo,cristales])m.onBeforeCompile=rebote;
+  goggles.material=cristales;
   pelo.material=mat.clone();pelo.material.side=T.DoubleSide;pelo.material.roughness=.74;pelo.material.onBeforeCompile=rebote;
   let empapada=0,seca=10,antesAgua=false;
   function secar(t,dt,state){
@@ -627,8 +653,8 @@ export function crearPersonaje() {
   }
   function vestir(nadar){
     if(nadar===trajePuesto)return;
-    for(const {mesh,paseo,verano,y,blusa} of wardrobe){
-      mesh.geometry=nadar?verano:blusaPuesta&&blusa?blusa:paseo;mesh.material=nadar?brillo:mat;
+    for(const {mesh,paseo,verano,y,blusa,material} of wardrobe){
+      mesh.geometry=nadar?verano:blusaPuesta&&blusa?blusa:paseo;mesh.material=nadar?brillo:material;
       mesh.position.y=nadar?0:y;
     }
     hat.visible=pajaPuesta&&!nadar;pelo.visible=!nadar;goggles.visible=nadar;trajePuesto=nadar;
@@ -648,6 +674,9 @@ export function crearPersonaje() {
     build(locks,tools=>sien(tools,s),'mechon'+s);
     return {s,thigh,knee,ankle,arm,fore,wrist,locks,paso:{},pin:null,anchor:{x:0,z:0,a:0},lastFoot:{x:0,z:0,lift:0},sole:new T.Vector3()};
   });
+  const plegar=pliegues(wardrobe,limbs);
+  const pielArticulada=crearArticulaciones(hip,upper,limbs,mat,skin);
+  const airePelo=movimientoPelo(pelo,head,pack,cantimplora,limbs);
   // La mano se abre gradualmente al saludar. Se conserva la topología
   // de los dedos al separar la palma y volver al puño de marcha.
   const manoAbierta=build(null,({ball})=>{
@@ -965,11 +994,11 @@ export function crearPersonaje() {
     for(const k in weights)weights[k]=0;
     for(const l of limbs){l.pin=null;l.level=0}
     pasos.reset();borde=0;llegada='';salidaSilla=null;relojMano=agarreVaso=0;retirada=1;
-    reajuste=vaivenCarga=arranque=torsion=contrapeso=flex=brusca=0;seca=10;
+    reajuste=arranque=torsion=contrapeso=flex=brusca=0;seca=10;
     phase=.21;landTime=2;lastAction='';impact=gait=run=lean=look=brake=speedBias=angular=lag=0;
     foreShift=feetBlend=upWind=flutter=glance=restTime=0;
     cabeceo=inclinacion=asentir=marcar=giroNudo=0;
-    nextLook=-1;marcha.reset();face.reset();airePelo.reset();
+    nextLook=-1;marcha.reset();face.reset();airePelo.reset();carga.reset();
   }
   // La bicicleta y la ciclista se inclinan juntas desde el contacto con
   // el suelo. Resolver brazos y piernas en el espacio del torso y la pelvis.
@@ -1084,22 +1113,24 @@ export function crearPersonaje() {
     }
   }
 
+  function vestuario(t,dt,state){
+    plegar();
+    pielArticulada();
+    carga.update(dt,state);
+    airePelo.update(t,dt,state);
+  }
   function update(t,dt,state){
     let {speed=0,vy=0,grounded=true,swim=false,action='idle',actionTime,
       walked=dt*speed,turn=0,accel=0,land=0,skid=0,gaze=0,floor}=state;
     dt=min(.09,max(0,dt||0));
     vestir(!!state.banador);secar(t,dt,state);
-    vaivenCarga+=((max(-1,min(1,-accel*.141))+.14*min(1,speed*.32)*sin(t*12))-vaivenCarga)*(1-Math.exp(-11*dt));
-    cantimplora.rotation.x=.109*vaivenCarga;
-    cantimplora.rotation.z=.061*max(-1,min(1,turn*.32));
-    cantimplora.position.y=-.142+.009*max(0,vaivenCarga);
     const talon=trajePuesto?pieAlto:.1225;
     const cambia=!!state.bike!==enSillin;
     if(cambia)guardarPostura(!!state.bike,state);
     if(state.bike){
       montarBici(t,dt,state,talon);
       mezclarPostura(dt,state,talon);
-      airePelo.update(t,dt,state);return null;
+      vestuario(t,dt,state);return null;
     }
     balanceo.rotation.set(0,0,0);balanceo.position.set(0,0,0);
     if(cambia){
@@ -1653,7 +1684,7 @@ export function crearPersonaje() {
     }
   
     if(transito)mezclarPostura(dt,state,talon);
-    airePelo.update(t,dt,state);
+    vestuario(t,dt,state);
     return contact;
   }
   update(0,0,{});

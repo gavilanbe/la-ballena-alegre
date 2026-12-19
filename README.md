@@ -22,8 +22,8 @@ Las fichas del archivo enlazan las fotografías de sus autores, entre ellas la [
 
 ## Desarrollo
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.17.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.18.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 
-Para jugar sin conexión ejecuta `npm run offline` y abre `out/La Ballena Alegre.html`. Para comprobar las conversaciones, el ritmo de Jan, los labios y los gestos del retrato, usa `npm run caras`. Para probar los giros, los toques cortos en N5, la frenada, los saltos y la salida de las acciones, usa `npm run transiciones`. Para comprobar la marcha y la flexión de las rodillas, usa `npm run zancada`. Para las pruebas de interacción ejecuta `npm test` con Chromium disponible para Playwright o con `CHROME_BIN` apuntando a su ejecutable. `node visita-self.cjs out` comprueba la copia sin conexión.
+Para jugar sin conexión ejecuta `npm run offline` y abre `out/La Ballena Alegre.html`. Para comprobar el movimiento del pelo, los cambios de ropa, las articulaciones y la mochila, usa `npm run ropa`. Para comprobar las conversaciones, el ritmo de Jan, los labios y los gestos del retrato, usa `npm run caras`. Para probar los giros, los toques cortos en N5, la frenada, los saltos y la salida de las acciones, usa `npm run transiciones`. Para comprobar la marcha y la flexión de las rodillas, usa `npm run zancada`. Para las pruebas de interacción ejecuta `npm test` con Chromium disponible para Playwright o con `CHROME_BIN` apuntando a su ejecutable. `node visita-self.cjs out` comprueba la copia sin conexión.
