@@ -31,7 +31,7 @@ function hacer(p,nombre,dibujo,material=tela){
  const m=new T.Mesh(g,material);m.name='Mar · '+nombre;m.receiveShadow=true;p.add(m);return m
 }
 function cara({ovalo,bola,curva,tubo}){
- // La máscara de expresión descansa sobre el mismo elipsoide que en Bruna.
+ // La máscara de expresión de Mar se apoya en este elipsoide.
  ovalo(piel,0,0,0,.278,.268,.258,0,0,0,42)
  ovalo(pelo,0,.046,-.054,.302,.287,.269,0,0,0,24)
  ovalo(pelo,0,.184,.076,.257,.152,.156,-.13,0,0,19)
@@ -159,9 +159,8 @@ function construir(root){
  const pelvis=hueso(root,0,.484,0),torso=hueso(pelvis,0,0,0),cabeza=hueso(torso,0,.68,0)
  hacer(cabeza,'Rostro',cara)
  const gesto=crearExpresion(cabeza)
- const rasgos=cabeza.getObjectByName('Expresión de Bruna')
- rasgos.name='Expresión de Mar'
- // Recalcular el tinte de las mejillas para su tono de piel sin alterar a Bruna.
+ const rasgos=cabeza.getObjectByName('Expresión de Mar')
+ // Recalcular el tinte de las mejillas para su tono de piel sin alterar a Anahí.
  rasgos.material=rasgos.material.clone()
  const c=new T.Color(piel),base=new T.Color(0xffbb87)
  rasgos.material.color.setRGB(c.r/base.r,c.g/base.g,c.b/base.b)
@@ -233,7 +232,7 @@ export function crearMar(scene){
     idealV=limitar(z+.223,-2.16,-.08)
     if(z>.38&&x<-.65)idealV=limitar(z-.25,-.13,1.98)
    }else if(abs(x)<1.02&&z>-2.11&&z<-.112){
-    // Abrir paso si Bruna cruza por el centro de la tarima.
+    // Abrir paso si Anahí cruza por el centro de la tarima.
     const desplazar=1-suave((abs(x)-.54)/.48)
     idealV+=desplazar*(z<-.95?.79:-.947)
     idealU=-lado*.893*desplazar

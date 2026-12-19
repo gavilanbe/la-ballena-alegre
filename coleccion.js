@@ -428,7 +428,7 @@ function recuerdo(h){
 }
 
 // El brillo de cuatro puntas conserva la profundidad. No asoma a través de
-// los setos. La sombra elíptica ancla cada objeto al suelo que pisa Bruna.
+// los setos. La sombra elíptica ancla cada objeto al suelo que pisa Anahí.
 function textura(estrella){
  const cv=document.createElement('canvas'),c=cv.getContext('2d')
  cv.width=cv.height=96

@@ -1,4 +1,4 @@
-// Las decisiones son de Bruna. Las tomas siguen siendo las de la cinta.
+// Las decisiones son de Anahí. Las tomas siguen siendo las de la cinta.
 // El lugar de cada recuerdo queda fijado al cerrar esa conversación.
 export const sitios={
  noa:{nombre:'Noa',indice:1,zona:2,lugar:'Recepción',tema:'El último autobús'},
@@ -44,7 +44,7 @@ export function contar(k,a){
   if(!f.bus){
    const fondo=id===0?(a.tomas?.[0]?'¡Otra bici! Igualito que Ana y yo de camino a la playa.':'Una sola bici. Como la mía desde que Ana empezó a trabajar.'):(a.tomas?.[2]?'Y ese tintineo de llaves… Ana pedía siempre la del buzón.':'Qué bien se oye. Hasta con todo el mundo hablando la reconocería.')
    return {
-    saludo:'Bruna, ¿has traído '+s+'? Quiero ver si se oye desde la parada.',
+    saludo:'Anahí, ¿has traído '+s+'? Quiero ver si se oye desde la parada.',
     pregunta:fondo,sonido:id,boton:'Darle al play',
     final:()=>'Voy a atarme este pañuelo a la muñeca. Con la música a tope igual me ve antes de oírme. Te guardo sitio delante, ¿vale?',
     guardar:()=>({bus:1+(a.tomas?.[id]||0)}),firma:true

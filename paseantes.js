@@ -360,10 +360,10 @@ export function crearPaseantes(scene,textos){
    let elapsed=b.pending+dt
    b.pending=0;b.interval=.1
    while(elapsed>.100001){avanzar(b,.1,p,eye,vx,vz);elapsed-=.1}
-   const conBruna=action?.historia&&action.vecino===b
-   if(conBruna){b.talk=1;b.speed=0}
+   const conAnahi=action?.historia&&action.vecino===b
+   if(conAnahi){b.talk=1;b.speed=0}
    const sight=avanzar(b,elapsed,p,eye,vx,vz)
-   if(conBruna){
+   if(conAnahi){
     pose.action=action.dice>=0&&action.dice<2.33?'talk':'idle'
     pose.actionTime=pose.action==='talk'?.347+action.dice:action.t
     if(b.i===9&&action.golpe>=0)pose.lookPitch+=.21*Math.exp(-action.golpe*4)
@@ -381,8 +381,8 @@ export function crearPaseantes(scene,textos){
    const cruza=u>.02&&u<.95&&eye.y+u*(p.y+.86-eye.y)<q.y+b.eyes+.28&&
     (q.x-eye.x-ax*u)**2+(q.z-eye.z-az*u)**2<.24
    const entraEnDuo=campers.duo&&(distance<8||(q.x-242.28)**2+(q.z-251.25)**2<6.4||q.distanceToSquared(eye)<8)
-   const enMedio=action?.historia&&!conBruna&&(distance<7||q.distanceToSquared(action.vecino.p)<6.25||q.distanceToSquared(eye)<3.65)
-   const opaco=conBruna||!enMedio&&!entraEnDuo&&!atLens&&!cruza&&distance>.36*.36
+   const enMedio=action?.historia&&!conAnahi&&(distance<7||q.distanceToSquared(action.vecino.p)<6.25||q.distanceToSquared(eye)<3.65)
+   const opaco=conAnahi||!enMedio&&!entraEnDuo&&!atLens&&!cruza&&distance>.36*.36
    const vista=q.distanceToSquared(eye)<64*64
    b.factor=ease(b.factor,opaco?1:0,opaco?6.7:23,dt)
    b.f.mesh.material.opacity=b.factor
@@ -392,7 +392,7 @@ export function crearPaseantes(scene,textos){
    shadow.visible=show&&!b.wet&&b.factor>.34
    if(!show)continue
    actor.update(t+3.173*b.i,dt,pose)
-   gesticular(b,t,conBruna?action:null,campers.verano)
+   gesticular(b,t,conAnahi?action:null,campers.verano)
    shadow.position.copy(q);shadow.position.y+=.018
   }
   escenas(t,dt,p,action)

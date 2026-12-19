@@ -1,6 +1,6 @@
 import * as T from 'three'
 // El sol de la maqueta se almacena en caché. Los cuerpos tienen su propio
-// pase local de profundidad, centrado en Bruna. Así se conservan las sombras
+// pase local de profundidad, centrado en Anahí. Así se conservan las sombras
 // de la vegetación y se evita redibujar el camping al flexionar una rodilla.
 export function crearSombras(renderer,scene,camera,player,life){
  const n=768,layer=5,matrix=new T.Matrix4(),light=new T.OrthographicCamera(-7.3,7.3,7.3,-7.3,.5,40)

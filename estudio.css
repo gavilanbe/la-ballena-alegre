@@ -1,4 +1,4 @@
-/* Estudio portátil de Bruna. El mueble recoge los tonos de Radio Ballena. */
+/* Estudio portátil de Anahí. El mueble recoge los tonos de Radio Ballena. */
 #dialog:is([data-panel=estudio],[data-panel=concierto]) #sheet{max-width:min(660px,96vw);border:3px solid #fff9db}
 #dialog:is([data-panel=estudio],[data-panel=concierto]) #content{padding:0;max-height:min(93dvh,920px)}
 #dialog:is([data-panel=estudio],[data-panel=concierto]) #close{z-index:5;right:11px;top:11px;width:38px;height:38px}

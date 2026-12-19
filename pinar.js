@@ -62,7 +62,7 @@ export function trama(){
 }
 
 // La proyección está anclada al camping. Las manchas mantienen su sitio
-// cuando el mapa de sombras acompaña a Bruna a otra celda.
+// cuando el mapa de sombras acompaña a Anahí a otra celda.
 export function calado(textura,sol){
  const mat=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking})
  mat.onBeforeCompile=s=>{

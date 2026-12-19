@@ -147,7 +147,7 @@ export function tesoro(h,partida,p,guardar,cerrar,camara,radio,fx){
   v.textContent='Fotografiar desde aquí';v.onclick=()=>{cerrar();camara(1)}
  }
  if(h.simbolo==='radio'){
-  pie.innerHTML='<p>«Para Bruna, la única capaz de bailar con el manillar en una mano y un helado en la otra». · Mar</p><button class="cream" id="dedicar"></button>'
+  pie.innerHTML='<p>«Para Anahí, la única capaz de bailar con el manillar en una mano y un helado en la otra». · Mar</p><button class="cream" id="dedicar"></button>'
   const btn=$('dedicar'),refrescar=()=>btn.textContent=partida.dedicatoria?'✓ Dedicatoria guardada':'Guardar la dedicatoria'
   btn.onclick=()=>{partida.dedicatoria=!partida.dedicatoria;guardar();refrescar();fx('ding')};refrescar()
  }

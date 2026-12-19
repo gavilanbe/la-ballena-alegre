@@ -1,9 +1,10 @@
+import {caraAnahi,sien,melena,movimientoPelo,piel as skin} from './anahi.js';
 import {crearBici} from './bici.js';
 import {crearExpresion} from './expresion.js';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-// Bruna. Cada volumen conserva sus colores locales al moverse con el esqueleto.
+// Anahí. Cada volumen conserva sus colores locales al moverse con el esqueleto.
 const mat = new T.MeshStandardMaterial({vertexColors:true, roughness:.88});
 // Luz rebotada de la arena. En sombra se conserva la separación entre
 // la cinta roja, el pelo y el ala del sombrero sin añadir otra luz a la escena.
@@ -18,7 +19,7 @@ function rebote(s){
 mat.onBeforeCompile=rebote;
 const pi=Math.PI, {sin,cos,min,max}=Math;
 const ivory=0xfff1ce, gold=0xffbf3d, red=0xff553e, teal=0x16b8b2, sea=0x006777,
-      skin=0xffbb87, tan=0xf29364, hair=0x542a24, ink=0x271e27, leather=0x763a2d;
+      tan=0xe98964, hair=0x291b24, ink=0x271e27, leather=0x763a2d;
 const models = new Map();
 const joint=(parent,x=0,y=0,z=0)=>{
   const part=new T.Group();part.position.set(x,y,z);parent.add(part);return part;
@@ -74,35 +75,6 @@ function build(parent,draw,key=null,simple=false) {
   parent.add(mesh);return mesh;
 }
 
-function cara({ball,profile,cyl,wire,box}) {
-  ball(skin,0,0,0,.278,.268,.258,0,0,0,42);
-  ball(hair,0,.032,-.054,.302,.288,.256,0,0,0,18);
-  ball(0x3c2020,0,-.055,-.113,.292,.205,.211,0,0,0,14);
-  for(const s of [-1,1]){
-    ball(skin,s*.266,-.054,.046,.048,.061,.041);
-    ball(tan,s*.282,-.054,.075,.019,.032,.011);
-    ball(gold,s*.279,-.105,.075,.013);
-    ball(hair,s*.237,.025,.13,.048,.117,.052,.1,0,s*.14);
-    ball(hair,s*.249,-.087,-.093,.082,.14,.133,.05,0,s*.16);
-    ball(0x633122,s*.275,-.119,-.052,.049,.103,.08,.28,0,s*.31);
-    ball(0x39211f,s*.187,-.164,-.131,.084,.085,.113,0,0,s*.25);
-  }
-  ball(0xf39464,0,-.055,.25,.0215,.0147,.016,-.11,0,0,16);
-  ball(0xffb37f,-.004,-.05,.263,.009,.004,.002,-.37);
-  ball(hair,-.086,.164,.18,.165,.075,.058,-.35,-.3,.24,16);
-  ball(0x673428,-.02,.16,.205,.115,.052,.046,-.25,-.1,.37);
-  ball(hair,.163,.144,.162,.098,.067,.068,-.2,.35,-.5,14);
-  // Pequeños mechones y reflejos del flequillo bajo el ala.
-  ball(0x592c24,-.119,.135,.18,.083,.045,.054,-.18,-.34,.32,14);
-  ball(hair,.124,.152,.19,.075,.05,.052,-.24,.24,-.55,14);
-  ball(0x723728,-.042,.124,.231,.057,.007,.006,-.29,-.16,.306);
-  ball(0x643026,.159,.124,.201,.039,.008,.01,-.14,.654,-.55);
-  for(const s of [-1,1]){
-    ball(0x6a3425,.236*s,-.006,.169,.015,.069,.015,.14,.351*s,.18*s);
-    ball(0x542a24,.224*s,-.041,.16,.019,.041,.022,.088,.15*s,.31*s);
-    ball(0xffdf70,.279*s,-.102,.085,.0073);
-  }
-}
 function paja({ball,box,profile}){
   // Ala de paja curvada, ribete, cinta y pequeño ramillete.
   const hat=(color,rings)=>profile(color,0,.194,-.025,rings,.976,32,-.095);
@@ -168,7 +140,7 @@ function equipaje({ball,cyl,box,wire,profile}){
   }
   cyl(0xe34c2d,.184,.164,-.213,.049,.043,.089);
 }
-function cuerpo({ball,cyl,box,wire,profile,...tools}){
+function cuerpo({ball,cyl,box,wire,profile},blusa=false){
   // Los bordes de cada franja comparten el radio de la prenda.
   // Evita que dos cilindros concéntricos se corten al girar el tronco.
   const aros=[[0,.021,sea],[.178,.026,ivory],[.194,.047,ivory],[.194,.056,ivory],[.193,.072,red],[.19,.105,ivory],
@@ -176,9 +148,17 @@ function cuerpo({ball,cyl,box,wire,profile,...tools}){
     [.171,.338,ivory],[.124,.384,red],[.099,.398,red],[.081,.406,skin],[.073,.407,skin],[.073,.467,skin],[0,.467,skin]];
   for(let i=0;i<aros.length-1;i++){
     const [r,y,h]=aros[i],[r2,y2]=aros[i+1];
-    profile(h,0,0,0,[[r,y],[r2,y2]],i<14?.758:i<16?.823:.98,24);
+    profile(blusa&&i>0&&i<15?(i===2||i===13?0xf9dfc3:0xfffaeb):h,0,0,0,[[r,y],[r2,y2]],i<14?.758:i<16?.823:.98,24);
   }
-  cyl(red,0,.393,0,.088,.116,.024,.859,0,0,0,24);
+  cyl(blusa?0xf9dfc3:red,0,.393,0,.088,.116,.024,.859,0,0,0,24);
+  if(blusa){
+    // Escote redondo y dos pespuntes de algodón.
+    for(const s of [-1,1]){
+      ball(0xfff9f1,s*.048,.368,.083,.045,.023,.039,.41,s*.31,s*.36,16)
+      wire(0xe9c9b0,.002,[[.012*s,.354,.112],[.027*s,.339,.129],[.029*s,.326,.131]],5)
+    }
+    for(let i=0;i<3;i++)ball(0xecac76,0,.35-i*.042,.128+i*.004,.0076,.0076,.004)
+  }
   for(const s of [-1,1]){
     const x=s*.112;
     wire(0x613128,.0215,[[x,.103,-.126],[s*.177,.114,-.044],[s*.175,.118,.049],[s*.137,.152,.104],[s*.116,.276,.112],[s*.124,.351,.089],[s*.131,.381,.021],[s*.134,.372,-.082],[x,.29,-.207]],8);
@@ -226,7 +206,7 @@ function bota({box,ball},s){
 }
 // Mono deportivo de baño. Las franjas siguen la misma superficie del tejido,
 // sin superponer capas en los costados ni separar el pantalón del cuerpo.
-const pool=0x13bdae, blue=0x13516c, mint=0x8ff4d9, foam=0xfff4db, poppy=0xff6247;
+const pool=0xe93485, blue=0x13516c, mint=0x8ff4d9, foam=0xfff4db, poppy=0xff6247;
 function traje({ball,cyl,box,wire,add}){
   // Altura, radios lateral y frontal, amplitud del dibujo, color hasta la siguiente fila.
   const rings=[
@@ -321,24 +301,18 @@ function descalza({ball},s){
 }
 
 function gafas({ball,box,cyl,wire,profile}){
-  const cocoa=0x412328,shimmer=0x76402c;
-  // El flequillo y los mechones de las sienes permanecen en la malla de la cara.
-  ball(hair,0,.171,-.029,.266,.16,.232,0,0,0,18);
-  ball(hair,0,.174,.093,.213,.116,.133,0,0,0,14);
-  for(let j=-2;j<=2;j++){
-    const x=j*.071;
-    ball(j===1?shimmer:hair,x,.249,-.056,.091,.088,.167,.119,0,-.139*j);
-  }
+  // Recogido para el baño. La cinta queda por encima del flequillo.
+  const cocoa=0x291822,shimmer=0x513039;
   // Cinta elástica y dos juntas de silicona con cristales azulados.
   profile(blue,0,.137,-.033,[[.279,-.013],[.298,-.017],[.301,-.015],[.301,.015],[.298,.018],[.282,.014]],.928,36,-.087);
   profile(gold,0,.137,-.033,[[.303,-.007],[.303,.007]],.928,36,-.087);
+  ball(poppy,0,.207,-.238,.139,.083,.086)
+  ball(cocoa,0,.256,-.286,.157,.13,.142,0,0,0,18)
+  for(let i=0;i<8;i++){
+    const a=i*pi/4
+    ball(i%3?hair:shimmer,.084*sin(a),.265+.074*cos(a),-.3,.073,.069,.118,.3*cos(a),-.32*sin(a),a)
+  }
   for(const s of [-1,1]){
-    ball(cocoa,.194*s,.256,-.15,.095,.089,.092);
-    ball(poppy,.204*s,.259,-.152,.105,.094,.104);
-    ball(hair,.24*s,.314,-.185,.104,.108,.107,0,0,0,12);
-    ball(0x673428,.225*s,.338,-.181,.097,.088,.097);
-    ball(hair,s*.242,.353,-.186,.077,.075,.082);
-    ball(shimmer,.275*s,.348,-.229,.058,.04,.043,0,.321*s,.59*s);
     const a=.334*s;
     ball(blue,.105*s,.158,.24,.109,.081,.046,-.22,a,0,14);
     ball(poppy,.106*s,.158,.252,.106,.077,.046,-.22,a,0,14);
@@ -357,10 +331,19 @@ function gafas({ball,box,cyl,wire,profile}){
   ball(gold,.258,.279,-.061,.022);
 }
 
-function brazo({ball,cyl},s){
+function brazo({ball,cyl},s,blusa=false){
+  if(blusa){
+    ball(0xfffaeb,0,-.04,0,.084,.093,.083,0,0,0,18)
+    for(let j=0;j<12;j++){
+      const a=j*pi/6
+      ball(0xfff6e8,.063*sin(a),-.063,.063*cos(a),.024,.054,.024,0,a,0,8)
+    }
+    cyl(0xf5daba,0,-.112,0,.071,.068,.018,1,0,0,0,16)
+  }else{
   ball(ivory,0,-.02,0,.077,.075,.075,0,0,0,14);
   cyl(ivory,0,-.064,0,.075,.081,.105,1,0,0,0,16);
   cyl(red,0,-.089,0,.081,.082,.028,1,0,0,0,16);
+  }
   cyl(skin,0,-.148,0,.054,.049,.097);
   ball(skin,0,-.192,0,.052);
 }
@@ -407,7 +390,7 @@ function sombrilla({add,ball,cyl,wire}){
   cyl(ivory,0,-.01,0,.044,.061,.071);
   ball(red,0,.035,0,.04);
 }
-// Accesorios de Bruna, coordenadas locales de agarre.
+// Accesorios de Anahí, coordenadas locales de agarre.
 function camara({box,cyl,ball,wire}){
   // Compacta de 2005, óptica telescópica y pantalla con una pequeña postal.
   const aluminio=0xdde1d6,plata=0xa9b8bf,gris=0x455665,cristal=0x124965;
@@ -550,21 +533,27 @@ const clamp=t=>max(0,min(1,t));
 const suave=t=>t*t*(3-2*t);
 export function crearPersonaje() {
   const root=new T.Group();
-  root.name="Bruna";
+  root.name="Anahí";
   const balanceo=joint(root),bicicleta=crearBici();
   balanceo.add(bicicleta);bicicleta.visible=false;
   const hip=joint(balanceo,0,.528,0), upper=joint(hip), head=joint(upper,0,.706,0);
   // Las dos equipaciones están completas antes de cambiar. Se mantienen los
   // mismos nodos, huesos y capas de sombra al intercambiar las geometrías.
   const wardrobe=[];
+  let blusaPuesta=false;
   function pieza(joint,normal,agua,key,s=1,y=0){
-    const mesh=build(joint,tools=>normal(tools,s),key);
+    const mesh=build(joint,tools=>normal===cuerpo?cuerpo(tools):normal(tools,s),key);
     mesh.position.y=y;
     const verano=build(null,tools=>agua(tools,s),'playa'+key);
-    wardrobe.push({mesh,paseo:mesh.geometry,verano,y});
+    const blusa=normal===brazo||normal===cuerpo?build(null,tools=>normal===brazo?brazo(tools,s,true):cuerpo(tools,true),'algodon'+key):null;
+    wardrobe.push({mesh,paseo:mesh.geometry,verano,y,blusa});
   }
   pieza(upper,cuerpo,traje,'jersey');
-  const rostro=build(head,cara,'cara');
+  const rostro=build(head,caraAnahi,'cara');
+  const pelo=build(head,melena,'melena');
+  pelo.name='Melena de Anahí';
+  const airePelo=movimientoPelo(pelo,head);
+  let pajaPuesta=false;
   const hat=joint(head,0,.18,-.012),pack=joint(upper,0,.32,-.14);
   build(hat,paja,'gorra').position.set(0,-.18,.012);
   build(pack,equipaje,'mochila').position.set(0,-.32,.14);
@@ -589,6 +578,7 @@ export function crearPersonaje() {
   const brillo=mat.clone(),hilos=mat.clone(),cristales=mat.clone();
   for(const m of [brillo,hilos,cristales])m.onBeforeCompile=rebote;
   rostro.material=hilos;goggles.material=cristales;
+  pelo.material=mat.clone();pelo.material.side=T.DoubleSide;pelo.material.roughness=.74;pelo.material.onBeforeCompile=rebote;
   let empapada=0,seca=10,antesAgua=false;
   function secar(t,dt,state){
     empapada=clamp(state.humedad??(state.swim?1:empapada-dt/18));
@@ -608,30 +598,36 @@ export function crearPersonaje() {
   }
   goggles.visible=false;
   let trajePuesto=false;
+  function sombrero(activo){
+    pajaPuesta=!!activo;
+    hat.visible=pajaPuesta&&!trajePuesto;
+  }
+  sombrero(false);
+  function camiseta(blanca){
+    blusaPuesta=!!blanca;
+    if(!trajePuesto)for(const {mesh,paseo,blusa} of wardrobe)if(blusa)mesh.geometry=blusaPuesta?blusa:paseo;
+  }
   function vestir(nadar){
     if(nadar===trajePuesto)return;
-    for(const {mesh,paseo,verano,y} of wardrobe){
-      mesh.geometry=nadar?verano:paseo;mesh.material=nadar?brillo:mat;
+    for(const {mesh,paseo,verano,y,blusa} of wardrobe){
+      mesh.geometry=nadar?verano:blusaPuesta&&blusa?blusa:paseo;mesh.material=nadar?brillo:mat;
       mesh.position.y=nadar?0:y;
     }
-    hat.visible=!nadar;goggles.visible=nadar;trajePuesto=nadar;
+    hat.visible=pajaPuesta&&!nadar;pelo.visible=!nadar;goggles.visible=nadar;trajePuesto=nadar;
   }
   head.name='cabeza';
-  const face=crearExpresion(head);
+  const face=crearExpresion(head,true);
   const limbs=[-1,1].map(s=>{
     const thigh=joint(hip,s*.092,0,0),knee=joint(thigh,0,-.218,0),ankle=joint(knee,0,-.188,0),
           arm=joint(upper,s*.179,.336,0),fore=joint(arm,0,-.192,0),wrist=joint(fore,0,-.145,0),
-          locks=joint(head,.23*s,-.067,-.144);
+          locks=joint(head,.239*s,.013,.121);
     pieza(thigh,pierna,musloAgua,'pierna'+s,s);
     pieza(knee,media,pantorrilla,'media'+s,s);
     pieza(arm,brazo,mangaAgua,'brazo'+s,s);
     pieza(ankle,bota,descalza,'calzado'+s,s,.188);
     build(fore,tools=>antebrazo(tools,s),'antebrazo'+s);
     build(wrist,tools=>mano(tools,s),'mano'+s);
-    build(locks,({ball})=>{
-      ball(0x462122,s*.012,-.094,-.01,.073,.12,.099,.12,.08,s*.22);
-      ball(0x673428,s*.043,-.102,.023,.047,.115,.066,.31,.05,s*.14);
-    },'mechon'+s);
+    build(locks,tools=>sien(tools,s),'mechon'+s);
     return {s,thigh,knee,ankle,arm,fore,wrist,locks,pin:null,anchor:{x:0,z:0,a:0},lastFoot:{x:0,z:0,lift:0},sole:new T.Vector3()};
   });
   // La mano se abre gradualmente al saludar. Se conserva la topología
@@ -946,7 +942,7 @@ export function crearPersonaje() {
     phase=.21;landTime=2;lastAction='';impact=gait=run=lean=look=brake=speedBias=angular=lag=0;
     foreShift=feetBlend=upWind=flutter=glance=restTime=0;
     cabeceo=inclinacion=asentir=marcar=giroNudo=0;
-    nextLook=-1;face.reset();
+    nextLook=-1;face.reset();airePelo.reset();
   }
   // La bicicleta y la ciclista se inclinan juntas desde el contacto con
   // el suelo. Resolver brazos y piernas en el espacio del torso y la pelvis.
@@ -1076,7 +1072,7 @@ export function crearPersonaje() {
     if(state.bike){
       montarBici(t,dt,state,talon);
       mezclarPostura(dt,state,talon);
-      return null;
+      airePelo.update(t,dt,state);return null;
     }
     balanceo.rotation.set(0,0,0);balanceo.position.set(0,0,0);
     if(cambia){
@@ -1506,8 +1502,8 @@ export function crearPersonaje() {
         tocar(limb,enjabonarse,x+.042*s,accion.lavabo.base-pos.y+.91+empuje,z-.121+s*.017,-1.571+.127*s,-.199*s);
       }
       if(s>0&&reajuste>.001){
-        const a=trajePuesto?.216:.313,h=trajePuesto?.142:.119;
-        ayuda.set(a,h,trajePuesto?.154:.228).applyQuaternion(head.quaternion).add(head.position)
+        const a=trajePuesto?.216:pajaPuesta?.313:.244,h=trajePuesto?.142:pajaPuesta?.119:.039;
+        ayuda.set(a,h,trajePuesto?.154:pajaPuesta?.228:.136).applyQuaternion(head.quaternion).add(head.position)
          .applyQuaternion(upper.quaternion).add(upper.position).applyQuaternion(hip.quaternion).add(hip.position);
         tocar(limb,reajuste,ayuda.x+.016,ayuda.y-.061,ayuda.z+.022,-2.945);
       }
@@ -1538,8 +1534,9 @@ export function crearPersonaje() {
     }
   
     if(transito)mezclarPostura(dt,state,talon);
+    airePelo.update(t,dt,state);
     return contact;
   }
   update(0,0,{});
-  return {root,update,limbs,head,reset,get swimPhase(){return swimPhase}};
+  return {root,update,limbs,head,reset,sombrero,camiseta,get swimPhase(){return swimPhase}};
 }

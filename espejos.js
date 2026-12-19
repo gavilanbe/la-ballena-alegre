@@ -43,7 +43,7 @@ export function espejosDeAseo(){
   grupo.parent.add(m)
   lista.push({m,p,n,u,ancho,h,grupo,esfera:new T.Sphere(p,Math.hypot(ancho,h)*.5)})
  }
- function dibujar(renderer,camera,bruna,t,ligero=false){
+ function dibujar(renderer,camera,anahi,t,ligero=false){
   if(actual)actual.m.visible=false
   let elegido=null,dos=ligero?4.6**2:12.4**2,listo=false
   const c=camera.position
@@ -61,7 +61,7 @@ export function espejosDeAseo(){
   }
   if(!elegido){actual=null;return}
   const {p,n,u,ancho,h,grupo,m}=elegido
-  if(elegido===actual&&bruna&&t>=ultimo&&t-ultimo<(ligero?1/18:1/30)&&anteriores.distanceToSquared(c)<.001){
+  if(elegido===actual&&anahi&&t>=ultimo&&t-ultimo<(ligero?1/18:1/30)&&anteriores.distanceToSquared(c)<.001){
    m.visible=true;return
   }
   if(!destino){
@@ -78,7 +78,7 @@ export function espejosDeAseo(){
   ojo.projectionMatrix.makePerspective((lateral-ancho*.5)*k,(lateral+ancho*.5)*k,(h*.5-y)*k,(-h*.5-y)*k,ojo.near,ojo.far)
   ojo.projectionMatrixInverse.copy(ojo.projectionMatrix).invert()
   const ant=renderer.getRenderTarget(),sombras=renderer.shadowMap.needsUpdate
-  const previa=bruna?.visible,techo=grupo.children.filter(q=>q.name.includes(' · cubierta ')&&!q.visible)
+  const previa=anahi?.visible,techo=grupo.children.filter(q=>q.name.includes(' · cubierta ')&&!q.visible)
   // Los nodos mantienen su padre original, su transformada y sus esqueletos.
   // El avatar sigue apareciendo cuando la cámara pasa a primera persona.
   const hijos=sala.children
@@ -86,8 +86,8 @@ export function espejosDeAseo(){
   try{
    for(const q of techo)q.visible=true
    hijos.push(grupo)
-   if(bruna&&bruna.position.distanceToSquared(p)<85){
-    bruna.visible=true;hijos.push(bruna)
+   if(anahi&&anahi.position.distanceToSquared(p)<85){
+    anahi.visible=true;hijos.push(anahi)
    }
    renderer.shadowMap.needsUpdate=false
    renderer.setRenderTarget(destino)
@@ -96,7 +96,7 @@ export function espejosDeAseo(){
    renderer.setRenderTarget(ant)
    renderer.shadowMap.needsUpdate=sombras
    hijos.length=nAntes
-   if(bruna)bruna.visible=previa
+   if(anahi)anahi.visible=previa
    for(const q of techo)q.visible=false
   }
   m.visible=true

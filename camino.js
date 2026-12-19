@@ -1,6 +1,6 @@
 import {floorAt,resolve} from './fisica.js'
 const {hypot,ceil,abs}=Math
-// El mismo radio, sólidos y peldaños que usa Bruna al caminar a mano.
+// El mismo radio, sólidos y peldaños que usa Anahí al caminar a mano.
 // Sólo se ejecuta al pedir una acción cercana. Nunca cambia de lado del agua.
 const v={x:0,z:0}
 function libre(x,z,y){

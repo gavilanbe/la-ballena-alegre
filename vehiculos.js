@@ -27,7 +27,7 @@ const reparto=[6,7,6,6,7,6,7,6,7,6, 1,3,2,4,0,3,0,2,1,3,4,0,1,0,1,5,0,1,0,2,5,
   3,2,4,0,1,5,0,3,4,2,1,3,4,0,1,4,5,2,3,1,0,4,1,3,4]
 const cargas={11:'maletas',15:'cofre',19:'tabla',31:'cofre',34:'maletas',38:'tabla',42:'cofre',49:'maletas',54:'cofre',55:'cofre'}
 // Altura de la capa dibujada bajo cada estacionamiento. La altura de paso de
-// Bruna, en cambio, toma el máximo del sector incluso fuera del pavimento.
+// Anahí, en cambio, toma el máximo del sector incluso fuera del pavimento.
 const suelo=[.037,.037,.037,.037,.037,.037,.037,.021,.051,.037,
  .037,.037,.037,.037,.037,.027,.039,-.026,-.026,-.008,.026,.043,.028,.072,.062,
  -.04,.004,-.026,-.026,-.026,-.026,-.04,-.019,-.019,-.019,-.019,-.04,-.04,-.036,-.04,

@@ -46,7 +46,7 @@ export function mesaCinta(el,a,audio,save,volver){
    const k=i+'-'+!!eco
    if(marca!==k){
     marca=k
-    $('lecturaPista').textContent=s?(id==null?'Pista '+(i+1)+' / '+plan.tramos.length:'Toma aislada'):'Bruna y Mar'
+    $('lecturaPista').textContent=s?(id==null?'Pista '+(i+1)+' / '+plan.tramos.length:'Toma aislada'):'Anahí y Mar'
     $('ahoraCinta').textContent=eco?s.respuesta:s?s.titulo:'La llamada de la torre'
     el.querySelectorAll('.renglon').forEach(b=>b.classList.toggle('sonando',+b.dataset.corte===s?.id))
    }

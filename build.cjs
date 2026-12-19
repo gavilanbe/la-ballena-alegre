@@ -20,6 +20,7 @@ const data=js.replace(/<\/script/gi,'<\\/script').replace('%%AEREA%%',()=>embed(
 fs.mkdirSync('out',{recursive:true})
 fs.writeFileSync(process.argv.includes('--dev')?'test.html':'out/La Ballena Alegre.html',html.replace('/*CODE*/',()=>data))
 if(!process.argv.includes('--dev')){
+ fs.writeFileSync('out/Ir a Anahí.html','<!doctype html><html lang="es"><meta charset="utf-8"><title>Retrato de Anahí · La Ballena Alegre</title><meta http-equiv="refresh" content="0;url=La%20Ballena%20Alegre.html#anahi"><a href="La%20Ballena%20Alegre.html#anahi">Conocer a Anahí</a></html>')
  fs.writeFileSync('out/Ir al tocón.html','<!doctype html><html lang="es"><meta charset="utf-8"><title>El tocón del parque · La Ballena Alegre</title><meta http-equiv="refresh" content="0;url=La%20Ballena%20Alegre.html#tocon"><a href="La%20Ballena%20Alegre.html#tocon">Ir al tocón del parque</a></html>')
  const bundle=esbuild.buildSync({entryPoints:['escuchar.js'],bundle:true,minify:true,write:false,target:'es2020',define:{DEBUG:'false'}}).outputFiles[0].text
  const reproductor=fs.readFileSync('escuchar.html','utf8').replace('/*STYLE*/',()=>style).replace('<script>/*CODE*/',()=>canciones+'<script>'+bundle.replace(/<\/script/gi,'<\\/script')).replace('</body>',()=>'<script type="text/plain" id="licenses">'+notices+'</script></body>')

@@ -1,5 +1,5 @@
 import {cota} from './relieve.js'
-// La Ballena Alegre · objetos, movimiento y pequeños motivos de Bruna.
+// La Ballena Alegre · objetos, movimiento y pequeños motivos de Anahí.
 // Cada contacto combina resonancias, aire y granos en un búfer estéreo.
 // No hay muestras importadas, temporizadores de JS ni trabajo por muestra
 // en el hilo de audio. La caché conserva sólo las variaciones usadas.

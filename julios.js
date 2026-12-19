@@ -61,11 +61,11 @@ export function sobreFinal(a){
  const r=rutaDe(a),pie=posdata(a)
  const detalle=a.margen?r.recuerdo:a.dedicatoria?'He vuelto a escuchar mi dedicatoria en la radio. Sigo sin saber cómo conseguías pedalear con el helado en la mano.':a.carrete?.length?'He metido una de tus fotos en la caja de la cinta. Al abrirla se ha caído un poco de arena.':''
  return `<article class="postalFin">${franjas}
- <section class="fotoFin"><div class="polaroid"><canvas id="instante" width="1152" height="720" aria-label="Bruna y Mar junto a la flecha azul de N5 al atardecer"></canvas>
+ <section class="fotoFin"><div class="polaroid"><canvas id="instante" width="1152" height="720" aria-label="Anahí y Mar junto a la flecha azul de N5 al atardecer"></canvas>
  <div id="rotuloFin">Una última vez, en N5.</div><button id="leerFin">Leer la carta ›</button><em>En la curva de N5 &nbsp; · &nbsp; Julio de 2005</em></div>
  <div class="etiquetaFin">${casete(5)}<div><small id="ladoFin">${nombreDe(a)}</small><b id="pistaFin" aria-live="polite">Lo que suena en julio</b><div class="rayita"><i></i></div><button id="altavozFin"></button></div></div>
  <div id="pasesFin">${partitura(a).tramos.map(s=>'<i title="'+s.titulo+'">'+dibujo(s.icono)+'</i>').join('')}</div></section>
- <section class="notaFin"><small>Para Bruna &nbsp; · &nbsp; Última tarde</small><h2>Hasta Navidad</h2>
+ <section class="notaFin"><small>Para Anahí &nbsp; · &nbsp; Última tarde</small><h2>Hasta Navidad</h2>
  <p>${primeraLinea(a)}</p><p>He escrito nuestros nombres en la cinta. Tú te la quedas hasta Navidad, luego me la mandas. Así podemos volver a N5 cada vez que le demos la vuelta.</p>
  ${detalle?'<p>'+detalle+'</p>':''}${pie?'<p>'+pie+'</p>':''}
  <div class="rubrica">${matasellos}<i>Mar</i></div>
@@ -124,7 +124,7 @@ function guardarPostal(a,plan){
  c.fillStyle='#133f4b';c.font='60px Lilita';c.fillText('La Ballena Alegre',76,161)
  c.fillStyle='#fff5d5';c.fillText('La Ballena Alegre',76,156)
  c.fillStyle='#164651';c.font='44px Lilita';c.fillText('Hasta Navidad',54,1045)
- c.font='italic 31px Georgia';c.fillText('Para Bruna, de Mar.  N5, julio de 2005.',53,1095)
+ c.font='italic 31px Georgia';c.fillText('Para Anahí, de Mar.  N5, julio de 2005.',53,1095)
  for(const [i,s] of plan.tramos.entries()){
   const x=54+i*298
   c.fillStyle=i%2?'#b6452f':'#156d65'

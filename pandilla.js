@@ -41,7 +41,7 @@ export function paginas(a){
  const f=a.fila||{}
  const orden=['noa','jan',f.sitio===29?'levante':'plaza','orilla',f.sitio===29?'plaza':'levante']
  if(!f.sitio&&citaParque(a)==='levante') [orden[2],orden[4]]=[orden[4],orden[2]]
- return `<div class="postales"><small>Álbum de Bruna · Julio de 2005</small><h2>Primera fila</h2>${orden.map(k=>{
+ return `<div class="postales"><small>Álbum de Anahí · Julio de 2005</small><h2>Primera fila</h2>${orden.map(k=>{
   const s=sitios[k]
   return `<article>${pegatina(k)}<div><h3>${s.nombre} <span>${s.lugar}</span></h3><p>${nota(k,a)}</p></div><button data-amigo="${k}">${paraContar(k,a)?'Ir a ver':'Volver'} ${icon('north')}</button></article>`
  }).join('')}<button class="cream" id="misFirmas">Volver al álbum</button></div>`

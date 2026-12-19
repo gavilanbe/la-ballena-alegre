@@ -70,7 +70,7 @@ export function postal(cv,prefs,nombre,partida,orden){
   c.fillStyle='#194453';c.beginPath();c.roundRect(0,0,1000,272,23);c.fill()
   c.fillStyle='#f9da91';c.beginPath();c.roundRect(24,18,952,171,13);c.fill()
   c.textAlign='left';c.fillStyle='#0c3f4a';c.font='38px Lilita';c.fillText('La última verbena',48,68)
-  c.font='italic bold 26px Georgia';c.fillStyle='#b54027';c.fillText('Para Bruna, de Mar',687,63,255)
+  c.font='italic bold 26px Georgia';c.fillStyle='#b54027';c.fillText('Para Anahí, de Mar',687,63,255)
   for(const [i,s] of ['#ee6843','#f8993c','#ffc64b','#24ae9f'].entries()){c.fillStyle=s;c.fillRect(24,93+i*23,952,23)}
   for(const x of [115,885]){c.beginPath();c.fillStyle='#164250';c.arc(x,139,38,0,6.3);c.fill();c.beginPath();c.strokeStyle='#fffae5';c.lineWidth=7;c.setLineDash([9,7]);c.arc(x,139,22,0,6.3);c.stroke()}
   c.setLineDash([]);c.fillStyle='#153940';c.beginPath();c.roundRect(179,91,642,95,16);c.fill()

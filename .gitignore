@@ -6,3 +6,4 @@ qa/menu-*
 qa/en-self-*
 .DS_Store
 *.log
+mini/

@@ -16,9 +16,9 @@ function pistas(texto){
  })
 }
 const tarjeta=`<meta name="theme-color" content="#164458">
-<meta name="description" content="Un verano en el camping de Viladecans. Ayuda a Bruna a grabar los sonidos que quiere recordar en Navidad.">
+<meta name="description" content="Un verano en el camping de Viladecans. Ayuda a Anahí a grabar los sonidos que quiere recordar en Navidad.">
 <meta property="og:title" content="La Ballena Alegre · Hasta Navidad">
-<meta property="og:image" content="${site}portada.jpg">
+<meta property="og:image" content="${site}portada.jpg?v=614">
 <meta property="og:url" content="${site}">`
 const juego=pistas(leer('La Ballena Alegre.html'))
  .replace(/id="archivo-(\d+)">data:image\/jpeg;base64,([A-Za-z0-9+/=]+)<\/script>/g,(_,id,b)=>{

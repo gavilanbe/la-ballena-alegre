@@ -44,7 +44,7 @@ import {partitura,lugarToma} from './partitura.js'
 export function concierto(el,audio,terminar,partida){
  let libre=false,rapidez=401,fase=0,paso=0,oyendo=false,timers=[],fin=false,guiada=false,entrada=false,parar=null
  const plan=partitura(partida,'entrada')
- el.innerHTML=`<div class="ensayo plazaJulio"><small>La última verbena <span>&nbsp; · &nbsp; Bruna y Mar</span></small><h2>La llamada de la torre</h2>
+ el.innerHTML=`<div class="ensayo plazaJulio"><small>La última verbena <span>&nbsp; · &nbsp; Anahí y Mar</span></small><h2>La llamada de la torre</h2>
  <div id="ordenEscena">${casete(5)}<div><div class="piezasEscena">${plan.tramos.map(s=>'<i title="'+s.titulo+'">'+dibujo(s.icono)+'</i>').join('')}</div>
  <div class="surco"><b></b></div></div></div>
  <b id="ronda"></b><div id="secuencia"></div>

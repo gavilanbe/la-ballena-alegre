@@ -329,7 +329,7 @@ function servicio(t,r){
  }
  for(let i=0;i<14;i++)botella(t,-4.375,2.277,3.195+.206*i,.75+azar()*.5,tono([rojo,mar,verde,cobre]))
  b(roble,-4.45,2.23,4.525,.526,.1,3.21)
- // Armazón de la línea caliente y guías pulidas a la altura de Bruna.
+ // Armazón de la línea caliente y guías pulidas a la altura de Anahí.
  b('#605849',-1.998,.572,-.38,1.292,.864,12.137)
  for(let i=0;i<22;i++){
   const z=-6.199+i*.556
@@ -549,7 +549,7 @@ export function crearSelf(scene){
 // Fuera de una comida se oculta la raíz entera.
 export function crearBandeja(scene){
  const grupo=new T.Group(),t=taller(grupo)
- scene.add(grupo);grupo.name='Bandeja de Bruna';grupo.visible=false
+ scene.add(grupo);grupo.name='Bandeja de Anahí';grupo.visible=false
  t.caja('#186965',0,.013,0,.735,.026,.441)
  t.caja('#58b8a3',0,.03,0,.701,.012,.417)
  for(const i of [-1,1]){

@@ -2,7 +2,7 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 // Bicicleta de paseo con cuadro abierto. Origen entre los dos apoyos,
-// eje X de giro de las ruedas y avance en +Z, igual que Bruna.
+// eje X de giro de las ruedas y avance en +Z, igual que Anahí.
 const {sin,cos,PI}=Math,tau=2*PI,R=.23,dist=.43,biela=.104
 const claro=0xffefcf,oscuro=0x20333b,metal=0xa2b4bb,cromo=0xdde8e5,goma=0x29333a,
  cacao=0x70372b,cuero=0xb8613c,oro=0xffb539,rojo=0xef4e39,verde=0x125862,luz=0xfff4a8,marco=-1

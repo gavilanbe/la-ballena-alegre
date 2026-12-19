@@ -1,4 +1,4 @@
-/* Grabadora de Bruna. El entorno queda visible y sigue vivo. */
+/* Grabadora de Anahí. El entorno queda visible y sigue vivo. */
 .escuchandoN5 #controls,.escuchandoN5 #toast,.escuchandoN5 #top{visibility:hidden!important}
 #radioN5{position:absolute;inset:0;z-index:7;display:flex;align-items:flex-end;justify-content:center;padding:0 10px max(3.2vh,env(safe-area-inset-bottom));background:linear-gradient(transparent 55%,#14334255);pointer-events:auto}
 #radioN5 .magneto{width:min(492px,100%);background:var(--paper);border:3px solid var(--ink);border-radius:25px;padding:13px 15px 15px;position:relative;box-shadow:0 5px 0 #123a43,0 12px 32px #0e292c43;animation:open .18s ease-out}

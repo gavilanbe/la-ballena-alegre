@@ -21,11 +21,11 @@ function pintura(){
  const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  m.userData.paso={value:new T.Vector4(0,0,0,0)}
  m.onBeforeCompile=s=>{
-  s.uniforms.pasoBruna=m.userData.paso
+  s.uniforms.pasoAnahi=m.userData.paso
   s.vertexShader='attribute float acabado; varying float tipo; varying vec3 sitio;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    sitio=position; tipo=acabado;`)
   s.fragmentShader=`
-   uniform vec4 pasoBruna;
+   uniform vec4 pasoAnahi;
    varying float tipo;
    varying vec3 sitio;
    float hashP(vec2 x){
@@ -41,14 +41,14 @@ function pintura(){
   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    // Sólo las tablas entre la cámara y el pie. La apertura se calcula
    // en metros, en la propia malla, sin duplicar la escena ni la sombra.
-   if(((tipo>5.5&&tipo<7.5&&pasoBruna.w<.7)||tipo>9.5&&pasoBruna.w>.7) && pasoBruna.w>0.){
-    vec3 pie=pasoBruna.xyz;
+   if(((tipo>5.5&&tipo<7.5&&pasoAnahi.w<.7)||tipo>9.5&&pasoAnahi.w>.7) && pasoAnahi.w>0.){
+    vec3 pie=pasoAnahi.xyz;
     vec2 eje=cameraPosition.xz-pie.xz;
     float t=dot(sitio.xz-pie.xz,eje)/max(.001,dot(eje,eje));
     if(t>(tipo>9.5?.163:.012) && t<1.){
      float d=distance(sitio.xz,pie.xz+eje*t);
      float altura=mix(pie.y,cameraPosition.y,t)-(tipo>9.5?.71:0.);
-     float borde=1.-smoothstep(.48,.97,d/pasoBruna.w);
+     float borde=1.-smoothstep(.48,.97,d/pasoAnahi.w);
      float k=borde*smoothstep(-.19,.08,sitio.y-altura);
      if(tipo>9.5)k*=1.-smoothstep(.76,1.14,sitio.y-altura);
      if(k>.001 && fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))<(tipo>9.5?1.26:.92)*k)discard;

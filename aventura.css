@@ -1,11 +1,11 @@
 /* La última verbena */
 #cover .year{display:inline-flex;align-items:center;gap:.45em;font:clamp(18px,.232em,34px)/1 Lilita;letter-spacing:.015em;padding:.22em 1.15em .22em .75em;box-shadow:0 .14em 0 #12354655;border-radius:.32em;margin-bottom:1.55em}
 #cover .year svg{width:1.44em;height:1.44em;transform:rotate(-8deg)}
-#menuBruna,#ciclos,#carrera,#energia,#contador,#premio{display:flex;align-items:center}
-#menuBruna{gap:7px;margin-top:6px}
+#menuAnahi,#ciclos,#carrera,#energia,#contador,#premio{display:flex;align-items:center}
+#menuAnahi{gap:7px;margin-top:6px}
 #album,#contador,#montar,#timbre,#energia,#salirRuta,#crono{box-shadow:var(--shade);border-radius:40px;padding:4px 11px;background:#133d49ee;color:var(--paper);font:17px Lilita;gap:4px;margin:0}
 #album,#montar,#timbre{background:var(--paper);color:var(--ink);padding:4px 7px;gap:5px}
-#menuBruna svg,#ciclos svg,#energia svg{width:28px;height:28px;flex-shrink:0}
+#menuAnahi svg,#ciclos svg,#energia svg{width:28px;height:28px;flex-shrink:0}
 #contador svg{width:24px;height:24px}
 #contador em{font:800 12px Nunito;color:#e5e9d8;align-self:end;margin:0 0 2px -3px}
 #contador i{width:1px;height:15px;background:#ffffff42;margin:0 4px}
@@ -30,7 +30,7 @@
 #premio img,#premio svg{width:52px;flex-shrink:0;transform:rotate(-9deg)}
 #premio img{height:52px}
 #premio svg{width:64px}
-.corriendo #ciclos,.corriendo #menuBruna,.corriendo #location,.corriendo #top #cam,.corriendo #top #ropa,.corriendo #top #light,.corriendo #top #more,.corriendo #top #radioBtn{display:none}
+.corriendo #ciclos,.corriendo #menuAnahi,.corriendo #location,.corriendo #top #cam,.corriendo #top #ropa,.corriendo #top #light,.corriendo #top #more,.corriendo #top #radioBtn{display:none}
 .corriendo #mini{pointer-events:none}
 #dialog:is([data-panel=album],[data-panel=concierto],[data-panel=pieza],[data-panel=carta],[data-panel=final],[data-panel=pista]) #sheet{border:3px solid #fffbee;border-radius:28px;background:var(--paper);box-shadow:0 8px 0 #1a3e4c69,0 25px 85px #0e283955}
 #dialog[data-panel=album] #sheet{max-width:min(720px,96vw);width:100%;overflow:hidden}
@@ -121,8 +121,8 @@
  #controls .corner{top:var(--safe)}
  #controls .corner>div{left:0;top:81px}
  #location{max-width:45vw;font-size:17px;text-align:left}
- #menuBruna{gap:4px;margin-top:3px}
- #menuBruna svg{width:21px;height:21px}
+ #menuAnahi{gap:4px;margin-top:3px}
+ #menuAnahi svg{width:21px;height:21px}
  #album,#contador{padding:5px 7px;font-size:14px;gap:3px}
  #contador{padding:5px 6px}
  #contador i{margin:0 1px}
@@ -179,7 +179,7 @@
  #radar{width:58px;height:58px}
  #location{max-width:27vw;font-size:16px}
  #album,#contador{font-size:13px;gap:3px}
- #menuBruna svg{width:20px;height:20px}
+ #menuAnahi svg{width:20px;height:20px}
  #album span{display:none}
  #goal{top:87px}
  #premio{top:77px;max-width:205px}
@@ -331,3 +331,18 @@
 #pad div{display:grid;place-items:center}
 #pad div svg{width:24px;color:#245561;opacity:.72;pointer-events:none}
 #pad:active div svg{opacity:.36}
+
+/* Botones del vestuario en la mochila y la cámara de retrato. */
+#estiloFoto,#estiloEquipo{display:flex;align-items:center;gap:6px;pointer-events:auto}
+#estiloFoto[hidden]{display:none}
+#estiloEquipo{margin:0 0 12px;flex-wrap:wrap}
+#opFoto [data-look],#estiloEquipo button{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:15px;min-height:42px;padding:5px 11px;background:#124551ed;color:#fff4d8;font:17px Lilita,system-ui;box-shadow:0 3px #18394526}
+#opFoto [data-look]{min-width:45px;padding:4px 7px}
+#opFoto [data-look] span{display:none}
+#estiloEquipo button{flex:1}
+#opFoto [data-look][aria-pressed=true],#estiloEquipo [data-look][aria-pressed=true]{color:#163d4b;background:#ffce5f;box-shadow:inset 0 -3px #cf842c}
+#opFoto [data-look] svg,#estiloEquipo [data-look] svg{width:32px;height:26px;flex:none}
+#estiloEquipo #verAnahi{background:#087567}
+#estiloEquipo #verAnahi svg{width:21px;height:21px}
+#opFoto [data-look="blusa"][aria-pressed=true] path+path,#estiloEquipo [data-look="blusa"][aria-pressed=true] path+path{fill:#fff6e3}
+@media(max-width:510px){#estiloEquipo{gap:4px}#estiloEquipo button{font-size:14px;padding:5px;gap:3px}#estiloEquipo [data-look] svg{width:23px}#opFoto [data-look]{min-width:38px;min-height:36px;padding:2px 3px}}

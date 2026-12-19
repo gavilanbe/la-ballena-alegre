@@ -1,4 +1,4 @@
-// «Lo que suena en julio» · composición de Bruna para cinta, cuerdas y piano.
+// «Lo que suena en julio» · composición de Anahí para cinta, cuerdas y piano.
 // El itinerario de la aventura nunca se reordena. Solo cambia el corte.
 import {frase,ritmo,escala} from './melodia.js'
 export const coleccion=[0,2,23,31,32]

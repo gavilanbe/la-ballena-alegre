@@ -1,7 +1,7 @@
 // Juegos de mesa. El rival persigue la pelota con un pequeño retraso.
 export function mesa(fut,sheet,audio,prefs,save,alCerrar){
  const id=fut?'goles':'toques',titulo=fut?'Futbolín':'Ping-pong'
- sheet('mesa',`<small>Bruna contra Dani · ${fut?'Sala recreativa':'Plaza de las mesas'}</small><h2>${titulo}</h2><div class="pistaMesa">
+ sheet('mesa',`<small>Anahí contra Dani · ${fut?'Sala recreativa':'Plaza de las mesas'}</small><h2>${titulo}</h2><div class="pistaMesa">
  <canvas width="840" height="510" aria-label="Tu lado es el izquierdo. Mueve la pala con las flechas o arrastra."></canvas>
  <div><b id="tantos"></b><span id="marcaMesa"></span></div></div>
  <p style="font-size:15px;margin:9px 0">${fut?'Mueve las barras rojas. Defiende tu portería y marca dos goles a Dani.':'Devuelve tres pelotas seguidas con la pala roja de la izquierda.'} Arrastra o usa ↑ ↓. Espacio para sacar.</p>
@@ -48,7 +48,7 @@ export function mesa(fut,sheet,audio,prefs,save,alCerrar){
  }
  function lados(){return fut?[[85,1,you,[0]],[272,1,you,[-113,113]],[568,-1,el,[-113,113]],[755,-1,el,[0]]]:[[66,1,you,[0]],[774,-1,el,[0]]]}
  function score(){
-  $('tantos').textContent=fut?'Bruna  '+mio+' – '+suyo+'  Dani':'Devoluciones  '+mio+' / 3'
+  $('tantos').textContent=fut?'Anahí  '+mio+' – '+suyo+'  Dani':'Devoluciones  '+mio+' / 3'
   if((prefs[id]||0)<mio){prefs[id]=mio;save()}
   $('marcaMesa').textContent='Mejor · '+(prefs[id]||0)
  }

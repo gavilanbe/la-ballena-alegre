@@ -1,7 +1,7 @@
 import {$,icon} from './ui.js'
 import {dibujo} from './verano.js'
 
-// Gráfica de la papelería de Bruna. Las tintas y los perfiles se comparten
+// Gráfica de la papelería de Anahí. Las tintas y los perfiles se comparten
 // entre el sello postal, el lomo de la libreta y las fichas del plano.
 export function litoral(tarde=false){
  const cielo=tarde?'#fb9b67':'#84d5cd',monte=tarde?'#ce6552':'#4aaba7'

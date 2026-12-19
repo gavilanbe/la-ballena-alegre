@@ -188,7 +188,7 @@ function alturaLibre(){
 function montarCometa(scene){
  const libre=alturaLibre()
  let holgura=1
- const grupo=new T.Group();grupo.name='Cometa de Bruna';grupo.visible=false;scene.add(grupo)
+ const grupo=new T.Group();grupo.name='Cometa de Anahí';grupo.visible=false;scene.add(grupo)
  const vela=coser(grupo,'Vela de rombos',rombo),rollo=coser(grupo,'Carrete',carrete)
  const linea=hilo(grupo,18,.005,0xffefd1),cola=hilo(grupo,28,.012,[0xff6047,0xffdf71,0xfffaf3])
  const lazos=Array.from({length:5},(_,k)=>coser(grupo,'Lazo '+k,lazo(k%2?turquesa:coral,k%2?vainilla:miel)))

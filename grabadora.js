@@ -100,7 +100,7 @@ export function grabadora({audio,prefs,partida,ordenador,cerrar,aceptar,finaliza
   })
  }
  function escoger(){
-  estado.paso='elige';rotulo('¿Con cuál me contestas, Bruna?')
+  estado.paso='elige';rotulo('¿Con cuál me contestas, Anahí?')
   const m=$('.mandos')
   m.innerHTML=[0,2].map((i,j)=>`<button data-contesta="${i}">${ordenador?'<kbd>'+ (j+1)+'</kbd>':''}${i===0?'Mi timbre':'Campanilla'}</button>`).join('')
   for(const b of el.querySelectorAll('[data-contesta]'))b.onclick=()=>acompanar(+b.dataset.contesta)
@@ -108,7 +108,7 @@ export function grabadora({audio,prefs,partida,ordenador,cerrar,aceptar,finaliza
  function acompanar(id){
   if(estado.paso!=='elige')return
   estado.paso='suena';primer=id;cola=[]
-  $('.mandos').innerHTML='<span>La vuelta de N5  ·  Bruna y Mar</span>'
+  $('.mandos').innerHTML='<span>La vuelta de N5  ·  Anahí y Mar</span>'
   fraseSonidos(id,0)
   fraseMar(1.96,3,6,.47)
   fraseSonidos(2-id,3.8)
