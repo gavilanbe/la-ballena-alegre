@@ -551,6 +551,14 @@ export function crearPisadas(scene){
     waves.flush();sprites.flush()
     lastX=x;lastY=y;lastZ=z;lastVy=state.vy||0;wet=swim
   }
+  // Las partículas y la marcha consultan el mismo índice de caminos.
+  tick.firme=(x,z)=>{
+    const tipo=material(x,z)
+    if(tipo===SAND)return 'arena'
+    if(tipo===WET)return 'mojado'
+    if(tipo===DRY||tipo===PINE||tipo===LITTER)return 'tierra'
+    return 'duro'
+  }
   tick.ocultar=ocultar
   return tick
 }

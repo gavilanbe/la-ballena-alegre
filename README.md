@@ -10,7 +10,7 @@ Viladecans, julio de 2005. Anahí y Mar quieren guardar cinco sonidos del verano
 
 ## Cómo jugar
 
-Muévete con WASD o las flechas. Arrastra para girar la cámara, pulsa E para interactuar y Z para cambiar de acción. Usa J para abrir la mochila y R para subir a la bici cuando la encuentres. En móvil, usa la palanca y los botones de la pantalla.
+Muévete con WASD o las flechas. Mantén X para pasear o Mayús para correr. Anahí adapta los pasos al asfalto, a la tierra de N5, a la arena y a la pendiente de Poniente. Arrastra para girar la cámara, pulsa E para interactuar y Z para cambiar de acción. Usa J para abrir la mochila y R para subir a la bici cuando la encuentres. En móvil, usa la palanca y los botones de la pantalla.
 
 En la [calle de los contenedores](https://gavilanbe.github.io/la-ballena-alegre/#self=calle) busca el letrero [SELF-SERVICE](https://gavilanbe.github.io/la-ballena-alegre/#self). Coge una bandeja, elige los platos con 1 y 2 o tocando el menú y busca mesa. El [bar de Poniente](https://gavilanbe.github.io/la-ballena-alegre/#self=bar) abre hacia la terraza. [Doce vistas del antes y el después](https://gavilanbe.github.io/la-ballena-alegre/self-service.html) permiten comparar las dos versiones.
 
@@ -22,8 +22,8 @@ Las fichas del archivo enlazan las fotografías de sus autores, entre ellas la [
 
 ## Desarrollo
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.14.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.15.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 
-Para jugar sin conexión ejecuta `npm run offline` y abre `out/La Ballena Alegre.html`. Para las pruebas de interacción ejecuta `npm test` con Chromium disponible para Playwright o con `CHROME_BIN` apuntando a su ejecutable. `node visita-self.cjs out` comprueba la copia sin conexión.
+Para jugar sin conexión ejecuta `npm run offline` y abre `out/La Ballena Alegre.html`. Para comprobar la marcha y la flexión de las rodillas, usa `npm run zancada`. Para las pruebas de interacción ejecuta `npm test` con Chromium disponible para Playwright o con `CHROME_BIN` apuntando a su ejecutable. `node visita-self.cjs out` comprueba la copia sin conexión.
