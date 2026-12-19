@@ -24,7 +24,7 @@ Las fichas del archivo enlazan las fotografías de sus autores, entre ellas la [
 
 ## Desarrollo
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.21.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.21.1**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 

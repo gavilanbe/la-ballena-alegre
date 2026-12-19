@@ -1,7 +1,7 @@
 {
   "name": "ballena-alegre-viladecans",
   "private": true,
-  "version": "6.21.0",
+  "version": "6.21.1",
   "scripts": {
     "build": "node web.cjs",
     "dev": "node build.cjs --dev",
