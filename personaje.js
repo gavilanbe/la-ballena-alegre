@@ -12,16 +12,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 
 // Anahí. Cada volumen conserva sus colores locales al moverse con el esqueleto.
 const mat = new T.MeshStandardMaterial({vertexColors:true, roughness:.88});
-// Luz rebotada de la arena. En sombra se conserva la separación entre
-// la cinta roja, el pelo y el ala del sombrero sin añadir otra luz a la escena.
-function rebote(s){
-  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
-   float suave=1.-smoothstep(.17,.61,outgoingLight.g);
-   float perfil=1.-abs(dot(normalize(vViewPosition),normal));
-   outgoingLight+=diffuseColor.rgb*vec3(.159,.142,.118)*suave;
-   outgoingLight+=vec3(.061,.046,.023)*perfil*perfil*(.16+.84*suave);
-   #include <opaque_fragment>`)
-}
+import {rebote} from './luz-personas.js'
 mat.onBeforeCompile=rebote;
 const pi=Math.PI, {sin,cos,min,max}=Math;
 const ivory=0xfff1ce, gold=0xffbf3d, red=0xff553e, teal=0x16b8b2, sea=0x006777,
@@ -1942,7 +1933,16 @@ export function crearPersonaje() {
       tocar(conReloj,pecho,-.074,.832,.178,-1.621,1.016)
       tocar(conReloj,palma,-.344-.059*acento,(baja?.851:1.027)+.027*acento,.197,-2.856+.267*acento,1.36)
     }
-    abrirMano(Math.max(hello,amiga?.abierta||0));
+    const toma=state.activa?.retrato
+    const posar=toma?pulso(toma.t,1.44,2.25,3.054,3.719):0
+    if(toma){
+      const alegre=toma.inclinar
+      const giro=sin((toma.t-2.37)*11.3)
+      head.rotation.z+=.082*posar-.097*alegre
+      upper.rotation.z+=.048*posar+.069*alegre
+      tocar(conReloj,posar,-.341-.027*giro,1.029+.021*giro,.183,-2.747+.204*giro,1.36)
+    }
+    abrirMano(Math.max(hello,amiga?.abierta||0,posar));
     pole.visible=glide>.425;
     if(pole.visible){
       pole.position.set(0,-.176,0).applyQuaternion(hand.quaternion).add(hand.position)

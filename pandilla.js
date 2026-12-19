@@ -1,3 +1,4 @@
+import {laboratorio} from './postal-mar.js'
 import {iniciarVoces,leerVoces} from './entonacion.js'
 import {sitios,contar,senal,senalId,ritmoJan,sonidoParque,parque,paraContar,citaParque} from './historias.js'
 import {icon,$} from './ui.js'
@@ -45,7 +46,7 @@ export function paginas(a){
  return `<div class="postales"><small>Álbum de Anahí · Julio de 2005</small><h2>Primera fila</h2>${orden.map(k=>{
   const s=sitios[k]
   return `<article>${pegatina(k)}<div><h3>${s.nombre} <span>${s.lugar}</span></h3><p>${nota(k,a)}</p></div><button data-amigo="${k}">${paraContar(k,a)?'Ir a ver':'Volver'} ${icon('north')}</button></article>`
- }).join('')}<button class="cream" id="misFirmas">Volver al álbum</button></div>`
+ }).join('')}<button id="irPostalMar">${icon('cam')} Postal con Mar</button> <button class="cream" id="misFirmas">Volver al álbum</button></div>`
 }
 const compases={prueba:[0,.27],ritmo1:[0,.307,.921],ritmo2:[0,.614,.921]}
 // Controlado por el mismo reloj que la marcha y la expresión facial.
@@ -55,6 +56,7 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto,senal,pas
  el.id='encuentro';el.hidden=true;el.tabIndex=-1;el.role='dialog';el.setAttribute('aria-modal','true')
  document.body.append(el)
  let actual,cap,k,paso,pendientes=[],transcurrido=0,lista,primero=false,pausa=0
+ const carrete=laboratorio(el,audio,prefs,foto,()=>{$('volverPaseo')?.focus({preventScroll:true})})
  function pintar(texto,botones,titulo){
   const persona=sitios[k],quieta=actual.juntas
   const parque=k==='plaza'||k==='levante'
@@ -129,10 +131,10 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto,senal,pas
   actual.dice=-1
   audio.fx('finConversacion')
   pintar('',[],null)
-  el.querySelector('.respuestas').innerHTML=`<button id="juntasFoto" disabled>${icon('cam')} Postal</button><button class="pasar" id="volverPaseo"><kbd>E</kbd> Volver</button>`
+  el.querySelector('.respuestas').innerHTML=`<button id="juntasFoto" disabled>${icon('cam')} Postal <kbd>P</kbd></button><button class="pasar" id="volverPaseo"><kbd>E</kbd> Volver</button>`
   lista=[$('volverPaseo'),$('juntasFoto')]
   lista[0].onclick=salir
-  lista[1].onclick=()=>{foto();lista[1].textContent='Otra postal'}
+  lista[1].onclick=()=>{if(!carrete.activa)carrete.iniciar(actual)}
  }
  function terminar(n=1){
   const aprendiendo=!partida.fila?.salto&&(k==='plaza'||k==='levante')
@@ -162,12 +164,14 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto,senal,pas
  }
  function cerrar(){
   if(!actual)return
+  carrete.ocultar()
   if(actual.juntas)audio.escuchaN5(false)
   actual=null;pendientes=[];el.hidden=true;$('insignia').hidden=true
   el.innerHTML='';document.body.classList.remove('conversando')
   for(const id of ['top','controls'])$(id).inert=false
  }
  function tecla(c){
+  if(carrete.activa)return carrete.tecla(c)
   const b=document.activeElement,indice=lista.indexOf(b)
   if(c==='Escape')return salir()
   if(c==='Tab'||c==='TabInversa'||c.startsWith('Arrow')){
@@ -200,9 +204,10 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto,senal,pas
     $('insignia').querySelectorAll('i')[i]?.classList.add('tocada')
    }
   }
+  carrete.avanzar(dt)
   if(actual.juntas&&actual.marTiempo>=.91&&lista[1].disabled)lista[1].disabled=false
  }
  const sello=document.createElement('div')
  sello.id='insignia';sello.hidden=true;document.body.append(sello)
- return {abrir,cerrar,tick,tecla,get activa(){return !!actual}}
+ return {abrir,cerrar,tick,tecla,quietud,exponer:carrete.exponer,get activa(){return !!actual}}
 }

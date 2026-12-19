@@ -1,3 +1,4 @@
+import {limiteDintel} from './entradas.js'
 import {Vector3} from 'three'
 import {boom,taludVisual,clamp,mix} from './fisica.js'
 const {cos,sin,atan,asin,hypot,min,max,exp,abs}=Math
@@ -5,8 +6,9 @@ const {cos,sin,atan,asin,hypot,min,max,exp,abs}=Math
 export function crearSeguimiento(){
  const destino=new Vector3(),pivote=new Vector3()
  let angulo=null,orbita=0
+ let desvio=0,giro=0,proximo=0,dentro=0,conservar=0,alturaSalto=0
  let elevacion=0,margen=0,retener=0,curva=0,adelanto=0,quietud=0
- function reiniciar(){angulo=null;orbita=0;elevacion=margen=retener=curva=adelanto=quietud=0}
+ function reiniciar(){angulo=null;orbita=desvio=giro=proximo=dentro=conservar=alturaSalto=0;elevacion=margen=retener=curva=adelanto=quietud=0}
  function girar(dt,turn,v,libre){
   // La bicicleta entra en la curva antes que el trípode. Se anticipa
   // el punto de fuga, sin inclinar el horizonte ni mover los controles.
@@ -42,13 +44,14 @@ export function crearSeguimiento(){
   const w=Math.atan2(sin(cambio),cos(cambio))/max(.001,dt)
   orbita=seguir?mix(orbita,clamp(w,-3.9,3.9),1-exp(-dt*21)):0
   let meta=limite
-  if(seguir&&abs(orbita)>.195&&limite>1.41){
+  const girando=abs(orbita)>.195
+  if(seguir&&(girando||v.x*v.x+v.z*v.z>2.56)&&limite>1.41){
    const dx=fin.x-eye.x,dz=fin.z-eye.z
-   for(let i=1;i<=5;i++){
+   for(let i=girando?1:2;i<=5;i+=girando?1:2){
     const u=i*.052,a=orbita*u,c=cos(a),s=sin(a)
     pivote.copy(eye).addScaledVector(v,u);pivote.y=eye.y
     destino.set(pivote.x+dx*c+dz*s,fin.y,pivote.z+dz*c-dx*s)
-    const maximo=boom(pivote,destino,.22)
+    const maximo=min(boom(pivote,destino,.176),limiteDintel(pivote,destino))
     const mezcla=clamp((i-1)/5,0,1)
     meta=min(meta,mix(maximo,limite,mezcla*mezcla))
    }
@@ -63,5 +66,47 @@ export function crearSeguimiento(){
   if(quietud>0&&limite>=actual)return actual
   return mix(actual,limite,1-exp(-dt*(libre?9:5.7)))
  }
- return {reiniciar,girar,despejar,distancia,get lateral(){return adelanto}}
+ // Se amortigua la entrada en un recinto desde el porche. Al salir,
+ // conservar brevemente la distancia interior para no oscilar en el umbral.
+ function umbral(dt,tope,calle,puerta){
+  const k=tope?1:(calle||puerta)?.81:0
+  if(k)conservar=.16
+  else conservar=max(0,conservar-dt)
+  if(k||!conservar)dentro=mix(dentro,k,1-exp(-dt*(k>dentro?6.7:4.7)))
+  return dentro
+ }
+ function salto(dt,altura){
+  alturaSalto=mix(alturaSalto,altura,1-exp(-dt*(altura>alturaSalto?14:7)))
+  return alturaSalto*.34
+ }
+ // No mover el eje de los controles al esquivar paredes. Se conserva
+ // el lado ganador mientras siga siendo transitable para la lente.
+ function hombro(dt,eye,rumbo,pitch,largo,anular){
+  if(anular){giro=0;proximo=0}
+  else if((proximo-=dt)<=0){
+   const radio=min(largo,2.52)
+   const plano=cos(pitch)*radio
+   function espacio(a){
+    destino.set(eye.x-plano*sin(rumbo+a),eye.y+radio*sin(pitch),eye.z-plano*cos(rumbo+a))
+    return min(boom(eye,destino,.165),limiteDintel(eye,destino))
+   }
+   const actual=espacio(0)
+   proximo=.079
+   if(actual>=min(1.95,radio*.91))giro=0
+   else{
+    proximo=.057
+    let mejor=actual+.16,candidato=0
+    for(const n of [.31,.59,.88,1.22,1.66,2.08])for(const signo of [-1,1]){
+     const a=signo*n
+     const valor=espacio(a)-.317*n-(a*desvio<0?.36:0)+.152*max(0,1-abs(giro-a)*2)
+     if(valor>mejor){mejor=valor;candidato=a}
+    }
+    giro=candidato
+   }
+  }
+  desvio+=clamp((giro-desvio)*(1-exp(-dt*(giro?9.5:5.7))),-dt*3.23,dt*3.23)
+  if(abs(desvio)<.0006)desvio=0
+  return desvio
+ }
+ return {reiniciar,girar,despejar,distancia,umbral,salto,hombro,get lateral(){return adelanto}}
 }

@@ -13,7 +13,9 @@ const piel=0xdd9264,tostado=0xc47552,pelo=0x30202a,luzPelo=0x482733,mecha=0x6838
 const limon=0xffc634,avena=0xffedb5,lila=0xaa70c7,ciruela=0x653a71,coral=0xf5554c,
  cielo=0x519abd,tejano=0x246889,azul=0x244764,menta=0x49d3be,marfil=0xfff6df,
  fieltro=0x753331,oro=0xffbb33
+import {rebote} from './luz-personas.js'
 const tela=new T.MeshStandardMaterial({roughness:.845,vertexColors:true})
+tela.onBeforeCompile=rebote;
 const laton=new T.MeshStandardMaterial({roughness:.34,vertexColors:true,metalness:.29})
 function hueso(p,x,y,z){
  const g=new T.Group();g.rotation.order='YXZ';g.position.set(x,y,z);p.add(g);return g
@@ -161,7 +163,7 @@ function construir(root){
  const gesto=crearExpresion(cabeza)
  const rasgos=cabeza.getObjectByName('Expresión de Mar')
  // Recalcular el tinte de las mejillas para su tono de piel sin alterar a Anahí.
- rasgos.material=rasgos.material.clone()
+ rasgos.material=rasgos.material.clone();rasgos.material.onBeforeCompile=rebote
  const c=new T.Color(piel),base=new T.Color(0xffbb87)
  rasgos.material.color.setRGB(c.r/base.r,c.g/base.g,c.b/base.b)
  hacer(torso,'Peto',camiseta)
@@ -340,7 +342,8 @@ export function crearMar(scene){
      s*(.052*respirar+.139*ritmo*sin(compas-.61)+.14*carga))
    if(s<0){
     // Mano derecha, alzar la pandereta en los estribillos.
-    const levanta=1.245*subida*ritmo+1.505*coda
+    const gestoFoto=cita?.retrato?suave((cita.retrato.t-1.61)/.76)*(1-cita.retrato.inclinar):0
+    const levanta=1.245*subida*ritmo+1.505*coda+.346*gestoFoto
     hombro.rotation.set(-.37-.27*ritmo-.163*ritmo*golpe,-.13,
       -.536-.057*respirar-.297*ritmo-.9*levanta-.207*ritmo*balance,'YZX')
     codo.rotation.set(-.49-.212*ritmo*latido,-.177,-.168-.199*levanta,'ZXY')
@@ -380,6 +383,16 @@ export function crearMar(scene){
   cara.t=t;cara.reloj=baila?reloj:aviso;cara.bote=.78*pulso*ritmo+.796*coda
   cara.saludo=saludar;cara.baile=alegria;cara.quieta=pausa;cara.orienta=mirada+(cita?.mirar||0)+.253*ver;cara.cabeceo=inclinacion+.6*ver
   cara.pose=coda>.66?'risa':'';cara.fotoTiempo=max(0,(q-21.61)*.307)
+  if(cita?.retrato){
+   const f=cita.retrato,r=f.inclinar
+   const hacia=atan2(p.x-cita.x,p.z-cita.z)-cita.giro
+   const rel=limitar(atan2(sin(hacia),cos(hacia)),-1,1)
+   cabeza.rotation.y=rel*r*.381
+   cabeza.rotation.z+=.119*r-.052
+   cabeza.rotation.x+=.048-.122*r
+   torso.rotation.z-=.09*r
+   cara.pose=f.pose;cara.fotoTiempo=f.t;cara.orienta=rel*r*.545;cara.cabeceo=0
+  }
   gesto.update(dt,cara)
  }
  actualizar.posicion=root.position

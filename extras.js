@@ -2,7 +2,9 @@ import * as T from 'three';
 
 // Veraneantes. Una sola malla por persona. Sólo la boca interpola dos huesos.
 // Los volúmenes se solapan un poco en las articulaciones, como en el protagonista.
+import {rebote} from './luz-personas.js'
 const fabric = new T.MeshStandardMaterial({vertexColors:true,roughness:.89});
+fabric.onBeforeCompile=rebote;
 const models = new Map();
 // Sin UV, las costuras de esfera y cilindro y los centros de las tapas son
 // vértices equivalentes. Se sueldan una vez, sin eliminar caras ni aristas.

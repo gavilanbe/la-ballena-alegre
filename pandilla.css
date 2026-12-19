@@ -107,3 +107,47 @@ body.conMar #goal{visibility:hidden!important}
  #encuentro:is([data-quien=plaza],[data-quien=levante]) .respuestas:has(.pasar) button{font-size:16px;padding:7px 10px 7px 6px}
 }
 @media(max-height:500px){#deLaMano{top:auto;bottom:calc(var(--safe) + 8px)}}
+
+/* Revelado de las dos fotos de la orilla */
+#encuentro.retratoMar>.bocadillo{display:none}
+#carreteMar{position:absolute;inset:0;display:grid;place-items:center;isolation:isolate;overflow:auto;overscroll-behavior:contain}
+#carreteMar[hidden]{display:none}
+.marcoMar{position:absolute;inset:5% 5%;pointer-events:none}
+.marcoMar i{position:absolute;width:clamp(23px,6vmin,54px);aspect-ratio:1;border:4px solid #fff9df;border-width:4px 0 0 4px;filter:drop-shadow(0 1px 3px #16242677);border-top-left-radius:15px}
+.marcoMar i:nth-child(2){right:0;transform:rotate(90deg)}
+.marcoMar i:nth-child(3){bottom:0;transform:rotate(-90deg)}
+.marcoMar i:nth-child(4){right:0;bottom:0;transform:rotate(180deg)}
+.relojMar,#carreteMar #cancelarMar{position:absolute;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 23px;border-radius:28px;line-height:1;box-shadow:0 4px #0e223b44}
+.relojMar{white-space:nowrap;top:7%;font:clamp(25px,4.6vh,42px) Lilita;box-shadow:0 4px #ce743e;background:var(--gold);color:var(--ink)}
+#carreteMar #cancelarMar{bottom:max(7%,env(safe-area-inset-bottom));min-height:44px}
+#carreteMar:has(.reveladas){background:#0b283cb3}
+.reveladas{width:min(94vw,740px,calc(135dvh - 211px));min-width:min(94vw,334px);background:#fff7de;box-shadow:0 7px 0 #092e3d,0 20px 50px #082a3996;color:var(--ink);padding:10px 14px 17px;border-radius:21px;border:3px solid var(--ink);margin:10px auto}
+.cabMar,.eligeMar,.guardaMar{display:flex;align-items:center;gap:7px}
+.cabMar{font:clamp(22px,3.8vh,32px) Lilita;justify-content:space-between;padding:0 0 9px}
+.cabMar small{margin-left:auto;font:900 clamp(12px,2.1vh,16px) Nunito;color:#9c452f;padding:0 8px}
+.copiaMar{border-radius:8px;overflow:hidden;background:#144350;aspect-ratio:1.5}
+.copiaMar canvas{display:block;width:100%;height:auto}
+#carreteMar button{font:clamp(16px,2.3vh,19px)/1.07 Lilita;min-height:43px;padding:7px 11px;background:var(--gold);color:var(--ink);box-shadow:0 3px #bf6d30;border-radius:15px}
+#carreteMar #cerrarFotos{border-radius:50%;padding:0;width:41px;min-height:41px;background:#ffe0a4}
+#carreteMar #cerrarFotos svg{width:24px;height:24px}
+.eligeMar{margin:8px 0 14px;border-bottom:2px dashed #cbb694;padding-bottom:10px}
+#carreteMar .eligeMar button{flex:1;background:transparent;box-shadow:none}
+#carreteMar .eligeMar button[aria-pressed=true]{color:#fff7de;background:#147366}
+.guardaMar{justify-content:flex-end}
+#carreteMar #repetirMar{margin-right:auto;box-shadow:none;text-decoration:underline;background:transparent}
+#carreteMar #dosMar{color:var(--paper);background:var(--ink);box-shadow:0 3px #082c38}
+#carreteMar button:focus-visible{outline:3px solid #ef6535;outline-offset:3px}
+@media(max-width:465px){
+ .reveladas{padding:9px 9px 14px}
+ .guardaMar,.eligeMar{gap:4px}
+ #carreteMar .guardaMar button,#carreteMar .eligeMar button{padding:6px;font-size:clamp(14px,4.1vw,17px)}
+}
+@media(max-height:500px) and (min-width:655px){
+ .reveladas{width:min(96vw,895px,calc(132dvh + 233px));display:grid;grid-template-columns:1fr 218px;gap:6px 12px;align-items:center;padding:9px 10px 12px}
+ .copiaMar{grid-column:1;grid-row:1/4}
+ .cabMar,.eligeMar,.guardaMar{grid-column:2;padding:0;margin:0}
+ .cabMar small{display:none}
+ .eligeMar{padding-bottom:8px}
+ .guardaMar{display:grid;grid-template-columns:1fr 1.4fr}
+ #carreteMar #dosMar{grid-column:1/3}
+}

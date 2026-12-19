@@ -8,7 +8,7 @@ import {rutasJulio,rutaDe,cabecera,mostrarJulios,sobreFinal,controlesFinal,escuc
 import {partitura,recordarJuego,corte} from './partitura.js'
 import {mesaCinta} from './montaje.js'
 import {cuaderno,prepararBotones,franjas,sello,litoral,ilustrarAccion,familiar,escalas} from './cuaderno.js'
-import {cota,pendiente as rasanteEn,inclinar} from './relieve.js'
+import {cota,pendiente as rasanteEn} from './relieve.js'
 import * as paseo from './paseo.js'
 import {sitios,deFila,invitados,paraContar,sonidoParque,posdata} from './historias.js'
 import {crearCharla,minifila,paginas} from './pandilla.js'
@@ -16,6 +16,9 @@ import {firmita,recuerdo} from './costumbres.js'
 let ruedasArena
 import {leerCopia,descargarCopia} from './partida.js'
 import {crearMar} from './mar.js'
+import {mirarObjetivo,revelar} from './postal-mar.js'
+import {crearApoyos} from './luz-personas.js'
+import {planoDos,planoPostal} from './encuadre.js'
 import {crearAmistad,paseoConMar,senalMar} from './amigas.js'
 const amigas=crearAmistad(),juntoAMar=paseoConMar()
 let controlPaseo,pausaPaseo,textoPaseo=''
@@ -61,12 +64,12 @@ const motion={}
 const gestos=['sonrisa','saludo','guino','risa','calma','curiosa','atenta','asombro','orgullo','nostalgia']
 const puntoAtencion=new V()
 let miradaVecino=null,desdeMirada=0
-let gesto=0,posando=0,interlocutor=null,encuentro=0,anguloCharla=0
+let gesto=0,posando=0,interlocutor=null,encuentro=0,anguloCharla=0,planoCharla=null
 let desdeAsiento=null
 import {elegirApoyo,trayectoriaLargo} from './actividades.js'
 import {tiempos,teclaBici} from './contactos.js'
 let pulsacionBici=null,fotoPendiente=false
-let salute=-10,photoAt=-10,shade,tracks,feet,jumpWindow=0,orbitVel=0,leadX=0,leadZ=0,extraFov=0,eyeLine=.93
+let salute=-10,photoAt=-10,shade,tracks,feet,apoyos,jumpWindow=0,orbitVel=0,leadX=0,leadZ=0,extraFov=0,eyeLine=.93
 let vel=new V(),stick={x:0,y:0},yaw=0,pitch=.201,zoom=4.69,bearing=0,viewLen=4.8,ground=true,swim=false,space=false,glide=false,gap=0,guide=0,air=0
 import {mesa} from './mesas.js'
 let servicio, salirMesa,humedad=0,arcoActivo=null
@@ -1247,7 +1250,7 @@ function vecindario(){
  <section><h3>Pesca de estrellas</h3><p>${partida.estrellas?'¡Has ganado la pintura chicle! Elígela en Equipo.':'Atrapa ocho estrellas en los recreativos para conseguir otra pintura para tu bici.'}</p><button id="irArcade" class="cream">Ir a jugar</button></section></div>`
 }
 const actoresHistoria={}
-let rumboAmiga=0
+let rumboAmiga=0,pasoPostal=0
 function iniciarPaseo(){
  retener();juntoAMar.iniciar(mar.actor.root)
  visita=null;salidaParque=null;recentrar=-10
@@ -1282,9 +1285,7 @@ function montarCharlas(){
    else audio.fx(efectoGrabado(id))
   },
   foto(){
-   renderer.render(scene,camera)
-   postal($('world'),{...prefs,formato:0,pie:true,caratula:false},'Con Mar',partida,partida.sonidos)
-   audio.fx('pic')
+   return revelar(renderer,scene,p,mar.posicion)
   },
   salir(){
    const firma=active?.firma
@@ -1312,12 +1313,21 @@ function montarCharlas(){
 function abrirFila(){
  sheet('pieza',paginas(partida))
  $('misFirmas').onclick=()=>album(4)
+ $('irPostalMar').onclick=postalOrilla
  for(const b of document.querySelectorAll('[data-amigo]'))b.onclick=()=>visitar(b.dataset.amigo)
 }
 const ojoA=new V(),ojoB=new V()
 function aLaVista(p,q){
  ojoA.set(p.x,p.y+1.14,p.z);ojoB.set(q.x,q.y+1.14,q.z)
  return boom(ojoA,ojoB,.08)+.09>=ojoA.distanceTo(ojoB)
+}
+function postalOrilla(){
+ visitar('orilla')
+ // Poner a Mar en la playa antes de medir el eje de la conversación.
+ const s=sitios.orilla
+ mar.posicion.set(s.x,floorAt(s.x,s.z),s.z)
+ ejecutar(actoresHistoria.orilla)
+ charla.quietud()
 }
 function visitar(k){
  const s=sitios[k]
@@ -1351,7 +1361,11 @@ function marCercana(){
 }
 function colocarMar(lugar,dt){
  const s=sitios[lugar],a=atan2(p.x-s.x,p.z-s.z)
- const d=hypot(p.x-s.x,p.z-s.z),giro=active?.juntas?0:a
+ const posa=active?.retrato
+ if(lugar!=='orilla'||!mar.actor.root.visible)pasoPostal=0
+ const meta=posa?suave((posa.t-.23)/1.21):0
+ pasoPostal+=clamp(meta-pasoPostal,-dt*1.12,dt*1.16)
+ const d=hypot(p.x-s.x,p.z-s.z),giro=active?.retrato?.mar??(active?.juntas?0:a)
  rumboAmiga=angle(rumboAmiga,giro,mar.actor.root.visible?1-exp(-dt*7):1)
  let x=s.x,z=s.z
  if(d<1.09){
@@ -1362,6 +1376,10 @@ function colocarMar(lugar,dt){
    pos.y=floorAt(pos.x,pos.z)
    if(!resolve(pos,pos.y,.29)){x=pos.x;z=pos.z;break}
   }
+ }
+ if(pasoPostal>0&&d<3.12){
+  const paso=pasoPostal*Math.max(0,d-1.071)
+  x+=paso*sin(a);z+=paso*cos(a)
  }
  return {x,z,y:floorAt(x,z),giro:rumboAmiga,
   voz:active?.historia===lugar?active.turno?.otro:null,quieta:active?.juntas}
@@ -1507,7 +1525,7 @@ function copias(){
 
 function help(){
  const consejo=partida.fin?'En Mochila → La cinta puedes volver a leer la carta de Mar. En «Mis veranos» puedes guardar esta partida y empezar otra en N5, Levante o la orilla.':partida.julio===1?'En el parque de Levante, súbete a un juego y guarda su sonido. Busca la pista de Jan cerca del bar. La bici te espera en N5.':partida.julio===2?'Empieza por la concha de la orilla. Acércate al espigón para escuchar la cara B. Encontrarás la bici junto a la flecha de N5.':'Toca el timbre de N5 y la campanilla de recepción. Escucha las dos tomas, elige y guarda. Al volver, busca a Mar junto a la flecha azul.'
- sheet('help','<small>Hasta Navidad · 6.23.0</small><h2>'+(!started?'Cómo jugar':'Pausa')+'</h2><p>'+consejo+' En los parques, usa el botón amarillo o la tecla de salto para impulsarte, bajar por el palo de la bola o saludar desde la casita de Levante. Si te pierdes, toca la pista de arriba. En Mochila → La cinta puedes seguir la pista de la cara B, ordenar los sonidos y guardar la canción en WAV.</p><div class="guide">'+(mobile()?'<kbd>Bici</kbd><span>En N5 toca Recoger mi bici. Mueve el mando hacia arriba para pedalear y a los lados para girar. Al borde tendrás impulso. Suelta el mando para rodar por inercia o pulsa el botón rojo para frenar.</span><kbd>Mover</kbd><span>Mueve poco el mando para pasear y llévalo al borde para correr. Arrastra el paisaje para girar. Da un toque en el centro del mando para mirar hacia delante.</span><kbd>Saltar</kbd><span>Mantén la flecha pulsada para abrir la sombrilla.</span><kbd>Usar</kbd><span>Toca los iconos sobre los juegos o puertas. El botón de lista te deja elegir. Abre la caja de herramientas para cambiarte de ropa. En la cámara, toca «A pie» para elegir un gesto.</span>':'<kbd>J · R</kbd><span>Mochila · Subir y bajar de la bici de N5</span><kbd>Bici</kbd><span>W pedalea, A y D giran, S retrocede, Mayús acelera, Espacio frena y H toca el timbre. Suelta W para dejarte llevar.</span><kbd>WASD</kbd><span>Caminar · Mayús para correr · X para ir despacio</span><kbd>← →</kbd><span>Girar o arrastrar para mirar · ↑ y ↓ para caminar · Rueda para acercar · Y para centrar la cámara detrás de Anahí</span><kbd>Espacio</kbd><span>Saltar · Mantén pulsado para planear con la sombrilla</span><kbd>E</kbd><span>Usar · Mantén Z para elegir o tócala para pasar a la siguiente acción · Esc interrumpe el recorrido · H saluda</span><kbd>T</kbd><span>Alternar bañador y ropa de paseo en tierra</span><kbd>M · I</kbd><span>Mapa · Historia y fotos del lugar más próximo</span><kbd>V · C</kbd><span>Cambiar de vista · Postales y retratos</span><kbd>F</kbd><span>Comparar fotos y pasear por el lugar</span><kbd>N</kbd><span>Radio Ballena · Elige un tema o ajusta la mezcla</span><kbd>L · B</kbd><span>Cambiar la luz · Activar o apagar el sonido</span>')+'</div><div class="row"><button id="resume" class="primary">'+(started?'Continuar':'Jugar')+'</button><button class="cream" id="masOpciones">Vista y controles</button><button class="cream" id="toggleV">'+(prefs.first?'Ver al personaje':'Primera persona')+'</button><button class="cream" id="scale">'+(prefs.eco?'Más resolución':'Modo ligero')+'</button><button class="cream" id="openM">Mapa</button><button class="cream" id="abreRadio">Radio Ballena</button><button class="cream" id="miPartida">Mi partida</button><button class="cream" id="source">Fuentes</button>'+(started?'<button id="door" class="cream">Portada</button>':'')+'</div><div class="tune"><label><input type="checkbox" id="autoRes" '+(prefs.adaptive?'checked':'')+'> Ajustar resolución para mantener la fluidez</label><label><input type="checkbox" id="metrics" '+(prefs.stats?'checked':'')+'> Mostrar FPS'+(mobile()?'':' · K')+'</label></div>')
+ sheet('help','<small>Hasta Navidad · 6.24.0</small><h2>'+(!started?'Cómo jugar':'Pausa')+'</h2><p>'+consejo+' En los parques, usa el botón amarillo o la tecla de salto para impulsarte, bajar por el palo de la bola o saludar desde la casita de Levante. Si te pierdes, toca la pista de arriba. En Mochila → La cinta puedes seguir la pista de la cara B, ordenar los sonidos y guardar la canción en WAV.</p><div class="guide">'+(mobile()?'<kbd>Bici</kbd><span>En N5 toca Recoger mi bici. Mueve el mando hacia arriba para pedalear y a los lados para girar. Al borde tendrás impulso. Suelta el mando para rodar por inercia o pulsa el botón rojo para frenar.</span><kbd>Mover</kbd><span>Mueve poco el mando para pasear y llévalo al borde para correr. Arrastra el paisaje para girar. Da un toque en el centro del mando para mirar hacia delante.</span><kbd>Saltar</kbd><span>Mantén la flecha pulsada para abrir la sombrilla.</span><kbd>Usar</kbd><span>Toca los iconos sobre los juegos o puertas. El botón de lista te deja elegir. Abre la caja de herramientas para cambiarte de ropa. En la cámara, toca «A pie» para elegir un gesto.</span>':'<kbd>J · R</kbd><span>Mochila · Subir y bajar de la bici de N5</span><kbd>Bici</kbd><span>W pedalea, A y D giran, S retrocede, Mayús acelera, Espacio frena y H toca el timbre. Suelta W para dejarte llevar.</span><kbd>WASD</kbd><span>Caminar · Mayús para correr · X para ir despacio</span><kbd>← →</kbd><span>Girar o arrastrar para mirar · ↑ y ↓ para caminar · Rueda para acercar · Y para centrar la cámara detrás de Anahí</span><kbd>Espacio</kbd><span>Saltar · Mantén pulsado para planear con la sombrilla</span><kbd>E</kbd><span>Usar · Mantén Z para elegir o tócala para pasar a la siguiente acción · Esc interrumpe el recorrido · H saluda</span><kbd>T</kbd><span>Alternar bañador y ropa de paseo en tierra</span><kbd>M · I</kbd><span>Mapa · Historia y fotos del lugar más próximo</span><kbd>V · C</kbd><span>Cambiar de vista · Postales y retratos</span><kbd>F</kbd><span>Comparar fotos y pasear por el lugar</span><kbd>N</kbd><span>Radio Ballena · Elige un tema o ajusta la mezcla</span><kbd>L · B</kbd><span>Cambiar la luz · Activar o apagar el sonido</span>')+'</div><div class="row"><button id="resume" class="primary">'+(started?'Continuar':'Jugar')+'</button><button class="cream" id="masOpciones">Vista y controles</button><button class="cream" id="toggleV">'+(prefs.first?'Ver al personaje':'Primera persona')+'</button><button class="cream" id="scale">'+(prefs.eco?'Más resolución':'Modo ligero')+'</button><button class="cream" id="openM">Mapa</button><button class="cream" id="abreRadio">Radio Ballena</button><button class="cream" id="miPartida">Mi partida</button><button class="cream" id="source">Fuentes</button>'+(started?'<button id="door" class="cream">Portada</button>':'')+'</div><div class="tune"><label><input type="checkbox" id="autoRes" '+(prefs.adaptive?'checked':'')+'> Ajustar resolución para mantener la fluidez</label><label><input type="checkbox" id="metrics" '+(prefs.stats?'checked':'')+'> Mostrar FPS'+(mobile()?'':' · K')+'</label></div>')
  $('masOpciones').onclick=opcionesBrisa.ajustar
  $('autoRes').onchange=e=>{prefs.adaptive=e.target.checked;ritmo.restaurar();save()}
  $('metrics').onchange=e=>{prefs.stats=e.target.checked;ritmo.mostrar();save()}
@@ -1952,7 +1970,8 @@ function runAction(dt){
  if(e.type==='goal'){p.set(555.22,.102,43.658);bearing=PI+.16;return 'kick'}
  if(e.type==='talk'&&e.historia){
   e.marTiempo=e.juntas?(e.marTiempo||0)+dt:0
-  e.lookAt=e.juntas?0:atan2(e.vecino.p.x-p.x,e.vecino.p.z-p.z)
+  if(e.retrato)mirarObjetivo(p,e.vecino.p,e.retrato)
+  e.lookAt=e.retrato?.anahi??(e.juntas?0:atan2(e.vecino.p.x-p.x,e.vecino.p.z-p.z))
   return 'idle'
  }
  if(e.type==='talk'){
@@ -2281,25 +2300,8 @@ function walk(dt){
 // encuadre vuelve al ángulo del jugador sin modificar la dirección de marcha.
 function iniciarCharla(b){
  if(prefs.first&&!active?.historia||swim||b.wet)return
- const q=b.p,base=atan2(q.x-p.x,q.z-p.z)
- const d=p.distanceTo(q)
- const centro=new V((p.x+q.x)/2,(p.y+q.y+1.12+b.eyes)/2,(p.z+q.z)/2)
- const prueba=new V()
- let mejor=-Infinity
- for(const lado of [-1,1])for(const offset of [1.315,1.741,1.011,2.14]){
-  const rumbo=base+lado*offset
-  prueba.set(-sin(rumbo),.106,-cos(rumbo)).multiplyScalar(Math.max(2.24,(d+1.03)/camera.aspect)).add(centro)
-  const limite=Math.min(boom(centro,prueba),limiteDintel(centro,prueba))
-  if(limite<1.53)continue
-  // Desde el lado del columpio, la papelera taparía la mano y la cinta.
-  const hueco=active?.historia==='plaza'&&q.z<394&&cos(rumbo)<-.5?.86:0
-  const valor=hueco+Math.min(1,limite/prueba.distanceTo(centro))*5+Math.abs(sin(offset))*.69-.127*Math.abs(angle(yaw,rumbo,1)-yaw)
-  if(valor>mejor){mejor=valor;anguloCharla=rumbo}
- }
- if(mejor>0||active?.historia){
-  if(mejor<=0)anguloCharla=yaw
-  interlocutor=b
- }
+ planoCharla=planoDos(p,b,yaw,camera.aspect,active?.historia)
+ anguloCharla=planoCharla.angulo;interlocutor=b
 }
 function elegirGesto(i){
  gesto=i;posando=t
@@ -2400,7 +2402,8 @@ function position(dt){
  const factor=1-exp(-8*dt),rushing=clamp((motion.speed-2.22)/3.53,0,1)
  const dirigir=montada&&!drag&&prefs.sigue&&!prefs.quieto&&t-ultimoArrastre>1.12&&!equipoN5.activa
  const retraso=seguimiento.girar(dt,motion.turn,motion.speed,!dirigir)
- const ahead=first||ride||active||prefs.quieto?0:montada?Math.min(.109,.87/Math.max(1,motion.speed)):.068+.013*rushing
+ const ahead=first||ride||active||prefs.quieto?0:montada?Math.min(.109,.87/Math.max(1,motion.speed)):Math.min(.174,.86/Math.max(.5,motion.speed))
+ const baja=seguimiento.salto(dt,!first&&!ride&&!active&&!ground&&!swim&&!glide&&!prefs.quieto?clamp(p.y-floorAt(p.x,p.z),0,1.22):0)
  leadX=mix(leadX,ahead*vel.x,factor);leadZ=mix(leadZ,ahead*vel.z,factor)
  extraFov=mix(extraFov,first||prefs.quieto?0:rushing*3.64+(glide?1.09:0),1-exp(-5*dt))
  cameraFloor.x=p.x;cameraFloor.z=p.z
@@ -2408,7 +2411,7 @@ function position(dt){
  let low=swim&&!ride
  eye.copy(cameraFloor)
  eyeLine=mix(eyeLine,montada?1.16:low?1.56:glide?1.34:active?.type==='seat'?.55:.93,1-exp(-dt*12))
- eye.y+=first?(low?1.68:1.366):eyeLine
+ eye.y+=first?(low?1.68:1.366):eyeLine-baja
  if(!first){eye.x+=leadX+cos(yaw)*seguimiento.lateral;eye.z+=leadZ-sin(yaw)*seguimiento.lateral}
  if(active?.type==='self'&&!active.libre){
   const k=suave(active.t/.44)
@@ -2473,6 +2476,7 @@ function position(dt){
   largo=mix(largo,Math.max(3.57,(d+1.236)/camera.aspect),peso)
   up=mix(up,.155,peso)
  }
+ let medioAlto=0,mezclaCharla=0
  if(interlocutor){
   const sigue=active?.type==='talk'&&active.vecino===interlocutor&&!first&&!active.libre
   if(sigue&&(drag||Math.abs(orbitVel)>.16))active.libre=true
@@ -2480,15 +2484,19 @@ function position(dt){
   if(!sigue&&encuentro<.006){interlocutor=null;encuentro=0}
   else{
    const q=interlocutor.p,d=p.distanceTo(q),f=suave(encuentro)
-   heading=angle(yaw,anguloCharla,f);up=mix(pitch,.103,f)
+   if(planoCharla.aspecto!==camera.aspect){
+    planoCharla=planoDos(p,interlocutor,yaw,camera.aspect,active?.historia,planoCharla.lado)
+    anguloCharla=planoCharla.angulo
+   }
+   const enc=planoCharla
+   heading=angle(yaw,anguloCharla,f);up=mix(pitch,enc.alto,f)
    eye.x=mix(eye.x,(q.x+p.x)/2,f);eye.z=mix(eye.z,(q.z+p.z)/2,f)
-   eye.y=mix(eye.y,(p.y+1.22+q.y+interlocutor.eyes)*.5-.194,f)
-   largo=mix(zoom,Math.max(2.09,(d+1.22)/(1.11*camera.aspect)),f)
+   eye.y=mix(eye.y,enc.foco,f)
+   largo=mix(zoom,enc.largo,f)
+   medioAlto=enc.medioAlto;mezclaCharla=f
    if(active?.historia){
     const mirar=suave((active.marTiempo||0)/.88)
-    const alto=clamp(1.09-camera.aspect,0,.62),apenas=innerHeight<495
-    eye.y-=f*(apenas?.36:.223+.34*alto)
-    largo=mix(zoom,Math.max(apenas?3.2:2.33,(d+.86)/(.99*camera.aspect)),f)
+    mezclaCharla*=1-mirar
     if(mirar){
      const desvio=Math.abs(q.x-p.x)<.58?(q.z>p.z?-.73:.73):0
      heading=angle(heading,desvio,mirar);up=mix(up,.078,mirar)
@@ -2498,6 +2506,13 @@ function position(dt){
    }
   }
  }
+ if(active?.retrato){
+  const v=active.retrato,k=suave(v.t/.93),pos=planoPostal(p,mar.posicion,camera.aspect)
+  heading=angle(heading,pos.angulo,k)
+  eye.x=mix(eye.x,pos.x,k);eye.z=mix(eye.z,pos.z,k);eye.y=mix(eye.y,pos.y,k)
+  up=mix(up,.063,k);largo=mix(largo,pos.largo,k)
+  medioAlto=Math.tan(pos.fov*PI/360)*pos.largo;mezclaCharla=k
+ }
  if(equipoN5.activa&&enRecepcion(p)&&!first&&!equipoN5.duo){
   eye.x=246.278;eye.y=1.04;eye.z=215.038
   heading=.669;up=.177;largo=2.41
@@ -2505,11 +2520,22 @@ function position(dt){
  if(!first&&!ride&&active?.type!=='dance'&&!interlocutor){
   const altura=topeSalto(p.x,p.z)
   const frente=topeSalto(p.x+sin(heading)*1.32,p.z+cos(heading)*1.32)
-  if(altura!==Infinity||frente!==Infinity||active?.e?.type==='door')largo=Math.min(largo,altura===Infinity?2.99:camera.aspect<.76?2.96:2.55)
+  const entrada=seguimiento.umbral(dt,altura!==Infinity,frente!==Infinity,active?.e?.type==='door')
+  largo=mix(largo,Math.min(largo,camera.aspect<.76?2.96:2.55),entrada)
  }
  const fuera=topeSalto(p.x,p.z)===Infinity&&!first&&!active&&!ride&&!interlocutor&&!equipoN5.activa&&!swim&&!free&&ground
  const evita=fuera&&up>-.04&&up<.69&&largo>2.1&&!drag&&t-ultimoArrastre>.38
  up=seguimiento.despejar(dt,p,eye,heading,up,largo,montada?.195:.147,!evita||prefs.quieto)
+ const pasillo=!first&&!ride&&!interlocutor&&!montada&&!swim&&!equipoN5.activa&&
+  (!active||active?.e?.type==='door'||active?.type==='seat'||active?.type==='bar'||active?.cabina)
+ const libre=drag||Math.abs(orbitVel)>.16||t-ultimoArrastre<.51||active?.libre||prefs.quieto
+ const ajuste=seguimiento.hombro(dt,eye,heading,up,largo,!pasillo||libre||up<-.04||up>.68)
+ if(pasillo&&!prefs.quieto)heading+=ajuste
+ if(ride&&active.ride?.casa&&!active.libre&&!prefs.quieto){
+  const ventana=active.back?.ventana||0
+  eye.y+=ventana*.152
+  largo+=.19*ventana
+ }
  direction.set(sin(heading)*cos(up),-sin(up),cos(heading)*cos(up))
  if(first){
  camera.position.copy(eye);camera.lookAt(eye.add(direction));player.root.visible=false;fov(69);return
@@ -2526,7 +2552,7 @@ function position(dt){
  camera.position.y+=.36*squeeze;eye.y+=.36*squeeze
  const alto=techo(p.x,p.z)
  if(p.y<alto&&alto<Infinity)camera.position.y=Math.min(camera.position.y,alto,techo(camera.position.x,camera.position.z))
- if(viewLen<1.14)player.root.visible=false
+ if(viewLen<(pasillo?.79:1.14)&&!interlocutor)player.root.visible=false
  if(fuera&&player.root.visible)extras.parks.despejar(p,montada)
  if(pitch<-.08&&!ride&&!active?.historia){
  const goal=move.copy(camera.position).addScaledVector(direction,viewLen)
@@ -2537,7 +2563,9 @@ function position(dt){
   const vertical=clamp(1.35-camera.aspect*1.53,0,1)
   const amplitud=ensayando()&&marAqui?Math.max(62,2*Math.atan(1.68/Math.max(.4,viewLen*camera.aspect))*180/PI):62
   const anchoToma=equipoN5.activa&&!equipoN5.duo&&enRecepcion(p)?19*vertical:18*vertical*gesto
-  fov(Math.min(98,amplitud+anchoToma+extraFov))
+  const lenteDoble=2*Math.atan(medioAlto/Math.max(.32,viewLen))*180/PI
+  const rescate=pasillo&&!prefs.quieto?clamp((Math.min(largo,3.8)-viewLen)*9.4,0,22):0
+  fov(Math.min(98,mix(amplitud+anchoToma+extraFov+rescate,clamp(lenteDoble,active?.retrato?42:52,94),mezclaCharla)))
  }
 }
 function snapshot(){
@@ -2948,6 +2976,16 @@ function tick(delta,skip=false){
    }
   }
  }
+ const retrato=active?.retrato
+ if(retrato&&baseMar){
+  const k=retrato.inclinar
+  baseMar.retrato=retrato;baseMar.mirar=0
+  motion.portrait=retrato.pose;motion.portraitTime=retrato.t
+  motion.focus=true;motion.gazePitch=-.028+.065*k
+  const hacia=atan2(baseMar.x-p.x,baseMar.z-p.z)-bearing
+  motion.gaze=k*.39*clamp(atan2(sin(hacia),cos(hacia)),-1,1)
+  motion.amiga=null;baseMar.amiga=null
+ }
  motion.step=player.update(t,dt,motion)
  motion.swimPhase=player.swimPhase
  const danza=relojDuo
@@ -2958,18 +2996,7 @@ function tick(delta,skip=false){
  if(!mode&&active?.publico)verFila(camera,active,prefs.quieto,fov)
  motion.visible=!montada&&started&&(!mode||mode===2||mode===3)
  tracks(t,dt,p,bearing,motion)
- const floor=floorAt(p.x,p.z),height=Math.max(0,p.y-floor)
- shadow.position.set(p.x,floor+.021,p.z);shadow.visible=player.root.visible&&!swim&&height<3.6
- inclinar(shadow,p.x,p.z,0);shadow.rotateX(-PI*.5)
- shadow.material.opacity=.6/(1+.91*height);shadow.scale.setScalar(.8+height*.19)
- for(let [i,m] of feet.entries()){
-  const v=player.limbs[i].sole,level=floorAt(v.x,v.z),dy=Math.max(0,v.y-level)
-  m.visible=!montada&&shadow.visible&&dy<.242&&started
-  if(m.visible){
-   m.position.set(v.x,level+.015,v.z)
-   inclinar(m,v.x,v.z,bearing);m.rotateX(-PI*.5);m.material.opacity=.74*(1-dy/.242)**2
-  }
- }
+ apoyos.actualizar(p,player,bearing,motion,active,started&&(!mode||mode===2||mode===3))
  veranoTick(dt)
  fiesta(mode||prefs.quieto?null:active)
  servicio.atender(t,dt,p);extras.update(t,dt,camera,p)
@@ -2992,6 +3019,7 @@ function tick(delta,skip=false){
   $('helpkeys').hidden=t-early>18||!!carrera||!!active||usadas.has(montada?'bici':'pie')
   if(!mode&&!skip){etiquetas(camera,p,active||!ground?[]:posibles,near,act);if(t<=noticia)situarPremio()}
  }
+ if(active?.retrato)charla.exponer()
  if(!DEBUG||!skip){shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)}
 }
 let proximaRadio=0
@@ -3045,6 +3073,7 @@ function entrarDesdePlano(){
  }
  const vecino=hash.get('vecino')
  if(vecino==='noa'||vecino==='jan')return visitar(vecino)
+ if(hash.has('postal'))return postalOrilla()
  if(hash.has('mar')){
   const lugar=hash.get('mar')
   // La visita asigna la prioridad al hablar. El primer fotograma coloca
@@ -3144,10 +3173,11 @@ function init(){
  mar=crearMar(scene);contactoMar=contact(scene,.91);contactoMar.visible=false
  shade=crearSombras(renderer,scene,camera,player,{campers:[...life.campers,{actor:mar.actor}]})
  tracks=crearPisadas(scene);feet=[-1,1].map(()=>{let o=contact(scene,.39);o.rotation.order='YXZ';o.scale.x=.64;return o})
+ apoyos=crearApoyos(scene,shadow,feet)
  ritmo=controlRitmo(renderer,prefs,resize,$('stats'))
  cart=atlas();audio=crearSonido(prefs,save,refresh,false,equipo.caravanas);diario=detallesVivos(scene,audio);servicio=prepararServicio(scene,audio,()=>{resetActions();proximity()});gameItems();prepararVerano();inputs()
  tick(.001);$('loading').hidden=true;entrarDesdePlano()
- if(DEBUG)window.test={servicio,mar,amigas,juntoAMar,visitar,audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=p.y<-.3;bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
+ if(DEBUG)window.test={postalOrilla,apoyos,servicio,mar,amigas,juntoAMar,visitar,audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=p.y<-.3;bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
  if(!DEBUG||!location.search.includes('still'))requestAnimationFrame(frame)
 }
 try{init()}catch(e){console.error(e);$('loading').innerHTML='<div style="max-width:480px;padding:24px">No se pudo abrir la escena 3D.<br>Prueba en Safari o Chrome con WebGL 2 y la aceleración gráfica activada.<br><br><small></small></div>';$('loading').querySelector('small').textContent=e.message}

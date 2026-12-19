@@ -18,7 +18,9 @@ for(const [nombre,v] of Object.entries({
 }))paleta[nombre]=new T.Color(v)
 const P=paleta
 function promedio(a,b,q){return a+(b-a)*q}
+import {rebote} from './luz-personas.js'
 const instrumento=new T.MeshStandardMaterial({vertexColors:true,roughness:.86})
+instrumento.onBeforeCompile=rebote;
 
 export function crearExpresion(cabeza,anahi=false){
  const caras=[],geo=new T.BufferGeometry()
