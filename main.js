@@ -16,6 +16,9 @@ import {firmita,recuerdo} from './costumbres.js'
 let ruedasArena
 import {leerCopia,descargarCopia} from './partida.js'
 import {crearMar} from './mar.js'
+import {crearAmistad,paseoConMar,senalMar} from './amigas.js'
+const amigas=crearAmistad(),juntoAMar=paseoConMar()
+let controlPaseo,pausaPaseo,textoPaseo=''
 import {contiene} from './lindes.js'
 import {calleEn,callesN,placaD,centroPlaca,tramoConNombre} from './n5.js'
 import {abrirRadio} from './radio.js'
@@ -279,6 +282,7 @@ function resetActions(){
  active=null;free=false
 }
 function start(id){
+ amigas.cortar();juntoAMar.fin()
  visita=null
  montar(false);foco=null;hastaPista=-1
  close();posibles=[];$('premio').hidden=true;document.body.classList.add('playing');$('title').hidden=true
@@ -864,7 +868,9 @@ function despedida(releer=false){
  const animar=!releer&&!tranquila
  const alturas=[floorAt(241.42,251.29),floorAt(240.97,250.33)]
  const visitaMar={x:240.97,z:250.33,y:alturas[1],giro:1.04}
- const toma={...motion,bike:false,banador:false,swim:false,visible:true,humedad:0,tarde:1,activa:null,action:'idle',actionTime:0,walked:0,speed:0,grounded:true,vx:0,vz:0,vy:0,step:0,gazePitch:-.01,gaze:.33,turn:0,seatMix:0,focus:true,land:0,skid:0,empuje:0,miraAMar:null,pendiente:0,peralte:0,portraitTime:0,greeting:-1,cameraTime:-1}
+ const toma={...motion,amiga:null,bike:false,banador:false,swim:false,visible:true,humedad:0,tarde:1,activa:null,action:'idle',actionTime:0,walked:0,speed:0,grounded:true,vx:0,vz:0,vy:0,step:0,gazePitch:-.01,gaze:.33,turn:0,seatMix:0,focus:true,land:0,skid:0,empuje:0,miraAMar:null,pendiente:0,peralte:0,portraitTime:0,greeting:-1,cameraTime:-1}
+ const despedirse=!!partida.fila?.salto
+ if(despedirse){visitaMar.amiga={llamada:0};toma.amiga={}}
  const ocultar=[capaJuego,...diario.escena,...life.tesoros,...life.campers.map(c=>c.actor.root),...feet]
  const visibles=ocultar.map(q=>q.visible)
  let posUltimo=-1
@@ -880,7 +886,13 @@ function despedida(releer=false){
   p.set(241.42,alturas[0],251.29)
   player.root.rotation.y=2.05+.34*k
   player.root.visible=true
-  toma.action=seg<1.53?'wave':'idle';toma.actionTime=seg;toma.greeting=seg<1.53?seg:-1
+  if(despedirse){
+   senalMar(toma.amiga,seg-.578,true)
+   senalMar(visitaMar.amiga,seg-1.026,true)
+  }else{
+   toma.action=seg<1.53?'wave':'idle';toma.greeting=seg<1.53?seg:-1
+  }
+  toma.actionTime=seg
   if(posUltimo<0)for(let i=0;i<10;i++)player.update(ahora,.052,toma)
   player.update(ahora,dt,toma)
   mar(ahora,dt,p,true,null,visitaMar)
@@ -1236,8 +1248,35 @@ function vecindario(){
 }
 const actoresHistoria={}
 let rumboAmiga=0
+function iniciarPaseo(){
+ retener();juntoAMar.iniciar(mar.actor.root)
+ visita=null;salidaParque=null;recentrar=-10
+}
+function actualizarPaseo(){
+ const ver=juntoAMar.activo&&!active&&!mode&&started
+ if(controlPaseo.hidden===ver){
+  controlPaseo.hidden=!ver
+  document.body.classList.toggle('conMar',ver)
+ }
+ if(!ver)return
+ const texto=juntoAMar.final?'Ya estamos en la plaza':juntoAMar.auto?'Parar un momento':'Seguir con Mar'
+ if(texto!==textoPaseo){
+  if(juntoAMar.final)visita='plaza'
+  textoPaseo=texto;pausaPaseo.querySelector('span').textContent=texto
+  pausaPaseo.disabled=juntoAMar.final
+  pausaPaseo.querySelector('kbd').hidden=juntoAMar.final
+ }
+}
 function montarCharlas(){
+ controlPaseo=document.createElement('section')
+ controlPaseo.id='deLaMano';controlPaseo.hidden=true
+ controlPaseo.innerHTML=`<button id="ritmoMar"><kbd>O</kbd><span></span></button><button id="finMar" aria-label="Terminar el paseo con Mar" title="Terminar el paseo · Esc">${icon('x')}</button>`
+ $('controls').append(controlPaseo)
+ pausaPaseo=$('ritmoMar')
+ pausaPaseo.onclick=()=>juntoAMar.seguir()
+ $('finMar').onclick=()=>juntoAMar.fin()
  charla=crearCharla({audio,prefs,partida,
+  senal:amigas.senal,pasear:iniciarPaseo,puedePasear:()=>!juntoAMar.activo,
   oir(id,eco){
    if(eco)respuesta(audio,id)
    else audio.fx(efectoGrabado(id))
@@ -1297,12 +1336,14 @@ function visitar(k){
  const b=actoresHistoria[k].vecino
  if(s.indice!=null){b.focus=6;b.quiet=1;b.rest=0}
  yaw=bearing=atan2(q.x-p.x,q.z-p.z)
+ if(s.indice==null)yaw+=k==='plaza'?-1.146:.811
  pitch=.214;zoom=viewLen=3.62;cameraFloor.copy(p)
  guardarPos();toast('');now=0
 }
 function marCercana(){
  if(active?.type==='dance'||active?.estreno||active?.e?.type==='stageUp'||active?.e?.type==='stageDown')return null
  if(active?.historia&&sitios[active.historia].indice==null)return active.historia
+ if(juntoAMar.activo)return 'plaza'
  if(Math.abs(p.x-345)<24&&Math.abs(p.z-534)<25)return 'orilla'
  if(Math.abs(p.x-582)<24&&Math.abs(p.z-344)<23)return 'levante'
  if(p.x>201&&p.x<235&&p.z>369&&p.z<397.8&&p.y<.4)return 'plaza'
@@ -1466,7 +1507,7 @@ function copias(){
 
 function help(){
  const consejo=partida.fin?'En Mochila → La cinta puedes volver a leer la carta de Mar. En «Mis veranos» puedes guardar esta partida y empezar otra en N5, Levante o la orilla.':partida.julio===1?'En el parque de Levante, súbete a un juego y guarda su sonido. Busca la pista de Jan cerca del bar. La bici te espera en N5.':partida.julio===2?'Empieza por la concha de la orilla. Acércate al espigón para escuchar la cara B. Encontrarás la bici junto a la flecha de N5.':'Toca el timbre de N5 y la campanilla de recepción. Escucha las dos tomas, elige y guarda. Al volver, busca a Mar junto a la flecha azul.'
- sheet('help','<small>Hasta Navidad · 6.20.0</small><h2>'+(!started?'Cómo jugar':'Pausa')+'</h2><p>'+consejo+' En los parques, usa el botón amarillo o la tecla de salto para impulsarte, bajar por el palo de la bola o saludar desde la casita de Levante. Si te pierdes, toca la pista de arriba. En Mochila → La cinta puedes seguir la pista de la cara B, ordenar los sonidos y guardar la canción en WAV.</p><div class="guide">'+(mobile()?'<kbd>Bici</kbd><span>En N5 toca Recoger mi bici. Mueve el mando hacia arriba para pedalear y a los lados para girar. Al borde tendrás impulso. Suelta el mando para rodar por inercia o pulsa el botón rojo para frenar.</span><kbd>Mover</kbd><span>Mueve poco el mando para pasear y llévalo al borde para correr. Arrastra el paisaje para girar. Da un toque en el centro del mando para mirar hacia delante.</span><kbd>Saltar</kbd><span>Mantén la flecha pulsada para abrir la sombrilla.</span><kbd>Usar</kbd><span>Toca los iconos sobre los juegos o puertas. El botón de lista te deja elegir. Abre la caja de herramientas para cambiarte de ropa. En la cámara, toca «A pie» para elegir un gesto.</span>':'<kbd>J · R</kbd><span>Mochila · Subir y bajar de la bici de N5</span><kbd>Bici</kbd><span>W pedalea, A y D giran, S retrocede, Mayús acelera, Espacio frena y H toca el timbre. Suelta W para dejarte llevar.</span><kbd>WASD</kbd><span>Caminar · Mayús para correr · X para ir despacio</span><kbd>← →</kbd><span>Girar o arrastrar para mirar · ↑ y ↓ para caminar · Rueda para acercar · Y para centrar la cámara detrás de Anahí</span><kbd>Espacio</kbd><span>Saltar · Mantén pulsado para planear con la sombrilla</span><kbd>E</kbd><span>Usar · Mantén Z para elegir o tócala para pasar a la siguiente acción · Esc interrumpe el recorrido · H saluda</span><kbd>T</kbd><span>Alternar bañador y ropa de paseo en tierra</span><kbd>M · I</kbd><span>Mapa · Historia y fotos del lugar más próximo</span><kbd>V · C</kbd><span>Cambiar de vista · Postales y retratos</span><kbd>F</kbd><span>Comparar fotos y pasear por el lugar</span><kbd>N</kbd><span>Radio Ballena · Elige un tema o ajusta la mezcla</span><kbd>L · B</kbd><span>Cambiar la luz · Activar o apagar el sonido</span>')+'</div><div class="row"><button id="resume" class="primary">'+(started?'Continuar':'Jugar')+'</button><button class="cream" id="masOpciones">Vista y controles</button><button class="cream" id="toggleV">'+(prefs.first?'Ver al personaje':'Primera persona')+'</button><button class="cream" id="scale">'+(prefs.eco?'Más resolución':'Modo ligero')+'</button><button class="cream" id="openM">Mapa</button><button class="cream" id="abreRadio">Radio Ballena</button><button class="cream" id="miPartida">Mi partida</button><button class="cream" id="source">Fuentes</button>'+(started?'<button id="door" class="cream">Portada</button>':'')+'</div><div class="tune"><label><input type="checkbox" id="autoRes" '+(prefs.adaptive?'checked':'')+'> Ajustar resolución para mantener la fluidez</label><label><input type="checkbox" id="metrics" '+(prefs.stats?'checked':'')+'> Mostrar FPS'+(mobile()?'':' · K')+'</label></div>')
+ sheet('help','<small>Hasta Navidad · 6.21.0</small><h2>'+(!started?'Cómo jugar':'Pausa')+'</h2><p>'+consejo+' En los parques, usa el botón amarillo o la tecla de salto para impulsarte, bajar por el palo de la bola o saludar desde la casita de Levante. Si te pierdes, toca la pista de arriba. En Mochila → La cinta puedes seguir la pista de la cara B, ordenar los sonidos y guardar la canción en WAV.</p><div class="guide">'+(mobile()?'<kbd>Bici</kbd><span>En N5 toca Recoger mi bici. Mueve el mando hacia arriba para pedalear y a los lados para girar. Al borde tendrás impulso. Suelta el mando para rodar por inercia o pulsa el botón rojo para frenar.</span><kbd>Mover</kbd><span>Mueve poco el mando para pasear y llévalo al borde para correr. Arrastra el paisaje para girar. Da un toque en el centro del mando para mirar hacia delante.</span><kbd>Saltar</kbd><span>Mantén la flecha pulsada para abrir la sombrilla.</span><kbd>Usar</kbd><span>Toca los iconos sobre los juegos o puertas. El botón de lista te deja elegir. Abre la caja de herramientas para cambiarte de ropa. En la cámara, toca «A pie» para elegir un gesto.</span>':'<kbd>J · R</kbd><span>Mochila · Subir y bajar de la bici de N5</span><kbd>Bici</kbd><span>W pedalea, A y D giran, S retrocede, Mayús acelera, Espacio frena y H toca el timbre. Suelta W para dejarte llevar.</span><kbd>WASD</kbd><span>Caminar · Mayús para correr · X para ir despacio</span><kbd>← →</kbd><span>Girar o arrastrar para mirar · ↑ y ↓ para caminar · Rueda para acercar · Y para centrar la cámara detrás de Anahí</span><kbd>Espacio</kbd><span>Saltar · Mantén pulsado para planear con la sombrilla</span><kbd>E</kbd><span>Usar · Mantén Z para elegir o tócala para pasar a la siguiente acción · Esc interrumpe el recorrido · H saluda</span><kbd>T</kbd><span>Alternar bañador y ropa de paseo en tierra</span><kbd>M · I</kbd><span>Mapa · Historia y fotos del lugar más próximo</span><kbd>V · C</kbd><span>Cambiar de vista · Postales y retratos</span><kbd>F</kbd><span>Comparar fotos y pasear por el lugar</span><kbd>N</kbd><span>Radio Ballena · Elige un tema o ajusta la mezcla</span><kbd>L · B</kbd><span>Cambiar la luz · Activar o apagar el sonido</span>')+'</div><div class="row"><button id="resume" class="primary">'+(started?'Continuar':'Jugar')+'</button><button class="cream" id="masOpciones">Vista y controles</button><button class="cream" id="toggleV">'+(prefs.first?'Ver al personaje':'Primera persona')+'</button><button class="cream" id="scale">'+(prefs.eco?'Más resolución':'Modo ligero')+'</button><button class="cream" id="openM">Mapa</button><button class="cream" id="abreRadio">Radio Ballena</button><button class="cream" id="miPartida">Mi partida</button><button class="cream" id="source">Fuentes</button>'+(started?'<button id="door" class="cream">Portada</button>':'')+'</div><div class="tune"><label><input type="checkbox" id="autoRes" '+(prefs.adaptive?'checked':'')+'> Ajustar resolución para mantener la fluidez</label><label><input type="checkbox" id="metrics" '+(prefs.stats?'checked':'')+'> Mostrar FPS'+(mobile()?'':' · K')+'</label></div>')
  $('masOpciones').onclick=opcionesBrisa.ajustar
  $('autoRes').onchange=e=>{prefs.adaptive=e.target.checked;ritmo.restaurar();save()}
  $('metrics').onchange=e=>{prefs.stats=e.target.checked;ritmo.mostrar();save()}
@@ -1615,6 +1656,7 @@ function act(fijado){
  }
  if(e.pasos){
   const pasos=e.pasos(p)
+  if(e.type==='stageUp'&&listaCompleta()&&partida.fila?.salto)amigas.senal(true)
   if(e.type==='door'&&e.sale&&e.puerta.nombre==='Recepción'&&volverN5()){
    // Dejar atrás la jardinera antes de ofrecer el control de la vuelta.
    pasos.push([236.33,215.16])
@@ -1648,6 +1690,7 @@ function ejecutar(e){
  }
  if(e.type==='subirSlide')e=events.find(o=>o.type==='slide')
  if(['stageUp','stageDown','mirador','bajarSlide','door'].includes(e.type)){
+  if(e.type==='stageUp'&&listaCompleta()&&partida.fila?.salto)amigas.senal(true)
   if(e.type==='door'&&e.sale&&e.puerta.nombre==='Recepción'&&volverN5())mostrarGiro=true
  
   active=null;now=0;return
@@ -2123,6 +2166,13 @@ function walk(dt){
  orbitVel=mix(orbitVel,2.24*keyTurn,1-exp(-dt*(keyTurn?14:22)))
  if(keyTurn)recentrar=-10
  yaw+=dt*orbitVel
+ if(juntoAMar.activo&&!mode){
+  const u=juntoAMar.guiar(p,dt,active||!ground||free||swim||hypot(x,z)>.008||keyTurn||drag)
+  if(u){
+   yaw=angle(yaw,-2.496+.67*suave((juntoAMar.avance-3)/7),1-exp(-dt*3.4))
+   x=sin(u.rumbo-yaw)*u.paso;z=cos(u.rumbo-yaw)*u.paso
+  }
+ }
  const length=hypot(x,z),moving=length>.008
  if(moving&&t-salute<1.53&&hypot(vel.x,vel.z)<.043)salute=-10
  if(moving&&active&&(active.t>.16||active.type==='wave'||active.pose==='drink'||active.pose==='water'||active.pose==='ice'||active.type==='seat')&&!['slide','ride','dance','goal','route','ladder','self'].includes(active.type))resetActions()
@@ -2241,7 +2291,9 @@ function iniciarCharla(b){
   prueba.set(-sin(rumbo),.106,-cos(rumbo)).multiplyScalar(Math.max(2.24,(d+1.03)/camera.aspect)).add(centro)
   const limite=Math.min(boom(centro,prueba),limiteDintel(centro,prueba))
   if(limite<1.53)continue
-  const valor=Math.min(1,limite/prueba.distanceTo(centro))*5+Math.abs(sin(offset))*.69-.127*Math.abs(angle(yaw,rumbo,1)-yaw)
+  // Desde el lado del columpio, la papelera taparía la mano y la cinta.
+  const hueco=active?.historia==='plaza'&&q.z<394&&cos(rumbo)<-.5?.86:0
+  const valor=hueco+Math.min(1,limite/prueba.distanceTo(centro))*5+Math.abs(sin(offset))*.69-.127*Math.abs(angle(yaw,rumbo,1)-yaw)
   if(valor>mejor){mejor=valor;anguloCharla=rumbo}
  }
  if(mejor>0||active?.historia){
@@ -2344,7 +2396,7 @@ function position(dt){
  extras.parks.despejar(null)
  if(mode)return photoCam(dt)
  let ride=active?.type==='ride'||active?.type==='slide'
- let first=prefs.first&&active?.type!=='self'&&!active?.historia&&!ensayando()&&!montada&&!ride&&active?.type!=='ladder'&&active?.type!=='seat'&&active?.type!=='dance'
+ let first=prefs.first&&!juntoAMar.auto&&active?.type!=='self'&&!active?.historia&&!ensayando()&&!montada&&!ride&&active?.type!=='ladder'&&active?.type!=='seat'&&active?.type!=='dance'
  const factor=1-exp(-8*dt),rushing=clamp((motion.speed-2.22)/3.53,0,1)
  const dirigir=montada&&!drag&&prefs.sigue&&!prefs.quieto&&t-ultimoArrastre>1.12&&!equipoN5.activa
  const retraso=seguimiento.girar(dt,motion.turn,motion.speed,!dirigir)
@@ -2413,6 +2465,13 @@ function position(dt){
   const radio=hypot(mar.posicion.x-p.x,mar.posicion.z-p.z)
   heading=-.99
   largo=Math.max(3.21,(radio+1.19)/(1.12*camera.aspect));up=.155
+ }
+ if(juntoAMar.activo&&!first&&!active){
+  const q=mar.posicion,d=p.distanceTo(q),peso=1-suave((d-2)/2.68)
+  eye.x=mix(eye.x,(q.x+p.x)*.5,peso);eye.z=mix(eye.z,(q.z+p.z)*.5,peso)
+  eye.y=mix(eye.y,p.y+.851,peso)
+  largo=mix(largo,Math.max(3.57,(d+1.236)/camera.aspect),peso)
+  up=mix(up,.155,peso)
  }
  if(interlocutor){
   const sigue=active?.type==='talk'&&active.vecino===interlocutor&&!first&&!active.libre
@@ -2515,6 +2574,7 @@ function back(){
  else if(carrera)pararRuta()
  else if(mode)exitCamera()
  else if(active)resetActions()
+ else if(juntoAMar.activo)juntoAMar.fin()
  else help()
 }
 import {abrirArchivo} from './archivo.js'
@@ -2659,6 +2719,10 @@ function inputs(){
  if(k==='KeyZ'&&!active&&posibles.length>1){anularZ();pulsoZ=setTimeout(()=>{pulsoZ=0;accionesCerca()},305)}
  if(k==='Space')jump()
  if(k==='KeyR'&&!enCamino())alternarBici()
+ if(k==='KeyO'&&juntoAMar.activo&&!active){juntoAMar.seguir();return}
+ if(k==='KeyH'&&!active&&ground&&!swim&&!montada&&zonaMar&&partida.fila?.salto&&p.distanceToSquared(mar.posicion)<13){
+  amigas.senal(false);salute=-10;return
+ }
  if(k==='KeyH'&&montada)return timbre()
  if(k==='KeyH'&&!active&&ground&&!swim){salute=t;audio.fx('wave')}
  if(k==='KeyV')montada?toast('Baja de la bici para cambiar de vista.'):toggleV()
@@ -2843,8 +2907,9 @@ function tick(delta,skip=false){
  motion.desdeAsiento=desdeAsiento;desdeAsiento=null
  motion.grabadora=equipoN5.activa&&!equipoN5.duo
  motion.botonCinta=equipoN5.pulsacion
- motion.step=player.update(t,dt,motion)
- motion.swimPhase=player.swimPhase
+ if(juntoAMar.activo&&(!started||carrera||montada||free||swim||active?.type==='dance'||active?.e?.type==='stageUp'))juntoAMar.fin()
+ const caminante=juntoAMar.activo?juntoAMar.avanzar(p,mode?0:dt,floorAt,resolve,motion.speed):null
+ actualizarPaseo()
  const conMar=started&&historia&&planN5(partida)&&!carrera&&(!mode||mode===2)&&hypot(p.x-cita.x,p.z-cita.z)<38
  const lugar=started&&!carrera&&(!mode||mode===2)&&!conMar?marCercana():null
  if(marAqui!==conMar||zonaMar!==lugar)mar.actor.root.visible=false
@@ -2854,8 +2919,39 @@ function tick(delta,skip=false){
  const rumboMar=atan2(p.x-cita.x,p.z-cita.z),margen=marAqui?Math.max(0,1.42-hypot(p.x-cita.x,p.z-cita.z)):0
  let baseMar=marAqui?{x:cita.x-sin(rumboMar)*margen,z:cita.z-cos(rumboMar)*margen,y:floorAt(cita.x,cita.z),giro:rumboMar}:null
  if(lugar)baseMar=colocarMar(lugar,dt)
+ if(lugar&&caminante){
+  const voz=baseMar.voz
+  baseMar=caminante;baseMar.voz=voz
+ }
+ const escena=active?.type==='dance'
+ const tarima=!baseMar&&!active&&listaCompleta()&&p.y>1.17&&p.y<1.46&&hypot(p.x-221.4,p.z-405.44)<5.35
+ const zona=!!baseMar||escena||tarima
+ const sitio=baseMar||mar.posicion
+ const distancia=zona?hypot(sitio.x-p.x,sitio.z-p.z):Infinity
+ const compas=partida.fila?.salto&&(ensayando()||escena)?
+   (escena?active.t*1.278:equipoN5.ritmo-4.39):null
+ amigas.paso(dt,lugar||(conMar?'N5':tarima?'tarima':null),distancia,active,compas,!!partida.fila?.salto)
+ const pareja=zona&&!mode&&!swim&&!montada&&motion.cameraTime<0&&(!active||escena||active.historia===lugar)
+ motion.amiga=pareja?amigas.anahi:null
+ if(pareja&&baseMar){
+  baseMar.amiga=amigas.mar
+  if(active?.juntas){
+   baseMar.mirar=amigas.mar.turno*clamp(atan2(p.x-baseMar.x,p.z-baseMar.z),-.923,.923)
+   motion.focus=true
+   motion.gaze=amigas.anahi.turno*clamp(atan2(baseMar.x-p.x,baseMar.z-p.z),-.923,.923)
+  }else if(!active&&distancia<3.51){
+   const u=atan2(baseMar.x-p.x,baseMar.z-p.z)-bearing
+   const rel=atan2(sin(u),cos(u))
+   const peso=caminante&&motion.speed>.14?Math.abs(caminante.mirar):motion.speed<.24?1:0
+   if(peso&&Math.abs(rel)<2.33){
+    motion.focus=true;motion.gaze=peso*clamp(rel,-.86,.86);motion.reconoce=true
+   }
+  }
+ }
+ motion.step=player.update(t,dt,motion)
+ motion.swimPhase=player.swimPhase
  const danza=relojDuo
- mar(t,dt,p,!!baseMar||started&&(listaCompleta()||historia&&partida.sonidos.length>=3&&day>.55)&&(!mode||mode===2),active?.type==='dance'?active.t:conMar&&danza>=0&&danza<6.9?danza:null,baseMar)
+ mar(t,dt,p,!!baseMar||started&&(listaCompleta()||historia&&partida.sonidos.length>=3&&day>.55)&&(!mode||mode===2),active?.type==='dance'?active.t:conMar&&danza>=0&&danza<6.9?danza:null,baseMar,escena||tarima?amigas.mar:null)
  contactoMar.visible=!!baseMar
  if(baseMar)contactoMar.position.set(baseMar.x,baseMar.y+.017,baseMar.z)
  position(dt)
@@ -2935,6 +3031,11 @@ function entrarDesdePlano(){
  let n=Number(hash.get('foto')),id=Number(hash.get('lugar'))
  if(n&&catalog.some(f=>f.n===n))return comparar(n)
  if(Number.isInteger(id)&&id>0&&id<=places.length)return start(id)
+ if(hash.has('mar')){
+  const lugar=hash.get('mar')
+  visitar(lugar==='orilla'||lugar==='levante'?lugar:'plaza')
+  proximity();return
+ }
  if(hash.has('anahi')){
   start(19)
   p.set(170.14,floorAt(170.14,136.3),136.3)
@@ -3031,7 +3132,7 @@ function init(){
  ritmo=controlRitmo(renderer,prefs,resize,$('stats'))
  cart=atlas();audio=crearSonido(prefs,save,refresh,false,equipo.caravanas);diario=detallesVivos(scene,audio);servicio=prepararServicio(scene,audio,()=>{resetActions();proximity()});gameItems();prepararVerano();inputs()
  tick(.001);$('loading').hidden=true;entrarDesdePlano()
- if(DEBUG)window.test={audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=p.y<-.3;bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
+ if(DEBUG)window.test={mar,amigas,juntoAMar,visitar,audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=p.y<-.3;bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
  if(!DEBUG||!location.search.includes('still'))requestAnimationFrame(frame)
 }
 try{init()}catch(e){console.error(e);$('loading').innerHTML='<div style="max-width:480px;padding:24px">No se pudo abrir la escena 3D.<br>Prueba en Safari o Chrome con WebGL 2 y la aceleración gráfica activada.<br><br><small></small></div>';$('loading').querySelector('small').textContent=e.message}

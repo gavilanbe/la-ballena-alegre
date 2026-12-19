@@ -87,3 +87,23 @@ body.playing.enEscena :is(#top,#controls>.corner,#controls>#touch,#ciclos,#helpk
 body.playing.enEscena #acciones{bottom:max(15px,env(safe-area-inset-bottom));right:16px;left:auto;transform:none;gap:0}
 body.playing.enEscena #acciones #act{background:#163b47bf;color:var(--paper);font:16px Lilita;padding:8px 14px;min-height:44px}
 body.playing.enEscena #act kbd{font-size:14px;min-width:24px;width:24px;height:24px}
+
+body.conMar #goal{visibility:hidden!important}
+/* El intervalo de la orilla conserva el sitio de la frase sin adelantarla. */
+#encuentro.respirar p{visibility:hidden}
+#deLaMano{display:flex;align-items:center;gap:7px;position:absolute;top:calc(var(--safe) + 77px);left:50%;transform:translateX(-50%);z-index:5;pointer-events:auto}
+#deLaMano[hidden],#deLaMano [hidden]{display:none}
+#deLaMano button{background:var(--ink);height:42px;border-radius:22px;display:flex;align-items:center;gap:9px;color:var(--paper);font:18px/1 Lilita;box-shadow:0 3px #142f3e40;white-space:nowrap;pointer-events:auto}
+#deLaMano #ritmoMar{padding:0 17px 0 8px}
+#deLaMano #ritmoMar:disabled{padding:0 16px;opacity:1;color:var(--gold)}
+#ritmoMar kbd{width:26px;height:26px;display:grid;place-items:center;background:var(--gold);color:var(--ink);border-radius:50%;font:16px/1 Lilita}
+#deLaMano #finMar{width:42px;justify-content:center;padding:0}
+#finMar svg{width:20px;height:20px}
+#deLaMano button:not(:disabled):hover{background:#126863}
+#encuentro[data-quien=plaza] .respuestas:has(.pasar){flex-wrap:wrap}
+@media(max-width:600px){
+ #deLaMano{top:calc(var(--safe) + 94px)}
+ #encuentro[data-quien=plaza] .respuestas:has(.pasar),#encuentro[data-quien=levante] .respuestas:has(.pasar){flex-direction:row;gap:7px;flex-wrap:wrap}
+ #encuentro:is([data-quien=plaza],[data-quien=levante]) .respuestas:has(.pasar) button{font-size:16px;padding:7px 10px 7px 6px}
+}
+@media(max-height:500px){#deLaMano{top:auto;bottom:calc(var(--safe) + 8px)}}

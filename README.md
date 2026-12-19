@@ -8,6 +8,8 @@ Viladecans, julio de 2005. Anahí y Mar quieren guardar cinco sonidos del verano
 
 [**Conocer a Anahí junto a la torre**](https://gavilanbe.github.io/la-ballena-alegre/#anahi) · Abre **Mochila → Equipo** para cambiar la camiseta de rayas por la blusa marfil o elegir el sombrero de paja. En **Retrato**, pulsa la doble flecha para ver las cinco expresiones nuevas o usa **H** para recorrer los diez gestos y guardar una postal.
 
+[**Encontrar a Mar en el parque**](https://gavilanbe.github.io/la-ballena-alegre/#mar) · Habla con ella y elige una respuesta. Pulsa **P** para ir juntas a la plaza. Con **O** puedes parar o retomar el paso. Al volver, inicia vuestro saludo con **H**. Tras grabar el parque, podéis escuchar la toma juntas. En [la orilla](https://gavilanbe.github.io/la-ballena-alegre/#mar=orilla) podrás guardar una postal.
+
 ## Cómo jugar
 
 Muévete con WASD o las flechas. Mantén X para pasear o Mayús para correr. Anahí adapta los pasos al asfalto, a la tierra de N5, a la arena y a la pendiente de Poniente. Arrastra para girar la cámara, pulsa E para interactuar y Z para cambiar de acción. Usa J para abrir la mochila y R para subir a la bici cuando la encuentres. En móvil, usa la palanca y los botones de la pantalla.
@@ -22,11 +24,13 @@ Las fichas del archivo enlazan las fotografías de sus autores, entre ellas la [
 
 ## Desarrollo
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.20.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.21.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 
 Anahí elige el pie de apoyo al bajar de la bici, toma impulso en la pared de la piscina y se asoma por la ventana de la casita de Levante. Ejecuta `npm run actividades` para repetir los trayectos y comprobar los apoyos y las salidas.
+
+Para comprobar los encuentros, el paseo y la despedida con teclado y pantalla táctil emulada, usa `npm run amistad`.
 
 En el self-service, Anahí desliza la bandeja, paga en caja y lleva los platos hasta la mesa que elijas. Para comprobar los agarres, la grabadora, los pulsadores y las interrupciones del gesto, usa `npm run manos`.
 

@@ -757,12 +757,13 @@ export function crearPersonaje() {
   conReloj.punos.cinta=build(null,manoCinta,'manoCinta')
   let escuchar=0
   function moverGrabadora(dt,state){
-    const ocupada=state.activa&&state.activa.type!=='bell'||state.cameraTime>=0||state.swim||state.greeting>=0
-    escuchar=ocupada?0:clamp(escuchar+(state.grabadora?dt/.314:-dt/.254))
+    const amiga=state.amiga
+    const ocupada=state.activa&&state.activa.type!=='bell'&&!amiga?.cinta||state.cameraTime>=0||state.swim||state.greeting>=0
+    escuchar=amiga?.cinta||(ocupada?0:clamp(escuchar+(state.grabadora?dt/.314:-dt/.254)))
     lector.visible=pulgar.visible=escuchar>.04
     if(!lector.visible)return
-    const f=ease(escuchar),presion=state.botonCinta||0
-    tocar(conReloj,f,-.229,state.bike?.969:.894,.263,-.246,.244)
+    const f=ease(escuchar),presion=amiga?.boton||state.botonCinta||0
+    tocar(conReloj,f,amiga?.cinta?-.148:-.229,state.bike?.969:amiga?.cinta?.943:.894,amiga?.cinta?.301:.263,-.246,.244)
     const k=ease((escuchar-.05)/.49)
     lector.scale.setScalar(k);pulgar.scale.setScalar(k)
     if(escuchar>.15)conReloj.palma.geometry=conReloj.punos.cinta
@@ -1429,7 +1430,7 @@ export function crearPersonaje() {
       muelle:juego,tobogan:slope,choque:shock,subida:rise,bajada:dive,correr:run*active,baile:yay,vuelo:glide,
       nado:strokeMotion,frio,respirar:mar.aire,paso:brake,accion:action,trepa:climb,equilibrio:balance,quieta,foto:picture,bebe:sip,
       come:meal,gira:turn,orienta:giroOjo,cabeceo:cabezaY,pose,dialogo,mirando,fotoTiempo,
-      voz,reconoce:state.reconoce,adelanto:cabezaY-cabeceo});
+      voz,ceja:state.amiga?.ceja,comparte:state.amiga?.sonrisa,reconoce:state.reconoce,adelanto:cabezaY-cabeceo});
     foreShift=damp(foreShift,speedBias*.023-.063*brake,12);
     hip.position.y=lerp(.511+.003*breath,hipY,active)-.086*shock-.045*brake-.144*collect+.124*bounce-.042*windup+.017*shoot;
     hip.position.y-=.1225-talon+(trajePuesto?.009*active:0);
@@ -1929,7 +1930,19 @@ export function crearPersonaje() {
         .applyQuaternion(root.quaternion).add(root.position);
     }
     moverGrabadora(dt,state)
-    abrirMano(hello);
+    const amiga=state.amiga
+    if(amiga){
+      const {pecho,palma,acento,baja,ver}=amiga
+      head.rotation.x+=.082*pecho-.064*palma+.531*ver
+      head.rotation.z+=.128*palma-.095*pecho
+      head.rotation.y-=.252*ver
+      upper.rotation.x+=.079*pecho+.088*ver
+      upper.rotation.y+=.148*palma
+      upper.rotation.z+=.049*palma-.045*pecho
+      tocar(conReloj,pecho,-.074,.832,.178,-1.621,1.016)
+      tocar(conReloj,palma,-.344-.059*acento,(baja?.851:1.027)+.027*acento,.197,-2.856+.267*acento,1.36)
+    }
+    abrirMano(Math.max(hello,amiga?.abierta||0));
     pole.visible=glide>.425;
     if(pole.visible){
       pole.position.set(0,-.176,0).applyQuaternion(hand.quaternion).add(hand.position)

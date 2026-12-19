@@ -3,7 +3,7 @@
 export const sitios={
  noa:{nombre:'Noa',indice:1,zona:2,lugar:'Recepción',tema:'El último autobús'},
  jan:{nombre:'Jan',indice:9,zona:11,lugar:'Bar de Levante',tema:'Las cucharillas'},
- plaza:{nombre:'Mar',zona:23,x:218.64,z:392.94,lugar:'Parque de la plaza',tema:'A la de tres'},
+ plaza:{nombre:'Mar',zona:23,x:219.07,z:393.12,lugar:'Parque de la plaza',tema:'A la de tres'},
  levante:{nombre:'Mar',zona:29,x:582.08,z:344.21,lugar:'Parque de Levante',tema:'A la de tres'},
  orilla:{nombre:'Mar',zona:32,x:345.37,z:534.62,lugar:'La orilla',tema:'Antes de irnos'}
 }

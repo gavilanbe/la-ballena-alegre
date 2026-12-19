@@ -50,13 +50,19 @@ export function paginas(a){
 const compases={prueba:[0,.27],ritmo1:[0,.307,.921],ritmo2:[0,.614,.921]}
 // Controlado por el mismo reloj que la marcha y la expresión facial.
 // Al salir no quedan teclas, respuestas ni sonidos programados.
-export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto}){
+export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto,senal,pasear,puedePasear}){
  const el=document.createElement('section')
  el.id='encuentro';el.hidden=true;el.tabIndex=-1;el.role='dialog';el.setAttribute('aria-modal','true')
  document.body.append(el)
- let actual,cap,k,paso,pendientes=[],transcurrido=0,lista
+ let actual,cap,k,paso,pendientes=[],transcurrido=0,lista,primero=false,pausa=0
  function pintar(texto,botones,titulo){
   const persona=sitios[k],quieta=actual.juntas
+  const parque=k==='plaza'||k==='levante'
+  if(parque&&partida.fila?.salto&&!quieta){
+   if(!paso)botones.push(['H','Nuestro saludo',()=>senal(false)])
+   if(k==='plaza'&&paso&&puedePasear())botones.unshift(['P','Juntas a la plaza',()=>{salir();pasear()}])
+  }
+  el.classList.toggle('respirar',pausa>0)
   el.classList.toggle('juntas',!!quieta)
   el.dataset.quien=k
   el.setAttribute('aria-label','Con '+persona.nombre)
@@ -82,15 +88,23 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto}){
   audio.fx('finConversacion')
   const notas=compases[n],fin=notas?.at(-1)
   const espera=notas?.length?fin+.368:typeof n==='number'?(partida.tomas?.[n]?1.58:.86):0
-  iniciarVoces(actual,texto,replica,espera)
+  const toma=n===23&&(k==='levante'||k==='plaza')
+  iniciarVoces(actual,texto,replica,toma?1.648:espera)
   const v=actual.turno
+  pausa=0
+  if(k==='orilla'&&replica){
+   v.inicio=v.ella.total+1.184
+   pausa=v.inicio
+  }
+  if(toma){v.toma=true;v.marPrimero=primero;primero=!primero}
   if(replica)audio.fx('talk',{respuesta:true,tono:1.23,ambiente:.79})
   pendientes.push([v.inicio,'voz'])
   // La segunda entrada respeta la pausa de la frase larga.
   if(v.otra.total>2.9)pendientes.push([v.inicio+v.otra.pausa+.109,'voz'])
   if(n==null)return ''
   if(typeof n==='number'){
-   oir(n)
+   if(toma)pendientes.unshift([.396,'play',n])
+   else oir(n)
    if(partida.tomas?.[n])pendientes.unshift([.82,'eco',n])
    return icon('music')+({0:'Timbre de N5',2:'Campanilla',23:sonidoParque(partida)})[n]+(partida.tomas?.[n]?(n===0?' + respuesta':' + llaves'):'')
   }
@@ -100,6 +114,8 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto}){
   return 'Cucharillas <span>'+notas.map((v,i)=>'<i style="margin-left:'+(i?32*(v-notas[i-1]):0)+'px"></i>').join('')+'</span>'
  }
  function quietud(){
+  pausa=0
+  if(partida.fila?.salto)senal(true,true)
   actual.juntas=true;actual.turno=null;actual.contesta=-1;actual.golpe=-1;pendientes=[]
   audio.escuchaN5(true)
   actual.dice=-1
@@ -111,11 +127,13 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto}){
   lista[1].onclick=()=>{foto();lista[1].textContent='Otra postal'}
  }
  function terminar(n=1){
+  const aprendiendo=!partida.fila?.salto&&(k==='plaza'||k==='levante')
   if(cap.guardar){
    const memoria=cap.guardar(n)
    Object.assign(partida.fila??={},memoria)
    anotar(k,cap.firma,cap.final(n))
   }
+  if(aprendiendo)senal(true)
   paso=2
   const eco=cap.eco?.(n)
   const texto=cap.final(n),titulo=escenas(texto,eco,cap.opciones?.[n-1])
@@ -149,20 +167,24 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto}){
    const i=op.indexOf(b)
    op[(i+(c==='ArrowLeft'||c==='ArrowUp'||c==='TabInversa'?-1:1)+op.length)%op.length]?.focus()
   }else if(['Digit1','Digit2','Numpad1','Numpad2'].includes(c)&&paso===1&&cap.opciones)lista[Number(c.slice(-1))-1].click()
+  else if(c==='KeyH'||c==='KeyP'&&!actual.juntas)lista.find(b=>b.querySelector('kbd')?.textContent===c.slice(-1))?.click()
   else if(c==='Enter'||c==='KeyE'||c==='Space'){
    if(b===$('dejarCharla')||indice>=0)b.click()
    else if(lista.length===1||actual.juntas)lista[0].click()
+   else if(lista.some(b=>b.classList.contains('pasar')))lista.find(b=>b.classList.contains('pasar')).click()
    else lista[0].focus()
   }else if(c==='KeyP'&&actual.juntas)lista[1].click()
  }
  function tick(dt){
   if(!actual)return
   transcurrido+=dt
+  if(pausa&&transcurrido>=pausa){pausa=0;el.classList.remove('respirar')}
   leerVoces(actual,transcurrido)
   if(actual.golpe>=0)actual.golpe+=dt
   while(pendientes.length&&transcurrido>=pendientes[0][0]){
    const [,tipo,i]=pendientes.shift()
    if(tipo==='voz')voz()
+   else if(tipo==='play')oir(i)
    else if(tipo==='eco')oir(i,true)
    else{
     audio.fx('cucharas',{pan:.14*(i%2?1:-1),respuesta:true,tono:i===2?.86:1.08})

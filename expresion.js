@@ -252,7 +252,7 @@ export function crearExpresion(cabeza,anahi=false){
   const respuesta=voz?.acento||0
   const entreCierra=.75*(voz?.pausa||0)+.17*nostalgia
   const gozo=limitar(.45*baile+.24*bote+.93*saluda+.88*muelle+.91*tobogan+.51*vuelo+.54*tiro+.39*ducha+
-      .326*amistad+.163*curiosidad+.5*orgullo+.096*nostalgia+.261*(voz?.final||0)+
+      .49*(estado.comparte||0)+.326*amistad+.163*curiosidad+.5*orgullo+.096*nostalgia+.261*(voz?.final||0)+
       (risita?1:guino?.81:pose==='sonrisa'?(anahi?.87:.56):0))
   const beber=accion==='water'||accion==='drink'?pulso(reloj,.56,.783,1.44,1.714)*bebe:0
   const helado=accion==='ice'?(pulso(reloj,.47,.692,.851,1.005)+pulso(reloj,1.246,1.44,1.61,1.81))*bebe:0
@@ -298,10 +298,10 @@ export function crearExpresion(cabeza,anahi=false){
    const gui=guino&&l.s===1?suave(estado.fotoTiempo/.196):foto&&l.s===1?foto:0
    const foco=max(cerrar,gui,risita?.99*suave(estado.fotoTiempo/.206):0)
    const abre=max(0,min(1.228,1-foco+(.043*sorpresa+.204*asombro+.084*curiosidad)*(1-foco)))
-   const eleva=.011*curiosidad-.008*atencion+.016*asombro+.003*nostalgia+.010*sorpresa+.004*gozo-.005*esfuerzo+.004*respuesta+.0044*conversacion+.0025*sin(t*2.08)*quieta-.0042*gui
+   const eleva=.014*(estado.ceja||0)+.011*curiosidad-.008*atencion+.016*asombro+.003*nostalgia+.010*sorpresa+.004*gozo-.005*esfuerzo+.004*respuesta+.0044*conversacion+.0025*sin(t*2.08)*quieta-.0042*gui
    const pintarOjos=anahi?ojosAnahi:ojos
    pintarOjos(l,abre,rapidoX,rapidoY,gozo,eleva,-.0024+.005*esfuerzo-.004*sorpresa+.0024*gozo+.006*atencion-.008*nostalgia-.002*asombro,
-       .005*orienta+.009*curiosidad-.005*orgullo-.005*gui)
+       .0055*(estado.ceja||0)+.005*orienta+.009*curiosidad-.005*orgullo-.005*gui)
   }
   for(const a of Object.values(geo.attributes))a.needsUpdate=true
   return limitar(.91*risa+orgullo*.24+asombro*.28)
