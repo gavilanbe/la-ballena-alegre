@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radio Ballena · La Ballena Alegre</title>
+<style>/*STYLE*/
+#dialog{background:transparent;backdrop-filter:none}
+#radioballena .racabeza{padding-right:0}
+body{background:linear-gradient(#5ab8c7 0%,#a1dac8 39%,#ffdfa1 62%,#247881 62%,#1d646c)}
+#costa,#puesta{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#puesta{background:linear-gradient(#384570,#ba777f 39%,#ffb266 62%,#286b79 62%,#164754);opacity:0;transition:opacity 1.6s}
+body[data-escena=tarde] #puesta,body[data-escena=verbena] #puesta{opacity:1}
+</style></head>
+<body><div id="puesta"></div>
+<svg id="costa" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <pattern id="olas" patternUnits="userSpaceOnUse" width="510" height="106" viewBox="0 0 510 106">
+  <g stroke="#fff4c0" stroke-linecap="round" fill="none">
+   <path opacity=".36" stroke-width="3" d="M25 29h46m7 0h8M158 77h60m5 0h13M365 53h38m-62 0h14"/>
+   <path opacity=".13" stroke-width="5" d="M488 8h-61m-309 6h92m47 36h36M392 89h-110M52 56h18"/>
+  </g>
+ </pattern>
+ <g id="gaviota" stroke="#1b545d" fill="none" stroke-width="3.5" stroke-linecap="round"><path d="M-21 -10Q-6 -8 0 0Q5 -9 18 -10"/></g>
+</defs>
+<circle cx="87%" cy="28%" r="9%" fill="#fff5c2"/><circle cx="87%" cy="28%" r="11%" fill="#ffe59e" opacity=".27"/>
+<use href="#gaviota" x="9%" y="32%"/><use href="#gaviota" x="14%" y="29%"/><use href="#gaviota" x="91%" y="39%"/>
+<rect x="0" y="62%" width="100%" height="38%" fill="url(#olas)"/><rect x="0" y="62%" width="100%" height="3" fill="#fff8d5"/>
+</svg>
+<main id="dialog"><div id="sheet"><div id="content"></div></div></main>
+<script>/*CODE*/</script></body></html>

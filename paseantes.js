@@ -1,0 +1,403 @@
+import {cuerdaN5} from './lindes.js'
+import {equiparVecino,gesticular,saludo,costumbres} from './costumbres.js'
+import * as T from 'three'
+import {floorAt,resolve,clamp} from './fisica.js'
+import {crearExtra} from './extras.js'
+import {contact} from './mundo.js'
+
+const {abs,min,max,cos,sin,atan2,exp}=Math
+const hypot=(x,z)=>Math.sqrt(x*x+z*z)
+// Ritmo habitual (m/s), punto de interés y recorrido cerrado de cada campista.
+// En los giros estrechos hay dos o tres puntos próximos para describir la curva.
+const itinerarios=[
+ [1.32,188,157,[[195,150.6],[202,149.5],[210,145.5],[214.4,144.1],[216,145.3],[213.9,147.4],[204.1,151.1],[197.1,150.96],[193.8,151.9]]],
+ [1.11,242.6,208,[[233.5,209.1],[233.3,211.4],[234.8,216.2],[236.6,215.3],[235.8,209.6],[234.86,208.22]]],
+ [1.01,cuerdaN5.x,cuerdaN5.z,[[cuerdaN5.x,cuerdaN5.parada],[239.37,249.85],[241,250.02],[244.1,251.2],[245.4,254.4],[246.2,257.6],[247,256.2],[246.9,251.1],[244,248.84],[240.37,249.48],[238.71,249.96]]],
+ [1.17,236.5,249.17,[[226.7,251.3],[232,251.89],[238.5,252.11],[240.46,251.16],[244,249.8],[245.08,246.24],[244.08,244.69],[242.29,246.32],[241.4,249.74],[236.71,250.74],[229.87,249.96],[226.59,250.14]]],
+ [1.41,77,265,[[85.2,261.3],[77,260.3],[71,260.6],[67.6,261],[68,262.55],[75,262.2],[82.1,262.8],[86.6,262.4]]],
+ [1.02,172,425,[[168.2,426.72],[162.2,427.2],[153.5,426.71],[147.3,426.4],[145.3,427.5],[147.8,428.6],[153.7,428.09],[164.6,428.21],[167.9,427.85]]],
+ [1.21,219,388,[[231,394.45],[229,394.2],[225.32,392.26],[221,390.21],[220.32,387.13],[222.17,384],[224.62,383.63],[228,385.26],[229.89,389.38],[231.39,392.16]]],
+ [1.21,289,429,[[284,411.7],[283.7,414.5],[284.1,418.7],[286.4,420.2],[288.3,417.8],[290.7,413.7],[288.7,411.5],[286,411]]],
+ [1.27,159.55,552,[[354,478],[358,488.4],[357.6,501],[360,514.5],[358.3,528.2],[361,533.5],[365.2,529.4],[367.2,505.1],[370,491.8],[368.8,481.1],[360,475.9]]],
+ [1.18,585,347,[[574.1,337],[579,337.15],[583.5,336.6],[585.3,336.9],[584.6,337.72],[580.1,338.96],[575.3,339.4],[572.7,338.6]]],
+ [1.84,354,145,[[352.1,157.5],[354.8,155.1],[362,152.1],[370.4,149.1],[372.8,151.4],[369.8,154.7],[363.5,158.1],[357.6,161.4],[354.5,162.2]]],
+ [.98,318,555,[[342.3,534],[337,535.2],[327.8,533],[323.4,533.6],[322.3,535.4],[325.5,537.3],[333.2,538.7],[343.8,537.4],[345.6,535.1]]],
+ [1.33,258,436,[[268,430.5],[262,429.2],[251,429.7],[246,431.3],[248.2,432.8],[254.7,432.4],[266,432.6],[270.6,431.9],[271,430.8]]],
+ [.97,243,360,[[246.3,353.8],[240.7,353.5],[234.8,354],[232.6,355.4],[235.2,356.3],[244.1,355.3],[249.8,354.1],[250.3,352.9]]],
+ [1.01,215.4,191,[[221.8,192.3],[222.16,189.38],[221.53,188.46],[219.63,188.54],[218.21,188.74],[219.64,189.09],[221.27,189.22],[221.5,190.45],[221.22,193.3],[221.56,194.21]]],
+ [1.22,226,386,[[230.47,395.33],[228.48,395.23],[224.85,393.07],[220.29,391.03],[218.68,388.37],[217.95,383.97],[220.45,382.32],[225.68,382.69],[229.3,384.82],[230.77,389],[231.68,392.18]]],
+ [1.19,239.8,193,[[244.7,195.1],[244.3,194.8],[244.1,189.2],[246.1,185.7],[249.2,186.8],[247.9,190.9],[246.61,193.1],[245.18,194.65]]],
+ [.76,291,426,[[295,417.1],[299.3,418.3],[300.7,421.2],[298.1,425.2],[294.6,425.8],[292.2,423.7],[292.4,419.5]]],
+ [.97,263,412,[[268.4,419.4],[260.2,419.8],[255.2,420.2],[253.8,422.1],[255.6,423.7],[267.7,422.9],[272.8,422.4],[273.1,420.2]]],
+ [.81,368,538,[[375.5,551.7],[387,550],[391,553],[390,557.7],[384.2,560.8],[379.5,560],[371,555.7],[371.5,553.7]]],
+ [1.24,312,391,[[330.6,399.6],[323,399.8],[315.3,400.1],[312,400.5],[311,402.4],[315.1,403.2],[326,402.3],[332.4,402.1],[333,400.6]]],
+ [1.06,145,305,[[151.2,310.5],[151.03,316.7],[151.94,324.3],[152.1,330.1],[153.09,331.7],[153.42,330.1],[152.76,321.3],[152.7,315],[153.4,309.7],[152.4,308.7]]],
+ [1.25,581,243,[[551.2,241.5],[562.7,242.6],[569.2,242],[571.3,240],[571.4,236],[573.1,235.6],[573.7,240.6],[571.6,244.2],[564,244.7],[556.8,243.4],[550.7,242.9]]],
+ [.81,580,331,[[576.1,326.55],[579.9,326.24],[582.3,326.03],[583.2,326.33],[582.6,326.38],[579,326.74],[575.9,327.01],[575.31,326.82]]]
+]
+
+// Precalcular la longitud real permite recorrer una curva en metros, sin acelerar en las rectas largas.
+function camino(points){
+ const spline=new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x,0,z)),true)
+ spline.arcLengthDivisions=points.length*32
+ const L=spline.getLength(),n=Math.ceil(L/.1)
+ // Mismos puntos cada diez centímetros, sin retener miles de objetos Vector3.
+ const pts=new Float64Array(2*(n+1)),sample=new T.Vector3()
+ for(let j=0;j<=n;j++){
+  spline.getPointAt(j/n,sample)
+  pts[2*j]=sample.x;pts[2*j+1]=sample.z
+ }
+ return {L,at(s,p){
+  const a=s/L,u=(a-Math.floor(a))*n,i=Math.min(n-1,Math.floor(u)),k=i*2,f=u-i
+  return p.set(pts[k]+(pts[k+2]-pts[k])*f,0,pts[k+1]+(pts[k+3]-pts[k+1])*f)
+ }}
+}
+export function recorridos(){
+ return itinerarios.map(([ritmo,tx,tz,points],i)=>({ritmo,tx,tz,path:camino(points),wet:i>=17&&i<=19}))
+}
+
+const wrap=a=>a>Math.PI?a-2*Math.PI:a< -Math.PI?a+2*Math.PI:a,towards=(a,b,k)=>a+clamp(b-a,-k,k)
+const ease=(v,goal,k,dt)=>v+(goal-v)*(1-exp(-k*dt))
+const ahead=new T.Vector3(),far=new T.Vector3(),trial=new T.Vector3(),base=new T.Vector3()
+function rng(id){
+ let s=(id+7)*229731
+ return ()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296)
+}
+function suelo(b,x,z){return b.wet?(b.i===19?-.57:-.32):floorAt(x,z)}
+function libre(b,x,z){
+ trial.set(x,0,z)
+ if(resolve(trial,0,.32))return false
+ // La red de tenis es decorativa en la física del jugador. También se evita al ceder el paso.
+ if(b.i===10&&abs((x-360)*sin(.44)+(z-148)*cos(.44))<.62)return false
+ let h=floorAt(x,z)
+ b.level=h
+ return (h<-.3)===b.wet&&(b.wet||abs(h-b.p.y)<.22)
+}
+function visible(p,q,d){
+ for(let f=.21;f<d-.15;f+=.225){
+  trial.lerpVectors(q,p,f/d)
+  if(resolve(trial,trial.y+.86,.052))return false
+ }
+ return true
+}
+function iniciar(b,scene,say,i,shadow){
+ const actor=crearExtra(i),p=actor.root.position,rand=rng(i)
+ const s=i===6||i===15?0:i===2?b.path.L*.722:i===3?b.path.L*.26:((i*.381966+.051)%1)*b.path.L
+ const eyes=b.wet?.74:i===23?1.54:[0,4,7,9,13,22].includes(i)?1.02:1.29
+ b.path.at(s,p)
+ b.i=i;p.y=suelo(b,p.x,p.z)
+ b.path.at(s+.35,ahead)
+ const yaw=atan2(ahead.x-p.x,ahead.z-p.z)
+ actor.root.rotation.y=yaw
+ actor.root.traverse(m=>m.castShadow=false)
+ scene.add(actor.root)
+ const pose={speed:0,walked:0,turn:0,accel:0,lookYaw:0,lookPitch:0,swim:b.wet,grounded:!b.wet,action:b.wet?'swim':'idle',actionTime:0}
+ return Object.assign(b,{p,actor,shadow,eyes,s,say,pose,rand,yaw,att:0,turn:0,speed:b.ritmo*.82,
+  pending:0,interval:(1+i%6)/60,
+  breakIn:i%5===3?.24:3+rand()*12,rest:0,quiet:0,encounter:false,cooldown:0,
+  bypass:0,watch:0,watchYaw:0,pauseType:'idle',focus:0,greeting:-1,talk:0,
+  pace:b.ritmo,paceIn:3+rand()*2,side:0,occlusion:0,preferredSide:rand()<.5?1:-1})
+}
+
+// El cuerpo reduce el paso antes de las curvas. La mirada ya puede atender al
+// siguiente tramo mientras los pies terminan el anterior.
+function avanzar(b,dt,p,camera,playerVX,playerVZ){
+ const {path,p:q,pose,rand,wet}=b
+ const dx=p.x-q.x,dz=p.z-q.z,d=hypot(dx,dz),sameHeight=abs(p.y-q.y)<1.55
+ const eyeToEye=sameHeight&&d<5.4&&visible(p,q,d)
+ const pace=hypot(playerVX,playerVZ)
+ b.quiet=max(0,b.quiet-dt)
+ b.cooldown=max(0,b.cooldown-dt)
+ b.talk=max(0,b.talk-dt)
+ if(d>5.3)b.encounter=false
+ if(!eyeToEye||d>3.64){
+  b.focus=0
+  b.greeting=-1
+  if(d>4.1)b.talk=0
+ }else if(!b.encounter&&d<2.78&&b.cooldown<=0&&pace<2.6){
+  b.encounter=true
+  b.cooldown=18+12*rand()
+  b.rest=0
+  b.focus=3.64+rand()*1.08
+  b.quiet=.24+rand()*.19
+ }
+ b.focus=max(0,b.focus-dt)
+ if(pace>3.1&&b.greeting<0&&b.focus>0)b.focus=0
+ const chat=b.talk>0,meeting=b.focus>0||chat
+ if(chat){b.greeting=-1;b.rest=0;b.focus=0}
+ else if(b.greeting>=0){
+  b.greeting+=dt
+  if(b.greeting>=2)b.greeting=-1
+ }else if(!wet&&b.focus>2.05&&b.quiet===0&&abs(wrap(atan2(dx,dz)-b.yaw))<.87){
+  b.greeting=0
+  b.focus=min(b.focus,2.52)
+ }
+ if(!meeting){
+  if(b.rest>0)b.rest=max(0,b.rest-dt)
+  else if((b.breakIn-=dt)<=0){
+   b.pauseType=wet?'swim':rand()<.18?'stretch':rand()<.53?'look':'idle'
+   b.rest=wet?1.52+rand()*1.73:b.pauseType==='stretch'?4.48:b.pauseType==='look'?3.45:1.88+rand()*2.38
+   b.breakIn=(wet?16:9)+rand()*(wet?14:10)
+  }
+ }
+ if((b.paceIn-=dt)<=0){
+  b.pace=b.ritmo*(.84+.31*rand())
+  b.paceIn=2.91+rand()*4.25
+  b.watch=rand()<.68?1.1+rand()*1.25:0
+  b.watchYaw=(rand()-.5)*1.13
+ }
+ b.watch=max(0,b.watch-dt)
+ b.alerta=max(0,(b.alerta||0)-dt)
+ const notice=b.alerta>.05?.99:eyeToEye?(meeting?1:clamp((4.8-d)*.37,0,b.encounter?.26:.87)):0
+ b.att=ease(b.att,notice,notice>b.att?4.6:2.55,dt)
+ const still=meeting||b.rest>0||b.alerta>1.13
+ path.at(b.s,base)
+ path.at(b.s+.27,ahead)
+ path.at(b.s+1.35,far)
+ const theta=atan2(ahead.x-base.x,ahead.z-base.z),future=atan2(far.x-ahead.x,far.z-ahead.z)
+ const bend=wrap(future-theta)
+ const orient=clamp(1.33-abs(wrap(theta-b.yaw))*.693,0,1)
+ let wanted=still?0:b.pace*orient*clamp(1.08-.49*abs(bend),.36,1)
+ if(b.i===6||b.i===15){
+  const junto=base.x>220&&base.z>389&&base.z<396
+  if(junto&&b.par&&!meeting){
+   const f=b.s/path.L,g=b.par.s/b.par.path.L
+   const dif=(g-f)-Math.round(g-f)
+   wanted*=clamp(1+dif*10,0,1.52)
+   if(dif<-.042&&b.par.rest===0)wanted=0
+  }
+ }
+ const gap=hypot(base.x-q.x,base.z-q.z)
+ if(gap>1.72)wanted*=clamp((2.3-gap)*1.7,0,1)
+ b.speed=towards(b.speed,wanted,dt*(wanted>b.speed?(wet?.64:1.77):(wet?.92:2.38)))
+ const ds=b.speed*dt
+ path.at(b.s+ds,ahead)
+ // Ceder el lado de paso con antelación, sin cambiarlo cada vez que se
+ // cruzan los dos ejes. Se suelta el desplazamiento al dejar atrás al jugador.
+ let ox=0,oz=0
+ if(b.alerta>.05&&sameHeight&&!wet&&d<8.4){
+  const gx=pace>.42?playerVX/pace:sin(b.bearing||0),gz=pace>.42?playerVZ/pace:cos(b.bearing||0)
+  const lateral=gx*dz-gz*dx
+  const side=abs(lateral)>.106?Math.sign(lateral):b.preferredSide
+  const paso=clamp(1.34-abs(lateral),0,1.19)*min(1,b.alerta*2.7)*side
+  if(!chat&&libre(b,base.x+paso*gz,base.z-paso*gx)){ox=paso*gz;oz=-paso*gx}
+ }
+ if(sameHeight&&pace>1.92&&d<7.4){
+  // Ante alguien que corre, anticipar el cruce en su dirección de avance:
+  // elegir a tiempo el lado libre y conservarlo hasta que haya pasado.
+  const fx=playerVX/pace,fz=playerVZ/pace
+  const side=(base.x-p.x)*fz-(base.z-p.z)*fx
+  const along=(base.x-p.x)*fx+(base.z-p.z)*fz
+  const eta=along/pace
+  if(eta>-.26&&eta<.95&&abs(side)<1.42){
+   if(!b.bypass)b.bypass=abs(side)>.1?Math.sign(side):b.preferredSide
+   const gap=clamp(.967-eta,0,.49)/.49
+   const pass=clamp(1.09-b.bypass*side,0,1.18)*gap
+   if(!libre(b,base.x+b.bypass*pass*fz,base.z-b.bypass*pass*fx)&&libre(b,base.x-b.bypass*pass*fz,base.z+b.bypass*pass*fx))b.bypass*=-1
+   ox=fz*b.bypass*pass;oz=-fx*b.bypass*pass
+  }else if(d>2)b.bypass=0
+ }else if(sameHeight&&d<5){
+  b.bypass=0
+  const nx=cos(theta),nz=-sin(theta)
+  const rx=p.x+playerVX*.22-base.x,rz=p.z+playerVZ*.22-base.z
+  const lateral=rx*nx+rz*nz,along=rz*nx-rx*nz
+  if(abs(lateral)<1.19&&along>-.91&&along<2.42){
+   if(!b.side)b.side=abs(lateral)>.1?(lateral>0?-1:1):b.preferredSide
+   let reach=(1.12+b.side*lateral)*clamp((2.42-along)*.83,0,1)*clamp(1.19+along,0,1)
+   reach=clamp(reach,0,1.22)
+   if(!libre(b,base.x+b.side*nx*reach,base.z+b.side*nz*reach)&&libre(b,base.x-b.side*nx*reach,base.z-b.side*nz*reach))b.side=-b.side
+   ox=nx*b.side*reach;oz=nz*b.side*reach
+  }else if(d>2.15)b.side=0
+ }else b.side=0
+ // Si el jugador gira la cámara, dejar libre la línea entre su nuca y el objetivo.
+ const cx=camera.x-p.x,cz=camera.z-p.z,l2=cx*cx+cz*cz
+ const w=l2>.32?((base.x-p.x)*cx+(base.z-p.z)*cz)/l2:-1
+ if(w>.09&&w<1.26&&p.y+1.09+(camera.y-p.y-1.09)*w<q.y+1.89){
+  const m=Math.sqrt(l2),lateral=((base.x-p.x)*cz-(base.z-p.z)*cx)/m
+  if(abs(lateral)<.86){
+   if(!b.occlusion){
+    const current=((q.x-p.x)*cz-(q.z-p.z)*cx)/m
+    b.occlusion=abs(current)>.09?Math.sign(current):b.preferredSide
+   }
+   let need=clamp(.92-lateral*b.occlusion,0,1.23)*b.occlusion
+   if(!libre(b,base.x+cz/m*need,base.z-cx/m*need)){
+    const alt=clamp(.92+lateral*b.occlusion,0,1.26)*-b.occlusion
+    if(libre(b,base.x+cz/m*alt,base.z-cx/m*alt)){
+     need=alt;b.occlusion*=-1
+    }
+   }
+   if(abs(need)>hypot(ox,oz)){ox=cz/m*need;oz=-cx/m*need}
+  }
+ }else b.occlusion=0
+ if(chat){ox=q.x-base.x;oz=q.z-base.z}
+ const ux=base.x+ox-q.x,uz=base.z+oz-q.z
+ const urgency=pace>3&&(b.bypass||b.occlusion)||hypot(q.x-camera.x,q.z-camera.z)<.87
+ const f=min(1-exp(-(ox||oz?6:3.34)*dt),dt*(urgency?2.16:wet?.77:1.49)/max(.001,hypot(ux,uz)))
+ let X=q.x+(ahead.x-base.x)+ux*f,Z=q.z+(ahead.z-base.z)+uz*f
+ if(sameHeight&&d<1.91){
+  let x=X-p.x,z=Z-p.z,r=hypot(x,z)
+  const minD=wet?.93:.78
+  if(r<minD){
+   if(r<.001){x=cos(theta)*b.preferredSide;z=-sin(theta)*b.preferredSide;r=1}
+   const target=min(minD,max(.657,d+dt*3.91))
+   X=p.x+x/r*target;Z=p.z+z/r*target
+   if(!libre(b,X,Z)){
+    // Junto a una pared se puede deslizar en dirección tangencial.
+    const a=atan2(x,z)
+    for(let n=1;n<9;n++){
+     const az=a+Math.ceil(n/2)*(n%2===0?-.47:.47)*b.preferredSide
+     const xx=p.x+sin(az)*target,zz=p.z+cos(az)*target
+     const fac=min(1,4.6*dt/max(.001,hypot(xx-q.x,zz-q.z)))
+     const sx=q.x+fac*(xx-q.x),sz=q.z+fac*(zz-q.z)
+     if(libre(b,sx,sz)){X=sx;Z=sz;break}
+    }
+   }
+  }
+ }
+ const oldX=q.x,oldZ=q.z
+ let ground
+ if(libre(b,X,Z)){
+  q.x=X;q.z=Z;ground=b.level
+ }else{
+  // Cualquier desvío debe conservar el tipo de suelo. El borde del vaso también cuenta.
+  if(libre(b,X,q.z))q.x=X
+  if(libre(b,q.x,Z))q.z=Z
+  if(q.x===oldX&&q.z===oldZ&&gap>.001){
+   const f=min(1,dt*1.45/gap)
+   const x=q.x+(base.x-q.x)*f,z=q.z+(base.z-q.z)*f
+   if(libre(b,x,z)){q.x=x;q.z=z}
+  }
+ }
+ // Un giro rápido en un pasillo puede empujar a alguien contra la pared.
+ // Buscar un punto cercano de separación que tenga libre también el paso intermedio.
+ if(sameHeight&&d<1.89&&hypot(q.x-p.x,q.z-p.z)<.616){
+  const a=atan2(q.x-p.x,q.z-p.z)
+  let best=Infinity,bx=q.x,bz=q.z
+  for(let n=0;n<16;n++){
+   const h=a+n*.3926990817
+   const x=p.x+.661*sin(h),z=p.z+.661*cos(h)
+   const dist=hypot(oldX-x,oldZ-z)
+   if(dist>=best||!libre(b,x,z)||!libre(b,(oldX+x)/2,(oldZ+z)/2))continue
+   best=dist;bx=x;bz=z
+  }
+  if(best<Infinity){
+   const f=min(1,(dt*4.85+.053)/max(.001,best))
+   if(libre(b,oldX+(bx-oldX)*f,oldZ+(bz-oldZ)*f)){
+    q.x=oldX+(bx-oldX)*f;q.z=oldZ+(bz-oldZ)*f;ground=b.level
+   }
+  }
+ }
+ b.s=(b.s+ds)%path.L
+ q.y=wet||ground==null?suelo(b,q.x,q.z):ground
+ const mx=q.x-oldX,mz=q.z-oldZ,walked=hypot(mx,mz)
+ const v=walked/max(.0001,dt)
+ const prior=pose.speed
+ pose.speed=ease(prior,min(2.84,v),11.2,dt)
+ pose.accel=ease(pose.accel,clamp((pose.speed-prior)/max(.0001,dt),-3.85,3.85),7,dt)
+ pose.walked=walked
+ let target=theta+bend*.36
+ if(walked>.001&&v>.25)target+=clamp(wrap(atan2(mx,mz)-target),-1.02,1.02)*.61
+ const interest=atan2(b.tx-q.x,b.tz-q.z)
+ const who=atan2(p.x-q.x,p.z-q.z)
+ if(meeting&&b.speed<.56)target=who
+ else if(b.rest>0&&b.speed<.25)target=interest
+ const turn=clamp(wrap(target-b.yaw)*(wet?3.5:5.7),wet?-1.98:-3.35,wet?1.98:3.35)
+ b.turn=ease(b.turn,turn,11.1,dt)
+ b.yaw=wrap(b.yaw+b.turn*dt)
+ b.actor.root.rotation.y=b.yaw
+ pose.turn=b.turn
+ let glance=wrap((b.rest>0?interest:future)-b.yaw)*.6+(b.watch>0?b.watchYaw:0)
+ glance=glance*(1-b.att)+clamp(wrap(who-b.yaw),-1.41,1.41)*b.att
+ const pitch=atan2(q.y+b.eyes-p.y-(p.y<-.3?.86:1.34),max(.51,d))
+ pose.lookYaw=ease(pose.lookYaw,clamp(glance,-.97,.97),6.2,dt)
+ pose.lookPitch=ease(pose.lookPitch,clamp(pitch*b.att+(b.rest>0?.033:0),-.43,.39),5.2,dt)
+ const act=wet?'swim':chat?'talk':b.greeting>=0?'wave':b.rest>0&&b.speed<.28?b.pauseType:'idle'
+ pose.actionTime=act===pose.action?pose.actionTime+dt:0
+ pose.action=act
+ return eyeToEye
+}
+
+export function crearPaseantes(scene,textos){
+ // Todas las sombras de contacto tienen el mismo dibujo, geometría y material.
+ const shadow=contact(scene,.91)
+ const campers=recorridos().map((b,i)=>{
+  const copy=i?shadow.clone():shadow
+  if(i)scene.add(copy)
+  const actor=iniciar(b,scene,textos[i],i,copy)
+  equiparVecino(actor);return actor
+ })
+ const escenas=costumbres(scene,campers)
+ campers[6].par=campers[15];campers[15].par=campers[6]
+ let prevX=0,prevZ=0,vx=0,vz=0,lastAction=null
+ function update(t,dt,camera,p,action){
+  let nearest=null,best=2.8*2.8
+  const elapsed=max(.00001,dt)
+  if(hypot(p.x-prevX,p.z-prevZ)<elapsed*12.7){
+   vx=ease(vx,(p.x-prevX)/elapsed,11,dt)
+   vz=ease(vz,(p.z-prevZ)/elapsed,11,dt)
+  }else vx=vz=0
+  prevX=p.x;prevZ=p.z
+  if(lastAction?.type==='talk'&&lastAction!==action){
+   const b=lastAction.vecino||campers.find(o=>o.say===lastAction.msg)
+   if(b)b.talk=0
+  }
+  if(action?.type==='talk'&&lastAction!==action){
+   const speaker=action.vecino||campers.find(b=>b.say===action.msg)
+   if(speaker)speaker.talk=3
+  }
+  lastAction=action
+  for(const b of campers){
+   const {p:q,actor,shadow,pose}=b,eye=camera.position
+   // El corte visual sigue en 64 m. Fuera de ambas zonas (jugador y cámara)
+   // se acumula tiempo real hasta 1/10 s, escalonado para repartir el trabajo.
+   // Al volver se procesa inmediatamente el resto antes de probar la cercanía.
+   const lejos=q.distanceToSquared(p)>80*80&&q.distanceToSquared(eye)>80*80
+   if(lejos&&dt>0&&b.pending+dt+1e-8<b.interval){
+    b.pending+=dt;pose.walked=0
+    actor.root.visible=shadow.visible=false
+    continue
+   }
+   let elapsed=b.pending+dt
+   b.pending=0;b.interval=.1
+   while(elapsed>.100001){avanzar(b,.1,p,eye,vx,vz);elapsed-=.1}
+   const conBruna=action?.historia&&action.vecino===b
+   if(conBruna){b.talk=1;b.speed=0}
+   const sight=avanzar(b,elapsed,p,eye,vx,vz)
+   if(conBruna){
+    pose.action=action.dice>=0&&action.dice<2.33?'talk':'idle'
+    pose.actionTime=pose.action==='talk'?.347+action.dice:action.t
+    if(b.i===9&&action.golpe>=0)pose.lookPitch+=.21*Math.exp(-action.golpe*4)
+   }
+   const distance=q.distanceToSquared(p)
+   if(distance<64&&campers.verano){
+    b.sellos=campers.sellos;b.tarde=campers.tarde>.55
+    b.say=saludo(b,campers.verano)
+   }
+   if(sight&&distance<best){nearest=b;best=distance}
+   const atLens=eye.y-q.y<b.eyes+.349&&eye.y>q.y-.2&&(q.x-eye.x)**2+(q.z-eye.z)**2<.535*.535
+   // Evita que la cabeza de un transeúnte tape el centro de la cámara.
+   const ax=p.x-eye.x,az=p.z-eye.z
+   const u=((q.x-eye.x)*ax+(q.z-eye.z)*az)/(ax*ax+az*az+.001)
+   const cruza=u>.02&&u<.95&&eye.y+u*(p.y+.86-eye.y)<q.y+b.eyes+.28&&
+    (q.x-eye.x-ax*u)**2+(q.z-eye.z-az*u)**2<.24
+   const entraEnDuo=campers.duo&&(distance<8||(q.x-242.28)**2+(q.z-251.25)**2<6.4||q.distanceToSquared(eye)<8)
+   const enMedio=action?.historia&&!conBruna&&(distance<7||q.distanceToSquared(action.vecino.p)<6.25||q.distanceToSquared(eye)<3.65)
+   const opaco=conBruna||!enMedio&&!entraEnDuo&&!atLens&&!cruza&&distance>.36*.36
+   const vista=q.distanceToSquared(eye)<64*64
+   b.factor=ease(b.factor,opaco?1:0,opaco?6.7:23,dt)
+   b.f.mesh.material.opacity=b.factor
+   if(b.obj)b.obj.visible=b.factor>.57&&(b.i!==2||!b.tendida)
+   const show=vista&&b.factor>.027
+   actor.root.visible=show
+   shadow.visible=show&&!b.wet&&b.factor>.34
+   if(!show)continue
+   actor.update(t+3.173*b.i,dt,pose)
+   gesticular(b,t,conBruna?action:null,campers.verano)
+   shadow.position.copy(q);shadow.position.y+=.018
+  }
+  escenas(t,dt,p,action)
+  return nearest
+ }
+ update.campers=campers
+ return update
+}

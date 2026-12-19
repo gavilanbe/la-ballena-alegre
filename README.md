@@ -1,0 +1,27 @@
+# La Ballena Alegre · Hasta Navidad
+
+[**Jugar en el navegador**](https://gavilanbe.github.io/la-ballena-alegre/) · [Cartucho de gavilanbe 64](https://gavilanbe.github.io/#la-ballena-alegre) · [Plano del camping](https://gavilanbe.github.io/la-ballena-alegre/plano.html) · [Radio Ballena](https://gavilanbe.github.io/la-ballena-alegre/radio.html)
+
+![Bruna saluda junto a la torre del camping](portada.jpg)
+
+Viladecans, julio de 2005. Bruna y Mar quieren guardar cinco sonidos del verano en una cinta. Busca la bici, cruza el pinar y llega al escenario para escuchar qué habéis grabado.
+
+## Cómo jugar
+
+Muévete con WASD o las flechas. Arrastra para girar la cámara, pulsa E para interactuar y Z para cambiar de acción. Usa J para abrir la mochila y R para subir a la bici cuando la encuentres. En móvil, usa la palanca y los botones de la pantalla.
+
+En la [calle de los contenedores](https://gavilanbe.github.io/la-ballena-alegre/#self=calle) busca el letrero [SELF-SERVICE](https://gavilanbe.github.io/la-ballena-alegre/#self). Coge una bandeja, elige los platos con 1 y 2 o tocando el menú y busca mesa. El [bar de Poniente](https://gavilanbe.github.io/la-ballena-alegre/#self=bar) abre hacia la terraza. [Doce vistas del antes y el después](https://gavilanbe.github.io/la-ballena-alegre/self-service.html) permiten comparar las dos versiones.
+
+## Cómo se reconstruyó
+
+La planta combina recuerdos de campistas con fotografías históricas y un mosaico adaptado del vuelo 2005134 del 3 de julio de 2005 de la [Fototeca del ICGC](https://visors.icgc.cat/fototeca/). [Créditos cartográficos](https://www.icgc.cat/es/Ayuda/Aviso-legal). Las calles, pendientes, parcelas, interiores y fechas de los elementos son aproximaciones. El menú y la aventura forman parte del juego.
+
+Las fichas del archivo enlazan las fotografías de sus autores, entre ellas la [fachada del self-service](https://www.flickr.com/photos/oele/387182356/) y la [barra del bar](https://www.flickr.com/photos/oele/387190125/) de oeleboele. Las imágenes de comparación incluidas en el repositorio son capturas del modelo 3D. Three.js y las fuentes Lilita One y Nunito conservan sus licencias en los HTML generados.
+
+## Desarrollo
+
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.13.0**. Requiere WebGL 2.
+
+Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
+
+Para jugar sin conexión ejecuta `npm run offline` y abre `out/La Ballena Alegre.html`. Para las pruebas de interacción ejecuta `npm test` con Chromium disponible para Playwright o con `CHROME_BIN` apuntando a su ejecutable. `node visita-self.cjs out` comprueba la copia sin conexión.

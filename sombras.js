@@ -1,0 +1,81 @@
+import * as T from 'three'
+// El sol de la maqueta se almacena en caché. Los cuerpos tienen su propio
+// pase local de profundidad, centrado en Bruna. Así se conservan las sombras
+// de la vegetación y se evita redibujar el camping al flexionar una rodilla.
+export function crearSombras(renderer,scene,camera,player,life){
+ const n=768,layer=5,matrix=new T.Matrix4(),light=new T.OrthographicCamera(-7.3,7.3,7.3,-7.3,.5,40)
+ const target=new T.WebGLRenderTarget(n,n,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,
+   depthTexture:new T.DepthTexture(n,n,T.UnsignedIntType)})
+ // WebGL 2 compara e interpola las cuatro texelas vecinas en una sola lectura.
+ target.depthTexture.compareFunction=T.GreaterEqualCompare
+ target.depthTexture.minFilter=target.depthTexture.magFilter=T.LinearFilter
+ renderer.initRenderTarget(target)
+ const casters=new T.Scene()
+ const depth=new T.MeshBasicMaterial({side:T.DoubleSide,colorWrite:false})
+ const shadow=scene.userData.pasos
+ shadow.uLocalDepth.value=target.depthTexture
+ shadow.uLocalMatrix.value=matrix
+ light.layers.set(layer)
+ // Referencias no propietarias. Cada raíz sigue en el mundo y mantiene
+ // su árbol de huesos. El pase de profundidad solo visita estas raíces.
+ casters.overrideMaterial=depth
+ const mark=obj=>{
+  casters.children.push(obj)
+  obj.traverse(o=>{if(o.isMesh)o.layers.enable(layer)})
+ }
+ // El faldón se proyecta en el pase local, con la misma onda que la lona visible.
+ const franja=new T.InstancedMesh(new T.BoxGeometry(.381,.32,.094),depth,75)
+ franja.layers.set(layer);franja.frustumCulled=false;casters.add(franja)
+ const m=new T.Matrix4()
+ function proyectar(origin){
+   franja.visible=Math.abs(origin.x-247)<30&&Math.abs(origin.z-402)<14
+   if(!franja.visible)return
+   const t=scene.userData.horaToldo.value
+   for(let i=0;i<75;i++){
+     const x=236.1+Math.floor(i/25)*9.41+(i%25-12)*.377,d=(x-240)*.84
+     franja.setMatrixAt(i,m.makeTranslation(x,3.051+.019*Math.sin(t*2.15-d),400.5+.043*Math.cos(t*1.65-d)))
+   }
+   franja.instanceMatrix.needsUpdate=true
+ }
+ mark(player.root)
+ for(const npc of life.campers)mark(npc.actor.root)
+ function ocultar(){shadow.uLocalSun.value=0}
+ function update(origin,day,eco){
+  if(eco||origin.distanceToSquared(camera.position)>22*22){ocultar();return}
+  proyectar(origin)
+  light.position.set(-45,70-48*day,-38).normalize().multiplyScalar(19).add(origin)
+  light.lookAt(origin);light.updateMatrixWorld(true)
+  matrix.multiplyMatrices(light.projectionMatrix,light.matrixWorldInverse)
+  const pending=renderer.shadowMap.needsUpdate,prev=renderer.getRenderTarget()
+  renderer.shadowMap.needsUpdate=false
+  renderer.setRenderTarget(target);renderer.render(casters,light)
+  renderer.setRenderTarget(prev)
+  renderer.shadowMap.needsUpdate=pending
+  shadow.uLocalSun.value=.388-.072*day
+ }
+ return {update,ocultar}
+}
+
+export const declaraciones=`
+ uniform highp sampler2DShadow uLocalDepth;
+ uniform float uLocalSun;
+ uniform mat4 uLocalMatrix;
+ float sombraPasos(vec3 world){
+  if(uLocalSun<.001)return 1.;
+  vec3 uvw=(uLocalMatrix*vec4(world,1.)).xyz*.5+.5;
+  float edge=max(abs(uvw.x-.5),abs(uvw.y-.5));
+  if(edge>=.5||uvw.z>=1.||uvw.z<0.)return 1.;
+  vec2 st=uvw.xy*768.-.5;
+  vec2 f=fract(st);
+  vec2 a=2.-f,b=1.+f;
+  vec2 centre=floor(st)+.5;
+  vec2 lo=(centre-1.+1./a)/768.;
+  vec2 hi=(centre+1.+f/b)/768.;
+  float z=uvw.z-.0004;
+  float lit=a.x*a.y*texture(uLocalDepth,vec3(lo,z))+
+    b.x*a.y*texture(uLocalDepth,vec3(hi.x,lo.y,z))+
+    a.x*b.y*texture(uLocalDepth,vec3(lo.x,hi.y,z))+
+    b.x*b.y*texture(uLocalDepth,vec3(hi,z));
+  return 1.-uLocalSun*(1.-smoothstep(.41,.5,edge))*lit/9.;
+ }
+`

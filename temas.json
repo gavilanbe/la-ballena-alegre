@@ -1,0 +1,83 @@
+[
+  {
+    "id": "torre",
+    "titulo": "La ballena alegre",
+    "lugar": "Torre y recepción",
+    "bpm": 114,
+    "compas": "6/8",
+    "instrumentos": "Flauta, guitarra, piano y cuerdas",
+    "duracion": 65.82789
+  },
+  {
+    "id": "n5",
+    "titulo": "A la izquierda, N5",
+    "lugar": "Calles y parcelas",
+    "bpm": 93,
+    "compas": "4/4",
+    "instrumentos": "Guitarra de nailon, piano eléctrico y escobillas",
+    "duracion": 95.57322
+  },
+  {
+    "id": "pinar",
+    "titulo": "Siesta de pino",
+    "lugar": "Pinar de poniente",
+    "bpm": 78,
+    "compas": "3/4",
+    "instrumentos": "Piano, arpa, violonchelo y cuerdas",
+    "duracion": 94.97769
+  },
+  {
+    "id": "parques",
+    "titulo": "Dos vueltas más",
+    "lugar": "Parques y deportes",
+    "bpm": 117,
+    "compas": "4/4",
+    "instrumentos": "Marimba, clarinete, cuerdas en pizzicato y palmas",
+    "duracion": 76.51615
+  },
+  {
+    "id": "agua",
+    "titulo": "El tobogán azul",
+    "lugar": "Piscinas",
+    "bpm": 108,
+    "compas": "4/4",
+    "instrumentos": "Marimba, campanas de cristal, bajo y congas",
+    "duracion": 82.67
+  },
+  {
+    "id": "levante",
+    "titulo": "Dos horchatas",
+    "lugar": "Bar de Levante y terrazas",
+    "bpm": 124,
+    "compas": "4/4",
+    "instrumentos": "Acordeón, guitarra, metal con sordina y palmas",
+    "duracion": 72.34741
+  },
+  {
+    "id": "verbena",
+    "titulo": "Luces en la plaza",
+    "lugar": "Escenario y Jonás",
+    "bpm": 97.72,
+    "compas": "4/4",
+    "instrumentos": "Bajo eléctrico, metales, sintetizador y palmas",
+    "duracion": 91.08601
+  },
+  {
+    "id": "mar",
+    "titulo": "Al otro lado del agua",
+    "lugar": "Playa y espigón",
+    "bpm": 88,
+    "compas": "6/8",
+    "instrumentos": "Arpa, violonchelo, flauta y guitarra",
+    "duracion": 84.48819
+  },
+  {
+    "id": "tarde",
+    "titulo": "Hasta septiembre",
+    "lugar": "Atardecer",
+    "bpm": 72,
+    "compas": "4/4",
+    "instrumentos": "Piano, cuerdas, coro sin palabras y celesta",
+    "duracion": 136.00333
+  }
+]

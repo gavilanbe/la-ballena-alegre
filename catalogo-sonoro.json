@@ -1,0 +1,304 @@
+{
+ "Movimiento": [
+  [
+   "jump",
+   "Salto",
+   0.444
+  ],
+  [
+   "land",
+   "Aterrizaje",
+   0.406
+  ],
+  [
+   "skid",
+   "Frenada",
+   0.405
+  ],
+  [
+   "glide",
+   "Abrir sombrilla",
+   1.001
+  ],
+  [
+   "sail",
+   "Vuelo",
+   2.088
+  ],
+  [
+   "fold",
+   "Plegar sombrilla",
+   0.414
+  ],
+  [
+   "wardrobe",
+   "Cambio de ropa",
+   0.902
+  ],
+  [
+   "wave",
+   "Saludo",
+   0.749
+  ]
+ ],
+ "Agua": [
+  [
+   "water",
+   "Fuente",
+   1.753
+  ],
+  [
+   "splash",
+   "Chapuzón",
+   1.516
+  ],
+  [
+   "ladder",
+   "Escalerilla",
+   0.944
+  ],
+  [
+   "stroke",
+   "Brazada",
+   0.616
+  ],
+  [
+   "shower",
+   "Ducha",
+   3.456
+  ],
+  [
+   "poolslide",
+   "Tobogán de piscina",
+   3.5
+  ],
+  [
+   "spa",
+   "Burbujas",
+   4.129
+  ],
+  [
+   "wash",
+   "Lavabo",
+   2.223
+  ]
+ ],
+ "Recuerdos y menús": [
+  [
+   "stamp",
+   "Sello del álbum",
+   1.025
+  ],
+  [
+   "talk",
+   "Conversación",
+   0.809
+  ],
+  [
+   "win",
+   "Celebración",
+   2.815
+  ],
+  [
+   "open",
+   "Abrir el álbum",
+   0.707
+  ],
+  [
+   "close",
+   "Cerrar el álbum",
+   0.399
+  ],
+  [
+   "tap",
+   "Seleccionar",
+   0.234
+  ],
+  [
+   "pic",
+   "Cámara",
+   0.429
+  ],
+  [
+   "ding",
+   "Estrella",
+   0.592
+  ],
+  [
+   "prize",
+   "Encontrar un objeto",
+   1.141
+  ],
+  [
+   "shell",
+   "Concha",
+   1.145
+  ],
+  [
+   "pinecone",
+   "Piña",
+   1.124
+  ]
+ ],
+ "Juegos": [
+  [
+   "arcade",
+   "Recreativos",
+   1.106
+  ],
+  [
+   "ball",
+   "Balón",
+   1.992
+  ],
+  [
+   "slide",
+   "Tobogán",
+   1.521
+  ],
+  [
+   "spring",
+   "Muelle",
+   0.481
+  ],
+  [
+   "swing",
+   "Columpio",
+   0.85
+  ],
+  [
+   "climb",
+   "Trepar",
+   0.208
+  ]
+ ],
+ "Camping": [
+  [
+   "bell",
+   "Timbre de recepción",
+   2.423
+  ],
+  [
+   "atm",
+   "Cajero",
+   1.416
+  ],
+  [
+   "gate",
+   "Barrera",
+   1.375
+  ],
+  [
+   "door",
+   "Puerta",
+   0.991
+  ],
+  [
+   "laundry",
+   "Lavadora",
+   3.609
+  ],
+  [
+   "drink",
+   "Refresco",
+   1.862
+  ],
+  [
+   "ice",
+   "Helado",
+   1.284
+  ],
+  [
+   "meal",
+   "Comida",
+   1.491
+  ],
+  [
+   "seat",
+   "Asiento",
+   0.841
+  ]
+ ],
+ "Pasos": [
+  [
+   "step-asfalto",
+   "Zapatillas · asfalto",
+   0.235
+  ],
+  [
+   "bare-asfalto",
+   "Pies descalzos · asfalto",
+   0.23
+  ],
+  [
+   "step-placa",
+   "Zapatillas · baldosa",
+   0.235
+  ],
+  [
+   "bare-placa",
+   "Pies descalzos · baldosa",
+   0.23
+  ],
+  [
+   "step-madera",
+   "Zapatillas · madera",
+   0.289
+  ],
+  [
+   "bare-madera",
+   "Pies descalzos · madera",
+   0.289
+  ],
+  [
+   "step-tierra",
+   "Zapatillas · tierra",
+   0.275
+  ],
+  [
+   "bare-tierra",
+   "Pies descalzos · tierra",
+   0.269
+  ],
+  [
+   "step-pinaza",
+   "Zapatillas · pinaza",
+   0.368
+  ],
+  [
+   "bare-pinaza",
+   "Pies descalzos · pinaza",
+   0.346
+  ],
+  [
+   "step-arena",
+   "Zapatillas · arena",
+   0.358
+  ],
+  [
+   "bare-arena",
+   "Pies descalzos · arena",
+   0.367
+  ],
+  [
+   "step-agua",
+   "Zapatillas · agua",
+   0.29
+  ],
+  [
+   "bare-agua",
+   "Pies descalzos · agua",
+   0.297
+  ],
+  [
+   "step-metal",
+   "Zapatillas · metal",
+   0.353
+  ],
+  [
+   "bare-metal",
+   "Pies descalzos · metal",
+   0.354
+  ]
+ ]
+}

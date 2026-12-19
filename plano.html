@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Ballena Alegre · Calles y parcelas</title>
+<style>
+@font-face{font-family:lit;src:url(FONT1)}@font-face{font-family:nu;src:url(FONT2)}
+*{box-sizing:border-box}body{font:800 15px/1.35 nu,system-ui;color:#123e45;background:#fff9e9;display:grid;grid-template-columns:clamp(314px,26vw,386px) 1fr;height:100dvh;margin:0}aside{padding:24px;overflow:auto;scrollbar-width:thin}article{position:relative;min-width:0;background:#263739;overflow:hidden}canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}h1,h2{font:34px/1 lit;margin:7px 0 11px}h2{font-size:23px;margin:12px 0 6px}
+small{font-size:11px;color:#a84630;letter-spacing:.11em;text-transform:uppercase}p{margin:8px 0;font-size:14px}a{color:#14756a}button,select{cursor:pointer;border:none;background:#ece9d2;font:inherit;color:inherit;padding:9px 13px;border-radius:15px}select{width:100%;padding-right:4px}button:hover,select:hover{background:#efdda2}button.active{background:#135e5d;color:white}button:active{transform:translateY(1px)}.bar{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
+#capas button{flex:1;padding:8px;font-size:14px}label{cursor:pointer}input{accent-color:#147465}input[type=range]{width:100%;margin:7px 0}
+hr{border:none;border-top:1px solid #e0dac4;margin:16px 0}#detail p{font-size:14px}#detail a{margin-right:8px}#legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0;font-size:12px}#legend span{display:flex;align-items:center;gap:5px}i{height:6px;width:19px;border-radius:2px;box-shadow:0 0 0 1px #182f3a5c}
+#actions{position:absolute;top:14px;right:14px;display:grid;gap:7px}#actions button{height:43px;width:43px;padding:0;border-radius:50%;font:26px lit;background:#fff9e9;box-shadow:0 2px 6px #0005}#foot,#view{position:absolute;padding:6px 12px;color:#fff9e9;background:#12343de3;bottom:15px;left:15px;border-radius:10px;font-size:12px;max-width:85%}#view{top:15px;bottom:auto;font-size:14px;pointer-events:none}#foot a{color:inherit}#zones{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 12px}#zones button{font-size:13px;padding:6px 10px}.brief{color:#56706b;font-size:12px}#detail .go{display:inline-block;text-decoration:none;background:#da5234;color:white;font:18px lit;border-radius:30px;padding:11px 18px;margin:5px 0}#detail{border-top:1px solid #e0dac4;padding-top:10px}#cross{border-radius:8px;width:22px;height:7px;border-top:2px dashed #7d6969;display:inline-block}.spot{background:#e5e3c9;padding:5px 10px;border-radius:10px;display:inline-block;margin:4px 0;font-size:13px;text-decoration:none}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:minmax(320px,57dvh) auto;height:auto}article{grid-row:1;position:sticky;top:0;z-index:5}aside{overflow:visible;padding:16px;display:flex;flex-direction:column}#view,#foot{font-size:11px;max-width:72%}h1{font-size:28px}#detail{order:-1;border:none;padding-top:0;margin-bottom:12px}#zones{margin:4px 0}hr{margin:6px 0}#legend{grid-template-columns:repeat(3,1fr)}}
+</style>
+<body>
+<aside>
+<small>Viladecans · Julio de 2005</small>
+<h1>Calles y parcelas</h1>
+<p>Compara el trazado de La Ballena Alegre con el mosaico del vuelo del 3 de julio. Pulsa en una calle o en una parcela.</p>
+<div id="capas" class="bar"><button id="new" class="active">Revisión</button><button id="old">Anterior</button><button id="off">Solo vuelo</button></div>
+<label for="opacity">Intensidad del dibujo</label><input id="opacity" min="0" max="100" type="range" value="86">
+<div id="legend"><span><i style="background:#5ad5fa"></i>Asfalto probable</span><span><i style="background:#ffbf4a"></i>Tierra o grava</span><span><i style="background:#fc7258"></i>Mixto</span><span><b id="cross"></b>Firme incierto</span><span><i style="background:#ffffda"></i>Seto estimado</span><span><b style="width:22px;border-top:3px dashed #516258;display:inline-block;margin-right:6px"></b>Linde incierta</span><span><i style="background:#8fecac"></i>Valla estimada</span><label><input id="labels" type="checkbox" checked>Lugares</label></div>
+<hr>
+<small>Saltar a una zona</small><div id="zones"></div>
+<select id="streets" aria-label="Buscar una calle"></select>
+<select id="modulos" aria-label="Fichas de aseos y paseo de Levante"></select>
+<p class="brief">Las flechas N5 a N1 siguen el recuerdo de un campista. Los códigos T identifican trazados del modelo. Los huecos entre setos indican accesos estimados. El mar queda abajo.</p>
+<div id="detail"></div>
+<p class="brief">Usa la rueda para acercarte y arrastra para desplazarte. Se han interpretado los límites visibles por tramos. La alineación puede variar varios metros. Las fotos asociadas son referencias de la zona.</p>
+</aside>
+<article><canvas></canvas><div id="view"></div><div id="actions"><button id="plus" title="Acercar">+</button><button id="minus" title="Alejar">−</button><button id="reset" title="Ver todo">⌂</button></div>
+<div id="foot">© ICGC · <a href="https://visors.icgc.cat/fototeca/" target="_blank" rel="noopener">Vuelo 2005134</a> · Mosaico adaptado · <a href="https://www.icgc.cat/es/Ayuda/Aviso-legal" target="_blank" rel="noopener">Créditos</a></div></article>
+<script>/*PLANO*/</script></body></html>
