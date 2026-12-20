@@ -20,6 +20,7 @@ ap(37,'Recreativos y billar',186.3,190.2,[195.83,189.279],[186.28,189.279],[147,
 ap(38,'Locutorio',191.8,174.77,[193.65,181.01],[190.05,176.27],[138,139],'El folleto de 2004 anuncia Internet. El teléfono figura junto a recepción en el plano mural. La ubicación del local, los puestos y la decoración se han recreado para jugar.')
 ap(39,'Patio del supermercado',204.31,190.27,[212.869,194.932],[195.323,187.759],[139,147,148,149,191,1985],'Un porche rodea el jardín y comunica los locales con la puerta trasera del súper. La planta original orienta esta reconstrucción. No se conoce cada reforma hasta el verano de 2005.')
 ap(40,'Lavacoches',163.3,217.47,[165.84,217.61],[159.96,217.32],[138],'Desde la boca de N5, toma la calle que pasa por delante del súper. Sigue hasta la curva, con la tienda a tu derecha. Entre los coches puedes elegir una manguera y aclarar la carrocería.')
+ap(41,'Pizzería',262.63,221.53,[262.33,226.41],[262.18,220.91],[138,1992,140],'Entra por el camino que rodea recepción por el lado de la fuente. Pasa el mostrador de Animación y busca el letrero PIZZAS bajo la visera. En la ventanilla puedes elegir una pizza.')
 const changes={
  24:{pics:[176,186,177]},
  7:{x:265.5,eye:[268.47,396.86],target:[268.1,388.37],pics:[183,184,188,177],info:'El restaurante de manteles blancos tenía salida hacia la terraza. Las fotografías del comedor orientan la disposición de sus mesas.'},
@@ -27,7 +28,7 @@ const changes={
 }
 for(let p of places)Object.assign(p,changes[p.id]||{})
 places.find(p=>p.id===23).info+=' En la foto 99 se ve el palo del centro de la bola. Un campista recuerda que se bajaba por él y que el tobogán azul era más alto. Las medidas y la pasarela superior son interpretaciones. Junto al tobogán azul, el camino de tierra subía hacia las caravanas según recuerda un campista. La pendiente se ha estimado.'
-export const list=[19,1,2,20,6,3,40,39,37,38,27,4,5,25,15,16,17,30,21,23,29,11,7,33,24,36,22,26,8,31,9,35,10,13,32,34,18,12,28,14].map(id=>places[id-1])
+export const list=[19,1,2,41,20,6,3,40,39,37,38,27,4,5,25,15,16,17,30,21,23,29,11,7,33,24,36,22,26,8,31,9,35,10,13,32,34,18,12,28,14].map(id=>places[id-1])
 export const here=id=>places[id-1]
 export function atlas(){
 const cv=document.createElement('canvas'),g=cv.getContext('2d')
@@ -52,6 +53,8 @@ for(let r of roads)poly(r.p,r.surface==='asfalto'?'#9c9284':r.surface==='dudoso'
 poly(curving,'#9c9284')
 for(let f of cercado)poly(f,'#357363',.72)
 for(let b of [...buildings,...cabins,[251,212,25,25],[208.56,207,37.18,14.2,.04],[jonas[0],jonas[1],15.1,11.1,jonas[2]],[169,206,19,12],[186.3,190.2,14.2,14.97],[191.8,174.77,12.9,7.86],[215.624,177.655,11.938,7.55],[141,292,24,14,-.11],[241,363,18,7],[293,251,19,15,-.09],[413,324,14,24,.03],[468,174,19,29,-.03],[581,313.23,17,15,.991],[578,330,18,11,-.08],[265.47,388.54,19.1,12.58,-.04],[280.66,381.91,9.98,27.7,-.041],[245.05,389,18.86,7.48]])rect(b,'#ca704f')
+rect([259.1,221.93,10.18,2.91],'#28575b')
+rect([262.63,222.13,3.2,1.27],'#ffe5ae')
 rect([163.5,217.47,7.23,9.6],'#91c7c9')
 rect([159.96,217.47,.58,9.6],'#fffae7')
 rect([204.1,190.37,21.34,18.3],'#e8cda2')

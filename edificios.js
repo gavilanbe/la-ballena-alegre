@@ -1,3 +1,4 @@
+import {montarPizzeria} from './pizzeria.js'
 import {crearLavacoches} from './lavacoches.js'
 import {salaJonas,muralJonas} from './jonas.js'
 import {sala,ciber,salidaPatio,futbolines,billares,pcs,porches,puertaJonas} from './patio.js'
@@ -411,8 +412,9 @@ export function crearEdificios(scene){
     block(-6.9,-5.5,.143,11,3.25,white);
     block(-.34,-7.47,13,.131,3.24,cream);
     metalRoof(.5,-5.5,25,11,3.431,0xb3a99a);
-    block(-1.6,-16.1,21,10,3.225,brick);
-    bricks(-1.6,-21.112,21,3.16,pi);bricks(8.91,-16.1,10,3.16,-pi/2);
+    // Dejar tres metros de fondo para Animación y la cocina del puesto.
+    block(-3.1,-16.1,18,10,3.225,brick);
+    bricks(-3.1,-21.112,18,3.16,pi);
     bricks(-12.11,-16.1,10,3.16,pi/2);
     metalRoof(-1.6,-16.1,21,10,3.388,0x928c7e);
     for(const u of [-7,1])box(u,3.774,-15.71,1.347,.618,1.087,alum);
@@ -586,6 +588,7 @@ export function crearEdificios(scene){
     }
   }
   frame(243,212,pi/2,reception);
+  montarPizzeria({frame,box,block,bricks,cyl,beam,canvas,quad,hit,tiles,obj,glass,label})
   function stock(x,z,w,levels=4,both=true){
     frame(x,z,0,()=>{
       const depth=both?.986:.588;

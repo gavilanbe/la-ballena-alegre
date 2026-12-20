@@ -1,7 +1,7 @@
 {
   "name": "ballena-alegre-viladecans",
   "private": true,
-  "version": "6.30.0",
+  "version": "6.31.0",
   "scripts": {
     "build": "node web.cjs",
     "dev": "node build.cjs --dev",
@@ -17,6 +17,7 @@
     "caras": "npm run dev && node prueba-caras.cjs",
     "transiciones": "npm run dev && node prueba-transiciones.cjs",
     "zancada": "npm run dev && node prueba-zancada.cjs && node flexion.cjs",
+    "pizzeria": "npm run dev && node prueba-pizzeria.cjs && node prueba-pizzeria.cjs --tactil",
     "lavacoches": "npm run dev && node prueba-lavacoches.cjs && node prueba-lavacoches.cjs --tactil",
     "jonas": "npm run dev && node prueba-jonas.cjs && node prueba-jonas.cjs --tactil",
     "patio": "npm run dev && node prueba-patio.cjs && node prueba-patio.cjs --tactil",

@@ -15,15 +15,15 @@ const segundos={
  stamp:1.05,win:2.85,talk:.91,open:.71,close:.39,tap:.22,pic:.49,bell:2.43,
  arcade:1.24,ding:.58,atm:1.62,gate:1.39,door:1.06,wardrobe:.93,
  poste:1.72,slide:1.52,poolslide:3.52,splash:1.66,ladder:1.11,water:1.83,
- lavacoches:3.9,shower:3.52,wash:2.26,spa:4.19,laundry:3.76,drink:1.97,meal:1.65,
+ pizza:3.71,lavacoches:3.9,shower:3.52,wash:2.26,spa:4.19,laundry:3.76,drink:1.97,meal:1.65,
  wave:.85,ice:1.32,seat:.93,ball:2.02,prize:1.14,shell:1.23,pinecone:1.11,
  broche:.41,cremallera:.72,plegar:.64,cuerda:.88,llaves:.84,climb:.39,spring:.57,swing:.92
 }
 const materiales=['asfalto','placa','madera','tierra','pinaza','arena','agua','metal']
 const musica=new Set(['stamp','win','talk','open','close','tap','arcade','ding','wave','prize','shell','pinecone','jump'])
-const largos=new Set(['poste','lavacoches','shower','wash','poolslide','spa','laundry'])
+const largos=new Set(['poste','pizza','lavacoches','shower','wash','poolslide','spa','laundry'])
 const pasos=new Set(['step','mojado','chancla','skid','land','climb'])
-const impacto={mojado:.192,chancla:.177,cima:.121,aliento:.097,mochila:.073,tapon:.126,carrete:.113,pandereta:.168,palmas:.152,
+const impacto={pizza:.203,mojado:.192,chancla:.177,cima:.121,aliento:.097,mochila:.073,tapon:.126,carrete:.113,pandereta:.168,palmas:.152,
  vozAnahi:.136,vozMar:.13,vozNoa:.164,vozJan:.141,vozVecino:.134,step:.16,land:.303,skid:.258,climb:.157,stroke:.266,spring:.257,swing:.257,sail:.261,tap:.259,ding:.273,fold:.26,close:.26}
 export function sintetiza(ctx,id,variante,suelo,pie){
  const n=Math.ceil(segundos[id]*SR)
@@ -598,6 +598,18 @@ export function sintetiza(ctx,id,variante,suelo,pie){
   for(const t of [.493,.578,.854])loza(t,r(1196,1618),.39,.14)
   burbuja(1.069,316,.535,-.063,.142);burbuja(1.287,243,.46,-.08,.176)
   madera(1.529,241,.482,.131);loza(1.549,1276,.46,.116)
+  break
+ case 'pizza':
+  // Corre la caja por el mostrador, se abre la tapa y cruje el borde.
+  papel(.132,.657,.42,-.22);golpe(.763,225,.46,-.106,.84)
+  papel(.807,.367,.46,-.086);granos(1.11,.083,8,1213,.13)
+  for(const [i,t] of [2.302,3.108].entries()){
+   const p=i?.121:.063
+   golpe(t,469,.33,p,.47)
+   granos(t,.138,19,2533,.36,p);granos(t+.065,.129,11,1631,.25,p)
+   aire(t+.052,2199,1031,.19,.146,p,2.4,.011)
+  }
+  papel(3.355,.204,.31,-.168)
   break
  case 'meal':
   madera(.019,201,.59,.19);loza(.043,1177,.66,.212)

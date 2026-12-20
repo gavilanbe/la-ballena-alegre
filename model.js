@@ -777,6 +777,8 @@ for(let [x,z] of [[256.1,232],[249,235],[242.6,234.7],[241.4,230.3],[225,191],[2
 for(let [x,z] of [[242,232],[231,234],[255.8,238.32],[259,251],[239,246],[252,235],[238.94,218],[241,213],[229,211],[228,205],[224.64,199.03],[226,222],[198,221],[212,221],[211,217]])pine(x,z,.99)
 // Vano bajo los pinos del lavacoches. Mantener la semilla del resto del recinto.
 const semillaLavado=seed
+// Pino al borde de la cola de la pizzería. Dejar libre la calle tras recepción.
+pine(264.77,224.51,.965)
 for(const [x,z,s] of [[167.58,221.17,.94],[159.34,213.26,.91],[158.87,219.69,.99],[169.28,213.67,.88]])pine(x,z,s)
 seed=semillaLavado
 area('Brotes y hojarasca de N5')

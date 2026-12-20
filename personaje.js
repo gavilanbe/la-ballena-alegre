@@ -1,3 +1,4 @@
+import {porcion} from './pizzeria.js'
 import {crearNatacion} from './actividades.js'
 import {gesto,moneda,casete,manoCinta,pulgarCinta} from './manos.js'
 import {tiempos,camaraLista,pulso,hundir,campana,trago,alturaGrifo,presionGrifo} from './contactos.js'
@@ -706,6 +707,8 @@ export function crearPersonaje() {
   },'destelloFoto');
   chispa.position.set(-.045,.037,.053);
   const drinks={drink:build(upper,bebida,'zumo'),water:build(upper,botellin,'botellin'),ice:build(upper,helado,'polo')};
+  const porciones=[0,1,2].map(i=>build(upper,g=>porcion(i,g),'pizza'+i))
+  for(const [i,pieza] of porciones.entries()){pieza.visible=false;pieza.name='Porción de pizza '+i}
   const tapon=build(drinks.water,({cyl})=>cyl(0xff8565,0,0,0,.014,.015,.016),'tapón');
   tapon.name='Tapón de la cantimplora';tapon.position.y=.151
   const platoArroz=build(upper,paella,'paella'),tortilla=build(upper,({profile,cyl,box,ball})=>{
@@ -903,7 +906,7 @@ export function crearPersonaje() {
       coger(der,spoon,'cuchara',fuerza);
       return;
     }
-    const polo=bottle===drinks.ice,agua=bottle===drinks.water;
+    const pizza=porciones.includes(bottle),polo=bottle===drinks.ice||pizza,agua=bottle===drinks.water;
     const beber=ease((r-.243)/.548)*ease((1.963-r)/.493);
     const probar=ease((r-.251)/.431)*ease((1.141-r)/.331)+ease((r-1.153)/.329)*ease((2.033-r)/.412);
     // Bajar el recipiente aún sujeto antes de soltar los dedos y el codo.
@@ -918,6 +921,9 @@ export function crearPersonaje() {
       tapon.position.y=.142+.009*ease((r-.192)/.124)*ease((1.927-r)/.121)
       bottle.rotation.set(-.092-k*(.566+.028*sin(11*r)),.023,-.159-.253*k);
       extremo.set(0,.159,0);
+    }else if(pizza){
+      bottle.rotation.set(-.37-.74*k,-.045,-.104-.185*k);
+      extremo.set(0,.172,0);
     }else if(polo){
       bottle.rotation.set(-.122-.16*k,-.121+.03*pausa,-.152-.323*k);
       extremo.set(0,.173,-.012);
@@ -1319,7 +1325,7 @@ export function crearPersonaje() {
     const alzarse=salidaSilla?sin(pi*salidaSilla.t/.273):0;
     if(drinks[action])retirada=0;
     else retirada=action==='idle'&&grounded&&!swim&&!pose&&!(state.cameraTime>=0)?min(1,retirada+dt/.243):1;
-    if(drinks[action]){bottle.visible=false;bottle=drinks[action]}
+    if(drinks[action]){bottle.visible=false;bottle=accion?.type==='pizza'?porciones[accion.sabor]:drinks[action]}
     const climbing=action==='climb',rock=action==='rock',balance=weight('balance'),
           climb=weight('climb',climbing,31),
           rest=salidaSilla?weights.seat:Number.isFinite(state.seatMix)?(weights.seat=clamp(state.seatMix)):onSlide?(weights.seat=1):weight('seat',action==='sit'||rock,19),

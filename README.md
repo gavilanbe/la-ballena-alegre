@@ -2,6 +2,12 @@
 
 [**Jugar en el navegador**](https://gavilanbe.github.io/la-ballena-alegre/) · [Cartucho de gavilanbe 64](https://gavilanbe.github.io/#la-ballena-alegre) · [Plano del camping](https://gavilanbe.github.io/la-ballena-alegre/plano.html) · [Radio Ballena](https://gavilanbe.github.io/la-ballena-alegre/radio.html)
 
+[**Ir a la pizzería**](https://gavilanbe.github.io/la-ballena-alegre/#pizzeria)
+
+Desde N5, vuelve hacia recepción y gira a la derecha a la altura de la fuente. Sigue el lateral del edificio hasta ver **PIZZAS** junto a Animación. Pulsa **E** o toca **Pedir una pizza** y elige una de las tres recetas. Con **I** puedes consultar las fuentes.
+
+La ubicación se ha reconstruido con el plano de 2001 y las fotografías de los dos rótulos tras el cierre. La foto de la web del camping muestra el puesto en servicio. Las dimensiones son aproximadas y la carta se ha inventado para el juego.
+
 [**Ir al lavacoches**](https://gavilanbe.github.io/la-ballena-alegre/#lavacoches)
 
 Desde N5, vuelve hacia recepción y gira por la calle del supermercado. Al fondo de la calle, a la derecha, verás los dos coches rojos. Pulsa **E** o toca el botón para lavar cada coche. Con **I** puedes consultar la ficha del lugar.
@@ -54,7 +60,7 @@ Abre **Radio Ballena** con **N**. En **Efectos** puedes escuchar las voces de lo
 
 [Noa en recepción](https://gavilanbe.github.io/la-ballena-alegre/#vecino=noa) mira hacia la barrera cuando habla del autobús. En Levante, [Jan](https://gavilanbe.github.io/la-ballena-alegre/#vecino=jan) marca en silencio tu elección antes de hacer sonar las cucharillas. Para ver a Àlex con la bolsa de pan, cruza N5. Si pasas por delante de Roc, fíjate en cómo frena con los vasos.
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.30.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.31.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 
