@@ -2,6 +2,16 @@
 
 [**Jugar en el navegador**](https://gavilanbe.github.io/la-ballena-alegre/) · [Cartucho de gavilanbe 64](https://gavilanbe.github.io/#la-ballena-alegre) · [Plano del camping](https://gavilanbe.github.io/la-ballena-alegre/plano.html) · [Radio Ballena](https://gavilanbe.github.io/la-ballena-alegre/radio.html)
 
+## Rumbo al camping · 6.38.0
+
+Anahí recibe a los viajeros junto a la torre y la tablilla de N5. La furgoneta avanza a medida que se prepara el juego. La postal se cierra al dibujarse la primera escena y respeta la opción de reducir movimiento.
+
+La isla es una miniatura ilustrativa de la llegada. Combina edificios y objetos del juego a escalas distintas. Para consultar la ubicación de cada lugar, abre el plano con **M**.
+
+La prueba `npm run llegada` interrumpe la descarga, comprueba siete formatos, simula un fallo de WebGL y vuelve a entrar con controles táctiles. Las láminas ya van incluidas en el proyecto. Para regenerarlas instala `sharp` aparte, define `CHROME_BIN` y ejecuta `node hornear-llegada.cjs`.
+
+En la web el vuelo de julio se descarga al consultarlo en el plano o en la ficha de Jonás. El juego sin conexión conserva la foto en el propio HTML.
+
 ## Los bolsillos de Anahí · 6.37.0
 
 Pulsa **J** para abrir la mochila. Toca la cinta, la camiseta, la chapa, la bandera, el álbum o el plano. También funcionan **1–5** y **M**. En móvil, toca la mochila pequeña de la cabecera para desplegarla entera.
@@ -98,7 +108,7 @@ Abre **Radio Ballena** con **N**. En **Efectos** puedes escuchar las voces de lo
 
 [Noa en recepción](https://gavilanbe.github.io/la-ballena-alegre/#vecino=noa) mira hacia la barrera cuando habla del autobús. En Levante, [Jan](https://gavilanbe.github.io/la-ballena-alegre/#vecino=jan) marca en silencio tu elección antes de hacer sonar las cucharillas. Para ver a Àlex con la bolsa de pan, cruza N5. Si pasas por delante de Roc, fíjate en cómo frena con los vasos.
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.37.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.38.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 

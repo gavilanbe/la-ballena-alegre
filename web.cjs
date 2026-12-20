@@ -20,7 +20,14 @@ const tarjeta=`<meta name="theme-color" content="#164458">
 <meta property="og:title" content="La Ballena Alegre · Hasta Navidad">
 <meta property="og:image" content="${site}portada.jpg?v=614">
 <meta property="og:url" content="${site}">`
-const juego=pistas(leer('La Ballena Alegre.html'))
+// La ortofoto solo se consulta desde el plano o la ficha de Jonás.
+// El HTML sin conexión conserva la copia completa en línea.
+const vuelo=fs.readFileSync('vuelo.jpg')
+const aerea='data:image/jpeg;base64,'+vuelo.toString('base64')
+const contenido=leer('La Ballena Alegre.html')
+if(!contenido.includes(aerea))throw Error('Falta el vuelo de julio en el juego')
+publicar('archivo/vuelo.jpg',vuelo)
+const juego=pistas(contenido.replace(aerea,'archivo/vuelo.jpg'))
  .replace(/id="archivo-(\d+)">data:image\/jpeg;base64,([A-Za-z0-9+/=]+)<\/script>/g,(_,id,b)=>{
   const archivo='archivo/'+id+'.jpg'
   publicar(archivo,Buffer.from(b,'base64'))

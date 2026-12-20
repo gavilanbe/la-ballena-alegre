@@ -94,7 +94,15 @@ function pinaza(){
  let t=new T.CanvasTexture(c);t.wrapT=t.wrapS=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
  return t
 }
-export function mundo(renderer,scene,camera,eco){
+// El exportador GLB requiere el mundo completo en la misma llamada.
+export function mundo(...args){
+ const trabajo=montarMundo(...args)
+ let paso
+ do{paso=trabajo.next()}while(!paso.done)
+ return paso.value
+}
+export function* montarMundo(renderer,scene,camera,eco){
+ yield [48,'Entre los pinos…']
  const sun=new T.DirectionalLight(),hemi=new T.HemisphereLight('#fff','#fff',1.65),rim=new T.DirectionalLight('#fff4d8',.42)
  rim.position.set(6,3,4)
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -354,11 +362,14 @@ export function mundo(renderer,scene,camera,eco){
  `)
  }
  
+ yield [59,'Trazando las calles…']
  const luzLocal=crearLuzLocal(scene,mat,parts)
  const airy=calado(textura,sol)
  const seleccionar=organizar(scene,mat,airy,renderer)
+ yield [67,'Abriendo los avances…']
  const visibilidadCoches=crearVehiculos(scene,cars,!!renderer.isWebGLRenderer)
  const parcelas=vestirParcelas(scene,renderer)
+ yield [74,'Buscando la flecha de N5…']
  const placas=[],letreros=new Map()
  for(let s of signs){
   if(s.t==='TORRE'||s.t==='CAMPING')continue

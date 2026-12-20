@@ -1,8 +1,9 @@
 {
   "name": "ballena-alegre-viladecans",
   "private": true,
-  "version": "6.37.0",
+  "version": "6.38.0",
   "scripts": {
+    "llegada": "npm run dev && node prueba-llegada.cjs",
     "interfaces": "npm run dev && node prueba-interfaces.cjs && node prueba-interfaces.cjs --tactil",
     "bar": "npm run dev && node prueba-bar.cjs && node prueba-bar.cjs --tactil",
     "trasera": "npm run dev && node prueba-trasera.cjs && node prueba-trasera.cjs --tactil",

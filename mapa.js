@@ -83,9 +83,15 @@ rect([263.25,421.55,25,12.4,-.062],'#26abbd');poly(poolOutline,'#26abbd');rect([
 for(let [x,z] of [[215,387],[587,347]])rect([x,z,8,20],'#e9ac4b')
 const photo=new Image()
 photo.decoding='async'
-function foto(draw){
- if(!photo.src){photo.onload=draw;photo.src='%%AEREA%%'}
- else if(!photo.complete)photo.onload=draw
+function foto(draw,estado){
+ if(photo.naturalWidth)return
+ estado?.('cargando')
+ photo.onload=()=>{estado?.('lista');draw?.()}
+ photo.onerror=()=>{
+  photo.removeAttribute('src')
+  estado?.('fallo')
+ }
+ if(!photo.src)photo.src='%%AEREA%%'
 }
 function base(c,w,h,centerX,centerZ,ratio,photoMode){
  c.save();c.fillStyle='#ded9ad';c.fillRect(0,0,w,h);c.translate(w/2,h/2);c.scale(ratio,ratio);c.translate(-centerX,-centerZ)
@@ -293,7 +299,16 @@ function map(el,p,yaw,sel,select,freePoint){
     center=[238.4,253.4];scale=10.6
    }
    draw();return showPlots
-  },set(id){sel=id;pin=null;if(scale>1.01)center=[here(id).x,here(id).z];draw()},switch(){real=!real;if(real)foto(draw);draw();return real}}
+  },set(id){sel=id;pin=null;if(scale>1.01)center=[here(id).x,here(id).z];draw()},switch(estado){
+   real=!real
+   if(real)foto(draw,s=>{
+    if(!real)return
+    if(s==='fallo')real=false
+    estado?.(s)
+   })
+   draw()
+   return real
+  }}
 }
 return {mini,map,vuelo(){
  if(!photo.src)foto(null)
