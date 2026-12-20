@@ -27,7 +27,7 @@ require('./banco-prueba.cjs')(async({p,ev,sim,key,assert})=>{
  const tomar=async i=>{await click('[data-tomar="'+i+'"]');await click('[data-salir]');await paso(23)}
  const rutas=await ev(()=>{
   const g=([x,z])=>[216+x*Math.cos(.04)-z*Math.sin(.04),207.3+z*Math.cos(.04)+x*Math.sin(.04)]
-  const puntos=[[4.203,5.47],[8.859,-5.54],...['pan','fruta','bebida','helado','desayuno','costa','caja'].map(test.mercado.destino)].map(g)
+  const puntos=[[4.203,5.47],[1.63,-5.54],...['pan','fruta','bebida','helado','desayuno','costa','caja'].map(test.mercado.destino)].map(g)
   let n=0
   for(const a of puntos)for(const b of puntos)if(a!==b&&test.rutaSuper({x:a[0],z:a[1]},b))n++
   return n

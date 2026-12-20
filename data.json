@@ -5649,18 +5649,18 @@
   {
    "id": 3,
    "title": "Supermercado",
-   "x": 206,
-   "z": 208,
+   "x": 216,
+   "z": 207.3,
    "eye": [
-    226,
-    224
+    220.6,
+    223
    ],
    "target": [
-    206,
-    217
+    220,
+    209
    ],
    "ref": 45,
-   "info": "Los escaparates y la marquesina se orientan al camino transversal. Las fotos 148 y 149 documentan las cajas y el horario. Los conductos y los pilares también aparecen en las fotos de 2013. Los pasillos, los toldos, la mercancía y los precios se han recreado para jugar.",
+   "info": "La puerta trasera del súper comunica con el patio. Para situarla se ha adaptado la planta histórica a la cubierta de 2005. Las fotos 148 y 149 documentan las cajas y el horario. Los precios y los pasillos se han recreado para jugar.",
    "level": 1,
    "pics": [
     148,
@@ -6234,9 +6234,9 @@
   },
   {
    "id": 27,
-   "title": "Juegos y discoteca Jonás",
-   "x": 184,
-   "z": 190,
+   "title": "Discoteca Jonás",
+   "x": 164.1,
+   "z": 175.8,
    "eye": [
     164.1,
     188
@@ -6246,14 +6246,12 @@
     179
    ],
    "ref": null,
-   "info": "El recinto de Jonás se ha situado junto al polígono visible en el vuelo, al oeste de los juegos y los billares. La secuencia de edificios se apoya en el antiguo plano de servicios. El uso de esa cubierta es una hipótesis.",
+   "info": "El recinto de Jonás está junto al polígono visible en el vuelo. Su posición exacta sigue siendo una hipótesis.",
    "level": 2,
    "pics": [
-    147,
-    191,
-    138,
-    69,
-    137
+    144,
+    141,
+    146
    ]
   },
   {

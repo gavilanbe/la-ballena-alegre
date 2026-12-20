@@ -2,6 +2,10 @@
 
 [**Jugar en el navegador**](https://gavilanbe.github.io/la-ballena-alegre/) · [Cartucho de gavilanbe 64](https://gavilanbe.github.io/#la-ballena-alegre) · [Plano del camping](https://gavilanbe.github.io/la-ballena-alegre/plano.html) · [Radio Ballena](https://gavilanbe.github.io/la-ballena-alegre/radio.html)
 
+[**El patio detrás del súper**](https://gavilanbe.github.io/la-ballena-alegre/#patio) · [Recreativos](https://gavilanbe.github.io/la-ballena-alegre/#juegos) · [Billar](https://gavilanbe.github.io/la-ballena-alegre/#billar) · [Locutorio](https://gavilanbe.github.io/la-ballena-alegre/#locutorio) · [Teléfono](https://gavilanbe.github.io/la-ballena-alegre/#telefono)
+
+Pulsa **I** en el patio para ver el plano de los porches. La figura 60 del estudio de Luna Martich orienta la planta histórica y la foto 147 reúne el billar con los futbolines y las máquinas. La colocación de los locales en el verano de 2005 es aproximada. La llamada y el taller de dibujo son actividades ficticias sin conexión externa.
+
 [**Hacer la compra con Anahí**](https://gavilanbe.github.io/la-ballena-alegre/#super) · [El supermercado antes y ahora](https://gavilanbe.github.io/la-ballena-alegre/supermercado.html)
 
 Usa **E** o toca el botón para entrar y comprar. **H** abre la cesta y permite ir a cada sección. Compra libremente o haz los tres recados, pasa por caja y guarda el tique ilustrado. Las fotos 148 y 149 orientan las cajas y el horario. Los precios, los recados y los pasillos sin documentar son una recreación.
@@ -40,7 +44,7 @@ Abre **Radio Ballena** con **N**. En **Efectos** puedes escuchar las voces de lo
 
 [Noa en recepción](https://gavilanbe.github.io/la-ballena-alegre/#vecino=noa) mira hacia la barrera cuando habla del autobús. En Levante, [Jan](https://gavilanbe.github.io/la-ballena-alegre/#vecino=jan) marca en silencio tu elección antes de hacer sonar las cucharillas. Para ver a Àlex con la bolsa de pan, cruza N5. Si pasas por delante de Roc, fíjate en cómo frena con los vasos.
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.27.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.28.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 

@@ -1,3 +1,4 @@
+import {salidaPatio} from './patio.js'
 import * as T from 'three'
 import {articulos,dinero} from './surtido.js'
 
@@ -291,7 +292,7 @@ export function equiparMercado({box,cyl,obj,block,frame,hit,quad,beam,canvas,gla
   box(6.245,1.485,z+.167,.453,.83,.035,oscuro)
  }
  // Quitamiedos y suelo acanalado de ambos pasos.
- for(const [x,z] of [[4.203,6.419],[8.859,-6.387]]){
+ for(const [x,z] of [[4.203,6.419],[salidaPatio,-6.387]]){
   box(x,.092,z,2.227,.016,1.116,0x274947)
   for(let k=-8;k<=8;k++)box(x+k*.126,.103,z,.054,.009,1.057,0x39615a)
  }

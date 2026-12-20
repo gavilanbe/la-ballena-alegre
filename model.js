@@ -18,6 +18,7 @@ export const poolOutline=[[307,435],[307.7,431],[311,424],[315,420],[321,417],[3
 export const courts=[[360,148,34,32,-.44],[555,43,43,66,-.16]]
 export const altos=[],buildings=[],cabins=[],vans=[],forest=[],signs=[]
 const pi=Math.PI,sin=Math.sin,cos=Math.cos,atan=Math.atan2
+import {pinosPatio} from './patio.js'
 let seed=418
 function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const rr=(a,b)=>a+(b-a)*rand(),pick=a=>a[Math.floor(rand()*a.length)]
@@ -754,10 +755,12 @@ function pine(x,z,s=1){
  }
  })
 }
+for(const [x,z,s] of pinosPatio)pine(x,z,s)
 seed=5357
 for(let [x,z,s] of copas){if(x===141.5&&z===217.5)x=143.1;
  if(!clear(x,z,.85)||x>440&&x<480&&z>155&&z<195||x>511&&z<141&&x>521||x>343&&x<405&&z<140)continue
- pine(x,z,s)
+ // El pino despeja el nuevo locutorio sin cambiar la secuencia del resto del bosque.
+ pine(x,x===194.5&&z===172.5?168.727:z,s)
 }
 for(let z of [354,374,402,425])for(let x=310;x<=520;x+=10)if(clear(x,z,1.3))pine(x,z,.38)
 for(let [x,z] of [[256.1,232],[249,235],[242.6,234.7],[241.4,230.3],[225,191],[246,236],[221,186],[236.7,231.7],[225,197]])if(clearMark(x,z))pine(x,z,.93)

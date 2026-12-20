@@ -2,6 +2,7 @@
 // dx,dz queda dentro del local. La perpendicular pasa por puertaX,puertaZ.
 // En los bloques con escalinata el cruce empieza ya en el porche cubierto.
 const {PI,cos,sin,abs}=Math
+import {sala,ciber,salidaPatio,porches} from './patio.js'
 export const entradas=[]
 function lugar(X,Z,a,grupo){
  const c=cos(a),s=sin(a)
@@ -18,10 +19,9 @@ recepcion('Recepción',2.992,0,2.499,1.51,1.82)
 recepcion('Prensa y regalos',9.813,0,2.375)
 const mercado=lugar(216,207.3,.04,'supermercado')
 mercado('Supermercado',4.203,7.1,2.341,1.37,1.63)
-mercado('Supermercado',8.859,-7.1,2.427,1.38,1.56,PI)
-lugar(191.826,187.134,0,'juegos')('Recreativos',.921,7.1,2.458)
-lugar(184.361,206.063,.04,'internet')('Locutorio',0,7.091,2.472)
-lugar(210.444,190.5,-PI/2,'billares')('Billares',0,0,2.489)
+mercado('Supermercado',salidaPatio,-7.1,2.427,1.38,1.56,PI)
+lugar(...sala,'juegos')('Recreativos y billar',.921,7.1,2.458)
+lugar(...ciber,'internet')('Locutorio',0,3.93,2.44)
 lugar(197.393,206.557,.04,'oficina')('Oficina técnica',5.169,7.1,2.436)
 lugar(215.624,177.655,0,'botiquin')('Botiquín',2.336,3.742,2.154)
 lugar(164.1,181.1,0,'jonas')('Discoteca Jonás',0,0,2.531)
@@ -93,15 +93,14 @@ const fijos=[
 ]
 const bajos=[
  [248.5,212.5,PI/2,25.5,11.5,2.921],[216,207.3,.04,22.9,14.7,3.05],
- [191.826,187.134,0,15.46,14.7,3.03],[184.361,206.063,.04,11.55,14.7,3.03],
- [204.919,190.5,-PI/2,14.9,11.55,2.95],[197.393,206.557,.04,15.46,14.7,3.035],
+ [...sala,15.46,14.7,3.03],[...ciber,13.4,8.35,3.03],
+ [197.393,206.557,.04,15.46,14.7,3.035],
  [215.624,177.655,0,12.46,7.99,2.88],[164.1,175.782,0,14.9,11.1,3.13],
  [313.043,391.019,-.43,6.8,7.98,2.416],
  [141,292,-.11,25.75,15.02,2.89],[241,361.69,PI-.077,18.56,7.79,2.477],
  [293,251,-.09,20.05,15.97,2.942],[413,324,.03,15.7,24.96,2.86],
  [468,174,PI-.03,19.89,29.57,2.94],[581,313.23,.991,17,13.01,2.518],
- [212.154,190.532,-PI/2,14.756,3.24,2.95],[216.298,182.615,0,13.07,2.36,2.92],
- [182.974,187.103,PI/2,14.221,2.449,2.94],[241.744,221.362,PI/2,7.23,2.469,3.07]
+ ...porches.map(p=>[...p,3.088]),[177.976,190.202,PI/2,15.1,2.45,2.94],[241.744,221.362,PI/2,7.23,2.469,3.07]
 ]
 function planos(lista){
  return lista.map(([x,z,a,w,d,h])=>({x,z,c:cos(a),s:sin(a),w:w*.5,d:d*.5,h}))
@@ -166,8 +165,8 @@ export function limiteDintel(eye,end){
 }
 
 // El oyente comparte el volumen de los interiores con la cámara.
-const recintosSonoros=[...bajosCamara.slice(0,15),...fijosCamara]
-const nombreRecinto=['recepcion','supermercado','juegos','internet','billares','oficina','botiquin','jonas','chale','wc1','wc2','wc3','wc4','wc5','wc6','comedor','autoservicio','bar','comedor','bar']
+const recintosSonoros=[...bajosCamara.slice(0,14),...fijosCamara]
+const nombreRecinto=['recepcion','supermercado','juegos','internet','oficina','botiquin','jonas','chale','wc1','wc2','wc3','wc4','wc5','wc6','comedor','autoservicio','bar','comedor','bar']
 export function recintoSonoro(x,y,z){
  for(let i=0;i<recintosSonoros.length;i++){
   const r=recintosSonoros[i],u=x-r.x,v=z-r.z

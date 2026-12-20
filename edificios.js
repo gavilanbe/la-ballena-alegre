@@ -1,3 +1,4 @@
+import {sala,ciber,salidaPatio,futbolines,billares,pcs,porches} from './patio.js'
 import {equiparMercado} from './mercado.js'
 import {aparcamiento} from './motos.js'
 import {tapaVista} from './entradas.js'
@@ -447,6 +448,24 @@ export function crearEdificios(scene){
     for(let j=0;j<7;j++)box(-11.98+j*.618,3.057,.969,.051,.157,2.141,alum);
     // Imágenes 68, 137 y 140. Módulo de acero bajo la visera de la esquina.
     for(const x of [-9.059,-7.719])ac(x,2.526,.306);
+    // El icono del teléfono está en el grupo de recepción de la foto 138.
+    frame(-8.026,.344,0,()=>{
+      box(0,1.435,0,.685,1.44,.207,0x245d91)
+      box(0,1.381,.138,.465,.898,.17,alum)
+      box(.054,1.632,.234,.236,.093,.017,dark)
+      box(.054,1.632,.246,.199,.063,.012,0x8dbd83)
+      for(const s of [-1,1]){
+        box(s*.337,1.511,.174,.022,1.291,.57,sky,0,0,0,glass)
+        box(s*.334,1.509,.454,.034,1.305,.03,blue)
+        obj('bulb',-.158,1.468+s*.195,.269,.121,.133,.123,0x173554)
+      }
+      box(-.162,1.471,.301,.076,.33,.083,blue)
+      for(let i=0;i<3;i++)for(let j=0;j<4;j++)box(.011+i*.056,1.479-j*.06,.229,.044,.036,.027,dark)
+      for(let i=0;i<22;i++)cyl(-.079+.089*cos(i*.154),1.262-.292*sin(.149*i),.249,.012,.053,iron,0,-i*.149)
+      box(0,.84,.226,.706,.041,.506,alum)
+      label(0,1.996,.122,.616,.177,'TELÉFONO',blue,white)
+      hit(0,.185,.739,.612,2.131)
+    })
     box(-7.153,1.646,.133,.336,.626,.279,red);
     box(-7.153,1.619,.285,.23,.347,.024,0x9a372a);
     box(1.938,2.84,.447,.058,.788,.709,blue);
@@ -675,11 +694,13 @@ export function crearEdificios(scene){
     block(8.296,7.1,5.69,.2,3.356,brick);bricks(8.296,7.205,5.69,3.356);
     windowRow(11.15,-1.45,11.31,7,-pi/2,.654);
     block(11.15,5.66,.196,2.9,3.3,brick);bricks(11.253,5.66,2.9,3.29,-pi/2);
-    block(-1.761,-7.1,18.769,.18,3.29,brick);bricks(-1.761,-7.2,18.769,3.29,pi);
-    tiles(6.109,-7.205,3.883,1.861,pi);
-    door(8.859,-7.1,2.427,pi);
-    windowRow(10.609,-7.1,1.076,1,pi);
-    label(8.863,2.925,-7.357,2.898,.406,'SUPERMERCADO',lemon,0x382a1b,pi,undefined,418);
+    // El segundo acceso daba al porche en la planta histórica (fig. 60).
+    // Adaptación al perímetro de la nave roja de 2005.
+    block(-5.389,-7.1,11.522,.18,3.29,brick);bricks(-5.389,-7.2,11.522,3.29,pi);
+    tiles(-1.583,-7.205,3.881,1.861,pi);
+    door(salidaPatio,-7.1,2.427,pi);
+    windowRow(7.021,-7.1,8.258,6,pi,.45);
+    label(salidaPatio,2.902,-7.353,2.897,.403,'SUPERMERCADO',lemon,0x382a1b,pi,undefined,418);
     box(4.203,2.925,7.281,3.825,.579,.133,alum);
     label(4.203,2.925,7.356,3.748,.505,'SUPERMERCADO',blue,white,0,undefined,443);
     for(const s of [-1,1]){
@@ -700,18 +721,18 @@ export function crearEdificios(scene){
     }
     label(8.343,1.865,7.236,2.834,.577,'PA DEL DIA   ·   PAN',cream,wood)
     label(8.345,1.463,7.24,2.831,.231,'8.30 – 13.30    /    17 – 20',blue,white)
-    label(10.59,1.694,-7.315,.792,.937,'horario',ivoryColor,blue,pi,times,210);
-    label(6.697,1.77,-7.239,.427,.498,'OPEN\nABIERTO',white,red,pi);
+    label(3.604,1.694,-7.315,.792,.937,'horario',ivoryColor,blue,pi,times,210);
+    label(-.536,1.77,-7.239,.427,.498,'OPEN\nABIERTO',white,red,pi);
     for(let i=0;i<9;i++){
       const x=-10.371+i*1.416;
       cyl(x,1.337,7.152,.156,.02,white,pi/2);
       cyl(x,1.337,7.168,.082,.016,blue,pi/2);
     }
     for(const x of [-10.91,3.007,5.393,10.94])mullion(x,7.174);
-    for(const x of [-10.963,-4.65,.923,6.37,11.117])mullion(x,-7.141);
+    for(const x of [-10.963,-4.65,.348,2.909,11.117])mullion(x,-7.141);
     for(const z of [-5.832,-1.86,2.049,6.32])mullion(11.191,z);
     railing(13.176,-.655,9.447,pi/2);
-    plant(11.78,-7.463,.565);plant(6.864,-7.697,.72);plant(2.223,7.615,.94);plant(5.98,7.667,.96);
+    plant(11.78,-7.463,.565);plant(-.647,-7.697,.72);plant(2.223,7.615,.94);plant(5.98,7.667,.96);
     // Panadería, bebidas, tres cajas turquesa, cestas, carros y lineales.
     for(let j=0;j<3;j++)checkout(7.936,-2.613+j*2.176,3-j);
     trolley(10.467,-5.736);
@@ -870,7 +891,7 @@ export function crearEdificios(scene){
   }
   function juegos(){
     floor(0,0,14.971,14.2,0xa96850,1.52);
-    floor(0,8.48,14.972,2.756,0xdac6a6,1.148,.074);
+    floor(0,8.48,14.972,2.756,0xdac6a6,1.148,.077);
     metalRoof(0,0,14.961,14.2,3.546,0xab9e8e);
     block(0,-7.062,14.958,.157,3.286,dark);
     bricks(0,-7.147,14.958,3.281,pi);
@@ -901,7 +922,7 @@ export function crearEdificios(scene){
     for(let j=0;j<6;j++)arcade(-5.344+j*1.015,-6.301,j>2?1:0);
     for(let j=0;j<4;j++)arcade(-6.839,-2.253+1.106*j,1,-pi/2);
     for(let j=0;j<3;j++)arcade(6.612,-4.053+1.055*j,j===1?0:1,pi/2);
-    for(const z of [-1.471,1.348,4.419])futbolin(4.237,z,.026);
+    for(const z of futbolines)futbolin(4.237,z,.026);
     // Pinball junto al futbolín.
     frame(3.793,-5.431,0,()=>{
       for(const s of [-1,1])for(const k of [-1,1])box(s*.306,.48,k*.552,.086,.895,.087,metal);
@@ -912,45 +933,91 @@ export function crearEdificios(scene){
       for(const [x,z] of [[-.147,-.131],[.171,-.28],[-.176,.252]])cyl(x,1.178-z*.118,z,.087,.048,red);
       hit(0,0,.769,1.495,1.659);
     });
-    poolTable(-3.099,-1.298);poolTable(-3.099,2.726);
+    for(const z of billares){
+      poolTable(-3.099,z)
+      for(let k=-1;k<=1;k++)obj('cup',-3.099+k*.468,2.203,z,.435,.229,.435,teal,0,pi)
+      box(-3.099,2.348,z,1.266,.057,.063,teal)
+      for(const s of [-1,1])cyl(-3.099+s*.476,2.833,z,.012,.931,metal)
+    }
+    for(let i=0;i<8;i++)cyl(-7.176,1.014,2.276+i*.11,.019,1.85,oak,0,-.116)
+    for(const y of [.264,1.507])box(-7.148,y,2.657,.279,.091,1.113,wood)
+    hit(-7.124,2.657,.27,1.108,1.941)
     bench(-6.847,3.773,2.881,-pi/2);
     plant(-6.813,6.449,.948);plant(6.631,6.349,.933);
     label(-1.215,2.38,-6.786,3.247,.404,'SALA  RECREATIVA',dark,white);
     label(6.837,1.317,7.167,.621,.888,'FÚTBOL\n★\nVERANO\n2005',red,lemon);
   }
-  frame(191.826,187.134,0,juegos);
+  frame(...sala,juegos);
 
-  // Locutorio con la mesa doble de ordenadores de sobremesa.
-  frame(184.361,206.063,.04,()=>{
-    metalRoof(0,0,11.02,14.2,3.522,0x9d8c78);
-    floor(0,0,11.04,14.2,0xc28358,1.49);
-    block(-5.521,0,.164,14.201,3.319,brick);
-    bricks(-5.612,0,14.201,3.294,pi/2);
-    block(0,-7.081,11.031,.163,3.231,oak);
-    block(-3.41,7.091,4.224,.156,3.246,brick);
-    bricks(-3.41,7.174,4.224,3.209);
-    door(0,7.091,2.472);windowRow(3.407,7.091,4.213,3,0,.448);
-    tiles(5.36,0,14.17,2.219,pi/2);
-    label(0,2.908,7.148,2.877,.408,'@   INTERNET',blue,white);
-    for(let row=0;row<2;row++){
-      const dz=-3.441+row*6.02;
-      block(0,dz,6.736,1.441,.705,beige);
-      box(0,.811,dz,6.928,.078,1.481,oak);
-      box(0,1.218,dz,6.789,.089,.203,beige);
-      for(let j=0;j<5;j++)for(const s of [-1,1]){
-        const x=(j-2)*1.232;
-        crt(x,dz+s*.295,.85,s<0?pi:0);
-        box(x+s*.413,1.077,dz+s*.287,.207,.445,.459,dark);
-        const c=j%3===0?cream:blue;
-        box(x,.532,dz+s*1.084,.482,.065,.478,c);
-        box(x,.787,dz+s*1.277,.488,.467,.071,c,0,.196*s);
-        for(const k of [-1,1])box(x+k*.194,.281,dz+s*1.094,.056,.465,.396,c);
-      }
-      hit(0,dz,6.911,1.478,1.49);
-      for(const s of [-1,1])for(let j=-2;j<=2;j++)hit(j*1.232,dz+s*1.086,.461,.469,1.034);
+  // Local pequeño al otro lado de la galería. El folleto de 2004 enumera
+  // Internet, pero ni las tarifas ni los puestos se han podido documentar.
+  frame(...ciber,()=>{
+    const w=12.9,d=7.86
+    floor(0,0,w,d,0xcb996c,1.34)
+    metalRoof(0,0,w,d,3.519,0xb3a99a)
+    block(0,-3.93,w,.17,3.32,brick);bricks(0,-4.019,w,3.29,pi)
+    for(const s of [-1,1]){
+      block(s*6.45,0,.153,d,3.314,brick)
+      bricks(s*6.535,0,d,3.29,-s*pi/2)
+      tiles(s*6.366,0,d,1.199,s*pi/2)
+      windowRow(s*3.86,3.93,5.18,4,0,.61)
     }
-    bench(4.855,.029,2.66,pi/2);
+    door(0,3.93,2.44)
+    box(0,2.893,4.034,4.24,.524,.116,blue)
+    label(0,2.889,4.102,4.132,.43,'LOCUTORIO   ·   INTERNET',blue,white,0,null,343)
+    for(const x of [-4.91,4.87])label(x,1.47,4.017,.613,.6,'@',blue,white)
+    // Ventanas altas, regleta de enchufes y tablones por puesto.
+    box(0,1.453,-3.794,12.746,2.75,.132,0xeee2be)
+    for(let i=0;i<8;i++){
+      const x=-5.473+i*1.564
+      box(x,2.882,-3.741,1.518,.582,.089,0x9eaead)
+      box(x+.785,2.826,-3.681,.071,.791,.048,white)
+    }
+    box(0,2.551,-3.668,12.802,.077,.139,white)
+    box(0,1.025,-3.665,12.11,.12,.08,metal)
+    box(-.15,.815,-3.109,11.488,.084,1.066,0xc49163)
+    hit(-.15,-3.109,11.55,1.07,1.421)
+    pcs.forEach((x,i)=>{
+      const s=i%2===0?1:-1
+      box(x-.8,.427,-3.107,.046,.733,.968,wood)
+      box(x-.8,1.116,-3.236,.03,.587,.815,0x85b1b1)
+      box(x-.8,1.412,-3.237,.054,.063,.831,alum)
+      crt(x-.15,-3.241,.862)
+      label(x-.15,1.127,-3.006,.32,.222,'PC '+(i+1),blue,white,0,(g,w,h)=>{
+        g.fillStyle=['#1573a0','#1b7769','#21407d'][i%3];g.fillRect(0,0,w,h)
+        g.fillStyle='#bad6d3';g.fillRect(0,h-4,w,4)
+        g.fillStyle='#f9cd58';for(let j=0;j<3;j++)g.fillRect(4,4+j*10,6,6)
+        g.fillStyle='#fff9de';g.textAlign='center';g.font='bold 17px monospace';g.fillText('0'+(i+1),w*.58,h*.63)
+      },86)
+      box(x+.409,1.093,-3.293,.219,.456,.483,0xe2d6be)
+      for(let j=0;j<2;j++)box(x+.409,1.242-j*.057,-3.045,.159,.02,.018,iron)
+      box(x+.412,1.094,-3.041,.033,.033,.012,teal)
+      box(x+.411,.935,-3.041,.127,.057,.014,alum)
+      for(let j=0;j<3;j++)box(x-.147,.908,-2.974+.033*j,.393,.013,.024,0xefede3)
+      // Sillas azules con patas y respaldo curvo, sin ocupar el pasillo.
+      frame(x-.06,-2.138+.102*s,.084*s,()=>{
+        box(0,.531,0,.489,.071,.477,blue)
+        box(0,.789,.235,.482,.389,.072,0x2a7083,0,.103)
+        for(const lado of [-1,1]){
+          cyl(lado*.19,.314,.184,.023,.47,metal,0,lado*.096)
+          cyl(lado*.19,.314,-.184,.023,.47,metal,0,lado*.096)
+          cyl(lado*.19,.679,.231,.019,.356,metal)
+        }
+        hit(0,0,.486,.487,1.032)
+      })
+    })
+    box(5.54,.456,-3.123,.059,.762,.956,wood)
+    label(-1.088,2.077,-3.633,3.168,.352,'@    PUNT INTERNET',teal,white)
+    // Mostrador y expositor de tarjetas de conexión.
+    block(-4.489,1.197,2.873,.622,.914,wood)
+    box(-4.485,1.026,1.207,2.966,.083,.792,beige)
+    crt(-4.941,1.25,1.07,pi)
+    for(let j=0;j<6;j++)box(-4.248+j*.175,1.194,1.243,.152,.219,.023,[teal,lemon,blue][j%3],0,-.17)
+    label(-4.463,.672,1.516,1.592,.29,'TARJETAS',teal,white)
+    bench(5.941,1.325,2.8,pi/2);plant(5.671,3.213,.886)
+    plant(2.675,3.328,.758);ac(-4.217,2.134,-3.367)
   });
+
   // Almacén, botiquín de ladrillo bajo y cobertizo lineal.
   block(141,186,4.6,27,3,0xa99272,.09);
   frame(141,186,.09,()=>{
@@ -970,13 +1037,12 @@ export function crearEdificios(scene){
     }
   });
   // La lámina 60 de la memoria de arquitectura documenta el patio y la pérgola.
-  // El plano de 2001 coloca juegos y billares en la hilera norte, con la farmacia al este.
   // La forma del lugar se conserva como hipótesis en las zonas tapadas por copas.
-  function porche(x,z,w,d,a=0,h=3.102,open=false){
+  function porche(x,z,w,d,a=0,h=3.102,open=false,apoyos=true){
     frame(x,z,a,()=>{
       const k=Math.ceil(w/4.55) | 1; // Mantener libre el eje de acceso.
       floor(0,0,w,d,0xdac6a6,1.301,.075);
-      for(let j=0;j<=k;j++){
+      for(let j=0;apoyos&&j<=k;j++){
         const u=(j/k-.5)*(w-.206);
         mullion(u,d/2-.155,h-.099);
         hit(u,d/2-.155,.144,.144,h-.076);
@@ -1005,40 +1071,7 @@ export function crearEdificios(scene){
       }
     });
   }
-  // Ala de los billares con el acceso hacia la plaza. Vitrinas al patio.
-  frame(210.444,190.5,-pi/2,()=>{
-    floor(0,-5.511,14.4,11.02,0xb37951);
-    metalRoof(0,-5.525,14.4,11.05,3.456,0xa99c82);
-    block(0,-11.016,14.4,.131,3.272,cream);
-    for(const s of [-1,1]){
-      block(s*7.2,-5.519,.156,11.08,3.312,brick);
-      bricks(s*7.287,-5.502,11.104,3.229,-s*pi/2);
-      tiles(s*7.114,-5.529,11,1.879,s*pi/2);
-      windowRow(s*4.235,0,5.909,5,0);
-      for(let j=0;j<4;j++){
-        const u=s*(1.788+1.172*j);
-        cyl(u,1.31,.085,.141,.02,white,pi/2);
-        cyl(u,1.31,.102,.069,.021,blue,pi/2);
-      }
-    }
-    door(0,0,2.489);
-    label(0,2.695,.124,2.372,.262,'BILLARES   ·   JUEGOS',blue,white);
-    for(const j of [0,1,2]){
-      const z=-(3+j*3.09);
-      for(const s of [-1,1]){
-        const x=s*3.412;
-        poolTable(x,z);
-        cyl(x,2.766,z,.009,.683,metal);
-        for(const k of [-1,0,1])obj('cup',x+k*.524,2.401,z,.45,.215,.45,teal,0,pi);
-        box(x,2.482,z,1.266,.057,.063,teal);
-      }
-    }
-    for(const x of [-4.431,-1.126,2.22,5.446])bench(x,-10.239,2.252,0);
-    for(let i=0;i<10;i++)box(-.1,1.03,-9.376+i*.116,.066,1.884,.036,oak,0,0,.172);
-    box(-.1,.569,-8.805,.158,.066,1.373,wood);
-    hit(-.1,-8.788,.228,1.358,1.986);
-    for(const x of [-6.639,6.639])plant(x,.758,1.218);
-  });
+  // Los billares están dentro de la sala de la foto 147.
   // Ala comercial que aparece en el vuelo de 2005, bajo la cubierta rojiza.
   frame(197.393,206.557,.04,()=>{
     floor(0,0,14.953,14.2,0xe5d2b7);
@@ -1102,17 +1135,6 @@ export function crearEdificios(scene){
     box(-3.336,1.209,.492,.243,.072,.022,teal);box(-3.336,1.209,.492,.072,.235,.022,teal);
     bench(5.241,-.686,2.749,pi/2);
   });
-  porche(212.154,190.532,14.756,3.237,-pi/2,3.232);
-  porche(216.298,182.615,13.07,2.36,0,3.184);
-  porche(182.974,187.103,14.221,2.449,pi/2,3.199);
-  // Pasillo de servicio al oeste de los juegos. Banco corrido, vigas y huecos altos.
-  for(const z of [182.563,189.551]){
-    block(184.017,z,.471,4.832,.391,brick);
-    box(184.017,.486,z,.501,.093,4.91,0x959387);
-    box(184.251,1.786,z,.077,.542,4.213,0x465954);
-    for(const shift of [-1.04,0,1.04])box(184.196,1.783,z+shift,.085,.624,.054,cream);
-  }
-  for(const z of [180.052,185.212,192.093,194.211])mullion(184.217,z,3.198);
   // Bloque de personal. Su posición en la banda del almacén es orientativa.
   frame(168.915,206.239,.034,()=>{
     const w=19.03;
@@ -1288,7 +1310,71 @@ export function crearEdificios(scene){
     });
   }
   floor(219.426,191.142,17.796,15.224,0xd9cdae,1.627,.073);
-  floor(199.264,196.431,22.603,4.311,0xe4ccab,1.521,.072);
+  // Las cuatro crujías miran a una única abertura. No se repiten pilares
+  // en las esquinas ni se dibuja un techo invisible encima de las copas.
+  floor(204.13,190.51,21.46,18.558,0xdbc692,1.58,.074)
+  floor(194.74,179.891,18.797,2.38,0xdbc692,1.58,.074)
+  floor(217.841,198.896,6.12,2.743,0xdbc692,1.58,.075)
+  for(const [x,z,a,w,d] of porches)porche(x,z,w,d,a,3.346,false,false)
+  for(const [x,z] of [[185.551,181.187],[190.05,181.187],[196.491,179.1],[196.491,181.216],[201.87,181.241],[207.275,181.251],[214.625,185.29],[214.625,192.462],[214.625,195.257],[220.61,197.408],[193.816,195.236],[193.815,199.006],[199.254,199.242],[204.523,199.453],[209.859,199.467]]){
+    mullion(x,z,3.184);hit(x,z,.144,.146)
+  }
+  // Puerta de servicio y pequeños respiraderos en el muro del almacén.
+  frame(197.393,206.557,.04,()=>{
+    box(-1.215,1.28,-7.201,1.568,2.426,.061,white)
+    for(const s of [-1,1]){
+      const x=-1.215+s*.369
+      box(x,1.28,-7.239,.718,2.359,.044,0x597877)
+      for(let j=0;j<14;j++)box(x,1.382+j*.066,-7.274,.602,.062,.047,0x80a29a,0,.224)
+      box(x-s*.281,1.126,-7.31,.044,.135,.053,metal)
+    }
+    label(-1.211,2.694,-7.203,1.337,.198,'ALMACÉN',teal,white,pi)
+    for(let j=0;j<3;j++){
+      const x=1.42+j*1.795
+      box(x,2.388,-7.201,1.46,.661,.07,cream)
+      box(x,2.388,-7.245,1.337,.544,.041,0x476465)
+      for(const s of [-1,0,1])box(x+.402*s,2.388,-7.273,.041,.568,.037,white)
+      box(x,2.134,-7.316,1.479,.064,.186,white)
+    }
+  })
+  for(const [x,z] of [[196.17,189.31],[196.17,195.77],[209.28,183.423],[213.11,190.24],[217.8,198.589],[192.01,180.093]]){
+    box(x,3.179,z,1.384,.081,.217,alum)
+    for(const s of [-1,1])beam(x,3.128,z+s*.056,1.301,.029,.04,0xfffaeb)
+  }
+  for(const x of [198.76,209.86]){
+    for(const z of [185.276,190.23,195.245]){
+      mullion(x,z,3.183);hit(x,z,.176,.176)
+    }
+  }
+  for(const z of [185.276,195.245]){mullion(204.31,z,3.183);hit(204.31,z,.176,.176)}
+  // Jardín permeable y bordillo de piedra, malla baja como en la foto 139.
+  floor(204.31,190.27,10.687,9.52,0xb3976a,5.2,.079)
+  for(const s of [-1,1]){
+    for(const x of [201.074,207.544])arriate(x,190.27+4.281*s,3.813,.713)
+    for(const z of [187.506,193.017])arriate(204.31+4.914*s,z,2.796,.704,pi/2)
+  }
+  for(let i=0;i<115;i++){
+    const x=199.862+rnd()*8.823,z=186.447+rnd()*7.632
+    box(x,.087,z,.04+.156*rnd(),.011,.023,[0x845431,0x9b682d,0xc4985f][i%3],i)
+    if(i%11===0)obj('bulb',x,.13,z,.096,.084,.162,wood,i)
+  }
+  for(const [x,z,a] of [[201.125,184.278,pi],[207.584,196.256,0],[198.447,193.06,pi/2],[210.523,187.614,-pi/2]]){
+    bench(x,z,2.254,a)
+  }
+  // Señales en las dos fachadas que dan al patio.
+  label(210.045,2.578,197.327,2.54,.389,'←   RECREATIVOS',blue,white,-pi/2)
+  label(209.928,2.578,197.327,2.54,.389,'SUPERMERCADO   →',blue,white,pi/2)
+  box(209.987,2.58,197.327,.098,.456,2.631,blue)
+  for(const s of [-1,1])cyl(209.991,2.996,197.327+s*1.04,.018,.438,metal)
+  // Corredor de servicio en la cara opuesta de la sala.
+  porche(177.976,190.202,15.1,2.445,pi/2,3.185)
+  for(const z of [185.469,192.65]){
+    block(178.884,z,.471,4.832,.391,brick)
+    box(178.884,.486,z,.501,.093,4.91,0x959387)
+    box(179.042,1.786,z,.077,.542,4.213,0x465954)
+    for(const shift of [-1.04,0,1.04])box(178.97,1.783,z+shift,.085,.624,.054,cream)
+  }
+
   for(const [x,z,a] of [[218.774,194.851,.011],[219.132,190.772,-.036],[219.799,186.45,.055],[215.571,196.581,pi/2]])ping(x,z,a);
   for(const [x,z] of [[181.823,216.794],[194.414,218.582],[216.066,218.193],[217.141,192.853],[216.362,186.276],[223.467,193.799]]){
     cyl(x,1.77,z,.051,3.385,alum);

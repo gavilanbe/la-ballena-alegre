@@ -13,7 +13,7 @@ const fotos=[
  ['cajas','Las tres cajas turquesa','La foto 148 sirvió de guía para las cajas en fila, las cestas verdes y los carritos.'],
  ['pago','La caja de Mireia','En la partida puedes poner la compra en la cinta de la caja 2, ver cómo se suma y guardar el tique de julio de 2005.'],
  ['lateral','Al otro lado del cristal','La luz del lateral acristalado llega hasta los expositores de las cajas y el pasillo de los helados.'],
- ['calle','Desde la calle lateral','También puedes entrar por esta puerta. Al fondo se ven las cestas y los carros.'],
+ ['calle','Desde el patio','La entrada trasera se ha orientado hacia el porche. A la derecha de la foto del juego anterior se ve el antiguo acceso, más próximo al control.'],
  ['horario','El horario de verano','La foto 149 guio el rótulo de la entrada secundaria. El montante deja ahora todo el horario a la vista.']
 ].map(([k,t,d])=>[t,d,foto(k,'antes'),foto(k,'ahora')])
 const html=`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>El supermercado · La Ballena Alegre</title>
@@ -25,7 +25,7 @@ figure{margin:0;position:relative;overflow:hidden;aspect-ratio:16/9;border-radiu
 <div class="mandos"><button id="prev" aria-label="Vista anterior">←</button><select id="lista" aria-label="Elegir vista"></select><button id="next" aria-label="Vista siguiente">→</button></div>
 <figure id="visor"><img id="ahora" alt=""><img id="antes" alt=""><i id="palo"></i><b id="ant">Antes</b><b id="act">Ahora</b><input type="range" min="0" max="100" step="1" value="36" id="corte" aria-label="Porcentaje de la vista anterior"></figure>
 <div class="barra"><button data-c="100">Antes</button><button data-c="50">Comparar</button><button data-c="0">Ahora</button></div>
-<p id="nota" aria-live="polite"></p><footer>Arrastra la línea para comparar dos versiones del juego desde la misma cámara. Las referencias del archivo orientan la reconstrucción. Los pasillos sin documentar, los productos, los precios y los recados se han recreado para jugar.</footer>
+<p id="nota" aria-live="polite"></p><footer>Arrastra la línea para comparar dos versiones del juego. En las dos vistas del acceso trasero la cámara sigue el desplazamiento de la puerta. Las referencias del archivo orientan la reconstrucción. Los pasillos sin documentar, los productos, los precios y los recados se han recreado para jugar.</footer>
 </main><script>
 const vistas=${JSON.stringify(fotos)},el=id=>document.getElementById(id),campo=el('lista'),barra=el('corte')
 vistas.forEach(([t],i)=>campo.add(new Option((i+1)+' / 12   ·   '+t,i)))

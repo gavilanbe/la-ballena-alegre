@@ -1,0 +1,32 @@
+#dialog:is([data-panel=pc],[data-panel=billar],[data-panel=llamada]) #sheet{width:min(94vw,645px);overflow:hidden}
+#dialog:is([data-panel=pc],[data-panel=billar],[data-panel=llamada]) #content{max-height:90dvh;overflow-y:auto;padding:17px 24px 23px}
+#content :is(.pcPatio,.billarPatio,.llamada) h2{margin-bottom:13px;font-size:clamp(23px,5vw,36px)}
+#content :is(.pcPatio,.billarPatio,.llamada) p{font-size:16px;line-height:1.28;margin:10px 0}
+:is(.pcPatio,.billarPatio,.llamada) canvas{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair}
+.ventanaPc{padding:7px;background:#d3d4c6;border:3px outset #eeebcd;box-shadow:0 3px 0 #796c57}
+.ventanaPc>b,.ventanaPc div:first-child{background:linear-gradient(90deg,#194587,#2987ba);color:#fffde8;font:800 16px monospace;display:flex;align-items:center;justify-content:space-between;padding:6px;gap:6px}
+.ventanaPc canvas{margin:6px 0 8px;image-rendering:pixelated;outline:2px inset #c7bca9}
+.ventanaPc canvas:focus-visible{outline:3px solid #ed6445}
+.paletaPc{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+#content .paletaPc button{background:var(--color);height:34px;min-width:0;min-height:0;border-radius:2px;border:2px inset #eee;padding:0;box-shadow:none}
+#content .paletaPc button[aria-pressed=true]{outline:3px solid #142e35;outline-offset:1px}
+.botoneraPc,.billarPatio label{display:flex;gap:7px;align-items:center;justify-content:space-between}
+#content .botoneraPc button,#content .llamada button{font:18px Lilita;padding:11px 12px;color:#16404a;background:#ffe8b1;border-radius:13px;border:2px solid #cfb47a;box-shadow:0 3px #ab925b;flex:1}
+#content .botoneraPc button:last-child,#content .llamada .accionTel{color:#fff9dd;background:#087970;box-shadow:0 3px #014f47;border-color:#09635e}
+#content .botoneraPc button:disabled{opacity:.55}
+.billarPatio label{margin:14px 0 17px;font:18px Lilita}
+.billarPatio input{flex:1;accent-color:#147065}
+#avisoBola{min-height:2.6em}
+.visorTel{border:10px solid #2c5e88;border-width:13px 15px 19px;background:#cbe3ac;padding:19px;border-radius:21px;box-shadow:inset 0 3px 5px #1115,0 5px #1f4062}
+#content .visorTel b,#content .visorTel p{font:700 19px/1.35 monospace;letter-spacing:-.4px;color:#173946}
+.cableTel{width:72px;margin:6px auto 18px;height:7px;background:repeating-linear-gradient(110deg,#11304a 0 4px,transparent 4px 7px)}
+@media(max-width:620px){
+#dialog:is([data-panel=pc],[data-panel=billar],[data-panel=llamada]) #content{padding:17px 11px 19px}
+#content .botoneraPc button,#content .llamada button{font-size:16px;padding:10px 6px}
+.paletaPc{grid-template-columns:repeat(6,1fr);gap:7px}
+.ventanaPc div:first-child{font-size:13px}
+#content .visorTel b,#content .visorTel p{font-size:16px}
+}
+.croquisPatio svg{width:100%;height:auto;max-height:43vh;display:block;margin:10px auto}
+#content .rutasPatio{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:6px auto 19px}
+#content .rutasPatio button{font:17px Lilita;padding:9px 13px;background:#15675d;color:#fff8df;border:2px solid #154b4a;border-radius:12px;box-shadow:0 3px #14464a}

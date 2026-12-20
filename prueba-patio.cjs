@@ -1,0 +1,85 @@
+const fs=require('node:fs'),movil=process.argv.includes('--tactil'),dir=movil?'qa/patio-movil':'qa/patio'
+fs.mkdirSync(dir,{recursive:true})
+require('./banco-prueba.cjs')(async({p,ev,sim,key,assert})=>{
+ await ev(()=>location.hash='patio')
+ await p.reload({timeout:60000})
+ await ev(()=>{test.stop();test.audio.activar(false)})
+ const clic=s=>movil?p.tap(s):p.click(s)
+ const foto=async n=>{
+  await ev(()=>{test.sim(3);test.step(2,1/30)})
+  await p.waitForTimeout(330)
+  const estado=await ev(()=>{
+   const c=document.querySelector('#content')
+   return [test.get().closest,test.get().p.map(x=>+x.toFixed(2)),test.proxima()?.label,test.accion()?.type,document.querySelector('#dialog').hidden?'':document.querySelector('#dialog').dataset.panel,c.scrollWidth-c.clientWidth]
+  })
+  console.log(n,JSON.stringify(estado))
+  assert(estado[1].every(Number.isFinite))
+  if(estado[4])assert(estado[5]<=2)
+  await p.screenshot({path:dir+'/'+n+'.jpg',quality:92})
+ }
+ const pose=async(x,z,a)=>ev(([x,z,a])=>{test.resetPose(x,z,a,.113);test.sim(27);test.proximity()},[x,z,a])
+ const viaje=id=>ev(id=>{test.start(id);test.sim(23);test.proximity()},id)
+ const cruzar=async()=>{
+  assert.equal(await ev(()=>test.proxima()?.type),'door')
+  await clic('#act')
+  const paso=await ev(()=>{
+   let n=0
+   while(test.accion()&&n++<200)test.sim(1,1/30)
+   test.sim(5,1/30);test.step(1,1/30)
+   return [n,test.accion()?.type,test.get().p,test.proxima()?.type]
+  })
+  console.log('Cruce',JSON.stringify(paso))
+  assert(paso[0]>0&&paso[0]<200&&paso[3]==='door')
+ }
+ await sim(30);await foto('patio')
+ const pasos=await ev(()=>{
+  // Dos recorridos libres, sin atravesar el arriate o las fachadas.
+  const entradas=[[217.97,198.83],[194.68,189.279],[191.8,179.98]]
+  const sentido=[[211.88,197.96],[196.42,197.94],[196.42,189.279],[196.42,182.18]]
+  const rutas=[[entradas[0],...sentido.slice(0,3),entradas[1]],[entradas[1],...sentido.slice(2),entradas[2]],[entradas[2],...sentido.slice().reverse(),entradas[0]]]
+  return rutas.map(([[x,z],...puntos])=>test.camino({x,z},puntos)?.length??0)
+ })
+ console.log('Tramos a pie',pasos)
+ assert(pasos.every(n=>n>0))
+ await key('i');await foto('croquis')
+ await clic('[data-patio="37"]');await sim(32);await foto('recreativos');await cruzar();await foto('sala')
+ await cruzar();await sim(12)
+ await viaje(38);await foto('locutorio');await cruzar();await foto('entrada')
+ await cruzar()
+ await pose(217.88,198.8,0);await foto('super');await cruzar();await foto('dentro')
+ assert.equal(await ev(()=>test.get().closest),'Supermercado')
+ await cruzar()
+ await pose(185.02,191.78,0);await foto('mesa')
+ assert.equal(await ev(()=>test.proxima()?.type),'billar')
+ await clic('#act');await foto('billar')
+ await clic('#taco');await p.waitForTimeout(470);await foto('tiro')
+ assert((await p.locator('#tantos').innerText()).includes('Tiros 1'))
+ await clic('#reponer');await key('Escape')
+ await pose(187.37,185.91,Math.PI/2);await foto('futbolin')
+ assert.equal(await ev(()=>test.proxima()?.type),'fut')
+ await clic('#act');await p.locator('#sacar').waitFor();await key('Escape')
+ await pose(181.81,193.04,-Math.PI/2)
+ assert.equal(await ev(()=>test.proxima()?.type),'arcade')
+ await clic('#act');await p.locator('#again').waitFor();await key('Escape')
+ await pose(191.61,173.76,Math.PI);await foto('ordenadores')
+ assert.equal(await ev(()=>test.proxima()?.type),'pc')
+ await clic('#act');await foto('pc')
+ const antes=await ev(()=>document.querySelector('.ventanaPc canvas').toDataURL())
+ await clic('#limpiarPc');await clic('.ventanaPc canvas');await clic('#anteriorPc');await clic('#anteriorPc')
+ assert.equal(await ev(()=>document.querySelector('#anteriorPc').disabled),true)
+ assert.equal((await ev(()=>document.querySelector('.ventanaPc canvas').toDataURL()))===antes,true)
+ await clic('.ventanaPc canvas')
+ const [f]=await Promise.all([p.waitForEvent('download'),clic('#salvarPc')])
+ assert(!(await f.failure()))
+ const copia=await ev(()=>test.prefs.dibujoPatio)
+ assert.equal(copia.length,920)
+ await key('Escape')
+ await pose(241.42,203.987,Math.PI/2);await foto('telefono')
+ assert.equal(await ev(()=>test.proxima()?.type),'llamada')
+ await clic('#act');await clic('.accionTel');await foto('llamada')
+ for(let i=0;i<5;i++)await clic('.accionTel')
+ assert(await ev(()=>document.querySelector('#dialog').hidden))
+ await p.reload({timeout:60000})
+ assert.equal(await ev(()=>test.prefs.dibujoPatio),copia)
+ console.log('OK · accesos, billar, máquinas, futbolín, dibujo, teléfono y recarga',dir)
+},{width:movil?390:1440,height:movil?844:900,touch:movil,semilla:2005})
