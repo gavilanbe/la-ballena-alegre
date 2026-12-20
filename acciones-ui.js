@@ -45,6 +45,7 @@ export function etiquetas(camera,p,acciones,near,act){
 export function titulo(a){
  switch(a.type){
  case 'seat':return 'Levantarse'
+ case 'pagarSuper':return 'Cancelar'
  case 'largo':return 'Parar de nadar'
  case 'route':return 'Detenerse'
  case 'ride':case 'slide':case 'ladder':return 'Cancelar'
@@ -58,6 +59,7 @@ export function fase(a){
  case 'slide':return '¡Al agua!'
  case 'ladder':return a.sale?'Saliendo del agua':'Entrando en el agua'
  case 'largo':return 'Hasta el otro lado · '+Math.ceil(a.resta??a.d)+' m'
+ case 'pagarSuper':return 'Caja 2 · '+(a.importe/100).toFixed(2).replace('.',',')+' €'
  case 'route':return a.e.label
  case 'dance':return 'Verbena de verano'
  default:return ''

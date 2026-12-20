@@ -1,0 +1,74 @@
+/* El toldo de la fachada se repite en los vales de la tienda. */
+.enSuper #controls :is(#goal,#helpkeys,#pistaAmigo){display:none!important}
+#controls #verCesta{position:absolute;top:calc(var(--safe) + 3px);left:54%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:6px 12px;border:2px solid #fff4d8;border-radius:16px;box-shadow:var(--shade);gap:10px;text-align:left}
+#verCesta span{display:grid;gap:3px}
+#verCesta b{font:18px/1 Lilita}
+#verCesta em{font:800 13px/1 Nunito;color:#ffdf88}
+#verCesta svg{width:37px;height:37px}
+#verCesta kbd{background:var(--gold);color:var(--ink);border-radius:8px;font:17px Lilita;padding:4px 8px}
+#dialog[data-panel=super] #sheet{max-width:min(532px,94vw);overflow:hidden;background:#fff8df;border:3px solid #fffdfa}
+#dialog[data-panel=super] #content{padding:0 23px 4px;max-height:min(89dvh,875px);overflow-y:auto;touch-action:pan-y}
+#dialog[data-panel=super] #close{z-index:3}
+.compraSuper{--hoja:#fffdf1;--costura:#e4d6b3;font-size:16px;text-align:left}
+.compraSuper button{white-space:normal;min-height:44px}
+.compraSuper button:focus-visible,#verCesta:focus-visible{outline:3px solid #ec7146;outline-offset:1px}
+.compraSuper button:disabled{opacity:.63;cursor:default}
+.toldoSuper{margin:0 -23px 12px;height:29px;background:repeating-linear-gradient(90deg,#138577 0 29px,#fffbed 29px 58px);box-shadow:inset 0 -7px #1442311c,0 3px #7149131c;mask:radial-gradient(14.5px 12px at 50% 15px,black 98%,transparent) 0 0/29px 29px repeat-x,linear-gradient(black,black) 0 0/100% 16px no-repeat}
+#content .tituloSuper small{font:800 14px/1.26 Nunito;color:var(--sea);letter-spacing:.045em}
+#content .tituloSuper h2{color:var(--ink);font:clamp(25px,5.9vw,36px)/1.07 Lilita;margin:4px 0 14px}
+#content .compraSuper h3{margin:12px 0 9px;font:22px Lilita}
+.listaSuper{margin:13px 0 8px;background:repeating-linear-gradient(0deg,#67a4b628 0 1px,transparent 1px 26px),#fffef4;border-left:4px solid #f08259;border-radius:3px 9px 9px 3px;padding:8px 13px 6px;box-shadow:0 3px 1px #68531f24;font-size:14px;line-height:26px}
+.listaSuper strong{display:flex;align-items:center;font:20px/26px Lilita}
+.listaSuper i{font:800 13px Nunito;margin-left:auto;color:var(--sea)}
+.listaSuper div{display:flex;gap:0 13px;flex-wrap:wrap}
+.listaSuper span{white-space:nowrap}
+.listaSuper .tachado{color:var(--sea);text-decoration:line-through;text-decoration-thickness:2px}
+.generos,.seccionesSuper{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.generos button,.seccionesSuper button{display:flex;flex-direction:column;border-radius:13px;gap:5px;border:2px solid var(--costura);background:var(--hoja);padding:11px 6px;box-shadow:0 3px #dfcfac}
+.generos button[aria-pressed=true],.seccionesSuper button.recomendada{border-color:#36988a;background:#e0f5dd;box-shadow:0 3px #7bb7a4}
+.generos svg{width:87px;height:87px;filter:drop-shadow(0 5px #874d111a);margin:7px auto}
+.generos b{font:20px/1 Lilita}
+.generos span{font-size:17px;color:var(--sea)}
+.generos strong{font:17px Lilita;background:var(--gold);border-radius:8px;padding:7px;width:86%}
+.generos button[aria-pressed=true] strong{background:#18776d;color:white}
+.seccionesSuper{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seccionesSuper button{font:17px Lilita;padding:8px 2px}
+.seccionesSuper svg{width:42px;height:42px}
+.lineasSuper>div,.importeSuper{display:flex;align-items:center;gap:9px;border-bottom:1px dashed #c3ad81;min-height:44px}
+.lineasSuper svg{width:34px;height:34px}
+.lineasSuper span{font-variant-numeric:tabular-nums;margin-left:auto;white-space:nowrap}
+.lineasSuper button{font:27px Lilita;color:#a52c21;width:44px}
+.pieSuper{display:flex;align-items:stretch;justify-content:center;gap:10px;padding:13px 0 14px;position:sticky;bottom:-4px;background:linear-gradient(0deg,#fff8df 85%,transparent)}
+.pieSuper button{border:2px solid #d2bf92;border-radius:13px;box-shadow:0 3px #c7b284;padding:10px 12px;font:18px/1.12 Lilita;background:#fffef0}
+.pieSuper button.principalSuper{background:#13786b;color:#fff9e6;flex:1;border-color:#09635a;box-shadow:0 3px #06483d}
+.ticketSuper{text-align:center}
+.importeSuper{font:23px Lilita;justify-content:space-between;border-top:2px dashed #b6a887;margin-top:8px}
+.selloSuper{border:3px double #b93e22;color:#ab3920;display:inline-block;font:21px Lilita;padding:7px 15px;margin-top:17px;transform:rotate(-3deg);border-radius:9px}
+.barrasSuper{width:185px;height:27px;margin:17px auto 4px;background:repeating-linear-gradient(90deg,#173e42 0 3px,transparent 3px 6px,#173e42 6px 7px,transparent 7px 9px,#173e42 9px 15px,transparent 15px 19px)}
+#content .ticketSuper p,#content .notaSuper{margin:6px auto 3px;color:var(--sea);font-size:14px}
+@media(max-width:1050px){
+ #controls #verCesta{top:calc(var(--safe) + 58px);left:auto;right:13px;transform:none}
+ #verCesta kbd{display:none}
+}
+@media(max-width:680px){
+ #controls #verCesta{top:calc(var(--safe) + 84px);padding:5px 9px;gap:6px}
+ #verCesta svg{width:30px;height:30px}#verCesta b{font-size:16px}#verCesta em{font-size:12px}
+ #dialog[data-panel=super] #content{padding:0 13px 4px;max-height:91dvh}
+ .toldoSuper{margin-inline:-13px}.compraSuper{font-size:14px}
+ .seccionesSuper button,.pieSuper button{font-size:15px}
+ .generos b{font-size:18px}.generos svg{width:64px;height:64px}
+ .listaSuper{padding-inline:8px}.listaSuper strong{font-size:17px}
+ .seccionesSuper svg{height:36px;width:36px}
+}
+@media(max-height:520px){
+ #controls #verCesta{top:var(--safe);left:52%;right:auto;transform:translateX(-50%);padding:4px 9px}
+ #content .tituloSuper h2{font-size:24px;margin:0}
+ .toldoSuper{margin-bottom:3px;height:9px}
+ .compraSuper .generos button{display:grid;grid-template-columns:42px 1fr;gap:3px;padding:5px}
+ .generos svg{width:40px;height:40px;grid-row:span 3}
+ .generos b,.generos strong,.generos span,.pieSuper button{font-size:15px}
+ .generos strong{width:100%;padding:5px}.listaSuper{margin:8px 0;font-size:13px}
+ .seccionesSuper button{flex-direction:row;font-size:15px;gap:3px;padding:3px}.seccionesSuper svg{width:31px;height:31px}
+ .pieSuper{padding:6px 0 10px}
+}
+.ticketSuper .guardarTique{font:17px Lilita;background:transparent;color:#086b61;text-decoration:underline;text-underline-offset:4px;padding:10px 12px;border:0;box-shadow:none}

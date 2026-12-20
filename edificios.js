@@ -1,3 +1,4 @@
+import {equiparMercado} from './mercado.js'
 import {aparcamiento} from './motos.js'
 import {tapaVista} from './entradas.js'
 import {escalonarInstancias,tamano} from './detalle.js'
@@ -614,6 +615,7 @@ export function crearEdificios(scene){
       cyl(.91,1.576,.357,.034,3.012,white);
       box(.91,2.672,.357,.053,.255,.742,white);
       for(const s of [-1,1])label(.91+s*.029,2.672,.357,.711,.218,'CAJA  '+i,white,red,-s*pi/2);
+      if(i===2)return;
       obj('bulb',-.474,1.123,.067,.196,.1,.132,cream);
       box(.055,1.256,-.093,.261,.356,.277,lemon);
       box(.056,1.243,-.093,.267,.115,.281,white);
@@ -653,28 +655,15 @@ export function crearEdificios(scene){
     });
   }
   function times(g,w,h){
-    g.scale(w/220,h/260);
-    g.font='900 23px Arial';g.fillStyle='#153675';g.fillText('SUPERMARKET',13,32);
+    g.scale(w/220,h/260);g.fillStyle='#f3f5de';g.fillRect(0,0,220,260);
+    g.font='900 23px Arial';g.fillStyle='#153675';g.fillText('SUPERMARKET',13,32,196);
     g.font='bold 12px Arial';
     ['OBERT','ABIERTO','OUVERT','OPEN','GEÖFFNET','GEOPEND','APERTO','','DIUMENGE','DOMINGO','DIMANCHE','SUNDAY','SONNTAG','ZONDAG','DOMENICA'].forEach((txt,j)=>g.fillText(txt,24,52+j*13.4));
-    g.fillStyle='#6b3f73';g.fillText('8,30 - 13,30',122,98);g.fillText('17 - 20',134,114);g.fillText('8,30 - 14',131,206);
-  }
-  function freezer(x,z,len){
-    frame(x,z,0,()=>{
-      block(0,0,len,1.082,.679,white);
-      box(0,.799,0,len+.02,.21,1.115,teal);
-      box(0,.936,0,len+.059,.063,1.148,white);
-      for(let j=0;j<Math.ceil(len/.93);j++){
-        let n=Math.ceil(len/.93),p=len*((j+.5)/n-.5);
-        box(p,.98,0,len/n-.082,.03,1.042,mist);
-        box(p,1.005,.381,.201,.026,.057,dark);
-      }
-      for(const s of [-1,1])box(s*len*.5,.977,0,.065,.152,1.11,alum);
-    });
+    g.fillStyle='#c13d2a';g.fillText('8,30 - 13,30',122,98);g.fillText('17 - 20',134,114);g.fillText('8,30 - 14',131,206);
   }
   function shop(){
     const w=22.3,d=14.2;
-    floor(0,0,w,d,0xf6f1dc,1.85);
+    floor(0,0,w,d,0xf6f1dc,1.25);
     floor(0,8.603,w,3.005,0xdec8a1,1.21,.074);
     floor(0,-8.047,w,1.89,0xe5d1b3,1.21,.075);
     floor(12.375,0,2.45,d,0xdac6a6,1.08,.076);
@@ -691,8 +680,27 @@ export function crearEdificios(scene){
     door(8.859,-7.1,2.427,pi);
     windowRow(10.609,-7.1,1.076,1,pi);
     label(8.863,2.925,-7.357,2.898,.406,'SUPERMERCADO',lemon,0x382a1b,pi,undefined,418);
-    label(4.203,2.925,7.336,3.331,.44,'SUPERMERCADO',blue,white,0,undefined,418);
-    label(10.61,1.443,-7.296,.726,.859,'horario',ivoryColor,blue,pi,times,210);
+    box(4.203,2.925,7.281,3.825,.579,.133,alum);
+    label(4.203,2.925,7.356,3.748,.505,'SUPERMERCADO',blue,white,0,undefined,443);
+    for(const s of [-1,1]){
+      const x=4.203+s*1.976;
+      box(x,2.922,7.251,.273,.614,.232,metal);
+      beam(x,2.851,7.389,.217,.322,.058,0xfff3cf)
+    }
+    for(let j=0;j<3;j++){
+      const x=-8.88+j*4.44
+      const t=['PAN   ·   FLECA','FRUTA   ·   FRUITA','HELADOS   ·   GELATS'][j]
+      label(x,2.907,7.232,3.34,.399,t,teal,white)
+      for(let k=0;k<12;k++){
+        const dx=x+(k-5.5)*.367,c=k%2?white:0x1d7f72
+        box(dx,2.725,7.75,.368,.067,1.241,c,0,.373)
+        box(dx,2.433,8.314,.368,.164,.042,c)
+        cyl(dx,2.353,8.314,.182,.047,c,pi/2)
+      }
+    }
+    label(8.343,1.865,7.236,2.834,.577,'PA DEL DIA   ·   PAN',cream,wood)
+    label(8.345,1.463,7.24,2.831,.231,'8.30 – 13.30    /    17 – 20',blue,white)
+    label(10.59,1.694,-7.315,.792,.937,'horario',ivoryColor,blue,pi,times,210);
     label(6.697,1.77,-7.239,.427,.498,'OPEN\nABIERTO',white,red,pi);
     for(let i=0;i<9;i++){
       const x=-10.371+i*1.416;
@@ -700,10 +708,10 @@ export function crearEdificios(scene){
       cyl(x,1.337,7.168,.082,.016,blue,pi/2);
     }
     for(const x of [-10.91,3.007,5.393,10.94])mullion(x,7.174);
-    for(const x of [-10.963,-4.65,.923,6.37,10.8])mullion(x,-7.141);
+    for(const x of [-10.963,-4.65,.923,6.37,11.117])mullion(x,-7.141);
     for(const z of [-5.832,-1.86,2.049,6.32])mullion(11.191,z);
     railing(13.176,-.655,9.447,pi/2);
-    plant(11.329,-7.481,.662);plant(6.864,-7.697,.72);plant(2.223,7.615,.94);plant(5.98,7.667,.96);
+    plant(11.78,-7.463,.565);plant(6.864,-7.697,.72);plant(2.223,7.615,.94);plant(5.98,7.667,.96);
     // Panadería, bebidas, tres cajas turquesa, cestas, carros y lineales.
     for(let j=0;j<3;j++)checkout(7.936,-2.613+j*2.176,3-j);
     trolley(10.467,-5.736);
@@ -713,20 +721,7 @@ export function crearEdificios(scene){
       for(let j=0;j<7;j++)box(x,.305+.055*j,-4.795,.476,.017,.406,0x308662);
       box(x,.691,-4.795,.405,.016,.35,dark);hit(x,-4.795,.486,.417,.71);
     }
-    for(const [j,z] of [-3.491,-.732].entries()){
-      stock(-.889,z,7.098);
-      frame(2.701,z,-pi/2,()=>{
-        label(0,1.633,.001,.932,.431,j?'BEBIDAS':'DESPENSA',teal,white);
-        box(0,.829,.049,.838,1.019,.103,oak);
-        for(let l=0;l<3;l++)for(let k=0;k<4;k++){
-          const x=(k-1.5)*.186, y=.521+.318*l;
-          box(x,y,.155,.16,.241,.124,pick(colors));
-          box(x,y+.002,.221,.112,.058,.02,white);
-        }
-      });
-    }
-    freezer(-.917,2.325,7.161);
-    frame(-9.105,.341,-pi/2,()=>stock(0,0,8.072,4,false));
+    equiparMercado({box,cyl,obj,block,frame,hit,quad,beam,canvas,glass});
     // Carros, cajas y sección auxiliar al fondo de la foto 148.
     frame(-1.551,0,0,()=>{
       block(2.023,6.105,4.413,.716,.726,white);
@@ -746,10 +741,6 @@ export function crearEdificios(scene){
         obj('bulb',u,2.283,6.946,.154,.096,.073,cream);
       }
     });
-    for(let j=0;j<3;j++){
-      const x=5.754;
-      for(let j1=0;j1<5;j1++)box(x,1.04+j1*.154,-2.631+j*2.176,.059,.119,.639,j1%2?lemon:orange);
-    }
     // Lectura compatible con 1994–96. Se conserva la tienda equipada de 2005.
     for(const z of [-4.399,2.046]){
       cyl(0,2.87,z,.136,21.817,0xe3e1d4,0,pi/2);
@@ -768,38 +759,6 @@ export function crearEdificios(scene){
       box(-10.866,2.089,z,.08,.059,1.615,white);
     }
 
-    // Mueble de pan y vitrina.
-    block(-5.389,-6.459,8.785,.92,1.739,oak);
-    label(-5.404,2.253,-6.542,3.295,.378,'FLECA   ·   PAN',wood,cream);
-    for(let i=0;i<20;i++){
-      const x=-9.217+.393*i;
-      obj('bulb',x,1.544,-5.966,.158,.789,.161,0xe1a751,0,-.245,rnd()*.339-.158);
-      obj('bulb',x+.123,1.501,-5.937,.154,.741,.146,0xf0bc73,0,-.225,.085);
-    }
-    block(-6.827,-4.798,5.2,.776,.696,oak);
-    hit(-6.827,-4.798,5.263,.791,1.362);
-    box(-6.827,1.031,-4.798,5.221,.567,.787,0xb4e3e3,0,0,0,glass);
-    box(-6.827,1.336,-4.798,5.302,.069,.817,cream);
-    for(let j=0;j<23;j++)box(-9.243+.218*j,.879,-4.695,.176,.173,.329,pick([white,lemon,red,sky]));
-    for(let j=0;j<4;j++){
-      const x=-9.691+j*2.164;
-      block(x,6.07,2.126,.833,1.944,dark);
-      for(let i=0;i<4;i++){
-        box(x,.369+.43*i,5.612,2.076,.032,.335,white);
-        for(let k=0;k<8;k++){
-          const px=x-.885+.251*k;
-          const c=colors[(j*3+i+Math.floor(k/3))%9];
-          box(px,.546+.43*i,5.617,.142,.295,.154,c);
-          box(px,.577+.43*i,5.526,.142,.095,.023,cream);
-        }
-      }
-      label(x,2.043,5.625,2.074,.234,['AGUA','REFRESCOS','ZUMOS','LÁCTEOS'][j],teal,white,pi);
-    }
-    for(let j=0;j<4;j++){
-      const px=6.881+j*.951;
-      block(px,5.98,.914,.585,2.041,cream);
-      for(let s=0;s<3;s++)box(px-.267+s*.257,1.359,5.578,.21,.811,.263,colors[(s+3*j)%9]);
-    }
   }
   frame(216,207.3,.04,shop);
   postbox(222.9,199);

@@ -1,6 +1,7 @@
 // Formato de intercambio local. Se importan únicamente valores y referencias válidas.
 const validar=b=>{if(!b)throw Error('Datos incompatibles')}
 import {leerMontaje} from './partitura.js'
+import {leerCompra} from './surtido.js'
 import {leerFila} from './historias.js'
 export function leerCopia(texto,{hallazgos,tasks,rutas,places}){
  const doc=JSON.parse(texto)
@@ -35,6 +36,7 @@ export function leerCopia(texto,{hallazgos,tasks,rutas,places}){
  for(const k of ['rival','dedicatoria','buscando','eco'])if(typeof origen[k]==='boolean')a[k]=origen[k]
  if(origen.carrete)a.carrete=unicos(origen.carrete,i=>Number.isInteger(i)&&i>=0&&i<6)
  const valido=q=>q&&Number.isInteger(q.sonidos)&&q.sonidos>=0&&q.sonidos<=a.sonidos.length
+ if(origen.compra)a.compra=leerCompra(origen.compra)
  const {picnic,colada}=origen
  if(valido(picnic)&&[1,2,3].includes(picnic.fase))a.picnic={fase:picnic.fase,sonidos:picnic.sonidos}
  if(valido(colada))a.colada={sonidos:colada.sonidos,recogida:colada.recogida===true,seca:colada.seca===true}

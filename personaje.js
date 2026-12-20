@@ -1541,7 +1541,7 @@ export function crearPersonaje() {
       plate.visible=false;plate=accion?.lista?.[1]===3?tortilla:platoArroz
     }
     llevarObjeto(t,clock,action,state.cameraTime,picture,meal,sip,servicio);
-    pago.visible=atencion>.61&&servicio.edad<tiempos.pago&&!servicio.saliendo
+    pago.visible=state.cobrar>.49||atencion>.61&&servicio.edad<tiempos.pago&&!servicio.saliendo
     let contact=null;
     const a=root.rotation.y,c=cos(a),d=sin(a),cx=cos(hip.rotation.y),sx=sin(hip.rotation.y);
     const flat=1-clamp(flight+water+rest),pos=root.position;
@@ -1844,6 +1844,18 @@ export function crearPersonaje() {
          .applyQuaternion(hip.quaternion).add(hip.position)
         tocar(limb,limpiar,ayuda.x,ayuda.y-.079,ayuda.z-.049,-.958)
         if(limpiar>.38)limb.palma.geometry=limb.punos.agua
+      }
+      if(state.cesta&&s<0){
+        tocar(limb,1,-.369,.738+.017*sin(t*5),.126,-.17)
+        limb.palma.geometry=limb.punos.barra
+      }
+      if(state.recoger&&s>0){
+        tocar(limb,state.recoger,.253,.973,.295,-.19)
+        limb.palma.geometry=limb.punos.pinza
+      }
+      if(state.cobrar&&s>0){
+        tocar(limb,state.cobrar,.26,1.109,.296,-.3)
+        limb.palma.geometry=limb.punos.pinza
       }
       if(bandeja&&agarre>.001){
         // El apoyo sale de los bordes de la bandeja en el mundo.

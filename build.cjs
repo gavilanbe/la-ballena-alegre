@@ -2,7 +2,7 @@ const fs=require('fs'),esbuild=require('esbuild')
 const base=fs.existsSync('fonts/node_modules')?'fonts/node_modules':'node_modules'
 const embed=(name,type='font/woff2')=>'data:'+type+';base64,'+fs.readFileSync(name,'base64')
 const font=(name,w)=>embed(base+'/@fontsource/'+name+'/files/'+name+'-latin-'+w+'-normal.woff2')
-const style=(fs.readFileSync('style.css','utf8')+'\n'+fs.readFileSync('radio.css','utf8')+'\n'+fs.readFileSync('aventura.css','utf8')+'\n'+fs.readFileSync('grabadora.css','utf8')+'\n'+fs.readFileSync('pandilla.css','utf8')+'\n'+fs.readFileSync('cuaderno.css','utf8')+'\n'+fs.readFileSync('estudio.css','utf8')+'\n'+fs.readFileSync('julios.css','utf8')+'\n'+fs.readFileSync('servir.css','utf8')).replace('FONT1',font('lilita-one',400)).replace('FONT2',font('nunito',800))
+const style=(fs.readFileSync('style.css','utf8')+'\n'+fs.readFileSync('radio.css','utf8')+'\n'+fs.readFileSync('aventura.css','utf8')+'\n'+fs.readFileSync('grabadora.css','utf8')+'\n'+fs.readFileSync('pandilla.css','utf8')+'\n'+fs.readFileSync('cuaderno.css','utf8')+'\n'+fs.readFileSync('estudio.css','utf8')+'\n'+fs.readFileSync('julios.css','utf8')+'\n'+fs.readFileSync('servir.css','utf8')+'\n'+fs.readFileSync('compras.css','utf8')).replace('FONT1',font('lilita-one',400)).replace('FONT2',font('nunito',800))
 const notices=['node_modules/three/LICENSE',base+'/@fontsource/lilita-one/LICENSE',base+'/@fontsource/nunito/LICENSE'].map(p=>fs.readFileSync(p,'utf8')).join('\n\n')
 // Los JPG del comparador son datos opcionales. Se insertan fuera del
 // programa para que el compilador JS no procese el álbum al arrancar.
@@ -20,6 +20,7 @@ const data=js.replace(/<\/script/gi,'<\\/script').replace('%%AEREA%%',()=>embed(
 fs.mkdirSync('out',{recursive:true})
 fs.writeFileSync(process.argv.includes('--dev')?'test.html':'out/La Ballena Alegre.html',html.replace('/*CODE*/',()=>data))
 if(!process.argv.includes('--dev')){
+ fs.writeFileSync('out/Ir al supermercado.html','<!doctype html><html lang="es"><meta charset="utf-8"><title>Supermercado · La Ballena Alegre</title><meta http-equiv="refresh" content="0;url=La%20Ballena%20Alegre.html#super"><a href="La%20Ballena%20Alegre.html#super">Ir al supermercado</a></html>')
  fs.writeFileSync('out/Ir a Anahí.html','<!doctype html><html lang="es"><meta charset="utf-8"><title>Retrato de Anahí · La Ballena Alegre</title><meta http-equiv="refresh" content="0;url=La%20Ballena%20Alegre.html#anahi"><a href="La%20Ballena%20Alegre.html#anahi">Conocer a Anahí</a></html>')
  fs.writeFileSync('out/Ir al tocón.html','<!doctype html><html lang="es"><meta charset="utf-8"><title>El tocón del parque · La Ballena Alegre</title><meta http-equiv="refresh" content="0;url=La%20Ballena%20Alegre.html#tocon"><a href="La%20Ballena%20Alegre.html#tocon">Ir al tocón del parque</a></html>')
  const bundle=esbuild.buildSync({entryPoints:['escuchar.js'],bundle:true,minify:true,write:false,target:'es2020',define:{DEBUG:'false'}}).outputFiles[0].text

@@ -502,7 +502,7 @@ function outfit(g,look,{bind,ball,cyl,box,profile,cord,patch}){
     }
     patch(c,triangles);
   }
-  if(i===23){
+  if(i===23||i===25){
     // Peto de camarero, con bolsillo, pañuelo de cuello y chapa.
     const apron=0x18766c;
     for(const s of [-1,1]){
@@ -690,7 +690,8 @@ function piernas(f,hip,water,t,phase,flight){
 // Los labios y los gestos siguen las notas de la intervención actual.
 export function crearExtra(i=0,cocina=false){
   const look=person(i);
-  if(cocina)Object.assign(look,{i:24,perfil:perfiles.paseo,tipo:'paseo',tall:1.19,colors:[0xfff8ec,0x187577,0x234454]});
+  if(cocina==='caja')Object.assign(look,{i:25,style:'tail',hair:hairColors[2],skin:faces[2],perfil:perfiles.paseo,tipo:'paseo',tall:1.215,colors:[0xffefd5,0x108977,0x23505b]});
+  else if(cocina)Object.assign(look,{i:24,perfil:perfiles.paseo,tipo:'paseo',tall:1.19,colors:[0xfff8ec,0x187577,0x234454]});
   const {child,tall,senior,perfil,tipo}=look;
   const g=rig(look);
   const {hip,belt,body,neck,head,hair,eyes,iris,brows,mouth,jaw,lip,limbs}=g;
@@ -870,6 +871,11 @@ export function crearExtra(i=0,cocina=false){
       ax=mix(ax,-.14,stretching);az=mix(az,2.325+.093*stretch*s,stretching);
       ex=mix(ex,-.118,stretching);ez=mix(ez,.437,stretching);
       wx+=.176*stretching;wz+=.148*stretching;
+      if(cocina==='caja'){
+        // La mano derecha acompaña el paso de cada artículo por el lector.
+        const k=s===-1?state.pasar||0:bus
+        ax=-.41-.94*k;ex=-.45-.055*k;az=.16+.093*k;ay=s*.115*k
+      }
       // Brazada de pecho. Las manos se juntan delante, abren y vuelven al pecho.
       const recovery=.5-.5*cos(swimPhase-.728);
       ax=mix(ax,-2.734+1.261*paddle,water);

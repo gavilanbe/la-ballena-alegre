@@ -2,7 +2,7 @@
 // Para Pages, el juego carga las pistas y los renders antiguos bajo demanda.
 const fs=require('node:fs'),path=require('node:path')
 const {execFileSync}=require('node:child_process')
-for(const src of ['build','construir-plano','album-self'])execFileSync(process.execPath,[src+'.cjs'])
+for(const src of ['build','construir-plano','album-self','album-mercado'])execFileSync(process.execPath,[src+'.cjs'])
 const dir='dist',site='https://gavilanbe.github.io/la-ballena-alegre/'
 fs.mkdirSync(path.join(dir,'archivo'),{recursive:true})
 fs.cpSync('banco',path.join(dir,'banco'),{recursive:true})
@@ -28,6 +28,7 @@ const juego=pistas(leer('La Ballena Alegre.html'))
  }).replace('<title>',tarjeta+'\n<title>')
 if(juego.includes('id="bso-pasos">')||!juego.includes('data-audio="banco/pasos.mp3"')||!juego.includes('archivo/67.jpg'))throw Error('Revisar el catálogo y el sonido')
 publicar('index.html',juego)
+publicar('supermercado.html',leer('El supermercado de La Ballena.html').replace('Ir al supermercado.html','./#super'))
 publicar('radio.html',pistas(leer('Radio Ballena.html')))
 for(const [f,d] of [['El self-service de Poniente','self-service'],['Plano de calles y parcelas','plano']]){
  publicar(d+'.html',leer(f+'.html').replaceAll('La Ballena Alegre.html#','./#').replaceAll('Plano de calles y parcelas.html','plano.html'))

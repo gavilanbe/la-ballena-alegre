@@ -101,6 +101,7 @@ export function cuaderno(panel,prefs){
 
 // Miniaturas a escala de las acciones. Mantienen el mismo grosor de línea que las de la cinta.
 const miniaturas={
+ super:'<path fill="#36bf91" d="M6 22H58L53 54H11Z"/><path fill="#ffcc5e" d="M4 20H60V28H4Z"/><path d="M15 20 26 6m23 14L38 6M22 35l1 11m9-11v11m10-11-1 11" fill="none" stroke-width="5"/>',
  sign:'<path fill="#cb8a4c" d="M12 19h8v41h-8z"/><path fill="#1e7097" d="M4 10h42l15 14-15 14H4z"/><text x="12" y="31" font-family="Lilita" font-size="21" fill="white" stroke="none">CALLE</text>',
  tobogan:'<path fill="#e95138" d="M6 17h23v13H6z"/><path d="M8 16v-6a5 5 0 0 1 10 0v7m1 0v-6a5 5 0 0 1 10 0v6" stroke="#51696a" fill="none"/><path d="M8 30v27m12-27v27M8 37h12M8 46h12"/><path fill="#47b4df" d="M21 19h9c11 4 7 28 26 28h5v10h-8C31 57 32 30 21 29z"/><path d="M33 26q6 19 13 21" stroke="#bceff3" fill="none"/>',
  trepador:'<path fill="#a5d9bb" d="M3 47Q3 14 32 12q28 1 29 35z"/><path fill="none" d="M3 47l8-21 7 21 14-35 14 35 7-21 8 21m-49-21h41M18 47l14-20 14 20"/><circle fill="#f35d38" cx="32" cy="12" r="6"/><circle fill="#ffb434" cx="12" cy="26" r="5"/><circle fill="#209e8f" cx="53" cy="26" r="5"/>',
