@@ -1,3 +1,4 @@
+import {figura} from './bolsillos.js'
 import {$,icon} from './ui.js'
 import {dibujo} from './verano.js'
 
@@ -63,8 +64,6 @@ export function cuaderno(panel,prefs){
   el.querySelector('small').textContent='La Ballena Alegre   ·   Julio de 2005'
  }
  if(panel==='album'){
-  const ilustracion=['cinta','bici','chapa','bandera','premio']
-  el.querySelectorAll('[data-tab]').forEach((b,i)=>b.insertAdjacentHTML('afterbegin',dibujo(ilustracion[i])))
   el.querySelector('header').insertAdjacentHTML('beforeend',matasellos)
   el.querySelectorAll('[data-escena]').forEach((b,i)=>{
    b.insertAdjacentHTML('afterbegin','<small class="numeroPista">'+(i===5?'★':'0'+(i+1))+'</small>')
@@ -114,6 +113,8 @@ const miniaturas={
 }
 export function ilustrarAccion(e){
  const tipo=e.type==='ride'?e.ride?.id==='caballo'?'caballo':e.ride?.tipo:e.type
+ const objeto=({bici:'bici',sonarN5:'timbre',bell:'timbre',prize:'caracola',ladder:'gafas',shower:'gota',rutaBici:'bandera',estreno:'cinta',photo:'camara',cotejo:'album',map:'plano',ice:'helado'})[tipo]
+ if(objeto)return figura(objeto)
  const nombre=({slide:'tobogan',subirSlide:'tobogan',water:'aguaFuente',door:'acceso',wash:'lavabo',laundry:'toalla'})[tipo]||tipo
  if(miniaturas[nombre])return `<svg aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="#163f49" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${tipo==='sign'?miniaturas.sign.replace('CALLE',e.calle.codigo):miniaturas[nombre]}</svg>`
  const s=({bici:'bici',sonarN5:'llama',bell:'llama',ride:'parque',prize:'concha',ladder:'agua',shower:'agua',rutaBici:'bandera',stageUp:'musica',estreno:'cinta'})[e.type]

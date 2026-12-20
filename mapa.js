@@ -131,14 +131,27 @@ function mini(p,yaw,target,orientado=false){
 }
 function map(el,p,yaw,sel,select,freePoint){
  const c=el.getContext('2d')
+ let filtro=null,activo=true
  let scale=1,center=[317,290],real=false,markers=[],carteles=[],ratio,w,h,down,pin,showPlots=false
  function draw(){
-  let rect=el.getBoundingClientRect()
-  w=rect.width;h=rect.height;el.width=w*2;el.height=h*2;c.scale(2,2)
+  if(!activo||!el.clientWidth||!el.clientHeight)return
+  w=el.clientWidth;h=el.clientHeight
+  if(el.width!==w*2||el.height!==h*2){el.width=w*2;el.height=h*2}
+  c.setTransform(2,0,0,2,0,0)
   ratio=Math.min(w/630,h/585)*scale
   base(c,w,h,...center,ratio,real)
   const point=(x,z)=>[w/2+(x-center[0])*ratio,h/2+(z-center[1])*ratio]
   markers=[];carteles=[]
+  if(!showPlots&&!real){
+   const fondo=c.createLinearGradient(0,0,w,0)
+   for(const x of [0,.333,.666]){
+    fondo.addColorStop(x,'#fffada28');fondo.addColorStop(x+.18,'#fffada00')
+    fondo.addColorStop(x+.332,'#53331d1f')
+   }
+   c.fillStyle=fondo;c.fillRect(0,0,w,h)
+   const destino=pin?{x:pin[0],z:pin[1]}:sel&&here(sel)
+   if(destino&&(!sel||!filtro||filtro.has(sel)))guiar(c,p,destino,{origen:point(p.x,p.z),escala:ratio})
+  }
   if(showPlots){
    c.lineWidth=Math.max(1.2,ratio*.54)
    for(let q of lots){
@@ -167,28 +180,44 @@ function map(el,p,yaw,sel,select,freePoint){
    }
   }
   if(showPlots&&ratio>1.3)carteles=rotularCalles(c,(x,z)=>point(x,z),w,h,'15px Lilita')
-  for(let q of [...list].sort((a,b)=>(a.id===sel)-(b.id===sel))){
-   if(showPlots)continue
-   let [x,y]=point(q.x,q.z),active=q.id===sel,r=active?14:w<400?8:10.3
-   if(q.id===29)y+=10
-   if(q.id===11)x-=21
-   if(q.id===30)y-=5
-   if(q.id===31){x+=8;y+=13}
-   if(q.id===7)y-=5
-   if(q.id===24)x-=4
-   for(let j=0;j<16&&markers.some(a=>Math.hypot(x-a[0],y-a[1])<r+a[3]+1);j++){
-    let a=markers.find(m=>Math.hypot(x-m[0],y-m[1])<r+m[3]+1)
-    if(a){let ang=Math.atan2(y-a[1],x-a[0])
-    x=a[0]+Math.cos(ang)*(r+a[3]+1.5);y=a[1]+Math.sin(ang)*(r+a[3]+1.5)}
+  // El marcador elegido tiene prioridad. Reservar la zona del jugador, las leyendas
+  // y los botones antes de repartir los números alrededor de sus anclajes.
+  const [px,pz]=point(p.x,p.z)
+  const bloqueos=Array.from(el.parentElement.children).filter(o=>o!==el).map(o=>[o.offsetLeft,o.offsetTop,o.offsetLeft+o.offsetWidth,o.offsetTop+o.offsetHeight])
+  const cabe=(x,y,r)=>x>=r+2&&y>=r+2&&x<w-r-2&&y<h-r-2&&
+    Math.hypot(x-px,y-pz)>r+10&&
+    !bloqueos.some(([a,b,d,e])=>x>a-r&&x<d+r&&y>b-r&&y<e+r)&&
+    !markers.some(m=>(x-m[0])**2+(y-m[1])**2<(r+m[3]+2)**2)
+  for(const q of [...list].sort((a,b)=>(b.id===sel)-(a.id===sel))){
+   if(showPlots||filtro&&!filtro.has(q.id))continue
+   const [u,v]=point(q.x,q.z),active=q.id===sel,r=active?16:w<400&&!filtro?8.5:filtro||scale>1.3?13:10.8
+   if(u<0||u>w||v<0||v>h)continue
+   let x=u,y=v
+   for(let j=1;j<=380&&!cabe(x,y,r);j++){
+    const a=j*2.39996,d=4*Math.sqrt(j)
+    x=u+Math.cos(a)*d;y=v+Math.sin(a)*d
    }
    markers.push([x,y,q.id,r])
-   c.beginPath();c.moveTo(...point(q.x,q.z));c.lineTo(x,y);c.strokeStyle='#204549';c.lineWidth=1.5;c.stroke()
-   c.beginPath();c.arc(x,y,r,0,6.29);c.fillStyle=active?'#ea5132':'#184c58';c.fill();c.strokeStyle='#fff6d8';c.lineWidth=active?3:1.55;c.stroke()
-   c.fillStyle='#fff9dd';c.font=(r*1.17)+'px Lilita';c.textAlign='center';c.textBaseline='middle';c.fillText(q.id,x,y+.8)
+   if(Math.hypot(x-u,y-v)>r){
+    c.beginPath();c.moveTo(u,v);c.lineTo(x,y);c.strokeStyle=active?'#c94b22':'#28464a99';c.lineWidth=active?2:1.2;c.stroke()
+    c.beginPath();c.arc(u,v,2,0,6.29);c.fillStyle=c.strokeStyle;c.fill()
+   }
+  }
+  for(const [x,y,id,r] of [...markers].reverse()){
+   const active=id===sel
+   if(active){
+    c.fillStyle='#ffae3f8c'
+    c.beginPath();c.arc(x,y,r+5,0,6.29);c.fill()
+   }
+   c.fillStyle='#12363259'
+   c.beginPath();c.arc(x,y+2,r+1.6,0,6.29);c.fill()
+   c.beginPath();c.arc(x,y,r,0,6.29);c.fillStyle=active?'#dc452c':[8,13,20,21,26,31,32,34].includes(id)?'#1661a2':[7,11,24,33,36,41].includes(id)?'#a84920':[12,18,22,23,27,29,37].includes(id)?'#704699':'#0f5557';c.fill();c.strokeStyle='#fff6d8';c.lineWidth=active?3:1.55;c.stroke()
+   c.fillStyle='#fff9dd';c.font=(r*1.17)+'px Lilita';c.textAlign='center';c.textBaseline='middle';c.fillText(id,x,y+.8)
   }
   if(pin){let [x,y]=point(...pin);c.fillStyle='#ed4729';c.strokeStyle='#fff7e0';c.lineWidth=3
    c.beginPath();c.arc(x,y,8,0,6.29);c.fill();c.stroke()}
-  arrow(c,...point(p.x,p.z),yaw,9)
+  c.beginPath();c.arc(px,pz,9,0,6.29);c.fillStyle='#ffdc59';c.fill()
+  arrow(c,px,pz,yaw,9)
  }
  const zoom=f=>{scale=clamp(scale*f,1,18);if(scale<=1)center=[317,290];else if(pin)center=[...pin];else if(scale/f<1.01&&sel)center=[here(sel).x,here(sel).z];draw()}
  el.onwheel=e=>{
@@ -199,12 +228,43 @@ function map(el,p,yaw,sel,select,freePoint){
   center=scale===1?[317,290]:[clamp(center[0]+dx*r,20,604),clamp(center[1]+dz*r,-20,557)]
   draw()
  }
- el.onpointercancel=()=>{down=null}
- el.onpointerdown=e=>{down=[e.clientX,e.clientY,...center];el.setPointerCapture(e.pointerId)}
- el.onpointermove=e=>{if(!down)return;center=[clamp(down[2]-(e.clientX-down[0])/ratio,20,604),clamp(down[3]-(e.clientY-down[1])/ratio,-20,557)];draw()}
+ // Dos dedos: anclar el punto del plano bajo el centro del gesto.
+ const dedos=new Map()
+ let dos=null
+ function pareja(){
+  const [[x,y],[a,b]]=[...dedos.values()],r=el.getBoundingClientRect()
+  return [(x+a-w)/2-r.x,(y+b-h)/2-r.y,Math.max(1,Math.hypot(a-x,b-y))]
+ }
+ function soltar(e){
+  dedos.delete(e.pointerId);down=null
+  if(!dedos.size)dos=null
+ }
+ el.onpointercancel=el.onlostpointercapture=soltar
+ el.onpointerdown=e=>{
+  if(dedos.size>=2)return
+  dedos.set(e.pointerId,[e.clientX,e.clientY]);el.setPointerCapture(e.pointerId)
+  if(dedos.size===2){
+   const [x,y,d]=pareja()
+   dos=[center[0]+x/ratio,center[1]+y/ratio,d,scale];down=null
+  }else down=[e.clientX,e.clientY,...center]
+ }
+ el.onpointermove=e=>{
+  if(!dedos.has(e.pointerId))return
+  dedos.set(e.pointerId,[e.clientX,e.clientY])
+  if(dos&&dedos.size===2){
+   const [x,y,d]=pareja(),anterior=scale
+   scale=clamp(dos[3]*d/dos[2],1,18)
+   const r=ratio*scale/anterior
+   center=scale===1?[317,290]:[clamp(dos[0]-x/r,20,604),clamp(dos[1]-y/r,-20,557)]
+   draw()
+  }else if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>=6){
+   center=[clamp(down[2]-(e.clientX-down[0])/ratio,20,604),clamp(down[3]-(e.clientY-down[1])/ratio,-20,557)]
+   draw()
+  }
+ }
  el.onpointerup=e=>{
- if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){
- let r=el.getBoundingClientRect(),m=markers.slice().reverse().find(([x,y,,d])=>Math.hypot(x-e.clientX+r.x,y-e.clientY+r.y)<d+3)
+ if(down&&!dos&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){
+ let r=el.getBoundingClientRect(),m=markers.find(([x,y,,d])=>Math.hypot(x-e.clientX+r.x,y-e.clientY+r.y)<d+3)
  const cerca=tablillaEn(carteles,e.clientX-r.x,e.clientY-r.y)
  if(cerca){pin=cerca.visita;sel=0;freePoint(...pin,cerca);draw()}
  else if(m)select(m[2])
@@ -214,11 +274,16 @@ function map(el,p,yaw,sel,select,freePoint){
  pin=lots.find(l=>l.dentro&&contiene(l,x,z))?.dentro||[x,z];sel=0;freePoint(...pin);draw()
  }
  }
- down=null
+ soltar(e)
  }
- el.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.27:.785)}
+ const cambios=new ResizeObserver(draw);cambios.observe(el)
  draw()
- return {draw,zoom,enfocar(calle){
+ return {draw,zoom,
+  destroy(){activo=false;cambios.disconnect();dedos.clear()},
+  filtrar(ids){filtro=ids;scale=1;center=[317,290];draw()},
+  centrar(){scale=3.1;center=[p.x,p.z];draw()},
+  entero(){scale=1;center=[317,290];draw()},
+  enfocar(calle){
    const [x,z]=calle.visita
    center=[x-13,z];scale=10.6;pin=calle.visita;sel=0
    freePoint(x,z,calle);draw()

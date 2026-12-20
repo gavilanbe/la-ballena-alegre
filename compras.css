@@ -1,10 +1,10 @@
 /* El toldo de la fachada se repite en los vales de la tienda. */
 .enSuper #controls :is(#goal,#helpkeys,#pistaAmigo){display:none!important}
 #controls #verCesta{position:absolute;top:calc(var(--safe) + 3px);left:54%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:6px 12px;border:2px solid #fff4d8;border-radius:16px;box-shadow:var(--shade);gap:10px;text-align:left}
-#verCesta span{display:grid;gap:3px}
+#verCesta span:not(.recorte){display:grid;gap:3px}
 #verCesta b{font:18px/1 Lilita}
 #verCesta em{font:800 13px/1 Nunito;color:#ffdf88}
-#verCesta svg{width:37px;height:37px}
+#verCesta .recorte{width:37px;height:37px}
 #verCesta kbd{background:var(--gold);color:var(--ink);border-radius:8px;font:17px Lilita;padding:4px 8px}
 #dialog[data-panel=super] #sheet{max-width:min(532px,94vw);overflow:hidden;background:#fff8df;border:3px solid #fffdfa}
 #dialog[data-panel=super] #content{padding:0 23px 4px;max-height:min(89dvh,875px);overflow-y:auto;touch-action:pan-y}
@@ -26,17 +26,17 @@
 .generos,.seccionesSuper{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .generos button,.seccionesSuper button{display:flex;flex-direction:column;border-radius:13px;gap:5px;border:2px solid var(--costura);background:var(--hoja);padding:11px 6px;box-shadow:0 3px #dfcfac}
 .generos button[aria-pressed=true],.seccionesSuper button.recomendada{border-color:#36988a;background:#e0f5dd;box-shadow:0 3px #7bb7a4}
-.generos svg{width:87px;height:87px;filter:drop-shadow(0 5px #874d111a);margin:7px auto}
+.generos .recorte{width:87px;height:87px;filter:drop-shadow(0 5px #874d111a);margin:7px auto}
 .generos b{font:20px/1 Lilita}
 .generos span{font-size:17px;color:var(--sea)}
 .generos strong{font:17px Lilita;background:var(--gold);border-radius:8px;padding:7px;width:86%}
 .generos button[aria-pressed=true] strong{background:#18776d;color:white}
 .seccionesSuper{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .seccionesSuper button{font:17px Lilita;padding:8px 2px}
-.seccionesSuper svg{width:42px;height:42px}
+.seccionesSuper .recorte{width:42px;height:42px}
 .lineasSuper>div,.importeSuper{display:flex;align-items:center;gap:9px;border-bottom:1px dashed #c3ad81;min-height:44px}
-.lineasSuper svg{width:34px;height:34px}
-.lineasSuper span{font-variant-numeric:tabular-nums;margin-left:auto;white-space:nowrap}
+.lineasSuper .recorte{width:34px;height:34px}
+.lineasSuper span:not(.recorte){font-variant-numeric:tabular-nums;margin-left:auto;white-space:nowrap}
 .lineasSuper button{font:27px Lilita;color:#a52c21;width:44px}
 .pieSuper{display:flex;align-items:stretch;justify-content:center;gap:10px;padding:13px 0 14px;position:sticky;bottom:-4px;background:linear-gradient(0deg,#fff8df 85%,transparent)}
 .pieSuper button{border:2px solid #d2bf92;border-radius:13px;box-shadow:0 3px #c7b284;padding:10px 12px;font:18px/1.12 Lilita;background:#fffef0}
@@ -52,23 +52,23 @@
 }
 @media(max-width:680px){
  #controls #verCesta{top:calc(var(--safe) + 84px);padding:5px 9px;gap:6px}
- #verCesta svg{width:30px;height:30px}#verCesta b{font-size:16px}#verCesta em{font-size:12px}
+ #verCesta .recorte{width:30px;height:30px}#verCesta b{font-size:16px}#verCesta em{font-size:12px}
  #dialog[data-panel=super] #content{padding:0 13px 4px;max-height:91dvh}
  .toldoSuper{margin-inline:-13px}.compraSuper{font-size:14px}
  .seccionesSuper button,.pieSuper button{font-size:15px}
- .generos b{font-size:18px}.generos svg{width:64px;height:64px}
+ .generos b{font-size:18px}.generos .recorte{width:64px;height:64px}
  .listaSuper{padding-inline:8px}.listaSuper strong{font-size:17px}
- .seccionesSuper svg{height:36px;width:36px}
+ .seccionesSuper .recorte{height:36px;width:36px}
 }
 @media(max-height:520px){
  #controls #verCesta{top:var(--safe);left:52%;right:auto;transform:translateX(-50%);padding:4px 9px}
  #content .tituloSuper h2{font-size:24px;margin:0}
  .toldoSuper{margin-bottom:3px;height:9px}
  .compraSuper .generos button{display:grid;grid-template-columns:42px 1fr;gap:3px;padding:5px}
- .generos svg{width:40px;height:40px;grid-row:span 3}
+ .generos .recorte{width:40px;height:40px;grid-row:span 3}
  .generos b,.generos strong,.generos span,.pieSuper button{font-size:15px}
  .generos strong{width:100%;padding:5px}.listaSuper{margin:8px 0;font-size:13px}
- .seccionesSuper button{flex-direction:row;font-size:15px;gap:3px;padding:3px}.seccionesSuper svg{width:31px;height:31px}
+ .seccionesSuper button{flex-direction:row;font-size:15px;gap:3px;padding:3px}.seccionesSuper .recorte{width:31px;height:31px}
  .pieSuper{padding:6px 0 10px}
 }
 .ticketSuper .guardarTique{font:17px Lilita;background:transparent;color:#086b61;text-decoration:underline;text-underline-offset:4px;padding:10px 12px;border:0;box-shadow:none}

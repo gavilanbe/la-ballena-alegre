@@ -1,24 +1,9 @@
+import {figura} from './bolsillos.js'
 import {articulos as productos,recados,dinero,secciones,leerCompra,mundoSuper,localSuper,dentroSuper} from './surtido.js'
 import {guardarTique} from './tique.js'
 import {montarCaja} from './caja.js'
-const dibujos={
- barra:'<g transform="rotate(32 32 32)"><rect x="20" y="3" width="24" height="58" rx="12"/><path stroke="#ffedac" stroke-width="5" d="M25 19l11-6M25 30l13-7M25 41l12-6M26 51l10-6"/></g>',
- luna:'<path d="M8 49Q0 24 20 19Q28 9 44 17Q63 20 58 47L49 39Q32 29 18 39Z"/><path fill="#fcb74a" d="M17 21Q30 9 46 18L40 40Q31 44 24 40Z"/>',
- fruta:'<path d="M32 20C12 8 1 36 16 51S56 57 56 34Q55 13 32 20Z"/><path fill="#81b650" d="M32 20Q11 20 15 6Q30 3 32 20Z"/><path fill="none" d="M30 23l8-14M36 29q6 8 4 15"/>',
- sandia:'<path fill="#6caa51" d="M3 19H61Q58 55 31 54Q6 54 3 19Z"/><path d="M8 19H56Q48 48 31 47Q11 45 8 19Z"/><path d="M18 26l2 4m10 4v3m5-13-1 4m10 1-2 3"/>',
- agua:'<rect x="23" y="4" width="18" height="9" rx="2" fill="#2878b1"/><path d="M24 13H40C40 23 49 17 49 31V52Q49 59 42 59H22Q15 59 15 52V31C15 17 24 23 24 13Z"/><path fill="#fffce9" d="M15 28H49V47H15Z"/><path d="M32 31q-11 13 0 12q11 0 0-12Z" stroke="none"/>',
- zumo:'<path d="M11 19 19 7H45L53 17V57H11Z"/><path fill="#fff3cd" d="M11 19 19 7H45L53 19Z"/><circle cx="32" cy="38" r="13" fill="#ffefb9"/><circle cx="32" cy="38" r="9" fill="#ff7825" stroke="none"/>',
- galletas:'<rect x="8" y="12" width="48" height="41" rx="4"/><path fill="#fff8d3" d="M9 19h46v25H9Z"/><circle fill="#ffc354" cx="32" cy="33" r="17"/><path stroke-width="5" d="M25 30h1m11-5h1m-4 14h1"/>',
- cacao:'<rect x="14" y="14" width="36" height="42" rx="5"/><rect x="13" y="7" width="38" height="12" rx="3" fill="#f8c64b"/><path fill="#feeac3" d="M14 26h36v20H14Z"/><path d="M25 31h13v9H25z"/>',
- cubo:'<path d="M13 21H53L48 55H18Z"/><path fill="none" d="M15 24Q4 5 31 5T52 24"/><path fill="#ffbf3f" d="M9 18H56V26H9Z"/><path fill="#fff2c6" d="M32 29l3 6 7 1-5 5 1 7-6-4-7 4 2-7-6-5 8-1Z"/>',
- pelota:'<circle cx="32" cy="32" r="26" fill="#fff4d9"/><path d="M7 25Q22 12 33 19Q39 42 21 55Q54 52 33 19Q31 7 21 9Q11 11 7 25Z"/><path fill="#12afad" d="M33 19Q60 18 57 38Q63 16 43 9Z"/><circle cx="33" cy="19" r="5" fill="#ffc45b"/>',
- polo:'<rect x="28" y="30" width="9" height="31" rx="4" fill="#d3985b"/><rect x="15" y="4" width="34" height="42" rx="10"/><path stroke="#ffd04a" stroke-width="5" d="M25 14V35M38 14V35"/>',
- cono:'<path fill="#e6a14e" d="M14 24 31 60 51 24Z"/><path d="M14 29Q3 25 14 18Q19 3 32 5Q47 4 50 17Q61 31 46 30T29 31T14 29Z"/>',
- cesta:'<path fill="#36bf91" d="M6 22H58L53 54H11Z"/><path fill="#ffcc5e" d="M4 20H60V28H4Z"/><path d="M15 20 26 6m23 14L38 6M22 35l1 11m9-11v11m10-11-1 11" fill="none" stroke-width="5"/>'
-}
 export function dibujoCompra(id){
- const a=productos[id]
- return `<svg aria-hidden="true" viewBox="0 0 64 64" stroke="#173f46" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="${a?.tinta||'#24a593'}">${dibujos[a?.forma||'cesta']}</svg>`
+ return figura(productos[id]?.forma||'cesta')
 }
 const total=lista=>lista.reduce((s,i)=>s+productos[i].precio,0)
 const falta=(datos,r)=>recados[r].slice(1).filter(i=>!datos.cesta.includes(i))

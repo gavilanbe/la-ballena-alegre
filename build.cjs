@@ -14,7 +14,8 @@ const canciones=[...require('./temas.json').map(t=>t.id),'pasos'].map(id=>{
  if(!/^[a-z0-9]+$/.test(id))throw Error('Identificador de música')
  return '<script type="application/octet-stream" id="bso-'+id+'">'+fs.readFileSync('banco/'+id+'.mp3','base64')+'</script>'
 }).join('')
-const html=fs.readFileSync('index.html','utf8').replace('/*STYLE*/',()=>style).replace('<script>/*CODE*/',()=>photos+canciones+'<script>/*CODE*/').replace('</body>',()=>'<script type="text/plain" id="licenses">'+notices+'</script></body>')
+const taller=fs.readFileSync('bolsillos.css','utf8').replace(/%%(mochila|postales|objetos|gestos)%%/g,(_,n)=>embed(n+'.webp','image/webp'))
+const html=fs.readFileSync('index.html','utf8').replace('/*STYLE*/',()=>style+'\n'+taller).replace('<script>/*CODE*/',()=>photos+canciones+'<script>/*CODE*/').replace('</body>',()=>'<script type="text/plain" id="licenses">'+notices+'</script></body>')
 const js=esbuild.buildSync({entryPoints:['main.js'],bundle:true,minify:true,write:false,target:'es2020',define:{DEBUG:process.argv.includes('--dev')?'true':'false'}}).outputFiles[0].text
 const data=js.replace(/<\/script/gi,'<\\/script').replace('%%AEREA%%',()=>embed('vuelo.jpg','image/jpeg'))
 fs.mkdirSync('out',{recursive:true})

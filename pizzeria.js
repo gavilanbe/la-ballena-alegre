@@ -1,3 +1,4 @@
+import {figura} from './bolsillos.js'
 import * as T from 'three'
 
 // Fachada meridional de la segunda nave. El número 2 del plano de 2001
@@ -169,22 +170,9 @@ export function montarPizzeria({frame,box,block,bricks,cyl,beam,canvas,quad,hit,
 }
 
 // Carta y servicio de juego. El archivo no conserva las recetas ni las tarifas.
-function dibujo(i){
- const tono='#'+variedades[i][2].toString(16).padStart(6,'0')
- let piezas=''
- for(let k=0;k<11;k++){
-   const a=2.4*k,r=12+k*2.15,x=50+cos(a)*r,y=50+sin(a)*r
-   const forma=i===0?'<path d="M-6 4Q-9-5 5-6Q8 5-6 4Z" fill="#41804b"/><path d="M-4 3L3-4" stroke="#92bb52" stroke-width="2"/>':
-    i===1&&k%2?'<path d="M-8 1A8 7 0 0 1 8 1H3V6H-3V1Z" fill="#ffefc2" stroke="#935731" stroke-width="1.6"/>':
-    i===1?'<rect x="-7" y="-4" width="14" height="9" rx="2" fill="'+tono+'"/>':
-    k%2?'<circle r="4" fill="none" stroke="#374235" stroke-width="3"/>':'<path d="M-6-4Q-2 6 6 4" fill="none" stroke="#498045" stroke-width="5"/>'
-   piezas+='<g transform="translate('+x+' '+y+') rotate('+(k*59)+')">'+forma+'</g>'
- }
- return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="46" fill="#b85d29"/><circle cx="50" cy="49" r="46" fill="#e99f46"/><circle cx="50" cy="49" r="39" fill="#df572c"/><circle cx="50" cy="49" r="34" fill="#ffe490" stroke="#ffc060" stroke-width="5" stroke-dasharray="14 5"/>'+piezas+'</svg>'
-}
 export function cartaPizza(sheet,pedir){
  sheet('pizzas','<div class="cartaPizza"><small>Detrás de recepción</small><h2>¿De qué te apetece?</h2>'+
-   variedades.map(([nombre,ingredientes],i)=>'<button data-pizza="'+i+'">'+dibujo(i)+'<span><b>'+nombre+'</b>'+ingredientes+'</span><kbd>'+(i+1)+'</kbd></button>').join('')+
+   variedades.map(([nombre,ingredientes],i)=>'<button data-pizza="'+i+'">'+figura(['margarita','jamon','huerta'][i])+'<span><b>'+nombre+'</b>'+ingredientes+'</span><kbd>'+(i+1)+'</kbd></button>').join('')+
    '<p>Elige una y prueba la primera porción aquí mismo.</p></div>')
  for(const b of document.querySelectorAll('[data-pizza]'))b.onclick=()=>pedir(Number(b.dataset.pizza))
 }

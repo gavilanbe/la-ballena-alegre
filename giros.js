@@ -43,23 +43,29 @@ export function giros(roads){
    f.encolado=false
   }
  }
- return (c,p,dest)=>{
+ return (c,p,dest,plano=null)=>{
   if(dest.x!==ex||dest.z!==ez){
    ex=dest.x;ez=dest.z;fin=proximo(ex,ez,24)
    if(fin)camino(fin)
   }
   if(!fin)return
-  let a=proximo(p.x,p.z,9)
+  let a=proximo(p.x,p.z,plano?24:9)
   if(!a||!a.sig||a.d>Math.hypot(p.x-ex,p.z-ez)*2.2)return
   const salir=a.d,via=a.via
   let marca
-  c.save();c.translate(108,108);c.lineCap='round';c.lineJoin='round'
+  c.save();c.translate(...(plano?plano.origen:[108,108]));c.lineCap='round';c.lineJoin='round'
   c.beginPath();c.moveTo(0,0)
-  while(a&&salir-a.d<72){
-   const x=(a.x-p.x)*1.58,y=(a.z-p.z)*1.58
+  const escala=plano?.escala??1.58
+  while(a&&(plano||salir-a.d<72)){
+   const x=(a.x-p.x)*escala,y=(a.z-p.z)*escala
    c.lineTo(x,y)
    if(!marca&&a.via!==via&&salir-a.d>14&&salir-a.d<53)marca=[x,y]
    a=a.sig
+  }
+  if(plano){
+   c.lineWidth=6;c.strokeStyle='#fff9de';c.stroke()
+   c.lineWidth=3.6;c.strokeStyle='#de4f23';c.setLineDash([6,5]);c.stroke()
+   c.restore();return
   }
   c.strokeStyle='#0a424c';c.lineWidth=8;c.stroke()
   c.strokeStyle='#ffe582';c.lineWidth=4;c.stroke()

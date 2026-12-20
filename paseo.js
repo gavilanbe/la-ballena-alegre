@@ -75,7 +75,7 @@ function crearVisor(){
  cam.position.set(0,.676,3);cam.lookAt(0,.389,0)
  const cv=gl.domElement
  cv.id='vistaBici';cv.tabIndex=0;cv.setAttribute('aria-label','Vista de la bicicleta. Arrastra o usa las flechas para girar.')
- let giro=1.156,agarre=null,frame=0,parado=false
+ let giro=1.156,agarre=null,frame=0,parado=false,ultimo=0
  function pintar(){
   const w=cv.clientWidth,h=cv.clientHeight
   if(!w||!h)return
@@ -87,20 +87,27 @@ function crearVisor(){
   bici.rotation.y=giro;gl.render(scene,cam)
  }
  function girar(t){
-  if(!cv.isConnected)return
-  if(!parado){giro+=.006;pintar()}
+  if(!cv.isConnected||parado)return
+  if(t-ultimo>=33){giro+=Math.min(.03,(t-ultimo)*.00036);ultimo=t;pintar()}
   frame=requestAnimationFrame(girar)
  }
  cv.onpointerdown=e=>{agarre=e.clientX;parado=true;cv.setPointerCapture(e.pointerId)}
  cv.onpointermove=e=>{if(agarre!=null){giro+=(e.clientX-agarre)*.017;agarre=e.clientX;pintar()}}
  cv.onlostpointercapture=()=>{agarre=null}
  cv.onkeydown=e=>{if(e.key.startsWith('Arrow')){parado=true;giro+=e.key==='ArrowRight'?.2:-.2;pintar();e.preventDefault()}}
- return (padre,color)=>{
+ return (padre,color,quieto)=>{
   padre.append(cv);bici.userData.pintar(color);pintar()
-  cancelAnimationFrame(frame);frame=requestAnimationFrame(girar)
+  const tam=new ResizeObserver(pintar)
+  tam.observe(cv)
+  const visible=new IntersectionObserver(([entrada])=>{
+   cancelAnimationFrame(frame)
+   if(entrada.isIntersecting&&!parado&&!quieto&&cv.parentElement===padre)frame=requestAnimationFrame(girar)
+  })
+  visible.observe(cv)
+  return ()=>{tam.disconnect();visible.disconnect();cancelAnimationFrame(frame);cv.remove()}
  }
 }
-export function taller(partida,pinturas,pinta,guardar,fx,actualizar){
+export function taller(partida,pinturas,pinta,guardar,fx,actualizar,quieto=false){
  const nota=$('tallerNota')
  if(!nota||!partida.bici)return
  const panel=document.createElement('div')
@@ -109,7 +116,7 @@ export function taller(partida,pinturas,pinta,guardar,fx,actualizar){
  const botones=Array.from(document.querySelectorAll('[data-pintura]'))
  const aplica=panel.querySelector('button'),leyenda=panel.querySelector('span')
  const actual=partida.color
- let candidato=actual
+ let candidato=actual,detener
  function ver(i){
   candidato=i
   const [nombre,color,precio]=pinturas[i]
@@ -117,12 +124,13 @@ export function taller(partida,pinturas,pinta,guardar,fx,actualizar){
   aplica.disabled=!pinta(i)||i===actual
   botones.forEach(b=>b.classList.toggle('prueba',i!==actual&&i===+b.dataset.pintura))
   visor??=crearVisor()
-  visor(panel.querySelector('div'),color)
+  detener?.();detener=visor(panel.querySelector('div'),color,quieto)
  }
  botones.forEach(b=>b.onclick=()=>ver(+b.dataset.pintura))
  aplica.onclick=()=>{if(!pinta(candidato))return;partida.color=candidato;guardar();fx();actualizar()}
  nota.textContent='Prueba un color antes de aplicarlo.'
  ver(actual)
+ return ()=>detener?.()
 }
 const encargos=[
  ['La ballena de la torre',188,154,39],['El cruce de N5',243,251,20],['La terraza de rayas',239,391,28],

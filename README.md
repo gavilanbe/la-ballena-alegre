@@ -2,6 +2,16 @@
 
 [**Jugar en el navegador**](https://gavilanbe.github.io/la-ballena-alegre/) · [Cartucho de gavilanbe 64](https://gavilanbe.github.io/#la-ballena-alegre) · [Plano del camping](https://gavilanbe.github.io/la-ballena-alegre/plano.html) · [Radio Ballena](https://gavilanbe.github.io/la-ballena-alegre/radio.html)
 
+## Los bolsillos de Anahí · 6.37.0
+
+Pulsa **J** para abrir la mochila. Toca la cinta, la camiseta, la chapa, la bandera, el álbum o el plano. También funcionan **1–5** y **M**. En móvil, toca la mochila pequeña de la cabecera para desplegarla entera.
+
+En **Equipo** gira a Anahí con el dedo, el ratón o las flechas. El probador combina la camiseta de rayas, la blusa y el sombrero. Las gafas cambian al bañador. **Deshacer** recupera el conjunto que llevabas al entrar. **T** sigue siendo el cambio rápido. En **Retrato** hay diez expresiones.
+
+El plano muestra 45 vistas de la reconstrucción. Filtra por actividad o guarda lugares con el corazón de cada foto. La distancia es en línea recta. La línea discontinua sigue la red de calles disponible y puede terminar antes de llegar al destino. Amplía con dos dedos o la rueda. La brújula vuelve a Anahí.
+
+Para las pruebas usa `npm run interfaces`. Las cuatro láminas WebP van incluidas en el juego. Solo para regenerarlas hace falta instalar `sharp` aparte, definir `CHROME_BIN` y ejecutar `node hornear-ui.cjs`, `npm run dev` y `node postales-ui.cjs`.
+
 [**Bar de Poniente**](https://gavilanbe.github.io/la-ballena-alegre/#bar) · Desde la terraza del parque entra por la cristalera y usa **E** o toca **Pedir en la barra**. La camarera sirve granizado de limón, zumo y polos. También puedes sentarte en la barra, en las mesas interiores y bajo los toldos.
 
 La [barra de la foto 185](https://www.flickr.com/photos/oele/387190125/), la [vista desde el bar](https://www.flickr.com/photos/oele/387190213/) y el [detalle de las sillas](https://www.flickr.com/photos/oele/387189347/) orientan el mobiliario y el color. Las distancias son aproximadas. La carta y el servicio son recreaciones para el juego. El self-service conserva su entrada independiente en la calle de los contenedores.
@@ -88,7 +98,7 @@ Abre **Radio Ballena** con **N**. En **Efectos** puedes escuchar las voces de lo
 
 [Noa en recepción](https://gavilanbe.github.io/la-ballena-alegre/#vecino=noa) mira hacia la barrera cuando habla del autobús. En Levante, [Jan](https://gavilanbe.github.io/la-ballena-alegre/#vecino=jan) marca en silencio tu elección antes de hacer sonar las cucharillas. Para ver a Àlex con la bolsa de pan, cruza N5. Si pasas por delante de Roc, fíjate en cómo frena con los vasos.
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.36.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.37.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 

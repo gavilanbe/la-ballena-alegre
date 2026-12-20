@@ -1,3 +1,4 @@
+import {figura} from './bolsillos.js'
 import {crearExtra} from './extras.js'
 import {consumiciones} from './personaje.js'
 import {mesasAzules,haySilla} from './terraza-poniente.js'
@@ -35,19 +36,9 @@ const carta=[
  ['Zumo de naranja','Un brik recién sacado de la nevera','#ff9d38','#057e86'],
  ['Polo de naranja','De los que te tiñen la lengua','#ff8435','#ce4f2d']
 ]
-function dibujo(i){
- const [, ,fruta,tinta]=carta[i]
- const pajita='<path d="M56 48L63 15L78 11" fill="none" stroke="#dc4f3d" stroke-width="6" stroke-linecap="round"/>'
- const piezas=[
-  '<path d="M24 37H74L68 86H31Z" fill="#fffdf0"/><path d="M26 41H72L67 84H32Z" fill="#f3cb37"/><ellipse cx="49" cy="38" rx="24" ry="14" fill="#fff49e"/>'+pajita+'<path d="M29 53H70L68 73H30Z" fill="#30a69c"/><ellipse cx="50" cy="63" rx="11" ry="7" fill="#fff289" transform="rotate(-17 50 63)"/>',
-  '<rect x="26" y="27" width="48" height="58" rx="4" fill="#ff9935"/><path d="M27 27L39 18H65L74 27Z" fill="#fff3c9"/><path d="M26 71H74V80Q74 85 69 85H31Q26 85 26 80Z" fill="#138581"/>'+pajita+'<circle cx="49" cy="51" r="13" fill="#ffcb4b" stroke="#fff1bc" stroke-width="3"/><path d="M49 40L49 62M38 51H60M41 43L57 59M41 59L57 43" stroke="#fff3cf" stroke-width="2"/>',
-  '<g transform="rotate(13 50 56)"><rect x="44" y="52" width="11" height="37" rx="5" fill="#dca158"/><rect x="28" y="13" width="44" height="53" rx="16" fill="#fa702a"/><path d="M28 42H72V54Q72 66 58 66H42Q28 66 28 54Z" fill="#ffad38"/><path d="M40 26V50M58 26V50" stroke="#ffd26a" stroke-width="5" stroke-linecap="round"/></g>'
- ]
- return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="'+tinta+'"/><circle cx="50" cy="50" r="40" fill="none" stroke="'+fruta+'" stroke-dasharray="2 5" stroke-width="2"/>'+piezas[i]+'</svg>'
-}
 export function cartaBar(sheet,elegir){
  sheet('merienda','<div class="cartaBar"><small>Bar de Poniente</small><h2>¿Qué te pongo?</h2>'+
-  carta.map(([nombre,nota],i)=>'<button data-merienda="'+i+'">'+dibujo(i)+'<span><b>'+nombre+'</b>'+nota+'</span><kbd>'+(i+1)+'</kbd></button>').join('')+
+  carta.map(([nombre,nota],i)=>'<button data-merienda="'+i+'">'+figura(['limon','zumo','polo'][i])+'<span><b>'+nombre+'</b>'+nota+'</span><kbd>'+(i+1)+'</kbd></button>').join('')+
   '<p>Por la cristalera se sale a las mesas azules.</p></div>')
  for(const b of document.querySelectorAll('[data-merienda]'))b.onclick=()=>elegir(Number(b.dataset.merienda))
 }
