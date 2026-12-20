@@ -13,7 +13,9 @@ export function dentroSelf(x,z){
 export const dentroBar=(x,z)=>x>235.6&&x<254.5&&z>385.33&&z<392.73
 export const puestos=[-5.67,-3.35,-.67,2.01,4.89]
 export const mesasSelf=[[-2.8,9.27],[2.67,9.27],[-2.8,12.58],[2.67,12.58],[-2.8,15.86],[2.67,15.86],[-2.8,18.55],[2.67,18.55]]
-export const mesasBar=[237.13,240.81,249.36,252.79]
+export const mesasBar=[237.21,240.81,248.17,251.62]
+export const taburetesBar=[238.76,242.36,249.75]
+export const pedidoBar=[244.66,389.027]
 export const paredesSelf=[]
 function muro(x,z,w,d,h,a=0){paredesSelf.push([...self(x,z),w,d,a+ang,h])}
 muro(-4.91,6.31,.16,27.7,3.98)
@@ -43,7 +45,12 @@ for(const t of [-1,1]){
  oeste(245.05+9.4*t,389,.16,7.36,3.8)
  oeste(245.05+5.61*t,392.67,7.6,.15,3.02)
 }
-oeste(245.03,386.84,18.68,2.9,1.41)
-oeste(253.01,389.09,2.76,1.61,1.3)
-for(const x of mesasBar)oeste(x,390.74,2.11,1.01,1.13)
+oeste(245.03,386.87,18.68,2.98,1.207)
+oeste(253.94,389.78,.901,3.16,1.21)
+oeste(246.37,389.07,.318,.316,3.61)
+for(const x of taburetesBar)oeste(x,388.89,.44,.44,.955)
+for(const x of mesasBar){
+ oeste(x,390.74,1.36,.846,.95)
+ for(const s of [-1,1])oeste(x,390.74+.737*s,1.055,.438,1.016)
+}
 export const orientacionSelf=-PI/2-ang

@@ -9,7 +9,7 @@ const SR=24000,TAB=8192,onda=new Float32Array(TAB+1)
 for(let i=0;i<=TAB;i++)onda[i]=sin(2*PI*i/TAB)
 const sat=x=>min(1,max(0,x)),nota=n=>440*2**((n-69)/12)
 const segundos={
- nudillos:1.24,
+ merienda:1.5,nudillos:1.24,
  vozMar:.32,vozAnahi:.32,vozJan:.32,vozNoa:.32,vozVecino:.32,cima:.54,aliento:.64,
  chancla:.39,mojado:.41,mochila:.33,tapon:.285,carrete:.26,pandereta:.34,palmas:.33,
  bandeja:1.7,cucharas:.42,step:.39,land:.56,skid:.46,stroke:.67,jump:.52,glide:1.04,sail:2.08,fold:.42,
@@ -594,6 +594,13 @@ export function sintetiza(ctx,id,variante,suelo,pie){
    aire(t+.052,728,360,.273,.197,i%2?.24:-.24,.84,.051,3.1)
    gotas(t,.164,3,427,.094,.27)
   }
+  break
+ case 'merienda':
+  // Hielo y cucharilla, papel, y la base del vaso tocando la barra.
+  granos(.024,.162,11,2456,.164,-.154)
+  loza(.078,1675,.318,-.131);loza(.192,1288,.267,.119)
+  papel(.301,.403,.19,.021);golpe(.763,322,.391,.115,.622)
+  loza(.809,1343,.33,-.099)
   break
  case 'drink':
   // Anilla, presión de la lata y cubitos contra el vaso.

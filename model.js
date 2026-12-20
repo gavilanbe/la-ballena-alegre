@@ -1,3 +1,4 @@
+import {instalarTerraza} from './terraza-poniente.js'
 import {trasera as traseraEscenario} from './escenario.js'
 import {bordeAgua} from './recinto.js'
 import {plantarCruce,acamparCruce} from './setos.js'
@@ -502,21 +503,7 @@ function table(x,z,c,y=.13){
  }
  })
 }
-for(let j=0;j<3;j++){
- let x=236.1+j*9.41
- for(let k=0;k<25;k++){
- let t=x+(k-12)*.377,c=k%2?cream:(j===2?'#255788':'#438d8b')
- for(let q=0;q<7;q++){
-   let v=q/7,u=(q+1)/7
-   let y=i=>4.04-.84*i-.254*sin(i*pi)
-   box(t,(y(u)+y(v))/2,392.92+7.58*(v+u)/2,.38,.05,Math.hypot(7.58/7,y(u)-y(v))+.014,c,0,atan(y(v)-y(u),7.58/7))
-  }
-  box(t,3.097,400.5,.38,.23,.081,c)
-  obj('round',t,3.011,400.5,.38,.056,.238,c,0,pi/2)
- }
- for(let k of [-1,1])post(x+4.54*k,400.5,.12,3,.091,cream)
- for(let k=-1;k<=1;k++)for(let z of [395.45,398.46])table(x+2.99*k,z,j===0?chalk:'#1e508e')
-}
+instalarTerraza({box,frame,obj,post,geo,palm})
 for(let x of [266.5,270,273.5,277])for(let z of [398.3,401.3])table(x,z,'#305a8a')
 for(let x of [267,277])parasol(x,400,'#f6edd9')
 for(let [x,z] of [[248.65,401.73],[259.78,398.07],[230.5,397],[287,366.1]])reserve(x,z,1.8,1.8)

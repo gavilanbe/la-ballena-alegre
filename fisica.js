@@ -1,3 +1,4 @@
+import {mesasAzules,haySilla,pilaresToldo,palmaBar} from './terraza-poniente.js'
 import {cierreAgua,hamacasAgua,brezos,quitasoles,arcosAgua,aparcabicis,bancosDeAgua} from './recinto.js'
 import {lavado} from './lavacoches.js'
 import {sobreAcera} from './almacenes.js'
@@ -44,7 +45,12 @@ for(let x of [230,239.8])add(x,192,.35,6,0,1.12)
 for(let x of [231.7,235.1,238.4])add(x,192.4,.48,1.68,0,1.28)
 for(let x of [185.4,199.8,214.2,223.4])add(x,220.3,2.24,.5,0,.57)
 for(let x of [266.5,270,273.5,277])for(let z of [398.3,401.3])tree(x,z,.87,.96)
-for(let i=0;i<9;i++)for(let z of [395.45,398.46])tree(236.1+Math.floor(i/3)*9.41+(i%3-1)*2.99,z,.91,.96)
+for(const [x,z] of mesasAzules){
+ tree(x,z,.88,.966)
+ for(let i=0;i<4;i++)if(haySilla(x,z,i))tree(x+.918*sin(i*Math.PI/2),z+.918*cos(i*Math.PI/2),.204,1.02)
+}
+for(const x of pilaresToldo)for(const z of [394.86,400.66])tree(x,z,.047,3.33)
+tree(...palmaBar,.276,6.6)
 for(const [x,z,a] of hamacasAgua)add(x,z,.745,1.98,a,.65)
 
 

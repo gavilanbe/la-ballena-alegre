@@ -12,6 +12,7 @@ import {declaraciones} from './sombras.js'
 import {indicaciones} from './indicaciones.js'
 import * as T from 'three'
 import {parts,roads,firme,signs,forest,cars,vans,buildings,cabins,tents,franjas,barriers} from './model.js'
+import {mesasAzules,haySilla,palmaBar} from './terraza-poniente.js'
 import {crearAmbiente,sombrillas} from './ambiente.js'
 import {crearTorre} from './torre.js'
 const V=T.Vector3, col=s=>new T.Color(s)
@@ -41,6 +42,13 @@ function ambientMap(){
  for(let [x,z,a] of vans){
   shade(x,z,4.92,4.07,a,.83)
   shade(x+1.41*Math.sin(a),z-1.41*Math.cos(a),3.68,1.67,a,.68)
+ }
+ // Contactos de las patas y sombra difusa de los toldos de Poniente.
+ shade(palmaBar[0],palmaBar[1],1.22,1.21,0,.963)
+ for(const [x,z] of mesasAzules){
+  shade(x,z,1.58,1.47,0,.812)
+  for(let i=0;i<4;i++)if(haySilla(x,z,i))
+   shade(x-.89*Math.sin(i*Math.PI/2),z+.89*Math.cos(i*Math.PI/2),.492,.492,0,.83)
  }
  // El porche de Levante conserva la penumbra al pasar al interior.
  for(let u of [-7.36,-4.21,.07,3.46,6.87]){

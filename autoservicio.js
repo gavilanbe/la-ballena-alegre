@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {escalonar} from './detalle.js'
-import {self,ang,mesasSelf,mesasBar} from './mostrador.js'
+import {terrazaBar} from './bar-poniente.js'
+import {self,ang,mesasSelf} from './mostrador.js'
 const {cos,sin,PI,hypot}=Math,H=PI/2
 const cal='#fff5df',alba='#fffcf0',lino='#f4ddbc',sombra='#84482f',roble='#ac6637',cobre='#d38d48',mar='#126f7a',tinta='#163448',noche='#252e36',acero='#b7c8c9',gris='#677473',luz='#fff1a7',yema='#ffc243',rojo='#c33830',verde='#61903f',azul='#1f5390'
 let semilla=105
@@ -26,7 +27,22 @@ pintura.onBeforeCompile=shader=>{
  float ruido=fract(52.982*fract(dot(floor(co.xz*124.+co.y*vec2(134.,-97.)),vec2(.06711,.00583))))-.5;
  float fino=sin(49.*co.y+12.*co.z+sin(25.*co.y+co.x*135.));
  diffuseColor.rgb*=1.+f*(ruido*.064+fino*.013);
- if(p.x<285.06&&p.y<3.17){
+ if(p.x>235.55&&p.x<254.63&&p.z>385.22&&p.z<392.94){
+  // Sol de la cristalera, luz bajo las pantallas y sombra de contacto.
+  float frente=smoothstep(388.48,392.8,p.z);
+  float junto=abs(p.z-388.28);
+  float termica=1.-smoothstep(.42,2.4,junto);
+  float luzBar=.91+.26*frente+.18*termica+.08*cos((p.x-236.58)*2.596)*termica;
+  if(p.y<.16){
+   vec2 mesa=vec2(min(min(abs(p.x-237.21),abs(p.x-240.81)),min(abs(p.x-248.17),abs(p.x-251.62))),abs(p.z-390.74));
+   luzBar*=1.-.4*exp(-1.61*dot(mesa,mesa));
+   luzBar*=1.-.42*exp(-4.*junto);
+   float pie=length(p.xz-vec2(246.37,389.07));
+   luzBar*=1.-.51*exp(-4.*pie);
+  }
+  if(p.z<385.565)luzBar+=.111;
+  diffuseColor.rgb*=vec3(1.,.976,.921)*luzBar;
+ }else if(p.x<285.06&&p.y<3.17){
   float foco=exp(-.63*pow(min(abs(co.x-262.94),abs(co.x-266.99)),2.));
   float franjas=.53+.47*cos(2.16*(co.z-386.65));
   float brillo=.086+foco*(.094+.225*franjas);
@@ -430,14 +446,14 @@ function servicio(t,r){
  t.unir('Vajilla y nevera')
 }
 
-function mesa(t,x,z,bar=false){
+function mesa(t,x,z){
  const {caja:b,tubo,red}=t
- const k=bar?noche:'#315f5b'
- b(bar?'#c29769':'#fff0c4',x,.906,z,1.31,.075,.956)
+ const k='#315f5b'
+ b('#fff0c4',x,.906,z,1.31,.075,.956)
  for(const i of [-1,1]){
   b(k,x,.851,z+i*.465,1.32,.049,.036)
   const u=x+i*.93
-  b(bar?noche:'#cc753f',u,.562,z,.427,.054,.478)
+  b('#cc753f',u,.562,z,.427,.054,.478)
   for(const j of [-1,1]){
    b(k,x+i*.538,.513,z+j*.354,.056,.758,.054)
    for(const h of [-1,1])tubo(k,[u+h*.204,.147,z+j*.211],[u+h*.163,.54,z+j*.19],.034)
@@ -446,12 +462,10 @@ function mesa(t,x,z,bar=false){
   for(const h of [.839,1.039])b(k,u+i*(h<1?.22:.241),h,z,.041,.045,.505)
   for(let n=-2;n<=2;n++)tubo(k,[u+i*.218,.836,z+n*.079],[u+i*.241,1.036,z+n*.081],.014)
  }
- if(!bar){
-  b(mar,x,1.036,z-.328,.218,.173,.11)
-  b(alba,x,1.123,z-.328,.19,.09,.049,0,.197)
-  red('#b2c7ca',x-.19,.999,z-.311,.074,.11)
-  red(rojo,x-.19,1.068,z-.311,.079,.031)
- }
+ b(mar,x,1.036,z-.328,.218,.173,.11)
+ b(alba,x,1.123,z-.328,.19,.09,.049,0,.197)
+ red('#b2c7ca',x-.19,.999,z-.311,.074,.11)
+ red(rojo,x-.19,1.068,z-.311,.079,.031)
 }
 function mesas(t,r){
  const {caja:b,red,poner}=t
@@ -476,63 +490,6 @@ function mesas(t,r){
  maceta(t,-4.278,.126,19.15,1.065)
  t.unir('Mesas de formica y sillas del self-service')
 }
-// Bar de Poniente. Fachada propia a las mesas azules, sin paso al self-service.
-function terraza(parent){
- const t=taller(parent),{caja:b,red,bola}=t,r=rotulos(parent)
- pavimento(t,245.05,389.03,18.86,7.48,.128,['#885539','#976340','#995f3d','#83583c'])
- b('#fcba3e',245.05,1.926,385.427,18.93,3.76,.184)
- for(const x of [235.65,254.45])b(cal,x,1.92,389,.161,3.83,7.45)
- b('#c8784a',245.05,3.889,389,19.2,.226,7.68)
- b(cal,245.05,3.724,389,19.22,.13,7.72)
- for(let j=0;j<17;j++)b('#783f29',245.05,3.551,385.481+j*.439,18.78,.184,.131)
- for(let j=0;j<8;j++){
-  const x=236.342+j*2.489
-  b(cal,x,3.389,388.94,.104,.167,7.346)
-  tuboLuz(t,x,388.03,2.626)
-  if(j%2)tuboLuz(t,x,391.03,2.65)
- }
- for(const x of [235.65,240.07,243.24,246.86,250.37,254.45]){
-  b(alba,x,1.856,392.67,.121,3.56,.123)
-  b('#803d2f',x,.796,392.67,.174,1.376,.172)
- }
- for(const x of [239.42,250.68])b(cal,x,2.93,392.71,7.68,.112,.12)
- b(cal,245.05,3.42,392.75,19.14,.654,.278)
- // Barra en L, lámparas y cafetera de la foto 185, separadas del autoservicio.
- b(roble,245.05,.711,387.953,18.7,1.159,.647)
- b(acero,245.05,1.273,387.991,18.9,.097,.823)
- b(roble,253.011,.712,389.093,2.706,1.134,1.634)
- b(acero,253.011,1.266,389.093,2.806,.096,1.73)
- for(let j=0;j<105;j++)b(tono(['#e4aa59','#da9a53','#dfa051']),235.79+j*.177,.762,388.282,.173,.912,.046)
- b('#855138',245,1.112,388.318,18.69,.035,.037)
- b(gris,245,.313,388.456,18.69,.041,.041)
- b('#80382c',246.37,1.053,388.453,.32,1.84,.32)
- b(cal,246.37,2.656,388.453,.294,1.456,.293)
- for(const x of [238.8,242.29,246.75,251.12]){
-  b('#a9c5be',x,1.93,385.549,3.085,1.102,.056)
-  for(const y of [1.341,2.052]){
-   b(sombra,x,y,385.798,3.17,.064,.526)
-   for(let j=0;j<15;j++)botella(t,x-1.42+j*.197,y+.042,385.86,1.06,tono([verde,mar,'#853c21',rojo]))
-  }
- }
- b(acero,245.24,1.464,386.385,1.343,.89,.892)
- for(let j=0;j<4;j++){
-  red(alba,244.78+.31*j,1.986,386.54,.18,.142)
-  red(noche,244.81+.31*j,1.639,386.856,.101,.082,.101,0,H)
-  b(noche,244.81+.31*j,1.492,386.98,.058,.068,.333)
- }
- for(let z of [386.93,388.45])b(rojo,251.783,1.543,z,1.255,.16,.431)
- for(const x of [238.82,241.51,249.73]){
-  red(noche,x,.89,388.81,.49,.069)
-  for(const s of [-1,1])for(const u of [-1,1])b(noche,x+.166*s,.494,388.81+.171*u,.037,.77,.037)
-  montura(t,x,.396,388.81,.38,.38)
- }
- for(const x of mesasBar)mesa(t,x,390.74,true)
- b(cal,240.03,2.513,386.515,3.939,1.08,1.316)
- r.placa(240,2.66,387.185,3.514,.518,0,'TAKE   AWAY',cal,'#943431',475,79)
- r.placa(245.05,3.42,392.9,3.78,.53,0,'BAR',cal,tinta)
- t.unir('Bar de Poniente · terraza azul')
- r.terminar()
-}
 export function crearSelf(scene){
  semilla=105
  const grupo=new T.Group(),bar=new T.Group()
@@ -540,7 +497,7 @@ export function crearSelf(scene){
  scene.add(grupo,bar)
  const t=taller(grupo),r=rotulos(grupo)
  fachada(t,r);servicio(t,r);mesas(t,r);r.terminar()
- terraza(bar)
+ terrazaBar(bar,{taller,rotulos,pavimento,vidrio,brillo,maceta,botella,tono,campana,copa,tazon})
  return {walls:[],update(t,dt,camera){
   const c=camera.position
   grupo.visible=Math.abs(c.x-280)<166&&Math.abs(c.z-382)<169

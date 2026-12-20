@@ -691,6 +691,7 @@ function piernas(f,hip,water,t,phase,flight){
 export function crearExtra(i=0,cocina=false){
   const look=person(i);
   if(cocina==='caja')Object.assign(look,{i:25,style:'tail',hair:hairColors[2],skin:faces[2],perfil:perfiles.paseo,tipo:'paseo',tall:1.215,colors:[0xffefd5,0x108977,0x23505b]});
+  else if(cocina==='barra')Object.assign(look,{i:25,style:'tail',hair:hairColors[3],skin:faces[1],perfil:perfiles.paseo,tipo:'paseo',tall:1.336,colors:[0xffefd7,0x297490,0x203c64]});
   else if(cocina==='pizzeria')Object.assign(look,{i:26,style:'band',hair:hairColors[1],skin:faces[1],perfil:perfiles.paseo,tipo:'paseo',tall:1.248,colors:[0xffefd7,0xb9432b,0x27534e]});
   else if(cocina)Object.assign(look,{i:24,perfil:perfiles.paseo,tipo:'paseo',tall:1.19,colors:[0xfff8ec,0x187577,0x234454]});
   const {child,tall,senior,perfil,tipo}=look;
@@ -872,7 +873,7 @@ export function crearExtra(i=0,cocina=false){
       ax=mix(ax,-.14,stretching);az=mix(az,2.325+.093*stretch*s,stretching);
       ex=mix(ex,-.118,stretching);ez=mix(ez,.437,stretching);
       wx+=.176*stretching;wz+=.148*stretching;
-      if(cocina==='caja'||cocina==='pizzeria'){
+      if(cocina==='caja'||cocina==='pizzeria'||cocina==='barra'){
         // La mano derecha acompaña la mercancía sobre el mostrador.
         const k=s===-1?state.pasar||0:bus
         ax=-.41-.94*k;ex=-.45-.055*k;az=.16+.093*k;ay=s*.115*k
@@ -890,6 +891,21 @@ export function crearExtra(i=0,cocina=false){
       f.dedos.scale.setScalar(.02+.98*detalle);
       f.dedos.rotation.z=-s*(.24+.19*motion+.08*drift+.28*perfil.flex-.32*tell-.21*wave);
       f.dedos.rotation.x=.066*s*beat;
+    }
+    if(state.silla){
+      // La altura del asiento se mide desde el origen del personaje.
+      // El muslo va sobre la banqueta y ambas rodillas quedan bajo el tablero.
+      hip.position.set(0,state.silla/tall+.067,.006);
+      body.rotation.x+=.105+.022*breath;
+      for(const {leg,knee,foot,arm,elbow,s} of limbs){
+        const vaiven=child?.173*sin(3.21*t+seed+s*1.1):.019*drift;
+        leg.rotation.set(-1.543,s*.08,s*.046);
+        knee.rotation.set(1.524+vaiven,0,0);
+        foot.rotation.set(.122-vaiven*.61,0,0);
+        const mano=s===1?state.charla||0:0;
+        arm.rotation.set(-.64-.256*mano,-s*.128,s*.156);
+        elbow.rotation.set(-.913-.711*mano,0,0);
+      }
     }
     initialized=true;
   }

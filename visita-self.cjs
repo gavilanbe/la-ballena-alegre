@@ -53,7 +53,7 @@ const url=n=>pathToFileURL(path.resolve(dir,n+'.html')).href
    await p.click('#ir')
    await p.waitForURL(/#self=bar$/)
    await esperar('bar de poniente');await actuar()
-   await esperar('refresco');await foto('bar')
+   await esperar('pedir en la barra');await foto('bar')
    await actuar();await p.waitForTimeout(740)
    assert(await p.locator('#autoservicio').isHidden())
    assert.deepEqual(fallos,[])

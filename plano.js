@@ -38,10 +38,11 @@ const fichas=[
  [16,413,324,'WC 4 · Levante','Cubierta a dos aguas de alero claro y ladrillo rojizo. Doble frente con placas de WC. Se entra por arriba y por abajo en el plano, con tres peldaños en cada lado.',[129,130]],
  [17,468,174,'WC 5 · Norte','Dos cubiertas con alero sobre ladrillo pardo. Los accesos se reparten entre las dos fachadas cortas con tres peldaños por lado. Las placas y la organización interior son orientativas.',[129,130]],
  [30,581,313.23,'WC 6 · Tras el bar','Dos alas de ladrillo con cubiertas bajas y pasos sin escalones al suroeste. Las placas de WC dan a los accesos. Bajo la marquesina hay lavaderos. Las fotos muestran una torre blanca y el testimonio de un campista sitúa aseos detrás del bar.',[119,120,121,122]],
- [21,172.6,421.53,'Duchas · Poniente','Paredes blancas curvas, recorrido entre setos y pavimento sin escalones hacia el paseo. La orientación del grupo y el reparto de duchas son aproximados.',[87,93,163]]
+ [21,172.6,421.53,'Duchas · Poniente','Paredes blancas curvas, recorrido entre setos y pavimento sin escalones hacia el paseo. La orientación del grupo y el reparto de duchas son aproximados.',[87,93,163]],
+ [36,245.05,392.67,'Bar de Poniente','Desde el parque, sigue los toldos a rayas. La cristalera de la terraza da directamente al bar. La barra en L y el rótulo TAKE AWAY aparecen en la foto 185. La palmera y las sillas azules se ven en las fotos de la terraza. El self-service está en la calle de los contenedores.',[185,186,176]],
 ]
 const modulos=$('modulos')
-modulos.replaceChildren(new Option('Aseos y paseo de Levante…',''),...fichas.map((q,i)=>new Option(q[3],String(i))))
+modulos.replaceChildren(new Option('Aseos, bar y paseo de Levante…',''),...fichas.map((q,i)=>new Option(q[3],String(i))))
 modulos.onchange=()=>{
  if(!modulos.value){fit(level);return}
  const ficha=+modulos.value,[,u,v]=fichas[ficha]
@@ -276,6 +277,10 @@ function elegirCalle(calle){
  draw();details()
 }
 function pick(u,v){
+ if(mode==='new'&&scale>2.65&&u>235.6&&u<254.5&&v>385.33&&v<400.63){
+  modulos.value=String(fichas.findIndex(o=>o[0]===36))
+  modulos.onchange();return
+ }
  const data=active()
  const lot=data.lots.find(l=>contiene(l,u,v))
  let nearest=Infinity,road=null

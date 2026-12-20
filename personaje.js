@@ -434,6 +434,22 @@ function camara({box,cyl,ball,wire}){
   cyl(red,-.079,.07,0,.016,.016,.008);
   wire(sea,.0035,[[.097,-.04,.018],[.126,-.099,.037],[.113,-.153,.024],[.092,-.141,.001],[.09,-.061,-.013]]);
 }
+function granizado({ball,wire,cyl}){
+ cyl(0xffdf58,0,-.004,0,.065,.044,.148,1,0,0,0,16)
+ cyl(0x108987,0,-.021,0,.059,.054,.047,1,0,0,0,16)
+ cyl(ivory,0,.069,0,.069,.069,.012,1,0,0,0,16)
+ ball(0xfff493,0,.071,0,.063,.029,.063)
+ ball(0xffed75,.001,-.017,.058,.022,.012,.002,0,0,.42)
+ for(let j=0;j<12;j++)ball(0xfff8b4,.047*sin(j*2.39),.082+.007*cos(j*2.46),.047*cos(j*2.39),.009,.008,.009)
+ wire(red,.006,[[.024,.071,.009],[.027,.119,.009],[.03,.132,-.003],[.044,.144,-.088]],8)
+}
+export function consumiciones(parent){
+ return [[granizado,'limon'],[bebida,'zumo'],[helado,'polo']].map(([modelo,nombre])=>{
+  const pieza=build(parent,modelo,nombre)
+  pieza.visible=false;pieza.name='Bar · '+nombre
+  return pieza
+ })
+}
 function bebida({box,ball,wire,cyl}){
   // Zumo de naranja, con una pajita plegada hasta el punto de contacto.
   box(0xff9129,0,0,0,.096,.139,.077,.007);
@@ -707,6 +723,8 @@ export function crearPersonaje() {
   },'destelloFoto');
   chispa.position.set(-.045,.037,.053);
   const drinks={drink:build(upper,bebida,'zumo'),water:build(upper,botellin,'botellin'),ice:build(upper,helado,'polo')};
+  const limon=build(upper,granizado,'limon')
+  limon.visible=false;limon.name='Granizado de limón'
   const porciones=[0,1,2].map(i=>build(upper,g=>porcion(i,g),'pizza'+i))
   for(const [i,pieza] of porciones.entries()){pieza.visible=false;pieza.name='Porción de pizza '+i}
   const tapon=build(drinks.water,({cyl})=>cyl(0xff8565,0,0,0,.014,.015,.016),'tapón');
@@ -1325,7 +1343,7 @@ export function crearPersonaje() {
     const alzarse=salidaSilla?sin(pi*salidaSilla.t/.273):0;
     if(drinks[action])retirada=0;
     else retirada=action==='idle'&&grounded&&!swim&&!pose&&!(state.cameraTime>=0)?min(1,retirada+dt/.243):1;
-    if(drinks[action]){bottle.visible=false;bottle=accion?.type==='pizza'?porciones[accion.sabor]:drinks[action]}
+    if(drinks[action]){bottle.visible=false;bottle=accion?.type==='pizza'?porciones[accion.sabor]:accion?.type==='merienda'&&accion.sabor===0?limon:drinks[action]}
     const climbing=action==='climb',rock=action==='rock',balance=weight('balance'),
           climb=weight('climb',climbing,31),
           rest=salidaSilla?weights.seat:Number.isFinite(state.seatMix)?(weights.seat=clamp(state.seatMix)):onSlide?(weights.seat=1):weight('seat',action==='sit'||rock,19),

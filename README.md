@@ -2,6 +2,10 @@
 
 [**Jugar en el navegador**](https://gavilanbe.github.io/la-ballena-alegre/) · [Cartucho de gavilanbe 64](https://gavilanbe.github.io/#la-ballena-alegre) · [Plano del camping](https://gavilanbe.github.io/la-ballena-alegre/plano.html) · [Radio Ballena](https://gavilanbe.github.io/la-ballena-alegre/radio.html)
 
+[**Bar de Poniente**](https://gavilanbe.github.io/la-ballena-alegre/#bar) · Desde la terraza del parque entra por la cristalera y usa **E** o toca **Pedir en la barra**. La camarera sirve granizado de limón, zumo y polos. También puedes sentarte en la barra, en las mesas interiores y bajo los toldos.
+
+La [barra de la foto 185](https://www.flickr.com/photos/oele/387190125/), la [vista desde el bar](https://www.flickr.com/photos/oele/387190213/) y el [detalle de las sillas](https://www.flickr.com/photos/oele/387189347/) orientan el mobiliario y el color. Las distancias son aproximadas. La carta y el servicio son recreaciones para el juego. El self-service conserva su entrada independiente en la calle de los contenedores.
+
 [**Detrás del escenario**](https://gavilanbe.github.io/la-ballena-alegre/#trasera) · Rodea la tarima por el camino de tierra y baja junto al murete blanco. Usa **E** o toca la acción en pantalla para bajar, llamar a la puerta y volver a subir.
 
 La [foto 96 de 2005](https://www.flickr.com/photos/oele/387181581/) orienta la forma de la caseta y el murete. La escalera blanca y la puerta parten de un recuerdo de campista. El número de peldaños, la profundidad y los materiales del rellano son aproximados. La puerta queda cerrada.
@@ -84,7 +88,7 @@ Abre **Radio Ballena** con **N**. En **Efectos** puedes escuchar las voces de lo
 
 [Noa en recepción](https://gavilanbe.github.io/la-ballena-alegre/#vecino=noa) mira hacia la barrera cuando habla del autobús. En Levante, [Jan](https://gavilanbe.github.io/la-ballena-alegre/#vecino=jan) marca en silencio tu elección antes de hacer sonar las cucharillas. Para ver a Àlex con la bolsa de pan, cruza N5. Si pasas por delante de Roc, fíjate en cómo frena con los vasos.
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.35.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.36.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 
