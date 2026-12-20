@@ -47,7 +47,7 @@ require('./banco-prueba.cjs')(async({p,ev,key,wait,assert,sim})=>{
  await tocar('[data-tab="3"]');await comprobar('rutas')
  await tocar('[data-tab="4"]');await comprobar('album')
  await tocar('#planoBolsa');await comprobar('plano')
- assert.equal(await p.locator('.listing button').count(),45)
+ assert.equal(await p.locator('.listing button').count(),46)
  await tocar('[data-grupo="Comer"]')
  assert.equal(await p.locator('.listing button:visible').count(),6)
  await tocar('[data-spot="41"]');await tocar('#guardarSitio');await comprobar('comer')

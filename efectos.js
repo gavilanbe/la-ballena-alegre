@@ -9,6 +9,7 @@ const SR=24000,TAB=8192,onda=new Float32Array(TAB+1)
 for(let i=0;i<=TAB;i++)onda[i]=sin(2*PI*i/TAB)
 const sat=x=>min(1,max(0,x)),nota=n=>440*2**((n-69)/12)
 const segundos={
+ aceroBolas:.53,grava:.46,raqueta:.35,boteTenis:.26,
  merienda:1.5,nudillos:1.24,
  vozMar:.32,vozAnahi:.32,vozJan:.32,vozNoa:.32,vozVecino:.32,cima:.54,aliento:.64,
  chancla:.39,mojado:.41,mochila:.33,tapon:.285,carrete:.26,pandereta:.34,palmas:.33,
@@ -612,6 +613,15 @@ export function sintetiza(ctx,id,variante,suelo,pie){
   burbuja(1.069,316,.535,-.063,.142);burbuja(1.287,243,.46,-.08,.176)
   madera(1.529,241,.482,.131);loza(1.549,1276,.46,.116)
   break
+ case 'aceroBolas':
+  golpe(.004,522,.56,0,.4);metal(.006,1845,.52,.396,.04);metal(.012,2724,.12,.19,-.1);break
+ case 'grava':
+  golpe(.004,127,.56,0,.38);granos(.012,.142,19,1655,.163)
+  granos(.155,.204,14,921,.081);break
+ case 'raqueta':
+  golpe(.004,174,.91,.032,.5);tono(.006,487,351,.12,.49,.05,.002,3.8);granos(.015,.102,10,2611,.093);break
+ case 'boteTenis':
+  golpe(.004,243,.74,0,.52);tono(.006,303,199,.136,.33,.06,.003,4);break
  case 'pizza':
   // Corre la caja por el mostrador, se abre la tapa y cruje el borde.
   papel(.132,.657,.42,-.22);golpe(.763,225,.46,-.106,.84)

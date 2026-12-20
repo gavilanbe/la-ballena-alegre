@@ -2,6 +2,16 @@
 
 [**Jugar en el navegador**](https://gavilanbe.github.io/la-ballena-alegre/) · [Cartucho de gavilanbe 64](https://gavilanbe.github.io/#la-ballena-alegre) · [Plano del camping](https://gavilanbe.github.io/la-ballena-alegre/plano.html) · [Radio Ballena](https://gavilanbe.github.io/la-ballena-alegre/radio.html)
 
+## Las pistas del pinar · 6.40.0
+
+[Petanca](https://gavilanbe.github.io/la-ballena-alegre/#petanca) · [Tenis](https://gavilanbe.github.io/la-ballena-alegre/#tenis) · [Plano de la zona](https://gavilanbe.github.io/la-ballena-alegre/plano.html#petanca)
+
+Un campista recuerda varias pistas juntas a la derecha del tenis. El vuelo de julio de 2005 permite situar las dos pistas de tenis y el claro junto al acceso. Los árboles ocultan parte del terreno. Las tres calles de petanca, sus medidas, los marcadores y los retos son decisiones de la reconstrucción.
+
+- **Petanca**. Acércate a uno de los aros. Tienes tres bolas para acercarte al boliche rojo. Regula la dirección con ← y → y la fuerza con ↑ y ↓. Mantén Mayús para afinar. La distancia se vuelve a medir después de cada choque.
+- **Tenis**. Entrena en cualquiera de las dos pistas. Apunta al círculo grande con ← y →, recibe y pulsa de nuevo cuando la aguja entre en el verde. Tienes seis pelotas.
+- Usa los controles de pantalla o E. Esc sale de la partida. Las mejores marcas se guardan en este navegador. Pruebas con `npm run pistas`.
+
 ## El paseo de la fuente · 6.39.0
 
 Desde N5, pasa la fuente y sigue el asfalto. Encontrarás la ventanilla de **PIZZAS**, el tablón de **Animación** y la puerta de **Recepción** en ese orden. En el tablón puedes elegir una actividad para localizarla en el plano.
@@ -112,7 +122,7 @@ Abre **Radio Ballena** con **N**. En **Efectos** puedes escuchar las voces de lo
 
 [Noa en recepción](https://gavilanbe.github.io/la-ballena-alegre/#vecino=noa) mira hacia la barrera cuando habla del autobús. En Levante, [Jan](https://gavilanbe.github.io/la-ballena-alegre/#vecino=jan) marca en silencio tu elección antes de hacer sonar las cucharillas. Para ver a Àlex con la bolsa de pan, cruza N5. Si pasas por delante de Roc, fíjate en cómo frena con los vasos.
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.39.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.40.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 

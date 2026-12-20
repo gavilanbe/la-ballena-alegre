@@ -1837,6 +1837,14 @@ export function crearPersonaje() {
         ex=lerp(ex,-codo,objetivo);az=lerp(az,grip||poste?0:s*.041,objetivo);ez=lerp(ez,grip||poste?0:-s*.091,objetivo);
         wristZ*=1-objetivo;wristX=lerp(wristX,.12,objetivo);
       }
+      if(state.activa?.deporte){
+        const {gesto=0,carga=0,type}=state.activa,tenis=type==='tenis'
+        if(s<0){
+          ax=(tenis?-.48:-.32)+carga*.89-gesto*1.41
+          az=tenis?-.92+.69*gesto:-.23;ay=tenis?-.38+gesto*.81:0
+          ex=tenis?-.62:-.24+.15*carga-.32*gesto;ez=.06;wristX=0;wristZ=tenis?-.29:0
+        }else{az=.28+.38*gesto;ax=-.46*carga+.29*gesto;ex=-.39}
+      }
       arm.rotation.set(ax,ay,az,'YXZ');
       fore.rotation.set(ex,0,ez);
       wrist.rotation.set(wristX,s<0?hello*1.455:0,wristZ);

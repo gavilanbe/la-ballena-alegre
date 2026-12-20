@@ -1,7 +1,7 @@
 /* Objetos de la mochila. Las texturas se incrustan una vez en cada edición. */
 :root{--modelos:url("%%objetos%%");--vistas:url("%%postales%%");--lona:url("%%mochila%%")}
 .recorte{display:inline-block;width:2em;aspect-ratio:1;flex:none;vertical-align:middle;background:var(--modelos) no-repeat;background-size:600% 700%;filter:drop-shadow(0 2px 1px #46213740);pointer-events:none}
-.ventana{display:block;width:100%;aspect-ratio:2;background:var(--vistas) no-repeat;background-size:500% 900%;pointer-events:none}
+.ventana{display:block;width:100%;aspect-ratio:2;background:var(--vistas) no-repeat;background-size:500% 1000%;pointer-events:none}
 #dialog{background:radial-gradient(ellipse at 42% 52%,#072e3c40,#072536b5);backdrop-filter:blur(6px)}
 #dialog #sheet{animation:none}
 #dialog #close{color:#86391f;background:#fff8df;border:2px solid #fffdf2;box-shadow:0 3px #d69450,0 5px 9px #132f4440}

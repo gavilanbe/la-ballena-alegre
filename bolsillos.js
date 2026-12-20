@@ -7,8 +7,8 @@ export function figura(nombre,etiqueta='span'){
  return `<${etiqueta} aria-hidden="true" class="recorte" style="background-position:${i%6*20}% ${Math.floor(i/6)*100/6}%"></${etiqueta}>`
 }
 export function postal(n){
- if(!n||n<1||n>45)return ''
- return `<span aria-hidden="true" class="ventana" style="background-position:${(n-1)%5*25}% ${Math.floor((n-1)/5)*12.5}%"></span>`
+ if(!n||n<1||n>46)return ''
+ return `<span aria-hidden="true" class="ventana" style="background-position:${(n-1)%5*25}% ${Math.floor((n-1)/5)*100/9}%"></span>`
 }
 export function movimiento(prefs){
  return !prefs.quieto&&!matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -72,7 +72,7 @@ export function filtrosPlano(lista,favoritos,alFiltrar){
  const rotulo=document.querySelector('#dialog h2')
  rotulo.insertAdjacentHTML('afterend','<button id="misSitios" data-grupo="Favoritos" aria-pressed="false" title="Ver mis favoritos" aria-label="Ver mis favoritos">♥ <span>Mis sitios</span> <b></b></button>')
  const buscador=$('buscarSitio'),cont=buscador.parentElement
- const grupos={Todos:[],Comer:[7,11,24,33,36,41],Agua:[8,13,20,21,26,31,32,34],Jugar:[12,18,22,23,27,29,37],Dormir:[4,9,10,28,35,44,45],Servicios:[1,2,3,5,14,15,16,17,25,30,38,39,40,42,43]}
+ const grupos={Todos:[],Comer:[7,11,24,33,36,41],Agua:[8,13,20,21,26,31,32,34],Jugar:[12,18,46,22,23,27,29,37],Dormir:[4,9,10,28,35,44,45],Servicios:[1,2,3,5,14,15,16,17,25,30,38,39,40,42,43]}
  cont.insertAdjacentHTML('afterend','<div class="filtrosLugar" role="group" aria-label="Tipo de sitio">'+Object.keys(grupos).map(g=>`<button data-grupo="${g}" aria-pressed="${g==='Todos'}">${g}</button>`).join('')+'</div>')
  grupos.Favoritos=favoritos
  let grupo='Todos'

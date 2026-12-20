@@ -4,9 +4,11 @@ require('./banco-prueba.cjs')(async({start,ev})=>{
  await start()
  await ev(()=>{test.stop();test.audio.activar(false)})
  const fotos=[]
- for(let id=1;id<=45;id++){
+ for(let id=1;id<=46;id++){
   const base={
    15:[,,[287,3.8,263],[294,2,252],54],
+   18:[,,[376.36,2.1,155.28],[364.38,.96,140.41],51],
+   46:[,,[392.38,2.72,157.85],[382.95,1.14,146.04],48],
    20:vistas.filter(v=>v[0]===20)[1],
    24:[,,[246,2.4,397.2],[256,1,406],54],
    26:[,,[302,1.3,396.6],[300,.8,398],54],
@@ -24,5 +26,5 @@ require('./banco-prueba.cjs')(async({start,ev})=>{
   },[id,base])
   fotos.push({input:await sharp(Buffer.from(data.split(',')[1],'base64')).resize(432,216).png().toBuffer(),top:Math.floor((id-1)/5)*216,left:(id-1)%5*432})
  }
- await sharp({create:{width:2160,height:1944,channels:3,background:'#eed2a9'}}).composite(fotos).webp({quality:82}).toFile('postales.webp')
+ await sharp({create:{width:2160,height:2160,channels:3,background:'#eed2a9'}}).composite(fotos).webp({quality:82}).toFile('postales.webp')
 },{width:864,height:432,semilla:2005})

@@ -14,6 +14,7 @@ import * as T from 'three'
 import {parts,roads,firme,signs,forest,cars,vans,buildings,cabins,tents,franjas,barriers} from './model.js'
 import {mesasAzules,haySilla,palmaBar} from './terraza-poniente.js'
 import {crearAmbiente,sombrillas} from './ambiente.js'
+import {superficieDeportiva} from './superficies-deportes.js'
 import {crearTorre} from './torre.js'
 const V=T.Vector3, col=s=>new T.Color(s)
 function ambientMap(){
@@ -422,7 +423,8 @@ export function* montarMundo(renderer,scene,camera,eco){
   let m=new T.Mesh(new T.PlaneGeometry(s.w,s.h),material);m.name=s.t;m.position.set(s.x,s.y,s.z);m.receiveShadow=true;m.rotation.y=-s.a;m.updateMatrixWorld();m.matrixAutoUpdate=false;m.matrixWorldAutoUpdate=false;scene.add(m);placas.push({m,r:Math.max(30,s.w*58)})
  }
  const barreras=crearBarreras(scene)
- const torre=crearTorre(scene),mar=crearAmbiente(scene)
+ const torre=crearTorre(scene),mar=crearAmbiente(scene),pistas=superficieDeportiva(scene)
+ if(!renderer.isWebGLRenderer)pistas({position:{x:360,z:148}})
  const fill=col('#cce2ff'),fill2=col('#c1c4f6'),bounce=col('#f0d7b8'),bounce2=col('#e3a189'),direct=col('#ffefd1'),direct2=col('#ffaf63'),fog=col('#b4d7da'),fog2=col('#ffd4ab')
  const focus=new V(9000,0,0)
  let old=-1
@@ -451,6 +453,7 @@ export function* montarMundo(renderer,scene,camera,eco){
  sun.position.set(-45,70-tarde*48,-38).normalize().multiplyScalar(118).add(focus)
  renderer.shadowMap.needsUpdate=true
  }
+ pistas(camera)
  seleccionar(camera,ligero,renderer.shadowMap.needsUpdate)
  visibilidadCoches(camera,ligero)
  parcelas(camera,ligero,renderer.shadowMap.needsUpdate,t,pos,dt)

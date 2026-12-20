@@ -17,7 +17,9 @@ export const lots=parcelasActuales
 export const shoreline=[[0,532],[50,537],[135,542],[240,546],[340,544],[448,542],[510,538],[625,533]]
 export const grounds=[[24,157],[220,144],[246,122],[325,73],[359,26],[415,-9],[515,-82],[564,-84],[578,86],[593,218],[626,447],[608,455],[58,452],[22,394]]
 export const poolOutline=[[307,435],[307.7,431],[311,424],[315,420],[321,417],[325,417],[329,419],[331,424],[333,433],[332,436],[329,438],[322,438],[321,431],[323,429],[322,427],[320,426],[318,427],[317,429],[319,431],[319,438],[313,438],[309,437]]
-export const courts=[[360,148,34,32,-.44],[555,43,43,66,-.16]]
+import {pista,campo,desdeCampo} from './pistas.js'
+import {equiparPistas} from './equipamiento.js'
+export const courts=[pista,[555,43,43,66,-.16]]
 export const altos=[],buildings=[],cabins=[],vans=[],forest=[],signs=[]
 const pi=Math.PI,sin=Math.sin,cos=Math.cos,atan=Math.atan2
 import {cochesLavado} from './lavacoches.js'
@@ -278,31 +280,18 @@ function palm(x,z,h){
 }
 for(let [x,z] of [[302,408],[339,424],[284,441],[235,440],[227.9,379],[269,373],[230.2,403.2],[547,301],[567.7,331.4],[223,186],[216.2,188.7]])palm(x,z,rr(4,8))
 area('Instalaciones deportivas')
-for(let [x,z,w,d,a] of courts){
+reserve(pista[0],pista[1],36,34,pista[4])
+equiparPistas({area,frame,obj,slab,box,sign})
+area('Campo del sector norte')
+{
+ const [x,z,w,d,a]=courts[1]
  reserve(x,z,w+2,d+2,a)
  frame(x,z,a,()=>{
- const tennis=w<40
- slab(0,0,w,d,tennis?'#b96c51':'#7da175',.07)
- for(let j=0;j<(tennis?2:1);j++){
- let b=tennis?10:37,l=tennis?24:60,m=tennis?(j?8:-8):0
- if(tennis)slab(m,0,b+.3,l+.3,'#52846d',.079)
- line([[m-b/2,-l/2],[m+b/2,-l/2],[m+b/2,l/2],[m-b/2,l/2],[m-b/2,-l/2]],.14,chalk,.09)
- if(tennis){slab(m,0,b+2,.16,cream,.092);for(let side of [-1,1]){
- post(m+side*6,0,.082,1.172,.092,iron);disc(m+side*6,0,.45,'#586d62',.103)
- slab(m+side*4,0,.047,l,chalk,.094)
- }
- for(let k=-48;k<=48;k++){let u=k/48,alto=.886+.166*u*u
- box(m+u*6,.148+alto*.5,0,.014,alto,.014,'#374f49')
- if(k%4===0&&k<48){
- let v=u+.04166,ang=-.055*v
- box(m+v*6,1.037+.166*v*v,0,.51,.048,.045,cream,0,0,-ang)
- for(let f=1;f<=8;f++)box(m+v*6,.148+f/9*(.886+.166*v*v),0,.51,.011,.012,'#374f49',0,0,-ang*f/9)
- }}slab(m,-6,b,.13,chalk,.098);slab(m,6,b,.13,chalk,.098);slab(m,0,.14,12,chalk,.098)}
- else{
+ const b=37
+ slab(0,0,w,d,'#7da175',.07)
+ line([[-b/2,-30],[b/2,-30],[b/2,30],[-b/2,30],[-b/2,-30]],.14,chalk,.09)
  slab(0,0,b,.19,cream,.09);let hoop=Array.from({length:33},(_,i)=>[cos(i*pi/16)*6,sin(i*pi/16)*6]);line(hoop,.16,cream,.095)
  for(let s of [-1,1]){for(let v of [-1,1])box(3.2*v,1.2,30*s,.14,2.4,.14,chalk);box(0,2.4,30*s,6.54,.12,.14,chalk);line([[-10,30*s],[-10,20*s],[10,20*s],[10,30*s]],.16,cream,.098)}
- }
- }
  })
 }
 import {alojamientos,huella,mundo as puntoCasa} from './bungalos.js'
@@ -526,7 +515,7 @@ for(let q=0;q<3;q++){palm(316.9+q*2.83,428.6,2.81+q*.54)}
 
 reserve(141,292,26,19,-.11)
 area('Vallas y focos de las pistas')
-for(let [x,z,w,d,a] of courts)frame(x,z,a,()=>{
+for(let [x,z,w,d,a] of courts.slice(1))frame(x,z,a,()=>{
  const edge=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2],[-w/2,-d/2]]
  for(let j=1;j<5;j++)if(j%2)rail(edge[j-1],edge[j],3.7,true)
  for(let side of [-1,1])for(let k of [-1,1])rail([side*w/2,k*d/2],[side*w/2,k*1.72],3.7,true)
@@ -710,6 +699,11 @@ function pine(x,z,s=1){
  // Mantener la visual documentada de la torre y los pasos del bloque de levante.
  if(forest.some(q=>Math.hypot(q[0]-x,q[1]-z)<1.9*s))return
  if(x>567&&x<575&&z>315&&z<323){x-=4;z+=2.4}
+ // Apartar los dos pies estimados que caían dentro de las calles de petanca.
+ if(x>376&&x<401&&z>131&&z<160){
+  const [u,v]=desdeCampo(x,z)
+  if(u>21.3&&u<32&&v>.8&&v<16.45)[x,z]=campo(33.83,v<10?2.16:13.6)
+ }
  // Cada familia modifica perfil y arranque sin desplazar el pie de la ortofoto.
  const fam=Math.floor((.5+.49999*sin(x*8.179+3.238*z))*4)
  const abierta=fam===1, ancha=fam===0, fina=fam===3
@@ -896,6 +890,10 @@ area('Flores silvestres')
 for(let j=0;j<4300;j++){
  let x=rr(34,610),z=rr(141,447)
  if(!clear(x,z,.25))continue
+ if(z<169&&x>372&&x<405){
+  const [u,v]=desdeCampo(x,z)
+  if(u>19.83&&u<32&&v>0&&v<19.1){for(let i=0;i<12;i++)rand();continue}
+ }
  for(let k=-1;k<=1;k++){let a=rr(0,6);obj('rock',x+.27*k,.099,z+rr(-.24,.24),.135,rr(.13,.5),.09,pick(['#bec564','#a5ac47','#729747','#d5ca77']),a,0,k*.46)}
 }
 area('Jardines · pies de los bungalós')

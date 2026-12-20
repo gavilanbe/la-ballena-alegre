@@ -25,26 +25,6 @@ export function enriquecer({frame,area,post,obj,agave,pine,slab,box,plants,sign,
   box(-4.66,1.837,5.49,8.52,.083,.194,white)
   for(let i=0;i<2;i++)box(-4.66,.645+i*.557,5.49,8.52,.053,.194,white)
  })
- area('Deportes · puertas, mallas y servicios')
- frame(360,148,-.44,()=>{
-  for(let s of [-1,1]){
-   for(let j=0;j<2;j++)post(17*s,1.72*(1-j*2),0,3.86,.129,green)
-   box(17*s,3.78,0,.109,.106,3.46,green)
-   frame(17*s,1.735,-.163*s,()=>{
-    for(let i=0;i<11;i++)box(s*i*.274,1.54,0,.039,2.96,.041,green)
-    for(let h of [.19,1.51,2.94])box(s*1.37,h,0,2.84,.069,.083,green)
-   })
-   for(let i=0;i<22;i++){
-    box(0,.27+i*.155,16*s,34,.011,.011,green)
-    for(let k of [-1,1]) box(s*17,.27+i*.155,8.91*k,.012,.011,14.18,green)
-   }
-  }
-  for(let j=0;j<3;j++)post(14.55+j*1.01,17.33,0,.91,.162,'#c74333')
-  box(15.56,.7,17.32,.914,.839,.389,'#b73127')
-  box(15.56,1.14,17.32,1.023,.085,.434,'#d44024')
-  for(let s of [-1,1]){box(15.56+s*.29,.78,17.53,.151,.239,.047,'#a92925');post(14.55+s,17.33,.81,.048,.17,white)}
-  for(let k of [-8,8])for(let s of [-1,1])slab(k+3.99*s,0,.091,23.91,white,.101)
- })
  area('Lateral de las pistas · mojón')
  frame(513.85,146.61,.3,()=>{
    const yellow='#d9bf64',faded='#a79551'

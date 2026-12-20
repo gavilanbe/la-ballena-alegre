@@ -3,6 +3,7 @@ import {cierreAgua,hamacasAgua,brezos,quitasoles,arcosAgua,aparcabicis,bancosDeA
 import {lavado} from './lavacoches.js'
 import {sobreAcera} from './almacenes.js'
 import {sueloAcampada,cierresParcelas} from './acampada.js'
+import {sueloDeporte,colisionesPistas} from './pistas.js'
 import {cota} from './relieve.js'
 import {vallasPlaya} from './perimetro.js'
 import {cuerdaN5} from './lindes.js'
@@ -56,6 +57,7 @@ for(const [x,z,a] of hamacasAgua)add(x,z,.745,1.98,a,.65)
 
 add(cuerdaN5.x,cuerdaN5.z,1.14,.043,0,1.24)
 add(256.86,250.15,1.92,.1,0,2.14)
+colisionesPistas(add)
 for(let [x,z,w,d,a] of courts){
  let p=(u,v)=>[x+u*cos(a)-v*sin(a),z+u*sin(a)+v*cos(a)]
  for(let k of [-1,1]){
@@ -152,6 +154,7 @@ import {sueloParques} from './parques.js'
 montar(add)
 export function floorAt(x,z){return cota(x,z)+nivelLocal(x,z)}
 export function nivelLocal(x,z){
+ const deporte=sueloDeporte(x,z);if(deporte!=null)return deporte
  const piso=sueloAcampada(x,z);if(piso!=null)return piso
  const nivel=sueloAseos(x,z);if(nivel!=null)return nivel
  const recinto=sueloInterior(x,z)??sueloEscenario(x,z)??sueloParques(x,z);if(recinto!=null)return recinto
