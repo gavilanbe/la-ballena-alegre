@@ -1,10 +1,10 @@
 import {$} from './ui.js'
 
 const objetos=['cinta','rayas','chapa','bandera','album','plano','bolsa','sombrero','blusa','gafas','camara','brujula','radio','flotador','cometa','caracola','timbre','sol','sombrilla','bici','pino','helado','estrella','gota','barra','luna','fruta','sandia','agua','zumo','galletas','cacao','cubo','pelota','polo','cono','cesta','limon','margarita','jamon','huerta','estrellaMar']
-export function figura(nombre){
+export function figura(nombre,etiqueta='span'){
  const i=objetos.indexOf(nombre)
  if(i<0)return ''
- return `<span aria-hidden="true" class="recorte" style="background-position:${i%6*20}% ${Math.floor(i/6)*100/6}%"></span>`
+ return `<${etiqueta} aria-hidden="true" class="recorte" style="background-position:${i%6*20}% ${Math.floor(i/6)*100/6}%"></${etiqueta}>`
 }
 export function postal(n){
  if(!n||n<1||n>45)return ''

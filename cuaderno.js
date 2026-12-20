@@ -114,7 +114,8 @@ const miniaturas={
 export function ilustrarAccion(e){
  const tipo=e.type==='ride'?e.ride?.id==='caballo'?'caballo':e.ride?.tipo:e.type
  const objeto=({bici:'bici',sonarN5:'timbre',bell:'timbre',prize:'caracola',ladder:'gafas',shower:'gota',rutaBici:'bandera',estreno:'cinta',photo:'camara',cotejo:'album',map:'plano',ice:'helado'})[tipo]
- if(objeto)return figura(objeto)
+ // El único span de la acción es su texto. Las pruebas y ayudas lo leen aparte.
+ if(objeto)return figura(objeto,'i')
  const nombre=({slide:'tobogan',subirSlide:'tobogan',water:'aguaFuente',door:'acceso',wash:'lavabo',laundry:'toalla'})[tipo]||tipo
  if(miniaturas[nombre])return `<svg aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="#163f49" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${tipo==='sign'?miniaturas.sign.replace('CALLE',e.calle.codigo):miniaturas[nombre]}</svg>`
  const s=({bici:'bici',sonarN5:'llama',bell:'llama',ride:'parque',prize:'concha',ladder:'agua',shower:'agua',rutaBici:'bandera',stageUp:'musica',estreno:'cinta'})[e.type]
