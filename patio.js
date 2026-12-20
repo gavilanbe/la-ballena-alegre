@@ -4,6 +4,14 @@
 // Los dos locales y el teléfono son hipótesis. La foto 147 sí reúne en una
 // sola sala los futbolines rojos, el billar y las máquinas.
 export const sala=[186.3,190.2,-Math.PI/2], ciber=[191.8,174.77,0]
+// El 7 de la guía de 2001 está después de los juegos, hacia la autovía.
+// Cubierta oblicua visible en los vuelos de 1992 y 2005. La puerta se infiere.
+export const jonas=[164.24,174.98,-Math.PI/4]
+export function puntoJonas(u,v){
+ const [x,z,a]=jonas
+ return [x+u*Math.cos(a)-v*Math.sin(a),z+u*Math.sin(a)+v*Math.cos(a)]
+}
+export const puertaJonas=[...puntoJonas(0,5.32),jonas[2]]
 export const salidaPatio=1.63
 export const futbolines=[-1.471,1.348,4.419],billares=[-1.298,2.726]
 export const pcs=[-5.01,-3.39,-1.77,-.15,1.47,3.09,4.71]
@@ -13,7 +21,7 @@ export const pinosPatio=[[201.47,192.34,.965],[206.36,191.58,.73],[207.75,187.81
 // las mesas de ping-pong, la farmacia y el paso de recepción.
 export const porches=[
  [200.87,183.17,0,17.74,4.36],[212.26,183.56,0,5.04,3.58],
- [190.95,180.07,0,11.76,2.74],[196.13,190.28,-Math.PI/2,9.86,5.46],
+ [190.95,180.593,0,11.76,3.786],[196.13,190.28,-Math.PI/2,9.86,5.46],
  [212.26,190.28,-Math.PI/2,9.86,5.04],[204.13,197.44,0,21.3,4.46],
  [217.76,198.61,0,5.96,2.77]
 ]

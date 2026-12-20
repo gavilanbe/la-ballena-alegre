@@ -2,7 +2,7 @@
 // dx,dz queda dentro del local. La perpendicular pasa por puertaX,puertaZ.
 // En los bloques con escalinata el cruce empieza ya en el porche cubierto.
 const {PI,cos,sin,abs}=Math
-import {sala,ciber,salidaPatio,porches} from './patio.js'
+import {sala,ciber,salidaPatio,porches,jonas,puertaJonas} from './patio.js'
 export const entradas=[]
 function lugar(X,Z,a,grupo){
  const c=cos(a),s=sin(a)
@@ -24,7 +24,7 @@ lugar(...sala,'juegos')('Recreativos y billar',.921,7.1,2.458)
 lugar(...ciber,'internet')('Locutorio',0,3.93,2.44)
 lugar(197.393,206.557,.04,'oficina')('Oficina técnica',5.169,7.1,2.436)
 lugar(215.624,177.655,0,'botiquin')('Botiquín',2.336,3.742,2.154)
-lugar(164.1,181.1,0,'jonas')('Discoteca Jonás',0,0,2.531)
+lugar(...puertaJonas,'jonas')('Discoteca Jonás',0,0,2.531)
 lugar(312.85,390.6,-.43,'chale')('Chalé finlandés',0,2.709,1.24,1.12,1.35)
 lugar(269,388.4,-.04,'comedor')('Comedor',-.61,5.93,3.2,1.41,1.43)
 lugar(280.4,375.6,-.041,'autoservicio')('Autoservicio',4.91,0,2.94,1.76,1.73,-PI/2)
@@ -95,7 +95,7 @@ const bajos=[
  [248.5,212.5,PI/2,25.5,11.5,2.921],[216,207.3,.04,22.9,14.7,3.05],
  [...sala,15.46,14.7,3.03],[...ciber,13.4,8.35,3.03],
  [197.393,206.557,.04,15.46,14.7,3.035],
- [215.624,177.655,0,12.46,7.99,2.88],[164.1,175.782,0,14.9,11.1,3.13],
+ [215.624,177.655,0,12.46,7.99,2.88],[...jonas,14.77,10.99,2.77],
  [313.043,391.019,-.43,6.8,7.98,2.416],
  [141,292,-.11,25.75,15.02,2.89],[241,361.69,PI-.077,18.56,7.79,2.477],
  [293,251,-.09,20.05,15.97,2.942],[413,324,.03,15.7,24.96,2.86],

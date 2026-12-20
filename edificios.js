@@ -1,4 +1,5 @@
-import {sala,ciber,salidaPatio,futbolines,billares,pcs,porches} from './patio.js'
+import {salaJonas,muralJonas} from './jonas.js'
+import {sala,ciber,salidaPatio,futbolines,billares,pcs,porches,puertaJonas} from './patio.js'
 import {equiparMercado} from './mercado.js'
 import {aparcamiento} from './motos.js'
 import {tapaVista} from './entradas.js'
@@ -27,7 +28,7 @@ export function crearEdificios(scene){
   let seed=147;
   const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const pick=a=>a[Math.floor(rnd()*a.length)];
-  const walls=[], roofs=[], doors=[], moving=[];
+  const walls=[], roofs=[], doors=[];
   const base=new T.Group();base.name='Servicios de la entrada';scene.add(base);
   const solid=new T.MeshLambertMaterial({emissive:0x090806});
   const light=new T.MeshBasicMaterial({toneMapped:false});
@@ -1197,19 +1198,21 @@ export function crearEdificios(scene){
       g.stroke();
     }
   }
-  // Jonás. Interior recreado a partir del uso documentado de la discoteca.
-  frame(164.1,181.1,0,()=>{
-    floor(0,-5.321,14.4,10.647,0x35364b,1.862);
+  // El eje de la fachada se orienta hacia el paso de la zona comercial.
+  frame(...puertaJonas,()=>{
+    floor(0,-5.321,14.4,10.647,0x493844,1.862,.073);
     floor(0,1.135,14.408,2.264,0xdac6a6,1.143,.075);
     const techo=metalRoof(0,-5.318,14.4,10.642,3.682,0x736658,false,true);
     // Volumen de cubierta facetada visible en el vuelo al noroeste de la zona comercial.
     // Es una hipótesis de correspondencia con el número 7 del croquis, no un levantamiento.
-    const corners=[[-8.23,-10.16],[-5.459,-13.471],[2.491,-13.852],[8.46,-10.289],[8.761,-3.24],[4.912,.529],[-6.43,.433],[-8.454,-1.724]];
+    // La cumbrera se ve retrasada hacia la autovía. El vuelo deja ver
+    // el faldón verde y varios nervios que convergen al fondo.
+    const corners=[[-8.32,-13.96],[-3.31,-17.69],[4.46,-17.8],[8.11,-14.16],[8.09,-6.84],[12.68,-1.33],[8.12,1.96],[-8.27,3.54]];
     const triangles=[],tones=[],tone=new T.Color();
-    const apex=[-.117,-6.445];
+    const apex=[.21,-10.32];
     for(let j=0;j<corners.length;j++){
       const [x,z]=corners[j],[u,v]=corners[(j+1)%corners.length];
-      tone.set(j===4||j===5?0x718c77:j%2?0x8e8477:0x9d8e7c);
+      tone.set(j===6?0x81a187:j%2?0x83796f:0x95877d);
       triangles.push(xx(x,z),3.833,zz(x,z),xx(...apex),5.329,zz(...apex),xx(u,v),3.833,zz(u,v));
       for(let k=0;k<3;k++)tones.push(tone.r,tone.g,tone.b);
       const r=Math.hypot(u-x,v-z),a=Math.atan2(v-z,u-x);
@@ -1224,7 +1227,16 @@ export function crearEdificios(scene){
     facets.setAttribute('color',new T.Float32BufferAttribute(tones,3));facets.computeVertexNormals();
     const steel=new T.Mesh(facets,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
     steel.castShadow=true;steel.receiveShadow=true;techo.add(steel);
+    // Voladizos de la cubierta. Pilares fuera del eje de paso hacia el patio.
+    for(const [u,v] of [[-7.837,2.97],[7.83,1.512],[11.971,-1.331],[-3.13,-17.167],[4.171,-17.273],[-7.88,-13.75],[7.803,-13.85]]){
+      mullion(u,v,3.713);hit(u,v,.173,.173,3.78)
+    }
     floor(0,2.52,14.82,5.034,0xe2cbae,1.386,.072);
+    floor(0,-14.012,13.687,6.675,0xdac6a6,1.301,.072)
+    for(const s of [-1,1]){
+      box(s*2.452,3.603,1.298,.043,.472,.043,iron)
+      box(s*2.452,3.603,.49,.043,.472,.043,iron)
+    }
     for(let i=-9;i<=9;i++)box(.127*i,3.135,-10.812,.088,.899,.079,0x768e89);
     box(0,2.23,-10.771,2.089,2.821,.194,0x9ead9d);
     box(0,1.521,-10.921,1.874,2.701,.13,0x91aaab);
@@ -1244,57 +1256,42 @@ export function crearEdificios(scene){
       box(s*1.387,1.435,.197,.191,2.819,.329,0x263953);
       plant(s*1.981,.651,1.071);
       box(s*4.065,1.731,.162,1.618,1.963,.06,0x1c2442);
-      label(s*4.065,1.731,.201,1.478,1.808,s>0?'NIT\nDE FESTA\n★\n22 h':'MÚSICA\nEN VIVO\n♫\nJONÁS',s>0?0x522d50:blue,lemon);
+      label(s*4.065,1.731,.201,1.478,1.808,s>0?'NIT\nDE FESTA\n★':'DISCO\n♫\nJONÁS',s>0?0x522d50:blue,lemon);
       for(let j=0;j<15;j++){
         beam(s*(1.569+j*.241),2.697,.273,.058,.065,.044,j%2?lemon:0x65ddf2,0,club);
       }
     }
     door(0,0,2.531);
-    box(0,3.057,.227,6.11,.94,.327,blue);
-    label(0,3.057,.399,5.963,.896,'Jonás',blue,white,0,nightMark,534);
+    box(0,3.07,1.574,6.11,.864,.24,blue);
+    label(0,3.07,1.701,5.91,.837,'Jonás',blue,white,0,nightMark,534);
     box(0,2.658,.846,5.932,.088,1.713,0x203956);
     beam(0,2.664,1.701,5.932,.046,.023,0xffab68,0,club);
-    block(0,-8.818,4.981,.997,.991,0x512942);
-    box(0,1.095,-8.818,5.064,.099,1.05,0x1d192b);
-    for(const s of [-1,1]){
-      box(s*.707,1.202,-8.816,.71,.131,.587,dark);
-      cyl(s*.707,1.289,-8.795,.256,.052,0x20202f);
-      cyl(s*.707,1.324,-8.795,.097,.019,red);
-      block(s*3.4,-8.719,.957,.869,2.204,0x181725);
-      for(const y of [.7,1.69]){
-        cyl(s*3.4,y,-8.267,.362,.063,0x53495d,pi/2);
-        cyl(s*3.4,y,-8.225,.246,.04,0x121323,pi/2);
-      }
-      bench(s*6.648,-5.132,6.478,s*pi/2);
-      for(let j=0;j<7;j++){
-        box(s*6.965,2.117,-8.124+j,.176,1.804,.639,0x4f303f);
-        beam(s*6.865,2.163,-8.119+j,.041,.067,.633,colors[(j*2)%9],0,club);
+    frame(0,-5.32,0,()=>salaJonas({frame,box,beam,hit,block,cyl,obj,label,club,nightMark}))
+  })
+  // Paso hacia el fondo entre las dos hileras de locales. El mural es
+  // evocativo. La foto exterior no permite identificar la pared exacta.
+  floor(182.232,180.856,22.654,3.519,0xdac6a6,1.301,.071)
+  floor(171.668,181.473,4.004,4.571,0xdac6a6,1.301,.07)
+  for(const z of [179.153,182.55])box(181.154,.076,z,20.18,.022,.106,cream)
+  frame(185.58,182.572,pi,()=>{
+    box(0,1.549,0,5.238,2.776,.08,blue)
+    label(0,1.549,.046,5.188,2.696,'Mural de la disco',blue,white,0,muralJonas,496)
+    for(let i=-16;i<=16;i++)box(i*.157,1.549,.058,.019,2.698,.022,0x315773)
+    box(0,2.98,0,5.319,.093,.239,white)
+  })
+  for(const [x,z] of [[193.102,180.801],[180.19,180.852]]){
+    box(x,2.659,z,.111,.488,2.693,0x253867)
+    label(x+.062,2.659,z,2.606,.418,'↑  DISCO JONÁS',0x253867,0xffdb86,-pi/2)
+    label(x-.062,2.659,z,2.606,.418,'↑  SUPERMERCADO',blue,white,pi/2)
+    for(const s of [-1,1])cyl(x,3.022,z+s*1.076,.016,.329,metal)
+    if(x<184){
+      box(x,3.205,z,.13,.149,3.679,cream)
+      for(const s of [-1,1]){
+        mullion(x,z+s*1.739,3.157);hit(x,z+s*1.739,.15,.15)
       }
     }
-    box(0,1.185,-8.814,.524,.105,.596,iron);
-    for(let i=0;i<6;i++)for(let j=0;j<4;j++)cyl(-.2+i*.079,1.268,-8.96+j*.071,.02,.036,[red,lemon,metal,white][j]);
-    for(let i=0;i<9;i++)for(let j=0;j<7;j++){
-      const c=[0x30798b,0x4d568b,0x824674,0x844468,0xcc744b,0x388480][(i+j)%6];
-      beam((i-4)*.736,.086,-4.891+(j-3)*.736,.709,.012,.711,c,0,club);
-    }
-    label(0,2.452,-10.527,5.976,1.082,'Jonás',blue,white,0,nightMark,534);
-    const mirror=new T.Group();
-    mirror.position.set(xx(0,-4.879),2.776,zz(0,-4.879));base.add(mirror);moving.push(mirror);
-    const old=owner;owner=mirror;
-    frame(0,-4.879,0,()=>{
-      const prevX=X,prevZ=Z;X=Z=0;
-      obj('bulb',0,0,0,.711,.711,.711,metal);
-      for(let i=0;i<8;i++){
-        const a=pi*(i-3.5)/9,r=.357*cos(a),y=.357*sin(a),count=Math.round(17*cos(a));
-        for(let j=0;j<count;j++){
-          const b=j*pi*2/count;
-          beam(-r*sin(b),y,r*cos(b),.105,.107,.026,pick([white,mist,sky,alum,0x74bec1]),b,club);
-        }
-      }
-      X=prevX;Z=prevZ;
-    });
-    owner=old;cyl(0,3.287,-4.879,.016,.512,metal);
-  });
+  }
+
   // Patio arbolado delante de los escaparates. Imágenes 139 y 191.
   function ping(x,z,a){
     frame(x,z,a,()=>{
@@ -1316,7 +1313,7 @@ export function crearEdificios(scene){
   floor(194.74,179.891,18.797,2.38,0xdbc692,1.58,.074)
   floor(217.841,198.896,6.12,2.743,0xdbc692,1.58,.075)
   for(const [x,z,a,w,d] of porches)porche(x,z,w,d,a,3.346,false,false)
-  for(const [x,z] of [[185.551,181.187],[190.05,181.187],[196.491,179.1],[196.491,181.216],[201.87,181.241],[207.275,181.251],[214.625,185.29],[214.625,192.462],[214.625,195.257],[220.61,197.408],[193.816,195.236],[193.815,199.006],[199.254,199.242],[204.523,199.453],[209.859,199.467]]){
+  for(const [x,z] of [[182.858,182.318],[190.05,182.318],[196.491,179.1],[193.763,182.318],[201.87,181.241],[207.275,181.251],[214.625,185.29],[214.625,192.462],[214.625,195.257],[220.61,197.408],[193.816,195.236],[193.815,199.006],[199.254,199.242],[204.523,199.453],[209.859,199.467]]){
     mullion(x,z,3.184);hit(x,z,.144,.146)
   }
   // Puerta de servicio y pequeños respiraderos en el muro del almacén.
@@ -1623,7 +1620,6 @@ export function crearEdificios(scene){
       }
     }
     club.color.setRGB(.86+.134*sin(t*3.24),.83+.158*sin(t*3.24+2),.87+.125*sin(t*3.24+4));
-    for(const m of moving)m.rotation.y=t*.623;
   }
   // El comedor, el autoservicio y el bar se construyen en el modelo del
   // recinto. Sus tableros ya tienen colisión. Complementar sólo los asientos,

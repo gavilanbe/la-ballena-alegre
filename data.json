@@ -6235,18 +6235,18 @@
   {
    "id": 27,
    "title": "Discoteca Jonás",
-   "x": 164.1,
-   "z": 175.8,
+   "x": 164.24,
+   "z": 174.98,
    "eye": [
-    164.1,
-    188
+    169.23,
+    179.97
    ],
    "target": [
-    164.1,
-    179
+    164.24,
+    174.98
    ],
    "ref": null,
-   "info": "El recinto de Jonás está junto al polígono visible en el vuelo. Su posición exacta sigue siendo una hipótesis.",
+   "info": "Desde la puerta trasera del súper, rodea el jardín hasta los recreativos. Sigue por el paso entre la sala de juegos y el locutorio. Al fondo está Jonás, bajo los pinos.",
    "level": 2,
    "pics": [
     144,

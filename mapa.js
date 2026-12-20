@@ -1,3 +1,4 @@
+import {jonas} from './patio.js'
 import {bordeAgua,cierreAgua,puertaAgua,pasoAgua,hamacasAgua} from './recinto.js'
 import {rotularCalles,tablillaEn} from './n5.js'
 import {setosEnPlano,contiene} from './lindes.js'
@@ -49,7 +50,7 @@ for(let [x,z,a] of vans)rect([x,z,5.6,3.7,a],'#f4eed7')
 for(let r of roads)poly(r.p,r.surface==='asfalto'?'#9c9284':r.surface==='dudoso'?'#ecdfba':'#fff4d5',r.w)
 poly(curving,'#9c9284')
 for(let f of cercado)poly(f,'#357363',.72)
-for(let b of [...buildings,...cabins,[251,212,25,25],[208.56,207,37.18,14.2,.04],[164.1,176.22,17,11],[169,206,19,12],[186.3,190.2,14.2,14.97],[191.8,174.77,12.9,7.86],[215.624,177.655,11.938,7.55],[141,292,24,14,-.11],[241,363,18,7],[293,251,19,15,-.09],[413,324,14,24,.03],[468,174,19,29,-.03],[581,313.23,17,15,.991],[578,330,18,11,-.08],[265.47,388.54,19.1,12.58,-.04],[280.66,381.91,9.98,27.7,-.041],[245.05,389,18.86,7.48]])rect(b,'#ca704f')
+for(let b of [...buildings,...cabins,[251,212,25,25],[208.56,207,37.18,14.2,.04],[jonas[0],jonas[1],15.1,11.1,jonas[2]],[169,206,19,12],[186.3,190.2,14.2,14.97],[191.8,174.77,12.9,7.86],[215.624,177.655,11.938,7.55],[141,292,24,14,-.11],[241,363,18,7],[293,251,19,15,-.09],[413,324,14,24,.03],[468,174,19,29,-.03],[581,313.23,17,15,.991],[578,330,18,11,-.08],[265.47,388.54,19.1,12.58,-.04],[280.66,381.91,9.98,27.7,-.041],[245.05,389,18.86,7.48]])rect(b,'#ca704f')
 rect([204.1,190.37,21.34,18.3],'#e8cda2')
 rect([204.31,190.27,10.68,9.52],'#739555')
 rect([193.4,189.279,1,2.458],'#fff9e0');rect([191.8,178.7,2.44,1],'#fff9e0')
@@ -214,6 +215,9 @@ function map(el,p,yaw,sel,select,freePoint){
    draw();return showPlots
   },set(id){sel=id;pin=null;if(scale>1.01)center=[here(id).x,here(id).z];draw()},switch(){real=!real;if(real)foto(draw);draw();return real}}
 }
-return {mini,map}
+return {mini,map,vuelo(){
+ if(!photo.src)foto(null)
+ return photo.src
+}}
 }
 import {giros} from './giros.js'
