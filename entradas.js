@@ -2,6 +2,7 @@
 // dx,dz queda dentro del local. La perpendicular pasa por puertaX,puertaZ.
 // En los bloques con escalinata el cruce empieza ya en el porche cubierto.
 const {PI,cos,sin,abs}=Math
+import {recepcion as fachada} from './fachada.js'
 import {sala,ciber,salidaPatio,porches,jonas,puertaJonas} from './patio.js'
 import {alojamientos,alojamientoEn,mundo,tarima} from './bungalos.js'
 export const entradas=[]
@@ -15,9 +16,8 @@ function lugar(X,Z,a,grupo){
      dx:puertaX-nx*dentro,dz:puertaZ-nz*dentro})
  }
 }
-const recepcion=lugar(243,212,PI/2,'recepcion')
-recepcion('Recepción',2.992,0,2.499,1.51,1.82)
-recepcion('Prensa y regalos',9.813,0,2.375)
+const recepcion=lugar(fachada.x,fachada.z,PI/2,'recepcion')
+recepcion('Recepción',fachada.puerta,0,2.499,1.51,1.82)
 const mercado=lugar(216,207.3,.04,'supermercado')
 mercado('Supermercado',4.203,7.1,2.341,1.37,1.63)
 mercado('Supermercado',salidaPatio,-7.1,2.427,1.38,1.56,PI)
@@ -100,7 +100,7 @@ const bajos=[
  [293,251,-.09,20.05,15.97,2.942],[413,324,.03,15.7,24.96,2.86],
  [468,174,PI-.03,19.89,29.57,2.94],[581,313.23,.991,17,13.01,2.518],
  ...alojamientos.map(b=>[...mundo(b,0,(b.tras+b.alero)/2),b.a,b.ancho+.64,b.alero-b.tras,b.alto+b.h]),
- ...porches.map(p=>[...p,3.088]),[177.976,190.202,PI/2,15.1,2.45,2.94],[241.744,221.362,PI/2,7.23,2.469,3.07]
+ ...porches.map(p=>[...p,3.088]),[177.976,190.202,PI/2,15.1,2.45,2.94],[241.74,221.58,PI/2,6.94,2.52,3.07]
 ]
 function planos(lista){
  return lista.map(([x,z,a,w,d,h])=>({x,z,c:cos(a),s:sin(a),w:w*.5,d:d*.5,h}))

@@ -2,6 +2,10 @@
 
 [**Jugar en el navegador**](https://gavilanbe.github.io/la-ballena-alegre/) · [Cartucho de gavilanbe 64](https://gavilanbe.github.io/#la-ballena-alegre) · [Plano del camping](https://gavilanbe.github.io/la-ballena-alegre/plano.html) · [Radio Ballena](https://gavilanbe.github.io/la-ballena-alegre/radio.html)
 
+## El paseo de la fuente · 6.39.0
+
+Desde N5, pasa la fuente y sigue el asfalto. Encontrarás la ventanilla de **PIZZAS**, el tablón de **Animación** y la puerta de **Recepción** en ese orden. En el tablón puedes elegir una actividad para localizarla en el plano.
+
 ## Rumbo al camping · 6.38.0
 
 Anahí recibe a los viajeros junto a la torre y la tablilla de N5. La furgoneta avanza a medida que se prepara el juego. La postal se cierra al dibujarse la primera escena y respeta la opción de reducir movimiento.
@@ -50,11 +54,11 @@ Sigue la calle del súper hasta el lavacoches. Pasa las cinco bóvedas y adéntr
 
 La [foto 152](https://www.flickr.com/photos/oele/387187145/) muestra los bajos blancos con celosías y la planta de ladrillo sin terminar. Su situación entre los pinos es aproximada y se desconoce su uso. El portón de madera junto al lavacoches se ve en [otra foto](https://www.flickr.com/photos/oele/387178883/). Las cinco bóvedas siguen las figuras 24 y 86 del [estudio de Ariana Luna Martich](https://dau.url.edu/bitstream/handle/20.500.14342/2714/Luna-Martich-MPIA.pdf?isAllowed=y&sequence=5#page=63).
 
-[**Ir a la pizzería**](https://gavilanbe.github.io/la-ballena-alegre/#pizzeria)
+[**Ir a la pizzería**](https://gavilanbe.github.io/la-ballena-alegre/#pizzeria) · [Ver el recorrido en el plano](https://gavilanbe.github.io/la-ballena-alegre/plano.html#pizzeria)
 
-Desde N5, vuelve hacia recepción y gira a la derecha a la altura de la fuente. Sigue el lateral del edificio hasta ver **PIZZAS** junto a Animación. Pulsa **E** o toca **Pedir una pizza** y elige una de las tres recetas. Con **I** puedes consultar las fuentes.
+La parada 41 del plano te deja delante de **PIZZAS**, junto a Animación. Pulsa **E** o toca **Pedir una pizza** y elige una de las tres recetas. Con **I** puedes consultar las fuentes.
 
-La ubicación se ha reconstruido con el plano de 2001 y las fotografías de los dos rótulos tras el cierre. La foto de la web del camping muestra el puesto en servicio. Las dimensiones son aproximadas y la carta se ha inventado para el juego.
+El orden de los locales en el paseo procede del recuerdo de un campista. El plano de 2001 señala Animación con el 2. La foto de la web del camping muestra el puesto en servicio. Las dimensiones son aproximadas y la carta se ha inventado para el juego.
 
 [**Ir al lavacoches**](https://gavilanbe.github.io/la-ballena-alegre/#lavacoches)
 
@@ -108,7 +112,7 @@ Abre **Radio Ballena** con **N**. En **Efectos** puedes escuchar las voces de lo
 
 [Noa en recepción](https://gavilanbe.github.io/la-ballena-alegre/#vecino=noa) mira hacia la barrera cuando habla del autobús. En Levante, [Jan](https://gavilanbe.github.io/la-ballena-alegre/#vecino=jan) marca en silencio tu elección antes de hacer sonar las cucharillas. Para ver a Àlex con la bolsa de pan, cruza N5. Si pasas por delante de Roc, fíjate en cómo frena con los vasos.
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.38.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.39.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 

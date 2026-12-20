@@ -23,15 +23,15 @@ require('./banco-prueba.cjs')(async({p,ev,sim,key,assert})=>{
  assert.equal(await ev(()=>test.get().closest),'Pizzería')
  const rutas=await ev(()=>{
   function medir([[x,z],...pasos]){return test.camino({x,z},pasos)?.length??0}
-  const final=[[244.2,229.32],[252,228],[262.33,226.41],[262.63,222.01]]
+  const final=[[237.59,221.82],[239.62,222.05],[241.89,221.813]]
   return [
    [[244.69,250.58],[244,246],[241.7,241],[239.31,234],...final],
-   [[241.42,214.99],[238.12,216],[238,228.2],...final],
-   [[220,214.58],[224,223.73],[234,224],[238,228.2],...final],
-   [[270,226],[262.33,226.41],[262.63,222.01]]
+   [[245,214.99],[241.42,214.99],[238.12,215.28],[237.66,219.16],...final],
+   [[220,214.58],[224,223.73],[234,224],...final],
+   [[270,226],[249,228.5],[239,229.4],...final]
   ].map(p=>[medir(p),medir([...p].reverse())])
  })
- console.log('N5, recepción, tienda y pinar. Ida y vuelta',JSON.stringify(rutas))
+ console.log('N5, recepción, supermercado y pinar. Ida y vuelta',JSON.stringify(rutas))
  const carta=async()=>{
   assert.equal(await ev(()=>test.proxima()?.type),'pizzeria')
   await clic('#act')
@@ -42,6 +42,7 @@ require('./banco-prueba.cjs')(async({p,ev,sim,key,assert})=>{
     return [i,test.get().p,test.accion()?.type]
   })
   console.log('Ventanilla',pasos)
+  assert(Math.hypot(pasos[1][0]-241.89,pasos[1][2]-221.813)<.1)
   assert.equal(await p.locator('[data-pizza]').count(),3)
  }
  await carta();await foto('carta')
@@ -70,10 +71,25 @@ require('./banco-prueba.cjs')(async({p,ev,sim,key,assert})=>{
  await viaje(41);await clic('#location');await foto('ficha')
  assert((await p.locator('#content').innerText()).includes('Animación'))
  await key('Escape')
- await pose(256.29,226.94,1.99);await foto('animacion')
- await pose(263,218.9,0)
- assert.notEqual(await ev(()=>test.proxima()?.type),'pizzeria')
+ await pose(241.69,219.43,Math.PI/2);await foto('animacion')
+ assert.equal(await ev(()=>test.proxima()?.type),'tablon')
+ assert.equal(await p.locator('#location').textContent(),'Animación')
+ await clic('#act');await foto('programa')
+ assert.equal(await p.locator('[data-actividad]').count(),3)
+ await clic('[data-actividad="22"]')
+ assert(await p.locator('#mapName').innerText().then(s=>s.includes('Escenario')))
+ await p.fill('#buscarSitio','animacion')
+ assert(await p.locator('[data-spot="41"]').isVisible())
+ await clic('#close')
+ for(const [x,z] of [[256.29,226.94],[262.63,222.01],[244.61,221.813]]){
+  await pose(x,z,1.99)
+  assert.notEqual(await ev(()=>test.proxima()?.type),'pizzeria')
+  assert.notEqual(await ev(()=>test.get().closest),'Pizzería')
+ }
  await viaje(2);assert.equal(await ev(()=>test.get().closest),'Recepción')
+ assert.equal(await ev(()=>test.proxima()?.puerta?.nombre),'Recepción')
+ await clic('#act');await sim(127)
+ assert((await ev(()=>test.get().p[0]))>243,'Se cruza la puerta de Recepción')
  assert(rutas.flat().every(v=>v>0))
  console.log('OK · accesos, carta, tres sabores, interrupción y ficha',dir)
 },{width:movil?390:1440,height:movil?844:900,touch:movil,semilla:2005})

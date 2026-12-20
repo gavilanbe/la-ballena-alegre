@@ -1,4 +1,5 @@
 import {construirPoniente} from './almacenes.js'
+import {recepcion} from './fachada.js'
 import {montarPizzeria} from './pizzeria.js'
 import {crearLavacoches} from './lavacoches.js'
 import {salaJonas,muralJonas} from './jonas.js'
@@ -413,9 +414,10 @@ export function crearEdificios(scene){
     block(-6.9,-5.5,.143,11,3.25,white);
     block(-.34,-7.47,13,.131,3.24,cream);
     metalRoof(.5,-5.5,25,11,3.431,0xb3a99a);
-    // Dejar tres metros de fondo para Animación y la cocina del puesto.
-    block(-3.1,-16.1,18,10,3.225,brick);
-    bricks(-3.1,-21.112,18,3.16,pi);
+    // La nave posterior termina bajo su cubierta, sin locales hacia la calle lateral.
+    block(-1.6,-16.1,21,10,3.225,brick);
+    bricks(-1.6,-21.112,21,3.16,pi);
+    bricks(8.911,-16.1,10,3.16,-pi/2);
     bricks(-12.11,-16.1,10,3.16,pi/2);
     metalRoof(-1.6,-16.1,21,10,3.388,0x928c7e);
     for(const u of [-7,1])box(u,3.774,-15.71,1.347,.618,1.087,alum);
@@ -428,7 +430,7 @@ export function crearEdificios(scene){
     }
     windowRow(-5.15,0,3.5,3);
     windowRow(5.24,0,1.96,2);
-    door(2.992,0,2.499);
+    door(recepcion.puerta,0,2.499);
     for(const x of [-11.2,-9.6])ac(x,2.37,.319);
     block(-4.22,.177,1.157,.421,1.969,0xb2b4ac);
     box(-4.22,1.503,.393,.927,1.004,.074,dark);
@@ -487,20 +489,6 @@ export function crearEdificios(scene){
     beam(-.912,3.061,.234,.241,.084,.013,white);
     cyl(-5.628,1.334,.077,.148,.014,white,pi/2);
     cyl(-5.628,1.334,.086,.084,.012,blue,pi/2);
-    // Mobiliario de la esquina de recepción y alineación de las tiendas.
-    porche(9.362,1.256,7.23,2.469,0,3.34);
-    for(const x of [6.453,10.555,12.741]){
-      box(x,3.26,1.373,.117,.195,2.705,white);
-    }
-    for(const x of [6.769,7.427]){
-      box(x,1.635,.226,.433,.892,.259,metal);
-      box(x,1.641,.377,.318,.772,.095,dark);
-      box(x,1.793,.442,.232,.173,.038,0x658692);
-      box(x-.126,1.561,.489,.059,.297,.051,iron);
-      for(let j=0;j<4;j++)box(x+.054,1.594-j*.061,.445,.113,.032,.018,alum);
-    }
-    for(const s of [-1,1])box(s*.568+11.487,2.597,.076,.027,.79,.029,white);
-
     // Hall, mostrador, mueble de llaves, teléfono, timbre y postales.
     block(1.335,-4.027,7.63,.772,.898,wood);
     box(1.335,.996,-4.027,7.86,.084,.945,beige);
@@ -564,23 +552,9 @@ export function crearEdificios(scene){
     cyl(-5.374,2.011,-7.187,.379,.049,white,pi/2);
     box(-5.307,2.068,-7.157,.019,.225,.011,iron,0,0,-.83);
     box(-5.374,2.154,-7.153,.016,.32,.01,dark);
-    // Local al lado de recepción, con prensa, colchonetas y recuerdos.
-    windowRow(7.409,0,2.364,2,0,.42);
-    door(9.813,0,2.375);
-    windowRow(12.018,0,2.029,2,0,.42);
-    label(9.78,2.855,.077,3.462,.404,'PRENSA   ·   REGALOS',teal,white);
-    frame(6.446,-3.511,-pi/2,()=>{cards(0,0,5,6);cards(1.718,0,5,6)});
-    frame(12.66,-4.299,pi/2,()=>stock(0,0,5.376,3,false));
-    stock(9.571,-9.682,5.757,4,false);
-    block(8.116,-5.651,2.78,.831,.946,oak);
-    box(8.116,1.042,-5.651,2.914,.091,.931,beige);
-    crt(8.315,-5.738,1.09,pi);
-    for(let j=0;j<4;j++){
-      const xx=10.14+.38*j;
-      cyl(xx,1.18,-8.712,.171,2.105,colors[j]);
-      cyl(xx,1.921,-8.712,.173,.244,white);
-    }
-    plant(12.604,.611,1.04);waste(6.775,.79);
+    montarPizzeria({frame,box,block,bricks,cyl,beam,canvas,quad,hit,tiles,label,porche})
+    // Conservar la distribución previa de los demás edificios y jardines.
+    seed=2528606646
     for(let k=0;k<4;k++){
       const x=-20.655;
       cyl(x,3.605,-k*3+.682,.054,7.103,metal);
@@ -588,8 +562,7 @@ export function crearEdificios(scene){
       box(x,6.402,-k*3-.248,.043,1.22,1.83,[red,white,lemon,sky][k],0,.041);
     }
   }
-  frame(243,212,pi/2,reception);
-  montarPizzeria({frame,box,block,bricks,cyl,beam,canvas,quad,hit,tiles,obj,glass,label})
+  frame(recepcion.x,recepcion.z,pi/2,reception);
   function stock(x,z,w,levels=4,both=true){
     frame(x,z,0,()=>{
       const depth=both?.986:.588;
@@ -1420,7 +1393,7 @@ export function crearEdificios(scene){
   guard(240.217,200.659,2.525,pi/2,.629);
   guard(239.711,211.868,1.658,pi/2,.559);
   aparcamiento({shapes,obj,frame,box,cyl,hit})
-  // Farola con papelera roja, flores y traviesas junto a prensa.
+  // Farola con papelera roja, flores y traviesas frente a los puestos.
   cyl(228.558,3.791,216.98,.066,7.409,0x385454);
   obj('cup',228.558,7.611,216.98,.774,.253,.774,0x445556,0,pi);
   obj('bulb',228.558,7.472,216.98,.655,.27,.665,white);

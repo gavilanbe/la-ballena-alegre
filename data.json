@@ -5624,16 +5624,16 @@
   },
   {
    "id": 2,
-   "title": "Recepción y tiendas",
-   "x": 253,
-   "z": 212,
+   "title": "Recepción",
+   "x": 243.8,
+   "z": 214.992,
    "eye": [
-    233.5,
-    209
+    237.1,
+    215
    ],
    "target": [
-    241,
-    211
+    247,
+    215
    ],
    "ref": 41,
    "info": "Al entrar hacia el mar quedaba a la izquierda. Se reconocen el cajero, el letrero sobre el ladrillo y las motos a la sombra. El plano mural de la foto 138 sitúa aquí el punto rojo de orientación.",

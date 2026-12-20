@@ -4,7 +4,8 @@ import {rinconesBar,cartaBar,atenderBar} from './merienda.js'
 import {bajada as tramoEscena,enBajada,tabla as tablaEscena,alpha as ejeEscena} from './escenario.js'
 import {llamar,dibujar,billar} from './actividades-patio.js'
 import {planoPatio,archivoJonas} from './croquis-patio.js'
-import {mostradorPizza,atenderPizza,cartaPizza} from './pizzeria.js'
+import {mostradorPizza,animacion} from './fachada.js'
+import {atenderPizza,cartaPizza} from './pizzeria.js'
 import {cochesLavado,lavado,mangueras} from './lavacoches.js'
 import {accionesPatio,enSala,enCiber,enPatio,jonas,puntoJonas} from './patio.js'
 import {iniciarVoces,leerVoces} from './entonacion.js'
@@ -223,10 +224,14 @@ function gameItems(){
  spot(142.94,190.5,10.43,'Las cinco bóvedas','info',{pin:'info',altura:2.26,lugar:42,permite:p=>p.x>143.89&&p.z<200.5})
  spot(113.87,188.44,9.21,'El edificio de mahones','info',{pin:'info',altura:2.39,lugar:43,permite:p=>p.z>188.64})
  spot(156.99,212.02,6.39,'La esquina de la foto 70','cotejo',{num:70,altura:2.64,permite:p=>p.z>212.38})
- spot(mostradorPizza.x,mostradorPizza.z+.27,5.96,'Pedir una pizza','pizzeria',{
+ spot(mostradorPizza.x-.27,mostradorPizza.z,5.96,'Pedir una pizza','pizzeria',{
   pin:'meal',altura:1.55,prio:-.36,
-  permite:p=>p.x>258.56&&p.x<265.29&&p.z>221.26&&p.y<.34,
-  pasos:()=>[[mostradorPizza.x,mostradorPizza.z+1.11]]
+  permite:p=>p.x<mostradorPizza.x-.34&&p.z>220.67&&p.z<225.46&&p.y<.34,
+  pasos:p=>p.x<240.96?[[239.62,222.05],[mostradorPizza.x-1.11,mostradorPizza.z]]:[[mostradorPizza.x-1.11,mostradorPizza.z]]
+ })
+ spot(animacion.x-.29,animacion.z,4.92,'Ver actividades','tablon',{
+  pin:'info',altura:1.63,prio:-.28,
+  permite:p=>p.x<animacion.x-.34&&p.z>217.93&&p.z<=220.67&&p.y<.34
  })
  for(const coche of cochesLavado){
   const s=coche.lado
@@ -403,7 +408,7 @@ function updateLocation(calle,sector){
 }
 function atlasPanel(id=closest.id){
  selected=id
- sheet('map','<h2>'+figura('plano')+'Plano del camping</h2><div class="atlas"><div class="map"><canvas id="chart" aria-label="Plano interactivo. Elige un lugar en la lista o pulsa en el plano."></canvas><button class="dim" id="toggle">Ver vuelo de 2005</button><button id="parcelas" class="dim" style="left:auto;right:9px">Firmes y parcelas</button><div class="stack"><button class="round" id="centrarme" title="Centrar en Anahí" aria-label="Centrar en Anahí">'+figura('brujula')+'</button><button class="round" id="zin" aria-label="Acercar">+</button><button class="round" id="zout" aria-label="Alejar">−</button></div><div class="vistaEntera"><button id="verPlano">Ver todo</button></div><aside id="credit">Lugares del juego · Julio de 2005</aside></div><div class="diarioMapa"><div id="mapName" aria-live="polite"></div><div id="callesN" role="group" aria-label="Calles de la fuente al parque" hidden></div><div class="listing">'+list.map(p=>'<button data-spot="'+p.id+'">'+vistaLugar(p.id)+'<b>'+format(p.id)+'</b>'+p.title+(task(p.id)?'<small>'+(prefs.stamps.includes(p.id)?'✓':'✦')+'</small>':'')+'</button>').join('')+'</div><div class="row mapactions"><button class="primary" id="go">Ir aquí</button><button class="cream" id="guide">Guiarme</button><button class="cream" id="moreInfo">Historia</button></div><p hidden id="legend" class="caption" style="margin:12px 0 0"><b>'+lots.length+' contornos estimados.</b> Los huecos indican accesos. Las líneas discontinuas son aproximaciones. Calles en azul para asfalto, amarillo para tierra y rojo para firme mixto. La calle discontinua indica un firme dudoso.</p><p class="caption" style="margin:14px 0 0">Pulsa en el plano para elegir un punto libre. Las estrellas indican recuerdos. Números del juego.</p></div></div>',true)
+ sheet('map','<h2>'+figura('plano')+'Plano del camping</h2><div class="atlas"><div class="map"><canvas id="chart" aria-label="Plano interactivo. Elige un lugar en la lista o pulsa en el plano."></canvas><button class="dim" id="toggle">Ver vuelo de 2005</button><button id="parcelas" class="dim" style="left:auto;right:9px">Firmes y parcelas</button><div class="stack"><button class="round" id="centrarme" title="Centrar en Anahí" aria-label="Centrar en Anahí">'+figura('brujula')+'</button><button class="round" id="zin" aria-label="Acercar">+</button><button class="round" id="zout" aria-label="Alejar">−</button></div><div class="vistaEntera"><button id="verPlano">Ver todo</button></div><aside id="credit">Lugares del juego · Julio de 2005</aside></div><div class="diarioMapa"><div id="mapName" aria-live="polite"></div><div id="callesN" role="group" aria-label="Calles de la fuente al parque" hidden></div><div class="listing">'+list.map(p=>'<button data-spot="'+p.id+'">'+vistaLugar(p.id)+'<b>'+format(p.id)+'</b>'+(p.id===41?'Pizzería y Animación':p.title)+(task(p.id)?'<small>'+(prefs.stamps.includes(p.id)?'✓':'✦')+'</small>':'')+'</button>').join('')+'</div><div class="row mapactions"><button class="primary" id="go">Ir aquí</button><button class="cream" id="guide">Guiarme</button><button class="cream" id="moreInfo">Historia</button></div><p hidden id="legend" class="caption" style="margin:12px 0 0"><b>'+lots.length+' contornos estimados.</b> Los huecos indican accesos. Las líneas discontinuas son aproximaciones. Calles en azul para asfalto, amarillo para tierra y rojo para firme mixto. La calle discontinua indica un firme dudoso.</p><p class="caption" style="margin:14px 0 0">Pulsa en el plano para elegir un punto libre. Las estrellas indican recuerdos. Números del juego.</p></div></div>',true)
  const rotulos=$('callesN')
  for(const calle of callesN){
   const b=document.createElement('button')
@@ -515,7 +520,7 @@ function info(id,from=false){
 
   42:'La planta de Francesc Mitjans sitúa los almacenes al oeste del supermercado. La figura 86 del estudio de Ariana Luna Martich muestra cinco bóvedas y dos puertas en los extremos. La cubierta original está documentada, aunque pudo cambiar antes de 2005.',
   43:'La foto 152 sí muestra este edificio. Es distinto del que se ve junto a las plazas en la foto 70. Hemos estimado su posición al oeste de los almacenes por la malla, el pinar y las caravanas de las fotos 151 a 153. No conocemos su función ni la parcela exacta.',
-  41:'La web del camping muestra la ventanilla en servicio. En las fotos de 2023 se reconoce el mismo rótulo junto a Animación, en el lateral de recepción. El plano antiguo sitúa allí Animación con el 2. La posición exacta del mostrador, la cocina y las recetas se han interpretado para el juego.',
+  41:'Un campista recuerda el orden de los locales desde la fuente. Primero la pizzería, luego Animación y por último Recepción. El rótulo y la ventanilla se inspiran en la foto del camping. Las medidas del porche, la cocina y las recetas son aproximaciones.',
   40:'La solera y las franjas transversales del vuelo de julio encajan con los paños de la foto 70. La web del camping muestra dos coches rojos y el muro en cuatro idiomas. Combinar el rótulo y las lonas en una misma fecha es una interpretación.',
   27:'El plano del camping sitúa la discoteca (7) más allá de los billares (5) y los juegos (6). El techo en diagonal se reconoce en los vuelos. La puerta y el mural son aproximados. La pista y los bancos siguen una postal anterior al cierre.',
   1:'Las fotos 68 y 137 muestran la garita y los controles. La malla sobre el zócalo aparece en la foto 1952, posterior al cierre. El trazado de la valla es aproximado.',
@@ -1693,7 +1698,7 @@ function copias(){
 
 function help(){
  const consejo=partida.fin?'En Mochila → La cinta puedes volver a leer la carta de Mar. En «Mis veranos» puedes guardar esta partida y empezar otra en N5, Levante o la orilla.':partida.julio===1?'En el parque de Levante, súbete a un juego y guarda su sonido. Busca la pista de Jan cerca del bar. La bici te espera en N5.':partida.julio===2?'Empieza por la concha de la orilla. Acércate al espigón para escuchar la cara B. Encontrarás la bici junto a la flecha de N5.':'Toca el timbre de N5 y la campanilla de recepción. Escucha las dos tomas, elige y guarda. Al volver, busca a Mar junto a la flecha azul.'
- sheet('help','<small>Hasta Navidad · 6.38.0</small><h2>'+(!started?'Cómo jugar':'Pausa')+'</h2><p>'+consejo+' En los parques, usa el botón amarillo o la tecla de salto para impulsarte, bajar por el palo de la bola o saludar desde la casita de Levante. Si te pierdes, toca la pista de arriba. En Mochila → La cinta puedes seguir la pista de la cara B, ordenar los sonidos y guardar la canción en WAV.</p><div class="guide">'+(mobile()?'<kbd>Bici</kbd><span>En N5 toca Recoger mi bici. Mueve el mando hacia arriba para pedalear y a los lados para girar. Al borde tendrás impulso. Suelta el mando para rodar por inercia o pulsa el botón rojo para frenar.</span><kbd>Mover</kbd><span>Mueve poco el mando para pasear y llévalo al borde para correr. Arrastra el paisaje para girar. Da un toque en el centro del mando para mirar hacia delante.</span><kbd>Saltar</kbd><span>Mantén la flecha pulsada para abrir la sombrilla.</span><kbd>Usar</kbd><span>Toca los iconos sobre los juegos o puertas. El botón de lista te deja elegir. Abre la caja de herramientas para cambiarte de ropa. En la cámara, toca «A pie» para elegir un gesto.</span>':'<kbd>J · R</kbd><span>Mochila · Subir y bajar de la bici de N5</span><kbd>Bici</kbd><span>W pedalea, A y D giran, S retrocede, Mayús acelera, Espacio frena y H toca el timbre. Suelta W para dejarte llevar.</span><kbd>WASD</kbd><span>Caminar · Mayús para correr · X para ir despacio</span><kbd>← →</kbd><span>Girar o arrastrar para mirar · ↑ y ↓ para caminar · Rueda para acercar · Y para centrar la cámara detrás de Anahí</span><kbd>Espacio</kbd><span>Saltar · Mantén pulsado para planear con la sombrilla</span><kbd>E</kbd><span>Usar · Mantén Z para elegir o tócala para pasar a la siguiente acción · Esc interrumpe el recorrido · H saluda</span><kbd>T</kbd><span>Alternar bañador y ropa de paseo en tierra</span><kbd>M · I</kbd><span>Mapa · Historia y fotos del lugar más próximo</span><kbd>V · C</kbd><span>Cambiar de vista · Postales y retratos</span><kbd>F</kbd><span>Comparar fotos y pasear por el lugar</span><kbd>N</kbd><span>Radio Ballena · Elige un tema o ajusta la mezcla</span><kbd>L · B</kbd><span>Cambiar la luz · Activar o apagar el sonido</span>')+'</div><div class="row"><button id="resume" class="primary">'+(started?'Continuar':'Jugar')+'</button><button class="cream" id="masOpciones">Vista y controles</button><button class="cream" id="toggleV">'+(prefs.first?'Ver al personaje':'Primera persona')+'</button><button class="cream" id="scale">'+(prefs.eco?'Más resolución':'Modo ligero')+'</button><button class="cream" id="openM">Mapa</button><button class="cream" id="abreRadio">Radio Ballena</button><button class="cream" id="miPartida">Mi partida</button><button class="cream" id="source">Fuentes</button>'+(started?'<button id="door" class="cream">Portada</button>':'')+'</div><div class="tune"><label><input type="checkbox" id="autoRes" '+(prefs.adaptive?'checked':'')+'> Ajustar resolución para mantener la fluidez</label><label><input type="checkbox" id="metrics" '+(prefs.stats?'checked':'')+'> Mostrar FPS'+(mobile()?'':' · K')+'</label></div>')
+ sheet('help','<small>Hasta Navidad · 6.39.0</small><h2>'+(!started?'Cómo jugar':'Pausa')+'</h2><p>'+consejo+' En los parques, usa el botón amarillo o la tecla de salto para impulsarte, bajar por el palo de la bola o saludar desde la casita de Levante. Si te pierdes, toca la pista de arriba. En Mochila → La cinta puedes seguir la pista de la cara B, ordenar los sonidos y guardar la canción en WAV.</p><div class="guide">'+(mobile()?'<kbd>Bici</kbd><span>En N5 toca Recoger mi bici. Mueve el mando hacia arriba para pedalear y a los lados para girar. Al borde tendrás impulso. Suelta el mando para rodar por inercia o pulsa el botón rojo para frenar.</span><kbd>Mover</kbd><span>Mueve poco el mando para pasear y llévalo al borde para correr. Arrastra el paisaje para girar. Da un toque en el centro del mando para mirar hacia delante.</span><kbd>Saltar</kbd><span>Mantén la flecha pulsada para abrir la sombrilla.</span><kbd>Usar</kbd><span>Toca los iconos sobre los juegos o puertas. El botón de lista te deja elegir. Abre la caja de herramientas para cambiarte de ropa. En la cámara, toca «A pie» para elegir un gesto.</span>':'<kbd>J · R</kbd><span>Mochila · Subir y bajar de la bici de N5</span><kbd>Bici</kbd><span>W pedalea, A y D giran, S retrocede, Mayús acelera, Espacio frena y H toca el timbre. Suelta W para dejarte llevar.</span><kbd>WASD</kbd><span>Caminar · Mayús para correr · X para ir despacio</span><kbd>← →</kbd><span>Girar o arrastrar para mirar · ↑ y ↓ para caminar · Rueda para acercar · Y para centrar la cámara detrás de Anahí</span><kbd>Espacio</kbd><span>Saltar · Mantén pulsado para planear con la sombrilla</span><kbd>E</kbd><span>Usar · Mantén Z para elegir o tócala para pasar a la siguiente acción · Esc interrumpe el recorrido · H saluda</span><kbd>T</kbd><span>Alternar bañador y ropa de paseo en tierra</span><kbd>M · I</kbd><span>Mapa · Historia y fotos del lugar más próximo</span><kbd>V · C</kbd><span>Cambiar de vista · Postales y retratos</span><kbd>F</kbd><span>Comparar fotos y pasear por el lugar</span><kbd>N</kbd><span>Radio Ballena · Elige un tema o ajusta la mezcla</span><kbd>L · B</kbd><span>Cambiar la luz · Activar o apagar el sonido</span>')+'</div><div class="row"><button id="resume" class="primary">'+(started?'Continuar':'Jugar')+'</button><button class="cream" id="masOpciones">Vista y controles</button><button class="cream" id="toggleV">'+(prefs.first?'Ver al personaje':'Primera persona')+'</button><button class="cream" id="scale">'+(prefs.eco?'Más resolución':'Modo ligero')+'</button><button class="cream" id="openM">Mapa</button><button class="cream" id="abreRadio">Radio Ballena</button><button class="cream" id="miPartida">Mi partida</button><button class="cream" id="source">Fuentes</button>'+(started?'<button id="door" class="cream">Portada</button>':'')+'</div><div class="tune"><label><input type="checkbox" id="autoRes" '+(prefs.adaptive?'checked':'')+'> Ajustar resolución para mantener la fluidez</label><label><input type="checkbox" id="metrics" '+(prefs.stats?'checked':'')+'> Mostrar FPS'+(mobile()?'':' · K')+'</label></div>')
  $('masOpciones').onclick=opcionesBrisa.ajustar
  $('autoRes').onchange=e=>{prefs.adaptive=e.target.checked;ritmo.restaurar();save()}
  $('metrics').onchange=e=>{prefs.stats=e.target.checked;ritmo.mostrar();save()}
@@ -1846,6 +1851,14 @@ function act(fijado){
  if(e.type==='buscarPiscina'){
   guide=8;now=0;toast('Sigue la valla hacia el escenario. Busca las duchas verdes.',4);return
  }
+ if(e.type==='tablon'){
+  const actividades=[[23,'pelota','Parque infantil','Columpios y toboganes'],[22,'radio','Baile en el escenario','Plaza de Poniente'],[13,'sombrilla','Día de playa','Playa de la Murtra']]
+  sheet('tablon','<div class="cartaPizza agenda"><small>Animación</small><h2>¿Qué hacemos hoy?</h2>'+
+   actividades.map(([id,icono,nombre,lugar])=>'<button data-actividad="'+id+'">'+figura(icono)+'<span><b>'+nombre+'</b>'+lugar+'</span>'+figura('plano')+'</button>').join('')+
+   '<p>Elige una actividad para verla en el plano.</p></div>')
+  for(const b of $('content').querySelectorAll('[data-actividad]'))b.onclick=()=>atlasPanel(Number(b.dataset.actividad))
+  return
+ }
  if(e.type==='map')return atlasPanel(2)
  if(e.type==='cotejo')return comparar(e.num)
  if(e.type==='llamada')return llamar(sheet,audio,close)
@@ -1895,7 +1908,7 @@ function ejecutar(e){
   active=null;now=0;vel.set(0,0,0)
   cartaPizza(sheet,sabor=>{
    close()
-   active={type:'pizza',sabor,t:0,duration:3.86,lookAt:PI,rumbo:PI-.732,cam:.267,zoom:camera.aspect<.82?3.11:2.53}
+   active={type:'pizza',sabor,t:0,duration:3.86,lookAt:PI/2,rumbo:PI/2+(camera.aspect<.82?.565:.72),cam:camera.aspect<.82?.272:.224,zoom:camera.aspect<.82?4.23:2.89}
    audio.fx('ding')
   })
   return
@@ -2114,7 +2127,7 @@ function runAction(dt){
  }
  if(e.type==='pizza'){
   e.tComida=Math.max(0,e.t-1.62)
-  e.lookAt=PI+2.116*suave((e.t-1.17)/.66)
+  e.lookAt=PI/2-2.116*suave((e.t-1.17)/.66)
   if(!e.sonando){audio.fx('pizza');e.sonando=true}
   orientar(e,dt)
   return e.tComida?'ice':'idle'
@@ -2281,6 +2294,7 @@ function targetForGuide(){let id=guide;if(!guide||carrera)return itinerario(obje
 function proximity(){
  let closestDistance=1e6,o=closest,chosen=null,score=999
  for(let b of places){
+ if(b.id===41&&(p.x>mostradorPizza.x||p.z>226.1))continue
  let d=hypot(b.x-p.x,b.z-p.z)
  if(b.id===selected&&hypot(b.eye[0]-p.x,b.eye[1]-p.z)<4.4)d=0;
  if(d<closestDistance){closestDistance=d;o=b}}
@@ -2288,7 +2302,9 @@ function proximity(){
  if(alojamiento)o=here(idBungalo[alojamiento.fila])
  const zona=calleEn(p.x,p.z,()=>lotesN.find(l=>contiene(l,p.x,p.z))?.calleN)
  let sector
- if(p.x>168&&p.x<189.38&&p.z>178.69&&p.z<182.69)o=here(27)
+ if(p.x>237&&p.x<243&&p.z>217.93&&p.z<=220.67){sector='Animación';o=here(41)}
+ else if(p.x>237&&p.x<243&&p.z>220.67&&p.z<225.46)o=here(41)
+ else if(p.x>168&&p.x<189.38&&p.z>178.69&&p.z<182.69)o=here(27)
  else if(enCiber(p.x,p.z))o=here(38)
  else if(enSala(p.x,p.z))o=here(37)
  else if(enPatio(p.x,p.z)&&!(selected===37&&hypot(p.x-193.4,p.z-189.279)<3.15)&&!(selected===38&&hypot(p.x-191.8,p.z-178.7)<3.6))o=here(39)
@@ -2718,9 +2734,10 @@ function position(dt){
   const k=suave(active.t/.364)*suave((active.duration-active.t)/.527)
   eye.z-=.652*k;eye.y+=.362*k;eye.x+=.081*k
  }
- if(active?.type==='pizza'&&!first&&!active.libre&&!prefs.quieto){
+ if(active?.type==='pizza'&&!first&&!active.libre){
+  // Mirar desde el lado libre del porche, con la entrega centrada entre ambos.
   const k=suave(active.t/.422)*suave((active.duration-active.t)/.513)
-  eye.z-=.378*k;eye.y+=.161*k;eye.x-=.154*k
+  eye.x+=.542*k;eye.y+=.177*k;eye.z+=.049*k
  }
  if(active?.coche&&!first&&!active.libre){
   // Con la cámara centrada en el pasillo, el coche de enfrente queda fuera del brazo de cámara.
