@@ -1,3 +1,4 @@
+import {trasera as traseraEscenario} from './escenario.js'
 import {bordeAgua} from './recinto.js'
 import {plantarCruce,acamparCruce} from './setos.js'
 import {parcelasActuales} from './lindes.js'
@@ -481,9 +482,7 @@ frame(221.4,405.44,1.025,()=>{
  }
  for(let q=0;q<22;q++)box(-4.23+q*.4,4.91,v*2.56,.513,.032,.031,iron,0,0,(q%2?1:-1)*.65)
  }
- box(1,2.52,1.79,3.18,2.78,2.6,'#fcf8ef');box(1,3.99,1.79,3.32,.16,2.74,'#dfd9cf')
- box(1,2.37,.46,2.26,2.12,.071,'#abaea7')
- for(let j=0;j<11;j++)box(1,1.37+.18*j,.408,2.24,.027,.039,'#818580')
+ traseraEscenario({frame,box,post,obj})
 })
 reserve(587,347,15,16,-.25);reserve(215,386,10,33,-.075)
 reserve(241,363,21,11)

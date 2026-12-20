@@ -1,10 +1,11 @@
+import {corteEscenario} from './escenario.js'
 import * as T from 'three'
 import {cota,xmin,xmax,zmin,zmax,paso} from './relieve.js'
 
 // Cortes comunes a las capas de grava, tierra, caminos y setos. Al compartir
 // también la diagonal, una rodada delgada no se entierra en mitad de la curva.
 const eps=1e-8
-const eje=(p,k)=>k===2?p.x+p.z:k?p.z:p.x
+const eje=(p,k)=>typeof k==='function'?k(p):k===2?p.x+p.z:k?p.z:p.x
 function cortar(poly,k,t){
  const bajo=[],alto=[]
  let a=poly[poly.length-1],s=eje(a,k)-t
@@ -54,7 +55,7 @@ function lote(){
   }
   siguiente(poly,k+1)
  }
- function incluir(geo,m,c,fuera){
+ function incluir(geo,m,c,fuera,abrir=false){
   // Los grandes polígonos del camping no deben extender el volumen de
   // visibilidad de la cuesta a toda la escena. El resto va en otro lote.
   const limites=[[0,xmin,true],[0,xmax,false],[1,zmin,true],[1,zmax,false]]
@@ -64,6 +65,19 @@ function lote(){
   const n=arr?arr.length:vertices.length
   for(let j=0;j<n;j+=3){
    let tri=arr?[vertices[arr[j]],vertices[arr[j+1]],vertices[arr[j+2]]]:vertices.slice(j,j+3)
+   if(!abrir){procesar(tri);continue}
+   // Cada plano entrega el fragmento exterior y pasa al siguiente sólo
+   // el polígono restante. Se descarta el centro del hueco de la escalera.
+   for(const [e,t,bajo] of corteEscenario){
+    const cortes=cortar(tri,e,t)
+    procesar(cortes[bajo?0:1])
+    tri=cortes[bajo?1:0]
+    if(tri.length<3)break
+   }
+  }
+  function procesar(tri){
+   if(tri.length<3)return
+   if(abrir&&!fuera){cara(tri);return}
    if(fuera)for(const [e,t,bajo] of limites){
     const cortes=cortar(tri,e,t)
     fuera.cara(cortes[bajo?0:1],c)
@@ -90,8 +104,6 @@ export function modelarTerreno(parts){
  for(const [zona,shapes] of Object.entries(parts)){
   const seto=zona.startsWith('Setos de poniente')
   for(const [g,l] of Object.entries(shapes)){
-   // base0 queda por debajo del relleno de todo el recinto.
-   if(g==='base0')continue
    const firme=g.startsWith('base')||((g==='box'||g==='round')&&
      (seto||/^(Caminos|Suelo de las parcelas|Poniente · antenas)/.test(zona)))
    if(firme&&!l.shape.boundingBox)l.shape.computeBoundingBox()
@@ -100,10 +112,12 @@ export function modelarTerreno(parts){
     const m=l.m[i],a=m.elements
     if(firme){
      bounds.copy(l.shape.boundingBox).applyMatrix4(m)
-     if((seto||bounds.max.y<.2)&&bounds.max.x>xmin&&bounds.min.x<xmax&&bounds.max.z>zmin&&bounds.min.z<zmax){
-      (seto?setos:suelo).incluir(l.shape,m,l.c[i],g.startsWith("base")?fuera:null)
+     const abrir=!seto&&bounds.max.y<.14&&bounds.max.y>-.11&&bounds.max.x>216.8&&bounds.min.x<222&&bounds.max.z>406.64&&bounds.min.z<411.36
+     if(g!=='base0'&&(seto||bounds.max.y<.2)&&bounds.max.x>xmin&&bounds.min.x<xmax&&bounds.max.z>zmin&&bounds.min.z<zmax){
+      (seto?setos:suelo).incluir(l.shape,m,l.c[i],g.startsWith("base")?fuera:null,abrir)
       continue
      }
+     if(abrir){fuera.incluir(l.shape,m,l.c[i],null,true);continue}
     }
     a[13]+=cota(a[12],a[14])
     if(keep<i){l.m[keep]=m;l.c[keep]=l.c[i]}

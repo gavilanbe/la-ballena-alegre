@@ -1,7 +1,7 @@
 import {dentroAgua} from './recinto.js'
 import {vaso} from './fisica.js'
 import {entradas} from './entradas.js'
-import {tabla,local,sueloEscenario,alpha} from './escenario.js'
+import {tabla,local,sueloEscenario,alpha,bajada,enBajada} from './escenario.js'
 import {sueloPiscina} from './piscina.js'
 const {abs,hypot,sin,cos,atan2,PI}=Math
 const cubierta=p=>sueloEscenario(p.x,p.z)===1.29
@@ -20,10 +20,30 @@ export function accesos(spot,extras){
    })
   }
  }
+ const {fin,arriba,eje,puerta,rellano}=bajada
+ const dentroBajada=p=>enBajada(p.x,p.z)
+ const vistaBajada={rumbo:-alpha-PI/2-.566,cam:.575,zoom:3.34,trasera:true}
+ spot(...tabla(fin,eje),4.61,'Bajar a la puerta','bajarTrasera',{
+  ...vistaBajada,pin:'down',altura:.66,prio:-.46,
+  permite:p=>{
+   const [u,v]=local(p.x,p.z)
+   return u>=fin&&v>2.42&&v<6.45&&p.y<.34
+  },
+  pasos:()=>[tabla(fin+.48,eje),tabla(1.33,eje),tabla(puerta,3.54)]
+ })
+ spot(...tabla(fin,eje),4.4,'Subir al camino','subirTrasera',{
+  ...vistaBajada,pin:'stairs',altura:.67,prio:-.21,permite:dentroBajada,
+  pasos:()=>[tabla(fin+.16,eje),tabla(arriba,eje)]
+ })
+ spot(...tabla(puerta,2.88),2.02,'Llamar a la puerta','nudillos',{
+  pin:'enter',altura:1.04,prio:-.87,trasera:true,fx:'nudillos',pose:'nudillos',duration:1.34,
+  permite:p=>dentroBajada(p)&&local(p.x,p.z)[0]<rellano+.28,
+  pasos:()=>[tabla(puerta,3.259)],rumbo:-alpha-PI/2-.353,cam:.522,zoom:2.44
+ })
  for(const s of [-1,1]){
   const centro=tabla(s*6.8,-1.61),arriba=tabla(s*3.48,-1.61)
   spot(...centro,9.3,'Subir al escenario · '+(s>0?'Izq.':'Dcha.'),'stageUp',{
-   pin:'stairs',altura:1.06,permite:p=>!cubierta(p)&&local(p.x,p.z)[1]<3.2&&local(p.x,p.z)[1]>-7.5&&abs(local(p.x,p.z)[0])<9.95&&p.y<1.27,
+   pin:'stairs',altura:1.06,permite:p=>!cubierta(p)&&!enBajada(p.x,p.z)&&local(p.x,p.z)[1]<3.2&&local(p.x,p.z)[1]>-7.5&&abs(local(p.x,p.z)[0])<9.95&&p.y<1.27,
    pasos:p=>{let [u,v]=local(p.x,p.z)
     let lado=abs(u)>=4.77&&s*u>0&&abs(v+1.61)<.622
     return [...(lado?[]:[centro]),arriba,tabla(1.15*s,-1.34)]

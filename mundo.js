@@ -164,7 +164,11 @@ export function mundo(renderer,scene,camera,eco){
  float micro=1.-smoothstep(3.,16.,length(vViewPosition));
  float t1=grain(pos2*.31),t2=grain(pos2*1.35),t3=grain(pos2*5.15);
  float lum=1.+.093*t1+.072*t2+.072*t3*nearDetail;
- if(punto.y<.19){
+ // En la escalera trasera el nivel de referencia para el zócalo es
+ // el rellano. Evitar franjas de tierra y asfalto atravesando la puerta.
+ vec2 tarima=mat2(.51910,-.85471,.85471,.51910)*(punto.xz-vec2(221.4,405.44));
+ bool trasera=punto.y<1.25&&abs(tarima.x-1.94)<2.06&&abs(tarima.y-3.57)<.94;
+ if(punto.y<.19&&!trasera){
   if(distance(vec2(247.45,243.52),punto.xz)<1.17&&punto.y>.109&&punto.y<.121){
     vec2 grid=punto.xz*4.86;vec2 q=floor(grid);float first=30.,second=30.;
     for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
@@ -280,7 +284,7 @@ export function mundo(renderer,scene,camera,eco){
   }
   lum+=micro*(.061*(hash2(floor(pos2*28.))-.5)+.022*t3);
  }else{
-  lum*=.61+.39*smoothstep(.08,.84,punto.y);
+  lum*=.61+.39*smoothstep(.08,.84,punto.y+(trasera?.993:0.));
   if(punto.x>568.&&punto.x<588.&&punto.z>323.&&punto.z<337.){
    vec2 sitio=mat2(.9968,.07991,-.07991,.9968)*(punto.xz-vec2(578.,330.));
    if(punto.y>3.32&&diffuseColor.r>diffuseColor.g*1.35){

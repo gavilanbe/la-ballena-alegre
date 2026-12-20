@@ -9,6 +9,7 @@ const SR=24000,TAB=8192,onda=new Float32Array(TAB+1)
 for(let i=0;i<=TAB;i++)onda[i]=sin(2*PI*i/TAB)
 const sat=x=>min(1,max(0,x)),nota=n=>440*2**((n-69)/12)
 const segundos={
+ nudillos:1.24,
  vozMar:.32,vozAnahi:.32,vozJan:.32,vozNoa:.32,vozVecino:.32,cima:.54,aliento:.64,
  chancla:.39,mojado:.41,mochila:.33,tapon:.285,carrete:.26,pandereta:.34,palmas:.33,
  bandeja:1.7,cucharas:.42,step:.39,land:.56,skid:.46,stroke:.67,jump:.52,glide:1.04,sail:2.08,fold:.42,
@@ -410,6 +411,11 @@ export function sintetiza(ctx,id,variante,suelo,pie){
   aire(.09,1309,3117,.179,.227,.072,2.34,.009,5,39)
   tono(.19,1319,1319,.182,.34,0,.005,3)
   break
+ case 'nudillos':
+  for(const t of [.468,.731]){
+   madera(t,186,.81,.11);golpe(t,317,.56,.14,.53);madera(t+.083,163,.17,-.17)
+  }
+  break
  case 'bell':
   pestillo(0,.35,-.087)
   metal(.004,880,1,2.37,-.065)
@@ -710,6 +716,7 @@ export function material(s){
   return y<-.053?'agua':'arena'
  }
  if(x>208&&x<234&&z>397&&z<413&&y>.17)return 'madera'
+ if(x>216.8&&x<222&&z>406.64&&z<411.36&&y<.16)return 'placa'
  if(x>289&&x<301&&z>430&&z<440&&y>.17)return 'metal'
  if(x>206&&x<222&&z>368&&z<403&&abs(y-.133)<.001||
     x>577&&x<597&&z>336&&z<358&&abs(y-.082)<.001)return 'arena'

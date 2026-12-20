@@ -1901,6 +1901,12 @@ export function crearPersonaje() {
         tocar(limb,cerrar,s*.068,.757+.067*s-.031*avance,.261,0)
         if(cerrar>.47)limb.palma.geometry=limb.punos.poste
       }
+      if(action==='nudillos'&&s<0){
+        const k=ease(clock/.297)*ease((1.23-clock)/.36)
+        const golpe=Math.exp(-((clock-.468)**2)/.0025)+Math.exp(-((clock-.731)**2)/.0025)
+        tocar(limb,k,-.175,.94,.226+.139*golpe,0)
+        if(k>.3)limb.palma.geometry=limb.punos.poste
+      }
       if(pulsar&&s>0){
         const dx=campana.x-pos.x,dz=campana.z-pos.z
         const retirar=ease((clock-.741)/.232)
