@@ -105,6 +105,8 @@ let mode=0,lens=53,camYaw=0,camPitch=0,orbit=26,camY=10.6,roll=0
 let cameraFloor=new V(),direction=new V(),eye=new V(),move=new V(),boomTarget=new V(),trackPoint=new V()
 const slidePath=new T.CatmullRomCurve3(slide.map(p=>new V(...p))),target=id=>here(id),task=id=>tasks.find(a=>a[0]===id)
 const mobile=()=>document.body.classList.contains('mobile')
+import {bancosBungalo,alojamientoEn,alojamientos,mundo as puntoCasa} from './bungalos.js'
+const idBungalo={pistas:28,pinar:44,piscina:35,levante:45}
 const events=[]
 function spot(x,z,r,label,type,opts={}){events.push({x,z,r,label,type,...opts})}
 const goals={}
@@ -191,7 +193,7 @@ function gameItems(){
   tocon:true,altura:1.04,seat:[tocon.x+.286*bx,tocon.y+tocon.asiento+.006,tocon.z+.286*bz,tocon.rumbo],
   pasos:()=>[[tocon.x+.73*bx,tocon.z+.73*bz]],permite:p=>p.z>tocon.z-1
  })
- spot(312.44,394.39,3,'Descansar en el porche','seat',{seat:[312.44,.564,394.39,.43]})
+ bancosBungalo(spot)
  for(let x of [185.4,199.8,214.2,223.4])spot(x,220.3,1.96,'Sentarse en el banco','seat',{seat:[x,.645,220.49,0]})
  for(const [x,z,a] of hamacasAgua)spot(x,z,1.95,'Descansar en la tumbona','seat',{
   seat:[x+.024*sin(a),.49,z-.024*cos(a),-a],hamaca:true,permite:p=>p.y>=0&&dentroAgua(p.x,p.z)})
@@ -347,6 +349,7 @@ function start(id){
   if(camera.aspect<.82)yaw=bearing=yaw+clamp(.441-.58*camera.aspect,0,.254)
  }
  zoom=id===20?3.47+clamp((.88-camera.aspect)*2.57,0,1.61):id===19?5.33:4.65;viewLen=zoom;closest=o
+ if([9,35,44,45,28].includes(id)){pitch=.033;zoom=viewLen=camera.aspect<.82?5.39:3.64}
  if(id===42||id===43){
   pitch=id===42?.014:-.074
   zoom=viewLen=camera.aspect<.82?6.08:4.118
@@ -446,6 +449,11 @@ function info(id,from=false){
  let msg=task(id)?.[3]||''
  let detail=[5,15,16,17,25,30].includes(id)?'Las fotos 72, 75–77 y 120–122 sirven de referencia para los interiores. La asignación de las cabinas a cada edificio es aproximada.':id===35?'Se usa como referencia la planta del Chalet Finlandés de la web histórica.':''
  const huellas={
+  44:'El plano del chalé finlandés muestra dos dormitorios al fondo y la entrada acristalada hacia la calle. La foto 106 sitúa la tablilla D en el cruce. Las medidas y el ajuar son aproximados.',
+  45:'La foto y el plano del Campitel muestran una habitación adelantada junto a la terraza. Los huecos bajo las copas, los colores y el mobiliario se han interpretado para el juego.',
+  28:'La web del camping muestra una casita amarilla sobre apoyos con un peldaño frente a la puerta. La vegetación oculta varias cubiertas en el vuelo de julio.',
+  9:'Las franjas claras de los porches quedan en los bordes exteriores de las dos hileras. Se han usado las fotos del finlandés y del Campitel como guía para las fachadas.',
+
   42:'La planta de Francesc Mitjans sitúa los almacenes al oeste del supermercado. La figura 86 del estudio de Ariana Luna Martich muestra cinco bóvedas y dos puertas en los extremos. La cubierta original está documentada, aunque pudo cambiar antes de 2005.',
   43:'La foto 152 sí muestra este edificio. Es distinto del que se ve junto a las plazas en la foto 70. Hemos estimado su posición al oeste de los almacenes por la malla, el pinar y las caravanas de las fotos 151 a 153. No conocemos su función ni la parcela exacta.',
   41:'La web del camping muestra la ventanilla en servicio. En las fotos de 2023 se reconoce el mismo rótulo junto a Animación, en el lateral de recepción. El plano antiguo sitúa allí Animación con el 2. La posición exacta del mostrador, la cocina y las recetas se han interpretado para el juego.',
@@ -470,6 +478,14 @@ function info(id,from=false){
  if(id===23){
   $('toVisit').insertAdjacentHTML('beforebegin','<button class="cream" id="alTocon">Ir al tocón</button>')
   $('alTocon').onclick=visitarTocon
+ }
+ if([35,44,45,28,9].includes(id)){
+  const [modelo,imagen,fecha,planta]=id===28?['sport','sport2','155249','155139']:id===45?['campitel','campitel2','155315','155035']:['finlandes','finlandes2a','155327','155223']
+  const ref=(t,f)=>'https://web.archive.org/web/20060621'+t+'id_/http://www.masterasp.com:80/res_estab/ballena_alegre1/img/contenidos/4-05_'+f
+  const fuentes=link(ref(fecha,imagen+'.jpg'),'↗ Foto del camping')+link(ref(planta,modelo+'_plano.gif'),'↗ Plano de la casita')
+  const pasos=[35,44,45,28].filter(n=>n!==id).map(n=>'<button data-patio="'+n+'">'+here(n).title+'</button>').join('')
+  $('content').querySelector('.apunte').insertAdjacentHTML('afterend','<nav class="rutasPatio">'+pasos+'</nav>')
+  $('content').querySelector('.refs').insertAdjacentHTML('afterbegin',fuentes)
  }
  if([40,42,43].includes(id)){
   const fuentes=id===42?link('https://dau.url.edu/bitstream/handle/20.500.14342/2714/Luna-Martich-MPIA.pdf?isAllowed=y&amp;sequence=5#page=63','↗ Figura 86 · Almacenes'):''
@@ -1598,7 +1614,7 @@ function copias(){
 
 function help(){
  const consejo=partida.fin?'En Mochila → La cinta puedes volver a leer la carta de Mar. En «Mis veranos» puedes guardar esta partida y empezar otra en N5, Levante o la orilla.':partida.julio===1?'En el parque de Levante, súbete a un juego y guarda su sonido. Busca la pista de Jan cerca del bar. La bici te espera en N5.':partida.julio===2?'Empieza por la concha de la orilla. Acércate al espigón para escuchar la cara B. Encontrarás la bici junto a la flecha de N5.':'Toca el timbre de N5 y la campanilla de recepción. Escucha las dos tomas, elige y guarda. Al volver, busca a Mar junto a la flecha azul.'
- sheet('help','<small>Hasta Navidad · 6.32.0</small><h2>'+(!started?'Cómo jugar':'Pausa')+'</h2><p>'+consejo+' En los parques, usa el botón amarillo o la tecla de salto para impulsarte, bajar por el palo de la bola o saludar desde la casita de Levante. Si te pierdes, toca la pista de arriba. En Mochila → La cinta puedes seguir la pista de la cara B, ordenar los sonidos y guardar la canción en WAV.</p><div class="guide">'+(mobile()?'<kbd>Bici</kbd><span>En N5 toca Recoger mi bici. Mueve el mando hacia arriba para pedalear y a los lados para girar. Al borde tendrás impulso. Suelta el mando para rodar por inercia o pulsa el botón rojo para frenar.</span><kbd>Mover</kbd><span>Mueve poco el mando para pasear y llévalo al borde para correr. Arrastra el paisaje para girar. Da un toque en el centro del mando para mirar hacia delante.</span><kbd>Saltar</kbd><span>Mantén la flecha pulsada para abrir la sombrilla.</span><kbd>Usar</kbd><span>Toca los iconos sobre los juegos o puertas. El botón de lista te deja elegir. Abre la caja de herramientas para cambiarte de ropa. En la cámara, toca «A pie» para elegir un gesto.</span>':'<kbd>J · R</kbd><span>Mochila · Subir y bajar de la bici de N5</span><kbd>Bici</kbd><span>W pedalea, A y D giran, S retrocede, Mayús acelera, Espacio frena y H toca el timbre. Suelta W para dejarte llevar.</span><kbd>WASD</kbd><span>Caminar · Mayús para correr · X para ir despacio</span><kbd>← →</kbd><span>Girar o arrastrar para mirar · ↑ y ↓ para caminar · Rueda para acercar · Y para centrar la cámara detrás de Anahí</span><kbd>Espacio</kbd><span>Saltar · Mantén pulsado para planear con la sombrilla</span><kbd>E</kbd><span>Usar · Mantén Z para elegir o tócala para pasar a la siguiente acción · Esc interrumpe el recorrido · H saluda</span><kbd>T</kbd><span>Alternar bañador y ropa de paseo en tierra</span><kbd>M · I</kbd><span>Mapa · Historia y fotos del lugar más próximo</span><kbd>V · C</kbd><span>Cambiar de vista · Postales y retratos</span><kbd>F</kbd><span>Comparar fotos y pasear por el lugar</span><kbd>N</kbd><span>Radio Ballena · Elige un tema o ajusta la mezcla</span><kbd>L · B</kbd><span>Cambiar la luz · Activar o apagar el sonido</span>')+'</div><div class="row"><button id="resume" class="primary">'+(started?'Continuar':'Jugar')+'</button><button class="cream" id="masOpciones">Vista y controles</button><button class="cream" id="toggleV">'+(prefs.first?'Ver al personaje':'Primera persona')+'</button><button class="cream" id="scale">'+(prefs.eco?'Más resolución':'Modo ligero')+'</button><button class="cream" id="openM">Mapa</button><button class="cream" id="abreRadio">Radio Ballena</button><button class="cream" id="miPartida">Mi partida</button><button class="cream" id="source">Fuentes</button>'+(started?'<button id="door" class="cream">Portada</button>':'')+'</div><div class="tune"><label><input type="checkbox" id="autoRes" '+(prefs.adaptive?'checked':'')+'> Ajustar resolución para mantener la fluidez</label><label><input type="checkbox" id="metrics" '+(prefs.stats?'checked':'')+'> Mostrar FPS'+(mobile()?'':' · K')+'</label></div>')
+ sheet('help','<small>Hasta Navidad · 6.33.0</small><h2>'+(!started?'Cómo jugar':'Pausa')+'</h2><p>'+consejo+' En los parques, usa el botón amarillo o la tecla de salto para impulsarte, bajar por el palo de la bola o saludar desde la casita de Levante. Si te pierdes, toca la pista de arriba. En Mochila → La cinta puedes seguir la pista de la cara B, ordenar los sonidos y guardar la canción en WAV.</p><div class="guide">'+(mobile()?'<kbd>Bici</kbd><span>En N5 toca Recoger mi bici. Mueve el mando hacia arriba para pedalear y a los lados para girar. Al borde tendrás impulso. Suelta el mando para rodar por inercia o pulsa el botón rojo para frenar.</span><kbd>Mover</kbd><span>Mueve poco el mando para pasear y llévalo al borde para correr. Arrastra el paisaje para girar. Da un toque en el centro del mando para mirar hacia delante.</span><kbd>Saltar</kbd><span>Mantén la flecha pulsada para abrir la sombrilla.</span><kbd>Usar</kbd><span>Toca los iconos sobre los juegos o puertas. El botón de lista te deja elegir. Abre la caja de herramientas para cambiarte de ropa. En la cámara, toca «A pie» para elegir un gesto.</span>':'<kbd>J · R</kbd><span>Mochila · Subir y bajar de la bici de N5</span><kbd>Bici</kbd><span>W pedalea, A y D giran, S retrocede, Mayús acelera, Espacio frena y H toca el timbre. Suelta W para dejarte llevar.</span><kbd>WASD</kbd><span>Caminar · Mayús para correr · X para ir despacio</span><kbd>← →</kbd><span>Girar o arrastrar para mirar · ↑ y ↓ para caminar · Rueda para acercar · Y para centrar la cámara detrás de Anahí</span><kbd>Espacio</kbd><span>Saltar · Mantén pulsado para planear con la sombrilla</span><kbd>E</kbd><span>Usar · Mantén Z para elegir o tócala para pasar a la siguiente acción · Esc interrumpe el recorrido · H saluda</span><kbd>T</kbd><span>Alternar bañador y ropa de paseo en tierra</span><kbd>M · I</kbd><span>Mapa · Historia y fotos del lugar más próximo</span><kbd>V · C</kbd><span>Cambiar de vista · Postales y retratos</span><kbd>F</kbd><span>Comparar fotos y pasear por el lugar</span><kbd>N</kbd><span>Radio Ballena · Elige un tema o ajusta la mezcla</span><kbd>L · B</kbd><span>Cambiar la luz · Activar o apagar el sonido</span>')+'</div><div class="row"><button id="resume" class="primary">'+(started?'Continuar':'Jugar')+'</button><button class="cream" id="masOpciones">Vista y controles</button><button class="cream" id="toggleV">'+(prefs.first?'Ver al personaje':'Primera persona')+'</button><button class="cream" id="scale">'+(prefs.eco?'Más resolución':'Modo ligero')+'</button><button class="cream" id="openM">Mapa</button><button class="cream" id="abreRadio">Radio Ballena</button><button class="cream" id="miPartida">Mi partida</button><button class="cream" id="source">Fuentes</button>'+(started?'<button id="door" class="cream">Portada</button>':'')+'</div><div class="tune"><label><input type="checkbox" id="autoRes" '+(prefs.adaptive?'checked':'')+'> Ajustar resolución para mantener la fluidez</label><label><input type="checkbox" id="metrics" '+(prefs.stats?'checked':'')+'> Mostrar FPS'+(mobile()?'':' · K')+'</label></div>')
  $('masOpciones').onclick=opcionesBrisa.ajustar
  $('autoRes').onchange=e=>{prefs.adaptive=e.target.checked;ritmo.restaurar();save()}
  $('metrics').onchange=e=>{prefs.stats=e.target.checked;ritmo.mostrar();save()}
@@ -1730,7 +1746,7 @@ function act(fijado){
  if(!started||panel||mode||!ground||equipoN5.activa)return
  if(active){
   if(active.type==='alManillar'||active.type==='bell'||active.type==='route'&&active.e.type==='door'&&active.t<.65)return
-  if(active.tocon||active.hamaca||active.bancoJonas){levantarse();return}
+  if(active.tocon||active.hamaca||active.bancoJonas||active.porche){levantarse();return}
   if(active.estreno)finMusica=true;resetActions();proximity();return
  }
  proximity()
@@ -1875,8 +1891,9 @@ function ejecutar(e){
  if(e.type==='slide'){active.rumbo=-.74;active.cam=.382;active.zoom=5.24}
  if(e.type==='ride')iniciarRecreo(active,camera.aspect)
  if(e.type==='seat'){
-  if(e.tocon||e.hamaca||e.bancoJonas){
+  if(e.tocon||e.hamaca||e.bancoJonas||e.porche){
    active.rumbo=e.seat[3]+PI+.77;active.cam=.247;active.zoom=2.57+clamp((.89-camera.aspect)*2.46,0,1.21)
+   if(e.porche){active.rumbo=e.seat[3]+PI+e.lado*.243;active.cam=.123;active.zoom=camera.aspect<.82?2.36:2.86}
    if(e.bancoJonas){active.rumbo=e.seat[3]+PI+.285;active.cam=.123}
    if(e.hamaca){active.rumbo+=.34;active.cam=.334;active.zoom+=.25}
    if(prefs.quieto){yaw=active.rumbo;pitch=active.cam;zoom=active.zoom}
@@ -2036,7 +2053,7 @@ function runAction(dt){
   if(dx>.0001)return 'walk'
  }
  if(e.type==='seat'){
-  if(e.tocon||e.hamaca||e.bancoJonas){
+  if(e.tocon||e.hamaca||e.bancoJonas||e.porche){
    if(e.salida!=null){
     e.salida-=dt/.32
     if(e.salida<=0){resetActions();now=0;return 'idle'}
@@ -2162,6 +2179,8 @@ function proximity(){
  let d=hypot(b.x-p.x,b.z-p.z)
  if(b.id===selected&&hypot(b.eye[0]-p.x,b.eye[1]-p.z)<4.4)d=0;
  if(d<closestDistance){closestDistance=d;o=b}}
+ const alojamiento=alojamientoEn(p.x,p.z,.64)
+ if(alojamiento)o=here(idBungalo[alojamiento.fila])
  const zona=calleEn(p.x,p.z,()=>lotesN.find(l=>contiene(l,p.x,p.z))?.calleN)
  let sector
  if(p.x>168&&p.x<189.38&&p.z>178.69&&p.z<182.69)o=here(27)
@@ -3250,6 +3269,20 @@ function entrarDesdePlano(){
   elegirGesto(0);return
  }
  if(hash.has('pizzeria')||hash.has('pizzería'))return start(41)
+ if(hash.has('bungalo')){
+  const b=alojamientos[Number(hash.get('bungalo'))]
+  if(b){
+   const [x,z]=puntoCasa(b,b.u,b.puerta+1.12)
+   start(idBungalo[b.fila])
+   p.set(x,floorAt(x,z),z);cameraFloor.copy(p)
+   bearing=yaw=PI-b.a;pitch=.122;zoom=viewLen=3.186
+   return
+  }
+ }
+ if(hash.has('bungalos'))return start(35)
+ if(hash.has('bungalos-pinar'))return start(44)
+ if(hash.has('campitel'))return start(45)
+ if(hash.has('sport'))return start(28)
  if(hash.has('almacenes'))return start(42)
  if(hash.has('mahones'))return start(43)
  if(hash.has('lavacoches'))return start(40)

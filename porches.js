@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {alojamientos} from './bungalos.js'
 import {entradas} from './entradas.js'
 
 // Luz difusa pintada en planta. Las tres capas se leen con una sola muestra
@@ -24,7 +25,8 @@ export function crearLuzLocal(scene,material,parts){
   luz(e.dx+u*.88,e.dz+v*.88,4.14,e.ancho*1.82,a,0,.91)
   luz(e.x,e.z,2.38,e.ancho*1.31,a,1,.97)
  }
- for(let [x,z,r] of [[244.6,217,5],[188,206,6],[193,188,6],[269,387,10],[283,376,6],[578,328,9],[312.85,390.6,4],[214,206,10]]){
+ for(const b of alojamientos)luz(b.x,b.z,3.8,3.41,b.a,0,.7)
+ for(let [x,z,r] of [[244.6,217,5],[188,206,6],[193,188,6],[269,387,10],[283,376,6],[578,328,9],[214,206,10]]){
    luz(x,z,r,r*.79,0,0,.67)
  }
  // Tomar las posiciones ya transformadas de las tulipas y los globos.
@@ -105,7 +107,7 @@ export function crearLuzLocal(scene,material,parts){
    // el primer fotograma, antes de que Three compile sus materiales.
    for(let grupo of scene.children)if(/^(Parcela · |Depósito · |Celosía)/.test(grupo.name)){
     instalar(grupo.material,true)
-   }else if(/^(Servicios de la entrada|Chalé finlandés|WC |Lavandería y WC|Duchas curvas)/.test(grupo.name)){
+   }else if(/^(Servicios de la entrada|Bungaló · |WC |Lavandería y WC|Duchas curvas)/.test(grupo.name)){
     grupo.traverse(m=>{if(m.isMesh)instalar(m.material)})
    }
   }

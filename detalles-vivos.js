@@ -129,7 +129,7 @@ export function detallesVivos(scene,audio){
   toalla.visible=cerca(312,394,29)
   if(toalla.visible)for(let j=0;j<11;j++){
    const x=-.412+j*.071,a=.43
-   put(toalla,j,j%2?0xf9eccc:0x91c6b7,312.85+(1.069+x*.76)*cos(a)+2.64*sin(a),1.68,390.6-(1.069+x*.76)*sin(a)+2.64*cos(a)+.032*sin(t*2+j*.25),.061,1.113,.016,-a,.022*cos(t*2))
+   put(toalla,j,j%2?0xefada1:0xc65a48,312.85+(1.069+x*.76)*cos(a)+2.64*sin(a),1.755,390.6-(1.069+x*.76)*sin(a)+2.64*cos(a)+.032*sin(t*2+j*.25),.061,1.113,.016,-a,.022*cos(t*2))
   }
  }
  return {update,escena}

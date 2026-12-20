@@ -52,7 +52,7 @@ export function visibilidad(scene,roots){
       if(!geom.boundingBox)geom.computeBoundingBox()
       if(m.isInstancedMesh&&!m.boundingSphere)m.computeBoundingSphere()
       const box=geom.boundingBox.clone().applyMatrix4(m.matrixWorld).expandByScalar(2.6)
-      piezas.push({m,box,r:cortes.get(geom),mask:m.layers.mask})
+      piezas.push({m,box,r:m.userData.nivelFijo?null:cortes.get(geom),mask:m.layers.mask})
     })
   }
   return camera=>{

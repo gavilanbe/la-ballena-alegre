@@ -2,6 +2,12 @@
 
 [**Jugar en el navegador**](https://gavilanbe.github.io/la-ballena-alegre/) · [Cartucho de gavilanbe 64](https://gavilanbe.github.io/#la-ballena-alegre) · [Plano del camping](https://gavilanbe.github.io/la-ballena-alegre/plano.html) · [Radio Ballena](https://gavilanbe.github.io/la-ballena-alegre/radio.html)
 
+[**Bungalós de la piscina**](https://gavilanbe.github.io/la-ballena-alegre/#bungalos) · [**Fila del pinar**](https://gavilanbe.github.io/la-ballena-alegre/#bungalos-pinar) · [**Campitel**](https://gavilanbe.github.io/la-ballena-alegre/#campitel) · [**Sport**](https://gavilanbe.github.io/la-ballena-alegre/#sport)
+
+Los porches de la primera fila miran a la calle de las piscinas. Los de detrás dan al camino de tierra del pinar. Puedes entrar a pie o pulsar **E** junto a la puerta. Acércate a un banco para descansar. En el [plano del vuelo de 2005](https://gavilanbe.github.io/la-ballena-alegre/plano.html#bungalos) toca un tejado y elige «Ir a esta puerta».
+
+El sentido de las dos filas procede del recuerdo de un campista. La foto y el plano de cada tipo de alojamiento se consultan desde su ficha. La asignación de los modelos a cada parcela, sus medidas y el mobiliario son aproximados.
+
 [**El edificio de mahones**](https://gavilanbe.github.io/la-ballena-alegre/#mahones) · [**Los almacenes**](https://gavilanbe.github.io/la-ballena-alegre/#almacenes)
 
 Sigue la calle del súper hasta el lavacoches. Pasa las cinco bóvedas y adéntrate en el pinar. Pulsa **E** junto al edificio o toca su nombre para abrir la ficha y comparar las fotos.
@@ -66,7 +72,7 @@ Abre **Radio Ballena** con **N**. En **Efectos** puedes escuchar las voces de lo
 
 [Noa en recepción](https://gavilanbe.github.io/la-ballena-alegre/#vecino=noa) mira hacia la barrera cuando habla del autobús. En Levante, [Jan](https://gavilanbe.github.io/la-ballena-alegre/#vecino=jan) marca en silencio tu elección antes de hacer sonar las cucharillas. Para ver a Àlex con la bolsa de pan, cruza N5. Si pasas por delante de Roc, fíjate en cómo frena con los vasos.
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.32.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.33.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 

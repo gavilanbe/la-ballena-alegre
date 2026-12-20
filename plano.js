@@ -1,3 +1,4 @@
+import {alojamientos,alojamientoEn,mundo} from './bungalos.js'
 import {cierreAgua,puertaAgua,pasoAgua} from './recinto.js'
 import {cercado} from './perimetro.js'
 import {N5,callesN,rotularCalles,tablillaEn,tramoConNombre} from './n5.js'
@@ -10,8 +11,8 @@ import photos from './catalog.json'
 const $=s=>document.getElementById(s), im=new Image(),cv=document.querySelector('canvas'),g=cv.getContext('2d')
 const colors={asfalto:'#5ad5fa',tierra:'#ffbf4a',mixto:'#fc7258',dudoso:'#fce1c4'}
 const names={asfalto:'Asfalto probable',tierra:'Tierra o zahorra probable',mixto:'Tramo de firme mixto',dudoso:'Material por confirmar'}
-const sites=[['Torre',188.5,158.3],['Recepción',251,212],['N5',N5.x,N5.z],['Lavacoches',141.9,211.96],['Almacenes',141,186],['Edificio de mahones',110.65,184.56],['Pizzería',262.63,221.53],['WC 1',141,292],['Lavandería',241,362],['WC 3',293,251],['WC 4',413,324],['WC 5',468,174],['WC 6',581,313],['Bar de Levante',578,330],['Tenis',360,148],['Piscinas',286,423],['Escenario',221,405],['Parque',215,385],['Parque',587,347],['Duchas',172.6,421.53],['Self-service',285.38,375.4],['Bar de Poniente',245.05,392.67],['Comedor',265.47,388.54],['Recreativos y billar',186.3,190.2],['Locutorio',191.8,174.77],['Patio',204.31,190.27],['Jonás · aprox.',164.24,174.98],['Súper',216,207.3],['Pipicán',119,318],['Fútbol',555,43],['Espigón',159,541],['Riera',31,448],['Fuente',247.45,243.35],['Entrada',235,192],['Casetas',578,225]]
-const bounds=[[317,275,644,605],[234,207,156,132],[239,254,79,63],[119,344,224,241],[368,253,291,219],[555,251,132,260],[272,398,176,112],[445,88,235,185],[350,453,568,225],[220,318,156,182],[266,383,82,58]]
+const sites=[['Porches al pinar',322,375.6],['Porches a la piscina',324.9,399.8],['Campitel',538,373.5],['Sport',552,99],['Torre',188.5,158.3],['Recepción',251,212],['N5',N5.x,N5.z],['Lavacoches',141.9,211.96],['Almacenes',141,186],['Edificio de mahones',110.65,184.56],['Pizzería',262.63,221.53],['WC 1',141,292],['Lavandería',241,362],['WC 3',293,251],['WC 4',413,324],['WC 5',468,174],['WC 6',581,313],['Bar de Levante',578,330],['Tenis',360,148],['Piscinas',286,423],['Escenario',221,405],['Parque',215,385],['Parque',587,347],['Duchas',172.6,421.53],['Self-service',285.38,375.4],['Bar de Poniente',245.05,392.67],['Comedor',265.47,388.54],['Recreativos y billar',186.3,190.2],['Locutorio',191.8,174.77],['Patio',204.31,190.27],['Jonás · aprox.',164.24,174.98],['Súper',216,207.3],['Pipicán',119,318],['Fútbol',555,43],['Espigón',159,541],['Riera',31,448],['Fuente',247.45,243.35],['Entrada',235,192],['Casetas',578,225]]
+const bounds=[[317,275,644,605],[234,207,156,132],[239,254,79,63],[119,344,224,241],[368,253,291,219],[555,251,132,260],[272,398,176,112],[445,88,235,185],[350,453,568,225],[220,318,156,182],[266,383,82,58],[349,388,114,52]]
 
 const turn=[[238,236],[244,237],[246,242],[248,244],[251,244],[254,243],[257,244],[257,248],[256.6,251.2],[255.8,253.4],[254,255.7],[251,257.4],[249,259],[249,263],[242.6,263],[241.4,254],[240.2,246]]
 const sectores=[
@@ -25,7 +26,8 @@ const sectores=[
  [18,'Las pistas','La pista de tenis queda junto a la diagonal. El campo está al otro lado de las hileras de la zona norte. Las huellas más débiles se muestran como pasos de firme incierto.','Ir al tenis'],
  [13,'Del paseo al mar','Los tres pasos de Levante se han recolocado según las aperturas de la cerca. La costa varía entre vuelos. El espigón queda frente al paso occidental.','Salir a la arena'],
  [20,'De N5 al parque','Busca las cinco flechas azules. N5 está frente a la fuente y N1 al pie de la cuesta, frente al tobogán azul. El orden lo recuerda un campista. La posición de los tres accesos intermedios es aproximada. Toca una flecha para ir a la calle o elige una parcela.','Empezar en la fuente'],
- [33,'La calle de los contenedores','Busca el rótulo SELF-SERVICE en la fachada que mira a la calle. Desde ahí se entra a la línea de bandejas. El bar de Poniente tiene su propia puerta en la terraza. La planta interior y la posición del bar son aproximadas.','Ir al self-service']
+ [33,'La calle de los contenedores','Busca el rótulo SELF-SERVICE en la fachada que mira a la calle. Desde ahí se entra a la línea de bandejas. El bar de Poniente tiene su propia puerta en la terraza. La planta interior y la posición del bar son aproximadas.','Ir al self-service'],
+ [35,'Los bungalós de la piscina','Las marcas sobre los tejados indican hacia dónde se abre cada porche. Los de arriba miran al camino de tierra y los de abajo, a la calle de la piscina. Elige un tejado para ir a su puerta. Posiciones aproximadas según el vuelo y el recuerdo de un campista.','Visitar la primera fila']
 ]
 const tramos=[[[577.3, 338], [582.199, 339.917], [582.625, 340.13], [582.5, 342]], [[582.5, 342], [582.713, 340.722], [582.5, 340.083], [582.287, 339.87], [570.359, 336.249], [569.081, 336.036], [568.82, 334.4], [568.181, 325.454], [572.85, 318.6]], [[572.85, 318.6], [568.164, 325.416], [569.05, 335.7], [569.263, 336.126], [577.3, 338]]]
 const fichas=[
@@ -145,6 +147,13 @@ function draw(){
      g.beginPath();g.arc(...screen(r[0]),5,0,Math.PI*2);g.fillStyle='#ff764c';g.fill();g.strokeStyle='#fffef0';g.lineWidth=2;g.stroke()
    }
  }
+ if(mode==='new'&&scale>2.65){
+  for(const b of alojamientos){
+   const u=b.ancho*.39,v=b.hasta-.47
+   line([mundo(b,-u,v),mundo(b,u,v)],'#fff0ae',2.2)
+   line([mundo(b,-.78,v+.22),mundo(b,0,v+1.12),mundo(b,.78,v+.22)],'#fff0ae',2.1)
+  }
+ }
  if($('labels').checked){
  if(mode==='new'&&(scale>1.3||level===9))carteles=rotularCalles(g,(u,v)=>screen([u,v]),w,h,'800 14px nu',sel?.calle)
  let shown=carteles.map(a=>[a.x,a.y,42])
@@ -186,6 +195,11 @@ function draw(){
 function details(){
  let d=$('detail')
  modulos.value=sel?.ficha??''
+ const b=sel&&mode==='new'&&!sel.ficha&&!sel.calle&&alojamientoEn(sel.u,sel.v)
+ if(b){
+  const titulo={pinar:'Hacia el pinar',piscina:'Hacia las piscinas',pistas:'Junto a las pistas',levante:'En Levante'}[b.fila]
+  d.innerHTML='<small>'+titulo+'</small><h2>'+b.nombre+'</h2><p>La marca clara indica el porche. Las cubiertas se han situado sobre el vuelo de 2005. El modelo asignado a esta posición es una aproximación.</p><a class="go" href="La Ballena Alegre.html#bungalo='+b.n+'" target="_blank" rel="noopener">Ir a esta puerta</a>';return
+ }
  if(sel?.calle){
   const {codigo,lugar,via}=sel.calle
   const texto=codigo==='N1'?'Al salir del parque por el tobogán azul, el camino sube entre las caravanas.':codigo==='N5'?'Frente a la fuente, junto al cambio de asfalto a tierra.':'Se ha asignado este nombre al ramal siguiendo el orden que recuerda un campista. Su posición exacta sigue abierta.'
@@ -266,8 +280,8 @@ function switchMode(k){
 for(let id of ['new','old','off'])$(id).onclick=()=>switchMode(id)
 $('labels').onchange=draw;$('opacity').oninput=e=>{alpha=e.target.value/100;draw()}
 $('plus').onclick=()=>zoom(1.45);$('minus').onclick=()=>zoom(.69);$('reset').onclick=()=>fit(0)
-;['Conjunto','Entrada','N5','Poniente','Pinar','Levante','Piscinas','Deportes','Playa','N5 → N1','Self-service'].forEach((name,i)=>{
- let b=document.createElement('button');b.textContent=name;b.onclick=()=>{if(i===9){$('labels').checked=true;switchMode('new')}fit(i);$('streets').value=''};$('zones').append(b)
+;['Conjunto','Entrada','N5','Poniente','Pinar','Levante','Piscinas','Deportes','Playa','N5 → N1','Self-service','Bungalós'].forEach((name,i)=>{
+ let b=document.createElement('button');b.textContent=name;b.onclick=()=>{if(i===9||i===11){$('labels').checked=true;switchMode('new')}fit(i);$('streets').value=''};$('zones').append(b)
 })
 $('streets').onchange=e=>{
  const calle=callesN.find(c=>c.codigo===e.target.value)
@@ -298,6 +312,7 @@ cv.onpointerup=e=>{
 }
 im.onload=draw;im.src='%%FULL%%';switchMode('new');resize()
 if(location.hash==='#piscinas')fit(6)
+if(location.hash==='#bungalos')fit(11)
 if(location.hash==='#self')fit(10)
 if(location.hash==='#n5')fit(2)
 if(location.hash==='#calles')fit(9)

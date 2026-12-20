@@ -3,6 +3,7 @@
 // En los bloques con escalinata el cruce empieza ya en el porche cubierto.
 const {PI,cos,sin,abs}=Math
 import {sala,ciber,salidaPatio,porches,jonas,puertaJonas} from './patio.js'
+import {alojamientos,alojamientoEn,mundo,tarima} from './bungalos.js'
 export const entradas=[]
 function lugar(X,Z,a,grupo){
  const c=cos(a),s=sin(a)
@@ -25,7 +26,10 @@ lugar(...ciber,'internet')('Locutorio',0,3.93,2.44)
 lugar(197.393,206.557,.04,'oficina')('Oficina técnica',5.169,7.1,2.436)
 lugar(215.624,177.655,0,'botiquin')('Botiquín',2.336,3.742,2.154)
 lugar(...puertaJonas,'jonas')('Discoteca Jonás',0,0,2.531)
-lugar(312.85,390.6,-.43,'chale')('Chalé finlandés',0,2.709,1.24,1.12,1.35)
+for(const b of alojamientos){
+ lugar(b.x,b.z,b.a,'chale')(b.nombre,b.u,b.puerta,1.24,1.12,1.35)
+ entradas[entradas.length-1].bungalo=b
+}
 lugar(269,388.4,-.04,'comedor')('Comedor',-.61,5.93,3.2,1.41,1.43)
 lugar(280.4,375.6,-.041,'autoservicio')('Autoservicio',4.91,0,2.94,1.76,1.73,-PI/2)
 lugar(280.4,375.6,-.041,'autoservicio')('Sala del self-service',0,20.12,2.6,1.34,1.53)
@@ -50,18 +54,14 @@ plaza('Lavandería',3.146,3.603,2.01,1.188,1.47)
 for(const s of [-1,1])plaza('Aseos 2',-4.52+s*2.236,3.163,1.23,1.13,1.218)
 
 // Suelos finos de los interiores. Las escaleras se calculan en sueloAseos.
-const c=cos(.43),s=sin(.43)
 const comedores=[
  [265.47,388.54,-.04,9.475,6,.127],[280.66,381.91,-.041,4.985,13.88,.126],[245.05,389,0,9.46,3.7,.128],
  [578,330,-.08,9.32,6.05,.094,.82]
 ].map(([x,z,a,w,d,h,o=0])=>({x,z,c:cos(a),s:sin(a),w,d,h,o}))
 export function sueloInterior(x,z){
+ const piso=tarima(x,z)
+ if(piso!=null)return piso
  if(z<320||z>397||x<235||x>590)return null
- if(x>307&&x<319&&z>385&&z<396){
-  const u=abs((x-312.85)*c-(z-390.6)*s),v=(x-312.85)*s+(z-390.6)*c
-  if(u<3&&v> -3.12&&v<4.103)return u<.66&&v>2.88&&v<3.556?.137:.115
-  if(u<.91&&v>=4.103&&v<4.34)return .108
- }
  for(const p of comedores){
   const dx=x-p.x,dz=z-p.z
   if(abs(dx*p.c+dz*p.s)<=p.w&&abs(dz*p.c-dx*p.s-p.o)<=p.d)return p.h
@@ -96,10 +96,10 @@ const bajos=[
  [...sala,15.46,14.7,3.03],[...ciber,13.4,8.35,3.03],
  [197.393,206.557,.04,15.46,14.7,3.035],
  [215.624,177.655,0,12.46,7.99,2.88],[...jonas,14.77,10.99,2.77],
- [313.043,391.019,-.43,6.8,7.98,2.416],
  [141,292,-.11,25.75,15.02,2.89],[241,361.69,PI-.077,18.56,7.79,2.477],
  [293,251,-.09,20.05,15.97,2.942],[413,324,.03,15.7,24.96,2.86],
  [468,174,PI-.03,19.89,29.57,2.94],[581,313.23,.991,17,13.01,2.518],
+ ...alojamientos.map(b=>[...mundo(b,0,(b.tras+b.alero)/2),b.a,b.ancho+.64,b.alero-b.tras,b.alto+b.h]),
  ...porches.map(p=>[...p,3.088]),[177.976,190.202,PI/2,15.1,2.45,2.94],[241.744,221.362,PI/2,7.23,2.469,3.07]
 ]
 function planos(lista){
@@ -134,8 +134,9 @@ function dintel(e,lo,hi,ancho=e.ancho,desde=-.13,hasta=.22){
 }
 for(const e of entradas){
  if(e.grupo==='chale'){
-   dintel(e,2.21,2.855,1.48)
-   dintel(e,2.55,2.716,5.88,1.044,1.234)
+   const b=e.bungalo
+   dintel(e,2.125+b.h,2.812+b.h,1.48)
+   if(b.tipo!=='sport')dintel(e,2.438+b.h,2.69+b.h,b.ancho,b.hasta-b.puerta-.33,b.hasta-b.puerta-.09)
  }else if(e.grupo==='wc2'){
    dintel(e,2.424,2.79)
  }else if(e.grupo.startsWith('wc')){
@@ -165,9 +166,11 @@ export function limiteDintel(eye,end){
 }
 
 // El oyente comparte el volumen de los interiores con la cámara.
-const recintosSonoros=[...bajosCamara.slice(0,14),...fijosCamara]
-const nombreRecinto=['recepcion','supermercado','juegos','internet','oficina','botiquin','jonas','chale','wc1','wc2','wc3','wc4','wc5','wc6','comedor','autoservicio','bar','comedor','bar']
+const recintosSonoros=[...bajosCamara.slice(0,13),...fijosCamara]
+const nombreRecinto=['recepcion','supermercado','juegos','internet','oficina','botiquin','jonas','wc1','wc2','wc3','wc4','wc5','wc6','comedor','autoservicio','bar','comedor','bar']
 export function recintoSonoro(x,y,z){
+ const b=alojamientoEn(x,z)
+ if(b&&y<b.alto+b.h)return 'chale'
  for(let i=0;i<recintosSonoros.length;i++){
   const r=recintosSonoros[i],u=x-r.x,v=z-r.z
   if(y<r.h&&abs(u)<17&&abs(v)<17&&abs(u*r.c+v*r.s)<r.w-.12&&abs(v*r.c-u*r.s)<r.d-.12)return nombreRecinto[i]

@@ -187,7 +187,7 @@ export function levante(api){
  for(let [x,z] of [[399,433.31],[378,447.4],[434,428],[494,438],[535,438],[562.5,183.4],[571.6,233],[584.8,369],[565.9,305.6],[532.2,178],[540.8,209.6],[590,378]])lamp(x,z)
  // Los dos vehículos de referencia se sitúan en claros próximos a los alojamientos.
  area('Accesos de levante · equipajes')
- for(const [x,z,a,c] of [[308.43,380.08,2.966,'#b1b2ac'],[543.9,310.31,.2,'#626558']]){
+ for(const [x,z,a,c] of [[330.15,396.86,.98,'#b1b2ac'],[543.9,310.31,.2,'#626558']]){
   car(x,z,a,c);reserve(x,z,4.7,2.1,a)
   // Las barras y el cofre del techo ya forman parte del vehículo.
  }

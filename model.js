@@ -303,28 +303,15 @@ for(let [x,z,w,d,a] of courts){
  }
  })
 }
-area('Alojamientos de playa')
-function chalet(x,z,a,c){
- reserve(x,z,7.6,7.8,a);cabins.push([x,z,7.2,6.1,a])
- frame(x,z,a,()=>{
- root.multiply(new T.Matrix4().makeScale(.89,.94,.78))
- box(0,1.52,0,7.2,3.04,6.5,'#f1e7d1')
- for(let j of [-1,1]){
- box(j*1.97,3.62,0,4.18,.24,7.65,c,0,0,-.23*j)
- box(j*2.35,1.63,3.28,1.55,1.41,.2,glass);box(j*2.35,1.63,3.41,.094,1.41,.06,cream)
- box(j*3.61,1.56,0,.1,1.27,2.3,glass)
- box(j*3.3,1.4,4.8,.17,2.8,.17,"#569766")
- }
- box(0,1.16,3.27,1.48,2.32,.19,"#529262");box(0,1.61,3.38,1.17,1.13,.05,glass);box(0,.13,4,7.21,.26,2.25,'#c89763');box(0,2.76,4.33,7.38,.13,2.35,cream,0,.097)
- })
+import {alojamientos,huella,mundo as puntoCasa} from './bungalos.js'
+// Las fachadas e interiores se montan en casita.js. Aquí solo se reserva
+// el terreno para el pinar y se comparten huellas con el plano y las sombras.
+for(const b of alojamientos){
+ const planta=huella(b)
+ planta.bungalo=true
+ cabins.push(planta)
+ reserve(planta[0],planta[1],b.ancho+.61,planta[3]+.82,b.a)
 }
-// Dos hileras escalonadas siguiendo las cubiertas identificables.
-for(let [x,z] of [[309,383.7],[321,383.7],[333,383.7],[345,383.7],[358,384],[370,384.3],[382.5,384.3],[402,385],[415,385],[428,385.6],[441,385.6],[454,386],[467,386],[480,386],[493,386],[507,386]]){
- let light=(x>=358&&x<390)||x>505
- chalet(x,z,-.43,light?'#e7d8b8':'#504237')
- if(x===309)reserve(312.85,390.6,7.6,7.8,-.43);else chalet(x+(light?4:3.85),z+6.9,light?0:-.43,'#57453a')
-}
-for(let [x,z,a] of extra.levante?.chalets||[])chalet(x,z,a,z<370||x<540?'#ded2ab':'#c99975')
 area('Setos de poniente · límites aproximados')
 const edges=new Set()
 export const franjas=[]
@@ -559,19 +546,6 @@ for(let [x,z,w,d,a] of courts)frame(x,z,a,()=>{
  for(let side of [-1,1])for(let k of [-1,1])rail([side*w/2,k*d/2],[side*w/2,k*1.72],3.7,true)
  for(let s of [-1,1])for(let u of [-1,1]){post(s*w*.498,u*d*.28,0,8.4,.136,iron);box(s*w*.49,8.37,u*d*.28,.29,.43,2.1,iron);box(s*(w*.49-.155),8.37,u*d*.28,.08,.29,1.98,cream)}
 })
-area('Casitas de las pistas · estimación')
-for(let [x,z,count,a] of [[545,89.7,4,-pi/2-.186],[557.9,93.8,6,pi/2-.164]]){
- for(let j=0;j<count;j++){
- let X=x+.78*j,Z=z+j*4.76
- reserve(X,Z,5.9,4.7,-.17);cabins.push([X,Z,4.24,5.48,a])
- frame(X,Z,a,()=>{
- box(0,1.32,0,4.15,2.64,5.48,'#ecbf54')
- for(let k of [-1,1]){box(k*1.135,3.04,0,2.58,.176,6.17,'#b35432',0,0,-k*.428);box(1.94*k,1.36,3.44,.115,2.71,.115,cream)}
- box(0,.18,3.17,4.14,.36,1.46,cream);box(0,2.74,3.24,4.37,.17,1.34,red)
- box(.83,1.37,2.77,.91,2.26,.11,wood);box(-.84,1.65,2.77,1.29,1.12,.144,glass)
- })
- }
-}
 area('Vehículos de la explanada y aparcamiento')
 export const cars=[]
 function car(x,z,a,c,truck=false){
@@ -590,7 +564,7 @@ for(let [x,z,a] of [[288,127,-1.9],[292,125,-1.9],[295.2,124.4,-1.9],[298.6,123.
  }else car(x===167.7&&z===216.8?171.39:x,z,a,pintura)
  reserve(x,z,4.31,1.93,a)
 }
-for(let j=0;j<15;j++)slab(294+j*3.23,396.75,.088,5.3,'#e5e0d9',.092,-.54)
+for(let j=0;j<15;j++)if(j<3||j>=8)slab(294+j*3.23,397.89,.088,4.32,'#e5e0d9',.092,-.54)
 area('Explanada · plazas y polvo del arcén')
 frame(295.1,124.47,-.317,()=>{
  for(let j=0;j<6;j++){
@@ -767,6 +741,20 @@ function pine(x,z,s=1){
  }
  })
 }
+// En el vuelo las copas se intercalan con los porches junto a la piscina.
+// Se deja libre el centro del camino de tierra y la entrada del seto.
+const alcorques=[]
+for(const b of alojamientos){
+ if(b.fila==='piscina'&&b.x>316&&b.x<390){
+  const [x,z]=puntoCasa(b,b.tipo==='campitel'?-4.08:-4.24,2.4+.314*sin(b.x))
+  pine(x,z,.746+.06*sin(b.n))
+  alcorques.push([x,z])
+ }
+}
+for(const [x,z] of [[552.2,90.88],[554.16,101.26],[556.91,111.18],[543.56,370.1],[551.76,386.44],[571.91,396.7],[582.7,411.2],[558.43,401.97]]){
+ pine(x,z,.77)
+ alcorques.push([x,z])
+}
 for(const [x,z,s] of pinosPatio)pine(x,z,s)
 seed=5357
 for(let [x,z,s] of copas){if(x===141.5&&z===217.5)x=137.16;
@@ -898,13 +886,9 @@ function bushes(x,z,w,d,n,pink=false){
 }
 for(let [x,z,r] of forest)if(z>135&&x<603&&r>2&&clearMark(x,z)&&rand()<.49)flower(x+.25,z-.22,rr(.4,1.3))
 for(let [x,z,w,d,n] of [[251.88,242.12,.8,.39,7],[246,242,.5,.5,4],[242.3,231.7,1.4,.48,6],[228.3,190.6,.6,1.05,9],[249,196,3,.44,11],[258,196.62,4,.32,9],[224,185,3,1,7],[222,198,.65,2.2,9],[153.5,300,2,.77,11],[134,300,3,.62,14],[178,429,1.39,1.27,8],[287,389,.35,3.3,8],[231,392,.31,3,10],[305,402,1,1,5],[233,439,1,.4,4],[312,439,.7,.5,4],[191,154.6,1,.55,7],[184,154.4,1,.41,7]])bushes(x,z,w,d,n,true)
-for(let [x,z,w,d,a] of cabins)if(w>6)frame(x,z,a,()=>{
- for(let j of [-1,1]){
-  obj('rock',j*2.85,.088,4.24,.457,.089,.42,'#785238')
-  obj('cap',j*2.85,.29,4.24,.54,.48,.54,'#b84c29',0,pi)
-  obj('leaf',j*2.85,.64,4.24,.77,.71,.72,pick(['#ef6861','#ed7c56','#639545']))
- }
-})
+// Las macetas están ahora sobre las tarimas. Conservar la secuencia
+// de color de los avances y de la vegetación del resto del recinto.
+for(let i=0;i<102;i++)rand()
 for(const q of equipo.caravanas){
  q.franja=pick(vanColors)
  q.nevera=rand()<.52
@@ -914,6 +898,30 @@ for(let j=0;j<4300;j++){
  let x=rr(34,610),z=rr(141,447)
  if(!clear(x,z,.25))continue
  for(let k=-1;k<=1;k++){let a=rr(0,6);obj('rock',x+.27*k,.099,z+rr(-.24,.24),.135,rr(.13,.5),.09,pick(['#bec564','#a5ac47','#729747','#d5ca77']),a,0,k*.46)}
+}
+area('Jardines · pies de los bungalós')
+{
+ const respaldo=seed
+ for(const [x,z] of alcorques){
+  flower(x-.217,z+.18,.93)
+  flower(x+.101,z+.417,.69)
+ }
+ for(const b of alojamientos){
+  if(b.fila==='pistas')continue
+  const side=b.fila==='pinar'?1:-1
+  const [x,z]=puntoCasa(b,side*(b.ancho*.5+.26),b.hasta-.19)
+  flower(x,z,1.05,b.n%3===0)
+  if(b.tipo==='campitel'){
+   const [u,v]=puntoCasa(b,1.949,b.hasta+.51)
+   for(let j=-1;j<=1;j++)shrub(u+j*b.c*.68,v+j*b.s*.68,.66+.05*j,.88)
+   flower(u-.38,v+.25,1.23,b.n%2===1)
+  }
+  if(b.tipo==='finlandes'){
+   const [u,v]=puntoCasa(b,-side*3.415,b.hasta-.357)
+   for(const t of [-1,0,1])flower(u-b.s*t*.26,v+b.c*t*.26,t===0?1.38:.79,b.n%4===2)
+  }
+ }
+ seed=respaldo
 }
 area('Corteza y copas')
 for(let [x,z,a,h,w,s,l,c,fam] of pinos)if(s>.47&&x>12&&x<625)frame(x,z,a,()=>{

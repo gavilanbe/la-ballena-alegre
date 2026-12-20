@@ -12,9 +12,9 @@ export function accesos(spot,extras){
   const dentro=p=>(p.x-u)*(dx-x)+(p.z-v)*(dz-z)>0
   for(const sale of [false,true]){
    let a=sale?[x,z]:[dx,dz]
-   spot(u,v,sale?3.5:e.grupo.startsWith('wc')?12.4:7.18,(sale?'Salir · ':'Entrar · ')+e.nombre,'door',{
+   spot(u,v,e.bungalo?(sale?2.45:3.75):sale?3.5:e.grupo.startsWith('wc')?12.4:7.18,(sale?'Salir · ':'Entrar · ')+e.nombre,'door',{
     puerta:e,sale,pin:sale?'leave':'enter',altura:1.75,
-    permite:p=>dentro(p)===sale&&abs((p.x-u)*(dz-z)-(p.z-v)*(dx-x))/hypot(dx-x,dz-z)<(sale?2.54:e.grupo.startsWith('wc')?6.26:3.72),
+    permite:p=>dentro(p)===sale&&abs((p.x-u)*(dz-z)-(p.z-v)*(dx-x))/hypot(dx-x,dz-z)<(e.bungalo?(sale?1.83:1.04):sale?2.54:e.grupo.startsWith('wc')?6.26:3.72),
     rumbo:sale?atan2(x-dx,z-dz):atan2(dx-x,dz-z),
     pasos:()=>[[u,v],a],prio:sale?.38:-.22
    })

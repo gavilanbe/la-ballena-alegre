@@ -1,31 +1,20 @@
 import {tapaVista} from './entradas.js'
 import * as T from 'three'
-import {cabins} from './model.js'
+import {alojamientos,mundo} from './bungalos.js'
+import {casasBajas,fachada,verano} from './porche-bungalo.js'
 import {grupo,pintura} from './parques.js'
 
 // El plano de 4-05_finlandes_plano.gif está girado aquí un cuarto de vuelta.
 // Se conserva la separación entre dormitorios, el paso central y el porche
 // que se ven en el plano y la foto del chalé finlandés de la web histórica.
 const {sin,cos,PI}=Math,tau=PI*2
-const X=312.85,Z=390.6,Y=.112,A=.43
 const verde=0x539561,verdeLuz=0x75af69,verdeOsc=0x2d6951,
  blanco=0xfffae8,marfil=0xf6e9cf,ocre=0xc2834a,pino=0xd4a26a,miel=0xecbd7c,
  roble=0x794329,bronce=0xbd8d40,acero=0xbac7c7,tinta=0x203746,mar=0x33899a,
  rojo=0xd54836,cielo=0xaae2dd,azul=0x377398,sol=0xffbe44
 const pt=(x,y,z,yaw=0)=>({x,y,z,yaw})
-function global(x,z){
- return [X+x*cos(A)+z*sin(A),Z+z*cos(A)-x*sin(A)]
-}
-function local(p){
- return [(p.x-X)*cos(A)-(p.z-Z)*sin(A),(p.z-Z)*cos(A)+(p.x-X)*sin(A)]
-}
-export function crearCasita(scene){
+function finlandes(){
  const mat=pintura(),woodwork=pintura(),walls=[],contacts=[]
- const home=new T.Group()
- home.name='Chalé finlandés · segunda hilera'
- home.rotation.y=A
- home.position.set(X,Y,Z)
- scene.add(home)
  const base=grupo(),upper=grupo(),entry=grupo(),inside=grupo(),glazing=grupo()
  let g=base
 
@@ -37,7 +26,7 @@ export function crearCasita(scene){
  const pole=(c,a,b,r)=>g.pole(c,pt(...a),pt(...b),r)
  const line=(c,points,r,n=13)=>g.pipe(c,points.map(p=>pt(...p)),r,n)
  const wall=(x,z,w,d,h=2.92,yaw=0)=>{
-  walls.push([...global(x,z),w,d,-(A+yaw),h+Y])
+  walls.push([x,z,w,d,-yaw,h])
   contacts.push([x,z,w,d,h>1.8?.203:.256,h>1.8?.36:.28])
  }
  const solid=(c,x,y,z,w,h,d,m=0,yaw=0)=>{box(c,x,y,z,w,h,d,m,yaw);wall(x,z,w,d,y+h*.5,yaw)}
@@ -137,13 +126,25 @@ export function crearCasita(scene){
   box(bronce,.559,.94,s*.079,.073,.194,.036)
   box(bronce,.499,.972,s*.104,.173,.027,.029)
  }
- box(0x52878a,0,1.506,-.019,1.061,1.078,.011)
- const doorPivot=new T.Group(),door=entry.mesh(mat,'Puerta verde')
+ for(let j=0;j<14;j++){
+  const x=(j-6.5)*.074
+  box(j%4===0?0xf9dfbe:j%2?0xce574e:0xf09782,x,1.52,-.043,.076,.984,.019)
+ }
+ for(let s of [-1,1])box(marfil,0,1.525+s*.158,.052,1.089,.018,.012)
+ const door=entry.mesh(mat,'Puerta verde')
  door.castShadow=false
- door.position.x=.616;doorPivot.position.set(-.617,0,2.721)
- doorPivot.add(door);home.add(doorPivot)
+ door.position.x=.616
  g=base
- // Porche y bancos corridos, puestos para mirar hacia las piscinas.
+ // Los paños de la foto se abren en dos hojas bajo un montante oscuro.
+ for(const s of [-1,1]){
+  box(verde,s*1.436,1.343,2.799,.096,2.676,.084,1)
+  box(verde,s*1.053,.45,2.798,.662,.86,.066,1)
+  for(let i=0;i<5;i++)box(verdeLuz,s*(.791+.131*i),.454,2.837,.12,.713,.026,1)
+  box(verdeOsc,s*1.058,.879,2.824,.737,.073,.092,1)
+  box(0xe0c282,s*.685,1.025,2.848,.045,.171,.067)
+ }
+ // Porche y bancos corridos, siempre mirando a la calle.
+
  for(const s of [-1,1]){
   solid(verde,s*2.836,1.317,3.892,.146,2.684,.154,1)
   box(verdeOsc,s*2.836,.094,3.892,.168,.187,.174)
@@ -172,7 +173,7 @@ export function crearCasita(scene){
    }
   }
  }
- for(const s of [-1,1])maceta(s*2.567,.009,3.776,.186)
+ maceta(-2.581,.009,3.762,.187)
  // Tablero de cubierta, vigas vistas, frontón y remates pintados.
  g=upper
  for(const s of [-1,1]){
@@ -203,11 +204,35 @@ export function crearCasita(scene){
  rod(0x4c4936,0,2.323,3.421,.522,.016)
  orb(0xffedb4,0,2.276,3.421,.097,.115,.097)
  rod(verdeOsc,0,2.31,3.421,.117,.235,.047)
+ // Teja curva, cumbrera segmentada, goterón y óculo de ventilación posterior.
+ for(const s of [-1,1]){
+  for(let j=0;j<36;j++){
+   const z=-3.398+j*.221
+   pole([0xae6246,0xb7694d,0x964e38,0xc37651][j%4],[0,3.677,z],[s*3.393,2.67,z],.05)
+  }
+  for(let j=0;j<8;j++){
+   const x=(j+.97)*.41
+   box(0x91503e,s*x,3.686-x*.296,.461,.057,.024,7.89,1,0,0,-s*.287)
+  }
+  box(0xa6c786,s*1.675,3.19,4.501,3.55,.069,.061,1,0,0,-s*.287)
+  box(verdeOsc,s*2.841,2.486,4.073,.121,.121,.59,1)
+ }
+ for(let k=0;k<21;k++)pole(k%2?0xc47350:0xb96140,[0,3.697,-3.501+k*.383],[0,3.697,-3.113+k*.383],.093)
+ for(const s of [-1,1]){
+  const centro=s*.717
+  box(0x2d3e42,centro,2.654,2.818,1.348,.71,.041)
+  box(verde,centro,2.245,2.847,1.451,.127,.067,1)
+  g.polygon(0x2c424a,pt(0,2.99,2.813),[[0,0],[1.41*s,0],[0,.404]],.04,.001)
+  box(verde,s*1.413,2.594,2.823,.088,1.033,.132,1)
+  box(verde,centro,3.227,2.837,1.541,.085,.097,1,0,0,-s*.287)
+ }
+ box(verde,0,2.844,2.853,.127,1.233,.106,1)
+ box(verdeOsc,0,2.964,-3.162,.795,.309,.052,1)
+ for(let k=0;k<4;k++)box(verdeLuz,0,2.847+.076*k,-3.205,.734,.03,.057,1,.21)
  const techo=upper.mesh(mat,'Tejado a dos aguas')
- home.add(techo)
- home.add(base.mesh(woodwork,'Chalé · tablazón, vidrieras y bancos'))
+ const cuerpo=base.mesh(woodwork,'Chalé · tablazón, vidrieras y bancos')
  const vidrio=new T.MeshBasicMaterial({color:0x91cece,transparent:true,opacity:.175,depthWrite:false,side:T.DoubleSide})
- home.add(glazing.mesh(vidrio,'Cristales',false))
+ const crystal=glazing.mesh(vidrio,'Cristales',false)
  g=inside
  // Dos dormitorios al fondo. En los pasos se dejan 95 cm libres.
  function tabique(x,z,w,d){
@@ -411,73 +436,7 @@ export function crearCasita(scene){
  for(let s of [-1,1])contacts.push([s*2.567,3.776,.246,.246,.142,.54])
  sombreado(woodwork,contacts)
  const detail=inside.mesh(woodwork,'Chalé · cocina, dormitorios y baño')
- home.add(detail)
- // Los remates de la segunda hilera aprovechan las mismas posiciones que
- // definen los alojamientos y sus colisiones en el plano.
- const extras=[]
- for(let center=330;center<606;center+=54){
-  const corte=grupo()
-  let count=0
-  for(const [x,z,w,d,a] of cabins){
-   if(w!==7.2||d!==6.1||x<center-27||x>=center+27||Math.abs(x-X)<.01)continue
-   const at=(u,y,v)=>pt(x+u*cos(a)-v*sin(a),y,z+u*sin(a)+v*cos(a),-a)
-   const light=x>521,accent=(light?[0x609548,0x67934c,0x609056]:[verde,0x56846b,0x5c8e66])[Math.floor(x*.41+z*.73)%3]
-   for(const s of [-1,1]){
-    corte.polygon(accent,at(0,2.822,s*2.489),[[-3.191,0],[0,.968],[3.191,0]],.09,.002,1)
-    corte.box(verdeOsc,at(0,2.865,s*2.539),6.405,.098,.101,1)
-    corte.box(verdeOsc,at(0,3.257,s*2.551),.1,.884,.091,1)
-    for(const v of [-1,1]){
-     corte.box(accent,at(s*1.77,3.388,v*2.987),3.671,.185,.092,1,0,-s*.243)
-     corte.box(accent,at(s*3.149,1.411,v*2.48),.17,2.817,.187,1)
-     corte.box(accent,at(s*2.091,.742*v+1.538,2.635),1.489,.083,.061,1)
-     corte.box(accent,at(s*2.091+.716*v,1.535,2.635),.071,1.491,.061,1)
-     corte.box(blanco,at(s*3.257,1.449+.574*v,0),.059,.054,1.842)
-     corte.box(blanco,at(s*3.257,1.449,.891*v),.054,1.184,.062)
-    }
-    corte.box(marfil,at(.231*s,1.492,2.669),.031,.853,.051)
-    corte.box(blanco,at(s*3.257,1.449,0),.061,1.18,.059)
-    corte.box(s===1?marfil:0xe9b076,at(2.093*s,1.562,2.663),1.369,.034,.052)
-    if(!light){
-     corte.box(accent,at(s*1.967,.746,3.746),2.019,.091,.092,1)
-     corte.box(accent,at(s*1.967,.316,3.746),2.019,.078,.087,1)
-     for(let j=0;j<10;j++)corte.box(verdeLuz,at(s*(1.027+j*.189),.531,3.746),.057,.394,.071,1)
-    }else{
-     for(let j=0;j<7;j++)corte.box(verdeLuz,at(s*2.938,.56,2.719+j*.151),.067,.681,.069,1)
-     corte.box(accent,at(s*2.939,.927,3.187),.105,.073,1.127,1)
-    }
-   }
-   for(let j=0;j<14;j++){
-    const y=.381+j*.17
-    for(const s of [-1,1])corte.box(0xdac6a0,at(3.21*s,y,0),.012,.013,4.846)
-   }
-   corte.box(blanco,at(0,1.49,2.675),1.039,.042,.053)
-   corte.orb(bronce,at(.542,.874,2.677),.042,.042,.052)
-   count++
-  }
-  if(count){
-   let mesh=corte.mesh(mat,'Alojamientos · frontones y carpintería')
-   scene.add(mesh);extras.push({center,mesh})
-  }
- }
- function update(t,dt,camera,p){
-  const eye=camera.position
-  const dx=eye.x-X,dz=eye.z-Z,r2=dx*dx+dz*dz
-  home.visible=r2<37000
-  for(const a of extras)a.mesh.visible=(eye.x-a.center)**2+(eye.z-389)**2<47700
-  if(!home.visible)return
-  detail.visible=r2<2916
-  const [x,z]=local(p),[cx,cz]=local(eye)
-  const near=zz=>Math.abs(zz-2.69)<2.98
-  const open=(Math.abs(x)<1.717&&near(z))||(Math.abs(cx)<1.09&&near(cz))
-  doorPivot.rotation.y=T.MathUtils.damp(doorPivot.rotation.y,open?-1.691:0,10,dt)
-  if(dt>.52)doorPivot.rotation.y=open?-1.691:0
-  if(open&&Math.abs(x)<1.001){
-    const seguridad=T.MathUtils.clamp((2.29-Math.abs(z-2.709))*.963,0,1)
-    doorPivot.rotation.y=Math.min(doorPivot.rotation.y,-1.691*seguridad)
-  }
-  techo.visible=!tapaVista(eye,p,X+.461*sin(A),Z+.461*cos(A),-A,6.821,7.991,Y+2.641)
- }
- return {walls,update}
+ return {cuerpo,techo,crystal,detail,door,pivote:[-.617,0,2.721],walls}
 }
 
 // Oclusión suave sobre la tarima, calculada al montar la casita.
@@ -518,4 +477,82 @@ function sombreado(material,contacts){
    diffuseColor.rgb*=light*clamp(luz,.29,1.26);
   `)
  }
+}
+
+// La malla de cada modelo se construye una vez. Cada casa conserva su
+// batiente, las paredes del plano y un tejado que puede ocultarse por separado.
+export function crearCasita(scene){
+ const walls=[],casas=[],modelos=new Map(),calle=pintura()
+ const modelosCalle=new Map(),bolsos=new Map()
+ const capa=(m,parent)=>{
+  const pieza=m.clone()
+  // Un drawRange en geometría compartida afectaría también al vecino cercano.
+  pieza.userData.nivelFijo=true
+  parent.add(pieza)
+  return pieza
+ }
+ for(const b of alojamientos){
+  const key=b.tipo+(b.claro?'Claro':'')
+  if(!modelos.has(key)){
+   const original=b.tipo==='finlandes'?(modelos.has('finlandes')?{...modelos.get('finlandes')}:finlandes()):casasBajas(b)
+   if(b.claro&&b.tipo==='finlandes'){
+    original.techo=original.techo.clone()
+    original.techo.geometry=original.techo.geometry.clone()
+    const c=original.techo.geometry.getAttribute('color')
+    for(let i=0;i<c.count;i++){
+     if(c.getX(i)>c.getY(i)*1.3){
+      const base=Math.min(1,c.getX(i)*.59+.525)
+      c.setXYZ(i,base,base*.827,base*.51)
+     }
+    }
+   }
+   modelos.set(key,original)
+  }
+  const casa=modelos.get(key),grupoCalle=key+(b.fila==='levante'?'L':'')
+  if(!modelosCalle.has(grupoCalle))modelosCalle.set(grupoCalle,fachada(b,calle))
+  const variacion=(b.n+Math.round(b.z*1.6)+Math.floor(b.x*.147))%4
+  const adorno=b.tipo+variacion
+  if(!bolsos.has(adorno))bolsos.set(adorno,verano(b,variacion,calle))
+  const home=new T.Group(),cerca=new T.Group(),pivot=new T.Group()
+  home.name='Bungaló · '+b.nombre+' · '+b.fila+' '+b.n
+  home.rotation.y=-b.a
+  home.position.set(b.x,b.h,b.z)
+  home.add(cerca);scene.add(home)
+  const lejos=capa(modelosCalle.get(grupoCalle),home)
+  lejos.visible=false
+  capa(casa.cuerpo,cerca)
+  if(casa.crystal)capa(casa.crystal,cerca)
+  const techo=capa(casa.techo,cerca),detail=capa(casa.detail,cerca)
+  capa(bolsos.get(adorno),cerca)
+  pivot.position.set(...casa.pivote);cerca.add(pivot);capa(casa.door,pivot)
+  for(const [x,z,w,d,a,h] of casa.walls)walls.push([...mundo(b,x,z),w,d,a+b.a,h+b.h])
+  const [rx,rz]=mundo(b,0,(b.alero+b.tras)*.5)
+  casas.push({b,home,cerca,lejos,techo,detail,pivot,rx,rz})
+ }
+ function update(t,dt,camera,p){
+  const eye=camera.position
+  for(const item of casas){
+   const {b,home,cerca,lejos,techo,detail,pivot,rx,rz}=item
+   const dx=eye.x-b.x,dz=eye.z-b.z,r2=dx*dx+dz*dz
+   home.visible=r2<37000
+   if(!home.visible)continue
+   const px=p.x-b.x,pz=p.z-b.z
+   const dentro=px*px+pz*pz<37
+   cerca.visible=r2<(cerca.visible?256:213)||dentro
+   lejos.visible=!cerca.visible
+   if(!cerca.visible)continue
+   detail.visible=r2<68||dentro
+   const x=px*b.c+pz*b.s-b.u,z=pz*b.c-px*b.s-b.puerta
+   const cx=dx*b.c+dz*b.s-b.u,cz=dz*b.c-dx*b.s-b.puerta
+   const open=(Math.abs(x)<1.17&&Math.abs(z)<2.79)||(Math.abs(cx)<.91&&Math.abs(cz)<2.09)
+   const target=open?-1.691:0
+   pivot.rotation.y=dt>.52?target:T.MathUtils.damp(pivot.rotation.y,target,10,dt)
+   if(open&&Math.abs(x)<.994){
+    const seguridad=T.MathUtils.clamp((2.29-Math.abs(z))*.963,0,1)
+    pivot.rotation.y=Math.min(pivot.rotation.y,-1.691*seguridad)
+   }
+   techo.visible=!tapaVista(eye,p,rx,rz,b.a,b.ancho+.72,b.alero-b.tras,b.h+2.555)
+  }
+ }
+ return {walls,update}
 }

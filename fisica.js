@@ -23,7 +23,7 @@ export function add(x,z,w,d,a=0,h=4,round=false){
 function tree(x,z,r,h=8){add(x,z,2*r,2*r,0,h,true)}
 function wall(x,z,X,Z,h,w=.075){add((X+x)/2,(Z+z)/2,hypot(X-x,Z-z),w,Math.atan2(Z-z,X-x),h)}
 for(let [x,z,r] of forest)tree(x,z,.11+.028*r)
-for(let b of [...buildings,...cabins])if(![287,221.4].includes(b[0]))add(...b,b[0]===188.5?22:b[2]<8?2.8:4)
+for(let b of [...buildings,...cabins])if(!b.bungalo&&![287,221.4].includes(b[0]))add(...b,b[0]===188.5?22:b[2]<8?2.8:4)
 for(let [x,z,a] of vans)add(x+sin(a)*1.44,z-cos(a)*1.44,5.75,2.52,a,2.67)
 for(let c of cars)add(...c,c.alto+c.base)
 for(let b of tents)add(...b,1.92)
