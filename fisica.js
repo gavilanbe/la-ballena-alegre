@@ -1,4 +1,6 @@
 import {cierreAgua,hamacasAgua,brezos,quitasoles,arcosAgua,aparcabicis,bancosDeAgua} from './recinto.js'
+import {lavado} from './lavacoches.js'
+import {sobreAcera} from './almacenes.js'
 import {cota} from './relieve.js'
 import {vallasPlaya} from './perimetro.js'
 import {cuerdaN5} from './lindes.js'
@@ -160,6 +162,10 @@ export function nivelLocal(x,z){
  if(z<149&&x<210)return terrain(x,z)
  if(x>529&&z<81||x>339&&x<385&&z>118&&z<177)return .102
  if(x>568&&z>322&&z<340)return .101
+ if(x>137&&x<147&&z>171&&z<218){
+  if(x>=lavado.x-.075&&x<=lavado.x+7.155&&z>lavado.z-10.28&&z<lavado.z+4.8)return .076
+  if(sobreAcera(x,z))return .128
+ }
  if(x>217&&x<270&&z>170&&z<231||x>155&&x<240&&z>168&&z<231)return .076
  if(z>447)return max(-.037,terrain(x,z))
  if(x>565&&z>130||x<360&&z>366||x>290&&z>359&&z<450)return .075

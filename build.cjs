@@ -20,7 +20,7 @@ const data=js.replace(/<\/script/gi,'<\\/script').replace('%%AEREA%%',()=>embed(
 fs.mkdirSync('out',{recursive:true})
 fs.writeFileSync(process.argv.includes('--dev')?'test.html':'out/La Ballena Alegre.html',html.replace('/*CODE*/',()=>data))
 if(!process.argv.includes('--dev')){
- for(const [seccion,nombre] of [['pizzeria','Ir a la pizzería'],['lavacoches','Ir al lavacoches'],['jonas','Ir a la discoteca Jonás'],['patio','El patio del supermercado'],['locutorio','Ir al locutorio'],['juegos','Ir a los recreativos'],['billar','Jugar al billar']]){
+ for(const [seccion,nombre] of [['mahones','Ir al edificio de mahones'],['almacenes','Ir a los almacenes'],['pizzeria','Ir a la pizzería'],['lavacoches','Ir al lavacoches'],['jonas','Ir a la discoteca Jonás'],['patio','El patio del supermercado'],['locutorio','Ir al locutorio'],['juegos','Ir a los recreativos'],['billar','Jugar al billar']]){
   const href='La%20Ballena%20Alegre.html#'+seccion
   fs.writeFileSync('out/'+nombre+'.html','<!doctype html><html lang="es"><meta charset="utf-8"><title>'+nombre+'</title><meta http-equiv="refresh" content="0;url='+href+'"><a href="'+href+'">'+nombre+'</a></html>')
  }

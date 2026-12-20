@@ -1,3 +1,4 @@
+import {construirPoniente} from './almacenes.js'
 import {montarPizzeria} from './pizzeria.js'
 import {crearLavacoches} from './lavacoches.js'
 import {salaJonas,muralJonas} from './jonas.js'
@@ -1029,24 +1030,7 @@ export function crearEdificios(scene){
     plant(2.675,3.328,.758);ac(-4.217,2.134,-3.367)
   });
 
-  // Almacén, botiquín de ladrillo bajo y cobertizo lineal.
-  block(141,186,4.6,27,3,0xa99272,.09);
-  frame(141,186,.09,()=>{
-    metalRoof(0,0,4.6,27,3.118,0xad9f88,false);
-    // Paño de ocultación orientativo en el extremo de servicio. No se conoce el
-    // recorrido de la malla visible en 153. No se ha prolongado al resto del pinar.
-    box(-2.499,.904,3.713,.033,1.605,17.119,0x235546);
-    for(let j=-4;j<=4;j++)cyl(-2.543,.978,3.712+2.139*j,.032,1.812,0x7d8d85);
-    for(let j=-7;j<=7;j++)box(-2.523,.902+j*.106,3.711,.012,.014,17.109,0x316350);
-    for(let i=0;i<94;i++){
-      const x=-2.77-(i%10)*.131,z=3.652+Math.sin(i*1.471)*8.176;
-      obj('leaf',x,.214,z,.191,.396+Math.sin(i)*.152,.152,[0xbda552,0x7c913f,0x8c973c][i%3],i*1.075,0,.262*Math.sin(i));
-    }
-    for(let j=0;j<8;j++){
-      box(2.346,1.215,-11.48+j*3.23,.09,2.231,2.806,0xeae3cb);
-      box(2.402,1.099,-10.341+j*3.23,.04,.077,.102,iron);
-    }
-  });
+  construirPoniente({frame,box,block,bricks,cyl,hit,obj,quad,texture})
   // La lámina 60 de la memoria de arquitectura documenta el patio y la pérgola.
   // La forma del lugar se conserva como hipótesis en las zonas tapadas por copas.
   function porche(x,z,w,d,a=0,h=3.102,open=false,apoyos=true){
@@ -1146,51 +1130,6 @@ export function crearEdificios(scene){
     box(-3.336,1.209,.492,.243,.072,.022,teal);box(-3.336,1.209,.492,.072,.235,.022,teal);
     bench(5.241,-.686,2.749,pi/2);
   });
-  // Bloque de personal. Su posición en la banda del almacén es orientativa.
-  frame(168.915,206.239,.034,()=>{
-    const w=19.03;
-    block(0,0,w,12.284,3.154,white);
-    box(0,4.377,0,15.818,2.587,11.54,brick);
-    bricks(0,5.787,15.814,2.548,0,3.128);
-    bricks(0,-5.786,15.816,2.55,pi,3.129);
-    for(const s of [-1,1])bricks(s*7.924,0,11.521,2.55,-s*pi/2,3.127);
-    box(0,5.722,0,16.222,.177,11.93,0xae9881);
-    box(0,3.113,0,19.666,.175,12.814,0x978978);
-    for(const s of [-1,1])for(let i=-3;i<=3;i++){
-      const x=i*2.183;
-      box(x,4.63,s*5.806,1.139,.998,.112,dark);
-      box(x,4.045,s*5.849,1.223,.116,.271,white);
-      box(x,4.63,s*5.878,.052,1.019,.051,cream);
-      box(x,4.885,s*5.879,1.147,.058,.042,cream);
-      box(x,1.629,s*6.168,1.853,2.635,.086,0xc4cec7);
-      box(x,2.258,s*6.214,1.808,.676,.048,0x6a8183);
-      box(x+.946,1.599,s*6.266,.167,3.006,.147,white);
-      box(x,1.167,s*6.231,.053,1.686,.023,white);
-    }
-    // Aberturas de carga altas sobre el lateral.
-    for(let j=0;j<5;j++)box(-9.562,2.391,-4.21+j*2.141,.053,.492,1.644,0x476267);
-    box(-9.592,.577,0,.156,.286,12.249,0xb4b6a9);
-    for(let j=0;j<10;j++)box(-10.316,.15+j*.071,4.412-.301*j,1.291,.149+j*.145,.315,0xd9d3c7);
-    hit(-10.31,2.905,1.316,3.177,1.594);
-    box(-10.316,2.122,1.453,1.312,1.367,.063,0x72594d);
-    for(const s of [-1,1])for(let j=-5;j<=5;j++){
-      const r=1.301-abs(j)*.231;
-      box(-10.31+j*.115,2.122+s*j*.115,1.5,.034,r*1.343,.032,white,0,0,s*pi*.25);
-    }
-  });
-  // Paños de ladrillo, portones y cubierta ligera del área de servicio occidental.
-  frame(141.041,209.221,-pi/2+.068,()=>{
-    block(0,-1.971,17.716,3.745,2.663,0xd7d1bd);
-    box(0,2.859,-1.941,17.997,.193,4.053,cream);
-    for(let i=-3;i<=3;i++){
-      const x=i*2.381;
-      box(x,1.354,-.046,2.354,2.51,.086,i%2?0xa82d2a:0xc34238);
-      for(let j=-6;j<=6;j++)box(x+j*.169,1.346,.005,.024,2.438,.021,i%2?0xb33c2c:0xdb5448);
-      box(x,2.627,.101,2.385,.134,.158,white);box(x+1.19,1.367,.069,.113,2.613,.131,white);
-      box(x+.879,1.114,.022,.121,.038,.039,iron);
-    }
-  });
-
   function nightMark(g,w,h){
     const grad=g.createLinearGradient(0,0,w,h);
     grad.addColorStop(0,'#1c2551');grad.addColorStop(1,'#482752');
@@ -1430,7 +1369,7 @@ export function crearEdificios(scene){
     }
   }
   // Calle de servicio. Lavacoches a cielo abierto y señal circular de 10 en el eje occidental.
-  for(const [x,z] of [[178.15,221.338],[166.68,222.41]]){
+  for(const [x,z] of [[178.15,221.338],[151.57,220.12]]){
     cyl(x,1.055,z,.034,1.982,iron);
     cyl(x,1.939,z,.279,.075,red,0,pi/2);
     cyl(x+.047,1.939,z,.218,.019,white,0,pi/2);
@@ -1447,7 +1386,7 @@ export function crearEdificios(scene){
       for(const s of [-1,1])cyl(s*.477,.181,.377,.113,.069,dark,pi/2);
     });
   }
-  dumpster(174.074,219.264);dumpster(154.732,219.022);
+  dumpster(174.074,219.264);dumpster(142.375,218.488);dumpster(144.115,218.497);
   // 68 y 137. Paneles redondos delante de las barreras móviles ya existentes.
   for(const x of [231.7,235.1,238.4]){
     box(x,1.066,193.26,.288,.157,.041,dark);

@@ -2,10 +2,13 @@ import * as T from 'three'
 
 // El croquis de la guía sitúa el servicio en el codo de la calle.
 // La foto 1-02_lavacoche1 fija el alzado. No da el rumbo ni la escala.
-const X=159.96,Z=217.47,H=2.19,ancho=9.6,pi=Math.PI
+// El vuelo del 3 de julio sitúa la solera con las franjas transversales
+// al final del ramal, junto a las bóvedas. Se conserva el rótulo de la web.
+export const lavado={x:138.56,z:211.96}
+const {x:X,z:Z}=lavado,H=2.19,ancho=9.6,pi=Math.PI
 export const cochesLavado=[
- {plaza:161,cx:162.95,cz:219.62,angulo:pi-.337,tipo:1,color:'#c42c25',lado:1,grifo:1.55,nombre:'compacto'},
- {plaza:164.6,cx:162.61,cz:215.16,angulo:pi-.246,tipo:0,color:'#e34328',lado:-1,grifo:-1.84,nombre:'utilitario'}
+ {plaza:161,cx:X+2.99,cz:Z+2.15,angulo:pi-.337,tipo:1,color:'#c42c25',lado:1,grifo:1.55,nombre:'compacto'},
+ {plaza:164.6,cx:X+2.65,cz:Z-2.31,angulo:pi-.246,tipo:0,color:'#e34328',lado:-1,grifo:-1.84,nombre:'utilitario'}
 ]
 const azar=i=>{const n=Math.sin(93.7*i+1.79)*34891;return n-Math.floor(n)}
 function pintura(canvas){
@@ -79,6 +82,33 @@ export function crearLavacoches({frame,block,box,cyl,hit,canvas,quad}){
      for(let k=0;k<63;k++)box(s*2.38-1.947+k*.0628,.09,5.69,.029,.009,.207,0x899490)
      for(const a of [-1,1])box(s*2.38,.093,5.69+a*.104,3.96,.011,.02,cromo)
    }
+   // Paños de lona, retornos blancos y bastidores abiertos visibles en la foto 70.
+   // Dejar libre el paso de una manguera a la otra.
+   box(7.54,.009,3.54,5.48,.126,7.23,0xb7b6a8)
+   block(7.54,0,5.48,.164,2.185,0xf5f1e7)
+   for(const u of [-4.84,4.84,10.26]){
+    block(u,1.187,.125,2.375,2.184,0xf7f5eb)
+    for(const z of [.05,2.41,7.032]){
+     cyl(u,1.482,z,.043,2.91,cromo)
+     cyl(u,.143,z,.083,.167,hierro)
+    }
+    hit(u,7.032,.128,.128,2.92)
+    cyl(u,2.889,3.541,.042,7.073,cromo,pi/2)
+    box(u,2.31,4.695,.056,.047,4.68,cromo)
+    for(let i=0;i<24;i++){
+     const v=i/23,h=2.119-.039*Math.sin(v*pi)
+     box(u+.034*Math.sin(14*v),2.27-h/2,2.505+i*.191,.051,h,.201,[0xbc3c45,0xdc4b54,0xd54750,0xca404b][i%4])
+     if(i%4===0)cyl(u,2.283,2.505+i*.191,.016,.076,hierro)
+    }
+    hit(u,4.7,.105,4.647,2.31)
+   }
+   for(const u of [-2.4,2.4,7.55]){
+    cyl(u,2.89,7.032,.036,u>5?5.4:4.88,cromo,0,pi/2)
+    cyl(u,2.72,1.52,.033,2.78,cromo,pi/2)
+    cyl(u,2.496,.153,.045,.528,cromo)
+    cyl(u,2.574,2.856,.026,.29,hierro)
+   }
+   for(let j=0;j<57;j++)box(5.61+j*.067,.08,5.714,.053,.015,.201,hierro)
    for(const {grifo,lado} of cochesLavado){
      const u=-grifo
      cyl(u,1.18,.142,.074,.099,hierro,pi/2)

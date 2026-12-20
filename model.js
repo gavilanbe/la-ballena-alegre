@@ -674,9 +674,13 @@ const vanColors=['#498b93','#cf6a41','#629e83','#cca04b','#b4654b','#7792b0','#3
 // El orden de los sorteos mantiene las parcelas, el arbolado y los caminos del modelo.
 export const equipo={caravanas:[],canadienses:[]}
 function van(x,z,a,claro=false){
- const c=pick(vanColors),body=pick([cream,'#f4f3e7','#f9f0cf','#e4dac3'])
- reserve(x,z,6.2,5.74,a);vans.push([x,z,a])
- equipo.caravanas.push({x,z,a,c,claro,body,mesa:rand()>.44})
+ // La antigua parcela inferida sobre la solera queda libre. Se conserva el
+ // consumo del generador y la reserva para no desplazar el resto del pinar.
+ const c=pick(vanColors),body=pick([cream,'#f4f3e7','#f9f0cf','#e4dac3']),mesa=rand()>.44
+ reserve(x,z,6.2,5.74,a)
+ if(x>145&&x<151&&z>207&&z<216)return
+ vans.push([x,z,a])
+ equipo.caravanas.push({x,z,a,c,claro,body,mesa})
 }
 export const tents=[]
 function tent(x,z,a){
@@ -765,7 +769,13 @@ function pine(x,z,s=1){
 }
 for(const [x,z,s] of pinosPatio)pine(x,z,s)
 seed=5357
-for(let [x,z,s] of copas){if(x===141.5&&z===217.5)x=143.1;
+for(let [x,z,s] of copas){if(x===141.5&&z===217.5)x=137.16;
+ if(x===145.5&&z===192.5)x=148.67
+ if(x===145.5&&z===199.5)x=148.54
+ if(x===107.5&&z===186.5)x=102.41
+ if(x===107.5&&z===180.5)x=103.39
+ if(x===113.5&&z===182.5)x=117.63
+ if(x===113.5&&z===189.5)x=119.82
  if(!clear(x,z,.85)||x>440&&x<480&&z>155&&z<195||x>511&&z<141&&x>521||x>343&&x<405&&z<140)continue
  // El pino despeja el nuevo locutorio sin cambiar la secuencia del resto del bosque.
  // El paso desde el locutorio termina en la explanada de Jonás.
@@ -779,7 +789,7 @@ for(let [x,z] of [[242,232],[231,234],[255.8,238.32],[259,251],[239,246],[252,23
 const semillaLavado=seed
 // Pino al borde de la cola de la pizzería. Dejar libre la calle tras recepción.
 pine(264.77,224.51,.965)
-for(const [x,z,s] of [[167.58,221.17,.94],[159.34,213.26,.91],[158.87,219.69,.99],[169.28,213.67,.88]])pine(x,z,s)
+for(const [x,z,s] of [[167.58,221.17,.94],[157.11,213.33,.91],[160.69,218.92,.99],[169.28,213.67,.88]])pine(x,z,s)
 seed=semillaLavado
 area('Brotes y hojarasca de N5')
 orilla()
@@ -1113,6 +1123,12 @@ import {enriquecer} from './detalles.js'
 enriquecer(api)
 plantarCruce({...api,barriers,geo})
 acamparCruce({vans,tents,equipo})
+// El utilitario de la foto 70 y el monovolumen de la 152. La posición del
+// segundo se interpreta junto al edificio de la celosía.
+registrarCoche(cars,157.15,216.14,2.971,'#be3e31',false,0)
+cars.at(-1).base=.038
+registrarCoche(cars,107.586,190.621,-.109,'#c7cecb',false,4)
+cars.at(-1).base=-.023
 // Variación de jardinería de verano. Las flores nacen sobre dos setos
 // existentes, dentro de su huella y con los huecos originales libres.
 area('Flores silvestres del cruce')

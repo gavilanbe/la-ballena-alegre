@@ -1,3 +1,5 @@
+import {obra,nave,cocheras} from './almacenes.js'
+import {lavado} from './lavacoches.js'
 import {jonas} from './patio.js'
 import {bordeAgua,cierreAgua,puertaAgua,pasoAgua,hamacasAgua} from './recinto.js'
 import {rotularCalles,tablillaEn} from './n5.js'
@@ -19,8 +21,10 @@ ap(36,'Bar de Poniente',245.05,389,[245.05,394.45],[245.05,388.2],[185,186,176],
 ap(37,'Recreativos y billar',186.3,190.2,[195.83,189.279],[186.28,189.279],[147,139],'En la foto 147 aparecen juntos las máquinas, los futbolines rojos y el billar. La sala abre ahora hacia el patio. Su ubicación en el ala de poniente es una interpretación.')
 ap(38,'Locutorio',191.8,174.77,[193.65,181.01],[190.05,176.27],[138,139],'El folleto de 2004 anuncia Internet. El teléfono figura junto a recepción en el plano mural. La ubicación del local, los puestos y la decoración se han recreado para jugar.')
 ap(39,'Patio del supermercado',204.31,190.27,[212.869,194.932],[195.323,187.759],[139,147,148,149,191,1985],'Un porche rodea el jardín y comunica los locales con la puerta trasera del súper. La planta original orienta esta reconstrucción. No se conoce cada reforma hasta el verano de 2005.')
-ap(40,'Lavacoches',163.3,217.47,[165.84,217.61],[159.96,217.32],[138],'Desde la boca de N5, toma la calle que pasa por delante del súper. Sigue hasta la curva, con la tienda a tu derecha. Entre los coches puedes elegir una manguera y aclarar la carrocería.')
+ap(40,'Lavacoches',lavado.x+3.34,lavado.z,[lavado.x+5.88,lavado.z+.14],[lavado.x,lavado.z-.15],[70,69,138],'Desde N5 pasa por delante del súper y del portón de madera. Al fondo de la calle, gira a la derecha junto a los contenedores. Entra entre los dos coches para usar las mangueras.')
 ap(41,'Pizzería',262.63,221.53,[262.33,226.41],[262.18,220.91],[138,1992,140],'Entra por el camino que rodea recepción por el lado de la fuente. Pasa el mostrador de Animación y busca el letrero PIZZAS bajo la visera. En la ventanilla puedes elegir una pizza.')
+ap(42,'Almacenes',141,186,[151.59,193.76],[141.36,186.16],[70,69,151],'Al pasar las plazas del lavacoches, sigue por el ramal de la derecha. Los cinco tramos de cubierta curva marcan la hilera de almacenes. Al otro lado de la calle se llegaba a la zona comercial.')
+ap(43,'El edificio de mahones',110.65,184.56,[119.42,194.44],[111.87,185.17],[152,153,151],'Entre las caravanas y la malla verde asoma el piso de ladrillo. Busca la celosía sobre el zócalo blanco y los huecos por los que se ven los pinos. Su uso sigue sin identificar.')
 const changes={
  24:{pics:[176,186,177]},
  7:{x:265.5,eye:[268.47,396.86],target:[268.1,388.37],pics:[183,184,188,177],info:'El restaurante de manteles blancos tenía salida hacia la terraza. Las fotografías del comedor orientan la disposición de sus mesas.'},
@@ -28,7 +32,7 @@ const changes={
 }
 for(let p of places)Object.assign(p,changes[p.id]||{})
 places.find(p=>p.id===23).info+=' En la foto 99 se ve el palo del centro de la bola. Un campista recuerda que se bajaba por él y que el tobogán azul era más alto. Las medidas y la pasarela superior son interpretaciones. Junto al tobogán azul, el camino de tierra subía hacia las caravanas según recuerda un campista. La pendiente se ha estimado.'
-export const list=[19,1,2,41,20,6,3,40,39,37,38,27,4,5,25,15,16,17,30,21,23,29,11,7,33,24,36,22,26,8,31,9,35,10,13,32,34,18,12,28,14].map(id=>places[id-1])
+export const list=[19,1,2,41,20,6,3,40,42,43,39,37,38,27,4,5,25,15,16,17,30,21,23,29,11,7,33,24,36,22,26,8,31,9,35,10,13,32,34,18,12,28,14].map(id=>places[id-1])
 export const here=id=>places[id-1]
 export function atlas(){
 const cv=document.createElement('canvas'),g=cv.getContext('2d')
@@ -52,11 +56,11 @@ for(let [x,z,a] of vans)rect([x,z,5.6,3.7,a],'#f4eed7')
 for(let r of roads)poly(r.p,r.surface==='asfalto'?'#9c9284':r.surface==='dudoso'?'#ecdfba':'#fff4d5',r.w)
 poly(curving,'#9c9284')
 for(let f of cercado)poly(f,'#357363',.72)
-for(let b of [...buildings,...cabins,[251,212,25,25],[208.56,207,37.18,14.2,.04],[jonas[0],jonas[1],15.1,11.1,jonas[2]],[169,206,19,12],[186.3,190.2,14.2,14.97],[191.8,174.77,12.9,7.86],[215.624,177.655,11.938,7.55],[141,292,24,14,-.11],[241,363,18,7],[293,251,19,15,-.09],[413,324,14,24,.03],[468,174,19,29,-.03],[581,313.23,17,15,.991],[578,330,18,11,-.08],[265.47,388.54,19.1,12.58,-.04],[280.66,381.91,9.98,27.7,-.041],[245.05,389,18.86,7.48]])rect(b,'#ca704f')
+for(let b of [...buildings,...cabins,[251,212,25,25],[208.56,207,37.18,14.2,.04],[jonas[0],jonas[1],15.1,11.1,jonas[2]],nave,obra,cocheras,[186.3,190.2,14.2,14.97],[191.8,174.77,12.9,7.86],[215.624,177.655,11.938,7.55],[141,292,24,14,-.11],[241,363,18,7],[293,251,19,15,-.09],[413,324,14,24,.03],[468,174,19,29,-.03],[581,313.23,17,15,.991],[578,330,18,11,-.08],[265.47,388.54,19.1,12.58,-.04],[280.66,381.91,9.98,27.7,-.041],[245.05,389,18.86,7.48]])rect(b,'#ca704f')
 rect([259.1,221.93,10.18,2.91],'#28575b')
 rect([262.63,222.13,3.2,1.27],'#ffe5ae')
-rect([163.5,217.47,7.23,9.6],'#91c7c9')
-rect([159.96,217.47,.58,9.6],'#fffae7')
+rect([lavado.x+3.54,lavado.z-2.74,7.23,15.08],'#91c7c9')
+rect([lavado.x,lavado.z-2.74,.58,15.08],'#fffae7')
 rect([204.1,190.37,21.34,18.3],'#e8cda2')
 rect([204.31,190.27,10.68,9.52],'#739555')
 rect([193.4,189.279,1,2.458],'#fff9e0');rect([191.8,178.7,2.44,1],'#fff9e0')

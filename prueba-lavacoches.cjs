@@ -31,8 +31,9 @@ require('./banco-prueba.cjs')(async({p,ev,sim,key,assert})=>{
  console.log('Sonido de la manguera',pico)
  await sim(30);await foto('frente')
  assert.equal(await ev(()=>test.get().closest),'Lavacoches')
+ assert.equal(await ev(()=>test.get().p[1]),.076)
  const rutas=await ev(()=>{
-  const final=[[170.6,224.83],[167,223.82],[166,218.24],[165.84,217.61],[162.68,217.57]]
+  const final=[[170.6,224.83],[158,223.42],[149,222.91],[148,217.78],[146.98,212.11],[144.44,212.1],[141.28,212.06]]
   const camino=[[221,223.67],[203,224.45],[186,225],...final]
   function medir([[x,z],...pasos]){return test.camino({x,z},pasos)?.length??0}
   const recorridos=[
@@ -63,7 +64,7 @@ require('./banco-prueba.cjs')(async({p,ev,sim,key,assert})=>{
  await clic('#location');await foto('ficha')
  assert((await p.locator('#content').innerText()).includes('cuatro idiomas'))
  await key('Escape')
- await pose(170.5,224.58,-1.99);await foto('calle')
+ await pose(162.5,224.58,-1.99);await foto('calle')
  assert(rutas.flat().every(v=>v>0))
  console.log('OK · accesos, dos coches, interrupción y ficha',dir)
 },{width:movil?390:1440,height:movil?844:900,touch:movil,semilla:2005})
