@@ -7,9 +7,7 @@ import {crearAseos} from './aseos.js'
 import {crearParques} from './parques.js'
 import {add} from './fisica.js'
 import {crearCasita} from './casita.js';import {crearEdificios} from './edificios.js'
-import {cierresParcelas} from './parcelas.js'
 export function equipar(scene){
- cierresParcelas(add)
  const first=scene.children.length
  crearTocon(scene)
  add(tocon.x,tocon.z,2*tocon.r,2*tocon.r,0,tocon.y+.77,true)

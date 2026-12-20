@@ -71,6 +71,25 @@ function line(points,c,width,dash=[]){
  g.strokeStyle=c;g.lineWidth=width;g.setLineDash(dash);g.stroke();g.setLineDash([])
 }
 let carteles=[]
+const camping=HUELLAS_ACAMPADA.map(([key,x,z,a,tipo])=>({
+ key,x,z,tipo,c:Math.cos(a),s:Math.sin(a),ancho:tipo===1?1.89:tipo===2?2.04:2.79,
+ fondo:tipo===1?-2.02:tipo===2?-1.03:-2.68,frente:tipo===1?1.76:tipo===2?1.04:-.2
+}))
+function equiposPlano(){
+ for(const q of camping){
+  const [x,z]=screen([q.x,q.z])
+  if(x< -5*scale||x>w+5*scale||z< -5*scale||z>h+5*scale)continue
+  const p=(u,v)=>[q.x+q.c*u-q.s*v,q.z+q.s*u+q.c*v]
+  const {ancho:a,frente:r,fondo:l}=q,t=q.tipo===1
+  if(r<0)line([p(-a,r),p(-a,2.84),p(a,2.84),p(a,r)],'#e4edbe',1.22,[3,2])
+  const contorno=[p(-a,r),p(-a,l),p(a,l),p(a,r),p(-a,r)]
+  line(contorno,'#265b58',1.48)
+  g.fillStyle=sel?.unidad===q?'#ff8b45':t?'#4da29b':'#fff3d4';g.fill()
+  if(t)line([p(0,r),p(0,l)],'#f9e3ac',1.3)
+  const u=q.tipo===2?.66:0
+  line([p(u-.58,r-.39),p(u,r+.36),p(u+.58,r-.39)],'#c2572e',1.7)
+ }
+}
 function draw(){
  carteles=[]
  if(!w)return
@@ -148,6 +167,7 @@ function draw(){
    }
  }
  if(mode==='new'&&scale>2.65){
+  equiposPlano()
   for(const b of alojamientos){
    const u=b.ancho*.39,v=b.hasta-.47
    line([mundo(b,-u,v),mundo(b,u,v)],'#fff0ae',2.2)
@@ -195,6 +215,11 @@ function draw(){
 function details(){
  let d=$('detail')
  modulos.value=sel?.ficha??''
+ if(mode==='new'&&sel?.unidad){
+  const q=sel.unidad,nombre=['Caravana','Tienda de campaña','Caravana de los aseos','Autocaravana'][q.tipo]
+  d.innerHTML='<small>Acampada · julio de 2005</small><h2>'+nombre+'</h2><p>El pico naranja marca la entrada. '+(q.tipo===1?'La lona se recoge al acercarte.':q.tipo===2?'Sube los dos peldaños junto a la puerta abierta.':'En el avance puedes sentarte. En el interior, gira la vista para ver la cocina y la cama.')+' El mobiliario y la posición son aproximados.</p><a class="go" href="La Ballena Alegre.html#acampada='+q.key+'" target="_blank" rel="noopener">Ir a esta entrada</a>'
+  return
+ }
  const b=sel&&mode==='new'&&!sel.ficha&&!sel.calle&&alojamientoEn(sel.u,sel.v)
  if(b){
   const titulo={pinar:'Hacia el pinar',piscina:'Hacia las piscinas',pistas:'Junto a las pistas',levante:'En Levante'}[b.fila]
@@ -260,7 +285,11 @@ function pick(u,v){
  let dist=Math.hypot(u-a-(c-a)*t,v-b-(d-b)*t)
  if(dist<nearest&&dist<=r.w/2+5/scale){nearest=dist;road=r}
  }
- sel={u,v,lot,road}
+ const unidad=mode==='new'&&scale>2.65&&camping.find(q=>{
+  const x=u-q.x,z=v-q.z,t=z*q.c-x*q.s
+  return Math.abs(x*q.c+z*q.s)<q.ancho&&t>=q.fondo&&t<=Math.max(q.frente,0)
+ })
+ sel={u,v,lot,road,unidad}
  $('streets').value=road?.id||''
  draw();details()
 }

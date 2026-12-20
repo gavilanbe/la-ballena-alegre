@@ -2,6 +2,14 @@
 
 [**Jugar en el navegador**](https://gavilanbe.github.io/la-ballena-alegre/) · [Cartucho de gavilanbe 64](https://gavilanbe.github.io/#la-ballena-alegre) · [Plano del camping](https://gavilanbe.github.io/la-ballena-alegre/plano.html) · [Radio Ballena](https://gavilanbe.github.io/la-ballena-alegre/radio.html)
 
+[**Caravana verde de N5**](https://gavilanbe.github.io/la-ballena-alegre/#caravana) · [**Avance y desayuno**](https://gavilanbe.github.io/la-ballena-alegre/#avance) · [**Tienda de campaña**](https://gavilanbe.github.io/la-ballena-alegre/#tienda)
+
+Acércate a la puerta o a la cremallera. Puedes entrar andando, pulsar **E** o tocar la acción en pantalla. Una vez dentro, gira la vista para ver el interior. En el avance, acércate a una silla y usa **E** para sentarte y levantarte.
+
+Al ampliar el [plano de N5](https://gavilanbe.github.io/la-ballena-alegre/plano.html#n5), pulsa sobre una caravana o una tienda para visitar su entrada. Las marcas naranjas señalan el frente. Las 254 caravanas y autocaravanas y las 32 tiendas corresponden al modelo jugable. La orientación de algunos avances y los interiores son interpretaciones de época.
+
+`npm run acampada` comprueba los recorridos, el paso a pie, las sillas y el uso de los controles de escritorio y táctiles.
+
 [**Bungalós de la piscina**](https://gavilanbe.github.io/la-ballena-alegre/#bungalos) · [**Fila del pinar**](https://gavilanbe.github.io/la-ballena-alegre/#bungalos-pinar) · [**Campitel**](https://gavilanbe.github.io/la-ballena-alegre/#campitel) · [**Sport**](https://gavilanbe.github.io/la-ballena-alegre/#sport)
 
 Los porches de la primera fila miran a la calle de las piscinas. Los de detrás dan al camino de tierra del pinar. Puedes entrar a pie o pulsar **E** junto a la puerta. Acércate a un banco para descansar. En el [plano del vuelo de 2005](https://gavilanbe.github.io/la-ballena-alegre/plano.html#bungalos) toca un tejado y elige «Ir a esta puerta».
@@ -72,7 +80,7 @@ Abre **Radio Ballena** con **N**. En **Efectos** puedes escuchar las voces de lo
 
 [Noa en recepción](https://gavilanbe.github.io/la-ballena-alegre/#vecino=noa) mira hacia la barrera cuando habla del autobús. En Levante, [Jan](https://gavilanbe.github.io/la-ballena-alegre/#vecino=jan) marca en silencio tu elección antes de hacer sonar las cucharillas. Para ver a Àlex con la bolsa de pan, cruza N5. Si pasas por delante de Roc, fíjate en cómo frena con los vasos.
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.33.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.34.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 

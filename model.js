@@ -647,12 +647,23 @@ area('Parcelas y caravanas · ambientación')
 const vanColors=['#498b93','#cf6a41','#629e83','#cca04b','#b4654b','#7792b0','#36595f']
 // El orden de los sorteos mantiene las parcelas, el arbolado y los caminos del modelo.
 export const equipo={caravanas:[],canadienses:[]}
+const haciaPaso=[[191.5,257.3],[182,271.5],[24.7,242],[105.9,254.4],
+ [137.2,384.3],[200.5,372.6],[86.8,388.1],[161.3,386],[146.4,410.5],[207.3,433.4],
+ [533.8,223.9],[554,225]]
 function van(x,z,a,claro=false){
  // La antigua parcela inferida sobre la solera queda libre. Se conserva el
  // consumo del generador y la reserva para no desplazar el resto del pinar.
  const c=pick(vanColors),body=pick([cream,'#f4f3e7','#f9f0cf','#e4dac3']),mesa=rand()>.44
  reserve(x,z,6.2,5.74,a)
  if(x>145&&x<151&&z>207&&z<216)return
+ // Parcelas en las que el avance anterior daba contra el seto del fondo.
+ // Se conserva el centro de la reserva y se orienta hacia el lado abierto.
+ const i=equipo.caravanas.length
+ if(haciaPaso.some(([u,v])=>x===u&&z===v)){
+  const parcela=lots.find(({bounds:[l,b,r,d]})=>x>l&&z>b&&x<r&&z<d)
+  if(parcela)a={N:pi,S:0,W:pi/2,E:-pi/2}[parcela.side]+.011*sin(i)
+ }
+ if(x===536&&z===186||x===562.7&&z===225.9)a=.018
  vans.push([x,z,a])
  equipo.caravanas.push({x,z,a,c,claro,body,mesa})
 }
@@ -682,6 +693,8 @@ for(let sector of Object.values(extra))for(let q of sector.green||[]){
  if(q[0]===205&&(q[1]===252||q[1]===268))continue
  if(q[0]===589.7&&q[1]===382.1)q=[589.08,382.1,q[2],q[3],q[4]]
  if(q[2]===589.7&&q[3]===382.1)q=[q[0],q[1],589.08,382.1,q[4]]
+ if(q[0]===534&&q[1]===173.7)q=[540.41,173.76,q[2],q[3],q[4]]
+ if(q[0]===202.65&&q[1]===424.4)q=[206,424.34,q[2],q[3],q[4]]
  if(q[0]===304.7&&q[1]===395.6){plants(304.7,395.6,314.05,396.44,1.46);plants(317.12,396.72,318,396.8,1.46)}
  else if(q[0]===569.1&&q[1]===309){plants(569.1,309,569.47,312.65,1);plants(569.82,316.2,570,318,1)}
  else plants(...q)

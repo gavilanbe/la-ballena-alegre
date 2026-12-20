@@ -284,7 +284,10 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
   if(!ctx||!enUso||!prefs.sound||document.hidden)return
   if(id==='respuestaN5')return rueda?.timbre(true)
   if(id==='bicibell')return rueda?.timbre()
-  if(id==='door')umbral=ctx.currentTime
+  if(id==='door'){
+   umbral=ctx.currentTime
+   if(s.inside==='lona')return efectos.fx('wardrobe',s)
+  }
   if(id==='dance'){
    cortarBaile()
    if(enPausa)return

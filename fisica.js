@@ -1,12 +1,13 @@
 import {cierreAgua,hamacasAgua,brezos,quitasoles,arcosAgua,aparcabicis,bancosDeAgua} from './recinto.js'
 import {lavado} from './lavacoches.js'
 import {sobreAcera} from './almacenes.js'
+import {sueloAcampada,cierresParcelas} from './acampada.js'
 import {cota} from './relieve.js'
 import {vallasPlaya} from './perimetro.js'
 import {cuerdaN5} from './lindes.js'
 import {callesN,esTierraN5} from './n5.js'
 import {sueloPiscina} from './piscina.js'
-import {shoreline,forest,buildings,cabins,vans,tents,cars,lots,poolOutline,courts} from './model.js'
+import {shoreline,forest,buildings,cabins,cars,lots,poolOutline,courts} from './model.js'
 import {Vector3} from 'three'
 const {cos,sin,abs,min,max,sqrt,hypot,floor}=Math
 export const clamp=(n,a,b)=>max(a,min(b,n))
@@ -24,9 +25,8 @@ function tree(x,z,r,h=8){add(x,z,2*r,2*r,0,h,true)}
 function wall(x,z,X,Z,h,w=.075){add((X+x)/2,(Z+z)/2,hypot(X-x,Z-z),w,Math.atan2(Z-z,X-x),h)}
 for(let [x,z,r] of forest)tree(x,z,.11+.028*r)
 for(let b of [...buildings,...cabins])if(!b.bungalo&&![287,221.4].includes(b[0]))add(...b,b[0]===188.5?22:b[2]<8?2.8:4)
-for(let [x,z,a] of vans)add(x+sin(a)*1.44,z-cos(a)*1.44,5.75,2.52,a,2.67)
+cierresParcelas(add)
 for(let c of cars)add(...c,c.alto+c.base)
-for(let b of tents)add(...b,1.92)
 for(let {bounds:[x,z,X,Z],partial,side} of lots.filter(l=>!l.lev&&!l.cruce)){let k=side==='S'?z:Z,h=partial?.59:.9
  if(side!=='W')wall(x,z,x,Z,h,.39);if(side!=='E')wall(X,z,X,Z,h,.39);if(side!=='N')wall(x,z,X,z,h,.39);if(side!=='S')wall(x,Z,X,Z,h,.39)}
 for(const [a,b] of cierreAgua)wall(...a,...b,1.29,.138)
@@ -146,6 +146,7 @@ import {sueloParques} from './parques.js'
 montar(add)
 export function floorAt(x,z){return cota(x,z)+nivelLocal(x,z)}
 export function nivelLocal(x,z){
+ const piso=sueloAcampada(x,z);if(piso!=null)return piso
  const nivel=sueloAseos(x,z);if(nivel!=null)return nivel
  const recinto=sueloInterior(x,z)??sueloEscenario(x,z)??sueloParques(x,z);if(recinto!=null)return recinto
  if(z>511&&z<573&&abs(x-159.55)<5)return -.045+min(1,(z-511)/27,(573-z)/5)*(1.23-.031*(x-159.55)**2)

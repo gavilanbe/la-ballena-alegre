@@ -115,7 +115,9 @@ function limite(x,z,lista){
  }
  return h
 }
+import {techoAcampada,dentroParcela} from './acampada.js'
 export function techo(x,z){
+ const acampada=techoAcampada(x,z);if(acampada!==Infinity)return acampada
  if(z<322||z>399||x<235||x>592)return Infinity
  return limite(x,z,fijosCamara)
 }
@@ -169,6 +171,7 @@ export function limiteDintel(eye,end){
 const recintosSonoros=[...bajosCamara.slice(0,13),...fijosCamara]
 const nombreRecinto=['recepcion','supermercado','juegos','internet','oficina','botiquin','jonas','wc1','wc2','wc3','wc4','wc5','wc6','comedor','autoservicio','bar','comedor','bar']
 export function recintoSonoro(x,y,z){
+ const q=dentroParcela(x,z);if(q&&y<q.y+2.55)return q.tienda?'lona':'chale'
  const b=alojamientoEn(x,z)
  if(b&&y<b.alto+b.h)return 'chale'
  for(let i=0;i<recintosSonoros.length;i++){

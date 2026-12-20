@@ -1,8 +1,9 @@
 {
   "name": "ballena-alegre-viladecans",
   "private": true,
-  "version": "6.33.0",
+  "version": "6.34.0",
   "scripts": {
+    "acampada": "npm run dev && node prueba-acampada.cjs && node prueba-acampada.cjs --tactil",
     "build": "node web.cjs",
     "dev": "node build.cjs --dev",
     "referencia": "npm run dev && node prueba-apoyo.cjs && node prueba-lectura.cjs && node prueba-lectura.cjs --tactil && node prueba-vestuario.cjs && node ruta-anahi.cjs && node prueba-presupuesto.cjs && node prueba-presupuesto.cjs --tactil",

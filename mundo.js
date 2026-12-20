@@ -430,7 +430,7 @@ export function mundo(renderer,scene,camera,eco){
  }
  seleccionar(camera,ligero,renderer.shadowMap.needsUpdate)
  visibilidadCoches(camera,ligero)
- parcelas(camera,ligero,renderer.shadowMap.needsUpdate,t)
+ parcelas(camera,ligero,renderer.shadowMap.needsUpdate,t,pos,dt)
  torre?.update(t,dt,camera);mar?.update(t,dt,camera,tarde)
  return barreras(t,dt,pos)
  }

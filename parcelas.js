@@ -1,8 +1,7 @@
 import {reflejos} from './acabados.js'
 import {cota,apoyar} from './relieve.js'
-import cotas from './cotas.json'
+import {caravanas,tiendas as parcelasTienda,pequenaWC,dentroParcela} from './acampada.js'
 import * as T from 'three'
-import {equipo} from './model.js'
 import {vientoGLSL} from './brisa.js'
 import {declaraciones} from './sombras.js'
 
@@ -17,6 +16,7 @@ const parabrisas=[1632,1200,387,149],limpio=[1900,1390,1,1],cristal=[16,12,592,2
  esterilla=[1328,374,691,365],lona=[329,815,678,191],chapa=[18,1034,1013,478],
  silla=[1056,769,293,391],tejido=[1377,766,630,395],felpudo=[1062,1191,508,244]
 
+const veta=[1071,1452,491,67],luzPino=[940,321,334,46]
 function materiales(scene){
  const cv=document.createElement('canvas'),c=cv.getContext('2d')
  cv.width=W;cv.height=H
@@ -155,14 +155,36 @@ function materiales(scene){
    for(const i of [5,h-8])rect('#5e4d3866',0,i,w,4)
   }
  })
+ // Vidrio translúcido. Se intuyen la arena, los pinos y el cielo difusos.
+ paint(luzPino,(w,h)=>{
+  rect(grad(0,h,'#81becd','#cce6db','#ffe7b0'),-2,-2,w+4,h+4)
+  for(let i=0;i<34;i++){
+   const x=i*w/34,y=29+3*cos(i*2.7)
+   dot(x,y,9+4*sin(11*i),i%2?'#8aab7755':'#a0b98866')
+   dot(x,2,14+5*cos(i*.91),i%2?'#507e6355':'#7b9b6666')
+  }
+  for(const x of [51,84,219,296])linea('#6149354c',7+2*cos(x),x,-4,x-9,h)
+  rect('#ffe5a035',0,0,w,h)
+  for(let x of [115,134,231])linea('#fffef151',x===115?18:6,x+39,0,x,h)
+ })
+ paint(veta,(w,h)=>{
+  rect('#ffeccc',-2,-2,w+4,h+4)
+  for(let k=0;k<33;k++){
+   const y=k*2+.73*sin(k*3.12)
+   linea(k%3?'#a55b2a25':'#fffee35f',.55+k%3*.42,0,y,w*.27,y+sin(k)*1.8,w*.64,y+sin(2*k)*2.1,w,y)
+  }
+ })
  const tex=new T.CanvasTexture(cv)
  tex.anisotropy=4;tex.colorSpace=T.SRGBColorSpace
  const mat=new T.MeshLambertMaterial({vertexColors:true,map:tex,side:T.DoubleSide})
  mat.userData.verano={value:0}
+ mat.userData.ventanas={value:new T.Matrix4()}
+ mat.userData.abiertas={value:0}
  mat.onBeforeCompile=s=>{
   scene.userData.filtroSol(s)
   reflejos(s,scene)
   s.uniforms.verano=mat.userData.verano
+  s.uniforms.ventanas=mat.userData.ventanas;s.uniforms.abiertas=mat.userData.abiertas
   Object.assign(s.uniforms,scene.userData.pasos)
   s.vertexShader=vientoGLSL+'uniform float verano; attribute vec3 lonaA,lonaB; attribute float tinte; varying float acabado; varying vec3 vParcela;\n'+s.vertexShader
    .replace('#include <project_vertex>',`
@@ -179,10 +201,22 @@ function materiales(scene){
     vParcela=(instanceMatrix*vec4(transformed,1.)).xyz;`)
    .replace('#include <color_vertex>',`#include <color_vertex>
     float pigmento=mod(tinte,3.);vColor.rgb*=pigmento<.5?vec3(1.):(pigmento<1.5?lonaA:lonaB);`)
-  s.fragmentShader=declaraciones+'varying float acabado; varying vec3 vParcela;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  s.fragmentShader=declaraciones+'uniform mat4 ventanas;uniform float abiertas; varying float acabado; varying vec3 vParcela;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    // Desde la cama y el comedor se ve el pinar real. El recorte abarca
+    // la chapa, el vidrio oscuro y el revestimiento de la misma ventana.
+    if(abiertas>0.5){
+     vec3 h=(ventanas*vec4(vParcela,1.)).xyz;
+     float izq=abs(h.x), fondo=abs(h.z+1.44);
+     if(abs(h.y-1.715)<.299 && abs(fondo-1.24)<.17 && (h.x<0.||abiertas<1.5)){
+      if(abs(izq-(h.z<-1.44?1.871:1.541))<.423)discard;
+     }
+     if(abs(h.y-1.689)<.279 && abs(izq-2.788)<.163 && fondo<.548 && (h.x<0.||abiertas<1.5))discard;
+    }
     diffuseColor.rgb*=sombraPasos(vParcela)*(.68+.32*smoothstep(.02,.63,vParcela.y));`)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    if(acabado>3.5){
+    if(acabado>4.5){
+     totalEmissiveRadiance+=diffuseColor.rgb*mix(vec3(.71,.81,.94),vec3(.69,.31,.053),tardeVidrio);
+    }else if(acabado>3.5){
      totalEmissiveRadiance+=vec3(1.,.53,.129)*smoothstep(.59,.929,tardeVidrio);
     }else if(acabado>2.5){
      float interior=abs(dot(normal,viewMatrix[1].xyz));
@@ -224,7 +258,7 @@ function plantilla(draw){
   const hue=typeof c==='number'
   color.set(hue?cal:c).multiplyScalar(shade)
   // Se codifican también acabado y respuesta a la brisa en el mismo atributo.
-  const acabado=c==='#ffd991'?4:tx===lona||tx===tejido?3:tx===chapa||tx===puerta||c===acero?2:draw===frigorifico||tx===vinilo||tx===cristal||tx===oscuro?1:0
+  const acabado=tx===luzPino?5:c==='#ffd991'?4:tx===lona||tx===tejido?3:tx===chapa||tx===puerta||c===acero?2:draw===frigorifico||tx===vinilo||tx===cristal||tx===oscuro?1:0
   rgb.push(color.r,color.g,color.b);tint.push(24*acabado+(hue?c:0)+(p.length===4?3*Math.round(6*p[3]):0))
   uv.push((tx[0]+u*tx[2])/W,1-(tx[1]+(1-v)*tx[3])/H)
   return tint.length-1
@@ -303,19 +337,27 @@ function casco({local,quad,frontal,suelo,caja,cara,aro},motor=false){
  }
  for(const z of [z0,z1]){
   const s=z===z0?-1:1
-  cara(perfil.map(([x,y])=>[x,y,z,(x+2.82)/5.64,(y-.36)/2.31]),A,chapa)
-  const u=motor?-.812:0
-  frontal(u,.499,z+s*.007,5.48+u*2,.266,acero,undefined,.79)
-  frontal(u,.974,z+s*.011,5.59+u*2,.131,B)
-  frontal(u,1.083,z+s*.012,5.59+u*2,.034,B,undefined,.64)
+  const panel=p=>cara(p.map(([x,y])=>[x,y,z,(x+2.82)/5.64,(y-.36)/2.31]),A,chapa)
+  const l=-.374,r=.586
+  if(s<0)panel(perfil)
+  else{
+   panel([perfil[0],[l,.36],[l,2.665],...perfil.slice(motor?3:8)])
+   panel([[r,.36],...perfil.slice(1,motor?3:8),[r,2.665]])
+   frontal(.106,2.514,z,.96,.302,A,chapa)
+  }
+  for(const [y,w,h,d,c,k] of [[.499,5.48,.266,.007,acero,.79],[.974,5.59,.131,.011,B,1],[1.083,5.59,.034,.012,B,.64]]){
+   const b=motor?1.187:w/2
+   for(const [i,j] of s>0?[[-w/2,l],[r,b]]:[[-w/2,b]])frontal((i+j)/2,y,z+s*d,j-i,h,c,limpio,k)
+  }
   for(const k of motor?[-1]:[-1,1])frontal(k*1.487,1.719,z+.019*s,1.568,.784,cal,k*s>0?cristal:oscuro)
  }
  for(const k of motor?[-1]:[-1,1])local(k>0?2.81:-2.82,0,-1.44,k*pi/2,()=>{
   frontal(0,.974,.009,2.477,.131,B);frontal(0,1.083,.009,2.477,.034,B,undefined,.64)
   frontal(0,1.621,.022,1.67,.788,cal,oscuro)
  })
- frontal(.106,1.4,-.17,.838,1.963,cal,puerta)
- frontal(.106,1.824,-.158,.512,.55,cal,cristal)
+ for(let x of [-.374,.586])caja(x,1.381,-.2,.048,2.011,.092,acero)
+ caja(.106,2.376,-.2,1.003,.049,.092,acero)
+ caja(.106,.39,-.2,.962,.063,.151,sombra)
  caja(-1.04,2.729,-1.466,.827,.128,.632,'#bed1c9')
  // Goma y faldón bajo la rueda.
  suelo(0,.331,-1.44,4.41,2.14,'#55584e')
@@ -344,16 +386,14 @@ function perfiles({local,frontal,caja,aro,varilla,quad,cara},motor=false){
    }
    const u=motor?-.812:0
    caja(u*s,2.418,.022,5.49+u*2,.044,.059,acero)
-   caja(u*s,.643,.014,5.595+u*2,.037,.026,sombra)
-   caja(u*s,.859,.009,5.582+u*2,.017,.018,B)
+   for(let [l,r] of s<0?[[-2.8-2*u,2.8]]:[[-2.8,-.374],[.586,2.8+2*u]]){
+    caja((l+r)/2,.643,.014,r-l,.037,.026,sombra)
+    caja((l+r)/2,.859,.009,r-l,.017,.018,B)
+   }
    if(motor)caja(1.158*s,1.477,.016,.045,2.205,.039,acero)
    if(s===1){
-    aro(.106,1.4,.001,.871,1.998,.067,sombra,limpio,.014,goma)
-    aro(.106,1.4,.016,.837,1.96,.057,cal,puerta,.03,acero)
-    ventana(.106,1.824,.516,.548,cristal)
-    aro(.398,1.357,.047,.107,.173,.042,goma,limpio,.026,acero)
-    caja(.353,1.389,.093,.149,.032,.045,acero)
-    for(let y of [.687,1.29,2.087])caja(-.31,y,.061,.071,.089,.056,acero)
+    for(let x of [-.374,.586])caja(x,1.381,.042,.054,2.011,.029,goma)
+    for(let y of [.687,1.29,2.087])caja(-.377,y,.061,.071,.089,.056,acero)
     caja(-2.436,1.268,.038,.431,.184,.073,cal,aire)
     caja(-2.436,.781,.038,.431,.184,.073,cal,aire)
    }else{
@@ -475,8 +515,7 @@ function capuchinaCerca(d){
  })
 }
 
-// La forma y el color oscuro de estos siete avances se leen en la foto 123.
-const levante=[[533.8,223.9,'#315a58'],[554,225,'#507e65'],[538,206,'#246f74'],[546,206.5,'#47796b'],[554,206.7,'#36576a'],[536,186,'#496766'],[554,187.5,'#2c6365']]
+// Las franjas de los toldos de Levante se documentan en la foto 123.
 function toldo({quad,caja,frontal},modelo){
  const n=modelo===1?13:9,dx=5.91/n
  function h(x,z){
@@ -662,11 +701,8 @@ function canadiense({quad,cara,suelo,frontal,caja,varilla,local},arc,extra=false
    varilla([0,2.128,2.314],[x,arc?1.721:1.258,2.29],.018,marfil)
    varilla([x,arc?1.721:1.258,2.29],[2.031*s,.063,2.61],.009,marfil)
   }
-  varilla([-.518,.951,1.837],[.518,.951,1.837],.073,A,10)
-  for(const x of [-.325,.325])caja(x,.937,1.901,.032,.157,.051,sombra)
-  for(let i=0;i<13;i++)frontal(0,.229+i*.05,1.779,.848,.01,'#687b70')
  }
- const perfil=arc?[[0,2.025],[.77,1.878],[1.339,1.476],[1.72,.847],[1.928,.153]]:[[0,2.046],[1.237,1.035],[1.875,.155]]
+ const perfil=arc?[[0,2.025],[.77,1.878],[1.339,1.476],[1.72,.847],[1.928,.153]]:[[0,2.046],[.71,1.548],[1.237,1.035],[1.875,.155]]
  // Sobretecho tensado con un vuelo para proteger la entrada.
  for(let s of [-1,1]){
   for(let i=1;i<perfil.length;i++){
@@ -679,6 +715,7 @@ function canadiense({quad,cara,suelo,frontal,caja,varilla,local},arc,extra=false
    for(let k of [-1,1]){
     varilla([u,y,k*2.047],[x,h,k*2.047],.022,marfil,5)
     let z=1.761*k
+    if(i===1&&k>0)continue
     if(i===1)cara([[0,.103,z,0,0],[x,.103,z,1,0],[x,h,z,1,.62],[u,y,z,0,1]],marfil,tejido,.865)
     else quad([u,.103,z],[x,.103,z],[x,h,z],[u,y,z],marfil,tejido,.865)
    }
@@ -689,28 +726,31 @@ function canadiense({quad,cara,suelo,frontal,caja,varilla,local},arc,extra=false
    varilla([k[0]*s,k[1],z],[2.219*s,.063,z],.009,'#e9d7a8',4)
    varilla([s*2.247,.15,z],[s*2.194,.035,z],.016,sombra,5)
   }
-  frontal(0,.168,s*1.764,3.74,.19,'#55564a')
+  if(s<0)frontal(0,.168,-1.764,3.74,.19,'#55564a')
+  frontal(s*1.3,.168,1.764,1.123,.19,'#55564a')
  }
  suelo(0,.071,0,3.766,3.926,goma)
  suelo(0,.081,1.805,1.288,.632,cal,felpudo)
- // Mosquitera y cremallera con solapas recogidas.
- const door=[[-.832,.164],[-.756,.991],[-.523,1.359],[0,1.766],[.523,1.359],[.756,.991],[.832,.164]]
- cara(door.map(([x,y])=>[x,y,1.773,x+.5,y]),'#33423e',tejido,.71)
- for(let i=1;i<door.length;i++){
-  const [x,y]=door[i-1],[u,v]=door[i]
-  varilla([x,y,1.782],[u,v,1.782],.025,A,6)
- }
- for(let s of [-1,1]){
-  quad([s*.819,.196,1.787],[s*.446,.196,1.787],[s*.708,.748,1.787],[s*.764,.988,1.787],A,tejido)
-  quad([s*.756,.714,1.787],[s*.47,1.31,1.787],[0,1.74,1.787],[s*.525,1.38,1.787],A,tejido)
-  varilla([s*.463,.177,1.798],[s*.745,.746,1.798],.019,marfil)
-  varilla([s*.745,.746,1.798],[0,1.74,1.798],.019,marfil)
-  caja(s*.738,.765,1.806,.144,.078,.048,sombra)
+ // Dos paños sujetos por las cintas, con cremallera y vivo de algodón.
+ for(const s of [-1,1]){
+  const [u,h]=perfil[1]
+  // Ventilación bajo el vértice, con ribete y visera sobre el cierre.
+  quad([0,1.568,1.767],[s*u,1.502,1.767],[s*u,h,1.767],[0,perfil[0][1],1.767],marfil,tejido)
+  quad([0,1.688,1.781],[s*.276,1.688,1.781],[s*.073,1.887,1.781],[0,1.887,1.781],sombra,silla)
+  varilla([0,1.581,1.808],[s*u,1.517,1.808],.021,A)
+  varilla([0,perfil[0][1]-.02,1.78],[s*u,h,1.78],.029,marfil)
+  varilla([s*u,h,1.782],[s*u,.119,1.782],.024,A)
+  for(let j=0;j<4;j++){
+   const x=(u+.042*j)*s,z=1.808+.035*(j%2)
+   quad([x,.142,z],[x+.062*s,.142,z+.025],[(u+.106)*s,.777,1.846],[(u+.073)*s,.777,1.877],A,tejido,.76+j*.075)
+   quad([(u+.073)*s,.777,1.877],[(u+.106)*s,.777,1.846],[x+.056*s,h-.064,z],[x,h-.054,z+.035],A,tejido,.79+j*.067)
+  }
+  caja((u+.087)*s,.781,1.855,.17,.078,.107,marfil)
+  caja((u+.073)*s,.771,1.914,.049,.061,.024,sombra)
  }
  frontal(0,1.137,-1.774,.951,.386,A,tejido)
  frontal(0,1.132,-1.782,.818,.247,'#414943',silla)
  varilla([0,2.041,-2.081],[0,2.041,2.061],.029,acero)
- if(!arc)varilla([0,.086,1.803],[0,2.046,1.803],.023,acero)
 }
 function juvenil({caja,varilla,vaso}){
  // Lámpara de camping a pilas y bolsa de viaje con correas.
@@ -731,9 +771,11 @@ function juvenil({caja,varilla,vaso}){
 }
 // La caravana pequeña junto a los aseos conserva la puerta abierta de la 164.
 function pequena({local,frontal,caja,aro}){
- frontal(0,1.455,1.039,4.104,2.069,'#f3edda',chapa)
- caja(-.605,1.022,1.054,1.813,.057,.028,'#746858')
- caja(-.605,1.104,1.054,1.813,.022,.028,'#746858')
+ frontal(-.937,1.455,1.039,2.236,2.069,'#f3edda',chapa)
+ frontal(1.598,1.455,1.039,.914,2.069,'#f3edda',chapa)
+ for(let x of [.181,1.141])caja(x,1.466,1.073,.046,1.798,.076,sombra)
+ caja(-.67,1.022,1.054,1.66,.057,.028,'#746858')
+ caja(-.67,1.104,1.054,1.66,.022,.028,'#746858')
  caja(-.426,1.914,1.073,.554,.207,.04,cal,aire)
  caja(-.426,1.441,1.073,.554,.207,.04,cal,aire)
  caja(.706,.336,1.38,1.686,.026,.354,acero)
@@ -749,10 +791,8 @@ function pequena({local,frontal,caja,aro}){
   aro(s*1.578,1.78,1.111,.592,.548,.042,cal,cristal)
   caja(s*1.578,2.112,1.115,.745,.03,.095,acero)
   aro(-.421,.396,s*1.137,.743,.743,.3715,cal,rueda)
-  caja(.661,.864+s*.456,1.171,.84,.034,.031,'#65583e')
  }
- frontal(.661,1.829,1.163,.87,.515,'#686048',tejido)
- frontal(.661,1.637,1.178,.611,.283,'#c5bf9e',cristal)
+ caja(.661,2.36,1.062,.998,.052,.09,acero)
  local(1.09,0,1.656,pi/2,()=>{
   for(let k of [-1,1]){
    aro(0,1.731,k*.083,.712,.695,.051,goma)
@@ -781,10 +821,11 @@ function estores({local,frontal,caja,varilla,aro}){
 // Los alojamientos se quedan en los mismos centros y con el mismo frente.
 function siesta({quad,caja,frontal,aro,varilla}){
  for(let k=0;k<24;k++){
+  if(k>=9&&k<15)continue
   const x=-2.82+.235*k,u=x+.235,y=2.171-.03*Math.abs(x)
   quad([x,.124,2.822],[u,.124,2.822],[u,y,2.822],[x,y,2.822],A,tejido,k%4?.96:.92)
  }
- caja(0,.229,2.835,5.646,.276,.039,A,limpio,.68)
+ for(const s of [-1,1])caja(s*1.765,.229,2.835,2.111,.276,.039,A,limpio,.68)
  for(const x of [-1.579,1.579]){
   aro(x,1.268,2.841,1.731,.962,.107,marfil)
   aro(x,1.268,2.846,1.669,.894,.091,cal,vinilo)
@@ -796,15 +837,11 @@ function siesta({quad,caja,frontal,aro,varilla}){
   }
   varilla([x-.879,1.67-h,2.886],[x+.879,1.67-h,2.886],.021,acero)
  }
- for(let j=0;j<20;j++){
-  const x=-.6+.06*j,U=x+.06
-  function tela(u,y){return [u*(y<.3?1.06:1),y,2.847+.039*(1+sin(u*42.1+y*.51))]}
-  for(let [a,b] of [[.147,1.23],[1.23,2.134]])quad(tela(x,a),tela(U,a),tela(U,b),tela(x,b),B,tejido,.87+.11*sin(x*42))
+ varilla([-.714,2.055,2.884],[.714,2.055,2.884],.089,B,10)
+ for(let s of [-1,1]){
+  caja(.698*s,1.091,2.886,.059,2.08,.05,marfil)
+  caja(.471*s,2.057,2.884,.056,.193,.193,marfil)
  }
- caja(.008,1.1,2.931,.028,1.968,.025,marfil)
- caja(.011,.397,2.95,.024,.065,.018,goma)
- caja(.012,.322,2.951,.014,.078,.013,acero)
- for(let s of [-1,1])caja(.616*s,1.091,2.886,.059,2.08,.05,marfil)
 }
 function despuesDeNadar({local,varilla,quad,caja,aro,cara}){
  // Tendedero en el lateral que ya ocupaba el avance. El centro queda libre.
@@ -959,6 +996,297 @@ function ecoLona({suelo}){
  }
 }
 
+// Módulos de viaje. La cara interior de la puerta lleva dos bolsillos
+// de lona. Bisagra en el origen para abrirla sin desplazar el peldaño.
+function hojaCaravana({caja,frontal,aro}){
+ caja(.48,1.385,0,.951,1.957,.056,'#e1d7bc')
+ frontal(.48,1.385,.03,.934,1.935,cal,puerta)
+ for(let s of [-1,1]){
+  aro(.48,1.832,s*.031,.577,.614,.092,goma)
+  aro(.48,1.832,s*.036,.53,.564,.071,cal,cristal)
+  caja(.807,1.306,s*.051,.083,.194,.04,sombra)
+  caja(.77,1.332,s*.09,.158,.037,.039,acero)
+ }
+ for(let y of [.611,.943]){
+  caja(.412,y,-.069,.625,.245,.097,A,tejido)
+  caja(.412,y+.113,-.123,.615,.024,.021,marfil)
+  caja(.437,y,-.121,.017,.24,.013,marfil)
+ }
+ caja(.234,1.106,-.076,.194,.108,.042,'#f8c059')
+ caja(.234,1.129,-.099,.155,.029,.008,'#d9583e')
+}
+function solapa({frontal,caja,varilla}){
+ // Lona corrida de la tienda, con respiradero de malla y cursor de latón.
+ frontal(0,.829,0,1.467,1.535,A,tejido)
+ frontal(0,1.134,.006,1.038,.386,marfil)
+ frontal(0,1.134,.011,.974,.322,'#343f3b',silla)
+ for(let s of [-1,1])caja(.674*s,.792,.016,.027,1.431,.022,marfil)
+ varilla([-.704,.096,.014],[.704,.096,.014],.048,B,8)
+ caja(.662,.838,.039,.037,.11,.025,'#facc6d')
+}
+function interiorCaravana(d,motor){
+ const {caja,local,frontal,suelo,aro,quad,varilla,vaso}=d
+ const borde='#72402d',miel='#bf794a',crema='#ffe4b9',inox='#bfc5bf',ancho=motor?3.932:5.486,x0=motor?-.79:0
+ // Tablas de linóleo, zócalo, alfombrilla y plafón.
+ for(let k=0;k<14;k++)suelo(x0,.423,-.29-.177*k,ancho,.178,k%3===0?'#c88050':'#d89a60',veta)
+ suelo(.038,.427,-1.088,1.284,1.478,cal,esterilla)
+ for(let s of [-1,1])suelo(.038,.43,-1.093+s*.571,1.115,.037,A)
+ caja(x0,.471,-2.62,ancho,.09,.07,borde)
+ // Paso de rueda forrado de contrachapado y balda junto a la cama.
+ const eje=motor?-1.433:-.847
+ caja(eje,.607,-.332,.961,.375,.235,miel,veta)
+ caja(eje,.807,-.332,.975,.041,.245,crema)
+ if(!motor){
+  caja(-.822,.892,-.327,.267,.137,.157,A,tejido)
+  caja(-.821,.893,-.247,.039,.127,.013,crema)
+ }
+ caja(.062,2.624,-1.382,.688,.064,.484,miel)
+ caja(.062,2.579,-1.382,.597,.034,.408,'#ffd991')
+ // Ventanas con cortinas recogidas, cenefa y alzapaños.
+ function ventana(x,y,z,a,w){
+  local(x,y,z,a,()=>{
+   aro(0,0,0,w,.787,.076,borde)
+   aro(0,0,.007,w-.066,.727,.059,cal,luzPino)
+   caja(0,-.415,.038,w+.085,.051,.098,miel)
+   caja(0,.448,.04,w+.082,.078,.099,miel)
+   frontal(0,.331,.077,w+.012,.159,marfil,tejido)
+   frontal(0,.256,.081,w+.012,.022,B)
+   for(let s of [-1,1]){
+    let x=s*(w/2-.033)
+    for(let i=0;i<5;i++){
+     const paño=(k,y,f)=>[x-s*k*f,y,.078+.025*(k%2)]
+     for(let [y,t,h,r] of [[-.411,.044,-.117,.021],[-.117,.021,.394,.066]])
+      quad(paño(i,y,t),paño(i+1,y,t),paño(i+1,h,r),paño(i,h,r),A,tejido,i%2?.81:1)
+    }
+    caja(x-s*.043,-.114,.105,.147,.052,.04,crema)
+   }
+  })
+ }
+ for(const s of motor?[-1]:[-1,1]){
+  ventana(s*1.871,1.709,-2.63,0,1.384)
+  ventana(s*1.541,1.738,-.226,pi,1.497)
+  ventana(s*2.735,1.706,-1.428,-s*pi/2,1.617)
+ }
+ if(motor){
+  local(1.134,1.548,-1.42,-pi/2,()=>{
+   frontal(0,0,0,2.344,1.882,miel,veta)
+   aro(0,.105,.01,1.747,.924,.118,borde)
+   aro(0,.105,.016,1.652,.849,.076,cal,parabrisas)
+   caja(0,-.416,.052,1.74,.061,.118,crema)
+  })
+ }
+ function cajon(x,y,z,w,h,color=miel){
+  caja(x,y,z,w,h,.043,borde)
+  frontal(x,y,z+.023,w-.025,h-.028,color,veta)
+  caja(x,y-.092*h,z+.045,.146,.028,.052,'#e8c690')
+ }
+ for(let k=0;k<(motor?5:7);k++){
+  const x=-2.325+k*.771
+  caja(x,2.403,-2.451,.777,.414,.406,borde)
+  cajon(x,2.416,-2.234,.756,.356,k%2?'#e1a264':'#d49056')
+  caja(x,2.185,-2.214,.762,.043,.08,crema)
+ }
+ // Cocina junto al pasillo. Fregadero, grifo curvo, escurreplatos y dos fuegos.
+ caja(-.056,.829,-2.366,2.238,.802,.589,miel,veta)
+ caja(-.056,.498,-2.047,2.214,.128,.03,borde)
+ for(let k=0;k<3;k++)cajon(-.885+k*.54,.883,-2.058,.539,.641)
+ cajon(.737,.88,-2.058,.637,.663,'#fff0cc')
+ caja(.738,1.128,-2.018,.583,.08,.037,sombra)
+ for(let x of [.583,.897])caja(x,1.13,-1.986,.062,.047,.052,marfil)
+ caja(-.056,1.235,-2.366,2.282,.067,.622,crema)
+ frontal(-.046,1.732,-2.663,2.306,.914,'#f1dab9',veta)
+ for(let j=0;j<2;j++)for(let i=0;i<14;i++)frontal(-1.093+i*.158,1.351+.16*j,-2.654,.154,.156,(j+i)%2?marfil:'#85bdb6')
+ suelo(-.586,1.272,-2.339,.746,.435,inox)
+ suelo(-.586,1.275,-2.339,.667,.375,'#65797a')
+ suelo(-.586,1.277,-2.332,.589,.299,'#a2b8b2')
+ vaso(-.554,1.278,-2.331,.042,.005,sombra)
+ varilla([-.585,1.27,-2.582],[-.585,1.502,-2.582],.019,inox)
+ varilla([-.585,1.502,-2.582],[-.585,1.531,-2.411],.018,inox)
+ varilla([-.585,1.531,-2.411],[-.585,1.467,-2.387],.018,inox)
+ suelo(.641,1.274,-2.361,.756,.478,inox)
+ for(let x of [.463,.824]){
+  vaso(x,1.279,-2.359,.141,.02,goma,.145,12)
+  vaso(x,1.301,-2.359,.089,.009,sombra)
+  for(let n of [-1,1])caja(x+n*.105,1.318,-2.359,.014,.021,.199,goma)
+ }
+ vaso(.81,1.332,-2.363,.11,.135,B,.12,12)
+ vaso(.81,1.467,-2.363,.127,.026,marfil,.082)
+ vaso(.81,1.493,-2.363,.034,.033,goma)
+ caja(.81,1.43,-2.162,.057,.043,.218,borde)
+ for(let k of [-1,1]){
+  const x=.013+k*.082
+  vaso(x,1.27,-2.252,.057,.135,k<0?B:A,.064)
+  vaso(x,1.405,-2.252,.055,.003,'#5d3525')
+  caja(x,1.337,-2.182,.039,.049,.048,crema)
+ }
+ // Estante de especias y tazas de colores.
+ caja(0,1.89,-2.554,1.659,.049,.226,miel)
+ for(let i=0;i<5;i++){
+  const x=-.635+i*.215
+  vaso(x,1.916,-2.567,.074,.145,[B,'#b3c97c',crema,'#c26638',A][i])
+  vaso(x,2.063,-2.567,.078,.031,borde)
+  frontal(x,1.982,-2.491,.095,.065,marfil)
+ }
+ caja(0,1.976,-2.441,1.62,.026,.027,crema)
+ // Cama en el testero y banco corrido frente a la mesa desmontable.
+ caja(-1.978,.603,-1.435,1.502,.365,2.255,miel,veta)
+ caja(-1.978,.85,-1.435,1.479,.174,2.218,marfil)
+ caja(-1.978,.941,-1.183,1.503,.127,1.688,A,tejido)
+ suelo(-1.978,1.007,-1.183,1.49,1.681,A,silla)
+ for(let j=0;j<3;j++)suelo(-1.978,1.011,-.541-j*.09,1.51,.034,j===1?B:crema)
+ caja(-1.978,1.023,-1.933,1.519,.078,.209,crema)
+ for(let s of [-1,1])local(-1.978+.363*s,1.007,-2.249,.063*s,()=>{
+  caja(0,0,0,.619,.158,.372,marfil)
+  caja(.212*s,.002,0,.046,.16,.374,B)
+ },.165)
+ if(motor)return
+ for(let s of [-1,1]){
+  caja(1.972,.617,-1.454+s*.801,1.497,.382,.612,miel)
+  caja(1.972,.877,-1.454+s*.801,1.504,.152,.625,A,tejido)
+  local(1.972,1.082,-1.454+s*1.043,0,()=>caja(0,0,0,1.513,.507,.163,A,silla),s*.109)
+  caja(2.441,1.095,-1.454+s*.824,.413,.321,.176,B,tejido)
+ }
+ vaso(2.044,.435,-1.439,.088,.747,acero)
+ caja(2.044,1.187,-1.439,1.283,.061,.719,borde)
+ suelo(2.044,1.219,-1.439,1.264,.709,crema,veta)
+ local(1.787,1.224,-1.429,.163,()=>{
+  caja(0,.015,0,.422,.029,.293,'#c3432d')
+  suelo(0,.031,0,.407,.275,'#ffe9b7')
+  for(let j=0;j<6;j++)suelo(-.094,.033,-.092+j*.029,.142,.006,sombra)
+  suelo(.093,.033,-.025,.168,.146,A)
+ })
+ vaso(2.385,1.222,-1.425,.102,.107,B,.114)
+ for(let i=0;i<10;i++){
+  const t=i*pi*.2
+  varilla([2.385,1.324,-1.425],[2.385+.12*cos(t),1.43+.047*sin(i*7),-1.425+.12*sin(t)],.026,i%2?'#6c9854':'#65926a',4)
+ }
+}
+function interiorPequena({caja,frontal,suelo,vaso,aro,local}){
+ suelo(0,.58,0,4.104,2.064,'#da9a5d',veta)
+ suelo(.651,.586,.17,1.098,1.48,cal,esterilla)
+ caja(-1.218,.798,0,1.414,.424,1.833,'#ae653e')
+ caja(-1.218,1.028,0,1.434,.157,1.86,A,tejido)
+ suelo(-1.218,1.109,0,1.428,1.86,A,silla)
+ caja(-1.218,1.187,-.652,1.228,.16,.429,marfil)
+ caja(.766,.905,-.729,2.401,.672,.451,'#bd7947',veta)
+ caja(.766,1.253,-.739,2.453,.06,.484,marfil)
+ aro(.762,1.778,-.958,1.416,.798,.063,goma)
+ aro(.762,1.778,-.947,1.373,.742,.051,cal,luzPino)
+ for(let s of [-1,1])frontal(.762+s*.578,1.779,-.928,.31,.781,A,tejido)
+ for(let k=0;k<4;k++){
+  const x=-.144+.6*k
+  frontal(x,.923,-.494,.583,.536,'#e2a563',veta)
+  caja(x,1.07,-.458,.148,.029,.051,acero)
+ }
+ vaso(-.153,1.285,-.742,.138,.222,B)
+ vaso(-.153,1.507,-.742,.142,.024,marfil,.081)
+ caja(0,2.419,0,.411,.069,.285,'#ffd991')
+ for(let j=0;j<5;j++){
+  const x=-1.52+j*.76
+  caja(x,2.276,-.802,.76,.275,.346,'#7e492e')
+  frontal(x,2.276,-.621,.737,.242,'#e1a468',veta)
+  caja(x,2.235,-.587,.148,.029,.041,marfil)
+ }
+ local(-1.967,1.643,.014,pi/2,()=>{
+  aro(0,0,0,1.383,.789,.068,goma)
+  aro(0,0,.01,1.31,.731,.066,cal,luzPino)
+  for(let s of [-1,1])frontal(.566*s,0,.04,.247,.819,A,tejido)
+  caja(0,.438,.033,1.541,.055,.085,'#bf794a')
+ })
+ caja(-1.218,1.122,.599,1.462,.061,.455,B,tejido)
+ for(let s of [-1,1])suelo(-1.218,1.157,.665+s*.069,1.453,.029,marfil)
+ suelo(.752,1.285,-.742,.686,.387,acero)
+ suelo(.752,1.287,-.739,.594,.336,sombra)
+ vaso(.743,1.289,-.73,.038,.007,goma)
+ caja(.72,1.386,-.94,.04,.213,.04,acero)
+ caja(.72,1.493,-.86,.04,.039,.19,acero)
+ for(let k=0;k<3;k++){
+  const x=1.332+k*.184
+  vaso(x,1.284,-.694,.072,.126,k===1?B:A)
+  vaso(x,1.411,-.694,.059,.006,cremaTienda)
+ }
+}
+function nocheTienda({caja,suelo,frontal,local,vaso,varilla,quad}){
+ suelo(0,.088,.046,3.389,3.478,'#c7985f',esterilla)
+ suelo(0,.093,.37,.988,2.369,'#f3d09a',silla)
+ for(let s of [-1,1]){
+  const x=s*1.092,color=s<0?A:B
+  caja(x,.148,-.228,.818,.099,2.601,'#3f5052')
+  // Sacos acolchados de canalé con la parte del cuello doblada.
+  caja(x,.212,-.167,.769,.109,2.389,color,tejido)
+  for(let n=0;n<9;n++){
+   const z=.981-n*.218
+   varilla([x-.31,.234,z],[x+.31,.234,z],.106,color,10)
+  }
+  for(const k of [-1,1])varilla([x+.353*k,.276,1.046],[x+.353*k,.276,-1.23],.022,marfil)
+  caja(x,.328,-.848,.701,.091,.268,'#fce4b5')
+  caja(x,.329,-1.196,.616,.172,.434,marfil)
+  caja(x,.334,1.061,.533,.013,.043,cremaTienda)
+  varilla([x-.337*s,.299,.869],[x-.337*s,.299,-.767],.014,goma)
+  caja(x-.337*s,.309,-.732,.037,.018,.104,'#fac264')
+ }
+ // Ventilación trasera, bolsillos y cantimplora.
+ frontal(0,1.137,-1.746,1.037,.459,A,tejido)
+ frontal(0,1.132,-1.732,.921,.318,'#435958',silla)
+ for(let j=0;j<4;j++)frontal(0,1.013+j*.076,-1.724,.902,.012,'#8e967c')
+ for(let j=0;j<3;j++){
+  const x=(j-1)*.321
+  caja(x,.74,-1.684,.306,.24,.125,B,tejido)
+  caja(x,.847,-1.607,.308,.027,.039,marfil)
+ }
+ caja(-.327,.893,-1.689,.141,.129,.036,'#e5af44')
+ caja(-.097,.224,-1.481,.76,.272,.367,'#c18751',veta)
+ caja(-.097,.373,-1.48,.788,.036,.394,'#e7b779')
+ for(let k=0;k<2;k++){
+  const x=.025+k*.145
+  vaso(x,.392,-1.463,.058,.222,k?A:'#468381')
+  vaso(x,.613,-1.463,.051,.041,marfil,.025)
+  vaso(x,.654,-1.463,.027,.042,sombra)
+ }
+ local(-.291,.392,-1.473,-.247,()=>{
+  caja(0,.014,0,.219,.027,.283,B)
+  suelo(0,.029,0,.195,.267,cremaTienda)
+  suelo(0,.03,.046,.183,.129,A)
+  suelo(0,.031,-.059,.15,.046,'#e88c38')
+ })
+ // Farol colgado en la cumbrera, jaula metálica y cristal cálido.
+ varilla([0,2.047,-.748],[0,1.872,-.748],.009,goma)
+ vaso(0,1.611,-.748,.109,.046,goma)
+ vaso(0,1.657,-.748,.084,.162,'#ffd991')
+ vaso(0,1.819,-.748,.118,.074,B,.05)
+ for(let k=0;k<4;k++){
+  const x=.09*cos(k*pi/2),z=-.748+.09*sin(k*pi/2)
+  varilla([x,1.655,z],[x,1.821,z],.007,goma,4)
+ }
+}
+const cremaTienda='#ffeac7'
+function guirnalda({varilla,vaso}){
+ // Cable trenzado entre los dos puntales, por detrás de la cenefa.
+ const p=j=>[(j-5)*.546,2.081-.156*sin(j*.1*pi),2.72]
+ for(let j=0;j<10;j++)varilla(p(j),p(j+1),.008,goma,4)
+ for(let j=1;j<10;j++){
+  const [x,y,z]=p(j)
+  vaso(x,y-.04,z,.028,.052,goma,.018,6)
+  vaso(x,y-.111,z,.034,.076,j%2?'#ffd991':marfil,.046,7)
+  vaso(x,y-.137,z,.014,.026,j%2?'#ffd991':marfil,.034,7)
+ }
+}
+function botellero({caja,vaso,frontal}){
+ caja(0,.223,0,.764,.26,.433,'#9b5b39',veta)
+ for(const s of [-1,1])for(let i=0;i<3;i++){
+  const z=s*.221
+  caja(0,.151+i*.102,z,.782,.083,.026,'#e0a268',veta)
+  for(let a of [-1,1])caja(.333*a,.152+i*.102,z+s*.014,.024,.021,.011,sombra)
+ }
+ for(let j=0;j<4;j++){
+  const x=-.261+.171*j
+  vaso(x,.345,.034,.067,.159,j%2?'#467e72':'#eec064')
+  vaso(x,.504,.034,.067,.063,j%2?'#467e72':'#eec064',.036)
+  vaso(x,.568,.034,.037,.04,marfil)
+  frontal(x,.438,.104,.116,.085,j%2?'#f7d789':B)
+ }
+}
+
 function contacto(){
  const cv=document.createElement('canvas'),c=cv.getContext('2d')
  cv.width=cv.height=64
@@ -1035,21 +1363,30 @@ export function vestirParcelas(scene,renderer){
  const cocina=pieza('Cocina exterior',encimera,32)
  const tiendas=[0,1,2,3].map(k=>pieza('Tiendas bajo los pinos',d=>canadiense(d,k%2,k>1),114,true))
  const bolsa=pieza('Linterna y bolsa',juvenil,19)
- const aseos=ubicar({x:146.87,z:336.56,a:-.1})
+ const cabinas=[false,true].map(m=>pieza('Cama, cocina y comedor',d=>interiorCaravana(d,m),19))
+ const hoja=pieza('Puerta con bolsillos',hojaCaravana,141,true)
+ const interiorTienda=pieza('Sacos de dormir y farol',nocheTienda,21)
+ const lonaPuerta=pieza('Cierre y mosquitera',solapa,95,true)
+ const luces=pieza('Bombillas del avance',guirnalda,27)
+ const cajaVidrio=pieza('Caja de refrescos',botellero,22)
+ const umbrales=[]
+ const aseos=ubicar(pequenaWC)
  pieza('Caravana junto a los aseos',pequena,43)(aseos)
+ pieza('Caravana pequeña · interior',interiorPequena,20)(aseos,'#6e9688','#cb6743')
  occlusion(aseos,0,.026,0,6.51,3.55)
  occlusion(aseos,-.421,.026,1.078,1.298,.976)
- for(let [i,v] of equipo.caravanas.entries()){
-  const lote=ubicar(v),lev=levante.find(([x,z])=>v.x===x&&v.z===z)?.[2]
-  const tono=lev||v.c,normal=!lev&&i%5!==3
-  const capuchina=v.claro&&i%8===7
-  const modo=escena(i,v)
-  // Los avances y los muebles conservan su propio plano de apoyo.
-  const h=(cotas.vans[i]||[0,0,0,0,0,0,0,0,0]).map(n=>n*.001)
-  const baseEje=Math.max(h[0],h[1],capuchina?h[7]:-.1,capuchina?h[8]:-.1)
+ for(const planta of caravanas){
+  const {ref:v,i,lev,modo,h,baseEje,motor:capuchina,suelo,base,mesa:comedor,dx,vz,giro,asientos}=planta
+  const lote=ubicar(v),tono=lev||v.c,normal=!lev&&i%5!==3
   const enCruce=v.x===227.34||v.x===227.1||v.x===219.43||v.x===257.13
   const q={m:lote.m.clone(),p:lote.p,get visible(){return lote.visible},get d(){return lote.d}}
   q.m.elements[13]+=baseEje-.004
+  const costura=v.franja||v.c,acento=['#e9814e','#edbd51','#65968d','#db6741'][i%4]
+  cabinas[capuchina?1:0](q,tono,acento)
+  const m=hoja(q,costura,cal,-.374,-.131,estatica?-2.986:0)
+  if(!estatica)umbrales.push({q,lote,planta,m,f:0})
+  if(i%3!==0||enCruce)luces(lote)
+  if(modo!==2&&modo!==3&&!v.termo&&i%3!==1)cajaVidrio(lote,tono,acento,-(v.side||1)*2.238,1.119,.061,base)
   for(let j=0;j<(capuchina?4:2);j++){
    const k=j>1?j+5:j,y=h[k],x=j>1?1.964:capuchina?-1.433:-.847,z=j%2?-.222:-2.659
    if(baseEje-y>.007)tablilla(lote,cal,cal,x,z,0,y).scale(new T.Vector3(1,baseEje-y,1))
@@ -1081,55 +1418,51 @@ export function vestirParcelas(scene,renderer){
   }
   techos[lev||i%5===3?0:i%5===2?2:1](lote,tono)
   if(lev||v.cerrado||modo===1)laterales[(v.side+1)/2](lote,lev||v.color)
-  if(lev||modo===1)laterales[(1-v.side)/2](lote,lev)
+  if(lev||modo===1)laterales[(1-v.side)/2](lote,lev||v.color)
   vientos(lote)
-  const suelo=modo!==3&&(v.cerrado||lev||i%4===0||modo===1||modo===2)
-  const base=suelo?0:-.053
   const apoyo=suelo?.085:.028
   occlusion(lote,0,.027,-1.48,7.22,3.951)
   occlusion(lote,.104,apoyo,.111,1.28,.738)
   for(const s of [-1,1])occlusion(lote,s*2.821,.026,2.834,.391,.338)
   if(suelo)tapiz(lote)
   if(i%6===0&&modo!==1&&modo!==3)toma(lote,cal,cal,2.373,2.259,.48,base)
-  if(modo===1||modo===3)continue
-  const offset=(v.mesa?.13:.24)*sin(2.41*i)
-  const dx=.18*cos(i*4.27)
-  for(const s of [-1,1]){
-   const ang=v.mesa?1.352:.45+.14*cos(i)
-   if(modo===2&&s<0)continue
-   const d=(v.mesa?1.219:1.324)+.102*sin(i+2*s)
-   const z=1.38+offset+s*.15+.161*sin(i*s*6.574)
-   occlusion(lote,d*s+dx,apoyo,z,1.102,1.002)
-   const a=-s*(ang+.18*sin(i+s))
+  if(modo===3)continue
+  for(const {lado:s,x,z,a} of asientos){
+   occlusion(lote,x,apoyo,z,1.102,1.002)
    for(let j of [-1,1])for(let k of [-1,1]){
     const x1=.252*k,z1=.258*j
-    occlusion(lote,d*s+dx+x1*cos(a)+z1*sin(a),apoyo+.004,z+z1*cos(a)-x1*sin(a),.219,.224)
+    occlusion(lote,x+x1*cos(a)+z1*sin(a),apoyo+.004,z+z1*cos(a)-x1*sin(a),.219,.224)
    }
-   plegable(lote,v.franja||tono,cal,d*s+dx,z,a,base)
-   if(s===1&&(enCruce||i%11===5))lectura(lote,v.x===227.34?'#168793':i%2?'#e26d46':'#d99b37',cal,d*s+dx,z,a,base)
-   if(s===-1&&v.x===227.34)tebeo(lote,cal,cal,d*s+dx,z,a,base)
+   plegable(lote,v.franja||tono,cal,x,z,a,base)
+   if(s===1&&(enCruce||i%11===5))lectura(lote,v.x===227.34?'#168793':i%2?'#e26d46':'#d99b37',cal,x,z,a,base)
+   if(s===-1&&v.x===227.34)tebeo(lote,cal,cal,x,z,a,base)
   }
-  if(v.mesa){
-   occlusion(lote,dx,apoyo,1.379+offset,2.39,1.579)
-   const giro=.131*sin(i)
+  if(comedor){
+   occlusion(lote,dx,apoyo,vz,2.39,1.579)
    for(let j of [-1,1])for(let k of [-1,1]){
     const x1=.543*k,z1=.327*j
-    occlusion(lote,dx+x1*cos(giro)+z1*sin(giro),apoyo+.003,1.379+offset+z1*cos(giro)-x1*sin(giro),.219,.235)
+    occlusion(lote,dx+x1*cos(giro)+z1*sin(giro),apoyo+.003,vz+z1*cos(giro)-x1*sin(giro),.219,.235)
    }
-   const apoyoMesa=mesaP(lote,cal,cal,dx,1.379+offset,giro,base)
+   const apoyoMesa=mesaP(lote,cal,cal,dx,vz,giro,base)
    // Compartir la matriz exacta, incluido el relieve, con el picnic vivo.
    if(v.x===227.1&&v.z===243.76&&!estatica)scene.userData.mesaN5=apoyoMesa
-   else if(i%3!==2)cafe(lote,tono,cal,dx,1.379+offset,.131*sin(i),base)
-   else juegos(lote,cal,cal,dx,1.379+offset,.131*sin(i),base)
+   else if(i%3!==2)cafe(lote,tono,cal,dx,vz,.131*sin(i),base)
+   else juegos(lote,cal,cal,dx,vz,.131*sin(i),base)
   }
   if(modo===2)continue
-  if(v.nevera)occlusion(lote,v.side*2.197,apoyo,.623,1.073,.778)
+  if(v.nevera)occlusion(lote,v.side*2.36,apoyo,.453,1.073,.778)
   if(v.termo)occlusion(lote,-v.side*2.39,apoyo,1.246,1,2.038)
   if(v.termo)cocina(lote,v.termo,cal,-v.side*2.39,1.246,0,base)
-  if(v.nevera)hielo(lote,normal?'#377a91':'#cf6341',cal,v.side*2.197,.623,-v.side*.21,base)
+  if(v.nevera)hielo(lote,normal?'#377a91':'#cf6341',cal,v.side*2.36,.453,-v.side*.21,base)
  }
- for(let [i,v] of equipo.canadienses.entries()){
-  const q=ubicar(v)
+ for(let planta of parcelasTienda){
+  const {ref:v,i}=planta,q=ubicar(v)
+  const acento=i%2?'#e78743':'#c45439'
+  interiorTienda(q,v.c,acento)
+  if(!estatica){
+   const m=lonaPuerta(q,v.c,acento,0,1.811)
+   umbrales.push({q,lote:q,planta,m,f:0})
+  }
   occlusion(q,0,.017,0,5.48,5.42)
   tiendas[i%4](q,v.c,i%3?'#eee0ba':'#7ca49e')
   bolsa(q,i%2?'#bc5a37':'#3e6e74',i%2?'#47706e':'#c44429')
@@ -1178,15 +1511,20 @@ export function vestirParcelas(scene,renderer){
     const obj=mesh(p,geo,n)
     obj.visible=false;obj.instanceMatrix.setUsage(T.DynamicDrawUsage)
     for(let name of ['lonaA','lonaB'])geo.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(n*3),3).setUsage(T.DynamicDrawUsage))
-    p.bancos.push({obj,posiciones:new Int32Array(n).fill(-1)})
+    p.bancos.push({obj,posiciones:new Int32Array(n).fill(-1),revision:new Uint32Array(n)})
    }
   }
  }
  if(estatica)return ()=>{}
  const pv=new T.Matrix4(),frustum=new T.Frustum(),sphere=new T.Sphere(new T.Vector3(),4.69)
  let banco=0,cambiar=false
- return (camera,eco,shadows,t=0)=>{
+ const rotar=new T.Matrix4(),escala=new T.Vector3()
+ return (camera,eco,shadows,t=0,pos,dt=0)=>{
   material.userData.verano.value=t
+  const dentro=dentroParcela(camera.position.x,camera.position.z)
+  const interior=dentro&&!dentro.peque&&!dentro.tienda&&camera.position.y<dentro.y+2.64
+  material.userData.abiertas.value=interior?(dentro.motor?2:1):0
+  if(interior)material.userData.ventanas.value.copy(umbrales[dentro.i].q.m).invert()
   if(cambiar)banco=1-banco
   cambiar=shadows
   frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
@@ -1197,11 +1535,28 @@ export function vestirParcelas(scene,renderer){
    sphere.center=q.p
    q.visible=q.d<range&&frustum.intersectsSphere(sphere)
   }
+  // Sólo se toca el búfer de las hojas que se han movido. Una hoja que
+  // vuelve a reposo debe refrescar los dos bancos de sombras.
+  if(pos)for(const e of umbrales){
+   const {q,lote,planta:b,m}=e
+   if(!e.f&&lote.d>400)continue
+   const x=pos.x-b.x,z=pos.z-b.z,u=x*b.c+z*b.s-b.u,v=z*b.c-x*b.s-b.v
+   const cerca=Math.abs(u)<(b.tienda?.99:1.04)&&(v<0?v>-(b.tienda?1.39:1.03):v<(b.tienda?1.51:1.39))
+   const f=Math.min(1,Math.max(0,e.f+(cerca?1:-1)*dt*(cerca?5.8:2.73)))
+   if(f===e.f)continue
+   e.f=f
+   const t=f*f*(3-2*f)
+   if(b.tienda){
+    m.copy(q.m).multiply(rotar.identity().setPosition(0,1.523*t,1.811))
+    m.scale(escala.set(1,1-.953*t,1))
+   }else m.copy(q.m).multiply(rotar.makeRotationY(-3.027*t).setPosition(-.374,0,-.131))
+   m.revision=(m.revision||0)+1
+  }
   for(const p of patrones){
    const {bancos,lista}=p
    if(!bancos)continue
    if(p.sombra)bancos[1-banco].obj.visible=false
-   const {obj:m,posiciones}=bancos[p.sombra?banco:0]
+   const {obj:m,posiciones,revision}=bancos[p.sombra?banco:0]
    const {lonaA,lonaB}=m.geometry.attributes
    const limite=(zoom*p.distancia*(eco?.76:1))**2
    const cast=shadows&&p.sombra
@@ -1209,7 +1564,8 @@ export function vestirParcelas(scene,renderer){
    for(let i=0;i<lista.length;i++){
     const v=lista[i],q=v.q
     if(q.d>limite||(!q.visible&&!(cast&&q.d<11000)))continue
-    if(posiciones[largo]!==i){
+    if(posiciones[largo]!==i||revision[largo]!==(v.m.revision||0)){
+     revision[largo]=v.m.revision||0
      cambio=true;posiciones[largo]=i
      m.setMatrixAt(largo,v.m)
      lonaA.setXYZ(largo,v.a.r,v.a.g,v.a.b);lonaB.setXYZ(largo,v.b.r,v.b.g,v.b.b)
@@ -1219,26 +1575,5 @@ export function vestirParcelas(scene,renderer){
    m.visible=largo>0;m.count=largo
    if(cambio)m.instanceMatrix.needsUpdate=lonaA.needsUpdate=lonaB.needsUpdate=true
   }
- }
-}
-
-
-// Se comparte la ubicación real de los obstáculos con plazas.js. La primera
-// agrupación ocupa ambos frentes del mismo tramo de calle en Poniente.
-function escena(i,v){
- return [1,17,45,63,66,131].includes(i)?1:[2,19,56,68,111,152].includes(i)?2:[4,20,61,69,153].includes(i)?3:0
-}
-export function cierresParcelas(add){
- for(let [i,v] of equipo.caravanas.entries()){
-  const m=escena(i,v)
-  function obstaculo(x,z,w,d,h){
-   add(v.x+x*cos(v.a)-z*sin(v.a),v.z+x*sin(v.a)+z*cos(v.a),w,d,v.a,h)
-  }
-  if(m===1){
-   obstaculo(0,2.831,5.63,.092,2.147)
-   for(let s of [-1,1])obstaculo(s*2.821,1.303,.079,2.98,2.164)
-  }
-  if(m===2)obstaculo(-2.191,1.389,.847,2.46,1.978)
-  if(m===3){obstaculo(-1.14,1.537,1.127,.619,.701);obstaculo(1.379,1.261,.609,.584,.672)}
  }
 }
