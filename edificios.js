@@ -1,3 +1,4 @@
+import {crearLavacoches} from './lavacoches.js'
 import {salaJonas,muralJonas} from './jonas.js'
 import {sala,ciber,salidaPatio,futbolines,billares,pcs,porches,puertaJonas} from './patio.js'
 import {equiparMercado} from './mercado.js'
@@ -345,6 +346,12 @@ export function crearEdificios(scene){
       g.fillStyle=i%4?'#1762a1':'#207e89';g.fillRect(x-3,y-3,7,7)
       g.fillStyle='#fff9d6';g.fillRect(x,y-2,1.3,5);if(i%3)g.fillRect(x-2,y,5,1.3)
     }
+    // Silueta del coche bajo la ducha en el extremo inferior de la manzana.
+    g.fillStyle='#175484';g.fillRect(82,129,11,10)
+    g.fillStyle='#fffbe3';g.fillRect(84,135,7,2.4);g.fillRect(85,133,5,2)
+    g.fillRect(85,130,5,1)
+    for(const x of [85,87,89])g.fillRect(x,131.4,1,.96)
+    g.fillStyle='#175484';g.fillRect(86,134,3,1)
     for(let i=0;i<7;i++){
       const x=23+i*47;g.fillStyle='#3579ab';g.fillRect(x,263,4,5);g.fillRect(x+6,263,4,5)
       trazo([[x-2,274],[x+5,269],[x+12,274],[x+5,274]],'#94a190')
@@ -1419,28 +1426,15 @@ export function crearEdificios(scene){
       obj('leaf',x+.317*cos(a),.466,z+.317*sin(a),.812,.71,.632,pick([0x4e7043,0x668247,0x698c48]),a);
     }
   }
-  // Calle de servicio. Visera de aparcamiento y señal circular de 10 en el eje occidental.
-  for(const [x,z] of [[178.15,221.338],[163.119,221.617]]){
+  // Calle de servicio. Lavacoches a cielo abierto y señal circular de 10 en el eje occidental.
+  for(const [x,z] of [[178.15,221.338],[166.68,222.41]]){
     cyl(x,1.055,z,.034,1.982,iron);
     cyl(x,1.939,z,.279,.075,red,0,pi/2);
     cyl(x+.047,1.939,z,.218,.019,white,0,pi/2);
     label(x+.061,1.942,z,.313,.233,'10',white,dark,-pi/2);
     hit(x,z,.112,.112,2.163);
   }
-  frame(169.542,216.432,.027,()=>{
-    box(0,3.176,0,19.042,.155,6.884,0x748582,0,-.076);
-    for(let j=0;j<72;j++)box(-9.374+j*.264,3.271,0,.051,.042,6.878,0x637371,0,-.076);
-    for(let k=0;k<4;k++){
-      const x=k*6.084-9.126;
-      for(const z of [-3.085,3.107]){
-        box(x,1.662+.038*z,z,.111,3.181+.076*z,.105,0x4b5957);
-        hit(x,z,.113,.117,3.378);
-        box(x,2.95+.076*z,z*.851,.078,.908,.063,0x5c6765,0,-Math.sign(z)*.978);
-      }
-      box(x,3.031,0,.117,.221,6.718,iron,0,-.076);
-    }
-
-  });
+  crearLavacoches({frame,block,box,cyl,hit,canvas,quad})
   function dumpster(x,z){
     frame(x,z,-pi/2,()=>{
       block(0,0,1.339,.83,1.118,0x35604c);

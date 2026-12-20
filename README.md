@@ -2,6 +2,12 @@
 
 [**Jugar en el navegador**](https://gavilanbe.github.io/la-ballena-alegre/) · [Cartucho de gavilanbe 64](https://gavilanbe.github.io/#la-ballena-alegre) · [Plano del camping](https://gavilanbe.github.io/la-ballena-alegre/plano.html) · [Radio Ballena](https://gavilanbe.github.io/la-ballena-alegre/radio.html)
 
+[**Ir al lavacoches**](https://gavilanbe.github.io/la-ballena-alegre/#lavacoches)
+
+Desde N5, vuelve hacia recepción y gira por la calle del supermercado. Al fondo de la calle, a la derecha, verás los dos coches rojos. Pulsa **E** o toca el botón para lavar cada coche. Con **I** puedes consultar la ficha del lugar.
+
+La guía de hacia 1990 y el panel de recepción de 2005 orientan la ubicación. Los rótulos y las mangueras siguen una fotografía de la web del camping. La orientación y las dimensiones son estimaciones, ya que las copas tapan el suelo en el vuelo de julio.
+
 [**Ir a la discoteca Jonás**](https://gavilanbe.github.io/la-ballena-alegre/#jonas)
 
 La guía de 2001 coloca la discoteca al fondo de la zona comercial, después de los juegos y billares. Desde el jardín, pasa entre los recreativos y el locutorio. Pulsa **I** junto a la puerta o **E** frente al mural para comparar el recorrido con la guía y el vuelo del 3 de julio de 2005. La puerta y el mobiliario son interpretaciones. En el interior de Jonás puedes bailar y descansar junto a la pista.
@@ -48,7 +54,7 @@ Abre **Radio Ballena** con **N**. En **Efectos** puedes escuchar las voces de lo
 
 [Noa en recepción](https://gavilanbe.github.io/la-ballena-alegre/#vecino=noa) mira hacia la barrera cuando habla del autobús. En Levante, [Jan](https://gavilanbe.github.io/la-ballena-alegre/#vecino=jan) marca en silencio tu elección antes de hacer sonar las cucharillas. Para ver a Àlex con la bolsa de pan, cruza N5. Si pasas por delante de Roc, fíjate en cómo frena con los vasos.
 
-El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.29.0**. Requiere WebGL 2.
+El cartucho corresponde a la edición **Astra 6.3**. El juego es la versión **6.30.0**. Requiere WebGL 2.
 
 Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para probar la versión web. Al arrancar, el juego deja la música y las capturas antiguas para cuando se necesiten. GitHub Actions publica esta carpeta en Pages al actualizar `main`.
 

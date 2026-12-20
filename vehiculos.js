@@ -32,8 +32,8 @@ const suelo=[.037,.037,.037,.037,.037,.037,.037,.021,.051,.037,
  .037,.037,.037,.037,.037,.027,.039,-.026,-.026,-.008,.026,.043,.028,.072,.062,
  -.04,.004,-.026,-.026,-.026,-.026,-.04,-.019,-.019,-.019,-.019,-.04,-.04,-.036,-.04,
  -.04,-.04,-.04,-.04,-.001,-.001,-.007,-.001,-.001,-.001,-.001,-.001,-.001,-.04,-.04,-.026]
-export function registrarCoche(cars,x,z,a,color,camion){
- const i=cars.length,tipo=camion?(i%3===1?7:6):reparto[i]??1
+export function registrarCoche(cars,x,z,a,color,camion,lavado){
+ const i=cars.length,tipo=lavado??(camion?(i%3===1?7:6):reparto[i]??1)
  const carga=cargas[i]||'',d=tipos[tipo]
  // Los dos coches contiguos de la entrada se superponían. Conservar
  // el centro de la pareja y su rumbo, sin desplazar las reservas de pinos.
@@ -53,7 +53,9 @@ export function registrarCoche(cars,x,z,a,color,camion){
  c.modelo=tipo;c.color=color;c.baca=carga;c.base=suelo[i]??0
  // Se toma la mediana de la calzada y se compensa cada rueda, a ambos
  // lados de los cambios de pavimento. Las cotas del modelo están en mm.
- const medidas=cotas.ruedas[i]
+ // Los dos utilitarios descansan sobre la nueva solera, sin el desnivel del aparcamiento.
+ if(lavado!=null){c.base=.076;c.ruedas=0}
+ const medidas=lavado==null&&cotas.ruedas[i]
  if(medidas){
    const h=[...medidas].sort((a,b)=>a-b),k=h.length/2
    c.base=(h[k-1]+h[k])*.0005

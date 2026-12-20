@@ -15,13 +15,13 @@ const segundos={
  stamp:1.05,win:2.85,talk:.91,open:.71,close:.39,tap:.22,pic:.49,bell:2.43,
  arcade:1.24,ding:.58,atm:1.62,gate:1.39,door:1.06,wardrobe:.93,
  poste:1.72,slide:1.52,poolslide:3.52,splash:1.66,ladder:1.11,water:1.83,
- shower:3.52,wash:2.26,spa:4.19,laundry:3.76,drink:1.97,meal:1.65,
+ lavacoches:3.9,shower:3.52,wash:2.26,spa:4.19,laundry:3.76,drink:1.97,meal:1.65,
  wave:.85,ice:1.32,seat:.93,ball:2.02,prize:1.14,shell:1.23,pinecone:1.11,
  broche:.41,cremallera:.72,plegar:.64,cuerda:.88,llaves:.84,climb:.39,spring:.57,swing:.92
 }
 const materiales=['asfalto','placa','madera','tierra','pinaza','arena','agua','metal']
 const musica=new Set(['stamp','win','talk','open','close','tap','arcade','ding','wave','prize','shell','pinecone','jump'])
-const largos=new Set(['poste','shower','wash','poolslide','spa','laundry'])
+const largos=new Set(['poste','lavacoches','shower','wash','poolslide','spa','laundry'])
 const pasos=new Set(['step','mojado','chancla','skid','land','climb'])
 const impacto={mojado:.192,chancla:.177,cima:.121,aliento:.097,mochila:.073,tapon:.126,carrete:.113,pandereta:.168,palmas:.152,
  vozAnahi:.136,vozMar:.13,vozNoa:.164,vozJan:.141,vozVecino:.134,step:.16,land:.303,skid:.258,climb:.157,stroke:.266,spring:.257,swing:.257,sail:.261,tap:.259,ding:.273,fold:.26,close:.26}
@@ -533,6 +533,15 @@ export function sintetiza(ctx,id,variante,suelo,pie){
   }
   gotas(1.29,.34,4,777,.15)
   break
+ case 'lavacoches':
+  pestillo(.29,.41,-.09);metal(.347,1314,.124,.27,.15)
+  aire(.443,1349,2372,3.012,.351,.13,1.05,.076,.24,5.42)
+  for(const s of [-1,1]){
+   aire(.47,496,336,2.973,.145,.33*s,.65,.14,.29,2.63)
+   gotas(.49,2.91,53,1170,.089,.51*s)
+  }
+  golpe(3.43,312,.42,.083,.46);gotas(3.398,.38,11,1012,.144)
+  break
  case 'shower':
   pestillo(0,.61,-.12);metal(.024,1141,.168,.42,-.13)
   aire(.068,495,1089,.428,.351,0,1.6,.063,3)
@@ -701,7 +710,7 @@ export function material(s){
 }
 
 export function crearEfectos(ctx,salida,enJuego=false,voces=salida){
- const perspectiva={mojado:.59,chancla:.58,step:.45,land:.69,skid:.54,wardrobe:.56,climb:.745,stroke:.68,shower:.79,poolslide:.762,splash:.8,slide:.825,swing:.728,sail:.754}
+ const perspectiva={mojado:.59,chancla:.58,step:.45,land:.69,skid:.54,wardrobe:.56,climb:.745,stroke:.68,lavacoches:.79,shower:.79,poolslide:.762,splash:.8,slide:.825,swing:.728,sail:.754}
  const cache=new Map(),activos=new Set(),ultimo=new Map(),vueltas=new Map()
  let memoria=0,parado=false,estado={},vuelo=false,proximaRacha=0
  let anteriorBrazo=null,peldaño=null,hamaca=0,impulso=0,turno=-1

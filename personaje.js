@@ -1913,6 +1913,11 @@ export function crearPersonaje() {
           z-lerp(.086+.023*cos(15*clock)*s*frotar,.107,k),.067*(1-k))
         if(arrimar>.35)limb.palma.geometry=k>.52?limb.punos.indice:limb.punos.agua
       }
+      if(accion?.coche){
+        const peso=accion.agarre||0,h=.742+.067*sin(5.42*accion.t+.43)
+        tocar(limb,peso,s*.047-.037,h,.271+s*.027,-1.23,-s*.145)
+        if(peso>.4)limb.palma.geometry=limb.punos.barra
+      }
       if(s>0&&reajuste>.001){
         const a=trajePuesto?.216:pajaPuesta?.313:.244,h=trajePuesto?.142:pajaPuesta?.119:.039;
         ayuda.set(a,h,trajePuesto?.154:pajaPuesta?.228:.136).applyQuaternion(head.quaternion).add(head.position)

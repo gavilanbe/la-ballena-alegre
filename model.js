@@ -18,6 +18,7 @@ export const poolOutline=[[307,435],[307.7,431],[311,424],[315,420],[321,417],[3
 export const courts=[[360,148,34,32,-.44],[555,43,43,66,-.16]]
 export const altos=[],buildings=[],cabins=[],vans=[],forest=[],signs=[]
 const pi=Math.PI,sin=Math.sin,cos=Math.cos,atan=Math.atan2
+import {cochesLavado} from './lavacoches.js'
 import {pinosPatio} from './patio.js'
 let seed=418
 function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -580,7 +581,14 @@ for(let [x,z,a,c] of [[242.1,109.8,-.645,coal],[258,98,-.575,'#e6bb2b'],[245.2,1
 let carPaint=[chalk,'#a84335','#959f9f',coal,'#545d87','#d8cbb2']
 for(let [x,z,a] of [[288,127,-1.9],[292,125,-1.9],[295.2,124.4,-1.9],[298.6,123.4,-1.9],[301.8,122.4,-1.9],[303.8,396.75,.98],[294.8,396.23,.98],[199,153.6,.04],[205,154.1,.04],[212,154.2,.04],[217,154.6,.075],[173,416,1.57],[222.3,151,1.25],[225,154.8,1.23],[222.3,139.5,1.29],[223.9,141.2,1.29],[530,75,-.24],[191.7,387.8,1.58],[161,216.8,1.54],[164.6,216.8,-1.54],[167.7,216.8,-1.57],[176.3,216.8,1.56],[268,232,-.76]]){
  if(x===173||x===268)continue
- car(x,z,a,pick(carPaint));reserve(x,z,4.31,1.93,a)
+ // Mantener la secuencia de colores, reservas y matrículas fuera del lavado.
+ const pintura=pick(carPaint)
+ const lavado=z===216.8&&cochesLavado.find(q=>q.plaza===x)
+ if(lavado){
+   const {cx,cz,angulo,color,tipo}=lavado
+   registrarCoche(cars,cx,cz,angulo,color,false,tipo)
+ }else car(x===167.7&&z===216.8?171.39:x,z,a,pintura)
+ reserve(x,z,4.31,1.93,a)
 }
 for(let j=0;j<15;j++)slab(294+j*3.23,396.75,.088,5.3,'#e5e0d9',.092,-.54)
 area('Explanada · plazas y polvo del arcén')
@@ -767,6 +775,10 @@ for(let [x,z,s] of copas){if(x===141.5&&z===217.5)x=143.1;
 for(let z of [354,374,402,425])for(let x=310;x<=520;x+=10)if(clear(x,z,1.3))pine(x,z,.38)
 for(let [x,z] of [[256.1,232],[249,235],[242.6,234.7],[241.4,230.3],[225,191],[246,236],[221,186],[236.7,231.7],[225,197]])if(clearMark(x,z))pine(x,z,.93)
 for(let [x,z] of [[242,232],[231,234],[255.8,238.32],[259,251],[239,246],[252,235],[238.94,218],[241,213],[229,211],[228,205],[224.64,199.03],[226,222],[198,221],[212,221],[211,217]])pine(x,z,.99)
+// Vano bajo los pinos del lavacoches. Mantener la semilla del resto del recinto.
+const semillaLavado=seed
+for(const [x,z,s] of [[167.58,221.17,.94],[159.34,213.26,.91],[158.87,219.69,.99],[169.28,213.67,.88]])pine(x,z,s)
+seed=semillaLavado
 area('Brotes y hojarasca de N5')
 orilla()
 area('Setos y pasos de la bifurcación')
