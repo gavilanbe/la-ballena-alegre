@@ -10,9 +10,28 @@ const current={...baseActual,lots:parcelasActuales}
 import prev from './anterior.json'
 import docs from './comparaciones.json'
 import photos from './catalog.json'
-const $=s=>document.getElementById(s), im=new Image(),cv=document.querySelector('canvas'),g=cv.getContext('2d')
+import {picto,pintarPicto} from './pictos.js'
+import {contarSitio} from './relato.js'
+import {$} from './ui.js'
+const zonas=[['Todo','plano'],['Entrada','entrar'],['N5','calle'],['Poniente','caravana'],['Pinar','pino'],['Levante','bar'],['Piscinas','piscina'],['Pistas','balon'],['Playa','playa'],['N5 a N1','flecha'],['Self','comer'],['Bungalós','bungalo'],['Pizzas','pizza'],['Petanca','petanca']]
+const boton=(id,p,texto,extra='')=>`<button id="${id}" ${extra}><i>${picto(p)}</i><span>${texto}</span></button>`
+const suelto=(id,p,texto)=>`<button id="${id}" title="${texto}" aria-label="${texto}">${picto(p)}</button>`
+$('dialog').classList.add('grande')
+$('content').innerHTML=`<header class="cab"><i>${picto('plano')}</i><h2>Calles y parcelas</h2><small id="view"></small></header>
+<div class="atlas deCalles"><div class="vitrina map"><canvas id="chart" aria-label="Plano sobre el vuelo de 2005. Elige en la lista o pulsa en el plano."></canvas>
+ <div class="capas" role="group" aria-label="Capa">${boton('new','plano','Actual')}${boton('old','rebobinar','Anterior')}${boton('off','avioneta','Vuelo')}</div>
+ <label class="capas" id="mezcla" title="Intensidad del dibujo"><input id="opacity" type="range" min="0" max="100" value="86" aria-label="Intensidad del dibujo"></label>
+ <div class="stack">${suelto('labels','cartel','Nombres')}${suelto('plus','mas','Acercar')}${suelto('minus','menos','Alejar')}${suelto('reset','plano','Ver todo')}</div>
+ <aside id="credit">© ICGC · <a href="https://visors.icgc.cat/fototeca/" target="_blank" rel="noopener">Vuelo 2005134</a> · Adaptado · <a href="https://www.icgc.cat/es/Ayuda/Aviso-legal" target="_blank" rel="noopener">Créditos</a></aside></div>
+<div class="ficha diarioMapa"><div id="detail" aria-live="polite"></div>
+ <div class="filtrosLugar" id="zones" role="group" aria-label="Zonas">${zonas.map(([n,p],i)=>`<button data-zona="${i}"><i>${picto(p)}</i><span>${n}</span></button>`).join('')}</div>
+ <label class="buscaLugar"><i>${picto('buscar')}</i><input id="buscar" type="search" placeholder="Buscar calle" aria-label="Buscar una calle"><b id="cuantos"></b></label>
+ <div class="listing" id="streets"></div>
+ <p id="legend"><span style="--c:#5ad5fa">Asfalto</span><span style="--c:#ffbf4a">Tierra</span><span style="--c:#fc7258">Mixto</span><span class="duda" style="--c:#a08a78">Dudoso</span><span style="--c:#ffffda">Seto</span><span style="--c:#8fecac">Valla</span></p></div></div>`
+const im=new Image(),cv=$('chart'),g=cv.getContext('2d')
 const colors={asfalto:'#5ad5fa',tierra:'#ffbf4a',mixto:'#fc7258',dudoso:'#fce1c4'}
-const names={asfalto:'Asfalto probable',tierra:'Tierra o zahorra probable',mixto:'Tramo de firme mixto',dudoso:'Material por confirmar'}
+const names={asfalto:'Asfalto',tierra:'Tierra',mixto:'Firme mixto',dudoso:'Firme dudoso'}
+const dibujoSitio={N5:'calle','Porches al pinar':'bungalo','Porches a la piscina':'bungalo',Campitel:'caravana',Sport:'bungalo',Torre:'torre','Recepción':'recepcion','Animación':'libreta',Lavacoches:'lavacoches',Almacenes:'almacen','Edificio de mahones':'info','Pizzería':'pizza','Lavandería':'lavadora','Bar de Levante':'bar',Tenis:'tenis',Petanca:'petanca',Piscinas:'piscina',Escenario:'baile',Parque:'columpio',Duchas:'ducha','Self-service':'comer','Bar de Poniente':'bar',Comedor:'restaurante','Recreativos y billar':'billar',Locutorio:'telefono',Patio:'sentarse','Jonás · aprox.':'disco','Súper':'super','Pipicán':'pino','Fútbol':'balon','Espigón':'espigon',Riera:'mar',Fuente:'fuente',Entrada:'entrar',Casetas:'bungalo'}
 const sites=[['Porches al pinar',322,375.6],['Porches a la piscina',324.9,399.8],['Campitel',538,373.5],['Sport',552,99],['Torre',188.5,158.3],['Recepción',recepcion.x,recepcion.z+recepcion.puerta],['Animación',animacion.x,animacion.z],['N5',N5.x,N5.z],['Lavacoches',141.9,211.96],['Almacenes',141,186],['Edificio de mahones',110.65,184.56],['Pizzería',mostradorPizza.x,mostradorPizza.z],['WC 1',141,292],['Lavandería',241,362],['WC 3',293,251],['WC 4',413,324],['WC 5',468,174],['WC 6',581,313],['Bar de Levante',578,330],['Tenis',360,148],['Petanca',...campo(grava.u,grava.v)],['Piscinas',286,423],['Escenario',221,405],['Parque',215,385],['Parque',587,347],['Duchas',172.6,421.53],['Self-service',285.38,375.4],['Bar de Poniente',245.05,392.67],['Comedor',265.47,388.54],['Recreativos y billar',186.3,190.2],['Locutorio',191.8,174.77],['Patio',204.31,190.27],['Jonás · aprox.',164.24,174.98],['Súper',216,207.3],['Pipicán',119,318],['Fútbol',555,43],['Espigón',159,541],['Riera',31,448],['Fuente',247.45,243.35],['Entrada',235,192],['Casetas',578,225]]
 const bounds=[[317,275,644,605],[234,207,156,132],[239,254,79,63],[119,344,224,241],[368,253,291,219],[555,251,132,260],[272,398,176,112],[445,88,235,185],[350,453,568,225],[220,318,156,182],[266,383,82,58],[349,388,114,52],[245,232,55,53],[367,147,73,60]]
 
@@ -45,31 +64,27 @@ const fichas=[
  [21,172.6,421.53,'Duchas · Poniente','Paredes blancas curvas, recorrido entre setos y pavimento sin escalones hacia el paseo. La orientación del grupo y el reparto de duchas son aproximados.',[87,93,163]],
  [36,245.05,392.67,'Bar de Poniente','Desde el parque, sigue los toldos a rayas. La cristalera de la terraza da directamente al bar. La barra en L y el rótulo TAKE AWAY aparecen en la foto 185. La palmera y las sillas azules se ven en las fotos de la terraza. El self-service está en la calle de los contenedores.',[185,186,176]],
 ]
-const modulos=$('modulos')
-modulos.replaceChildren(new Option('Aseos, bar y paseo de Levante…',''),...fichas.map((q,i)=>new Option(q[3],String(i))))
-modulos.onchange=()=>{
- if(!modulos.value){fit(level);return}
- const ficha=+modulos.value,[,u,v]=fichas[ficha]
+const dibujoFicha=['caminar','wc','lavadora','wc','wc','wc','wc','ducha','bar']
+function elegirFicha(ficha){
+ const [,u,v]=fichas[ficha]
  if(mode!=='new')switchMode('new')
  x=u;z=v;scale=Math.min(w/55,h/59);sel={ficha,u,v}
- $('streets').value=''
  draw();details()
- if(innerWidth>760)$('detail').scrollIntoView({block:'nearest'})
 }
-let x=317,z=275,scale=1,w,h,base,down,mode='new',sel,alpha=.86,level=0
+let x=317,z=275,scale=1,w,h,base,down,mode='new',sel,alpha=.86,level=0,nombres=true
 const active=()=>mode==='old'?prev:current,screen=([u,v])=>[(u-x)*scale+w/2,(v-z)*scale+h/2]
 function fit(i){
  level=i
- if($('zones').children.length)for(let [n,but] of [...$('zones').children].entries())but.classList.toggle('active',n===i)
- $('streets').value=''
  const [u,v,W,D]=bounds[i];x=u;z=v;scale=Math.min(w/W,h/D);sel=null
  draw();details()
 }
 function resize(){
- let r=cv.getBoundingClientRect();w=r.width;h=r.height
+ const antes=base,r=cv.getBoundingClientRect();w=r.width;h=r.height
  let d=Math.min(2,devicePixelRatio||1)
  cv.width=w*d;cv.height=h*d;g.setTransform(d,0,0,d,0,0)
- base=Math.min(w/644,h/605);fit(level)
+ base=Math.min(w/644,h/605)
+ // Al girar el móvil o esconderse la barra del navegador se conserva lo que se estaba mirando
+ if(antes){scale=Math.max(base,scale*base/antes);draw()}else fit(level)
 }
 function line(points,c,width,dash=[]){
  g.beginPath();for(let pt of points)g.lineTo(...screen(pt))
@@ -89,11 +104,20 @@ function equiposPlano(){
   if(r<0)line([p(-a,r),p(-a,2.84),p(a,2.84),p(a,r)],'#e4edbe',1.22,[3,2])
   const contorno=[p(-a,r),p(-a,l),p(a,l),p(a,r),p(-a,r)]
   line(contorno,'#265b58',1.48)
-  g.fillStyle=sel?.unidad===q?'#ff8b45':t?'#4da29b':'#fff3d4';g.fill()
+  g.fillStyle=sel?.unidad===q?'#fbd21a':t?'#4da29b':'#fff3d4';g.fill()
   if(t)line([p(0,r),p(0,l)],'#f9e3ac',1.3)
   const u=q.tipo===2?.66:0
   line([p(u-.58,r-.39),p(u,r+.36),p(u+.58,r-.39)],'#c2572e',1.7)
  }
+}
+// Una chapa del camping: el cuadro azul y, al lado, el nombre. Los aseos van en amarillo.
+function rotular(nombre,l,a,m,solo){
+ const p=/^WC/.test(nombre)?'wc':dibujoSitio[nombre]||'info',fondo=p==='wc'?'#fbd21a':'#1a4fa3'
+ g.fillStyle='#0a1a2b59';g.beginPath();g.roundRect(l-1,a+1,m+2,26,5);g.fill()
+ g.fillStyle='#fdfcf5';g.beginPath();g.roundRect(l,a,m,24,5);g.fill()
+ g.fillStyle=fondo;g.beginPath();g.roundRect(l+1.6,a+1.6,20.8,20.8,3.6);g.fill()
+ pintarPicto(g,p,l+3.5,a+3.5,17,{tinta:p==='wc'?'#14171b':'#fff',chapa:fondo})
+ if(!solo){g.fillStyle='#14171b';g.textAlign='left';g.textBaseline='middle';g.fillText(nombre,l+27.5,a+12.6);g.textBaseline='alphabetic'}
 }
 function draw(){
  carteles=[]
@@ -101,7 +125,7 @@ function draw(){
  g.fillStyle='#404f47';g.fillRect(0,0,w,h)
  if(im.naturalWidth)g.drawImage(im,...screen([-20,-80]),680*scale,650*scale)
  let data=active()
- $('view').textContent=mode==='off'?'Vuelo de julio · Sin trazado':(mode==='new'?'Revisión':'Anterior')+' · '+data.roads.length+' trazados · '+data.lots.length+' parcelas'
+ $('view').textContent=mode==='off'?'Julio de 2005':data.roads.length+' trazados · '+data.lots.length+' parcelas'
  g.lineJoin='round';g.lineCap='round'
  if(mode!=='off'){
  g.globalAlpha=alpha
@@ -113,15 +137,15 @@ function draw(){
  if(q.cruce){
   if(scale>2.2){
    g.beginPath();for(const p of q.contorno)g.lineTo(...screen(p));g.closePath()
-   g.fillStyle=sel?.lot===q?'#ff8b67b0':'#9dcc6f22';g.fill()
+   g.fillStyle=sel?.lot===q?'#fbd21ab8':'#9dcc6f22';g.fill()
   }
   continue
  }
  let [a,b,c,d]=q.bounds,k='NESW'.indexOf(q.side),pts=[[a,b],[c,b],[c,d],[a,d]]
  let pp=[1,2,3,4].map(t=>pts[(t+k)%4])
  let thick=Math.max(1,scale*.37)
- if(sel?.lot===q){g.fillStyle='#ff7528af';g.fillRect(...screen([a,b]),(c-a)*scale,(d-b)*scale)}
- line(pp,'#152c2ada',thick+1.6,q.partial?[5,4]:[]);line(pp,sel?.lot===q?'#ff8b67':'#ffffda',thick,q.partial?[5,4]:[])
+ if(sel?.lot===q){g.fillStyle='#fbd21ab8';g.fillRect(...screen([a,b]),(c-a)*scale,(d-b)*scale)}
+ line(pp,'#152c2ada',thick+1.6,q.partial?[5,4]:[]);line(pp,sel?.lot===q?'#fbd21a':'#ffffda',thick,q.partial?[5,4]:[])
  }
  if(mode==='new'&&scale>1.3){
   // Mostrar los mismos pasos que admiten el paso de la bici, sin cerrar el perímetro.
@@ -161,7 +185,7 @@ function draw(){
  }
  if(sel?.road){
  let a=sel.road
- line(a.p,'#153346',a.w*scale*.74+4);line(a.p,'#fffdec',a.w*scale*.74+1);line(a.p,'#dc4731',a.w*scale*.52)
+ line(a.p,'#0a1a2b',a.w*scale*.74+7);line(a.p,'#fff',a.w*scale*.74+5);line(a.p,'#1a4fa3',Math.max(3,a.w*scale*.6))
  }
  g.globalAlpha=1
  if(level===13&&mode==='new'){
@@ -195,14 +219,16 @@ function draw(){
    line([mundo(b,-.78,v+.22),mundo(b,0,v+1.12),mundo(b,.78,v+.22)],'#fff0ae',2.1)
   }
  }
- if($('labels').checked){
- if(mode==='new'&&(scale>1.3||level===9))carteles=rotularCalles(g,(u,v)=>screen([u,v]),w,h,'800 14px nu',sel?.calle)
+ if(nombres){
+ if(mode==='new'&&(scale>1.3||level===9))carteles=rotularCalles(g,(u,v)=>screen([u,v]),w,h,'900 15px Rotulo',sel?.calle)
  let shown=carteles.map(a=>[a.x,a.y,42])
+ // Ni debajo de los mandos ni cortados por el borde
+ const tapas=[...cv.parentElement.children].filter(o=>o!==cv&&o.offsetWidth).map(o=>[o.offsetLeft,o.offsetTop,o.offsetLeft+o.offsetWidth,o.offsetTop+o.offsetHeight])
  const verPaso=mode==='new'&&scale>1.8
  for(let [name,a,b] of verPaso?[['Duchas · acceso estimado',puertaAgua.x,puertaAgua.z],...sites]:sites){
   let [u,v]=screen([a,b])
   if(u<0||u>w||v<0||v>h)continue
-  g.font='800 12px nu';let m=g.measureText(name).width+14
+  g.font='800 13.5px Rotulo';let m=g.measureText(name).width+36
   let c=u,r=v-21; if(name==='Fuente'){c-=24;r+=38}
   if(name.startsWith('Duchas')){c+=19;r-=20}
   if(name==='Recreativos y billar')c-=43
@@ -213,96 +239,102 @@ function draw(){
   if(name==='Patio')c+=12
   if(name==='N5'&&carteles.length)continue
   if(name==='Parque'&&a===215&&carteles.length){c=u+10;r=v-44}
-  if(shown.some(([i,j,k])=>Math.abs(i-c)<(k+m)/2+4&&Math.abs(j-r)<26))continue
+  const libre=(a,b,k)=>!tapas.some(([l,t,r,d])=>a+k/2>l&&a-k/2<r&&b+14>t&&b-14<d)&&!shown.some(([i,j,l])=>Math.abs(i-a)<(k+l)/2+4&&Math.abs(j-b)<28)
+  c=Math.max(m/2+5,Math.min(w-m/2-5,c))
+  let solo=false
+  if(!libre(c,r,m)){if(!libre(u,v,24))continue;c=u;r=v;m=24;solo=true}
   shown.push([c,r,m])
-  g.strokeStyle='#fff9e9';g.lineWidth=1.3;g.beginPath();g.moveTo(u,v);g.lineTo(c,r);g.stroke()
-  g.fillStyle='#fff9e9';g.beginPath();g.arc(u,v,3,0,7);g.fill()
-  g.fillStyle='#133e47ea';g.beginPath()
-  if(name==='N5'&&mode==='new'){
-   g.fillStyle='#12599e';g.moveTo(c-m/2-12,r)
-   g.lineTo(c-m/2,r-12);g.lineTo(c+m/2+2,r-12);g.lineTo(c+m/2+2,r+12);g.lineTo(c-m/2,r+12);g.closePath();g.stroke()
-  }else g.roundRect(c-m/2,r-11,m,22,6)
-  g.fill()
-  g.fillStyle='#fffee9';g.textAlign='center';g.fillText(name,c,r+4)
+  if(!solo){
+   g.strokeStyle='#fdfcf5';g.lineWidth=2;g.beginPath();g.moveTo(u,v);g.lineTo(c,r);g.stroke()
+   g.fillStyle='#fdfcf5';g.beginPath();g.arc(u,v,3.4,0,7);g.fill()
+  }
+  rotular(name,c-m/2,r-12,m,solo)
  }
  }
  }
  if(sel&&sel.ficha!==0&&mode!=='off'){
  const [u,v]=screen([sel.u,sel.v])
- g.beginPath();g.arc(u,v,5,0,Math.PI*2);g.fillStyle='#e65337';g.fill();g.strokeStyle='#fffadd';g.lineWidth=2;g.stroke()
+ for(const [r,c] of [[11,'#fff'],[8.4,'#1a4fa3'],[3.5,'#fbd21a']]){g.beginPath();g.arc(u,v,r,0,7);g.fillStyle=c;g.fill()}
  }
  const length=[1,2,5,10,20,50,100].reverse().find(a=>a*scale<w*.21&&a*scale<140)||1
- g.fillStyle='#12343dd9';g.fillRect(w-length*scale-36,h-58,length*scale+24,42)
- g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(w-length*scale-24,h-33);g.lineTo(w-length*scale-24,h-26);g.lineTo(w-24,h-26);g.lineTo(w-24,h-33);g.stroke()
- g.textAlign='center';g.fillStyle='white';g.font='800 12px nu';g.fillText(length+' m',w-length*scale*.5-24,h-39)
+ const X=w-82,L=length*scale
+ g.fillStyle='#14171bd1';g.beginPath();g.roundRect(X-L-12,h-50,L+24,36,6);g.fill()
+ g.strokeStyle='#fff';g.lineWidth=2;g.lineCap='butt';g.beginPath();g.moveTo(X-L,h-28);g.lineTo(X-L,h-21);g.lineTo(X,h-21);g.lineTo(X,h-28);g.stroke()
+ g.textAlign='center';g.fillStyle='white';g.font='700 13px Letra';g.fillText(length+' m',X-L/2,h-32)
+}
+const ficha=({titulo,dato='',texto,nota='',ir,mas,fotos=[]})=>{
+ const enlace=([p,t,destino],clase)=>`<a class="${clase}" href="La Ballena Alegre.html#${destino}" target="_blank" rel="noopener"><i>${picto(p)}</i><span>${t}</span></a>`
+ const [relato,resto]=contarSitio(texto),hecho=[resto,nota].filter(Boolean).join(' ')
+ $('detail').innerHTML=`<div class="letrero"><h3>${titulo}</h3><span>${dato}</span></div><div class="notas"><p>${relato}</p></div>
+  <div class="row mapactions">${enlace(ir,'primary go')}${mas?enlace(mas,'cream go'):''}</div>
+  ${fotos.length?`<div class="refs">${fotos.map(n=>`<a href="La Ballena Alegre.html#foto=${n}" target="_blank" rel="noopener" title="${photos.find(i=>i.n===n)?.description||''}">Foto ${n}</a>`).join('')}</div>`:''}
+  ${hecho?`<div class="cuento"><details><summary><i>${picto('info')}</i>Cómo se ha reconstruido</summary><p>${hecho}</p></details></div>`:''}`
+ for(const e of [$('detail'),$('detail').parentElement])e.scrollTop=0
 }
 function details(){
- let d=$('detail')
- modulos.value=sel?.ficha??''
+ marcar()
  if(mode==='new'&&sel?.unidad){
-  const q=sel.unidad,nombre=['Caravana','Tienda de campaña','Caravana de los aseos','Autocaravana'][q.tipo]
-  d.innerHTML='<small>Acampada · julio de 2005</small><h2>'+nombre+'</h2><p>El pico naranja marca la entrada. '+(q.tipo===1?'La lona se recoge al acercarte.':q.tipo===2?'Sube los dos peldaños junto a la puerta abierta.':'En el avance puedes sentarte. En el interior, gira la vista para ver la cocina y la cama.')+' El mobiliario y la posición son aproximados.</p><a class="go" href="La Ballena Alegre.html#acampada='+q.key+'" target="_blank" rel="noopener">Ir a esta entrada</a>'
-  return
+  const {tipo,key}=sel.unidad
+  return ficha({titulo:['Caravana','Tienda de campaña','Caravana de los aseos','Autocaravana'][tipo],dato:'Acampada',ir:['entrar','Ir a esta entrada','acampada='+key],nota:'El mobiliario y la posición son aproximados.',
+   texto:'El pico naranja marca la entrada. '+(tipo===1?'La lona se recoge al acercarte.':tipo===2?'Sube los dos peldaños junto a la puerta abierta.':'En el avance puedes sentarte. En el interior, gira la vista para ver la cocina y la cama.')})
  }
  const b=sel&&mode==='new'&&!sel.ficha&&!sel.calle&&alojamientoEn(sel.u,sel.v)
- if(b){
-  const titulo={pinar:'Hacia el pinar',piscina:'Hacia las piscinas',pistas:'Junto a las pistas',levante:'En Levante'}[b.fila]
-  d.innerHTML='<small>'+titulo+'</small><h2>'+b.nombre+'</h2><p>La marca clara indica el porche. Las cubiertas se han situado sobre el vuelo de 2005. El modelo asignado a esta posición es una aproximación.</p><a class="go" href="La Ballena Alegre.html#bungalo='+b.n+'" target="_blank" rel="noopener">Ir a esta puerta</a>';return
- }
+ if(b)return ficha({titulo:b.nombre,dato:{pinar:'Hacia el pinar',piscina:'Hacia las piscinas',pistas:'Junto a las pistas',levante:'En Levante'}[b.fila],ir:['bungalo','Ir a esta puerta','bungalo='+b.n],
+  texto:'La marca clara de la cubierta indica hacia dónde mira el porche.',nota:'Las cubiertas se han situado sobre el vuelo de 2005. El modelo asignado a esta posición es una aproximación.'})
  if(sel?.calle){
-  const {codigo,lugar,via}=sel.calle
-  const texto=codigo==='N1'?'Al salir del parque por el tobogán azul, el camino sube entre las caravanas.':codigo==='N5'?'Frente a la fuente, junto al cambio de asfalto a tierra.':'Se ha asignado este nombre al ramal siguiendo el orden que recuerda un campista. Su posición exacta sigue abierta.'
-  d.innerHTML='<small>'+via+' · '+names[current.roads.find(r=>r.id===via).surface]+'</small><h2>'+codigo+' · '+lugar+'</h2><p>'+texto+' La tablilla y los huecos entre setos son aproximados.</p><a class="go" href="La Ballena Alegre.html#calle='+codigo+'" target="_blank" rel="noopener">Entrar en '+codigo+'</a>'
-  return
+  const {codigo,lugar,via}=sel.calle,extremo={N1:'Al salir del parque por el tobogán azul, el camino sube entre las caravanas.',N5:'Frente a la fuente, junto al cambio de asfalto a tierra.'}[codigo]
+  return ficha({titulo:codigo+' · '+lugar,dato:names[current.roads.find(r=>r.id===via).surface],ir:['caminar','Entrar en '+codigo,'calle='+codigo],
+   texto:extremo||'Una de las cinco calles entre la fuente y el parque.',nota:(extremo?'':'Se ha asignado este nombre al ramal siguiendo el orden que recuerda un campista. Su posición exacta sigue abierta. ')+'La tablilla y los huecos entre setos son aproximados.'})
  }
  if(sel?.ficha!=null){
-   const [id,u,v,nombre,info,refs]=fichas[sel.ficha]
-   d.innerHTML='<small>Reconstrucción · julio de 2005</small><h2>'+nombre+'</h2><p>'+info+'</p>'+(sel.ficha?'<p>La ficha describe el modelo. El interior y las medidas son estimaciones. Algunas fotos muestran módulos semejantes.</p>':'')+'<a class="go" href="La Ballena Alegre.html#lugar='+id+'" target="_blank" rel="noopener">Visitar en 3D</a><p>'+refs.map(n=>'<a class="spot" href="La Ballena Alegre.html#foto='+n+'" target="_blank" rel="noopener">Foto '+n+'</a>').join('')+'</p>'
-   return
+  const [id,,,titulo,texto,fotos]=fichas[sel.ficha]
+  return ficha({titulo,texto,fotos,ir:['caminar','Visitar','lugar='+id],nota:sel.ficha?'El interior y las medidas son estimaciones. Algunas fotos muestran módulos semejantes.':''})
  }
  if(!sel){
- let [id,title,copy,button]=sectores[level]||sectores[0]
- d.innerHTML='<small>Referencia de la zona</small><h2>'+title+'</h2><p>'+copy+'</p><a class="go" href="La Ballena Alegre.html#lugar='+id+'" target="_blank" rel="noopener">'+button+'</a>';return
+  const [id,titulo,texto,ir]=sectores[level]||sectores[0]
+  return ficha({titulo,texto,ir:['caminar',ir,'lugar='+id]})
  }
  let {u,v,road,lot}=sel
- let title='',info='',s=''
+ let titulo='',texto='',dato='',nota=''
  if(lot?.dentro){
-  s='Distribución interpretada · '+(lot.pinar?'Pinar':'Poniente')
-  title=lot.calleN?'Parcela en la calle de '+lot.calleN:'Parcela junto a la avenida'
-  info='Acceso por el hueco '+(lot.side==='S'?'inferior':'superior')+' del dibujo. Al abrir el paseo aparecerás en la entrada. Los setos de la avenida se han reconstruido a partir del recuerdo de un campista. La posición de cada hueco es aproximada.'
+  dato=lot.pinar?'Pinar':'Poniente'
+  titulo=lot.calleN?'Parcela en la calle de '+lot.calleN:'Parcela junto a la avenida'
+  texto='Se entra por el hueco '+(lot.side==='S'?'inferior':'superior')+' del dibujo.'
+  nota='Los setos de la avenida se han reconstruido a partir del recuerdo de un campista. La posición de cada hueco es aproximada.'
   ;[u,v]=lot.dentro
  }else if(lot){
-  let [A,B,C,D]=lot.bounds
-  s=(lot.partial?'Linde de lectura parcial · ':'Contorno estimado · ')+(lot.lev?'Levante':lot.pinar?'Pinar':'Poniente')
-  title='Unos '+Math.round(C-A)+' × '+Math.round(D-B)+' m'
-  info='Entrada hacia '+({W:'la izquierda',E:'la derecha',N:'la parte superior',S:'la parte inferior'})[lot.side]+' del plano. '+(lot.pinar?'Bajo los pinos se han inferido los límites a partir de claros y avances.':'El hueco entre setos se ha interpretado a partir del vuelo y las fotos.')+' Se desconoce la numeración original.'
+  const [A,B,C,D]=lot.bounds
+  dato=lot.lev?'Levante':lot.pinar?'Pinar':'Poniente'
+  titulo='Parcela de '+Math.round(C-A)+' × '+Math.round(D-B)+' m'
+  texto='La entrada mira hacia '+({W:'la izquierda',E:'la derecha',N:'arriba',S:'abajo'})[lot.side]+' en el plano.'
+  nota=(lot.pinar?'Bajo los pinos se han inferido los límites a partir de claros y avances.':'El hueco entre setos se ha interpretado a partir del vuelo y las fotos.')+(lot.partial?' La linde solo se lee en parte.':'')+' Se desconoce la numeración original.'
  }else if(road){
-  s=road.id+' · '+names[road.surface]
-  title=road.name
+  dato=road.id+' · '+names[road.surface]
+  titulo=road.name
   const calle=mode==='new'&&tramoConNombre(road.id,u,v)
-  if(calle)title=calle+' · '+(calle==='N1'?'La cuesta del parque':road.name)
-  info='Ancho estimado de '+road.w.toLocaleString('es')+' m. '+(road.surfNote||road.note||'El material del camino es orientativo.')
- }else{s='Situación en el plano';title='Punto libre';info='Se puede explorar este sector a pie.'}
+  if(calle)titulo=calle+' · '+(calle==='N1'?'La cuesta del parque':road.name)
+  texto='Unos '+road.w.toLocaleString('es')+' m de ancho.'
+  nota=road.surfNote||road.note||'El material del camino es orientativo.'
+ }else{titulo='Punto libre';texto='Por aquí también se puede caminar.'}
  const r=docs.filter(q=>q.eye&&q.n<193).map(q=>[q.n,Math.hypot(u-q.eye[0],v-q.eye[2])]).sort((a,b)=>a[1]-b[1])
- let near=lot?.cruce?[136,150,162,190]:[...new Set([...(road?.pics||[]),...r.filter(a=>a[1]<40).map(a=>a[0])])].slice(0,4)
- const memoria=Math.hypot(u-N5.x,v-N5.z)<7?'Recuerdo de campista · N5 y su tablilla. La posición del poste se ha estimado.':Math.hypot(u-587,v-347)<13?'Recuerdo de campista · parque junto al bar. Distribución y orientación aproximadas.':''
- const origen=memoria||(lot?'Vista aérea de 2005 y fotos de calle. Contorno interpretado.':road?'Trazado estimado sobre el vuelo de julio de 2005. La sigla T identifica el dibujo de trabajo.':'Vista aérea de julio de 2005. La aventura, los objetos y sus códigos pertenecen al juego.')
+ const fotos=lot?.cruce?[136,150,162,190]:[...new Set([...(road?.pics||[]),...r.filter(a=>a[1]<40).map(a=>a[0])])].slice(0,4)
+ const memoria=Math.hypot(u-N5.x,v-N5.z)<7?'La tablilla N5 la recuerda un campista. La posición del poste se ha estimado.':Math.hypot(u-587,v-347)<13?'El parque junto al bar lo recuerda un campista. Distribución y orientación aproximadas.':''
+ const origen=memoria||(lot?'Contorno interpretado con la vista aérea de 2005 y fotos de calle.':road?'Trazado estimado sobre el vuelo de julio de 2005. La sigla T identifica el dibujo de trabajo.':'')
  const esCuesta=road?.id==='T18'&&tramoConNombre(road.id,u,v)==='N1'&&mode==='new'&&!lot
- if(esCuesta)info='Desde la salida junto al tobogán azul, la calle de tierra sube hacia las caravanas. El sentido lo recuerda un campista. El desnivel de 1,27 m en 52 m se ha estimado con cotas posteriores al cierre.'
- else if(!lot?.dentro)info+=' '+origen
- let links=near.map(n=>'<a class="spot" href="La Ballena Alegre.html#foto='+n+'" target="_blank" rel="noopener" title="'+photos.find(i=>i.n===n)?.description+'">Foto '+n+' · '+(photos.find(i=>i.n===n)?.year||'archivo')+'</a>').join('')
- d.innerHTML='<small>'+s+'</small><h2>'+title+'</h2><p>'+info+'</p><a class="go" href="La Ballena Alegre.html#paseo='+u.toFixed(2)+','+v.toFixed(2)+'" rel="noopener" target="_blank">Pasear aquí</a>'+(esCuesta?' <a class="go" href="La Ballena Alegre.html#cuesta" rel="noopener" target="_blank">Salir del parque</a>':'')+(links?'<p>'+links+'</p>':'')
+ if(esCuesta){
+  texto='Desde la salida junto al tobogán azul, la calle de tierra sube hacia las caravanas.'
+  nota='El sentido lo recuerda un campista. El desnivel de 1,27 m en 52 m se ha estimado con cotas posteriores al cierre.'
+ }else if(!lot?.dentro)nota=[nota,origen].filter(Boolean).join(' ')
+ ficha({titulo,dato,texto,nota,fotos,ir:['caminar','Pasear aquí','paseo='+u.toFixed(2)+','+v.toFixed(2)],mas:esCuesta&&['parque','Salir del parque','cuesta']})
 }
 function elegirCalle(calle){
- const {placa:{x:u,z:v},codigo}=calle
+ const {x:u,z:v}=calle.placa
  sel={u,v,calle}
- $('streets').value=codigo
  draw();details()
 }
 function pick(u,v){
  if(mode==='new'&&scale>2.65&&u>235.6&&u<254.5&&v>385.33&&v<400.63){
-  modulos.value=String(fichas.findIndex(o=>o[0]===36))
-  modulos.onchange();return
+  elegirFicha(fichas.findIndex(o=>o[0]===36));return
  }
  const data=active()
  const lot=data.lots.find(l=>contiene(l,u,v))
@@ -318,7 +350,6 @@ function pick(u,v){
   return Math.abs(x*q.c+z*q.s)<q.ancho&&t>=q.fondo&&t<=Math.max(q.frente,0)
  })
  sel={u,v,lot,road,unidad}
- $('streets').value=road?.id||''
  draw();details()
 }
 function zoom(n,u=w/2,v=h/2){
@@ -329,45 +360,95 @@ function zoom(n,u=w/2,v=h/2){
 }
 function switchMode(k){
  mode=k
- for(let j of ['new','old','off'])$(j).classList.toggle('active',k===j)
- $('streets').replaceChildren(new Option('Buscar un trazado…',''),...(k==='new'?callesN.map(c=>new Option(c.codigo+' · '+c.lugar,c.codigo)):[]),...active().roads.map(r=>new Option(r.id+' · '+r.name,r.id)))
+ for(const j of ['new','old','off'])$(j).setAttribute('aria-pressed',String(k===j))
+ $('mezcla').hidden=k==='off'
+ listar()
  if(sel)pick(sel.u,sel.v)
- else draw()
+ else{draw();marcar()}
 }
-for(let id of ['new','old','off'])$(id).onclick=()=>switchMode(id)
-$('labels').onchange=draw;$('opacity').oninput=e=>{alpha=e.target.value/100;draw()}
-$('plus').onclick=()=>zoom(1.45);$('minus').onclick=()=>zoom(.69);$('reset').onclick=()=>fit(0)
-;['Conjunto','Entrada','N5','Poniente','Pinar','Levante','Piscinas','Deportes','Playa','N5 → N1','Self-service','Bungalós','Pizzería','Petanca'].forEach((name,i)=>{
- let b=document.createElement('button');b.textContent=name;b.onclick=()=>{if(i===9||i===11||i===12||i===13){$('labels').checked=true;switchMode('new')}fit(i);$('streets').value=''};$('zones').append(b)
-})
-$('streets').onchange=e=>{
- const calle=callesN.find(c=>c.codigo===e.target.value)
+// La lista: primero las calles con nombre, después los aseos y al final los trazados
+const limpio=q=>q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
+function listar(){
+ const filas=[...(mode==='old'?[]:callesN.map(c=>[c.codigo,`<i class="via enye">${c.codigo}</i>`,c.lugar])),
+  ...fichas.map((f,i)=>['f'+i,`<i>${picto(dibujoFicha[i])}</i>`,f[3]]),
+  ...active().roads.map(r=>[r.id,`<i class="via" style="--c:${colors[r.surface]}">${r.id}</i>`,r.name])]
+ $('streets').innerHTML=filas.map(([clave,i,n])=>`<button data-clave="${clave}">${i}<span>${n}</span></button>`).join('')
+ for(const b of $('streets').children)b.onclick=()=>elegir(b.dataset.clave)
+ filtrar()
+}
+function filtrar(){
+ const q=limpio($('buscar').value);let n=0
+ for(const b of $('streets').children)if(!(b.hidden=!limpio(b.textContent).includes(q)))n++
+ $('cuantos').textContent=n
+}
+function marcar(){
+ const clave=sel?.calle?.codigo||(sel?.ficha!=null?'f'+sel.ficha:sel?.road?.id)
+ for(const b of $('streets').children){
+  const si=b.dataset.clave===clave,caja=$('streets');b.classList.toggle('sel',si);b.setAttribute('aria-pressed',String(si))
+  if(si&&!b.hidden&&(b.offsetTop-caja.offsetTop<caja.scrollTop||b.offsetTop-caja.offsetTop+b.offsetHeight>caja.scrollTop+caja.clientHeight))caja.scrollTop=b.offsetTop-caja.offsetTop-caja.clientHeight*.35
+ }
+ for(const b of $('zones').children)b.setAttribute('aria-pressed',String(!sel&&+b.dataset.zona===level))
+}
+function elegir(clave){
+ if(clave[0]==='f')return elegirFicha(+clave.slice(1))
+ const calle=callesN.find(c=>c.codigo===clave)
  if(calle){
   x=calle.placa.x-14;z=calle.placa.z;scale=Math.min(w/82,h/48)
-  $('labels').checked=true;elegirCalle(calle);return
+  nombrar(true);return elegirCalle(calle)
  }
- let a=active().roads.find(r=>r.id===e.target.value);if(!a)return
  if(mode==='off')switchMode('new')
- let xx=a.p.map(p=>p[0]),zz=a.p.map(p=>p[1]),X=Math.min(...xx),Z=Math.min(...zz),W=Math.max(...xx)-X,H=Math.max(...zz)-Z
+ const a=active().roads.find(r=>r.id===clave)
+ const xx=a.p.map(p=>p[0]),zz=a.p.map(p=>p[1]),X=Math.min(...xx),Z=Math.min(...zz),W=Math.max(...xx)-X,H=Math.max(...zz)-Z
  x=X+W/2;z=Z+H/2;scale=Math.min(w/(W+45),h/(H+44))
- let i=Math.floor(a.p.length/2),[u,v]=a.p[i],[r,s]=a.p[i-1]
+ const i=Math.floor(a.p.length/2),[u,v]=a.p[i],[r,s]=a.p[i-1]
  sel={road:a,u:(u+r)/2,v:(v+s)/2}
  draw();details()
 }
+function nombrar(si){nombres=si;$('labels').setAttribute('aria-pressed',String(si));draw()}
+for(const id of ['new','old','off'])$(id).onclick=()=>switchMode(id)
+$('labels').onclick=()=>nombrar(!nombres)
+const mezclar=()=>{alpha=$('opacity').value/100;$('opacity').style.setProperty('--lleno',alpha*100+'%');draw()}
+$('opacity').oninput=mezclar
+$('plus').onclick=()=>zoom(1.45);$('minus').onclick=()=>zoom(.69);$('reset').onclick=()=>fit(0)
+$('buscar').oninput=filtrar
+$('buscar').onkeydown=e=>{
+ if(e.key==='Escape'){$('buscar').value='';filtrar()}
+ if(e.key==='Enter')[...$('streets').children].find(b=>!b.hidden)?.click()
+}
+for(const b of $('zones').children)b.onclick=()=>{const i=+b.dataset.zona;if(i>8&&i!==10){nombres=true;$('labels').setAttribute('aria-pressed','true');if(mode!=='new')switchMode('new')}fit(i)}
 cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.002),e.offsetX,e.offsetY)}
-cv.onpointerdown=e=>{down=[e.offsetX,e.offsetY,x,z];cv.setPointerCapture(e.pointerId)}
-cv.onpointermove=e=>{if(!down)return;x=Math.min(635,Math.max(3,down[2]-(e.offsetX-down[0])/scale));z=Math.min(575,Math.max(-25,down[3]-(e.offsetY-down[1])/scale));draw()}
-cv.onpointercancel=()=>{down=null}
+const dentro=()=>{x=Math.min(635,Math.max(3,x));z=Math.min(575,Math.max(-25,z))}
+const dedos=new Map()
+let pinza=null
+const separacion=()=>{const [[a,b],[c,d]]=dedos.values();return [(a+c)/2,(b+d)/2,Math.max(1,Math.hypot(a-c,b-d))]}
+cv.onpointerdown=e=>{
+ if(dedos.size>1)return
+ dedos.set(e.pointerId,[e.offsetX,e.offsetY]);cv.setPointerCapture(e.pointerId)
+ down=dedos.size===1?[e.offsetX,e.offsetY,x,z]:null
+ if(dedos.size===2){const [a,b,d]=separacion();pinza=[x+(a-w/2)/scale,z+(b-h/2)/scale,d,scale]}
+}
+cv.onpointermove=e=>{
+ if(!dedos.has(e.pointerId))return
+ dedos.set(e.pointerId,[e.offsetX,e.offsetY])
+ if(pinza&&dedos.size===2){
+  // El punto del plano que hay entre los dos dedos no se mueve de ahí
+  const [a,b,d]=separacion()
+  scale=Math.max(base,Math.min(44,pinza[3]*d/pinza[2]));x=pinza[0]-(a-w/2)/scale;z=pinza[1]-(b-h/2)/scale
+ }else if(down){x=down[2]-(e.offsetX-down[0])/scale;z=down[3]-(e.offsetY-down[1])/scale}
+ else return
+ dentro();draw()
+}
+cv.onpointercancel=e=>{dedos.delete(e.pointerId);down=pinza=null}
 cv.onpointerup=e=>{
+ dedos.delete(e.pointerId);pinza=null
  if(down&&Math.hypot(down[0]-e.offsetX,down[1]-e.offsetY)<5){
- let u=x+(e.offsetX-w/2)/scale,v=z+(e.offsetY-h/2)/scale
- const placa=tablillaEn(carteles,e.offsetX,e.offsetY)
- if(placa)elegirCalle(placa)
- else if(u>12&&u<625&&v>-23&&v<577)pick(u,v)
+  const u=x+(e.offsetX-w/2)/scale,v=z+(e.offsetY-h/2)/scale,placa=tablillaEn(carteles,e.offsetX,e.offsetY)
+  if(placa)elegirCalle(placa)
+  else if(u>12&&u<625&&v>-23&&v<577)pick(u,v)
  }
  down=null
 }
-im.onload=draw;im.src='%%FULL%%';switchMode('new');resize()
+im.onload=draw;im.src=$('vuelo').textContent;mezclar();nombrar(true);switchMode('new');resize()
 if(location.hash==='#piscinas')fit(6)
 if(location.hash==='#bungalos')fit(11)
 if(location.hash==='#self')fit(10)
@@ -375,4 +456,5 @@ if(location.hash==='#pizzeria')fit(12)
 if(location.hash==='#petanca')fit(13)
 if(location.hash==='#n5')fit(2)
 if(location.hash==='#calles')fit(9)
+if(location.hash==='#entrada')fit(1)
 document.fonts.ready.then(draw);window.onresize=resize

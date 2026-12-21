@@ -22,6 +22,7 @@ import {partitura,recordarJuego,corte} from './partitura.js'
 import {mesaCinta} from './montaje.js'
 import {cuaderno,familiar,matasellos} from './cuaderno.js'
 import {ilustrarAccion,girar,huecosHUD,rotularSitio,apuntarMeta,velocidad,golpeImpulso,contar,ayudaTeclas} from './hud.js'
+import {contarSitio} from './relato.js'
 import {picto} from './pictos.js'
 import {crearMenu} from './menu.js'
 import {crearFondo} from './fondo.js'
@@ -584,15 +585,6 @@ function atlasPanel(id=closest.id){
  $('moreInfo').onclick=()=>info(selected,()=>atlasPanel(selected))
 }
 // La ficha cuenta el sitio. De dónde sale cada dato y qué es aproximado se lee en su desplegable.
-const APROXIMADO=/aproxim|orientativ|estima|interpret|sugiere|hipótesis|representativ|reconstru|se (ha|han|resume|deduce) |\bno (consta|se conoce|se ha)\b/i
-const PROCEDENCIA=/\b(foto|fotos|fotografía|vuelos?|croquis|campista|panel \d+|plano (mural|del)|planta original|vista antigua|en la \d+)\b/i
-function contarSitio(texto){
- const frases=(texto.match(/[^.!?]+[.!?]+[»)]?/g)||[texto]).map(f=>f.trim())
- let sitio=frases.filter(f=>!APROXIMADO.test(f)&&!PROCEDENCIA.test(f))
- if(!sitio.length)sitio=frases.filter(f=>!APROXIMADO.test(f))
- if(sitio.join(' ').length<40)sitio=frases
- return [sitio.join(' '),frases.filter(f=>!sitio.includes(f)).join(' ')]
-}
 function info(id,desde){
  let o=here(id),r=catalog.filter(i=>o.pics.includes(i.n))
  let msg=task(id)?.[3]||''

@@ -1,13 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Radio Ballena · La Ballena Alegre</title>
-<style>/*STYLE*/
-body{background:linear-gradient(#3f9fe0 0%,#a9dcf5 45%,#fff2c4 62%,#1f7fc0 62%,#16579a)}
-#content .cab{padding-left:18px}
-#costa,#puesta{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-#puesta{background:linear-gradient(#384570,#ba777f 39%,#ffb266 62%,#2a5a94 62%,#16357a);opacity:0;transition:opacity 1.6s}
-body[data-escena=tarde] #puesta,body[data-escena=verbena] #puesta{opacity:1}
-</style></head>
+<!--icono-->
+<title>%%TITULO%% · La Ballena Alegre</title>
+<style>/*STYLE*/</style></head>
 <body><div id="puesta"></div>
 <svg id="costa" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
@@ -23,5 +18,5 @@ body[data-escena=tarde] #puesta,body[data-escena=verbena] #puesta{opacity:1}
 <use href="#gaviota" x="9%" y="32%"/><use href="#gaviota" x="14%" y="29%"/><use href="#gaviota" x="91%" y="39%"/>
 <rect x="0" y="62%" width="100%" height="38%" fill="url(#olas)"/><rect x="0" y="62%" width="100%" height="3" fill="#fff8d5"/>
 </svg>
-<main id="dialog"><div id="tablero"><div id="sheet"><div id="content"></div></div></div></main>
+<main id="dialog"><div id="tablero"><div id="sheet"><a id="close" href="La Ballena Alegre.html" aria-label="Ir al juego"><!--picto:volver--></a><div id="content"></div></div></div></main>
 <script>/*CODE*/</script></body></html>

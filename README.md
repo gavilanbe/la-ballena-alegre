@@ -28,9 +28,9 @@ En la web el vuelo de julio se descarga al consultarlo en el plano o en la ficha
 
 ## Los bolsillos de Anahí · 6.37.0
 
-Pulsa **J** para abrir la mochila. Toca la cinta, la camiseta, la chapa, la bandera, el álbum o el plano. También funcionan **1–5** y **M**. En móvil, toca la mochila pequeña de la cabecera para desplegarla entera.
+Pulsa **J** para abrir la cinta. En la columna de placas están también el plano, el álbum, las chapas, las rutas y la ropa. Funcionan **1–5** y **M**. En móvil, toca el cartel de arriba y elige una placa.
 
-En **Equipo** gira a Anahí con el dedo, el ratón o las flechas. El probador combina la camiseta de rayas, la blusa y el sombrero. Las gafas cambian al bañador. **Deshacer** recupera el conjunto que llevabas al entrar. **T** sigue siendo el cambio rápido. En **Retrato** hay diez expresiones.
+En **Ropa** gira a Anahí con el dedo, el ratón o las flechas. El probador combina la camiseta de rayas, la blusa y el sombrero. Las gafas cambian al bañador. **Deshacer** recupera el conjunto que llevabas al entrar. **T** sigue siendo el cambio rápido. En **Retrato** hay diez expresiones.
 
 El plano muestra 45 vistas de la reconstrucción. Filtra por actividad o guarda lugares con el corazón de cada foto. La distancia es en línea recta. La línea discontinua sigue la red de calles disponible y puede terminar antes de llegar al destino. Amplía con dos dedos o la rueda. La brújula vuelve a Anahí.
 
@@ -92,13 +92,13 @@ Usa **E** o toca el botón para entrar y comprar. **H** abre la cesta y permite 
 
 Viladecans, julio de 2005. Anahí y Mar quieren guardar cinco sonidos del verano en una cinta. Busca la bici, cruza el pinar y llega al escenario para escuchar qué habéis grabado.
 
-[**Conocer a Anahí junto a la torre**](https://gavilanbe.github.io/la-ballena-alegre/#anahi) · Abre **Mochila → Equipo** para cambiar la camiseta de rayas por la blusa marfil o elegir el sombrero de paja. En **Retrato**, pulsa la doble flecha para ver las cinco expresiones nuevas o usa **H** para recorrer los diez gestos y guardar una postal.
+[**Conocer a Anahí junto a la torre**](https://gavilanbe.github.io/la-ballena-alegre/#anahi) · Abre **Ropa** para cambiar la camiseta de rayas por la blusa marfil o elegir el sombrero de paja. En **Retrato** tienes los diez gestos en una tira. Con **H** pasas de uno a otro.
 
 [**Encontrar a Mar en el parque**](https://gavilanbe.github.io/la-ballena-alegre/#mar) · Habla con ella y elige una respuesta. Pulsa **P** para ir juntas a la plaza. Con **O** puedes parar o retomar el paso. Al volver, inicia vuestro saludo con **H**. Tras grabar el parque, podéis escuchar la toma juntas. En [la orilla](https://gavilanbe.github.io/la-ballena-alegre/#mar=orilla) podrás guardar una postal.
 
 ## Cómo jugar
 
-Muévete con WASD o las flechas. Mantén X para pasear o Mayús para correr. Anahí adapta los pasos al asfalto, a la tierra de N5, a la arena y a la pendiente de Poniente. Arrastra para girar la cámara, pulsa E para interactuar y Z para cambiar de acción. Usa J para abrir la mochila y R para subir a la bici cuando la encuentres. En móvil, usa la palanca y los botones de la pantalla.
+Muévete con WASD o las flechas. Mantén X para pasear o Mayús para correr. Anahí adapta los pasos al asfalto, a la tierra de N5, a la arena y a la pendiente de Poniente. Arrastra para girar la cámara, pulsa E para interactuar y Z para cambiar de acción. Usa J para abrir la cinta y las demás secciones y R para subir a la bici cuando la encuentres. En móvil, usa la palanca y los botones de la pantalla.
 
 En la [calle de los contenedores](https://gavilanbe.github.io/la-ballena-alegre/#self=calle) busca el letrero [SELF-SERVICE](https://gavilanbe.github.io/la-ballena-alegre/#self). Coge una bandeja, elige los platos con 1 y 2 o tocando el menú y busca mesa. El [bar de Poniente](https://gavilanbe.github.io/la-ballena-alegre/#self=bar) abre hacia la terraza. [Doce vistas del antes y el después](https://gavilanbe.github.io/la-ballena-alegre/self-service.html) permiten comparar las dos versiones.
 
@@ -114,7 +114,7 @@ Las fichas del archivo enlazan las fotografías de sus autores, entre ellas la [
 
 Abre **Radio Ballena** con **N**. En **Efectos** puedes escuchar las voces de los amigos y los objetos por separado. El control **Voces** ajusta los gestos vocales y la respiración sin cambiar la música ni los pasos.
 
-[**Hacer una postal con Mar**](https://gavilanbe.github.io/la-ballena-alegre/#postal) · En la orilla pulsa **P** o toca **Postal**. Anahí y Mar miran a cámara a la de tres. Espera un segundo más para ver cómo se ríen. Puedes elegir una de las fotos, guardar las dos en una tira o repetir. Desde el paseo, abre **Mochila → Álbum → Primera fila → Postal con Mar**.
+[**Hacer una postal con Mar**](https://gavilanbe.github.io/la-ballena-alegre/#postal) · En la orilla pulsa **P** o toca **Postal**. Anahí y Mar miran a cámara a la de tres. Espera un segundo más para ver cómo se ríen. Puedes elegir una de las fotos, guardar las dos en una tira o repetir. Desde el paseo, abre **Álbum → Primera fila → Postal con Mar**.
 
 [**Seguir el pan hasta N5**](https://gavilanbe.github.io/la-ballena-alegre/#rutina=pan) · En un verano nuevo, sigue a Àlex desde el súper. Mira qué queda en [la mesa](https://gavilanbe.github.io/la-ballena-alegre/#rutina=mesa) después de grabar otro sonido. La partida recuerda el pan y la colada de Dani.
 
@@ -128,7 +128,7 @@ Con Node.js 22, ejecuta `npm ci` y `npm run build`. Sirve `dist/` por HTTP para 
 
 Anahí elige el pie de apoyo al bajar de la bici, toma impulso en la pared de la piscina y se asoma por la ventana de la casita de Levante. Ejecuta `npm run actividades` para repetir los trayectos y comprobar los apoyos y las salidas.
 
-En Pausa → A tu manera, Cámara tranquila mantiene el plano de las amigas durante el baile. Se activa al detectar la preferencia del sistema para reducir el movimiento y se puede cambiar a mano. Ampliar textos también se aplica a los diálogos. Activa Mostrar FPS para leer el pico de tiempo desde que arrancaste el indicador.
+En **Ajustes**, la cámara **Tranquila** mantiene el plano de las amigas durante el baile. Se activa al detectar la preferencia del sistema para reducir el movimiento y se puede cambiar a mano. **Textos grandes** también se aplica a los diálogos. Activa **Medidor** para leer el pico de tiempo desde que arrancaste el indicador.
 
 `npm run referencia` comprueba los apoyos de cada pie a 30, 60 y 120 Hz, el regreso de una pausa y la lectura de las charlas en seis formatos. Deja 45 vistas de ropa y 27 fotogramas de la ruta en `qa/referencia`. También mide la plaza y la verbena con el reloj de pantalla. La prueba táctil usa el navegador de escritorio en emulación. Para exigir el presupuesto de fotogramas en la máquina de referencia usa `node prueba-presupuesto.cjs --exigir`.
 

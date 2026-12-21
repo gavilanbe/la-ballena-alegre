@@ -26,7 +26,8 @@ const url=n=>pathToFileURL(path.resolve(dir,n+'.html')).href
     await p.locator('nav button').nth(j).click()
     for(const k of ['antes','ahora']){
      await p.click('#'+k)
-     assert.equal(await p.locator('#foto').evaluate(async img=>{await img.decode();return img.naturalWidth}),1440)
+     assert.equal(await p.locator('#'+k).getAttribute('aria-pressed'),'true')
+     assert.equal(await p.locator(k==='antes'?'#previa':'#foto').evaluate(async img=>{await img.decode();return img.naturalWidth}),1440)
     }
    }
    await p.locator('nav button').first().click()

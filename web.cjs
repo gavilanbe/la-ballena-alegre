@@ -35,10 +35,8 @@ const juego=pistas(contenido.replace(aerea,'archivo/vuelo.jpg'))
  }).replace('<title>',tarjeta+'\n<title>')
 if(juego.includes('id="bso-pasos">')||!juego.includes('data-audio="banco/pasos.mp3"')||!juego.includes('archivo/67.jpg'))throw Error('Revisar el catálogo y el sonido')
 publicar('index.html',juego)
-publicar('supermercado.html',leer('El supermercado de La Ballena.html').replace('Ir al supermercado.html','./#super'))
-publicar('radio.html',pistas(leer('Radio Ballena.html')))
-for(const [f,d] of [['El self-service de Poniente','self-service'],['Plano de calles y parcelas','plano']]){
- publicar(d+'.html',leer(f+'.html').replaceAll('La Ballena Alegre.html#','./#').replaceAll('Plano de calles y parcelas.html','plano.html'))
+for(const [f,d] of [['El supermercado de La Ballena','supermercado'],['El self-service de Poniente','self-service'],['Plano de calles y parcelas','plano'],['Radio Ballena','radio']]){
+ publicar(d+'.html',pistas(leer(f+'.html')).replaceAll('La Ballena Alegre.html','./').replaceAll('Plano de calles y parcelas.html','plano.html'))
 }
 publicar('.nojekyll','')
 console.log('Portada y juego en dist/index.html · '+Buffer.byteLength(juego)+' bytes')

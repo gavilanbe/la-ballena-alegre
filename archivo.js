@@ -2,6 +2,7 @@ import fotos from './catalog.json'
 import fichas from './comparaciones.json'
 import {picto} from './pictos.js'
 import {mando} from './panel.js'
+import {montarCortina,tirador,cercanas} from './cortina.js'
 import {$} from './ui.js'
 
 // La foto y el juego, una encima del otro y con una cortinilla para compararlos.
@@ -13,13 +14,12 @@ export function abrirArchivo({sheet,render,walk,cerrar,numero,local}){
  sheet('comparar',`<h2>Comparar fotos</h2><b data-cab id="cuenta"></b><div id="paginas"><div class="vitrina deArchivo" id="archivo">
   <div class="filtrosFoto" role="group" aria-label="Fotos">${filtros.filter(f=>f[0]!=='area'||local).map(([k,p,n])=>`<button data-filtro="${k}"><i>${picto(p)}</i><span>${n}</span></button>`).join('')}</div>
   <div class="cortina"><div class="lienzo"><canvas id="replica" width="1120" height="840"></canvas><div id="front"></div><span id="from"></span><span id="vers">El juego</span>
-   <div class="tirador"><i>${picto('flecha')}${picto('flecha')}</i></div><input id="corte" type="range" min="0" max="100" step=".1" aria-label="Cortinilla entre la foto y el juego"></div></div>
+   ${tirador('Cortinilla entre la foto y el juego')}</div></div>
   <div class="carretilla"><button id="anterior" aria-label="Anterior">${picto('volver')}</button><div id="tiraFotos"></div><button id="siguiente" aria-label="Siguiente">${picto('flecha')}</button></div>
   <input type="hidden" id="which"></div>
   <aside id="ficha" class="ficha" aria-live="polite"></aside></div>`)
  let subset=docs,i=0
  const anterior=r=>$('archivo-'+r.n)?.textContent
- const cortar=v=>{corte=v;$('archivo').style.setProperty('--x',v+'%')}
  function fuente(r){
   const host=$('front');host.replaceChildren()
   const hay=anterior(r)
@@ -34,11 +34,11 @@ export function abrirArchivo({sheet,render,walk,cerrar,numero,local}){
   im.src=real?r.url:hay;host.append(im)
  }
  function tira(){
-  const n=subset.length,ver=Math.min(9,n),desde=Math.max(0,Math.min(n-ver,i-(ver>>1)))
+  const n=subset.length,cerca=cercanas(i,n),ver=Math.min(9,n),desde=Math.max(0,Math.min(n-ver,i-(ver>>1)))
   $('tiraFotos').replaceChildren(...subset.slice(desde,desde+ver).map((r,j)=>{
    const b=document.createElement('button'),hay=anterior(r)
    b.setAttribute('aria-pressed',String(desde+j===i));b.setAttribute('aria-label',r.description);b.onclick=()=>show(desde+j)
-   b.classList.toggle('lejos',Math.abs(desde+j-i)>2)
+   b.classList.toggle('lejos',!cerca(desde+j))
    if(hay){const im=new Image();im.alt='';im.decoding='async';im.src=hay;b.append(im)}else b.innerHTML=picto('camara')
    return b
   }))
@@ -64,11 +64,7 @@ export function abrirArchivo({sheet,render,walk,cerrar,numero,local}){
   show(Math.max(0,subset.findIndex(r=>r.n===n)))
  }
  for(const b of document.querySelectorAll('[data-filtro]'))b.onclick=()=>filtrar(b.dataset.filtro,elegida)
- $('corte').value=corte;cortar(corte)
- $('corte').oninput=e=>cortar(+e.target.value)
- const lienzo=document.querySelector('.lienzo'),llevar=e=>{const b=lienzo.getBoundingClientRect(),v=Math.min(100,Math.max(0,(e.clientX-b.left)/b.width*100));$('corte').value=v;cortar(v)}
- lienzo.onpointerdown=e=>{lienzo.setPointerCapture(e.pointerId);llevar(e);lienzo.onpointermove=llevar}
- lienzo.onpointerup=lienzo.onlostpointercapture=()=>lienzo.onpointermove=null
+ montarCortina($('archivo'),corte,v=>corte=v)
  $('anterior').onclick=()=>show(i-1);$('siguiente').onclick=()=>show(i+1)
  filtrar(local?'area':'all',numero??elegida)
  return e=>{
