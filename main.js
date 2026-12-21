@@ -20,6 +20,8 @@ import {mesaCinta} from './montaje.js'
 import {cuaderno,franjas,sello,familiar,escalas} from './cuaderno.js'
 import {ilustrarAccion,girar,huecosHUD,rotularSitio,apuntarMeta,velocidad,golpeImpulso,contar,ayudaTeclas} from './hud.js'
 import {picto} from './pictos.js'
+import {crearMenu} from './menu.js'
+import {crearFondo} from './fondo.js'
 import {cota,pendiente as rasanteEn} from './relieve.js'
 import * as paseo from './paseo.js'
 import {sitios,deFila,invitados,paraContar,sonidoParque,posdata} from './historias.js'
@@ -295,7 +297,7 @@ function abrirMusica(){
  audio.radio(true)
 }
 function anularZ(){clearTimeout(pulsoZ);pulsoZ=0}
-let quitarProbador,quitarBici
+let quitarProbador,quitarBici,menu,fondo,vieneDelMenu=false
 function close(silencio=false){
  quitarProbador?.();quitarProbador=null;quitarBici?.();quitarBici=null
  mapUI?.destroy?.()
@@ -307,12 +309,49 @@ function close(silencio=false){
   limpiarRadio?.();limpiarRadio=null;audio.radio(false)
   if(!started&&tour<0)audio.activar(false)
  }else if(silencio!==true&&started&&panel&&panel!=='final')audio.fx('close')
- ritmo?.reiniciar();panel='';$('dialog').hidden=true;mapUI=null;keys={};space=false;stick.x=stick.y=0;$('pad').firstElementChild.style.transform='';document.activeElement?.blur()
+ if(silencio!==true)vieneDelMenu=false
+ const nitido=panel==='menu';menu?.cerrar()
+ ritmo?.reiniciar();panel='';delete document.body.dataset.panel;$('dialog').hidden=true;mapUI=null;if(nitido)resize();keys={};space=false;stick.x=stick.y=0;$('pad').firstElementChild.style.transform='';document.activeElement?.blur()
+}
+// Una foto borrosa del camping, sin el cartel ni Anahí del menú por medio.
+function velar(previo){if(fondo&&!previo)fondo.capturar(scene,camera)}
+const elMenu=()=>{
+ const o=historia&&!partida.fin?objetivo():null,luz=dusk?'atardecer':'sol'
+ const dibujo=Array.isArray(foco||pendiente())?{0:'bici',2:'campana',23:'columpio',31:'tobogan',32:'concha',22:'baile'}[(foco||pendiente())[0]]:'cinta'
+ return {
+  sitio:$('location').textContent,
+  meta:o?{picto:dibujo||'bandera',texto:o.nombre,dato:'a '+Math.round(hypot(o.x-p.x,o.z-p.z))+' m'}:{picto:historia?'nota':'caminar',texto:historia?'La cinta de Mar':partida.iniciada?'Seguir el verano':'Empezar el verano',dato:''},
+  cinta:{dato:partida.sonidos.length+'/5'},album:{dato:stampCount()+'/'+tasks.length},chapas:{dato:chapas()+'/28'},
+  luz:{picto:luz,texto:dusk?'Tarde':'Día'},sonido:{picto:prefs.sound?'sonido':'mudo',texto:prefs.sound?'Sonido':'Silencio'}
+ }
+}
+function abrirMenu(){
+ if(!started||mode||carrera||tour>=0)return
+ velar(panel);close(true);audio.pararBici();panel=document.body.dataset.panel='menu';vieneDelMenu=false
+ resize();menu.abrir(elMenu(),dusk);audio.fx('chapa')
+ menu.fotograma(0,.001)
+}
+const destinos={
+ volver:()=>close(),
+ meta(){if(!historia)return comenzar();if(partida.fin)return album(0);close();if(!foco)foco=null;guide=0;now=0;recentrar=-10;const q=targetForGuide();if(q)yaw=atan2(q.x-p.x,q.z-p.z)},
+ plano:()=>atlasPanel(),cinta:()=>album(0),ropa:()=>album(1),chapas:()=>album(2),rutas:()=>album(3),album:()=>album(4),
+ camara(){close();openCamera(1)},radio:()=>abrirMusica(),ayuda:()=>help(),ajustes:()=>opcionesBrisa.ajustar(),partida:()=>copias(),portada:()=>salirAPortada()
+}
+function elegirEnMenu(id){
+ if(id==='sonido'){sound();return menu.poner(elMenu())}
+ if(id==='luz'){
+  light();menu.luz(dusk);menu.poner(elMenu())
+  // La luz cambia también detrás del cartel
+  day=dusk;updateWorld(t,0,day,p,prefs.eco);fondo.capturar(scene,camera);return
+ }
+ const ir=()=>{if(panel!=='menu')return;destinos[id]();if(panel&&panel!=='menu')vieneDelMenu=true}
+ if(prefs.quieto||DEBUG&&location.search.includes('still'))ir()
+ else setTimeout(ir,85)
 }
 function sheet(id,html,wide=false){
  const previo=panel
  const altura=previo==='album'&&id==='album'&&$('content').querySelector('[data-tab][aria-pressed=true]')?.dataset.tab===String(pagina)?$('paginas').scrollTop:0
- close(true);audio?.pararBici();panel=id;$('dialog').dataset.panel=id;$('sheet').classList.toggle('wide',wide);$('content').innerHTML=html;$('dialog').hidden=false;$('content').classList.remove('verLona');cuaderno(id,prefs);$('content').scrollTop=0
+ velar(previo);close(true);audio?.pararBici();panel=document.body.dataset.panel=id;fondo?.pintar();$('dialog').dataset.panel=id;$('sheet').classList.toggle('wide',wide);$('content').innerHTML=html;$('dialog').hidden=false;$('content').classList.remove('verLona');cuaderno(id,prefs);$('content').scrollTop=0
  aparicion(id,previo,prefs)
  if(id==='album'&&altura)requestAnimationFrame(()=>{if(panel==='album')$('paginas').scrollTop=altura})
  if(started&&id!=='radio'&&id!=='final')audio.fx(id==='album'?(previo==='album'?'broche':'cremallera'):id==='map'?'plegar':'open')
@@ -1715,7 +1754,15 @@ function help(){
  $('toggleV').onclick=()=>{toggleV();if(!started)start(19);else close()}
  $('openM').onclick=()=>atlasPanel()
  $('miPartida').onclick=copias;$('source').onclick=credits;$('abreRadio').onclick=abrirMusica
- if(started)$('door').onclick=()=>{guardarPos();historia=false;montar(false);exitCamera();resetActions();close();started=false;document.body.classList.remove('playing');$('controls').hidden=true;$('title').hidden=false;biciSuelo.visible=false;audio.activar(false);toast('');refresh();actualizarHUD()}
+ if(started)$('door').onclick=salirAPortada
+}
+// La flecha blanca barre la pantalla igual que al entrar.
+function salirAPortada(){
+ cambiarEscena(()=>{
+  guardarPos();historia=false;montar(false);exitCamera();resetActions();close();started=false
+  document.body.classList.remove('playing');$('controls').hidden=true;$('title').hidden=false;biciSuelo.visible=false
+  audio.activar(false);toast('');refresh();actualizarHUD();resize();entrada.mostrar(true,false);tick(.001)
+ },prefs.quieto||DEBUG&&location.search.includes('still'))
 }
 function credits(){
  sheet('sources','<small>Historial de la reconstrucción</small><h2>Viladecans, julio de 2005</h2><p>El trazado combina el '+link('https://visors.icgc.cat/fototeca/','vuelo 2005134 del ICGC')+' del 3 de julio, el '+link('https://www.flickr.com/photos/oele/387185793/','panel de recepción')+' del 21 de julio y el '+link('https://web.archive.org/web/20011220083705id_/http://ballena-alegre.com:80/ballena1/imagen/mapa.jpg','plano de servicios')+'. Las proporciones se apoyan en el '+link('https://dau.url.edu/bitstream/handle/20.500.14342/2714/Luna-Martich-MPIA.pdf?isAllowed=y&sequence=5','estudio de Ariana Luna Martich')+'.</p><p>El mapa incluye un mosaico adaptado de los fotogramas del ICGC. Se ha girado el plano para dejar el mar abajo. Hay errores de ajuste de varios metros. '+link('https://www.icgc.cat/es/Ayuda/Aviso-legal','Condiciones de uso')+'.</p><p>Las fotos de '+link('https://www.flickr.com/photos/oele/albums/72157594532391737/','oeleboele')+' y Joep van de Sanden se enlazan desde cada lugar. El archivo de la antigua web ayudó a identificar los alojamientos y sus plantas.</p><h3>Qué se ha interpretado</h3><p>Un campista recuerda el camino de tierra de N5, la flecha azul con letras blancas y los setos que separaban las parcelas de la avenida. La posición de los huecos bajo las copas está estimada. El perfil y la posición del poste se han estimado a partir de la '+link('https://www.flickr.com/photos/oele/387182465/','tablilla D de la foto 106')+'. El campista sitúa N1 frente al parque y recuerda el orden de N5 a N1. La correspondencia de N4, N3 y N2 con los ramales intermedios es una hipótesis. Se desconoce la numeración de las parcelas. De los '+roads.length+' trazados, '+roads.filter(r=>r.surface==='dudoso').length+' tienen firme incierto. Se han aproximado alturas, edificios, mobiliario, distribución interior, setos, pinos y vehículos.</p><p>Los personajes, las conversaciones, los juegos y los sonidos son originales. El camping se presenta con ambiente de verano aunque el día del vuelo muchas parcelas estaban vacías.</p><button class="cream" id="back">Volver</button>')
@@ -2881,7 +2928,7 @@ function snapshot(){
 }
 function resize(){
  // La portada se mueve poco: admite más definición para que el cartel sea nítido.
- const w=innerWidth,h=innerHeight,cartel=!started&&tour<0,[tope,area]=cartel?[2.2,3.3e6]:prefs.eco?[1,750000]:[1.64,2950000]
+ const w=innerWidth,h=innerHeight,cartel=!started&&tour<0||panel==='menu',[tope,area]=cartel?[2.2,3.3e6]:prefs.eco?[1,750000]:[1.64,2950000]
  const r=Math.min(tope,devicePixelRatio||1.25,Math.sqrt(area/(w*h)))
  const factor=ritmo?.factor??1
  // Evita invalidar los dos búferes al volver a aplicar el mismo tamaño.
@@ -2889,6 +2936,7 @@ function resize(){
   renderer.setDrawingBufferSize(w,h,r*factor)
  if(mode===5&&camera.aspect!==w/h)orbit=clamp(orbit*distanciaPlaca(w/h)/distanciaPlaca(camera.aspect),.47,7)
  camera.aspect=w/h;camera.updateProjectionMatrix()
+ if(panel&&panel!=='menu')fondo?.pintar()
  if(mapUI)requestAnimationFrame(mapUI.draw)
  if(panel==='album'&&$('content').classList.contains('verLona')&&!matchMedia('(max-width:920px) and (min-height:546px)').matches)$('verLona').click()
 }
@@ -2905,12 +2953,13 @@ function pintarAltavoz(){
 function sound(){audio.interruptor();$('altavozFin')?.dispatchEvent(new Event('actualizar'))}
 function light(){if(historia)partida.luzManual=true;dusk=1-dusk;guardarPos();refresh();if(started)audio.ir(p.x,p.z,dusk)}
 function back(){
- if(panel)close()
+ if(panel&&panel!=='menu'&&vieneDelMenu)abrirMenu()
+ else if(panel)close()
  else if(carrera)pararRuta()
  else if(mode)exitCamera()
  else if(active)resetActions()
  else if(juntoAMar.activo)juntoAMar.fin()
- else help()
+ else abrirMenu()
 }
 import {abrirArchivo} from './archivo.js'
 let teclaArchivo
@@ -2966,7 +3015,7 @@ function inputs(){
  // En las pruebas a fotograma parado no hay cortinilla que esperar.
  const saltarPaso=()=>prefs.quieto||DEBUG&&location.search.includes('still')
  const partir=()=>{audio.activar(prefs.sound);cambiarEscena(comenzar,saltarPaso())}
- click('start',partir);click('how',help);click('close',close);click('more',help)
+ click('start',partir);click('how',help);click('close',close);click('more',abrirMenu)
  click('introMap',()=>{historia=false;atlasPanel(prefs.last)});click('mini',()=>atlasPanel())
  click('luzTitulo',light);click('sonidoTitulo',sound);click('goal',()=>{if(volverN5())return ubicacionMar();if(carrera)return pararRuta();if(guide||foco){guide=0;foco=null;now=0;return}album(0)})
  click('cam',()=>openCamera(1));click('angle',()=>openCamera(mode>=5||mode===3&&closest.id!==19||mode===4?1:mode+1))
@@ -3053,6 +3102,12 @@ function inputs(){
  if(['radio','album','estudio','concierto','pieza','final','caraB'].includes(panel)&&k==='KeyB'){sound();return}
  if(panel==='carta'&&(k==='Enter'||k==='Space'))return close()
  if(panel==='concierto'){opMusical?.tecla(k);return}
+ if(panel==='menu'){
+  if(menu.tecla(k))return
+  if(k==='KeyJ'||k==='KeyB'||k==='KeyL'){k==='KeyJ'?album():elegirEnMenu(k==='KeyB'?'sonido':'luz');return}
+  if(k==='KeyM')destinos.plano()
+  return
+ }
  if(panel){if(k==='KeyJ'&&(panel==='album'||panel==='pieza'||panel==='estudio')||k==='KeyM'&&panel==='map'||k==='KeyI'&&panel==='info')close();return}
  if(!mode&&k==='KeyF'){comparar();return}
  if(k==='KeyB')sound()
@@ -3368,6 +3423,7 @@ function tick(delta,skip=false){
 let proximaRadio=0
 function frame(ms){
  if(last===Infinity)return
+ if(panel==='menu'){menu.fotograma(ms);last=0;requestAnimationFrame(frame);return}
  if(panel==='radio'&&ms>=proximaRadio){audio.sala(ms*.001);proximaRadio=ms+99}
  if(document.hidden||panel){last=0;requestAnimationFrame(frame);return}
  // En pantallas de 90, 120 y 144 Hz se aprovecha cada
@@ -3582,11 +3638,13 @@ function* init(){
   cobrar:punto=>irSuper('caja',punto,true),
   comer:()=>ejecutar({type:'ice',pose:'ice',rumbo:bearing,label:'Tomar el polo'})})
  gameItems();prepararVerano()
+ fondo=crearFondo(renderer)
+ menu=crearMenu({renderer,fondo,sonar:id=>audio.fx(id),quieto:()=>!!prefs.quieto||matchMedia('(prefers-reduced-motion: reduce)').matches,traje:()=>({agua:banador,blusa:!!prefs.blusa,sombrero:!!prefs.sombrero}),elegir:elegirEnMenu})
  entrada=crearPortada({scene,camera,renderer,floorAt,sonar:id=>audio.fx(id),quieto:()=>!!prefs.quieto})
  entrada.mostrar(true,DEBUG&&location.search.includes('still')?true:'espera');refresh()
  yield [94,'¡Ya se ve la torre!']
  inputs();tick(.001);entrarDesdePlano()
- if(DEBUG)window.test={get portada(){return entrada},cuadro:tick,mercado,rutaSuper,postalOrilla,apoyos,servicio,mar,amigas,juntoAMar,visitar,audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=enAgua(p);bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
+ if(DEBUG)window.test={get portada(){return entrada},cuadro:tick,abrirMenu,cuadroMenu:(dt=1/30,n=1)=>{for(let i=0;i<n;i++)menu.fotograma(0,dt)},get menu(){return menu},mercado,rutaSuper,postalOrilla,apoyos,servicio,mar,amigas,juntoAMar,visitar,audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=enAgua(p);bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
  if(!DEBUG||!location.search.includes('still'))requestAnimationFrame(frame)
 }
 // Dejar pintar entre lotes costosos sin añadir tiempo mínimo de espera.

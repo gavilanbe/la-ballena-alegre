@@ -9,6 +9,12 @@
 #cover{position:absolute;inset:0;left:0;top:0;transform:none;width:auto;display:block;font-size:16px;pointer-events:none}
 #title #cover button{position:absolute;left:0;top:0;margin:0;padding:0;border:0;border-radius:4px;background:none;box-shadow:none;opacity:0;font-size:12px;pointer-events:auto;cursor:pointer;overflow:hidden}
 body:not(.playing):not(.tour) #top{display:none}
+/* Con un panel abierto solo se ve el panel: lo de jugar vuelve al cerrarlo */
+body[data-panel] :is(#controls,#top,#title,#visit,#stats){visibility:hidden}
+body[data-panel] #controls :is(#contador,#helpkeys,#efecto){visibility:hidden;transition:none}
+#menu{position:absolute;inset:0;z-index:5}
+#menu[hidden]{display:none}
+#menu button{position:absolute;left:0;top:0;padding:0;border-radius:4px;opacity:0;font-size:12px;overflow:hidden}
 #paso{position:fixed;inset:0;z-index:60;overflow:hidden;pointer-events:none}
 #paso>div{--p:54vh;position:absolute;top:0;height:100%;left:calc(-3vw - var(--p));width:calc(106vw + 2*var(--p));background:var(--amarillo);display:grid;place-items:center;clip-path:polygon(0 0,calc(100% - var(--p)) 0,100% 50%,calc(100% - var(--p)) 100%,0 100%,var(--p) 50%);will-change:transform}
 #paso>div:before{content:'';position:absolute;inset:2.6vh 5vh;background:var(--chapa);clip-path:polygon(0 0,calc(100% - var(--p)) 0,100% 50%,calc(100% - var(--p)) 100%,0 100%,var(--p) 50%)}
