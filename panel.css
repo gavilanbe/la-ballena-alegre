@@ -65,9 +65,10 @@ input[type=range]::-moz-range-thumb{width:16px;height:24px;border:4px solid var(
 #secciones button[aria-pressed=true]{--chapa:var(--azul);color:#fff}
 
 /* Secciones: la colección a un lado y la ficha de lo elegido al otro */
-#dialog:is([data-panel=map],[data-panel=album]) #sheet{width:min(1160px,calc(100vw - 172px));height:min(752px,calc(100dvh - 54px))}
-#dialog:is([data-panel=map],[data-panel=album]) #content{display:flex;flex-direction:column;padding:0;overflow:hidden}
-#dialog:is([data-panel=map],[data-panel=album]) .cab{flex:none;margin:0}
+#dialog.grande #sheet{width:min(1160px,calc(100vw - 172px));height:min(752px,calc(100dvh - 54px))}
+@media(min-width:761px){#dialog.grande:not(.conSecciones) #sheet{width:min(1220px,calc(100vw - 60px))}}
+#dialog.grande #content{display:flex;flex-direction:column;padding:0;overflow:hidden}
+#dialog.grande .cab{flex:none;margin:0}
 #paginas,.atlas{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 338px;min-height:0}
 .vitrina{position:relative;min-width:0;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#0005 transparent}
 .ficha{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto;background:#fdfcf5;box-shadow:-3px 0 0 #0a1a2b1f;scrollbar-width:thin;z-index:1}
@@ -297,12 +298,12 @@ input[type=range]::-moz-range-thumb{width:16px;height:24px;border:4px solid var(
  .cab{min-height:58px;margin:0 -17px 17px;padding:6px 10px 7px 72px;gap:9px}
  .cab>i{width:32px}
  .cab>small{display:none}
- .cab>b[data-cab]{font-size:20px;padding:5px 11px 6px}
+ .cab>b[data-cab]{font-size:18px;padding:5px 9px 6px;white-space:nowrap}
  #close{left:9px;top:8px;width:51px;height:42px}
- #dialog:is([data-panel=map],[data-panel=album]){padding:0;background:var(--marino)}
- #dialog:is([data-panel=map],[data-panel=album]) #tablero{flex-direction:column-reverse;height:100%;gap:0;padding-top:env(safe-area-inset-top)}
- #dialog:is([data-panel=map],[data-panel=album]) #sheet{width:100%;height:auto;flex:1;border:0;border-radius:0;box-shadow:none}
- #dialog:is([data-panel=map],[data-panel=album]) #content{border-radius:0}
+ #dialog.grande{padding:0;background:var(--marino)}
+ #dialog.grande #tablero{flex-direction:column-reverse;height:100%;gap:0;padding-top:env(safe-area-inset-top)}
+ #dialog.grande #sheet{width:100%;height:auto;flex:1;border:0;border-radius:0;box-shadow:none}
+ #dialog.grande #content{border-radius:0}
  #secciones{flex-direction:row;width:100%;gap:4px;padding:5px 5px max(5px,env(safe-area-inset-bottom));border-radius:0;box-shadow:inset 0 1.5px 0 #ffeb85;z-index:3}
  #secciones button{height:60px;gap:1px;padding:3px 0 4px;font-size:12px}
  #secciones i{width:34px}
@@ -409,7 +410,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:24px;border:4px solid var(
  #secciones{width:52px;gap:4px;padding:4px}
  #secciones button span{display:none}
  #secciones i{width:34px}
- #dialog:is([data-panel=map],[data-panel=album]) #sheet{width:calc(100vw - 100px);height:calc(100dvh - 24px)}
+ #dialog.grande #sheet{width:calc(100vw - 100px);height:calc(100dvh - 24px)}
+ #dialog.grande:not(.conSecciones) #sheet{width:calc(100vw - 40px)}
  #paginas,.atlas{grid-template-columns:minmax(0,1fr) 270px}
  .arte{height:92px}
  .arte>.ventana~.recorte{width:58px}

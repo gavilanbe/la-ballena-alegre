@@ -57,35 +57,32 @@
 </div>
 <nav id="menu" aria-label="Menú" hidden></nav>
 <div id="photo" hidden>
- <div class="finder"></div>
- <div id="opFoto"><button id="aspecto">Formato libre</button><button id="capaFoto"></button><button id="pieFoto"></button><button id="discoFoto" hidden></button><div id="estiloFoto" role="group" aria-label="Ropa de Anahí" hidden></div></div>
- <div id="gestos" role="group" aria-label="Expresión para la postal · H" hidden>
-   <button data-gesto="sonrisa" aria-pressed="true">Sonrisa</button>
-   <button data-gesto="saludo" aria-pressed="false">Saludo</button>
-   <button data-gesto="guino" aria-pressed="false">Guiño</button>
-   <button data-gesto="risa" aria-pressed="false">Risa</button>
-   <button data-gesto="calma" aria-pressed="false">Calma</button>
-   <button data-gesto="curiosa" aria-pressed="false" hidden>Curiosa</button>
-   <button data-gesto="atenta" aria-pressed="false" hidden>Atenta</button>
-   <button data-gesto="asombro" aria-pressed="false" hidden>Asombro</button>
-   <button data-gesto="orgullo" aria-pressed="false" hidden>Orgullo</button>
-   <button data-gesto="nostalgia" aria-pressed="false" hidden>Añoranza</button>
-   <button id="masGestos" aria-label="Más gestos" title="Más gestos · H">
-    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg>
-   </button>
+ <div class="finder" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ <button class="volverAca" id="exitPhoto" title="Volver · Esc" aria-label="Volver"><!--picto:volver--></button>
+ <div id="opFoto">
+  <button id="aspecto" title="Formato"><i></i><span></span></button>
+  <button id="capaFoto" title="Objetos del juego"><i><!--picto:chapa--></i><span></span></button>
+  <button id="pieFoto" title="Lugar y fecha"><i><!--picto:carta--></i><span></span></button>
+  <button id="discoFoto" hidden><i><!--picto:cinta--></i><span>Carátula</span></button>
+  <div id="estiloFoto" role="group" aria-label="Ropa de Anahí" hidden></div>
  </div>
- <div id="photobar" class="row">
- <button class="round" id="less" aria-label="Alejar"><i data-icon="minus"></i></button>
- <button class="round" id="plus" aria-label="Acercar"><i data-icon="plus"></i></button>
- <button class="cream" id="angle"></button>
- <button id="snap" class="primary"><i data-icon="cam"></i> Guardar</button>
- <button class="round" id="exitPhoto" title="Volver"><i data-icon="x"></i></button>
+ <div class="disparador">
+  <div id="gestos" role="group" aria-label="Expresión para la postal · H" hidden><button data-gesto="sonrisa" aria-pressed="true">Sonrisa</button><button data-gesto="saludo" aria-pressed="false">Saludo</button><button data-gesto="guino" aria-pressed="false">Guiño</button><button data-gesto="risa" aria-pressed="false">Risa</button><button data-gesto="calma" aria-pressed="false">Calma</button><button data-gesto="curiosa" aria-pressed="false">Curiosa</button><button data-gesto="atenta" aria-pressed="false">Atenta</button><button data-gesto="asombro" aria-pressed="false">Asombro</button><button data-gesto="orgullo" aria-pressed="false">Orgullo</button><button data-gesto="nostalgia" aria-pressed="false">Añoranza</button></div>
+  <div id="photobar">
+   <span><button id="less" title="Alejar" aria-label="Alejar"><!--picto:menos--></button><button id="plus" title="Acercar" aria-label="Acercar"><!--picto:mas--></button></span>
+   <button id="snap" title="Guardar postal · Intro" aria-label="Guardar postal"><!--picto:camara--></button>
+   <button id="angle" title="Otro punto de vista"><i></i><span></span></button>
+  </div>
  </div>
 </div>
 <div id="visit" hidden>
- <div id="takeName"></div>
- <div class="row"><button id="takePrev" class="round" title="Anterior">‹</button><button id="takePause" class="round" title="Pausa">Ⅱ</button><button class="primary" id="takePlay">Pasear aquí</button><button id="takeNext" class="round" title="Siguiente">›</button><button id="takeExit" class="round" title="Volver"><i data-icon="x"></i></button></div>
- <div id="timebar"></div></div>
+ <button class="volverAca" id="takeExit" title="Volver · Esc" aria-label="Volver"><!--picto:volver--></button>
+ <div class="placaVisita">
+  <div id="takeName" role="status"></div>
+  <div class="surco"><b id="timebar"></b></div>
+  <div class="mandosVisita"><button id="takePrev" title="Anterior" aria-label="Anterior"><!--picto:volver--></button><button id="takePause" title="Pausa" aria-label="Pausa"></button><button id="takeNext" title="Siguiente" aria-label="Siguiente"><!--picto:flecha--></button><button id="takePlay"><i><!--picto:caminar--></i><span>Pasear aquí</span></button></div>
+ </div>
+</div>
 <div id="toast" hidden></div>
 <div id="dialog" hidden>
  <div id="tablero">

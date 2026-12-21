@@ -5,7 +5,7 @@ export const coleccion=[0,2,23,31,32]
 const juegos=['columpio','muelle','trepador','tobogan','esfera','casita']
 const nombresJuego=['Columpio','Muelle','Trepador','Tobogán','Esfera','Casita']
 export const lugarToma={0:'Mi bicicleta',2:'Recepción',23:'El parque',31:'La piscina',32:'La orilla'}
-export const pegar={0:'bici',2:'llama',23:'parque',31:'agua',32:'concha'}
+export const pegar={0:'bici',2:'campana',23:'columpio',31:'tobogan',32:'concha'}
 export const juegoDe=a=>(a.parque===29?'29':'23')+'-'+(juegos.includes(a.juegoParque)?a.juegoParque:'columpio')
 export function parquesDe(a){
  if(!a.sonidos.includes(23))return []
@@ -45,7 +45,7 @@ export function corte(a){
 }
 export function iconoDe(c,id){
  if(id!==23)return pegar[id]
- return ({tobogan:'rampa',casita:'rampa',trepador:'redTrepa',esfera:'redTrepa',muelle:'salto'})[c.juego.slice(3)]||'parque'
+ return ({tobogan:'tobogan',casita:'parque',trepador:'trepar',esfera:'trepar',muelle:'muelle'})[c.juego.slice(3)]||'columpio'
 }
 export function nombrePista(c,id){
  if(id===23)return tituloJuego(c.juego)

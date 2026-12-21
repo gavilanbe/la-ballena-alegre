@@ -1,0 +1,76 @@
+/* Conversación sobre el mundo en marcha: la flecha azul lleva el nombre. */
+#encuentro{position:absolute;inset:0;z-index:8;display:grid;align-content:end;justify-items:center;padding:8px 14px max(30px,env(safe-area-inset-bottom));background:linear-gradient(#0000 60%,#0a1a2b6b);outline:none}
+#encuentro[hidden],#insignia[hidden],#deLaMano[hidden],#deLaMano [hidden]{display:none}
+.bocadillo{position:relative;width:min(700px,100%);min-width:0;padding:34px 22px 19px;border:5px solid var(--amarillo);border-radius:14px;background:var(--chapa);box-shadow:var(--relieve),0 5px 0 var(--canto),0 15px 34px #04101c73}
+.llega .bocadillo{animation:sube .3s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes sube{from{translate:0 46px;opacity:0}}
+.banda{position:absolute;left:17px;top:-29px;display:flex;align-items:center;max-width:calc(100% - 90px)}
+.banda strong{position:relative;z-index:1;flex:none;padding:10px 35px 12px 19px;background:var(--azul);color:#fff;font:900 27px/1 Rotulo,sans-serif;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%)}
+.banda strong:before{content:'';position:absolute;inset:auto 0 0;height:4px;background:var(--marino)}
+.banda span{margin:8px 0 0 -16px;padding:6px 13px 7px 26px;border-radius:0 8px 0 0;background:var(--amarillo);font:800 15px/1.05 Rotulo,sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bocadillo p{margin:0 6px 17px;font:700 clamp(18px,2.5vh,22px)/1.3 Letra,sans-serif;text-wrap:pretty}
+#dejarCharla{--chapa:#fdfcf5;position:absolute;right:9px;top:9px;width:38px;height:38px;padding:8px;border-radius:8px;color:#8b8776}
+.respuestas{display:flex;gap:11px;justify-content:flex-end}
+.respuestas button,#deLaMano button{--chapa:#fdfcf5;gap:10px;min-height:50px;padding:5px 17px 7px 9px;border-radius:9px;background:var(--chapa);color:var(--negro);box-shadow:inset 0 0 0 2.5px #cfcab8,0 3px 0 #b8b39f;font:900 18px/1.12 Rotulo,sans-serif;text-align:left;white-space:normal;transition:background-color .12s,color .12s,translate .1s}
+.respuestas button{flex:1;justify-content:flex-start}
+.respuestas button i{width:32px}
+:is(.respuestas,#deLaMano,#radioN5,.reveladas) kbd{flex:none;display:grid;place-items:center;min-width:31px;height:31px;border-radius:6px;background:var(--negro);color:#fff;font:800 16px/1 Rotulo,sans-serif;box-shadow:inset 0 -3px 0 #3a4048}
+#encuentro .respuestas .pasar{flex:none;padding:3px 17px 5px 7px;border:5px solid var(--amarillo);border-radius:11px;background:var(--chapa) padding-box;box-shadow:var(--relieve),0 3px 0 1px var(--canto)}
+@media(hover:hover){:is(.respuestas,#deLaMano) button:not(:disabled):hover,#dejarCharla:hover{--chapa:var(--azul);color:#fff}#dejarCharla:hover{background:var(--azul)}.respuestas button:not(.pasar):hover{box-shadow:inset 0 0 0 2.5px var(--azul),0 3px 0 var(--marino)}}
+:is(.respuestas,#deLaMano) button:active{translate:0 3px}
+#encuentro button:focus-visible{outline:4px solid var(--azul);outline-offset:3px}
+#encuentro.respirar p{visibility:hidden}
+#encuentro.juntas{background:none}
+.juntas :is(.banda,p,#dejarCharla){display:none}
+.juntas .bocadillo{width:auto;padding:8px;background:var(--amarillo);box-shadow:0 4px 0 var(--canto),0 12px 26px #04101c61}
+.juntas .respuestas{gap:7px}
+.juntas .respuestas button{box-shadow:var(--relieve);border-radius:7px}
+#encuentro.juntas .respuestas .pasar{border:0;border-radius:7px;padding:5px 17px 7px 9px;box-shadow:var(--relieve);background:var(--chapa)}
+.respuestas button:disabled{opacity:.5}
+/* Lo que suena mientras se habla */
+#insignia{position:absolute;top:max(26px,env(safe-area-inset-top));left:50%;translate:-50%;z-index:9;display:flex;align-items:center;gap:11px;max-width:94vw;padding:9px 18px 10px 10px;border-radius:10px;background:var(--negro);color:#fdfcf5;font:800 18px/1.1 Rotulo,sans-serif;white-space:nowrap;box-shadow:0 0 0 4px var(--amarillo),0 5px 0 4px var(--canto),0 12px 22px #04101c61;pointer-events:none;animation:cuelga .34s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes cuelga{from{translate:-50% -70px}}
+#insignia b{width:27px;color:var(--rojo);--chapa:var(--negro)}
+#insignia span{display:flex}
+#insignia span i{width:13px;height:13px;border-radius:50%;background:#4a525c}
+#insignia i.tocada{background:var(--amarillo)}
+/* De la mano con Mar */
+#deLaMano{position:absolute;left:50%;top:max(24px,env(safe-area-inset-top));translate:-50%;z-index:5;display:flex;gap:6px;padding:6px;border-radius:12px;background:var(--amarillo);box-shadow:0 4px 0 var(--canto),0 12px 22px #04101c52;pointer-events:auto}
+#deLaMano button{box-shadow:var(--relieve);border-radius:7px;white-space:nowrap;pointer-events:auto}
+#deLaMano #ritmoMar:disabled{padding-left:17px;opacity:1}
+#deLaMano #finMar{width:50px;padding:12px;justify-content:center}
+.b-grande #encuentro .bocadillo p{font-size:clamp(21px,2.9vh,25px);line-height:1.26}
+.b-grande #encuentro .respuestas button{font-size:21px}
+@media(max-width:600px){
+ #encuentro{padding:8px 9px max(12px,env(safe-area-inset-bottom))}
+ .bocadillo{padding:29px 11px 13px;border-width:4px}
+ .banda{left:9px;top:-25px}
+ .banda strong{padding:9px 29px 10px 14px;font-size:23px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%)}
+ .banda span{font-size:14px;padding:5px 10px 6px 22px}
+ .bocadillo p{margin:0 4px 13px;font-size:18px}
+ .bocadillo p:before{content:'';float:right;width:30px;height:20px}
+ .respuestas{flex-wrap:wrap;gap:8px}
+ .respuestas button:not(.pasar){flex:1 1 100%;padding-right:10px;font-size:17px}
+ #encuentro .respuestas .pasar{flex:1 1 auto;justify-content:center}
+ .respuestas:has(.pasar) button:not(.pasar){flex:1 1 auto}
+ .juntas .respuestas{flex-wrap:nowrap}
+ #insignia{top:max(14px,env(safe-area-inset-top));font-size:16px}
+ #deLaMano{top:calc(max(12px,env(safe-area-inset-top)) + 150px)}
+ .mobile #encuentro kbd{display:none}
+ .mobile .respuestas button{padding-left:15px}
+}
+@media(max-height:520px){
+ #encuentro{padding-bottom:max(9px,env(safe-area-inset-bottom))}
+ .bocadillo{width:min(740px,100%);padding:23px 12px 9px;border-width:4px}
+ .banda{left:10px;top:-22px}.banda strong{padding:7px 27px 8px 13px;font-size:20px}
+ .banda span{font-size:13px;padding:4px 10px 5px 23px;margin-top:5px}
+ .bocadillo p{margin:0 44px 8px 4px;font-size:17px;line-height:1.2}
+ .respuestas{flex-wrap:nowrap}
+ .respuestas button{min-height:40px;font-size:16px;padding-block:3px 4px}
+ #encuentro .respuestas .pasar{border-width:4px;padding-block:1px 2px}
+ #insignia{top:9px;font-size:15px;padding:6px 14px 7px 8px}
+ #deLaMano{top:12px}#deLaMano button{min-height:38px;font-size:16px}#deLaMano #finMar{width:42px;padding:10px}
+ .b-grande #encuentro .bocadillo p{font-size:19px;line-height:1.16}
+ .b-grande #encuentro .respuestas button{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){.llega .bocadillo,#insignia,#radioN5 .magneto,.reveladas{animation:none!important}}

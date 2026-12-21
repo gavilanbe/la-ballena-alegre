@@ -17,7 +17,7 @@ import {self,dentroSelf,dentroBar,localSelf,orientacionSelf,mesasSelf} from './m
 import {arcosAgua,puertaAgua,hamacasAgua,dentroAgua} from './recinto.js'
 import {avanzarRecreo,iniciarRecreo,jugar,indicador as ayudaParque} from './recreo.js'
 import {tocon} from './tocon.js'
-import {rutasJulio,rutaDe,cabecera,mostrarJulios,sobreFinal,controlesFinal,escuchaSecreta} from './julios.js'
+import {rutasJulio,rutaDe,nombreDe,mostrarJulios,sobreFinal,controlesFinal,escuchaSecreta} from './julios.js'
 import {partitura,recordarJuego,corte} from './partitura.js'
 import {mesaCinta} from './montaje.js'
 import {cuaderno,franjas,sello,familiar,matasellos} from './cuaderno.js'
@@ -29,7 +29,9 @@ import {cota,pendiente as rasanteEn} from './relieve.js'
 import * as paseo from './paseo.js'
 import {sitios,deFila,invitados,paraContar,sonidoParque,posdata} from './historias.js'
 import {crearCharla,paginas} from './pandilla.js'
-import {firmita,recuerdo} from './costumbres.js'
+import {firmita} from './costumbres.js'
+import {manual} from './manual.js'
+import {sobreCarta,voltear,papelito} from './papel.js'
 let ruedasArena
 import {leerCopia,descargarCopia} from './partida.js'
 import {crearMar} from './mar.js'
@@ -576,9 +578,9 @@ function atlasPanel(id=closest.id){
   yaw=bearing=parcela?(parcela.side==='S'?0:PI):hypot(vx,vz)>2?atan2(vx,vz):0
  }
  $('guide').onclick=()=>guiarA(selected)
- $('moreInfo').onclick=()=>info(selected,true)
+ $('moreInfo').onclick=()=>info(selected,()=>atlasPanel(selected))
 }
-function info(id,from=false){
+function info(id,desde){
  let o=here(id),r=catalog.filter(i=>o.pics.includes(i.n))
  let msg=task(id)?.[3]||''
  let detail=[5,15,16,17,25,30].includes(id)?'Las fotos 72, 75–77 y 120–122 sirven de referencia para los interiores. La asignación de las cabinas a cada edificio es aproximada.':id===35?'Se usa como referencia la planta del Chalet Finlandés de la web histórica.':''
@@ -604,33 +606,33 @@ function info(id,from=false){
   30:'El recuerdo de unos baños tras el bar se ha contrastado con el vuelo aéreo. Las fotos 119 a 122 sirven de referencia para interpretar el interior.'
  }
  const nota=huellas[id]||detail
- sheet('info','<small>La Ballena Alegre · '+format(id)+'</small><h2>'+o.title+'</h2>'+vistaLugar(id)+'<p>'+o.info+'</p>'+(nota?'<div class="apunte"><small>Cómo lo reconstruimos</small>'+nota+'</div>':'')+([3,27,37,38,39].includes(id)?'<div class="croquisPatio">'+planoPatio(id)+'</div><nav class="rutasPatio">'+[39,37,38,27,3].filter(n=>n!==id).map(n=>'<button data-patio="'+n+'">'+(n===39?'Patio':here(n).title)+'</button>').join('')+'</nav>':'')+(id===41?'<div class="refs">'+link('https://web.archive.org/web/20040218134813id_/http://www.masterasp.com:80/res_estab/ballena_alegre1/img/contenidos/2-03_pizza2.jpg','↗ La pizzería abierta')+link('https://www.facebook.com/photo/?fbid=10224276239906862&amp;set=pcb.10160940472314882','↗ Esquina de recepción')+link('https://www.facebook.com/photo/?fbid=10224276241626905&amp;set=pcb.10160940472314882','↗ Animación y PIZZAS')+link('https://web.archive.org/web/20011217032407/http://www.ballena-alegre.com/ballena1/cast/map.htm','↗ Guía de 2001')+'</div>':'')+(id===40?'<div class="refs">'+link('https://web.archive.org/web/20040218130117id_/http://www.masterasp.com:80/res_estab/ballena_alegre1/img/contenidos/1-02_lavacoche1.jpg','↗ Foto del lavacoches')+link('https://www.facebook.com/media/set/?set=oa.10153407420214882&amp;type=3','↗ Guía antigua del camping')+'</div>':'')+(id===27?'<h3>Archivo de Jonás</h3><div class="refs">'+[
-   ['https://web.archive.org/web/20011217032407/http://www.ballena-alegre.com/ballena1/cast/map.htm','Plano y leyenda de 2001'],
-   ['https://www.facebook.com/photo/?fbid=1104320435835261&amp;set=gm.10165462710059882','Postal de la pista'],
-   ['https://www.facebook.com/photo/?fbid=575094162091227&amp;set=pcb.10162428863624882','La barra y la celosía'],
-   ['https://www.facebook.com/photo/?fbid=457628157674858&amp;set=gm.10152094177909882','El mural del DJ']
-  ].map(([url,n])=>link(url,'↗ '+n)).join('')+'</div><p class="caption">Las fotos del grupo pueden requerir iniciar sesión. Las vistas de Flickr muestran los alrededores.</p>':'')+'<h3>Fotos de referencia</h3><div class="refs">'+r.map(i=>link(i.p,'↗ '+i.n+' · '+i.description)).join('')+'</div><p class="caption">Enlaces a Flickr. Serie de oeleboele de 2005'+(r.some(i=>i.n>1900)?' y vistas de Joep van de Sanden de 2013':'')+'. Algunas fotos muestran el tipo de instalación en otra zona.</p>'+(msg?'<p>✦ '+msg+'</p>':'')+'<div class="row"><button id="toVisit" class="primary">Ir al lugar</button><button class="cream" id="toMap">Ver en el mapa</button><button id="cotejar" class="cream">Comparar fotos</button></div>')
- if(id===23){
-  $('toVisit').insertAdjacentHTML('beforebegin','<button class="cream" id="alTocon">Ir al tocón</button>')
-  $('alTocon').onclick=visitarTocon
- }
- if([35,44,45,28,9].includes(id)){
-  const [modelo,imagen,fecha,planta]=id===28?['sport','sport2','155249','155139']:id===45?['campitel','campitel2','155315','155035']:['finlandes','finlandes2a','155327','155223']
-  const ref=(t,f)=>'https://web.archive.org/web/20060621'+t+'id_/http://www.masterasp.com:80/res_estab/ballena_alegre1/img/contenidos/4-05_'+f
-  const fuentes=link(ref(fecha,imagen+'.jpg'),'↗ Foto del camping')+link(ref(planta,modelo+'_plano.gif'),'↗ Plano de la casita')
-  const pasos=[35,44,45,28].filter(n=>n!==id).map(n=>'<button data-patio="'+n+'">'+here(n).title+'</button>').join('')
-  $('content').querySelector('.apunte').insertAdjacentHTML('afterend','<nav class="rutasPatio">'+pasos+'</nav>')
-  $('content').querySelector('.refs').insertAdjacentHTML('afterbegin',fuentes)
- }
- if([40,42,43].includes(id)){
-  const fuentes=id===42?link('https://dau.url.edu/bitstream/handle/20.500.14342/2714/Luna-Martich-MPIA.pdf?isAllowed=y&amp;sequence=5#page=63','↗ Figura 86 · Almacenes'):''
-  const pasos=[40,42,43].filter(n=>n!==id).map(n=>'<button data-patio="'+n+'">'+here(n).title+'</button>').join('')
-  $('content').querySelector('.apunte').insertAdjacentHTML('afterend','<nav class="rutasPatio">'+pasos+'</nav>')
-  if(fuentes)$('content').querySelector('.refs').insertAdjacentHTML('afterbegin',fuentes)
- }
+
+ const quedan=started?Math.round(hypot(o.x-p.x,o.z-p.z)):0
+ // Los vecinos de cada sitio, para seguir el paseo sin salir de la ficha
+ const vecinos=([3,27,37,38,39].includes(id)?[39,37,38,27,3]:[35,44,45,28,9].includes(id)?[35,44,45,28]:[40,42,43].includes(id)?[40,42,43]:[]).filter(n=>n!==id)
+ const web='https://web.archive.org/web/',casa=(t,f)=>web+'20060621'+t+'id_/http://www.masterasp.com:80/res_estab/ballena_alegre1/img/contenidos/4-05_'+f
+ const [modelo,imagen,fecha,planta]=id===28?['sport','sport2','155249','155139']:id===45?['campitel','campitel2','155315','155035']:['finlandes','finlandes2a','155327','155223']
+ const fuentes=[
+  ...[35,44,45,28,9].includes(id)?[[casa(fecha,imagen+'.jpg'),'Foto del camping'],[casa(planta,modelo+'_plano.gif'),'Plano de la casita']]:[],
+  ...id===42?[['https://dau.url.edu/bitstream/handle/20.500.14342/2714/Luna-Martich-MPIA.pdf?isAllowed=y&amp;sequence=5#page=63','Figura 86 · Almacenes']]:[],
+  ...id===41?[[web+'20040218134813id_/http://www.masterasp.com:80/res_estab/ballena_alegre1/img/contenidos/2-03_pizza2.jpg','La pizzería abierta'],['https://www.facebook.com/photo/?fbid=10224276239906862&amp;set=pcb.10160940472314882','Esquina de recepción'],['https://www.facebook.com/photo/?fbid=10224276241626905&amp;set=pcb.10160940472314882','Animación y PIZZAS'],[web+'20011217032407/http://www.ballena-alegre.com/ballena1/cast/map.htm','Guía de 2001']]:[],
+  ...id===40?[[web+'20040218130117id_/http://www.masterasp.com:80/res_estab/ballena_alegre1/img/contenidos/1-02_lavacoche1.jpg','Foto del lavacoches'],['https://www.facebook.com/media/set/?set=oa.10153407420214882&amp;type=3','Guía antigua del camping']]:[],
+  ...id===27?[[web+'20011217032407/http://www.ballena-alegre.com/ballena1/cast/map.htm','Plano y leyenda de 2001'],['https://www.facebook.com/photo/?fbid=1104320435835261&amp;set=gm.10165462710059882','Postal de la pista'],['https://www.facebook.com/photo/?fbid=575094162091227&amp;set=pcb.10162428863624882','La barra y la celosía'],['https://www.facebook.com/photo/?fbid=457628157674858&amp;set=gm.10152094177909882','El mural del DJ']]:[],
+  ...r.map(i=>[i.p,i.description,i.n])
+ ]
+ sheet('info',`<h2 data-picto="${pictoSitio[id]||'info'}">${o.title}</h2>${quedan>12?'<b data-cab>'+quedan+' m</b>':''}
+ <div class="historia"><div class="retrato"><div class="arte">${vistaLugar(id)}</div>${vecinos.length?`<nav class="rutasPatio">${vecinos.map(n=>`<button data-patio="${n}"><i>${picto(pictoSitio[n]||'pin')}</i>${n===39?'Patio':here(n).title}</button>`).join('')}</nav>`:''}</div>
+ <div class="cuento"><p>${o.info}</p>${[3,27,37,38,39].includes(id)?'<div class="croquisPatio">'+planoPatio(id)+'</div>':''}
+ ${nota?`<details class="apunte"><summary><i>${picto('libreta')}</i>Cómo se ha reconstruido</summary><p>${nota}</p></details>`:''}
+ <details class="fuentesSitio"><summary><i>${picto('fotos')}</i>Fotos y documentos<b>${fuentes.length}</b></summary><div class="refs">${fuentes.map(([url,n,f])=>link(url,(f?'<b>'+f+'</b> ':'')+n)).join('')}</div>${id===27?'<p class="caption">Las del grupo piden iniciar sesión.</p>':''}</details></div></div>
+ <div class="row">${mando('toVisit','avioneta','Ir aquí')}${id===23?mando('alTocon','pino','Ir al tocón','cream'):''}${mando('toMap','plano','Plano','cream')}${r.length||[40,42,43].includes(id)?mando('cotejar','fotos','Comparar fotos','cream'):''}</div>`,true)
+ atras=desde||null
+ enfocarFicha()
  if(id===27)archivoJonas($('content'),cart.vuelo)
+ if($('alTocon'))$('alTocon').onclick=visitarTocon
  $('content').querySelectorAll('[data-patio]').forEach(b=>b.onclick=()=>start(Number(b.dataset.patio)))
- $('cotejar').onclick=()=>comparar([40,42,43].includes(id)?o.pics[0]:r[0]?.n,o.pics);$('toVisit').onclick=()=>start(id);$('toMap').onclick=()=>atlasPanel(id)
+ if($('cotejar'))$('cotejar').onclick=()=>{comparar([40,42,43].includes(id)?o.pics[0]:r[0]?.n,o.pics);atras=()=>info(id,desde)}
+ $('toVisit').onclick=()=>start(id);$('toMap').onclick=()=>atlasPanel(id)
 }
 // El progreso de la aventura es independiente de las doce estampas históricas.
 import {crearBici} from './bici.js'
@@ -639,7 +641,7 @@ import {rumboN5,cita,enRecepcion,cercaN5,juntos,primeraVuelta,planN5,indicios,aR
 import {crearColeccion,hallazgos,iconoHallazgo} from './coleccion.js'
 import {crearRally,rutas} from './rally.js'
 import {crearJuguetes} from './juguetes.js'
-import {dibujo,concierto} from './verano.js'
+import {concierto} from './verano.js'
 const partida=prefs.aventura={amistad:[],estrellas:false,iniciada:false,bici:false,fin:false,sonidos:[],items:[],marcas:{},color:0,cometa:true,pato:true,iman:true,...prefs.aventura}
 const bolsa=new Set(partida.items),chapas=()=>bolsa.size-tesoros.filter(h=>bolsa.has(h.id)).length
 const tesoros=hallazgos.filter(h=>h.tipo==='tesoro'),piezas=hallazgos.filter(h=>h.tipo==='chapa')
@@ -704,11 +706,8 @@ function reunion(){
  equipoN5.ensayo()
 }
 function ubicacionMar(){
- sheet('pieza',`<div class="resultado" id="miRecuerdo">${casete({pegatinas:pegatinasCinta(),hechas:partida.sonidos.length})}<small>Mar · N5 · Ensayo opcional</small>
- <h2>¿Recuerdas la vuelta?</h2>
- <p>«Con el mar por delante, deja recepción a la izquierda. Sigue el asfalto hasta la fuente. Párate un momento a escuchar el agua. Te espero donde empieza la tierra, junto a nuestra flecha azul.»</p>
- <div class="row"><button id="deMemoria" class="primary">Voy de memoria</button><button id="conAyuda" class="cream">Ver flecha</button><button id="llegarN5" class="cream">Viajar cerca</button></div>
- <button id="dejarN5" class="cream">Seguir con las grabaciones</button></div>`)
+ sheet('pieza',papelito({id:'miRecuerdo',titulo:'¿Recuerdas la vuelta?',firma:'Mar',texto:'Con el mar por delante, deja recepción a la izquierda. Sigue el asfalto hasta la fuente. Párate un momento a escuchar el agua. Te espero donde empieza la tierra, junto a nuestra flecha azul.',
+  botones:mando('deMemoria','estrella','De memoria')+mando('conAyuda','flecha','Con la flecha','cream')+mando('llegarN5','avioneta','Viajar cerca','cream')+mando('dejarN5','cinta','Seguir grabando','cream')}))
  const volver=(ayuda,ir)=>{
   if(ir)start(20);else close()
   if(ir)encuadrarN5()
@@ -768,13 +767,8 @@ function comenzar(){
  if(nuevo&&!partida.bici){tick(.001);carta()}
 }
 function carta(){
- sheet('carta',`${franjas}<div class="sobre"><div class="anverso"><div class="vistapostal">${vistaLugar(19)}<strong>La Ballena Alegre</strong><small>Viladecans &nbsp; ✦ &nbsp; Costa de Barcelona</small></div>${figura('cinta')}</div><div class="reverso"><div class="sellado">${sello}</div><small>${partida.julio?rutaDe(partida).lugar:'Calle N5'}<br>Julio de 2005</small>
- <h2>Anahí, ¿me guardas el verano?</h2>
- <p>Mañana desmontamos la tienda. Papá dice que esta vez el camping cierra para siempre. ¿Grabamos en mi cinta amarilla los cinco sonidos que más vamos a echar de menos?</p>
- <p>${rutaDe(partida).carta}</p>
- <b class="firma">Tu amiga, Mar</b>
- <button class="primary" id="vamos">${figura(['bici','flotador','caracola'][partida.julio||0])} ${['Ir a por la bici','Ir al parque','Buscar la concha'][partida.julio||0]}</button>
- <em>${mobile()?'Usa el mando para moverte y toca las acciones.':'Muévete con WASD y pulsa E para interactuar.'}</em></div></div>`)
+ sheet('carta',sobreCarta({vista:vistaLugar(19),texto:rutaDe(partida).carta,lugar:partida.julio?rutaDe(partida).lugar:'Calle N5'})+'<div class="row">'+mando('vamos',['bici','parque','concha'][partida.julio||0],['Ir a por la bici','Ir al parque','Buscar la concha'][partida.julio||0])+'</div>')
+ enfocarFicha();voltear($('content'),prefs.quieto||movimientoSistema.matches||DEBUG&&location.search.includes('still'),()=>audio.fx('plegar'))
  $('vamos').onclick=close
 }
 function recoger(h){
@@ -1041,12 +1035,9 @@ function salida(ruta){
 function pararRuta(){
  if(!carrera)return
  const r=carrera.ruta
- sheet('pista','<small>Contrarreloj · '+reloj(carrera.tiempo)+'</small><h2>'+r.nombre+'</h2><p>El reloj está en pausa. Si sales, conservarás tus mejores tiempos.</p><div class="row"><button id="sigue" class="primary">Seguir</button><button id="otraVez" class="cream">Reintentar</button><button id="abandono" class="cream">Salir de la ruta</button></div>')
+ sheet('pista',`<h2 data-picto="pausa">${r.nombre}</h2><b data-cab>${reloj(carrera.tiempo)}</b><div class="opciones">${mando('sigue','play','Seguir')}${mando('ultimoAro','volver',(carrera.indice?'Último aro':'A la salida')+' <em>+3 s</em>','cream')}${mando('otraVez','rebobinar','Empezar de nuevo','cream')}${mando('abandono','salir','Dejar la ruta','cream')}</div>`)
  $('sigue').onclick=close;$('otraVez').onclick=()=>salida(r)
-
- const ret=document.createElement('button');ret.className='cream';ret.textContent=carrera.indice?'Último aro · +3 s':'Volver a la salida · +3 s'
- $('otraVez').after(ret)
- ret.onclick=()=>{yaw=bearing=paseo.retomar(carrera,p);vel.set(0,0,0);rodar=giro=0;cameraFloor.copy(p);close();now=0}
+ $('ultimoAro').onclick=()=>{yaw=bearing=paseo.retomar(carrera,p);vel.set(0,0,0);rodar=giro=0;cameraFloor.copy(p);close();now=0}
  $('abandono').onclick=()=>{close();carrera=null;actualizarHUD();now=0}
 }
 function pasar(){
@@ -1060,14 +1051,15 @@ function pasar(){
  const diferencia=paseo.recordarVuelta(a,partida,nuevo)
  if(nuevo)partida.marcas[r.id]=a.tiempo
  carrera=null;rodar=0;actualizarHUD();audio.fx('win');guardarPos();save()
- sheet('pista',`<div class="resultado">${dibujo('premio')}<small>${r.nombre} &nbsp; · &nbsp; ${r.puntos.length} aros</small>
- <h2>${medalla(r,a.tiempo)} · ${reloj(a.tiempo)}</h2>
- <p>${nuevo?'¡Nueva mejor marca!':'Tu récord sigue en '+reloj(mejor)+'.'}${diferencia} ${primera&&pinta(7)?'Has desbloqueado la pintura nácar.':a.tiempo>r.oro?'Consigue el oro en '+reloj(r.oro)+'.':'¡Una vuelta perfecta!'}</p>
- <div class="row"><button class="primary" id="otraVez">Otra vuelta</button><button class="cream" id="verRutas">Rutas</button><button class="cream" id="sigue">Seguir paseando</button></div></div>`)
+ const logro=medalla(r,a.tiempo),plata=(r.tiempo+r.oro)/2,falta=logro==='Oro'?0:logro==='Plata'?r.oro:logro==='Bronce'?plata:r.tiempo
+ sheet('pista',`<h2 data-picto="bandera">${r.nombre}</h2><b data-cab>${r.puntos.length} aros</b><div class="llegadaRuta ${logro.toLowerCase().split(' ')[0]}"><i>${picto(logro==='Ruta completa'?'bandera':'trofeo')}</i><div><b>${reloj(a.tiempo)}</b><span>${logro}${nuevo?' · ¡Tu mejor marca!':' · Tu récord, '+reloj(mejor)}</span></div></div>
+ <div class="tiempos">${[['Oro',r.oro],['Plata',plata],['Bronce',r.tiempo]].map(([n,t])=>`<div class="${n.toLowerCase()} ${logro===n?'tuya':''}"><i>${picto('trofeo')}</i><b>${reloj(t).slice(0,-3)}</b></div>`).join('')}</div>
+ <p>${[diferencia?.trim(),primera&&pinta(7)?'Has ganado la pintura nácar.':'',falta?'Te faltan '+(a.tiempo-falta).toFixed(2).replace('.',',')+' s para la siguiente copa.':'¡Una vuelta perfecta!'].filter(Boolean).join(' ')}</p>
+ <div class="row">${mando('otraVez','rebobinar','Otra vuelta')}${mando('verRutas','bici','Rutas','cream')}${mando('sigue','caminar','Seguir','cream')}</div>`)
  $('sigue').onclick=close;$('otraVez').onclick=()=>salida(r);$('verRutas').onclick=()=>album(3)
 }
 function tocarCinta(){
- sheet('concierto','');$('sheet').setAttribute('aria-label','La llamada de la torre')
+ sheet('concierto','')
  opMusical=concierto($('content'),audio,()=>{
   close()
   for(const id of invitados(partida))partida.fila[id===1?'vino':'toco']=1
@@ -1076,7 +1068,7 @@ function tocarCinta(){
  },partida)
  pintarAltavoz()
 }
-function caratula(){close();prefs.caratula=true;save();openCamera(2);$('discoFoto').textContent='Carátula ✓';toast('Elige el encuadre y pulsa Guardar',3)}
+function caratula(){close();prefs.caratula=true;save();openCamera(2);toast('Elige el encuadre y pulsa Guardar',3)}
 let aLaVuelta=false
 function despedida(releer=false){
  finMusica=false
@@ -1173,27 +1165,28 @@ function despedida(releer=false){
  }
  $('albumFin').onclick=caratula
  $('seguir').onclick=()=>{close();if(!releer){historia=true;dusk=day=1;start(20);encuadrarN5();guardarPos();refresh()}}
- if(!releer)$('seguir').textContent='Volver a N5 ›'
+ if(!releer)$('seguir').querySelector('span').textContent='Volver a N5'
 }
 let pedidoOro=false
 function extraJulio(enSitio=false){
  const r=rutaDe(partida)
  if(!enSitio&&!partida.margen){
-  sheet('pieza',`<div class="resultado">${dibujo('musica')}<small>Cara B · ${r.sitio}</small><h2>${r.respuesta}</h2><p>${r.texto}</p><p>Puedes guardar esta respuesta sin ocupar ninguno de los cinco huecos de la cinta.</p><div class="row">${botonesDestino()}<button id="atrasB">Volver</button></div></div>`)
-  $('atrasB').onclick=()=>album(0)
+  sheet('pieza',papelito({titulo:'Cara B',lugar:r.sitio,firma:'Mar',texto:r.texto,botones:botonesDestino()}))
+  atras=()=>album(0)
   const ir=viaje=>{ubicar(r,viaje);actualizarHUD()}
   $('seguirPista').onclick=()=>ir(false);$('irCerca').onclick=()=>ir(true)
   return
  }
  retener()
- sheet('caraB','<div id="pruebaB" class="resultado"></div>')
+ sheet('caraB',`<h2>${r.respuesta}</h2><div id="pruebaB"></div>`)
  $('sheet').setAttribute('aria-label',r.respuesta)
  limpiarCinta=escuchaSecreta(partida,audio,()=>{
   partida.margen=true
   if(foco===r)foco=null
   save();close();proximity();actualizarHUD()
-  premio('Cara B · Grabada',r.respuesta,dibujo('musica'))
- },()=>{if(enSitio)close();else album(0)})
+  premio('Cara B · Grabada',r.respuesta,picto('nota'))
+ })
+ if(!enSitio)atras=()=>album(0)
 }
 function verJulios(){
  if(carrera||active||mode){
@@ -1210,20 +1203,19 @@ function verJulios(){
   try{
    localStorage.setItem(saved,JSON.stringify({...prefs,aventura:doc.aventura,stamps:doc.stamps,veranos:lista}))
   }catch{
-   $('confirmarJulio').textContent='No hay espacio para guardar los dos veranos. La partida sigue abierta. Puedes descargar una copia.'
+   $('confirmarJulio').textContent='No caben los dos veranos en el navegador. Guarda antes una copia.'
    return
   }
   prefs.veranos=lista
   cargarVerano(doc)
  }
- mostrarJulios(partida,archivos,{sheet,
+ mostrarJulios(partida,archivos,{sheet,ficha:ponerFicha,vista:vistaLugar,cuentas:(v,sellos)=>cuentas(v,sellos||prefs.stamps),
   nuevo:julio=>{
    const numero=1+Math.max(partida.numero||1,...archivos.map(d=>d.aventura.numero||1))
    cambiar({aventura:{julio,numero,amistad:[],estrellas:false,iniciada:false,bici:false,fin:false,sonidos:[],items:[],marcas:{},color:0,cometa:true,pato:true,iman:true},stamps:[]})
   },
   abrir:i=>cambiar(archivos[i],i),
-  descargar:i=>{const d=i<0?conservar():archivos[i];descargarCopia(d.aventura,d.stamps)},
-  volver:()=>album(0)
+  descargar:i=>{const d=i<0?conservar():archivos[i];descargarCopia(d.aventura,d.stamps)}
  })
 }
 function cargarVerano(doc){
@@ -1291,9 +1283,8 @@ function tocarRecuerdo(){
  limpiarCinta=()=>{parar();for(const f of filas)f.classList.remove('suena');label.textContent='';mandar('play','Oír la cinta');caja.classList.remove('sonando');limpiarCinta=null}
 }
 function abrirMesaCinta(){
- sheet('estudio','')
- $('sheet').setAttribute('aria-label','Mi cinta de julio')
- limpiarCinta=mesaCinta($('content'),partida,audio,save,()=>album(0))
+ sheet('estudio','',true);atras=()=>album(0)
+ limpiarCinta=mesaCinta($('content'),partida,audio,save)
  pintarAltavoz()
 }
 // Las preferencias de ropa son independientes del progreso del verano.
@@ -1438,7 +1429,7 @@ function album(n=pagina){
   $('extraJulio').onclick=()=>extraJulio()
   $('rumbo').onchange=e=>{historia=e.target.checked;partida.iniciada=true;foco=null;guide=0;save();actualizarHUD();now=0}
   if($('verCarta'))$('verCarta').onclick=()=>despedida(true)
-  if($('verJulios'))$('verJulios').onclick=verJulios
+  if($('verJulios'))$('verJulios').onclick=()=>{verJulios();atras=()=>album(0)}
   if($('irMar'))$('irMar').onclick=()=>partida.ensayoN5!=null||!planN5(partida)?lanzarEnsayo():ubicacionMar()
   if($('rebobinar')){$('rebobinar').onclick=tocarRecuerdo;$('editarCinta').onclick=abrirMesaCinta}
   if($('hazDisco'))$('hazDisco').onclick=caratula
@@ -1495,7 +1486,7 @@ function anotarVecino(v){
  if(!a.includes(v.i)){
   partida.recuerdos??={};partida.recuerdos[v.i]=[closest.id,day>.55,v.say]
   a.push(v.i);save()
-  premio(nombres[v.i]+' ha firmado',a.length===3?'¡Ya puedes pedir pistas en el álbum!':a.length+' de 24 firmas',dibujo('bolsa'))
+  premio(nombres[v.i]+' ha firmado',a.length===3?'¡Ya puedes pedir pistas en el álbum!':a.length+' de 24 firmas',picto('gente'))
   audio.fx(a.length===3?'win':'stamp')
  }
  proximaPista=pistaCercana()
@@ -1528,7 +1519,7 @@ function actualizarPaseo(){
 function montarCharlas(){
  controlPaseo=document.createElement('section')
  controlPaseo.id='deLaMano';controlPaseo.hidden=true
- controlPaseo.innerHTML=`<button id="ritmoMar"><kbd>O</kbd><span></span></button><button id="finMar" aria-label="Terminar el paseo con Mar" title="Terminar el paseo · Esc">${icon('x')}</button>`
+ controlPaseo.innerHTML=`<button id="ritmoMar"><kbd>O</kbd><span></span></button><button id="finMar" aria-label="Terminar el paseo con Mar" title="Terminar el paseo · Esc">${picto('cerrar')}</button>`
  $('controls').append(controlPaseo)
  pausaPaseo=$('ritmoMar')
  pausaPaseo.onclick=()=>juntoAMar.seguir()
@@ -1546,7 +1537,7 @@ function montarCharlas(){
    const firma=active?.firma
    resetActions();guardarPos();proximity()
    if(firma){
-    premio(firma+' ha firmado','Mochila · Álbum · Primera fila',dibujo('bolsa'))
+    premio(firma+' ha firmado','Álbum · Primera fila',picto('gente'))
     audio.fx('stamp')
    }
   },
@@ -1693,7 +1684,7 @@ function veranoTick(dt){
  juguetes(t,dt,p,bearing,vel,jugando&&partida.cometa&&bolsa.has('t01')&&!swim&&!carrera&&!free&&techo(p.x,p.z)===Infinity,started&&partida.pato&&bolsa.has('t05')&&swim,player.root)
  if(pedidoOro&&jugando&&!panel&&partida.fin){
   pedidoOro=false
-  premio('Un regalo en la mochila','Pintura dorada · Equipo',dibujo('bici','#ffc02b'))
+  premio('Un regalo en la mochila','Pintura dorada','<i style="color:#d99a00">'+picto('bici')+'</i>')
  }
  if(finMusica&&!panel)despedida()
 }
@@ -1702,14 +1693,14 @@ function veranoTick(dt){
 let tour=-1,reelTime=0,paused=false,oldLight=0
 function tourStart(){
  tour=0;resize()
- oldLight=dusk;paused=false;$('takePause').textContent='Ⅱ';audio.activar(prefs.sound)
+ oldLight=dusk;paused=false;$('takePause').innerHTML=picto('pausa');audio.activar(prefs.sound)
  document.body.classList.add('tour');$('title').hidden=true;$('visit').hidden=false;entrada.mostrar(false)
  changeTake(0)
 }
 function changeTake(n){
  tour=(n+vistas.length)%vistas.length;reelTime=0
  let q=vistas[tour]
- $('takeName').innerHTML='<small>'+format(tour+1)+' / '+vistas.length+'</small>'+q[1]
+ $('takeName').innerHTML='<i>'+picto(pictoSitio[q[0]]||'camara')+'</i><strong>'+q[1]+'</strong><b>'+(tour+1)+'<em>/'+vistas.length+'</em></b>'
  p.set(q[2][0],0,q[2][2]);day=q[5]
 }
 function tourEnd(walk=false){
@@ -1730,18 +1721,15 @@ function tourUpdate(dt){
  audio.update(t,dt,{x:p.x,y:p.y,z:p.z,yaw:atan2(to[0]-from[0],to[2]-from[2]),speed:0,grounded:true,tarde:day,tour:true})
  renderer.render(scene,camera)
 }
+// Lo que hay en una partida, en tres placas
+const cuentas=(a,sellos)=>`<div class="cuentas">${[['cinta',a.sonidos.length,5],['chapa',a.items.filter(id=>!tesoros.some(h=>h.id===id)).length,28],['fotos',sellos.length,12]].map(([p,n,de])=>`<span><i>${picto(p)}</i><b>${n}</b><em>/${de}</em></span>`).join('')}</div>`
 function copias(){
  guardarPos();save()
- sheet('partida',`<div class="sobre">${casete({pegatinas:pegatinasCinta(),hechas:partida.sonidos.length})}
-  <small>La última verbena · Mi partida</small><h2>Un recuerdo para llevar</h2>
-  <p>${partida.sonidos.length} de 5 sonidos · ${chapas()} de 28 chapas · ${stampCount()} de 12 sellos</p>
-  <p>${guardadoLocal?'La partida se guarda en este navegador.':'El navegador no permite guardar la partida localmente.'} Descarga una copia para continuar en otro dispositivo o en otro navegador.</p>
-  <div class="row"><button id="sacar" class="primary">Descargar copia</button><button id="meter" class="cream">Abrir copia</button></div>
-  <input id="fichero" type="file" accept=".json,application/json" hidden><em role="status" id="lectura"></em></div>`)
- if((partida.fin||prefs.veranos?.length)&&!active&&started){
-  $('meter').insertAdjacentHTML('afterend','<button class="cream" id="archivadas">Mis veranos</button>')
-  $('archivadas').onclick=verJulios
- }
+ const veranos=(partida.fin||prefs.veranos?.length)&&!active&&started
+ sheet('partida',`<h2>Mi partida</h2><b data-cab>${nombreDe(partida).split(' · ')[0]}</b><div class="partida"><div class="caja">${casete({pegatinas:pegatinasCinta(),hechas:partida.sonidos.length})}</div>${cuentas(partida,prefs.stamps)}
+ <p role="status" id="lectura">${guardadoLocal?'Se guarda sola en este navegador.':'Este navegador no guarda. Descárgate una copia.'}</p></div>
+ <div class="row">${mando('sacar','disquete','Guardar copia')}${mando('meter','subir','Abrir copia','cream')}${veranos?mando('archivadas','sol','Mis veranos','cream'):''}</div><input id="fichero" type="file" accept=".json,application/json" hidden>`)
+ if(veranos)$('archivadas').onclick=()=>{verJulios();atras=copias}
  $('sacar').onclick=()=>descargarCopia(partida,prefs.stamps)
  $('meter').onclick=()=>$('fichero').click()
  $('fichero').onchange=async e=>{
@@ -1753,14 +1741,15 @@ function copias(){
    if(file.size>1024*1024)throw Error()
    doc=leerCopia(await file.text(),{hallazgos,tasks,rutas,places})
   }catch{
-   if(panelFichero.isConnected)$('lectura').textContent='Elige una copia JSON de La última verbena. Tu partida sigue intacta.'
+   if(panelFichero.isConnected)$('lectura').textContent='Ese archivo no es una copia del juego. Tu partida sigue igual.'
    return
   }
   if(!panelFichero.isConnected)return
   const a=doc.aventura
-  sheet('partida',`<small>Partida encontrada</small><h2>¿Seguir desde la copia?</h2>
-   <p>Esta copia contiene ${a.sonidos.length} sonidos, ${a.items.length} objetos y ${doc.stamps.length} sellos. Si la abres, sustituirá tu partida actual. Puedes guardar antes otra copia.</p>
-   <div class="row"><button id="aceptarCopia" class="primary">Abrir partida</button><button id="cancelarCopia" class="cream">Cancelar</button></div>`)
+  sheet('partida',`<h2>¿Cuál quieres?</h2><div class="dosPartidas"><section><h3>La tuya</h3><div class="caja">${casete(partida.sonidos.length)}</div>${cuentas(partida,prefs.stamps)}${mando('cancelarCopia','ok','Me la quedo','cream')}</section>
+   <i>${picto('volver')}</i><section><h3>La copia</h3><div class="caja">${casete(a.sonidos.length)}</div>${cuentas(a,doc.stamps)}${mando('aceptarCopia','subir','Abrir esta')}</section></div>
+   <p class="caption">Si abres la copia, la tuya se borra.</p>`,true)
+  atras=copias
   $('cancelarCopia').onclick=copias
   $('aceptarCopia').onclick=()=>{
    cargarVerano(doc)
@@ -1771,17 +1760,10 @@ function copias(){
 
 
 function help(){
- const consejo=partida.fin?'En Mochila → La cinta puedes volver a leer la carta de Mar. En «Mis veranos» puedes guardar esta partida y empezar otra en N5, Levante o la orilla.':partida.julio===1?'En el parque de Levante, súbete a un juego y guarda su sonido. Busca la pista de Jan cerca del bar. La bici te espera en N5.':partida.julio===2?'Empieza por la concha de la orilla. Acércate al espigón para escuchar la cara B. Encontrarás la bici junto a la flecha de N5.':'Toca el timbre de N5 y la campanilla de recepción. Escucha las dos tomas, elige y guarda. Al volver, busca a Mar junto a la flecha azul.'
- sheet('help','<small>Hasta Navidad · 6.40.0</small><h2>'+(!started?'Cómo jugar':'Pausa')+'</h2><p>'+consejo+' En los parques, usa el botón amarillo o la tecla de salto para impulsarte, bajar por el palo de la bola o saludar desde la casita de Levante. Si te pierdes, toca la pista de arriba. En Mochila → La cinta puedes seguir la pista de la cara B, ordenar los sonidos y guardar la canción en WAV.</p><div class="guide">'+(mobile()?'<kbd>Bici</kbd><span>En N5 toca Recoger mi bici. Mueve el mando hacia arriba para pedalear y a los lados para girar. Al borde tendrás impulso. Suelta el mando para rodar por inercia o pulsa el botón rojo para frenar.</span><kbd>Mover</kbd><span>Mueve poco el mando para pasear y llévalo al borde para correr. Arrastra el paisaje para girar. Da un toque en el centro del mando para mirar hacia delante.</span><kbd>Saltar</kbd><span>Mantén la flecha pulsada para abrir la sombrilla.</span><kbd>Usar</kbd><span>Toca los iconos sobre los juegos o puertas. El botón de lista te deja elegir. Abre la caja de herramientas para cambiarte de ropa. En la cámara, toca «A pie» para elegir un gesto.</span>':'<kbd>J · R</kbd><span>Mochila · Subir y bajar de la bici de N5</span><kbd>Bici</kbd><span>W pedalea, A y D giran, S retrocede, Mayús acelera, Espacio frena y H toca el timbre. Suelta W para dejarte llevar.</span><kbd>WASD</kbd><span>Caminar · Mayús para correr · X para ir despacio</span><kbd>← →</kbd><span>Girar o arrastrar para mirar · ↑ y ↓ para caminar · Rueda para acercar · Y para centrar la cámara detrás de Anahí</span><kbd>Espacio</kbd><span>Saltar · Mantén pulsado para planear con la sombrilla</span><kbd>E</kbd><span>Usar · Mantén Z para elegir o tócala para pasar a la siguiente acción · Esc interrumpe el recorrido · H saluda</span><kbd>T</kbd><span>Alternar bañador y ropa de paseo en tierra</span><kbd>M · I</kbd><span>Mapa · Historia y fotos del lugar más próximo</span><kbd>V · C</kbd><span>Cambiar de vista · Postales y retratos</span><kbd>F</kbd><span>Comparar fotos y pasear por el lugar</span><kbd>N</kbd><span>Radio Ballena · Elige un tema o ajusta la mezcla</span><kbd>L · B</kbd><span>Cambiar la luz · Activar o apagar el sonido</span>')+'</div><div class="row"><button id="resume" class="primary">'+(started?'Continuar':'Jugar')+'</button><button class="cream" id="masOpciones">Vista y controles</button><button class="cream" id="toggleV">'+(prefs.first?'Ver al personaje':'Primera persona')+'</button><button class="cream" id="scale">'+(prefs.eco?'Más resolución':'Modo ligero')+'</button><button class="cream" id="openM">Mapa</button><button class="cream" id="abreRadio">Radio Ballena</button><button class="cream" id="miPartida">Mi partida</button><button class="cream" id="source">Fuentes</button>'+(started?'<button id="door" class="cream">Portada</button>':'')+'</div><div class="tune"><label><input type="checkbox" id="autoRes" '+(prefs.adaptive?'checked':'')+'> Ajustar resolución para mantener la fluidez</label><label><input type="checkbox" id="metrics" '+(prefs.stats?'checked':'')+'> Mostrar FPS'+(mobile()?'':' · K')+'</label></div>')
- $('masOpciones').onclick=opcionesBrisa.ajustar
- $('autoRes').onchange=e=>{prefs.adaptive=e.target.checked;ritmo.restaurar();save()}
- $('metrics').onchange=e=>{prefs.stats=e.target.checked;ritmo.mostrar();save()}
- $('scale').onclick=()=>{prefs.eco=!prefs.eco;save();ritmo.restaurar();resize();help()}
+ sheet('help',`<h2>Cómo jugar</h2>${manual(prefs,mobile())}<div class="row">${mando('resume','play',started?'Seguir':'Jugar')}${mando('masOpciones','ajustes','Ajustes','cream')}${mando('source','libreta','Fuentes','cream')}<small class="version">6.40.0</small></div>`,true)
+ $('masOpciones').onclick=()=>{opcionesBrisa.ajustar();atras=help}
+ $('source').onclick=()=>{credits();atras=help}
  $('resume').onclick=()=>started?close():comenzar()
- $('toggleV').onclick=()=>{toggleV();if(!started)start(19);else close()}
- $('openM').onclick=()=>atlasPanel()
- $('miPartida').onclick=copias;$('source').onclick=credits;$('abreRadio').onclick=abrirMusica
- if(started)$('door').onclick=salirAPortada
 }
 // La flecha blanca barre la pantalla igual que al entrar.
 function salirAPortada(){
@@ -1792,8 +1774,7 @@ function salirAPortada(){
  },prefs.quieto||DEBUG&&location.search.includes('still'))
 }
 function credits(){
- sheet('sources','<small>Historial de la reconstrucción</small><h2>Viladecans, julio de 2005</h2><p>El trazado combina el '+link('https://visors.icgc.cat/fototeca/','vuelo 2005134 del ICGC')+' del 3 de julio, el '+link('https://www.flickr.com/photos/oele/387185793/','panel de recepción')+' del 21 de julio y el '+link('https://web.archive.org/web/20011220083705id_/http://ballena-alegre.com:80/ballena1/imagen/mapa.jpg','plano de servicios')+'. Las proporciones se apoyan en el '+link('https://dau.url.edu/bitstream/handle/20.500.14342/2714/Luna-Martich-MPIA.pdf?isAllowed=y&sequence=5','estudio de Ariana Luna Martich')+'.</p><p>El mapa incluye un mosaico adaptado de los fotogramas del ICGC. Se ha girado el plano para dejar el mar abajo. Hay errores de ajuste de varios metros. '+link('https://www.icgc.cat/es/Ayuda/Aviso-legal','Condiciones de uso')+'.</p><p>Las fotos de '+link('https://www.flickr.com/photos/oele/albums/72157594532391737/','oeleboele')+' y Joep van de Sanden se enlazan desde cada lugar. El archivo de la antigua web ayudó a identificar los alojamientos y sus plantas.</p><h3>Qué se ha interpretado</h3><p>Un campista recuerda el camino de tierra de N5, la flecha azul con letras blancas y los setos que separaban las parcelas de la avenida. La posición de los huecos bajo las copas está estimada. El perfil y la posición del poste se han estimado a partir de la '+link('https://www.flickr.com/photos/oele/387182465/','tablilla D de la foto 106')+'. El campista sitúa N1 frente al parque y recuerda el orden de N5 a N1. La correspondencia de N4, N3 y N2 con los ramales intermedios es una hipótesis. Se desconoce la numeración de las parcelas. De los '+roads.length+' trazados, '+roads.filter(r=>r.surface==='dudoso').length+' tienen firme incierto. Se han aproximado alturas, edificios, mobiliario, distribución interior, setos, pinos y vehículos.</p><p>Los personajes, las conversaciones, los juegos y los sonidos son originales. El camping se presenta con ambiente de verano aunque el día del vuelo muchas parcelas estaban vacías.</p><button class="cream" id="back">Volver</button>')
- $('back').onclick=help
+ sheet('sources','<h2>Fuentes</h2><div class="fuentes"><p>El trazado combina el '+link('https://visors.icgc.cat/fototeca/','vuelo 2005134 del ICGC')+' del 3 de julio, el '+link('https://www.flickr.com/photos/oele/387185793/','panel de recepción')+' del 21 de julio y el '+link('https://web.archive.org/web/20011220083705id_/http://ballena-alegre.com:80/ballena1/imagen/mapa.jpg','plano de servicios')+'. Las proporciones se apoyan en el '+link('https://dau.url.edu/bitstream/handle/20.500.14342/2714/Luna-Martich-MPIA.pdf?isAllowed=y&sequence=5','estudio de Ariana Luna Martich')+'.</p><p>El mapa incluye un mosaico adaptado de los fotogramas del ICGC. Se ha girado el plano para dejar el mar abajo. Hay errores de ajuste de varios metros. '+link('https://www.icgc.cat/es/Ayuda/Aviso-legal','Condiciones de uso')+'.</p><p>Las fotos de '+link('https://www.flickr.com/photos/oele/albums/72157594532391737/','oeleboele')+' y Joep van de Sanden se enlazan desde cada lugar. El archivo de la antigua web ayudó a identificar los alojamientos y sus plantas.</p><h3>Qué se ha interpretado</h3><p>Un campista recuerda el camino de tierra de N5, la flecha azul con letras blancas y los setos que separaban las parcelas de la avenida. La posición de los huecos bajo las copas está estimada. El perfil y la posición del poste se han estimado a partir de la '+link('https://www.flickr.com/photos/oele/387182465/','tablilla D de la foto 106')+'. El campista sitúa N1 frente al parque y recuerda el orden de N5 a N1. La correspondencia de N4, N3 y N2 con los ramales intermedios es una hipótesis. Se desconoce la numeración de las parcelas. De los '+roads.length+' trazados, '+roads.filter(r=>r.surface==='dudoso').length+' tienen firme incierto. Se han aproximado alturas, edificios, mobiliario, distribución interior, setos, pinos y vehículos.</p><p>Los personajes, las conversaciones, los juegos y los sonidos son originales. El camping se presenta con ambiente de verano aunque el día del vuelo muchas parcelas estaban vacías.</p></div>',true)
 }
 function arcade(){
  sheet('arcade','<small>Sala de juegos · 2005</small><h2>Pesca de estrellas</h2><p>Mueve la cesta con el ratón, el dedo o las flechas. Atrapa 8 estrellas en 20 segundos.</p><canvas id="machine" width="510" height="282" style="background:#0e4558;width:100%;border-radius:16px;touch-action:none"></canvas><div class="row"><button class="primary" id="again">Echar moneda</button><button class="cream" id="out">Salir</button></div>')
@@ -1858,7 +1839,7 @@ function accionesCerca(){
  if(active||panel||mode||!ground||!started||equipoN5.activa||posibles.length<2)return
  const lista=posibles.slice()
  let cursor=Math.max(0,lista.indexOf(near))
- sheet('accionesCerca',`<small>${$('location').textContent}</small><h2>Aquí cerca</h2><div class="listaCerca">${lista.map((e,i)=>`<button data-accion="${i}" aria-pressed="${i===cursor}"><i>${ilustrarAccion(e)}</i><span>${nombreAccion(e)}</span><b>›</b></button>`).join('')}</div>${mobile()?'':`<footer><kbd>${familiar(prefs,'KeyZ')}</kbd> Cambiar &nbsp; <kbd>${familiar(prefs,'KeyE')}</kbd> Usar &nbsp; <kbd>Esc</kbd> Volver</footer>`}`)
+ sheet('accionesCerca',`<h2>Aquí cerca</h2>${mobile()?'':`<div data-cab class="teclitas"><kbd>${familiar(prefs,'KeyZ')}</kbd><kbd>${familiar(prefs,'KeyE')}</kbd></div>`}<div class="listaCerca">${lista.map((e,i)=>`<button data-accion="${i}" aria-pressed="${i===cursor}"><i>${ilustrarAccion(e)}</i><span>${nombreAccion(e)}</span></button>`).join('')}</div>`)
  const botones=Array.from($('content').querySelectorAll('[data-accion]'))
  const enfocar=i=>{
   botones[cursor].setAttribute('aria-pressed','false')
@@ -1921,19 +1902,16 @@ function act(fijado){
  if(montada)montar(false)
  if(e.type==='super'){mercado.abrir(e.seccion);return}
  if(e.type==='panelAgua'){
-  sheet('panelAgua','<small>Terraza de Poniente</small><h2>Un baño antes de comer</h2><p>El paso está junto a las cuatro duchas. Puedes ponerte el bañador aquí o al entrar. La piscina pequeña queda a la derecha y el tobogán de piedra al fondo, a la izquierda.</p><div class="row"><button id="cambiarPanel" class="primary">'+(banador?'Ponerme la ropa':'Ponerme el bañador')+'</button><button id="cerrarPanel" class="cream">Volver</button></div><p class="caption">La foto 176 muestra el panel y las duchas. Los dibujos y el texto son una interpretación para el juego.</p>')
+  sheet('panelAgua',`<h2>Antes de bañarte</h2><div class="normas">${[['ducha','Ducha'],['piscina','Bañador'],['nadar','Pequeña, a la derecha'],['tobogan','Tobogán, al fondo']].map(([p,n])=>`<span><i>${picto(p)}</i>${n}</span>`).join('')}</div><div class="row">${mando('cambiarPanel',banador?'ropa':'piscina',banador?'Ponerme la ropa':'Ponerme el bañador')}</div>`)
   $('cambiarPanel').onclick=()=>{close();vestir(!banador,true)}
-  $('cerrarPanel').onclick=close
   return
  }
  if(e.type==='buscarPiscina'){
   guide=8;now=0;toast('Sigue la valla hacia el escenario. Busca las duchas verdes.',4);return
  }
  if(e.type==='tablon'){
-  const actividades=[[23,'pelota','Parque infantil','Columpios y toboganes'],[22,'radio','Baile en el escenario','Plaza de Poniente'],[13,'sombrilla','Día de playa','Playa de la Murtra']]
-  sheet('tablon','<div class="cartaPizza agenda"><small>Animación</small><h2>¿Qué hacemos hoy?</h2>'+
-   actividades.map(([id,icono,nombre,lugar])=>'<button data-actividad="'+id+'">'+figura(icono)+'<span><b>'+nombre+'</b>'+lugar+'</span>'+figura('plano')+'</button>').join('')+
-   '<p>Elige una actividad para verla en el plano.</p></div>')
+  const actividades=[[23,'parque','Juegos','Parque infantil','#fbd21a'],[22,'baile','Baile','Plaza de Poniente','#df3327'],[13,'playa','Playa','La Murtra','#1a4fa3']]
+  sheet('tablon',`<h2>Hoy en el camping</h2><div class="corcho">${actividades.map(([id,p,nombre,lugar,color],i)=>`<button data-actividad="${id}" style="--c:${color};--g:${[-2.2,1.2,-1][i]}deg"><i>${picto(p)}</i><b>${nombre}</b><span>${lugar}</span></button>`).join('')}</div>`)
   for(const b of $('content').querySelectorAll('[data-actividad]'))b.onclick=()=>atlasPanel(Number(b.dataset.actividad))
   return
  }
@@ -2110,7 +2088,7 @@ function endAction(){
  if(e.type==='talk'&&e.vecino)anotarVecino(e.vecino)
  if(e.type==='water'&&e.x===247.45&&historia&&!partida.gotasN5){
   partida.gotasN5=true;save()
-  premio('Un ritmo escondido','El agua de la fuente sonará con Mar.',dibujo('agua'))
+  premio('Un ritmo escondido','El agua de la fuente sonará con Mar.',picto('gota'))
   if(prefs.sound)audio.nota(2)
   if(volverN5()){yaw=bearing=-.466;pitch=.21;zoom=4.26}
  }
@@ -2118,7 +2096,7 @@ function endAction(){
   if(!grabado(23)){partida.parque=e.stamp;partida.juegoParque=e.ride.tipo}
   else{
    const otra=recordarJuego(partida,e.stamp,e.ride.tipo)
-   if(otra){save();premio('Nueva toma del parque',otra+' · Editar cinta',dibujo('parque'))}
+   if(otra){save();premio('Nueva toma del parque',otra+' · Editar cinta',picto('columpio'))}
   }
   grabar(23)
   if(!partida.fila?.salto&&zonaMar&&p.distanceToSquared(mar.posicion)<10)visita=zonaMar
@@ -2659,14 +2637,10 @@ function iniciarCharla(b){
 }
 function elegirGesto(i){
  gesto=i;posando=t
- const otra=i>=5
  for(const [j,b] of $('gestos').querySelectorAll('[data-gesto]').entries()){
-  b.hidden=(j>=5)!==otra
   b.setAttribute('aria-pressed',String(j===i))
+  if(j===i)b.scrollIntoView({block:'nearest',inline:'center'})
  }
- const mas=$('masGestos'),nombre=otra?'Volver a los primeros gestos':'Más gestos'
- mas.setAttribute('aria-label',nombre);mas.title=nombre+' · H'
- mas.classList.toggle('volver',otra)
 }
 function exitCamera(){
  mode=0;document.body.classList.remove('shooting');$('photo').hidden=true;$('controls').hidden=!started;auto=false;keys={};space=false;viewLen=zoom
@@ -2693,7 +2667,8 @@ function openCamera(n){
  if(mode===3){camPitch=.88;orbit=49}
  if(mode===4){camPitch=.094;orbit=32.4;camYaw=-.21;auto=true;camY=12.4;lens=54}
  if(mode===5){camPitch=.081;orbit=distanciaPlaca(camera.aspect);camYaw=-PI-actualN.placa.angulo-.14;camY=actualN.placa.alto-.033;lens=42}
- $('angle').textContent=['','A pie','Retrato','Aérea','La torre',actualN.codigo][n]+' ↻'
+ $('angle').querySelector('span').textContent=['','A pie','Retrato','Aérea','La torre',actualN.codigo][n]
+ $('angle').querySelector('i').innerHTML=picto(['','mirar','gente','avioneta','torre','calle'][n])
 }
 function fov(n){
  if(camera.fov!==n){camera.fov=n;camera.updateProjectionMatrix()}
@@ -2970,7 +2945,7 @@ function toggleV(){prefs.first=!prefs.first;save();toast(prefs.first?'Primera pe
 function pintarAltavoz(){
  const b=$('sonidoCinta')
  if(!b)return
- b.innerHTML=icon(prefs.sound?'vol':'mute')
+ b.innerHTML=picto(prefs.sound?'sonido':'mudo')
  b.setAttribute('aria-label','Sonido')
  b.setAttribute('aria-pressed',String(!!prefs.sound))
  b.title=prefs.sound?'Silenciar · B':'Activar sonido · B'
@@ -3021,7 +2996,7 @@ function enfocarFicha(){
 }
 function comparar(numero,local){
  if(carrera)return pararRuta()
- teclaArchivo=abrirArchivo({sheet,numero,local,cerrar:close,
+ teclaArchivo=abrirArchivo({sheet,numero,local,cerrar:volverAtras,
   render:(cv,r)=>tomaVista(cv,r.eye,r.look,r.fov,.11),
   walk(r){
    let [x,y,z]=r.eye,[xx,yy,zz]=r.look
@@ -3040,15 +3015,23 @@ function centrarVista(){
  rumboCentro=bearing;recentrar=t;ultimoArrastre=-10;orbitVel=0
 }
 function inputs(){
- opcionesBrisa=preferencias(prefs,save,sheet,help)
+ opcionesBrisa=preferencias(prefs,save,sheet,{
+  eco:[()=>prefs.eco,v=>{prefs.eco=v;save();ritmo.restaurar();resize()}],
+  adaptive:[()=>prefs.adaptive,v=>{prefs.adaptive=v;ritmo.restaurar();save()}],
+  stats:[()=>prefs.stats,v=>{prefs.stats=v;ritmo.mostrar();save()}],
+  first:[()=>prefs.first,v=>{if(!!prefs.first!==v)toggleV()}],
+  automaticaN5:[()=>partida.automaticaN5,v=>{partida.automaticaN5=v;save();actualizarHUD()}]
+ },mobile)
  carasFoto()
+ // Los lienzos que se guardan como imagen también escriben con estas letras
+ for(const f of ['400 20px Mano','800 20px Rotulo','900 20px Rotulo','700 20px Letra'])document.fonts.load(f)
  function actualizarFoto(){
-  $('aspecto').textContent=['Libre','Vertical','Horizontal'][prefs.formato||0]+' ↻'
-  $('pieFoto').textContent=prefs.pie?'Con pie':'Sin pie'
-  $('capaFoto').textContent=prefs.limpia?'Sin objetos':'Con objetos'
-  $('discoFoto').textContent=prefs.caratula?'Carátula ✓':'Carátula'
-  const f=document.querySelector('.finder'),r=[0,.75,1.5][prefs.formato||0]
-  Object.assign(f.style,r?{width:Math.min(innerWidth,innerHeight*r)+'px',height:Math.min(innerHeight,innerWidth/r)+'px',top:'50%',left:'50%',transform:'translate(-50%,-50%)',boxShadow:'0 0 0 100vmax #1233408a',border:'2px solid #fff9db'}:{width:'',height:'',top:'',left:'',transform:'',boxShadow:'',border:''})
+  const n=prefs.formato||0,dice=(id,texto,si)=>{$(id).querySelector('span').textContent=texto;$(id).setAttribute('aria-pressed',String(si))}
+  dice('aspecto',['Libre','Vertical','Horizontal'][n],n>0);$('aspecto').dataset.formato=n
+  dice('pieFoto','Lugar',!!prefs.pie);dice('capaFoto','Chapas',!prefs.limpia);dice('discoFoto','Carátula',!!prefs.caratula)
+  const f=document.querySelector('.finder'),r=[0,.75,1.5][n]
+  f.classList.toggle('formato',!!r)
+  f.style.width=r?Math.min(innerWidth,innerHeight*r)+'px':'';f.style.height=r?Math.min(innerHeight,innerWidth/r)+'px':''
  }
  for(const [id,k] of [['aspecto','formato'],['capaFoto','limpia'],['pieFoto','pie'],['discoFoto','caratula']])click(id,()=>{prefs[k]=k==='formato'?((prefs[k]||0)+1)%3:!prefs[k];actualizarFoto();save()})
  actualizarFoto();addEventListener('resize',actualizarFoto)
@@ -3056,7 +3039,7 @@ function inputs(){
  click('archivoBtn',()=>comparar());click('escuchar',abrirMusica)
  addEventListener('resize',resize)
  function click(id,fn){$(id).onclick=()=>{$(id).blur();fn()}}
- click('tour',tourStart);click('takeNext',()=>changeTake(tour+1));click('takePrev',()=>changeTake(tour-1));click('takePause',()=>{paused=!paused;$('takePause').textContent=paused?'▶':'Ⅱ'});click('takeExit',()=>tourEnd(false));click('takePlay',()=>tourEnd(true))
+ click('tour',tourStart);click('takeNext',()=>changeTake(tour+1));click('takePrev',()=>changeTake(tour-1));click('takePause',()=>{paused=!paused;$('takePause').innerHTML=picto(paused?'play':'pausa')});click('takeExit',()=>tourEnd(false));click('takePlay',()=>tourEnd(true))
  // En las pruebas a fotograma parado no hay cortinilla que esperar.
  const saltarPaso=()=>prefs.quieto||DEBUG&&location.search.includes('still')
  const partir=()=>{audio.activar(prefs.sound);cambiarEscena(comenzar,saltarPaso())}
@@ -3065,7 +3048,6 @@ function inputs(){
  click('luzTitulo',light);click('sonidoTitulo',sound);click('goal',()=>{if(volverN5())return ubicacionMar();if(carrera)return pararRuta();if(guide||foco){guide=0;foco=null;now=0;return}album(0)})
  click('cam',()=>openCamera(1));click('angle',()=>openCamera(mode>=5||mode===3&&closest.id!==19||mode===4?1:mode+1))
  for(const [i,b] of $('gestos').querySelectorAll('[data-gesto]').entries())b.onclick=()=>{b.blur();elegirGesto(i);marcarPuesto(b,prefs);audio.fx('tap')}
- $('masGestos').onclick=()=>elegirGesto(gesto>=5?0:5)
  click('exitPhoto',exitCamera);click('snap',snapshot)
  click('plus',()=>adjust(-1));click('less',()=>adjust(1));click('location',()=>info(closest.id))
  click('jugarParque',()=>{if(active?.ride)jump()});click('act',usar);click('cancelarTrayecto',()=>{if(enCamino()&&active.t>.32){back();proximity()}});click('otra',accionesCerca)
@@ -3685,10 +3667,10 @@ function* init(){
  fondo=crearFondo(renderer)
  menu=crearMenu({renderer,fondo,sonar:id=>audio.fx(id),quieto:()=>!!prefs.quieto||matchMedia('(prefers-reduced-motion: reduce)').matches,traje:()=>({agua:banador,blusa:!!prefs.blusa,sombrero:!!prefs.sombrero}),elegir:elegirEnMenu})
  entrada=crearPortada({scene,camera,renderer,floorAt,sonar:id=>audio.fx(id),quieto:()=>!!prefs.quieto})
- entrada.mostrar(true,DEBUG&&location.search.includes('still')?true:'espera');refresh()
+ entrada.mostrar(true,DEBUG&&location.search.includes('still')?false:'espera');refresh()
  yield [94,'¡Ya se ve la torre!']
  inputs();tick(.001);entrarDesdePlano()
- if(DEBUG)window.test={get portada(){return entrada},encuadre:id=>encuadre(id,vistas,here(id),floorAt),bolsa,cuadro:tick,abrirMenu,cuadroMenu:(dt=1/30,n=1)=>{for(let i=0;i<n;i++)menu.fotograma(0,dt)},get menu(){return menu},mercado,rutaSuper,postalOrilla,apoyos,servicio,mar,amigas,juntoAMar,visitar,audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=enAgua(p);bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
+ if(DEBUG)window.test={abrir:{ayuda:help,ajustes:()=>opcionesBrisa.ajustar(),partida:copias,fuentes:credits,info,comparar,accionesCerca,pararRuta,torre:tocarCinta,extraJulio,julios:verJulios,final:()=>despedida(true),estudio:abrirMesaCinta,carta,vuelta:ubicacionMar,radio:abrirMusica,foto:openCamera,toma:(...a)=>equipoN5.toma(...a),ensayo:(...a)=>equipoN5.ensayo(...a),arcade,paseo:iniciarPaseo},get portada(){return entrada},encuadre:id=>encuadre(id,vistas,here(id),floorAt),bolsa,cuadro:tick,abrirMenu,cuadroMenu:(dt=1/30,n=1)=>{for(let i=0;i<n;i++)menu.fotograma(0,dt)},get menu(){return menu},mercado,rutaSuper,postalOrilla,apoyos,servicio,mar,amigas,juntoAMar,visitar,audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=enAgua(p);bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
  if(!DEBUG||!location.search.includes('still'))requestAnimationFrame(frame)
 }
 // Dejar pintar entre lotes costosos sin añadir tiempo mínimo de espera.

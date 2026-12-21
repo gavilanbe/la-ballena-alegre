@@ -1,170 +1,107 @@
-/* Estudio portátil de Anahí. El mueble recoge los tonos de Radio Ballena. */
-#dialog:is([data-panel=estudio],[data-panel=concierto]) #sheet{max-width:min(660px,96vw);border:3px solid #fff9db}
-#dialog:is([data-panel=estudio],[data-panel=concierto]) #content{padding:0;max-height:min(93dvh,920px)}
-#dialog:is([data-panel=estudio],[data-panel=concierto]) #close{z-index:5;right:11px;top:11px;width:38px;height:38px}
-.juliocinta{--tinta:#143e48}
-.juliocinta header{border-bottom:2px solid #12565c;padding:19px 24px 16px;color:#fff4d8;background:repeating-linear-gradient(123deg,#082d3515 0 16px,transparent 16px 32px),linear-gradient(112deg,#134b56,#0d7970)}
-#content .juliocinta header small{font-size:11px;letter-spacing:.14em;color:#ffdc75}
-#dialog #content .juliocinta h2{padding:0;font:32px/1 Lilita}
-#magnetofono,#ordenEscena{background:#163f49;color:var(--papel);display:grid;grid-template-columns:31fr 69fr;align-items:center;gap:21px;padding:17px 26px;box-shadow:inset 0 3px #0f3239,inset 0 -4px #0c303a;position:relative}
-#magnetofono:before,#ordenEscena:before{content:'';position:absolute;inset:7px;pointer-events:none;background:radial-gradient(circle,#fff6c65e 1.5px,#091f25 1.6px 3px,transparent 3.5px);background-size:9px 9px;background-repeat:space;mask:linear-gradient(90deg,black 10px,transparent 11px calc(100% - 11px),black calc(100% - 10px))}
-#magnetofono .cassette,#ordenEscena .cassette{width:100%;display:block;filter:drop-shadow(0 4px 1px #082834)}
-#content #lecturaPista{font:800 11px Nunito;letter-spacing:.12em;color:#91ddc5;margin-bottom:4px}
-#ahoraCinta{font:24px/1.05 Lilita;display:block;text-wrap:balance}
-.surco{position:relative;margin:11px 0;background:#092d38;border-radius:10px;height:9px;overflow:hidden}
-.surco:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to right,transparent 0 7px,#163f49 7px 9px)}
-.surco b{display:block;width:0;height:100%;background:linear-gradient(90deg,#6fd9bb,#ffcd54 65%,#f96645)}
-.transportar,.juliocinta footer,.indicacionCorte,.renglon{display:flex;align-items:center;justify-content:space-between}
-#escucharCorte{background:var(--gold);color:var(--tinta);font:17px Lilita;padding:8px 18px;min-width:127px;border-radius:10px;box-shadow:0 3px #b77529}
-#duracionCorte{font:20px Lilita;letter-spacing:.04em}
-.indicacionCorte{margin:12px 22px 9px;font:19px Lilita}
-#restaurarCorte,#volverIntro,#volverCinta{font:800 14px Nunito;color:#09635e;padding:6px 3px;text-decoration:underline;text-underline-offset:3px}
-#restaurarCorte:disabled{opacity:.52;text-decoration:none}
-#cortes{display:grid;gap:6px;margin:0 20px}
-.renglon{padding:5px 9px 5px 4px;border:1.5px solid #9a652539;background:#fffcf0;border-radius:13px;gap:5px;box-shadow:0 2px #ac81442b}
-.renglon.sonando{background:#ffebb0;border-color:#e09b39;box-shadow:0 2px #eba444}
-.renglon button{font:16px Lilita;color:var(--tinta);min-height:39px}
-.renglon .oirtoma{flex:1;min-width:0;justify-content:start;padding:2px 6px;gap:11px;text-align:left;white-space:normal}
-.oirtoma i{font:16px Lilita;color:#a6482d}
-.oirtoma svg{height:36px;width:36px;flex-shrink:0}
-.oirtoma b,.oirtoma em{display:block}
-.oirtoma b{font:18px/1.1 Lilita}
-.oirtoma em,.sinEco{font:12.5px/1.26 Nunito;color:#48706f;margin-top:1px}
-.sinEco{margin-right:12px}
-.renglon :is(.subeCorte,.bajaCorte){border-radius:10px;background:#efe9d2;width:39px;padding:7px;flex-shrink:0}
-.renglon .variante{border-radius:9px;font:800 13px Nunito;min-width:101px;padding:6px 9px;background:#ecdfc3}
-.renglon button:disabled{opacity:.33}
-.renglon .variante:not([aria-pressed=false]){color:#0e584e;background:#bde8d6}
-.renglon :is(.subeCorte,.bajaCorte) svg{width:20px}
-.renglon .bajaCorte svg{transform:rotate(180deg)}
-.renglon button:not(:disabled):hover{background:#ffe9ac;border-radius:10px}
-.juliocinta footer{margin:0 21px 19px;border-top:1px dashed #99794173;padding-top:12px}
-.juliocinta footer #wav{padding:10px 24px}
-#volverCinta{font:18px Lilita;text-decoration:none}
-#detalleCorte{margin:11px 22px;color:#3b625e;font:800 13px/1.25 Nunito}
-.girando .cassette circle[stroke-dasharray]{transform-box:fill-box;transform-origin:center;animation:giraBobina 1.3s linear infinite}
-@keyframes giraBobina{to{transform:rotate(360deg)}}
-#dialog #miCinta #editarCinta{background:#9ee3c9}
-body #dialog #miCinta{gap:7px}
-#content .plazaJulio{padding:24px 26px 15px}
-#content .plazaJulio h2{font-size:32px;margin:4px 0 0;padding:0 18px 17px}
-#content .plazaJulio>small{font-size:11px}
-#ordenEscena{grid-template-columns:100px 1fr;border-radius:16px;padding:12px 25px;gap:21px}
-#ordenEscena .surco{margin:8px 0 0}
-.piezasEscena{display:flex;align-items:center;justify-content:space-around;gap:9px}
-.piezasEscena i{display:grid;place-items:center;background:#f9f2d9;border-radius:11px;width:44px;height:43px;box-shadow:0 3px #061f28;position:relative}
-.piezasEscena svg{width:35px;height:35px}
-.piezasEscena i.asi{background:#ffcf5a;outline:2px solid #fff0b0;transform:translateY(-3px) rotate(-5deg)}
-#content .plazaJulio #ronda{font:800 13px Nunito;color:#955332;letter-spacing:.1em;display:block;margin:16px 0 3px;text-transform:uppercase}
-#secuencia{height:57px;gap:7px;font:25px Lilita;color:#145d60}
-#secuencia b{height:51px;width:51px;border-radius:14px;background:#eee3c5;font:19px/1 Lilita;align-content:center;gap:1px}
-#secuencia b.ok{background:var(--tecla)}
-#secuencia em{font:800 12px Nunito}
-#teclas{gap:6px;height:115px;align-items:flex-start;padding-top:11px}
-#teclas button,#radioballena .ralaminas button{background:var(--tecla);color:white;box-shadow:inset 0 -3px #122c493a,0 4px #153d47;padding:6px 1px;border-radius:11px;touch-action:manipulation}
-#teclas button{height:calc(95px - 2px * var(--barra));font:23px Lilita}
-#teclas button.suave{background:#ede2c7;color:#416569;box-shadow:inset 0 -4px #d5c6a9,0 3px #978f78}
-#teclas .suave span{background:#fff5da}
-#radioballena .ralaminas button span{color:white}
-#teclas button.tocada,#radioballena .ralaminas button.raon,#radioballena .ralaminas button:hover,#teclas button:active{color:#163d4a;background:#ffcf5e;transform:translateY(4px);outline:2px solid #e8ab32;box-shadow:inset 0 -3px #c78424,0 2px #a95f1a}
-#radioballena .ralaminas button:is(:hover,.raon) span{color:inherit}
-#content .plazaJulio #aviso{font:17px/1.2 Nunito;color:#155d5c;min-height:21px;margin:9px 0}
-#content .plazaJulio .row{margin:13px auto 8px;gap:7px}
-#content .plazaJulio .row button{font:16px Lilita;padding:10px 13px;min-height:42px}
-#content .plazaJulio .row #oir,#content .plazaJulio [aria-pressed=true]{background:#126964;color:var(--papel)}
-#volverIntro:disabled{opacity:.43}
-@media(max-width:610px){
- #dialog #content .juliocinta h2{font-size:25px}
- .juliocinta header{padding:17px 14px 13px}
- #content .juliocinta header small{font-size:9px}
- #magnetofono{padding:15px 19px;grid-template-columns:30fr 70fr;gap:12px}
- #ahoraCinta{font-size:19px}
- #content #lecturaPista{font-size:9px}
- .surco{margin:8px 0}
- #duracionCorte{font-size:16px}
- #escucharCorte{font-size:15px;min-width:99px;padding:7px 11px}
- .indicacionCorte{margin:9px 10px 5px;font-size:16px}
- #restaurarCorte{font-size:12px}
- #cortes{margin:0 9px}
- .renglon{gap:4px;padding:5px}
- .renglon button{min-height:43px}
- .renglon .oirtoma{gap:6px;padding:1px}
- .oirtoma svg{width:27px;height:27px}
- .oirtoma b{font-size:15px}
- .oirtoma em,.sinEco{font-size:11px}
- .renglon .variante{min-width:70px;font-size:11px;padding:4px;white-space:normal}
- .renglon :is(.subeCorte,.bajaCorte){width:34px;padding:4px}
- .renglon :is(.subeCorte,.bajaCorte) svg{width:18px}
- .juliocinta footer{margin:0 12px 14px;padding-top:9px}
- #detalleCorte{margin:11px;font-size:12px}
- #content .plazaJulio{padding:19px 12px 8px}
- #content .plazaJulio>small{font-size:9px}
- #content .plazaJulio h2{font-size:25px;max-width:90%;margin:auto;padding:3px 4px 13px}
- #ordenEscena{grid-template-columns:61px 1fr;gap:12px;padding:12px 18px}
- .piezasEscena{gap:4px}
- .piezasEscena i{width:31px;height:31px;border-radius:9px}
- .piezasEscena svg{width:26px;height:26px}
- #teclas{gap:4px;height:98px}
- #teclas button{font-size:17px;height:calc(80px - 1px * var(--barra))}
- #secuencia{height:51px;font-size:20px;gap:5px}
- #secuencia b{font-size:17px;width:42px;height:45px}
- #content .plazaJulio #aviso{font-size:14px}
- #content .plazaJulio .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px auto 6px}
- #content .plazaJulio .row button{padding:9px 4px;font-size:15px}
+/* Montar la cinta y tocar la llamada de la torre: las dos máquinas de la cinta. */
+.surco{position:relative;height:8px;border-radius:4px;background:#3a4048;overflow:hidden}
+.surco b{display:block;width:0;height:100%;border-radius:4px;background:var(--amarillo)}
+#sonidoCinta{--chapa:#fdfcf5;flex:none;width:54px;height:54px;padding:9px;border-radius:10px;background:var(--chapa);color:var(--negro);box-shadow:var(--relieve),0 3px 0 #a88400}
+#sonidoCinta[aria-pressed=false]{color:#a9a594}
+@media(hover:hover){#sonidoCinta:hover{--chapa:var(--azul);color:#fff}}
+
+.mesaCinta{display:grid;grid-template-columns:.82fr 1fr;margin:-22px -26px -24px}
+#magnetofono{display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:30px 28px 26px;background:var(--amarillo) radial-gradient(circle at 50% 26%,#ffe673,transparent 62%)}
+.lector{padding:13px 17px 17px;border-radius:11px;background:var(--negro);box-shadow:inset 0 3px 7px #000,0 2px 0 #ffeb85;color:#fdfcf5}
+#content .lector small{display:block;color:var(--amarillo)}
+#ahoraCinta{display:block;min-height:1.1em;margin:2px 0 12px;font:900 23px/1.1 Rotulo,sans-serif}
+.transportar{display:flex;gap:11px}
+.transportar .primary{flex:1;border-color:#fdfcf5;--chapa:var(--negro);color:#fff;box-shadow:0 3px 0 #a88400}
+@media(hover:hover){.transportar .primary:hover{--chapa:var(--azul)}}
+.orden{display:flex;flex-direction:column;padding:20px 24px 22px}
+#cortes{display:grid;gap:9px}
+.renglon{--chapa:#fdfcf5;display:flex;align-items:center;gap:8px;padding:6px 7px 7px 6px;border-radius:10px;background:var(--chapa);box-shadow:inset 0 0 0 2.5px #cfcab8,0 3px 0 #b8b39f;transition:background-color .15s}
+.renglon.sonando{--chapa:var(--amarillo);box-shadow:inset 0 0 0 2.5px var(--canto),0 3px 0 var(--canto)}
+.oirtoma{flex:1;min-width:0;justify-content:flex-start;gap:11px;border-radius:7px;text-align:left;white-space:normal}
+.oirtoma>b{flex:none;width:25px;text-align:center;color:#a9a594;font:900 20px/1 Rotulo,sans-serif}
+.oirtoma>i{flex:none;width:48px;height:48px;padding:6px;border-radius:7px;background:var(--azul);color:#fff;--chapa:var(--azul)}
+.oirtoma>span{font:900 18px/1.05 Rotulo,sans-serif}
+.oirtoma em{display:block;margin-top:3px;color:var(--gris);font:700 14px/1.15 Letra,sans-serif}
+.variante{--chapa:#eeebdf;gap:6px;min-height:42px;padding:2px 11px 3px 7px;border-radius:7px;background:var(--chapa);font:800 15px/1 Rotulo,sans-serif}
+.variante i{width:23px}
+.variante[aria-pressed=true]{--chapa:var(--azul);color:#fff}
+.mueve{display:grid;gap:3px}
+.mueve button{--chapa:#eeebdf;width:34px;height:25px;padding:3px 6px;border-radius:5px;background:var(--chapa)}
+.mueve button:disabled{opacity:.28}
+@media(hover:hover){:is(.variante,.mueve button:not(:disabled)):hover{--chapa:var(--azul);color:#fff}}
+#content #detalleCorte{margin:12px 2px 0;color:var(--azul);font-weight:700}
+#detalleCorte:empty{display:none}
+#content .orden .row{margin-top:auto;padding-top:18px}
+
+/* El xilófono de la plaza */
+.ensayo{display:grid;gap:17px}
+#ordenEscena{display:grid;grid-template-columns:112px 1fr auto;align-items:center;gap:20px;margin:-22px -26px 0;padding:14px 22px 16px;background:var(--amarillo)}
+#ordenEscena .surco{background:#a88400}
+#ordenEscena .surco b{background:var(--negro)}
+.piezasEscena{display:flex;gap:6px;margin-bottom:10px}
+.piezasEscena i{width:42px;height:42px;padding:5px;border-radius:7px;background:#fdfcf5;color:var(--negro);--chapa:#fdfcf5;box-shadow:0 2px 0 #a88400;transition:translate .15s}
+.piezasEscena .asi{background:var(--azul);color:#fff;--chapa:var(--azul);translate:0 -4px}
+#secuencia{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;font:900 26px/1 Rotulo,sans-serif;text-align:center}
+#secuencia b{position:relative;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#eeebdf;box-shadow:inset 0 0 0 3px #d5d0bf;color:#a9a594;font:900 20px/1 Rotulo,sans-serif}
+#secuencia .ver{color:var(--tecla);box-shadow:inset 0 0 0 4px var(--tecla);background:#fff}
+#secuencia .ok{background:var(--tecla);color:#fff;box-shadow:inset 0 3px 0 #ffffff4d,0 3px 5px #0003}
+#secuencia em{position:absolute;right:-3px;top:-5px;min-width:20px;padding:3px 4px;border-radius:5px;background:var(--negro);color:#fff;font:800 12px/1 Rotulo,sans-serif}
+#secuencia .ok em{display:none}
+#teclas,.ralaminas{position:relative;display:grid;grid-template-columns:repeat(8,1fr);align-items:center;gap:9px;height:210px;padding:0 6px}
+:is(#teclas,.ralaminas):before,:is(#teclas,.ralaminas):after{content:'';position:absolute;left:-4px;right:-4px;height:15px;border-radius:8px;background:linear-gradient(#d9a866,#a87238)}
+:is(#teclas,.ralaminas):before{top:23%;rotate:1.6deg}:is(#teclas,.ralaminas):after{bottom:23%;rotate:-1.6deg}
+:is(#teclas,.ralaminas) button{position:relative;z-index:1;flex-direction:column;justify-content:space-between;gap:0;height:calc(100% - var(--barra)*3.8%);padding:9% 0;border-radius:9px;background:linear-gradient(90deg,#ffffff38 0 14%,#0000 34%),var(--tecla);color:#fff;box-shadow:inset 0 3px 0 #ffffff59,inset 0 -5px 0 #00000038,0 6px 7px #0a1a2b4d;font:900 22px/1 Rotulo,sans-serif;touch-action:manipulation;transition:translate .06s,opacity .15s,filter .06s}
+:is(#teclas,.ralaminas) button:before,:is(#teclas,.ralaminas) button:after{content:'';width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff,#a7adb5 45%,#5d646d);box-shadow:0 1px 2px #0006}
+:is(#teclas,.ralaminas) button:before{order:-1}:is(#teclas,.ralaminas) button:after{order:3}
+#content :is(#teclas,.ralaminas) kbd{min-width:27px;height:27px;background:#0000003d;box-shadow:none}
+#teclas .suave{opacity:.42}
+#teclas button:is(.tocada,:active),.ralaminas button:is(.raon,:active){translate:0 5px;filter:brightness(1.22);opacity:1;box-shadow:inset 0 3px 0 #ffffff59,0 1px 2px #0a1a2b4d}
+#content #aviso{min-height:25px;margin:0;text-align:center;font:900 20px/1.2 Rotulo,sans-serif}
+#content .ensayo .row{justify-content:center;gap:9px;margin:0}
+.ensayo .cream{min-height:44px;padding-inline:9px 13px;font-size:16px}
+.ensayo .cream>i{width:25px}
+#dialog[data-panel=concierto] #sheet{width:min(760px,calc(100vw - 48px))}
+
+@media(max-width:760px) and (orientation:portrait){
+ .mesaCinta{grid-template-columns:1fr;margin:-17px -17px -20px}
+ #magnetofono{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:12px 14px;padding:15px 17px 17px}
+ .transportar{grid-column:1/-1}
+ #ahoraCinta{font-size:18px;margin-bottom:9px}
+ .lector{padding:10px 13px 13px}
+ .orden{padding:14px 12px 18px}
+ .oirtoma{gap:8px}.oirtoma>i{width:42px;height:42px}
+ .oirtoma>b{width:17px;font-size:17px}
+ .oirtoma>span{font-size:16.5px}.oirtoma em{font-size:13px}
+ .variante{flex-direction:column;gap:1px;width:62px;padding:4px 2px;font-size:12.5px;white-space:normal;text-align:center}
+ .mueve button{width:38px;height:27px}
+ #ordenEscena{grid-template-columns:1fr auto;margin:-17px -17px 0;padding:12px 14px 14px;gap:12px}
+ #ordenEscena .casete{display:none}
+ #dialog[data-panel=concierto] #sheet{width:100%}
+ .ensayo{gap:14px}
+ #secuencia{gap:5px;min-height:50px;font-size:21px}
+ #secuencia b{width:48px;height:48px;font-size:17px}
+ #teclas,.ralaminas{gap:5px;height:min(250px,34vh);padding:0 2px}
+ :is(#teclas,.ralaminas) button{font-size:17px;border-radius:7px}
+ #content .ensayo .row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+ .ensayo .cream{flex-direction:column;gap:3px;min-height:58px;padding:4px 1px 6px;font-size:12.5px;white-space:nowrap}
+ .ensayo .cream>i{width:27px}
+ #content .orden .row>*{flex:1 1 auto}
 }
-@media(max-width:364px){
- .oirtoma i,.oirtoma svg{display:none}
- .renglon .variante{min-width:65px;max-width:71px}
- .indicacionCorte{font-size:14px}
- #content .plazaJulio{padding:17px 8px 6px}
- #content .plazaJulio h2{font-size:21px;padding-bottom:10px}
- #teclas{gap:3px;height:86px}
- #teclas button{font-size:15px;height:66px}
- #content .plazaJulio #ronda{margin-top:9px}
- #ordenEscena{grid-template-columns:47px 1fr}
- #magnetofono{padding-inline:16px}
- #content .plazaJulio .row button{font-size:14px}
-}
-@media(max-height:500px) and (min-width:530px){
- #content .plazaJulio{display:grid;grid-template-columns:1fr 1.24fr;gap:6px 15px;padding:12px 15px 11px;align-items:center}
- #content .plazaJulio>small{display:none}
- #content .plazaJulio h2{font-size:21px;padding:2px;grid-column:1/3}
- #ordenEscena{grid-column:1;grid-row:2/4;grid-template-columns:1fr;padding:13px 15px}
- #ordenEscena .cassette{display:none}
- .piezasEscena i{width:29px;height:29px}
- .piezasEscena svg{width:26px;height:26px}
- #content .plazaJulio #ronda{margin:0}
- #secuencia{height:40px;font-size:18px;gap:3px}
- #secuencia b{width:38px;height:38px;font-size:14px}
- #secuencia em{font-size:10px}
- #teclas{grid-column:1/3;padding:0;height:61px}
- #teclas button{height:56px;font-size:17px}
- #content .plazaJulio #aviso{grid-column:1/3;font-size:14px;margin:0}
- #content .plazaJulio .row{grid-column:1/3;display:flex;flex-wrap:nowrap;margin:0;gap:6px}
- #content .plazaJulio .row button{font-size:13px;min-height:35px;padding:6px}
- #volverIntro{grid-column:1/3;padding:3px}
-}
-.entradaPie{display:flex;align-items:center;justify-content:center;gap:12px}
-#content #sonidoCinta{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#11695f;color:#fff4d8;box-shadow:0 2px #0e4546;padding:7px;flex-shrink:0}
-#content #sonidoCinta svg{width:24px;height:24px}
-#content .transportar #sonidoCinta{color:#ffefcd;background:#265b64;box-shadow:0 2px #0d2b37}
-#content #sonidoCinta[aria-pressed=false]{background:#ffd163;color:#183d45}
-#content .transportar{justify-content:start;gap:12px}
-#duracionCorte{margin-left:auto}
-@media(min-width:365px) and (max-width:610px){
- .renglon :is(.subeCorte,.bajaCorte){width:39px}
-}
-@media(max-width:364px){
- #content .plazaJulio>small span{display:none}
- #content .transportar{gap:4px}
- #escucharCorte{min-width:89px;padding-inline:5px}
- #content .transportar #sonidoCinta{width:36px;height:36px}
- #magnetofono{grid-template-columns:24fr 76fr}
-}
-@media(max-height:500px) and (min-width:530px){
- .entradaPie{grid-column:1/3}
- #content .entradaPie #sonidoCinta{width:32px;height:32px;padding:4px}
-}
-@media(prefers-reduced-motion:reduce){
- .girando .cassette circle[stroke-dasharray]{animation:none}
+@media(max-height:520px){
+ .mesaCinta{margin:-14px -20px -16px}
+ #magnetofono{padding:14px 18px;gap:10px;justify-content:flex-start;position:sticky;top:46px;align-self:start}
+ #magnetofono .casete{width:62%;margin:auto}
+ .orden{padding:13px 16px}
+ #ordenEscena{margin:-14px -20px 0;padding:6px 18px;grid-template-columns:1fr auto;gap:14px}
+ #ordenEscena .casete{display:none}
+ #ordenEscena>div{display:flex;align-items:center;gap:14px}#ordenEscena .surco{flex:1}
+ .piezasEscena{margin:0}.piezasEscena i{width:32px;height:32px;padding:3px}
+ #sonidoCinta{width:36px;height:36px;padding:6px}
+ .ensayo{gap:7px}
+ #secuencia{min-height:38px;font-size:18px}#secuencia b{width:36px;height:36px;font-size:14px}
+ #teclas,.ralaminas{height:min(112px,29vh)}
+ #content #aviso{min-height:20px;font-size:16px}
+ .ensayo .cream{min-height:36px;font-size:14px}
+ :is(#teclas,.ralaminas) button{font-size:16px;padding:5px 0}
+ #content :is(#teclas,.ralaminas) kbd{height:20px}
 }

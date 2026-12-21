@@ -1,56 +1,61 @@
-/* Grabadora de Anahí. El entorno queda visible y sigue vivo. */
+/* La grabadora de Anahí: amarilla, con la cinta a la vista y el mundo detrás. */
 .escuchandoN5 #controls{visibility:hidden!important}
-#radioN5{position:absolute;inset:0;z-index:7;display:flex;align-items:flex-end;justify-content:center;padding:0 10px max(3.2vh,env(safe-area-inset-bottom));background:linear-gradient(transparent 55%,#14334255);pointer-events:auto}
-#radioN5 .magneto{width:min(492px,100%);background:var(--paper);border:3px solid var(--ink);border-radius:25px;padding:13px 15px 15px;position:relative;box-shadow:0 5px 0 #123a43,0 12px 32px #0e292c43;animation:open .18s ease-out}
-#fueraToma{position:absolute;top:7px;right:7px;border-radius:50%;background:#e8e7cb;width:34px;height:34px;font:26px Lilita}
-.cabToma{display:flex;align-items:center;gap:12px;padding-right:25px;min-height:51px}
-.cabToma .cassette{width:77px;flex-shrink:0;transform:rotate(-6deg);height:auto;filter:drop-shadow(0 2px 0 #0f485325)}
-.cabToma small{display:block;color:var(--sea);letter-spacing:1.55px;font:800 11px Nunito;text-transform:uppercase}
-.cabToma strong{display:block;font:22px/1.05 Lilita;margin-top:3px;text-wrap:pretty}
-.onda{height:36px;border-radius:10px;display:flex;align-items:center;background:var(--ink);justify-content:space-between;padding:0 9px;margin:9px 0;position:relative;overflow:hidden}
-.onda i{border-radius:4px;display:block;width:1.04%;background:#7ed4b2}
-.onda i:nth-child(n+25){background:var(--gold)}
-.onda.corta i:nth-child(n+25){height:3px!important;opacity:.3}
-.onda b{position:absolute;top:0;bottom:0;left:var(--posicion,0%);width:105%;background:#122c3987;border-left:3px solid var(--paper)}
-.elegirToma,.mandos,.seis{display:flex;align-items:center;justify-content:center;gap:8px}
-#radioN5 .elegirToma button,#radioN5 .mandos button{font:18px/1.05 Lilita;border:2px solid transparent;flex:1;min-height:45px;padding:6px;border-radius:15px;background:#efe6c8;white-space:normal;gap:7px}
-#radioN5 .elegirToma button[aria-pressed=true]{background:#ffde81;border-color:#1b4950}
-.elegirToma i,#radioN5 kbd{font:16px Lilita;color:var(--paper);border-radius:50%;width:26px;height:26px;flex:none;display:grid;place-items:center;background:var(--ink)}
-#radioN5 .mandos{margin-top:10px;min-height:45px}
-#radioN5 .mandos span,.elegirToma span{text-align:center;font-size:15px}
-#radioN5 .mandos button{background:#176c68;color:var(--paper);box-shadow:0 3px 0 #0e4448}
-#radioN5 .mandos #guardarToma,#radioN5 .mandos #seguirN5{flex:1.62}
-#radioN5 kbd{background:var(--paper);color:#144453}
-#radioN5 .mandos #otraToma,#radioN5 .mandos #bisN5{background:none;color:var(--sea);box-shadow:none}
-.seis{margin:12px 0 0}
-.seis span{flex:1;border-radius:10px;background:#ecdfba;font:19px Lilita;text-align:center;line-height:39px}
-.seis span.suena{background:#ffcd51;box-shadow:0 3px 0 #d59a38}
-#n5Album{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:10px;flex-wrap:wrap}
-#n5Album button,#n5Album label{background:#eee5c6;padding:8px 11px;min-height:39px;border-radius:17px;font:800 14px/1.17 Nunito;white-space:normal;cursor:pointer;display:flex;align-items:center;gap:5px;text-align:left}
-#n5Album input{accent-color:var(--sea);width:17px;height:17px;margin:0 3px}
-#n5Album #irMar{background:#ffda75}
-#n5Album #irMar svg{width:26px;height:26px;flex-shrink:0}
-#miRecuerdo{padding:10px 0}
-#miRecuerdo p{margin:10px auto 16px}
-#miRecuerdo .cassette{width:110px;margin-bottom:12px}
-@media(max-width:550px){
- #radioN5{padding-bottom:max(20px,env(safe-area-inset-bottom))}
- #radioN5 .magneto{padding:11px 10px}
- #radioN5 .elegirToma button,#radioN5 .mandos button{font-size:16px;gap:4px}
- .cabToma .cassette{width:57px}
- .cabToma{gap:9px}
- .cabToma small{letter-spacing:.9px;font-size:10px}
- .cabToma strong{font-size:19px}
- #radioN5 .mandos span,.elegirToma span{font-size:13px}
- .elegirToma i{width:21px;height:21px;font-size:14px}
+#radioN5{position:absolute;inset:0;z-index:7;display:flex;align-items:flex-end;justify-content:center;padding:0 12px max(30px,env(safe-area-inset-bottom));background:linear-gradient(#0000 55%,#0a1a2b61);pointer-events:auto}
+#radioN5[hidden]{display:none}
+.magneto{position:relative;width:min(640px,100%);padding:15px;border-radius:22px;background:linear-gradient(#ffe05a,var(--amarillo) 18%,#f2c500);box-shadow:inset 0 2px 0 #fff3b0,inset 0 -5px 0 #d3a500,0 5px 0 var(--canto),0 16px 34px #04101c73;animation:sube .3s cubic-bezier(.2,.9,.3,1.15)}
+#fueraToma{--chapa:#fdfcf5;position:absolute;right:-12px;top:-14px;z-index:2;width:44px;height:44px;padding:9px;border:4px solid var(--amarillo);border-radius:50%;background:var(--chapa);color:var(--negro);box-shadow:0 3px 0 var(--canto)}
+.cabToma{display:grid;grid-template-columns:200px 1fr;gap:13px}
+.tapa{display:grid;place-items:center;padding:11px;border-radius:12px;background:var(--negro);box-shadow:inset 0 4px 9px #000,0 2px 0 #ffeb85;overflow:hidden}
+.tapa .casete{rotate:0deg;filter:none;width:100%}
+.magneto .lector{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:13px 17px 13px}
+.lector small{color:var(--amarillo);font:700 14px/1.2 Letra,sans-serif}
+.lector strong{display:block;min-height:1.1em;margin:2px 0 11px;color:#fdfcf5;font:900 24px/1.1 Rotulo,sans-serif;text-wrap:pretty}
+.onda{position:relative;display:flex;align-items:center;justify-content:space-between;height:40px;overflow:hidden}
+.onda i{width:1.15%;border-radius:4px;background:#fdfcf5}
+.onda i:nth-child(n+25){background:var(--amarillo)}
+.onda.corta i:nth-child(n+25){height:3px!important;opacity:.35}
+.onda b{position:absolute;top:0;bottom:0;left:var(--posicion,0%);width:105%;background:#14171bb8;border-left:3px solid var(--rojo)}
+.elegirToma,.mandos{display:flex;align-items:stretch;gap:9px;margin-top:11px}
+#radioN5 :is(.elegirToma,.mandos) button{--chapa:#fdfcf5;flex:1;gap:9px;min-height:52px;padding:5px 12px 7px 9px;border-radius:9px;background:var(--chapa);color:var(--negro);box-shadow:var(--relieve),0 3px 0 #a88400;font:900 18px/1.08 Rotulo,sans-serif;white-space:normal;transition:background-color .12s,color .12s,translate .08s}
+.elegirToma button{justify-content:flex-start;text-align:left}
+.elegirToma i{flex:none;display:grid;place-items:center;width:35px;height:35px;border-radius:6px;background:var(--negro);color:#fff;font:900 20px/1 Rotulo,sans-serif}
+#radioN5 .elegirToma button[aria-pressed=true]{--chapa:var(--azul);color:#fff}
+.elegirToma [aria-pressed=true] i{background:#fff;color:var(--azul)}
+.mandos i{flex:none;width:30px}
+:is(.elegirToma,.mandos)>span{flex:1;padding:14px 6px;text-align:center;font:800 17px/1.2 Rotulo,sans-serif}
+@media(hover:hover){#radioN5 :is(.elegirToma,.mandos) button:hover,#fueraToma:hover{--chapa:var(--azul);color:#fff}}
+#radioN5 button:active{translate:0 3px}
+#radioN5 .mandos :is(#guardarToma,#seguirN5){--chapa:var(--rojo);flex:1.7;color:#fff;box-shadow:inset 0 2px 0 #ffffff4d,0 3px 0 #97190f}
+@media(hover:hover){#radioN5 .mandos :is(#guardarToma,#seguirN5):hover{--chapa:#c52519}}
+.mandos kbd{margin-left:auto}
+#radioN5 .mandos kbd{background:#00000040;box-shadow:none}
+.quieta #guardarToma i{animation:late .6s ease-in-out infinite alternate}
+.seis{display:flex;gap:7px}
+.seis span{flex:0 1 46px;display:grid;place-items:center;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 3px var(--tecla);color:#fdfcf5;font:900 16px/1 Rotulo,sans-serif;transition:scale .1s}
+.seis .suena{background:var(--tecla);scale:1.14}
+#radioN5 button:focus-visible{outline:4px solid var(--azul);outline-offset:2px}
+@media(max-width:600px){
+ #radioN5{padding:0 9px max(14px,env(safe-area-inset-bottom))}
+ .magneto{padding:10px;border-radius:18px}
+ #fueraToma{right:2px;top:-32px}
+ .cabToma{grid-template-columns:112px 1fr;gap:9px}
+ .tapa{padding:7px}
+ .magneto .lector{padding:9px 11px}
+ .lector strong{font-size:18px;margin-bottom:7px}.lector small{font-size:12.5px}
+ .onda{height:30px}
+ #radioN5 :is(.elegirToma,.mandos) button{font-size:16px;padding-inline:7px 8px;gap:7px}
+ .elegirToma i{width:29px;height:29px;font-size:17px}
+ .mandos i{width:26px}
+ #radioN5 .mandos kbd{display:none}
+ .seis{gap:4px}.seis span{font-size:13px}
 }
-@media(max-height:550px) and (orientation:landscape){
- #radioN5{justify-content:flex-end;align-items:center;padding:8px}
- #radioN5 .magneto{width:min(340px,45vw);padding:11px}
- .cabToma .cassette{display:none}
- .cabToma strong{font-size:18px}
- #radioN5 .elegirToma button,#radioN5 .mandos button{font-size:15px}
-}
-@media(prefers-reduced-motion:reduce){
- #radioN5 .magneto{animation:none}
+@media(max-height:520px) and (orientation:landscape){
+ #radioN5{justify-content:flex-end;align-items:center;padding:8px max(12px,env(safe-area-inset-right)) 8px 8px;background:none}
+ .magneto{width:min(390px,48vw);padding:10px}
+ #fueraToma{right:auto;left:-54px;top:0}
+ .cabToma{grid-template-columns:1fr}.tapa{display:none}
+ .magneto .lector{padding:9px 12px}.lector strong{font-size:19px;margin-bottom:6px}
+ .onda{height:28px}
+ .elegirToma,.mandos{margin-top:8px}
+ #radioN5 :is(.elegirToma,.mandos) button{min-height:44px;font-size:15.5px}
 }

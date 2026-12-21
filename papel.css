@@ -1,0 +1,136 @@
+/* Lo que escribe Mar va en papel, suelto sobre el juego, sin tablero. */
+#dialog.suelto #tablero:before{display:none}
+#dialog.suelto #sheet{width:auto;max-width:100%;border:0;border-radius:0;background:none;box-shadow:none}
+#dialog.suelto #content{padding:14px 22px 26px;border-radius:0}
+#dialog.suelto #close{position:fixed;left:max(24px,env(safe-area-inset-left));top:max(22px,env(safe-area-inset-top));box-shadow:var(--relieve),0 0 0 4px var(--amarillo),0 6px 0 1px var(--canto),0 9px 16px #0006}
+#dialog.suelto #content>.row{justify-content:center;margin-top:26px}
+.firma{display:block;color:#16357a;font:400 34px/1 Mano,cursive}
+.matasellos{color:#16357a}
+
+/* La postal de la torre */
+.mesaPostal{perspective:2300px;padding:10px}
+.postalMar{position:relative;width:min(940px,calc(100vw - 90px),calc((100dvh - 178px)*1.5));aspect-ratio:1.5;transform-style:preserve-3d;rotate:-1.5deg;cursor:pointer}
+.postalMar.gira{transition:transform .78s cubic-bezier(.5,.04,.25,1)}
+.postalMar.vuelta{transform:rotateY(180deg)}
+.cara{position:absolute;inset:0;container-type:inline-size;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:5px;background:#fdfaf0;box-shadow:0 20px 44px #04101c8c,0 2px 5px #0005;overflow:hidden}
+.delante .arte{position:absolute;inset:2.1%;height:auto;border-radius:2px}
+.delante .arte:after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 58%,#0a1a2b94)}
+.delante b{position:absolute;left:5%;bottom:12%;color:#fdfcf5;font:900 8.6cqw/.95 Rotulo,sans-serif;letter-spacing:-.02em;-webkit-text-stroke:1.5cqw var(--negro);paint-order:stroke fill;filter:drop-shadow(0 .5cqw 0 var(--amarillo))}
+.delante em{position:absolute;left:5.4%;bottom:6%;color:var(--amarillo);font:800 3cqw/1 Rotulo,sans-serif;text-shadow:0 1px 4px #000a}
+.detras{display:grid;grid-template-columns:1.46fr 1fr;transform:rotateY(180deg);background:#fdfaf0 linear-gradient(90deg,#0000 calc(59.35% - 1px),#16357a55 0 calc(59.35% + 1px),#0000 0)}
+.mensaje{padding:5.2cqw 3.4cqw 4cqw 5cqw;display:flex;flex-direction:column;gap:1.5cqw;color:#16357a}
+#content .mensaje :is(h2,p){margin:0;color:#16357a;font:400 2.92cqw/1.17 Mano,cursive;letter-spacing:0}
+#content .mensaje h2{font-size:3.7cqw;line-height:1.22}
+.mensaje .firma{margin-top:auto;font-size:4.3cqw;rotate:-3deg}
+.senas{position:relative;padding:4.4cqw}
+.senas .selloMar{position:absolute;right:4.4cqw;top:4.2cqw;width:12.5cqw;filter:drop-shadow(0 1px 2px #0004)}
+.senas .matasellos{position:absolute;right:11cqw;top:8.4cqw;width:19cqw;rotate:-8deg;opacity:.82}
+.senas address{position:absolute;left:3.4cqw;right:4.4cqw;bottom:7cqw;display:grid;gap:1.4cqw;font:400 3.3cqw/1.1 Mano,cursive;color:#16357a}
+.senas address span{padding-bottom:.35cqw;border-bottom:1.5px solid #16357a55}
+
+/* Una hoja de la libreta */
+.papelito{position:relative;width:min(590px,calc(100vw - 60px));padding:46px 40px 30px 74px;background:#fdfaf0;background-image:linear-gradient(90deg,#0000 55px,#df332780 55px 57px,#0000 57px),repeating-linear-gradient(#0000 0 34px,#1a4fa333 34px 35.5px);background-position:0 0,0 13px;box-shadow:0 18px 38px #04101c80,0 2px 4px #0004;rotate:-1.1deg}
+.papelito:before{content:'';position:absolute;left:50%;top:-15px;width:138px;height:36px;translate:-50%;rotate:2deg;background:#fbd21ad9;box-shadow:0 2px 4px #0003;clip-path:polygon(0 0,3% 12%,0 25%,3% 38%,0 50%,3% 63%,0 75%,3% 88%,0 100%,100% 100%,97% 88%,100% 75%,97% 63%,100% 50%,97% 38%,100% 25%,97% 12%,100% 0)}
+#content .papelito :is(h2,p){margin:0;color:#16357a;font:400 27px/35.5px Mano,cursive;letter-spacing:0;text-wrap:pretty}
+#content .papelito h2{font-size:35px;margin-bottom:0}
+.papelito em{display:block;color:var(--rojo);font:400 25px/35.5px Mano,cursive}
+.papelito .firma{margin-top:15px;text-align:right;rotate:-3deg}
+
+/* La carta del final */
+.postalFin{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:26px 40px;width:min(1130px,calc(100vw - 120px))}
+.polaroid{position:relative;padding:14px 14px 0;background:#fdfcf5;rotate:-2.4deg;box-shadow:0 18px 38px #04101c80,0 2px 4px #0004}
+.polaroid em{display:block;padding:13px 50% 18px 5px;color:#16357a;font:400 clamp(24px,2.15vw,31px)/1 Mano,cursive;white-space:nowrap}
+#instante{display:block;width:100%;height:auto;aspect-ratio:1.6}
+#rotuloFin,#leerFin{display:none}
+.etiquetaFin{position:relative;z-index:1;width:47%;margin:-74px -14px 0 auto;rotate:7deg}
+.notaFin{position:relative;padding:34px 38px 26px 68px;background:#fdfaf0 linear-gradient(90deg,#0000 50px,#df332780 50px 52px,#0000 52px);box-shadow:0 18px 38px #04101c80,0 2px 4px #0004;rotate:.8deg}
+#content .notaFin :is(h2,p){margin:0 0 12px;color:#16357a;font:400 clamp(20px,1.72vw,25px)/1.16 Mano,cursive;letter-spacing:0;text-wrap:pretty}
+#content .notaFin h2{font-size:clamp(34px,3.3vw,46px);line-height:1}
+.rubrica{position:relative;display:flex;align-items:flex-end;justify-content:space-between;margin-top:4px}
+.rubrica .firma{font-size:46px;rotate:-6deg}
+.rubrica .selloMar{width:66px;rotate:3deg}
+.rubrica .matasellos{position:absolute;right:38px;bottom:12px;width:112px;rotate:-8deg;opacity:.8}
+.postalFin footer{grid-column:1/-1;display:flex;align-items:stretch;gap:7px;padding:7px;border-radius:14px;background:var(--amarillo);box-shadow:inset 0 1.5px 0 #ffeb85,0 3px 0 var(--canto),0 14px 30px #04101c80}
+.postalFin footer>button{border:0;border-radius:8px;box-shadow:var(--relieve);min-height:62px;padding-inline:12px 16px;font-size:17px}
+.lecturaFin{position:relative;flex:1;display:flex;align-items:center;gap:16px;min-width:0;padding:7px 10px 13px 14px;border-radius:8px;background:var(--negro);color:#fdfcf5;overflow:hidden}
+#pasesFin{display:flex;gap:4px}
+#pasesFin i{width:34px;height:34px;padding:4px;border-radius:6px;color:#8c96a3;--chapa:var(--negro);transition:background-color .15s,color .15s}
+#pasesFin .suena{background:var(--amarillo);color:var(--negro);--chapa:var(--amarillo)}
+.lecturaFin .cual{flex:1;min-width:0}
+#pistaFin{display:block;overflow:hidden;font:900 19px/1.1 Rotulo,sans-serif;white-space:nowrap;text-overflow:ellipsis}
+#content #ladoFin{color:#aab3bf;font-size:13.5px}
+#altavozFin{flex:none;width:40px;height:40px;padding:6px;border-radius:7px;color:var(--amarillo);--chapa:var(--negro)}
+#altavozFin:hover{background:#2d333b;--chapa:#2d333b}
+.rayita{position:absolute;left:0;right:0;bottom:0;height:6px;background:#3a4048}
+.rayita i{display:block;width:0;height:100%;background:var(--amarillo)}
+#dialog.rodando{padding:0;background:#0b1a26}
+#dialog.rodando :is(#tablero,#sheet){width:100%;height:100%;max-width:none}
+#dialog.rodando #content{padding:0;overflow:hidden}
+.rodando :is(#close,.notaFin,.etiquetaFin,.polaroid em,.postalFin footer){display:none!important}
+.rodando .postalFin,.rodando .polaroid{display:block;width:100%;padding:0;background:none;box-shadow:none;rotate:0deg}
+.rodando #instante{width:100%;height:100dvh;object-fit:cover}
+.rodando .polaroid:after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 62%,#0b1a26c9);pointer-events:none}
+.rodando :is(#rotuloFin,#leerFin){position:absolute;z-index:2;bottom:7%}
+.rodando #rotuloFin{display:block;left:5.5%;color:#fdfcf5;font:400 clamp(30px,4.4vw,64px)/1 Mano,cursive;text-shadow:0 3px 9px #000a}
+.rodando #leerFin{display:inline-flex;right:5%}
+#dialog:not(.rodando)[data-panel=final] :is(.fotoFin,.notaFin){animation:posa .5s cubic-bezier(.2,.8,.3,1.1) both}
+#dialog:not(.rodando)[data-panel=final] .notaFin{animation-delay:.12s}
+@keyframes posa{from{opacity:0;transform:translateY(-34px) rotate(-3deg) scale(1.05)}}
+@media(max-aspect-ratio:6/5){.rodando #instante{object-fit:contain}.rodando #rotuloFin{left:0;right:0;top:14%;bottom:auto;text-align:center}.rodando #leerFin{right:50%;translate:50%;bottom:10%}}
+@media(min-aspect-ratio:2/1){.rodando #instante{object-fit:contain}}
+@media(max-width:1020px){.postalFin footer{flex-wrap:wrap}.lecturaFin{flex:1 0 100%;min-height:60px}.postalFin footer>button{flex:1}}
+@media(max-width:760px) and (orientation:portrait){
+ #dialog.suelto{padding:0}
+ #dialog.suelto #content{padding:78px 14px max(20px,env(safe-area-inset-bottom))}
+ #dialog.suelto:not([data-panel=final]) #content{display:grid;align-content:center;min-height:100dvh}
+ #dialog.suelto #tablero{max-height:100dvh}
+ .mesaPostal{padding:4px}
+ .postalMar{width:calc(100vw - 40px);aspect-ratio:auto;height:min(154vw,calc(100dvh - 190px))}
+ .delante b{bottom:9%;font-size:15cqw;width:80%;-webkit-text-stroke-width:2.4cqw}
+ .delante em{font-size:5.4cqw;bottom:4.5%}
+ .detras{grid-template:minmax(0,1fr) auto/1fr;background:#fdfaf0}
+ .mensaje{gap:2.4cqw;padding:7cqw 6cqw 4cqw;overflow:auto}
+ #content .mensaje p{font-size:6cqw;line-height:1.08}
+ #content .mensaje h2{font-size:7.8cqw;line-height:1}
+ .mensaje .firma{font-size:8.4cqw}
+ .senas{min-height:35cqw;padding:0;border-top:2px solid #16357a40}
+ .senas .selloMar{right:5cqw;top:4.4cqw;width:20cqw}
+ .senas .matasellos{right:15cqw;top:14.5cqw;width:27cqw}
+ .senas address{left:6cqw;right:44cqw;bottom:auto;top:5cqw;font-size:4.7cqw;gap:1.1cqw}
+ .papelito{width:100%;padding:42px 22px 22px 48px;background-image:linear-gradient(90deg,#0000 35px,#df332780 35px 37px,#0000 37px),repeating-linear-gradient(#0000 0 30px,#1a4fa333 30px 31.5px)}
+ #content .papelito p,.papelito em{font-size:24px;line-height:31.5px}
+ #content .papelito h2{font-size:31px;line-height:31.5px;margin-bottom:0}
+ #dialog.suelto #content>.row{flex-wrap:wrap;gap:12px}
+ .postalFin{display:flex;flex-direction:column;gap:20px;width:100%}
+ .fotoFin,.notaFin{width:100%}
+ .polaroid{padding:9px 9px 0}
+ .polaroid em{padding:10px 0 14px 4px;font-size:22px}
+ .etiquetaFin{margin:-50px -4px 0 auto;width:45%}
+ .notaFin{padding:24px 20px 18px 44px;background-image:linear-gradient(90deg,#0000 32px,#df332780 32px 34px,#0000 34px)}
+ .postalFin footer{position:sticky;bottom:0;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:calc(100% + 14px);margin:0 -7px;padding:6px}
+ .lecturaFin{grid-column:1/-1;min-height:50px;padding:5px 8px 11px 10px;gap:8px}
+ .lecturaFin .cual{display:none}
+ #pasesFin{flex:1;justify-content:space-between}
+ .postalFin footer>button{flex-direction:column;gap:2px;min-height:57px;padding:4px 1px 6px;font-size:13px;white-space:nowrap}
+ .postalFin footer>button>i{width:27px}
+}
+@media(max-height:520px){
+ #dialog.suelto #content{padding:6px 16px 14px}
+ #dialog.suelto #close{left:max(12px,env(safe-area-inset-left));top:12px}
+ #dialog.suelto:not([data-panel=final]) #content{display:flex;align-items:center;gap:16px}
+ #dialog.suelto #content>.row{flex-direction:column;margin:0}
+ .postalMar{width:min(calc((100dvh - 34px)*1.5),calc(100vw - 260px))}
+ .papelito{width:min(540px,58vw);padding:28px 24px 16px 60px;background-image:linear-gradient(90deg,#0000 44px,#df332780 44px 46px,#0000 46px),repeating-linear-gradient(#0000 0 27px,#1a4fa333 27px 28.5px)}
+ #content .papelito p,.papelito em{font-size:21px;line-height:28.5px}
+ #content .papelito h2{font-size:27px;line-height:28.5px}
+ .postalFin{width:calc(100vw - 110px);gap:14px 24px}
+ .postalFin footer{position:sticky;bottom:0;z-index:3;flex-wrap:nowrap}
+ .lecturaFin{flex:1;min-height:0}
+ #pasesFin{display:none}
+ .polaroid em{font-size:21px;padding:9px 0 13px 4px}.etiquetaFin{width:38%;margin-top:-46px}
+ .lecturaFin{padding:4px 6px 9px 10px}#pistaFin{font-size:15px}#ladoFin{display:none}
+ .postalFin{align-items:start}
+ .postalFin footer>button{min-height:42px;font-size:14px;gap:6px;padding-inline:8px}
+ .postalFin footer>button i{width:23px}
+}
+@media(prefers-reduced-motion:reduce){#dialog[data-panel=final] :is(.fotoFin,.notaFin){animation:none!important}}

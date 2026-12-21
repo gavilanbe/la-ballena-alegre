@@ -19,6 +19,10 @@ export function montarPanel({plano,seccion,fuera}){
 }
 export function vestirPanel(id,{tab,previo,quieto}){
  const el=$('content'),nav=$('secciones'),con=id==='map'||id==='album'
+ // Tres tamaños: el tablero, el tablero grande y el papel suelto
+ $('dialog').classList.toggle('grande',con||id==='julios'||id==='comparar')
+ $('dialog').classList.toggle('conSecciones',con)
+ $('dialog').classList.toggle('suelto',['carta','pieza','final'].includes(id))
  nav.hidden=!con
  if(con)for(const b of nav.children)b.setAttribute('aria-pressed',String(b.id?id==='map':id==='album'&&+b.dataset.tab===tab))
  const h=el.querySelector('h2')

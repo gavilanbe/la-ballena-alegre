@@ -1,9 +1,22 @@
+import {picto,pintarPicto} from './pictos.js'
+import {pieDeFoto} from './papel.js'
+import {pegar,lugarToma} from './partitura.js'
+import {mando} from './panel.js'
+import {familiar} from './cuaderno.js'
 const $=s=>document.getElementById(s)
-const opciones=[['libre','Paseo limpio · U'],['orientado','Orientar el minimapa al caminar'],['zurda','Controles táctiles para zurdos'],['sinObjetos','Ocultar chapas y tesoros al pasear'],['quieto','Cámara tranquila y menos destellos'],['grande','Ampliar textos'],['agarres','Indicar agarres del trepador'],['sonoras','Mostrar avisos de sonido'],['sigue','Centrar la cámara sobre la bici'],['limpia','Ocultar objetos del juego en las fotos'],['pie','Añadir lugar y fecha a la postal']]
-const acciones=[['KeyW','Avanzar'],['KeyS','Atrás'],['KeyA','Izquierda'],['KeyD','Derecha'],['Space','Salto o freno'],['KeyE','Usar'],['KeyZ','Elegir'],['KeyR','Bici'],['KeyJ','Mochila'],['KeyM','Mapa'],['KeyY','Centrar cámara']]
-export function preferencias(prefs,save,sheet,help){
- const porDefecto=['sigue','limpia','pie']
- for(const n of porDefecto)prefs[n]??=true
+// Cada interruptor lleva su dibujo; los que no guardan una preferencia simple
+// llegan de fuera con su propia manera de leerse y de cambiarse.
+const opciones=[
+ ['Cámara','camara',[['first','gente','Primera persona'],['quieto','tumbona','Tranquila'],['sigue','bici','Centrada en la bici']]],
+ ['Pantalla','mirar',[['libre','panel','Paseo limpio'],['grande','lista','Textos grandes'],['orientado','plano','Minimapa que gira'],['zurda','mando','Mandos para zurdos',1]]],
+ ['Avisos','campana',[['sonoras','sonido','Avisos de sonido'],['agarres','trepar','Agarres del trepador'],['sinObjetos','chapa','Esconder chapas'],['automaticaN5','grabar','Grabar al pasar']]],
+ ['Fotos','fotos',[['limpia','camara','Sin objetos del juego'],['pie','carta','Con lugar y fecha']]],
+ ['Imagen','ajustes',[['eco','rayo','Modo ligero'],['adaptive','centrar','Resolución automática'],['stats','crono','Medidor']]]
+]
+const acciones=[['KeyW','Avanzar'],['KeyS','Atrás'],['KeyA','Izquierda'],['KeyD','Derecha'],['Space','Saltar o frenar'],['KeyE','Usar'],['KeyZ','Elegir'],['KeyR','Bici'],['KeyJ','La cinta'],['KeyM','Plano'],['KeyY','Centrar cámara']]
+const reservadas=['KeyB','KeyK','KeyL','KeyC','KeyT','KeyU','KeyN','KeyG','KeyH','KeyP','KeyI','KeyV','KeyF']
+export function preferencias(prefs,save,sheet,propias={},movil=()=>false){
+ for(const n of ['sigue','limpia','pie'])prefs[n]??=true
  prefs.teclas??={}
  prefs.sensibilidad??=1
  function aplicar(){
@@ -11,38 +24,45 @@ export function preferencias(prefs,save,sheet,help){
   $('despejar').setAttribute('aria-pressed',String(!!prefs.libre))
   $('despejar').title=(prefs.libre?'Volver a ver la interfaz':'Paseo limpio')+' · U'
   $('despejar').setAttribute('aria-label',$('despejar').title)
- 
   save()
  }
  $('despejar').onclick=()=>{prefs.libre=!prefs.libre;aplicar();$('despejar').blur()}
-
- function tecla(key){
-  return prefs.teclas[key]||key
- }
+ const tecla=key=>prefs.teclas[key]||key
+ const puesto=k=>propias[k]?!!propias[k][0]():!!prefs[k]
  function ajustar(){
-  let decor=()=>acciones.map(([k,n])=>`<button class="crema" data-bind="${k}">${n} <kbd>${(Object.keys(prefs.teclas).find(v=>prefs.teclas[v]===k)||k).replace('Key','').replace('Space','Espacio')}</kbd></button>`).join('')
-  sheet('ajustes',`<small>Cuaderno de verano · Opciones</small><h2>A tu manera</h2>
-  <div class="brisa-op">${opciones.map(([k,v])=>`<label><input type="checkbox" data-pref="${k}" ${prefs[k]?'checked':''}> ${v}</label>`).join('')}</div>
-  <label class="giro">Giro <input id="sens" type="range" min="0.35" max="2" step=".05" value="${prefs.sensibilidad}"><b id="porc">${Math.round(100*prefs.sensibilidad)} %</b></label>
-  <h3>Teclado</h3><p class="caption" id="ayTeclas">Elige una acción y pulsa la tecla que prefieras. Dos acciones pueden intercambiarse.</p>
-  <div class="nuevasTeclas">${decor()}</div><div class="row"><button id="ajVolver" class="primary">Listo</button><button class="cream" id="original">Restaurar teclas</button></div>`)
-  for(const el of document.querySelectorAll('[data-pref]'))el.oninput=()=>{if(el.dataset.pref==='quieto')prefs.movimientoAuto=false;prefs[el.dataset.pref]=el.checked;aplicar()}
-  $('sens').oninput=e=>{prefs.sensibilidad=+e.target.value;$('porc').textContent=Math.round(100*prefs.sensibilidad)+' %';save()}
-  $('original').onclick=()=>{prefs.teclas={};save();ajustar()}
-  $('ajVolver').onclick=help
-  for(const b of document.querySelectorAll('[data-bind]'))b.onclick=()=>{
-    b.textContent='Pulsa una tecla…';b.focus()
+  sheet('ajustes',`<h2>Ajustes</h2><div class="ajustes">
+  ${opciones.map(([titulo,p,filas])=>`<section><h3><i>${picto(p)}</i>${titulo}</h3>${titulo==='Cámara'?`<label class="giro"><i>${picto('mirar')}</i><span>Giro</span><input id="sens" type="range" min="0.35" max="2" step=".05" value="${prefs.sensibilidad}" aria-label="Velocidad de giro"><b id="porc"></b></label>`:''}${filas.filter(f=>!f[3]||movil()).map(([k,d,n])=>`<label><i>${picto(d)}</i><span>${n}</span><input type="checkbox" data-pref="${k}" ${puesto(k)?'checked':''}></label>`).join('')}</section>`).join('')}
+  ${movil()?'':`<section class="misTeclas"><h3><i>${picto('mando')}</i>Teclas</h3><div id="nuevasTeclas"></div><p id="ayTeclas" role="status"></p>${mando('original','rebobinar','Las de siempre','cream')}</section>`}</div>`,true)
+  const giro=()=>{$('porc').textContent=Math.round(100*prefs.sensibilidad)+' %';$('sens').style.setProperty('--lleno',(prefs.sensibilidad-.35)/1.65*100+'%')}
+  giro();$('sens').oninput=e=>{prefs.sensibilidad=+e.target.value;giro();save()}
+  for(const el of document.querySelectorAll('[data-pref]'))el.onchange=()=>{
+   const k=el.dataset.pref
+   if(propias[k]){propias[k][1](el.checked);return}
+   if(k==='quieto')prefs.movimientoAuto=false
+   prefs[k]=el.checked;aplicar()
+  }
+  if(movil())return
+  pintarTeclas()
+  $('original').onclick=()=>{prefs.teclas={};save();pintarTeclas()}
+ }
+ function pintarTeclas(){
+  $('original').disabled=!Object.keys(prefs.teclas).length
+  $('nuevasTeclas').innerHTML=acciones.map(([k,n])=>`<button data-bind="${k}"><span>${n}</span><kbd>${familiar(prefs,k)}</kbd></button>`).join('')
+  for(const b of document.querySelectorAll('[data-bind]')){
+   const k=b.dataset.bind,cap=b.querySelector('kbd'),antes=cap.textContent
+   b.onclick=()=>{
+    b.classList.add('espera');cap.textContent='?';$('ayTeclas').textContent='';b.focus()
     b.onkeydown=e=>{
      if(e.code==='Escape')return
      e.preventDefault();e.stopPropagation()
-     const nueva=e.code,k=b.dataset.bind
-     if(!/^(Key[A-Z]|Space|Arrow(Left|Right|Up|Down))$/.test(nueva)||['KeyB','KeyK','KeyL','KeyC','KeyT','KeyU','KeyN','KeyG','KeyH','KeyP','KeyI','KeyV','KeyF'].includes(nueva)){
-      $('ayTeclas').textContent='Tecla reservada. Prueba otra letra.';return
-     }
+     const nueva=e.code
+     if(!/^(Key[A-Z]|Space|Arrow(Left|Right|Up|Down))$/.test(nueva)||reservadas.includes(nueva)){$('ayTeclas').textContent='Esa ya hace otra cosa. Prueba otra.';return}
      const vieja=Object.keys(prefs.teclas).find(v=>prefs.teclas[v]===k)||k
-     prefs.teclas[vieja]=tecla(nueva);prefs.teclas[nueva]=k;save();ajustar()
+     prefs.teclas[vieja]=tecla(nueva);prefs.teclas[nueva]=k;save();$('ayTeclas').textContent='';pintarTeclas()
+     document.querySelector('[data-bind="'+k+'"]')?.focus()
     }
-    b.onblur=()=>{b.onkeydown=null}
+   }
+   b.onblur=()=>{b.onkeydown=null;b.classList.remove('espera');cap.textContent=antes}
   }
  }
  aplicar()
@@ -57,28 +77,26 @@ export function postal(cv,prefs,nombre,partida,orden){
  const b=Math.round(w*.029),f=prefs.pie?w*.094:b
  const papel=document.createElement('canvas'),c=papel.getContext('2d')
  papel.width=w+2*b;papel.height=h+b+f+(cinta?w*.304:0)
- c.fillStyle='#fff5d9';c.fillRect(0,0,papel.width,papel.height)
+ c.fillStyle='#fdfcf5';c.fillRect(0,0,papel.width,papel.height)
  c.drawImage(cv,(cv.width-W)/2,(cv.height-H)/2,W,H,b,b,w,h)
  c.translate(b,b+h)
- if(prefs.pie){
-   c.fillStyle='#163e47';c.font=w*.042+'px Lilita';c.fillText('La Ballena Alegre',0,w*.06)
-   c.fillStyle='#b84831';c.textAlign='right';c.font='800 '+w*.023+'px Nunito';c.fillText(nombre+'   ·   Julio de 2005',w,w*.058,w*.55)
- }
+ if(prefs.pie)pieDeFoto(c,w,f,nombre)
  if(cinta){
+  // La carátula de la cinta, con los sonidos en el orden en que suenan
   c.translate(0,f);c.scale(w/1000,w/1000)
-  c.fillStyle='#194453';c.beginPath();c.roundRect(0,0,1000,272,23);c.fill()
-  c.fillStyle='#f9da91';c.beginPath();c.roundRect(24,18,952,171,13);c.fill()
-  c.textAlign='left';c.fillStyle='#0c3f4a';c.font='38px Lilita';c.fillText('La última verbena',48,68)
-  c.font='italic bold 26px Georgia';c.fillStyle='#b54027';c.fillText('Para Anahí, de Mar',687,63,255)
-  for(const [i,s] of ['#ee6843','#f8993c','#ffc64b','#24ae9f'].entries()){c.fillStyle=s;c.fillRect(24,93+i*23,952,23)}
-  for(const x of [115,885]){c.beginPath();c.fillStyle='#164250';c.arc(x,139,38,0,6.3);c.fill();c.beginPath();c.strokeStyle='#fffae5';c.lineWidth=7;c.setLineDash([9,7]);c.arc(x,139,22,0,6.3);c.stroke()}
-  c.setLineDash([]);c.fillStyle='#153940';c.beginPath();c.roundRect(179,91,642,95,16);c.fill()
+  c.fillStyle='#fbd21a';c.beginPath();c.roundRect(0,0,1000,272,18);c.fill()
+  c.fillStyle='#fdfcf5';c.beginPath();c.roundRect(20,18,960,88,9);c.fill()
+  c.fillStyle='#14171b';c.beginPath();c.roundRect(34,32,60,60,9);c.fill()
+  c.textBaseline='middle';c.textAlign='center';c.fillStyle='#fdfcf5';c.font='900 42px Rotulo';c.fillText('A',64,64)
+  c.textAlign='left';c.fillStyle='#16357a';c.font='400 46px Mano';c.fillText('La última verbena',118,62)
+  c.textAlign='right';c.fillStyle='#df3327';c.font='400 33px Mano';c.fillText('Para Anahí, de Mar',958,64)
+  c.fillStyle='#df3327';c.fillRect(0,118,1000,8)
   c.textAlign='center'
-  for(let i=0;i<orden.length;i++){
-    let id=orden[i],x=239+i*130
-    c.save();c.translate(x,139);c.strokeStyle='#ffeab6';c.lineWidth=5;c.lineJoin=c.lineCap='round'
-    c.stroke(new Path2D(({0:'M-16 0a10 10 0 1 1-1 0m32 0a10 10 0 1 1-1 0M-17 10L0 10 -10 -10 10 -10 16 10M10 -10L7 -18H-1M-10 -10L-12 -17H-20',2:'M-22 12H22M-19 6A19 19 0 0 1 19 6ZM0 -13V-20M-4 -20H4',23:'M-22 19L-12 -19H12L22 19M-8 -19V6H8V-19M-11 9H11',31:'M-24 -6Q-18 -14 -12 -6T0 -6T12 -6T24 -6M-24 8Q-18 0 -12 8T0 8T12 8T24 8',32:'M-6 18L-21 -4Q-20 -19 0 -19Q20 -19 21 -4L6 18ZM-9 -12L-3 10M9 -12L3 10'})[id]))
-    c.font='800 21px Nunito';c.fillStyle='#fff1cb';c.fillText(({0:'Bici',2:'Llegada',23:'Parque',31:'Piscina',32:'Mar'})[id],0,98);c.restore()
+  for(const [i,id] of orden.entries()){
+   const x=20+i*194
+   c.fillStyle='#1a4fa3';c.beginPath();c.roundRect(x,140,184,114,11);c.fill()
+   pintarPicto(c,pegar[id],x+56,146,72,{tinta:'#fdfcf5',chapa:'#1a4fa3'})
+   c.fillStyle='#fdfcf5';c.font='800 22px Rotulo';c.fillText(lugarToma[id],x+92,235)
   }
  }
  const a=document.createElement('a');a.download='La Ballena Alegre · '+(cinta?'Mi cinta':nombre)+'.jpg';a.href=papel.toDataURL('image/jpeg',.965);a.click()

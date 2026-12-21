@@ -101,6 +101,7 @@ kbd{display:inline-grid;place-items:center;min-width:1.62em;height:1.62em;paddin
 #top button{position:relative;width:50px;height:50px;padding:7px}
 #despejar{display:none}
 body:not(.playing) #top,body.shooting #top{display:none}
+:is(.conversando,.escuchandoN5) #controls :is(#contador,#helpkeys,#efecto){visibility:hidden!important;transition:none}
 
 /* Placas clavadas en cada sitio */
 #puntos{position:absolute;inset:0;pointer-events:none}

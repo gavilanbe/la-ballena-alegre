@@ -1,5 +1,6 @@
 import {cota,inclinar} from './relieve.js'
 import {mando} from './panel.js'
+import {picto} from './pictos.js'
 import * as T from 'three'
 import {crearBici} from './bici.js'
 import {floorAt} from './fisica.js'
@@ -9,17 +10,6 @@ import {coast} from './fisica.js'
 const {cos,sin,abs,max,min,hypot,atan2,PI}=Math
 const $=id=>document.getElementById(id)
 const ang=a=>atan2(sin(a),cos(a))
-const estilo=document.createElement('style')
-estilo.textContent=`
-#vistaBici{width:100%;height:159px;display:block;touch-action:pan-y;cursor:grab;outline-offset:-3px}
-#opColor{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0 0}
-#opColor span{flex:1;min-width:120px;font-size:13px}#opColor button{padding:7px 12px;font-size:15px}
-.pinturas button.prueba{outline:3px solid #0b868a;outline-offset:2px}
-.firmita{display:inline-flex!important;align-items:center;padding:2px 6px!important;font:800 14px Nunito!important;background:#fff2cf!important;color:#285562!important;box-shadow:none!important;border-radius:12px!important;margin:2px!important}
-.firmita svg{width:32px;height:29px}#guiaCaracola{position:fixed;left:50%;bottom:87px;transform:translateX(-50%);background:#123d4cda;color:#ffefb6;border-radius:20px;padding:7px 12px;font:800 13px Nunito;z-index:5;pointer-events:none}
-#planoPrueba{background:#dff3ea;border-radius:18px;margin:9px 0;padding:7px 11px}#planoPrueba small{color:#176673}
-`
-document.head.append(estilo)
 export function nuevaVuelta(a,partida){
  a.huella=[[0,Math.round(a.ruta.x*100),Math.round(a.ruta.z*100),Math.round(a.ruta.yaw*100)]]
  a.tramos=[];a.mejor=partida.vueltas?.[a.ruta.id]
@@ -132,16 +122,15 @@ export function tesoro(h,partida,p,guardar,cerrar,camara,radio,fx){
  const pie=document.createElement('div')
  v.parentElement.before(pie)
  if(h.simbolo==='camara'){
-  pie.innerHTML='<p><b>Seis postales para Mar</b></p>'+encargos.map((r,i)=>'<div>'+(partida.carrete?.includes(i)?'✓ ':razon(p,r)<r[3]?'Aquí · ':'○ ')+r[0]+'</div>').join('')
-  v.textContent='Fotografiar desde aquí';v.onclick=()=>{cerrar();camara(1)}
+  pie.className='encargos';pie.innerHTML=encargos.map((r,i)=>{const ya=partida.carrete?.includes(i),aqui=!ya&&razon(p,r)<r[3];return '<span class="'+(ya?'ya':aqui?'aqui':'')+'"><i>'+picto(ya?'ok':aqui?'camara':'fotos')+'</i>'+r[0]+'</span>'}).join('')
+  v.querySelector('span').textContent='Fotografiar desde aquí';v.onclick=()=>{cerrar();camara(1)}
  }
  if(h.simbolo==='radio'){
-  pie.innerHTML='<p>«Para Anahí, la única capaz de bailar con el manillar en una mano y un helado en la otra». · Mar</p><button class="cream" id="dedicar"></button>'
-  const btn=$('dedicar'),refrescar=()=>btn.textContent=partida.dedicatoria?'✓ Dedicatoria guardada':'Guardar la dedicatoria'
-  btn.onclick=()=>{partida.dedicatoria=!partida.dedicatoria;guardar();refrescar();fx('ding')};refrescar()
+  pie.innerHTML='<p class="aMano">Para Anahí, la única capaz de bailar con el manillar en una mano y un helado en la otra. Mar</p><label class="lleva"><input type="checkbox" id="dedicar" '+(partida.dedicatoria?'checked':'')+'><span>Guardar la dedicatoria</span></label>'
+  $('dedicar').onchange=e=>{partida.dedicatoria=e.target.checked;guardar();fx('ding')}
  }
  if(h.simbolo==='caracola'){
-  pie.innerHTML='<p>Encuentra el eco al final del espigón. Las notas se acercan y suben de tono al orientarte hacia él.</p><button id="ecoMar" class="cream">'+(partida.eco?'✓ Eco encontrado':partida.buscando?'Dejar de buscar':'Seguir el eco')+'</button>'
+  pie.innerHTML='<p>El eco está al final del espigón. Suena más agudo cuanto más te acercas.</p>'+mando('ecoMar',partida.eco?'ok':partida.buscando?'cerrar':'sonido',partida.eco?'Eco encontrado':partida.buscando?'Dejar de buscar':'Seguir el eco','cream')
   $('ecoMar').onclick=()=>{partida.buscando=!partida.buscando;cerrar();fx('shell');guardar()}
  }
 }

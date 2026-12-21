@@ -2,7 +2,7 @@
 export const escala=[62,64,66,67,69,71,73,74]
 export const notas=['Re','Mi','Fa♯','Sol','La','Si','Do♯','Re']
 export const frase=[0,4,5,2,1,0],ritmo=[0,1,3,4,5,6]
-export const colores=['#c84e32','#a45a11','#178263','#639546','#197595','#855298','#aa465f','#bc4b35']
+export const colores=['#df3327','#e8701a','#f2b705','#4f9d3a','#1a8f8a','#1a4fa3','#7b4a9c','#df3327']
 export const teclaMusical=k=>/^(Digit|Numpad)[1-8]$/.test(k)?Number(k.slice(-1))-1:-1
 export function celesta(ctx,salida){
  const banco=new Map(),voces=new Set()

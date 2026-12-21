@@ -256,16 +256,8 @@ export function saludo(b,a){
  return otraVez[b.i][cambia?1:0]
 }
 export function firmita(i,n){
- const color=['#ab4730','#086a68','#37589c','#7e4c91'][i%4]
- return '<button class="firmita" data-firma="'+i+'"><svg viewBox="0 0 42 36" aria-hidden="true"><g fill="'+color+'" transform="rotate('+(-17+i%8*3)+' 21 18)"><text x="7" y="26" font-size="27" font-style="italic" font-family="Georgia">'+n[0]+'</text><path d="M4 29 Q'+(11+i%17)+' '+(9+i%9)+' 37 25 Q25 35 15 28" stroke="'+color+'" stroke-width="2" fill="none"/></g></svg>'+n+'</button>'
-}
-export function recuerdo(i,nombres,partida,life,here,sheet,volver){
- const r=partida.recuerdos?.[i]
- const lugar=r?(r[1]?'Al atardecer · ':'Por el día · ')+here(r[0]).title:'Una tarde de verano'
- sheet('pieza','<div class="resultado">'+firmita(i,nombres[i])+'<h2>Con '+nombres[i]+'</h2><small id="dondeFirma"></small><p id="dijo"></p><button id="misFirmas">Volver a la pandilla</button></div>')
- document.getElementById('dondeFirma').textContent=lugar
- document.getElementById('dijo').textContent='«'+(r?.[2]||life.campers[i].original)+'»'
- document.getElementById('misFirmas').onclick=volver
+ const color=['#df3327','#1a4fa3','#2c7d43','#7e4c91'][i%4]
+ return '<button class="firmita" data-firma="'+i+'"><svg viewBox="0 0 74 40" aria-hidden="true" style="color:'+color+'"><g transform="rotate('+(-9+i%8*2)+' 37 20)"><text x="37" y="25" text-anchor="middle" font-size="'+(n.length>5?20:25)+'" font-family="Mano" fill="currentColor">'+n+'</text><path d="M'+(8+i%9)+' 33Q'+(28+i%17)+' '+(26+i%7)+' '+(64-i%6)+' 31" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></g></svg></button>'
 }
 function naipes({caja},n){
  for(let j=0;j<3;j++){

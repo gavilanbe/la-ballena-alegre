@@ -1,7 +1,8 @@
 import {tiempos,teclaCinta} from './contactos.js'
 // Grabaciones de la escena. El juego no pide el micrófono del dispositivo.
-import {frase as llamada,notas as nombres} from './melodia.js'
+import {frase as llamada,notas as nombres,colores} from './melodia.js'
 import {casete} from './casete.js'
+import {picto} from './pictos.js'
 export const etiquetasToma={
  0:['Solo mi timbre','Dos bicis en N5'],
  2:['Solo la campanilla','Con el llavero']
@@ -12,14 +13,15 @@ export function respuesta(audio,id){
  if(id===2)audio.fx('llaves',{pan:.32,ambiente:1.13})
 }
 
-const botonesToma=(id,select)=>etiquetasToma[id].map((s,i)=>`<button data-toma="${i}" aria-pressed="${select===i}"><i>${'AB'[i]}</i>${s}</button>`).join('')
+const botonesToma=(id,select)=>etiquetasToma[id].map((s,i)=>`<button data-toma="${i}" aria-pressed="${select===i}"><i>${'AB'[i]}</i><span>${s}</span></button>`).join('')
 const barra=Array.from({length:48},(_,i)=>{
  const h=i%24,f=Math.exp(-.131*h)
  return '<i style="height:'+Math.round(4+33*f*(.45+.49*Math.abs(Math.cos(i*4.32))))+'px"></i>'
 }).join('')
-const caja=(lugar,rotulo,n)=>`<section class="magneto" role="dialog" aria-modal="true" aria-labelledby="fraseToma">
- <button id="fueraToma" aria-label="Volver al paseo" title="Volver · Esc">×</button>
- <div class="cabToma">${casete(n)}<div><small>${lugar}</small><strong id="fraseToma" role="status">${rotulo}</strong></div></div>`
+const boton=(id,p,texto,k='',extra='')=>`<button id="${id}" ${extra}><i>${picto(p)}</i><span>${texto}</span>${k?'<kbd>'+k+'</kbd>':''}</button>`
+const caja=(lugar,rotulo,n,dentro)=>`<section class="magneto" role="dialog" aria-modal="true" aria-labelledby="fraseToma">
+ <button id="fueraToma" aria-label="Volver al paseo" title="Volver · Esc">${picto('cerrar')}</button>
+ <div class="cabToma"><div class="tapa">${casete(n)}</div><div class="lector"><small>${lugar}</small><strong id="fraseToma" role="status">${rotulo}</strong>${dentro}</div></div>`
 const cerca=(id)=>id===0?'Calle N5':'Recepción'
 export function grabadora({audio,prefs,partida,ordenador,cerrar,aceptar,finalizar}){
  const el=document.createElement('div')
@@ -35,10 +37,11 @@ export function grabadora({audio,prefs,partida,ordenador,cerrar,aceptar,finaliza
  function salir(){
   if(!estado)return
   cola=[];estado=null;duo=false;reloj=0;el.hidden=true;el.replaceChildren()
-  document.body.classList.remove('escuchandoN5')
+  document.body.classList.remove('escuchandoN5');el.classList.remove('sonando')
   audio.escuchaN5(false);audio.detenerNotas();audio.silenciarCinta()
   cerrar()
  }
+ const dice=(id,s)=>{$(id).querySelector('span').textContent=s}
  function rotulo(s){if($('#fraseToma'))$('#fraseToma').textContent=s}
  function agenda(t,fn){cola.push([t,fn])}
  function secuencia(){cola.sort((a,b)=>a[0]-b[0]);proximo=0;reloj=0}
@@ -47,9 +50,9 @@ export function grabadora({audio,prefs,partida,ordenador,cerrar,aceptar,finaliza
   cola=[]
   el.classList.remove('quieta')
   estado.id=id;estado.cual=cual;estado.guardando=false
-  if($('#guardarToma').textContent==='Guardando…')$('#guardarToma').textContent=estado.prev?'Confirmar cambio':'Guardar en la cinta'
+  dice('#guardarToma',estado.prev?'Confirmar cambio':'Guardar en la cinta')
   for(const b of el.querySelectorAll('[data-toma]'))b.setAttribute('aria-pressed',Number(b.dataset.toma)===cual)
-  $('.onda').classList.toggle('corta',!cual)
+  $('.onda').classList.toggle('corta',!cual);el.classList.add('sonando')
   const texto=id===0?'¡Rin! Mi timbre':'¡Din! La campanilla'
   rotulo(texto)
   estado.repite=!primera
@@ -61,7 +64,7 @@ export function grabadora({audio,prefs,partida,ordenador,cerrar,aceptar,finaliza
   }
   if(cual)agenda(id===2?.91:.82,()=>{respuesta(audio,id);rotulo(id===0?'¡Alguien me ha contestado!':'¡Las llaves del mostrador!')})
   if(id===2){audio.recogerNota(1.37);agenda(1.415,()=>rotulo('La guitarra recoge el La…'))}
-  agenda(id===2?2.36:1.74,()=>{rotulo(estado.prev?'¿Cambiamos la toma?':'¿Qué guardamos para Mar?');el.classList.add('quieta')})
+  agenda(id===2?2.36:1.74,()=>{rotulo(estado.prev?'¿Cambiamos la toma?':'¿Qué guardamos para Mar?');el.classList.add('quieta');el.classList.remove('sonando')})
   secuencia()
  }
  function toma(id,yaSono=false,admiteEco=true){
@@ -69,10 +72,9 @@ export function grabadora({audio,prefs,partida,ordenador,cerrar,aceptar,finaliza
   const prev=partida.sonidos.includes(id),cual=prev?(partida.tomas?.[id]??0):+admiteEco
   estado={id,cual,prev};duo=false
   const lugar=id===0&&!admiteEco?'En bici':cerca(id);estado.lugar=lugar
-  abrir(caja(lugar+' · '+(prefs.sound?'Grabadora':'Sin sonido'),'Escucha…',partida.sonidos.length)+
-  `<div class="onda" aria-hidden="true">${barra}<b></b></div>
-  <div class="elegirToma">${admiteEco?botonesToma(id,cual):'<span>Vuelve a N5 para grabar la respuesta del vecino.</span>'}</div>
-  <div class="mandos"><button id="otraToma">↻ Otra vez</button><button id="guardarToma">${ordenador?'<kbd>E</kbd>':''}${prev?'Confirmar cambio':'Guardar en la cinta'}</button></div>`)
+  abrir(caja(lugar+' · '+(prefs.sound?'Grabadora':'Sin sonido'),'Escucha…',partida.sonidos.length,`<div class="onda" aria-hidden="true">${barra}<b></b></div>`)+
+  `<div class="elegirToma">${admiteEco?botonesToma(id,cual):'<span>Vuelve a N5 para grabar la respuesta del vecino.</span>'}</div>
+  <div class="mandos">${boton('otraToma','rebobinar','Otra vez')}${boton('guardarToma','grabar','',ordenador?'E':'')}</div>`)
   for(const b of el.querySelectorAll('[data-toma]'))b.onclick=()=>muestra(id,+b.dataset.toma)
   $('#otraToma').onclick=()=>muestra(id,estado.cual)
   $('#guardarToma').onclick=()=>{
@@ -82,7 +84,7 @@ export function grabadora({audio,prefs,partida,ordenador,cerrar,aceptar,finaliza
    const hasta=elegido?(id===2?.945:.88):estado.repite?tiempos.cinta+.046:0
    if(reloj<hasta){
     estado.guardando=true
-    $('#guardarToma').textContent='Guardando…'
+    dice('#guardarToma','Guardando…')
     agenda(hasta,()=>{salir();aceptar(id,elegido)})
     cola.sort((a,b)=>a[0]-b[0]);return
    }
@@ -109,12 +111,12 @@ export function grabadora({audio,prefs,partida,ordenador,cerrar,aceptar,finaliza
  function escoger(){
   estado.paso='elige';rotulo('¿Con cuál me contestas, Anahí?')
   const m=$('.mandos')
-  m.innerHTML=[0,2].map((i,j)=>`<button data-contesta="${i}">${ordenador?'<kbd>'+ (j+1)+'</kbd>':''}${i===0?'Mi timbre':'Campanilla'}</button>`).join('')
+  m.innerHTML=[0,2].map((i,j)=>boton('',i?'campana':'bici',i?'Campanilla':'Mi timbre',ordenador?j+1:'','data-contesta="'+i+'"')).join('')
   for(const b of el.querySelectorAll('[data-contesta]'))b.onclick=()=>acompanar(+b.dataset.contesta)
  }
  function acompanar(id){
   if(estado.paso!=='elige')return
-  estado.paso='suena';primer=id;cola=[]
+  estado.paso='suena';primer=id;cola=[];el.classList.add('sonando')
   $('.mandos').innerHTML='<span>La vuelta de N5  ·  Anahí y Mar</span>'
   fraseSonidos(id,0)
   fraseMar(1.96,3,6,.47)
@@ -131,7 +133,8 @@ export function grabadora({audio,prefs,partida,ordenador,cerrar,aceptar,finaliza
   agenda(15.62,()=>{
    rotulo(partida.tomas?.[0]?'¡Hasta los vecinos hacen coro!':partida.tomas?.[2]?'Guardaremos las llaves para volver.':'Así sabré volver hasta con los ojos cerrados.')
    estado.paso='fin'
-   $('.mandos').innerHTML='<button id="bisN5">↻ Otro orden</button><button id="seguirN5">Seguir el paseo</button>'
+   $('.mandos').innerHTML=boton('bisN5','rebobinar','Otro orden')+boton('seguirN5','caminar','Seguir el paseo',ordenador?'E':'')
+   el.classList.remove('sonando')
    $('#bisN5').onclick=()=>{escoger();acompanar(2-primer)}
    $('#seguirN5').onclick=salir
    finalizar(primer)
@@ -141,9 +144,8 @@ export function grabadora({audio,prefs,partida,ordenador,cerrar,aceptar,finaliza
  function ensayo(repeticion=false){
   if(estado)return
   estado={paso:'mar'};duo=true;cola=[]
-  abrir(caja(repeticion?'Mi cinta · La vuelta de N5':'Mar · Junto a N5','¿Te acuerdas de nuestra canción?',partida.sonidos.length)+
-    `<div class="seis">${llamada.map(n=>'<span>'+nombres[n]+'</span>').join('')}</div>
-    <div class="mandos"><span>Escucha a Mar y responde con tu cinta.</span></div>`)
+  abrir(caja(repeticion?'Mi cinta · La vuelta de N5':'Mar · Junto a N5','¿Te acuerdas de nuestra canción?',partida.sonidos.length,`<div class="seis">${llamada.map(n=>'<span style="--tecla:'+colores[n]+'">'+nombres[n]+'</span>').join('')}</div>`)+
+    `<div class="mandos"><span>Escucha a Mar y responde con tu cinta.</span></div>`)
   fraseMar(1.08,0,3,.54);agenda(2.94,()=>{escoger();if(repeticion&&partida.ensayoN5!=null)acompanar(partida.ensayoN5)});secuencia()
  }
  function tick(dt){
@@ -164,7 +166,7 @@ export function grabadora({audio,prefs,partida,ordenador,cerrar,aceptar,finaliza
   else if(k==='KeyH'||k==='KeyR')$('#otraToma')?.click()
  }
  function actualizarSonido(){
-  if(estado?.lugar)$('.cabToma small').textContent=estado.lugar+' · '+(prefs.sound?'Grabadora':'Sin sonido')
+  if(estado?.lugar)$('.lector small').textContent=estado.lugar+' · '+(prefs.sound?'Grabadora':'Sin sonido')
  }
  return {actualizarSonido,get pulsacion(){return estado?.repite&&!duo?teclaCinta(reloj):0},get activa(){return !!estado},get duo(){return duo},get ritmo(){return estado?.paso==='suena'||estado?.paso==='fin'?reloj:-1},salir,toma,ensayo,tick,tecla}
 }

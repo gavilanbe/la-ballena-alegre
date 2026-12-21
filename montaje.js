@@ -1,29 +1,26 @@
 import {casete} from './casete.js'
-import {dibujo} from './verano.js'
+import {picto} from './pictos.js'
+import {mando,vestirPanel} from './panel.js'
 import {corte,partitura,parquesDe,nombrePista,iconoDe,lugarToma} from './partitura.js'
 import {guardarWav} from './estudio.js'
 const mm=t=>'0:'+String(Math.floor(t)).padStart(2,'0')
-const flecha='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" aria-hidden="true"><path d="M5 10l7-7 7 7m-7-7v18"/></svg>'
-export function mesaCinta(el,a,audio,save,volver){
+export function mesaCinta(el,a,audio,save){
  const $=s=>el.querySelector('#'+s)
  let parar=null,viva=true,trabajando=false,solo=null
  const opciones=parquesDe(a)
  const total=()=>partitura(a).fin
- el.innerHTML=`<div class="juliocinta">
- <header><small>La Ballena Alegre &nbsp; ✦ &nbsp; Julio de 2005</small><h2>Mi cinta de julio</h2></header>
- <div id="magnetofono">${casete(a.sonidos.length)}<div><small id="lecturaPista"></small><b aria-live="polite" id="ahoraCinta">Lo que suena en julio</b><div class="surco"><b></b></div>
- <div class="transportar"><button id="escucharCorte">▶ Escuchar</button><button id="sonidoCinta"></button><span id="duracionCorte"></span></div></div></div>
- <div class="indicacionCorte">Orden de la verbena <button id="restaurarCorte">↺ Orden del viaje</button></div>
- <div id="cortes"></div>
- <div id="detalleCorte" role="status"></div>
- <footer><button id="volverCinta">‹ Mochila</button><button id="wav" class="primary">Guardar WAV</button></footer>
- </div>`
+ el.innerHTML=`<h2>Montar la cinta</h2><b data-cab id="duracionCorte"></b><div class="mesaCinta">
+ <div id="magnetofono">${casete({hechas:a.sonidos.length,titulo:'Mi cinta de julio'})}<div class="lector"><small id="lecturaPista"></small><b aria-live="polite" id="ahoraCinta"></b><div class="surco"><b></b></div></div>
+ <div class="transportar">${mando('escucharCorte','play','Escuchar')}<button id="sonidoCinta"></button></div></div>
+ <div class="orden"><div id="cortes"></div><p id="detalleCorte" role="status"></p><div class="row">${mando('wav','disquete','Guardar canción')}${mando('restaurarCorte','rebobinar','Como estaba','cream')}</div></div></div>`
+ vestirPanel('estudio',{quieto:true})
+ const mandar=(p,texto)=>{$('escucharCorte').innerHTML='<i>'+picto(p)+'</i><span>'+texto+'</span>'},dice=(b,texto)=>b.querySelector('span').textContent=texto
  function estado(texto){$('detalleCorte').textContent=texto}
- const explicar=()=>estado(a.sonidos.includes(23)&&opciones.length===1?'Prueba otro juego del parque para guardar una segunda toma.':'Toca una fila para oírla. Los cambios se guardan en la partida.')
+ const explicar=()=>estado('')
  function quieto(){
   parar?.();parar=null;solo=null
-  $('magnetofono').classList.remove('girando');$('escucharCorte').textContent='▶ Escuchar'
-  $('lecturaPista').textContent=a.sonidos.length+' de 5 sonidos · Cara A'
+  $('magnetofono').classList.remove('sonando');mandar('play','Escuchar')
+  $('lecturaPista').textContent='Cara A'
   $('ahoraCinta').textContent='Lo que suena en julio'
   $('duracionCorte').textContent=mm(Math.ceil(total()))
   el.querySelector('.surco b').style.width='0%'
@@ -36,8 +33,7 @@ export function mesaCinta(el,a,audio,save,volver){
   solo=id
   const plan=partitura(a,id==null?'cancion':'solo',id)
   explicar()
-  $('magnetofono').classList.add('girando')
-  $('escucharCorte').textContent='■ Parar'
+  $('magnetofono').classList.add('sonando');mandar('parar','Parar')
   let marca=''
   parar=audio.interpretar(plan,t=>{
    const i=Math.max(0,Math.floor((t-plan.tramos[0].t)/plan.largo)),s=plan.tramos[i]
@@ -47,7 +43,7 @@ export function mesaCinta(el,a,audio,save,volver){
    const k=i+'-'+!!eco
    if(marca!==k){
     marca=k
-    $('lecturaPista').textContent=s?(id==null?'Pista '+(i+1)+' / '+plan.tramos.length:'Toma aislada'):'Anahí y Mar'
+    $('lecturaPista').textContent=s?(id==null?(i+1)+' de '+plan.tramos.length:'Suelta'):'Anahí y Mar'
     $('ahoraCinta').textContent=eco?s.respuesta:s?s.titulo:'La llamada de la torre'
     el.querySelectorAll('.renglon').forEach(b=>b.classList.toggle('sonando',+b.dataset.corte===s?.id))
    }
@@ -60,10 +56,9 @@ export function mesaCinta(el,a,audio,save,volver){
    const alt=id===23?'Otra toma':id===0?'Vecino':id===2?'Llaves':id===31?'Gotas':'Gaviota'
    const rotulo=id===23?'Cambiar de juego':(c.doble(id)?'Quitar ':'Añadir ')+alt.toLowerCase()
    return `<div class="renglon" data-corte="${id}">
-    <button class="oirtoma" aria-label="Oír ${nombrePista(c,id)}"><i>${i+1}</i>${dibujo(iconoDe(c,id))}<span><b>${lugarToma[id]}</b><em>${nombrePista(c,id)}</em></span></button>
-    ${capaz?`<button class="variante" aria-label="${rotulo}" ${id===23?'':'aria-pressed="'+c.doble(id)+'"'}>${id===23?'↻ ':c.doble(id)?'✓ ':'+ '}${alt}</button>`:'<span class="sinEco">Una toma</span>'}
-    <button class="subeCorte" aria-label="Subir ${lugarToma[id]}" ${i===0?'disabled':''}>${flecha}</button>
-    <button class="bajaCorte" aria-label="Bajar ${lugarToma[id]}" ${i===c.sonidos.length-1?'disabled':''}>${flecha}</button>
+    <button class="oirtoma" aria-label="Oír ${nombrePista(c,id)}"><b>${i+1}</b><i>${picto(iconoDe(c,id))}</i><span>${lugarToma[id]}<em>${nombrePista(c,id)}</em></span></button>
+    ${capaz?`<button class="variante" aria-label="${rotulo}" ${id===23?'':'aria-pressed="'+c.doble(id)+'"'}><i>${picto(id===23?'rebobinar':c.doble(id)?'ok':'mas')}</i>${alt}</button>`:''}
+    <span class="mueve"><button class="subeCorte" aria-label="Subir ${lugarToma[id]}" ${i===0?'disabled':''}>${picto('arriba')}</button><button class="bajaCorte" aria-label="Bajar ${lugarToma[id]}" ${i===c.sonidos.length-1?'disabled':''}>${picto('abajo')}</button></span>
    </div>`
   }).join('')
   const guardar=(id,boton)=>{
@@ -90,14 +85,13 @@ export function mesaCinta(el,a,audio,save,volver){
   $('restaurarCorte').disabled=!a.montaje
  }
  $('escucharCorte').onclick=()=>parar?quieto():reproducir(null)
- $('restaurarCorte').onclick=()=>{quieto();delete a.montaje;save();pintar();estado('Vuelves al orden y las tomas originales del viaje.')}
- $('volverCinta').onclick=volver
+ $('restaurarCorte').onclick=()=>{quieto();delete a.montaje;save();pintar();estado('')}
  $('wav').onclick=async()=>{
   if(trabajando)return
   const niveles=audio.estado()
-  if(!(niveles.ambiente||niveles.musica||niveles.efectos))return estado('Sube algún volumen en Radio Ballena antes de guardar.')
+  if(!(niveles.ambiente||niveles.musica||niveles.efectos))return estado('Todo está en silencio. Sube algún volumen en la radio.')
   trabajando=true;quieto()
-  const b=$('wav');b.disabled=true;b.textContent='Grabando…'
+  const b=$('wav');b.disabled=true;dice(b,'Grabando…')
   $('cortes').inert=true;$('restaurarCorte').disabled=true
   try{
    const blob=await guardarWav(a,niveles)
@@ -105,9 +99,9 @@ export function mesaCinta(el,a,audio,save,volver){
    const link=document.createElement('a'),url=URL.createObjectURL(blob)
    link.href=url;link.download='La Ballena Alegre · Mi cinta de julio.wav';el.append(link);link.click();link.remove()
    setTimeout(()=>URL.revokeObjectURL(url),20000)
-   estado('Cinta preparada en estéreo · WAV a 44,1 kHz')
-  }catch{if(viva)estado('Este navegador no ha podido generar el WAV. Tu cinta sigue en la mochila.')}
-  finally{trabajando=false;if(viva){$('cortes').inert=false;$('restaurarCorte').disabled=!a.montaje;b.disabled=false;b.textContent='Guardar WAV'}}
+   estado('Lista, en WAV.')
+  }catch{if(viva)estado('Este navegador no puede. Tu cinta sigue aquí.')}
+  finally{trabajando=false;if(viva){$('cortes').inert=false;$('restaurarCorte').disabled=!a.montaje;b.disabled=false;dice(b,'Guardar canción')}}
  }
  pintar();quieto();explicar()
  return ()=>{viva=false;parar?.()}

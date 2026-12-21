@@ -1,7 +1,8 @@
 import {laboratorio} from './postal-mar.js'
 import {iniciarVoces,leerVoces} from './entonacion.js'
 import {sitios,contar,senal,senalId,ritmoJan,sonidoParque,parque,paraContar,citaParque} from './historias.js'
-import {icon,$} from './ui.js'
+import {$} from './ui.js'
+import {picto} from './pictos.js'
 
 const dibujo={
  noa:'<path fill="#f06446" d="M27 33Q17 5 5 13Q2 33 23 37L9 49l14 1 4-11 5 17 10-7-8-13q20-4 22-24Q37 6 30 33"/><path stroke="#fff0b0" d="m11 18 11 11m27-11L36 29m-2 14 2 5"/><path fill="#ffc750" d="M22 30q6-5 12 0l1 7q-6 6-14 0Z"/>',
@@ -61,12 +62,13 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto,senal,pas
   }
   el.classList.toggle('respirar',pausa>0)
   el.classList.toggle('juntas',!!quieta)
+  el.classList.toggle('llega',!paso&&!quieta)
   el.dataset.quien=k
   el.setAttribute('aria-label','Con '+persona.nombre)
-  el.innerHTML=`<div class="bocadillo"><button id="dejarCharla" aria-label="Dejar la conversación" title="Volver · Esc">${icon('x')}</button>
-   <div class="banda">${pegatina(k)}<strong>${persona.nombre}</strong><span>${persona.lugar}</span></div>
+  el.innerHTML=`<div class="bocadillo"><div class="banda"><strong>${persona.nombre}</strong><span>${persona.lugar}</span></div>
+   <button id="dejarCharla" aria-label="Dejar la conversación" title="Volver · Esc">${picto('cerrar')}</button>
    <div aria-live="polite"><p>${texto}</p></div>
-   <div class="respuestas">${botones.map(([letra,etiqueta,fn],i)=>`<button data-voz="${i}" class="${letra==='E'?'pasar':''}"><kbd>${letra}</kbd>${etiqueta}</button>`).join('')}</div>
+   <div class="respuestas">${botones.map(([letra,etiqueta,fn],i)=>`<button data-voz="${i}" class="${letra==='E'?'pasar':''}"><kbd>${letra}</kbd><span>${etiqueta}</span></button>`).join('')}</div>
   </div>`
   lista=[...el.querySelectorAll('[data-voz]')]
   lista.forEach((b,i)=>b.onclick=botones[i][2])
@@ -103,13 +105,13 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto,senal,pas
    if(toma)pendientes.unshift([.396,'play',n])
    else oir(n)
    if(partida.tomas?.[n])pendientes.unshift([.82,'eco',n])
-   return icon('music')+({0:'Timbre de N5',2:'Campanilla',23:sonidoParque(partida)})[n]+(partida.tomas?.[n]?(n===0?' + respuesta':' + llaves'):'')
+   return '<b>'+picto('grabar')+'</b>'+({0:'Timbre de N5',2:'Campanilla',23:sonidoParque(partida).replace(/^./,l=>l.toUpperCase())})[n]+(partida.tomas?.[n]?(n===0?' + respuesta':' + llaves'):'')
   }
   if(!notas)return ''
   if(ensayo)v.ensayo=notas
   v.finRitmo=ensayo+fin+.186
   pendientes.unshift(...notas.map((u,i)=>[ensayo+u+.186,'ritmo',i]))
-  return 'Cucharillas <span>'+notas.map((v,i)=>'<i style="margin-left:'+(i?32*(v-notas[i-1]):0)+'px"></i>').join('')+'</span>'
+  return '<b>'+picto('nota')+'</b>Cucharillas <span>'+notas.map((v,i)=>'<i style="margin-left:'+(i?32*(v-notas[i-1]):0)+'px"></i>').join('')+'</span>'
  }
  function quietud(){
   pausa=0
@@ -119,7 +121,7 @@ export function crearCharla({audio,prefs,partida,oir,salir,anotar,foto,senal,pas
   actual.dice=-1
   audio.fx('finConversacion')
   pintar('',[],null)
-  el.querySelector('.respuestas').innerHTML=`<button id="juntasFoto" disabled>${icon('cam')} Postal <kbd>P</kbd></button><button class="pasar" id="volverPaseo"><kbd>E</kbd> Volver</button>`
+  el.querySelector('.respuestas').innerHTML=`<button id="juntasFoto" disabled><kbd>P</kbd><i>${picto('camara')}</i><span>Postal</span></button><button class="pasar" id="volverPaseo"><kbd>E</kbd><span>Volver</span></button>`
   lista=[$('volverPaseo'),$('juntasFoto')]
   lista[0].onclick=salir
   lista[1].onclick=()=>{if(!carrete.activa)carrete.iniciar(actual)}
