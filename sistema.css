@@ -195,7 +195,7 @@ a.cream{color:var(--negro)!important;text-decoration:none}
 #guiaCaracola{position:fixed;left:50%;bottom:96px;translate:-50%;z-index:5;padding:9px 16px 10px;border-radius:9px;background:var(--azul);color:#fff;font:800 18px/1 Rotulo,sans-serif;box-shadow:0 0 0 3px #fff,0 6px 14px #0006;pointer-events:none}
 
 @media(max-width:1020px){.manual{grid-template-columns:1fr 1fr}.ajustes{columns:2}}
-@media(max-width:760px) and (orientation:portrait){
+@media(max-width:900px) and (orientation:portrait){
  .manual{grid-template-columns:1fr;gap:12px}
  .ajustes{columns:1}
  .partida,.dosPartidas{margin:-17px -17px 0;padding:22px 17px}
@@ -216,10 +216,7 @@ a.cream{color:var(--negro)!important;text-decoration:none}
  .deArchivo{gap:9px;padding:9px 9px 10px}
  .filtrosFoto{margin:0 -9px;border-radius:0;overflow-x:auto;scrollbar-width:none;flex:none}
  .filtrosFoto button{flex:none}
- .cortina{container-type:inline-size}
- .lienzo{height:auto;width:100%}
- .cortina{flex:none;height:auto}
- .deArchivo{justify-content:space-evenly}
+ .deArchivo~.ficha{grid-template-columns:minmax(0,1fr)}
  #tiraFotos button{flex-basis:20%}
  #tiraFotos .lejos{display:none}
  .mitad{grid-template-columns:92px 1fr;gap:15px}
@@ -263,6 +260,7 @@ a.cream{color:var(--negro)!important;text-decoration:none}
  .filtrosFoto button{flex:none;min-height:34px;font-size:14px}
  .carretilla>button{height:42px}
  #tiraFotos button{flex-basis:58px}
+ #tiraFotos .lejos{display:none}
  #content .deArchivo~.ficha>.row{gap:5px}
  .deArchivo~.ficha>.row :is(.primary,.cream){flex:1;flex-direction:column;gap:1px;min-height:52px;padding:3px 2px 5px;font-size:13px}
  .historia+.row{bottom:-16px;margin:0 -20px -16px!important;padding:10px 20px 16px}
@@ -272,6 +270,16 @@ a.cream{color:var(--negro)!important;text-decoration:none}
  .normas i{padding:7px;width:70%}
  .deJulios{padding:14px 20px}
  .estante{gap:14px 16px}.estante b{font-size:13.5px;padding:5px 7px 6px}
+ .porGrabar b{max-width:calc(100% + 14px);padding-inline:3px;font-size:12.5px;white-space:normal;text-align:center;text-wrap:balance}
+ .porGrabar button{padding-bottom:34px!important}.porGrabar button:after{bottom:19px!important}
  #pruebaB{gap:9px}#pruebaB .aMano{font-size:20px}
  .ritmoB i{width:52px}
+}
+.mobile #content .refs a{padding:11px 13px 12px}
+/* Con las barras del navegador a la vista, la foto manda: las flechas van encima */
+@media(max-width:600px) and (max-height:710px) and (orientation:portrait){
+ .deArchivo{gap:7px;padding-block:7px 8px}
+ .carretilla{position:absolute;z-index:2;left:15px;right:15px;bottom:15px;display:flex;justify-content:space-between;pointer-events:none}
+ .carretilla>button{width:48px;height:44px;pointer-events:auto}
+ #tiraFotos{display:none}
 }

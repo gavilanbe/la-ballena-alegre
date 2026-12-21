@@ -41,7 +41,7 @@ export function probador(panel,{prefs,traje,cambiar,cerrar,retrato,sonar,bloquea
  panel.innerHTML=`<div class="vitrina deRopa"><div class="espejo"><div class="toldo"></div><div class="mandosGiro"><button aria-label="Girar a la izquierda">${picto('volver')}</button><button id="gestoAnahi">Posar</button><button aria-label="Girar a la derecha">${picto('flecha')}</button></div></div>
  <div class="garaje" id="garaje">${bici?'':`<i class="silueta">${picto('bici')}</i>${mando('buscaBici','flecha','Ir a por la bici')}`}</div></div>
  <aside class="ficha deRopa" id="estiloEquipo"><div class="armario">${botones.map(([k,n])=>`<button data-look="${k}">${figura(k)}<b>${n}</b></button>`).join('')}</div>
- <span id="conjunto" role="status"></span><div class="row">${mando('verAnahi','camara','Retrato')}${mando('deshacerLook','rebobinar','Deshacer','cream')}</div>${bici?'<div class="letrero"><h3>La bici</h3><span id="tallerNota"></span></div>'+bici+'<div class="row" id="opColor"></div>':''}</aside>`
+ <span id="conjunto" role="status"></span><div class="row">${mando('verAnahi','camara','Retrato')}${mando('deshacerLook','rebobinar','Deshacer','cream')}</div>${bici?'<div class="letrero"><h3>La bici</h3><span id="tallerNota"></span><div id="opColor"></div></div>'+bici:''}</aside>`
  const {pintar,anahi,cv}=perchero??=modelo()
  const q=s=>panel.querySelector(s),espejo=q('.espejo'),botonesRopa=panel.querySelectorAll('[data-look]')
  espejo.prepend(cv)

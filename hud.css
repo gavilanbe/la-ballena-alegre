@@ -29,7 +29,7 @@ kbd{display:inline-grid;place-items:center;min-width:1.62em;height:1.62em;paddin
 #location:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--rojo);box-shadow:0 0 0 2px #fff;flex:none}
 #mini{position:relative;z-index:1;display:block;width:100%;padding:0 4px 4px;border-radius:0 0 9px 9px;background:#fdfcf5;box-shadow:0 3px 0 #b9b6a6,var(--alza)}
 #mini canvas{display:block;width:100%;height:auto;aspect-ratio:400/248;border-radius:0 0 5px 5px;background:#efe5bb}
-#mini kbd{position:absolute;right:9px;bottom:9px;font-size:11px;opacity:.9}
+#mini kbd{position:absolute;right:9px;bottom:9px;font-size:12px;opacity:.9}
 @media(hover:hover){#location:hover{background:var(--azul)}#mini:hover{background:var(--amarillo)}}
 #contador{position:absolute;left:8px;top:100%;z-index:0;display:flex;gap:13px;height:34px;padding:6px 12px 0 9px;border-radius:0 0 8px 8px;background:var(--marino);color:var(--amarillo);--chapa:var(--marino);font:900 17px/1 Rotulo,Arial,sans-serif;translate:0 -112%;visibility:hidden;transition:translate .42s cubic-bezier(.3,1.45,.5,1),visibility 0s .42s}
 #contador.asoma{translate:0 -3px;visibility:visible;transition-delay:0s}
@@ -117,7 +117,7 @@ body:not(.playing) #top,body.shooting #top{display:none}
 
 /* Avisos */
 #toast{position:absolute;left:50%;bottom:calc(var(--bajo) + 82px);transform:translateX(-50%);width:max-content;max-width:min(520px,82vw);padding:11px 20px 12px;border-radius:9px;background:var(--marino);color:#fff;font:700 16.5px/1.32 Letra,Arial,sans-serif;text-align:center;text-wrap:balance;box-shadow:0 3px 0 #0b1e47,var(--alza);pointer-events:none;animation:asomar .3s cubic-bezier(.3,1.4,.5,1)}
-#toast[hidden]{display:none}
+#toast[hidden]{display:none}#toast.soloVoz{width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
 #toast.dialogo{background:#fdfcf5;color:var(--negro);box-shadow:0 3px 0 #c9c5b4,var(--alza)}
 #toast.dialogo:after{content:'';position:absolute;left:50%;top:calc(100% - 1px);border:9px solid transparent;border-top-color:#fdfcf5;border-bottom:0;margin-left:-9px;filter:drop-shadow(0 3px 0 #c9c5b4)}
 @keyframes asomar{0%{translate:0 14px;opacity:0}}
@@ -166,7 +166,7 @@ body:not(.playing) #top,body.shooting #top{display:none}
 .mobile.ciclista #jump:before{content:'';position:absolute;inset:4px;background:linear-gradient(#fff,#fff) content-box,#fff;clip-path:polygon(evenodd,29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%,29.3% 0,30.4% 3.4%,3.4% 30.4%,3.4% 69.6%,30.4% 96.6%,69.6% 96.6%,96.6% 69.6%,96.6% 30.4%,69.6% 3.4%,30.4% 3.4%)}
 #jump b{font:900 23px/1 Rotulo,Arial,sans-serif;letter-spacing:.01em}
 .mobile .corner{width:138px;left:var(--orilla)}
-.mobile #location{width:max-content;min-width:100%;max-width:236px;height:28px;gap:7px;padding-left:9px;font-size:min(15px,calc(290px/var(--letras,12)))}
+.mobile #location{width:max-content;min-width:100%;max-width:236px;height:32px;gap:7px;padding-left:9px;font-size:min(15px,calc(290px/var(--letras,12)))}
 .mobile #contador{left:0;gap:9px;padding:6px 10px 0 8px;font-size:15px}
 .mobile #location:before{width:8px;height:8px;box-shadow:0 0 0 1.5px #fff}
 .mobile #top{right:var(--orilla)}
@@ -179,7 +179,7 @@ body:not(.playing) #top,body.shooting #top{display:none}
 .mobile.enMarcha #montar{display:none}
 .mobile #energia{position:fixed;left:var(--orilla);bottom:calc(var(--suelo) + var(--mando) + 13px);width:66px;height:66px}
 .mobile #energia b{font-size:25px}
-.mobile #energia small{font-size:9px}
+.mobile #energia small{font-size:11px}
 .mobile #toast{bottom:calc(var(--suelo) + 178px)}
 .mobile #efecto{bottom:auto;top:calc(var(--safe) + 126px);left:var(--orilla)}
 .mobile #cancelarTrayecto i{display:block}
@@ -240,3 +240,4 @@ body.conMar #goal{visibility:hidden!important}
 body.enSelf :is(#toast,#acciones,#goal){display:none!important}
 @media(prefers-reduced-motion:reduce){.punto i,#toast,.tocaN5 #timbre{animation:none}#contador,#goal>i .picto{transition:none}}
 .b-quieto :is(.punto i,#toast,#timbre){animation:none}
+@media(max-width:350px){.mobile #act{gap:7px;font-size:16.5px;white-space:normal;text-align:left}.mobile #act>span{max-height:2.2em;line-height:1.02;padding:0}}

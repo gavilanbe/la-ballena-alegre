@@ -38,7 +38,7 @@ import {crearMar} from './mar.js'
 import {mirarObjetivo,revelar} from './postal-mar.js'
 import {crearPulso} from './ritmo-corporal.js'
 import {crearApoyos} from './luz-personas.js'
-import {planoDos,planoPostal} from './encuadre.js'
+import {planoDos,planoPostal,marcoFoto,revelarCuadro} from './encuadre.js'
 import {crearAmistad,paseoConMar,senalMar} from './amigas.js'
 const amigas=crearAmistad(),juntoAMar=paseoConMar()
 let controlPaseo,pausaPaseo,textoPaseo=''
@@ -289,7 +289,7 @@ function refresh(){
  entrada?.poner('luzTitulo',{picto:dusk?'atardecer':'sol'})
  entrada?.poner('sonidoTitulo',{picto:prefs.sound?'sonido':'mudo'})
 }
-function toast(txt,n=3){$('toast').classList.toggle('dialogo',active?.type==='talk');$('toast').textContent=txt;$('toast').hidden=!txt;toastUntil=t+n}
+function toast(txt,n=3,soloVoz=false){$('toast').classList.toggle('dialogo',active?.type==='talk');$('toast').classList.toggle('soloVoz',soloVoz);$('toast').textContent=txt;$('toast').hidden=!txt;toastUntil=t+n}
 function collect(id,junto=false){
  if(!id||prefs.stamps.includes(id))return
  prefs.stamps.push(id);save();refresh();if(guide===id)guide=0
@@ -581,6 +581,16 @@ function atlasPanel(id=closest.id){
  $('guide').onclick=()=>guiarA(selected)
  $('moreInfo').onclick=()=>info(selected,()=>atlasPanel(selected))
 }
+// La ficha cuenta el sitio. De dónde sale cada dato y qué es aproximado se lee en su desplegable.
+const APROXIMADO=/aproxim|orientativ|estima|interpret|sugiere|hipótesis|representativ|reconstru|se (ha|han|resume|deduce) |\bno (consta|se conoce|se ha)\b/i
+const PROCEDENCIA=/\b(foto|fotos|fotografía|vuelos?|croquis|campista|panel \d+|plano (mural|del)|planta original|vista antigua|en la \d+)\b/i
+function contarSitio(texto){
+ const frases=(texto.match(/[^.!?]+[.!?]+[»)]?/g)||[texto]).map(f=>f.trim())
+ let sitio=frases.filter(f=>!APROXIMADO.test(f)&&!PROCEDENCIA.test(f))
+ if(!sitio.length)sitio=frases.filter(f=>!APROXIMADO.test(f))
+ if(sitio.join(' ').length<40)sitio=frases
+ return [sitio.join(' '),frases.filter(f=>!sitio.includes(f)).join(' ')]
+}
 function info(id,desde){
  let o=here(id),r=catalog.filter(i=>o.pics.includes(i.n))
  let msg=task(id)?.[3]||''
@@ -606,7 +616,7 @@ function info(id,desde){
   36:'Pide en la barra o siéntate en la terraza. La carta, la camarera y las conversaciones son recreaciones. La puerta y las distancias son aproximadas.',
   30:'El recuerdo de unos baños tras el bar se ha contrastado con el vuelo aéreo. Las fotos 119 a 122 sirven de referencia para interpretar el interior.'
  }
- const nota=huellas[id]||detail
+ const [relato,procedencia]=contarSitio(o.info),nota=[procedencia,huellas[id]||detail].filter(Boolean).join(' ')
 
  const quedan=started?Math.round(hypot(o.x-p.x,o.z-p.z)):0
  // Los vecinos de cada sitio, para seguir el paseo sin salir de la ficha
@@ -623,7 +633,7 @@ function info(id,desde){
  ]
  sheet('info',`<h2 data-picto="${pictoSitio[id]||'info'}">${o.title}</h2>${quedan>12?'<b data-cab>'+quedan+' m</b>':''}
  <div class="historia"><div class="retrato"><div class="arte">${vistaLugar(id)}</div>${vecinos.length?`<nav class="rutasPatio">${vecinos.map(n=>`<button data-patio="${n}"><i>${picto(pictoSitio[n]||'pin')}</i>${n===39?'Patio':here(n).title}</button>`).join('')}</nav>`:''}</div>
- <div class="cuento"><p>${o.info}</p>${[3,27,37,38,39].includes(id)?'<div class="croquisPatio">'+planoPatio(id)+'</div>':''}
+ <div class="cuento"><p>${relato}</p>${[3,27,37,38,39].includes(id)?'<div class="croquisPatio">'+planoPatio(id)+'</div>':''}
  ${nota?`<details class="apunte"><summary><i>${picto('libreta')}</i>Cómo se ha reconstruido</summary><p>${nota}</p></details>`:''}
  <details class="fuentesSitio"><summary><i>${picto('fotos')}</i>Fotos y documentos<b>${fuentes.length}</b></summary><div class="refs">${fuentes.map(([url,n,f])=>link(url,(f?'<b>'+f+'</b> ':'')+n)).join('')}</div>${id===27?'<p class="caption">Las del grupo piden iniciar sesión.</p>':''}</details></div></div>
  <div class="row">${mando('toVisit','avioneta','Ir aquí')}${id===23?mando('alTocon','pino','Ir al tocón','cream'):''}${mando('toMap','plano','Plano','cream')}${r.length||[40,42,43].includes(id)?mando('cotejar','fotos','Comparar fotos','cream'):''}</div>`,true)
@@ -2620,6 +2630,7 @@ function elegirGesto(i){
 }
 function exitCamera(){
  mode=0;document.body.classList.remove('shooting');$('photo').hidden=true;$('controls').hidden=!started;auto=false;keys={};space=false;viewLen=zoom
+ if(camera.view?.enabled)camera.clearViewOffset()
 }
 const radioLibreN5=1.072
 function distanciaPlaca(aspecto){
@@ -2645,6 +2656,20 @@ function openCamera(n){
  if(mode===5){camPitch=.081;orbit=distanciaPlaca(camera.aspect);camYaw=-PI-actualN.placa.angulo-.14;camY=actualN.placa.alto-.033;lens=42}
  $('angle').querySelector('span').textContent=['','A pie','Retrato','Aérea','La torre',actualN.codigo][n]
  $('angle').querySelector('i').innerHTML=picto(['','mirar','gente','avioneta','torre','calle'][n])
+ subeFoto=marcoFoto(prefs.formato).sube;encuadrarFoto()
+}
+// El visor rodea justo lo que se guarda y, en libre, lo que dejan a la vista los mandos
+let subeFoto=0,apartaFoto=0
+function encuadrarFoto(){
+ if(!mode)return
+ const f=document.querySelector('.finder'),n=prefs.formato||0;let {x,y,w,h}=marcoFoto(n)
+ if(!n){
+  const a=$('opFoto').getBoundingClientRect(),b=document.querySelector('.disparador').getBoundingClientRect(),pie=matchMedia('(max-width:900px) and (orientation:portrait)').matches
+  x=pie?14:innerWidth-a.left+16;y=pie?a.bottom+15:a.top;w=innerWidth-2*x;h=b.top-17-y
+ }
+ f.classList.toggle('formato',n>0)
+ Object.assign(f.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})
+ document.body.style.setProperty('--mandosFoto',Math.round(innerHeight-document.querySelector('.disparador').getBoundingClientRect().top)+'px')
 }
 function fov(n){
  if(camera.fov!==n){camera.fov=n;camera.updateProjectionMatrix()}
@@ -2656,10 +2681,15 @@ function adjust(s){
 }
 function photoCam(dt){
  let target=eye.copy(p)
+ // Con el recorte apaisado y el móvil de pie, la cámara sube y se aparta para que quepa la cara
+ const marco=marcoFoto(prefs.formato),paso=prefs.quieto?1:1-Math.exp(-dt*12)
+ apartaFoto=mix(apartaFoto,mode===2&&!swim?clamp((.62-marco.h/innerHeight)/.3,0,1):0,paso);subeFoto=Math.abs(subeFoto-marco.sube)<.4?marco.sube:mix(subeFoto,marco.sube,paso)
+ if(subeFoto)camera.setViewOffset(innerWidth,innerHeight,0,subeFoto,innerWidth,innerHeight)
+ else if(camera.view?.enabled)camera.clearViewOffset()
  target.y+=swim?1.39:1.04
  if(mode===2){
   const cerca=clamp((3.09-orbit)/1.84,0,1)
-  target.y=p.y+(swim?1.41:.847)+(swim?.02:.369)*cerca-(banador&&!swim?.038:0)
+  target.y=p.y+(swim?1.41:.847)+(swim?.02:.369)*cerca-(banador&&!swim?.038:0)+.29*apartaFoto*(1-cerca)
  }
  if(mode===4){target.set(188.5,camY,158.3)
   if(auto){camYaw+=dt*.214;camPitch=.062+.33*(1-cos(camYaw))*.5}
@@ -2676,7 +2706,7 @@ function photoCam(dt){
  if(mode===1){camera.position.copy(target);target.add(direction)}
  else{
   // Mantener la lectura de la tablilla al girar junto al seto incluso en vertical.
-  const distancia=mode===5?Math.min(radioLibreN5,orbit):orbit
+  const distancia=mode===5?Math.min(radioLibreN5,orbit):orbit*(1+.45*apartaFoto)
   camera.position.copy(target).addScaledVector(direction,-distancia)
   camera.position.y=Math.max(.31,camera.position.y)
  }
@@ -2900,9 +2930,16 @@ function position(dt){
 function snapshot(){
  const encargo=paseo.postal(partida,bolsa,p,save)
  ritmo.restaurar()
- renderer.render(scene,camera)
- postal($('world'),prefs,mode===4?'La torre':mode===5?actualN.codigo:closest.title,partida,corte(partida).sonidos)
- audio.fx('pic');toast('¡Postal lista!',1.7)
+ ensenarCopia(postal(revelarCuadro(renderer,scene,camera,marcoFoto(prefs.formato)),prefs,mode===4?'La torre':mode===5?actualN.codigo:closest.title,partida,corte(partida).sonidos))
+ audio.fx('pic');toast('¡Postal lista!',1.7,true)
+}
+// La copia recién hecha se asoma un momento y se va a la mochila
+let copiaRecien
+function ensenarCopia(papel){
+ copiaRecien?.remove()
+ const mini=copiaRecien=document.createElement('canvas'),k=Math.min(1,1000/Math.max(papel.width,papel.height)),c=mini.getContext('2d')
+ mini.width=papel.width*k;mini.height=papel.height*k;c.imageSmoothingQuality='high';c.drawImage(papel,0,0,mini.width,mini.height)
+ mini.className='copiaRecien';mini.setAttribute('aria-hidden','true');$('photo').parentElement.append(mini);setTimeout(()=>mini.remove(),1950)
 }
 function resize(){
  // La portada se mueve poco: admite más definición para que el cartel sea nítido.
@@ -3005,9 +3042,7 @@ function inputs(){
   const n=prefs.formato||0,dice=(id,texto,si)=>{$(id).querySelector('span').textContent=texto;$(id).setAttribute('aria-pressed',String(si))}
   dice('aspecto',['Libre','Vertical','Horizontal'][n],n>0);$('aspecto').dataset.formato=n
   dice('pieFoto','Lugar',!!prefs.pie);dice('capaFoto','Chapas',!prefs.limpia);dice('discoFoto','Carátula',!!prefs.caratula)
-  const f=document.querySelector('.finder'),r=[0,.75,1.5][n]
-  f.classList.toggle('formato',!!r)
-  f.style.width=r?Math.min(innerWidth,innerHeight*r)+'px':'';f.style.height=r?Math.min(innerHeight,innerWidth/r)+'px':''
+  encuadrarFoto()
  }
  for(const [id,k] of [['aspecto','formato'],['capaFoto','limpia'],['pieFoto','pie'],['discoFoto','caratula']])click(id,()=>{prefs[k]=k==='formato'?((prefs[k]||0)+1)%3:!prefs[k];actualizarFoto();save()})
  actualizarFoto();addEventListener('resize',actualizarFoto)

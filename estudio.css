@@ -62,7 +62,7 @@
 .ensayo .cream>i{width:25px}
 #dialog[data-panel=concierto] #sheet{width:min(760px,calc(100vw - 48px))}
 
-@media(max-width:760px) and (orientation:portrait){
+@media(max-width:900px) and (orientation:portrait){
  .mesaCinta{grid-template-columns:1fr;margin:-17px -17px -20px}
  #magnetofono{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:12px 14px;padding:15px 17px 17px}
  .transportar{grid-column:1/-1}
@@ -73,7 +73,7 @@
  .oirtoma>b{width:17px;font-size:17px}
  .oirtoma>span{font-size:16.5px}.oirtoma em{font-size:13px}
  .variante{flex-direction:column;gap:1px;width:62px;padding:4px 2px;font-size:12.5px;white-space:normal;text-align:center}
- .mueve button{width:38px;height:27px}
+ .mueve{align-self:stretch}.mueve button{width:44px;height:auto;min-height:30px;padding:4px 10px}
  #ordenEscena{grid-template-columns:1fr auto;margin:-17px -17px 0;padding:12px 14px 14px;gap:12px}
  #ordenEscena .casete{display:none}
  #dialog[data-panel=concierto] #sheet{width:100%}
@@ -92,6 +92,7 @@
  #magnetofono{padding:14px 18px;gap:10px;justify-content:flex-start;position:sticky;top:46px;align-self:start}
  #magnetofono .casete{width:62%;margin:auto}
  .orden{padding:13px 16px}
+ .mueve{align-self:stretch}.mueve button{width:42px;height:auto;min-height:28px;padding:4px 10px}
  #ordenEscena{margin:-14px -20px 0;padding:6px 18px;grid-template-columns:1fr auto;gap:14px}
  #ordenEscena .casete{display:none}
  #ordenEscena>div{display:flex;align-items:center;gap:14px}#ordenEscena .surco{flex:1}

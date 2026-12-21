@@ -93,7 +93,7 @@ export function taller(partida,pinturas,pinta,guardar,fx,quieto=false){
   candidato=i
   const [nombre,color,precio]=pinturas[i],puede=pinta(i),puesta=i===partida.color
   nota.textContent=nombre
-  pie.innerHTML=puesta?'<p>La que llevas</p>':puede?mando('aplicar','ok','Pintarla'):'<p>'+(i===8?'Atrapa ocho estrellas en los recreativos':i===7?'Termina las tres rutas':i===6?'Toca en la última verbena':precio+' chapas')+'</p>'
+  pie.innerHTML=puesta?'':puede?mando('aplicar','ok','Pintarla'):'<p>'+(i===8?'Atrapa ocho estrellas en los recreativos':i===7?'Termina las tres rutas':i===6?'Toca en la última verbena':precio+' chapas')+'</p>'
   if($('aplicar'))$('aplicar').onclick=()=>{partida.color=candidato;guardar();fx();ver(candidato)}
   botones.forEach(b=>{b.classList.toggle('prueba',i===+b.dataset.pintura);b.setAttribute('aria-pressed',String(+b.dataset.pintura===partida.color))})
   visor??=crearVisor()

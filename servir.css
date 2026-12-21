@@ -37,7 +37,7 @@ body.enSelf #controls,body.enSelf #gamepad{display:none!important}
  body.enSelf #top{display:none}
  #autoservicio{left:auto;right:max(14px,env(safe-area-inset-right));bottom:12px;translate:none;width:min(272px,38vw)}
  #autoservicio header{min-height:42px;font-size:18px;padding-left:12px}
- #dejarPedido{width:34px;height:34px;padding:8px}
+ #dejarPedido{position:relative;width:34px;height:34px;padding:8px}#dejarPedido:before{content:'';position:absolute;inset:-6px -8px}
  #autoservicio .escoge{grid-template-columns:1fr}
  #autoservicio [data-op]{flex-direction:row;justify-content:flex-start;gap:9px;padding:0 12px 0 6px;height:92px;font-size:19px}
  #autoservicio [data-op] .recorte{width:104px;margin:-6px 0}

@@ -1,7 +1,7 @@
 /* Lo que escribe Mar va en papel, suelto sobre el juego, sin tablero. */
 #dialog.suelto #tablero:before{display:none}
 #dialog.suelto #sheet{width:auto;max-width:100%;border:0;border-radius:0;background:none;box-shadow:none}
-#dialog.suelto #content{padding:14px 22px 26px;border-radius:0}
+#dialog.suelto #content{padding:14px 22px 26px;border-radius:0;overflow-x:hidden}
 #dialog.suelto #close{position:fixed;left:max(24px,env(safe-area-inset-left));top:max(22px,env(safe-area-inset-top));box-shadow:var(--relieve),0 0 0 4px var(--amarillo),0 6px 0 1px var(--canto),0 9px 16px #0006}
 #dialog.suelto #content>.row{justify-content:center;margin-top:26px}
 .firma{display:block;color:#16357a;font:400 34px/1 Mano,cursive}
@@ -79,7 +79,7 @@
 @media(max-aspect-ratio:6/5){.rodando #instante{object-fit:contain}.rodando #rotuloFin{left:0;right:0;top:14%;bottom:auto;text-align:center}.rodando #leerFin{right:50%;translate:50%;bottom:10%}}
 @media(min-aspect-ratio:2/1){.rodando #instante{object-fit:contain}}
 @media(max-width:1020px){.postalFin footer{flex-wrap:wrap}.lecturaFin{flex:1 0 100%;min-height:60px}.postalFin footer>button{flex:1}}
-@media(max-width:760px) and (orientation:portrait){
+@media(max-width:900px) and (orientation:portrait){
  #dialog.suelto{padding:0}
  #dialog.suelto #content{padding:78px 14px max(20px,env(safe-area-inset-bottom))}
  #dialog.suelto:not([data-panel=final]) #content{display:grid;align-content:center;min-height:100dvh}
@@ -119,18 +119,19 @@
  #dialog.suelto #close{left:max(12px,env(safe-area-inset-left));top:12px}
  #dialog.suelto:not([data-panel=final]) #content{display:flex;align-items:center;gap:16px}
  #dialog.suelto #content>.row{flex-direction:column;margin:0}
- .postalMar{width:min(calc((100dvh - 34px)*1.5),calc(100vw - 260px))}
+ .postalMar{width:min(calc((100dvh - 34px)*1.5),calc(100vw - 292px))}
  .papelito{width:min(540px,58vw);padding:28px 24px 16px 60px;background-image:linear-gradient(90deg,#0000 44px,#df332780 44px 46px,#0000 46px),repeating-linear-gradient(#0000 0 27px,#1a4fa333 27px 28.5px)}
  #content .papelito p,.papelito em{font-size:21px;line-height:28.5px}
  #content .papelito h2{font-size:27px;line-height:28.5px}
  .postalFin{width:calc(100vw - 110px);gap:14px 24px}
  .postalFin footer{position:sticky;bottom:0;z-index:3;flex-wrap:nowrap}
  .lecturaFin{flex:1;min-height:0}
- #pasesFin{display:none}
+ .lecturaFin .cual{display:none}#pasesFin{flex:1;justify-content:space-evenly}
  .polaroid em{font-size:21px;padding:9px 0 13px 4px}.etiquetaFin{width:38%;margin-top:-46px}
- .lecturaFin{padding:4px 6px 9px 10px}#pistaFin{font-size:15px}#ladoFin{display:none}
+ .lecturaFin{justify-content:center;gap:6px;padding:4px 6px 9px}
  .postalFin{align-items:start}
- .postalFin footer>button{min-height:42px;font-size:14px;gap:6px;padding-inline:8px}
+ .postalFin footer>button{flex:none;min-height:42px;font-size:14px;gap:6px;padding-inline:8px}
  .postalFin footer>button i{width:23px}
 }
+@media(max-height:520px) and (max-width:760px){#pasesFin{display:none}.postalFin{width:calc(100vw - 96px)}}
 @media(prefers-reduced-motion:reduce){#dialog[data-panel=final] :is(.fotoFin,.notaFin){animation:none!important}}

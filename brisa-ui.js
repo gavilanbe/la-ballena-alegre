@@ -68,17 +68,14 @@ export function preferencias(prefs,save,sheet,propias={},movil=()=>false){
  aplicar()
  return {ajustar,tecla}
 }
+// Pone la foto revelada en su papel, la descarga y devuelve la copia
 export function postal(cv,prefs,nombre,partida,orden){
- const cinta=partida.fin&&prefs.caratula
- const vertical=prefs.formato===1
- const ratio=vertical?.75:prefs.formato===2?1.5:cv.width/cv.height
- const W=Math.round(Math.min(cv.width,cv.height*ratio)),H=Math.round(Math.min(cv.height,cv.width/ratio))
- const w=Math.min(2500,Math.max(1200,W)),h=Math.round(w/ratio)
+ const cinta=partida.fin&&prefs.caratula,w=cv.width,h=cv.height
  const b=Math.round(w*.029),f=prefs.pie?w*.094:b
  const papel=document.createElement('canvas'),c=papel.getContext('2d')
  papel.width=w+2*b;papel.height=h+b+f+(cinta?w*.304:0)
  c.fillStyle='#fdfcf5';c.fillRect(0,0,papel.width,papel.height)
- c.drawImage(cv,(cv.width-W)/2,(cv.height-H)/2,W,H,b,b,w,h)
+ c.drawImage(cv,b,b)
  c.translate(b,b+h)
  if(prefs.pie)pieDeFoto(c,w,f,nombre)
  if(cinta){
@@ -100,4 +97,5 @@ export function postal(cv,prefs,nombre,partida,orden){
   }
  }
  const a=document.createElement('a');a.download='La Ballena Alegre · '+(cinta?'Mi cinta':nombre)+'.jpg';a.href=papel.toDataURL('image/jpeg',.965);a.click()
+ return papel
 }

@@ -124,7 +124,7 @@
 .consola p span{margin-left:7px}
 .consola .primary{min-width:190px}
 
-@media(max-width:760px) and (orientation:portrait){
+@media(max-width:900px) and (orientation:portrait){
  .toldillo{--p:24px;height:28px;margin:-17px -17px 0}
  .mostrador{grid-template-columns:1fr;gap:11px;margin-top:11px}
  .mostrador button{display:grid;grid-template-columns:104px 1fr;justify-items:start;align-content:center;column-gap:15px;row-gap:4px;padding:6px 12px 6px 6px;text-align:left}
@@ -150,8 +150,8 @@
  .pistaMesa{margin:0 -8px}
  .pistaMesa canvas{border-radius:10px}
  .mandosJuego{flex-wrap:wrap;gap:12px}
- .mandosJuego .fuerza{flex:1 1 55%}
- .billarPatio .mandosJuego :is(.primary,.cream){flex:1;min-width:0}
+ .mandosJuego .fuerza{flex:1 1 calc(100% - 130px)}
+ .billarPatio .mandosJuego :is(.primary,.cream){flex:1 1 130px;min-width:0}
  .mobile :is(.mandosJuego,.consola) kbd{display:none}
  .mobile .mandosJuego p span{margin:0}
  [data-panel=mesa] .mandosJuego .primary{flex:1}
@@ -185,14 +185,18 @@
  .ventanaPc canvas{height:calc(100dvh - 128px);width:auto;max-width:100%;justify-self:center;object-fit:contain}
  .paletaPc{grid-template-columns:1fr 1fr;gap:6px;padding:2px}
  .paletaPc button{height:auto;min-height:36px}
- :is([data-panel=billar],[data-panel=mesa],[data-panel=arcade]) #sheet{width:min(740px,calc(100vw - 48px))}
+ :is([data-panel=billar],[data-panel=mesa],[data-panel=arcade]) #sheet{width:min(740px,calc(100vw - 28px))}
  [data-panel=mesa] #content,.billarPatio{display:grid;grid-template-columns:auto 1fr;gap:0 16px;align-items:start}
  [data-panel=mesa] #content>.cab{grid-column:1/-1}
  .pistaMesa{grid-row:1/4;margin:-5px 0 0 -9px}
  [data-panel=mesa] .pistaMesa{grid-row:2/4}
- .pistaMesa canvas{height:calc(100dvh - 112px);width:auto;border-radius:9px}
+ .pistaMesa canvas{height:min(calc(100dvh - 112px),calc((100vw - 240px)/1.765));width:auto;border-radius:9px}
+ [data-panel=mesa] .pistaMesa canvas{height:min(calc(100dvh - 112px),calc((100vw - 240px)/1.647))}
  .tanteo{grid-column:2;margin:-14px -20px 0 -16px;padding:9px 10px;gap:6px;flex-wrap:wrap}
- .tanteo .nombre{font-size:16px}.tanteo>b{min-width:36px;height:38px;font-size:26px}
+ .tanteo>b{min-width:44px;height:40px;font-size:28px}
+ [data-panel=mesa] .tanteo{display:grid;grid-template-columns:1fr 1fr;justify-items:center;gap:5px}
+ [data-panel=mesa] .tanteo>b{order:2}
+ .tanteo .nombre{font-size:16px;text-align:center!important}
  [data-panel=billar] .tanteo{justify-content:center}
  .bolas{gap:6px}.bolas i{width:28px;height:28px;font-size:14px}
  #content #avisoBola{grid-column:2;margin-top:9px;font-size:14px;text-align:left}
@@ -202,12 +206,14 @@
  .mobile :is(.mandosJuego,.consola) kbd{display:none}
  .mobile .mandosJuego p{display:none!important}
  .mandosJuego .primary{min-width:0}
+ .billarPatio .mandosJuego{gap:7px;margin-top:6px}.billarPatio .mandosJuego .fuerza{height:28px}
+ .billarPatio .mandosJuego :is(.primary,.cream){min-height:42px}
  .maquina{display:flex;margin:-14px -20px -16px}
- .tubo{padding:12px 13px}.tubo:after{inset:12px 13px;border-radius:14px}
- #machine{height:calc(100dvh - 116px);width:auto;border-radius:14px}
+ .tubo{display:grid;place-content:center;padding:12px 13px}.tubo>canvas,.tubo:after{grid-area:1/1}.tubo:after{position:static;border-radius:14px}
+ #machine{height:min(calc(100dvh - 116px),calc((100vw - 262px)/1.81));width:auto;border-radius:14px}
  .consola{flex:1;flex-direction:column;justify-content:space-evenly;padding:22px 12px 14px;border:0;border-left:5px solid var(--amarillo)}
  .palanca{margin-top:34px}
- .mobile .consola p{display:none}
- .consola .primary{width:100%;min-width:0;padding-inline:8px;font-size:17px}
+ .mobile #content .consola p{display:none}
+ .consola .primary{width:100%;min-width:0;padding-inline:7px;gap:7px;font-size:17px}.consola .primary>i{width:27px}
 }
 @media(prefers-reduced-motion:reduce){.ondas path,#letreroArcade.late{animation:none!important}[data-habla] .ondas path{opacity:1}}

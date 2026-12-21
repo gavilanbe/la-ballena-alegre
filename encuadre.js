@@ -1,4 +1,4 @@
-import {Vector3} from 'three'
+import {Vector2,Vector3} from 'three'
 import {boom,clamp} from './fisica.js'
 import {limiteDintel,techo} from './entradas.js'
 const {abs,min,max,sin,cos,atan2,atan,tan,PI,hypot}=Math
@@ -7,6 +7,30 @@ const rad=PI/180
 const centro=new Vector3(),lente=new Vector3(),desde=new Vector3()
 function libre(p,q,r){
  return min(boom(p,q,r),limiteDintel(p,q))
+}
+// Recorte de la foto en píxeles de pantalla: 0 libre, 1 vertical, 2 horizontal.
+// Con el móvil de pie se centra en el hueco que dejan la fila de arriba y los
+// mandos, y la imagen sube lo mismo para que el sujeto siga en medio.
+export function marcoFoto(formato,w=innerWidth,h=innerHeight){
+ const r=[0,.75,1.5][formato||0]
+ if(!r)return {x:0,y:0,w,h,sube:0}
+ const W=min(w,h*r),H=min(h,w/r),y=w<h?clamp((h-158-H)/2,0,h-H):(h-H)/2
+ return {x:(w-W)/2,y,w:W,h:H,sube:(h-H)/2-y}
+}
+// Revela solo ese recorte, a tamaño de copia y con la misma cámara.
+export function revelarCuadro(renderer,scene,camera,{w,h}){
+ const copia=document.createElement('canvas'),antes=renderer.getSize(new Vector2()),escala=renderer.getPixelRatio(),vista=camera.view?.enabled&&camera.view.offsetY||0
+ const k=min(2100/max(w,h),1500/min(w,h));copia.width=Math.round(w*k);copia.height=Math.round(h*k)
+ try{
+  renderer.setDrawingBufferSize(copia.width,copia.height,1)
+  camera.setViewOffset(innerWidth,innerHeight,(innerWidth-w)/2,(innerHeight-h)/2,w,h);renderer.render(scene,camera)
+  copia.getContext('2d').drawImage(renderer.domElement,0,0)
+ }finally{
+  renderer.setDrawingBufferSize(antes.x,antes.y,escala)
+  if(vista)camera.setViewOffset(innerWidth,innerHeight,0,vista,innerWidth,innerHeight);else camera.clearViewOffset()
+  renderer.render(scene,camera)
+ }
+ return copia
 }
 // Se decide el lado una vez al abrir la conversación. Mantener el eje
 // entre turnos evita que los personajes se intercambien al contestar.
