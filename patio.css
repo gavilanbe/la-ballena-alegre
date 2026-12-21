@@ -21,11 +21,11 @@
 #content .visorTel b,#content .visorTel p{font:700 19px/1.35 monospace;letter-spacing:-.4px;color:#173946}
 .cableTel{width:72px;margin:6px auto 18px;height:7px;background:repeating-linear-gradient(110deg,#11304a 0 4px,transparent 4px 7px)}
 @media(max-width:620px){
-#dialog:is([data-panel=pc],[data-panel=billar],[data-panel=llamada]) #content{padding:17px 11px 19px}
-#content .botoneraPc button,#content .llamada button{font-size:16px;padding:10px 6px}
-.paletaPc{grid-template-columns:repeat(6,1fr);gap:7px}
-.ventanaPc div:first-child{font-size:13px}
-#content .visorTel b,#content .visorTel p{font-size:16px}
+ #dialog:is([data-panel=pc],[data-panel=billar],[data-panel=llamada]) #content{padding:17px 11px 19px}
+ #content .botoneraPc button,#content .llamada button{font-size:16px;padding:10px 6px}
+ .paletaPc{grid-template-columns:repeat(6,1fr);gap:7px}
+ .ventanaPc div:first-child{font-size:13px}
+ #content .visorTel b,#content .visorTel p{font-size:16px}
 }
 .croquisPatio svg{width:100%;height:auto;max-height:43vh;display:block;margin:10px auto}
 #content .rutasPatio{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:6px auto 19px}

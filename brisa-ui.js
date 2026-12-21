@@ -1,5 +1,5 @@
 const $=s=>document.getElementById(s)
-const opciones=[['libre','Paseo limpio · U'],['orientado','Orientar el minimapa al caminar'],['zurda','Controles táctiles para zurdos'],['sinObjetos','Ocultar chapas y tesoros al pasear'],['fijar','Dejar las herramientas a la vista'],['quieto','Cámara tranquila y menos destellos'],['grande','Ampliar textos'],['agarres','Indicar agarres del trepador'],['sonoras','Mostrar avisos de sonido'],['sigue','Centrar la cámara sobre la bici'],['limpia','Ocultar objetos del juego en las fotos'],['pie','Añadir lugar y fecha a la postal']]
+const opciones=[['libre','Paseo limpio · U'],['orientado','Orientar el minimapa al caminar'],['zurda','Controles táctiles para zurdos'],['sinObjetos','Ocultar chapas y tesoros al pasear'],['quieto','Cámara tranquila y menos destellos'],['grande','Ampliar textos'],['agarres','Indicar agarres del trepador'],['sonoras','Mostrar avisos de sonido'],['sigue','Centrar la cámara sobre la bici'],['limpia','Ocultar objetos del juego en las fotos'],['pie','Añadir lugar y fecha a la postal']]
 const acciones=[['KeyW','Avanzar'],['KeyS','Atrás'],['KeyA','Izquierda'],['KeyD','Derecha'],['Space','Salto o freno'],['KeyE','Usar'],['KeyZ','Elegir'],['KeyR','Bici'],['KeyJ','Mochila'],['KeyM','Mapa'],['KeyY','Centrar cámara']]
 export function preferencias(prefs,save,sheet,help){
  const porDefecto=['sigue','limpia','pie']
@@ -7,12 +7,11 @@ export function preferencias(prefs,save,sheet,help){
  prefs.teclas??={}
  prefs.sensibilidad??=1
  function aplicar(){
-  for(const n of ['libre','quieto','grande','fijar','zurda'])document.body.classList.toggle('b-'+n,!!prefs[n])
+  for(const n of ['libre','quieto','grande','zurda'])document.body.classList.toggle('b-'+n,!!prefs[n])
   $('despejar').setAttribute('aria-pressed',String(!!prefs.libre))
   $('despejar').title=(prefs.libre?'Volver a ver la interfaz':'Paseo limpio')+' · U'
-  $('despejar').innerHTML=`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/>${prefs.libre?'<path d="M3 3L21 21"/>':''}</svg>`
   $('despejar').setAttribute('aria-label',$('despejar').title)
-  if(prefs.libre)document.body.classList.remove('desplegar')
+ 
   save()
  }
  $('despejar').onclick=()=>{prefs.libre=!prefs.libre;aplicar();$('despejar').blur()}

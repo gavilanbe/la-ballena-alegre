@@ -6,27 +6,18 @@
 #dialog #sheet{animation:none}
 #dialog #close{color:#86391f;background:#fff8df;border:2px solid #fffdf2;box-shadow:0 3px #d69450,0 5px 9px #132f4440}
 #dialog #close:hover{background:#ffde79;rotate:7deg}
-#dialog button,#title button,#top button,#controls button,#photo button{transition-property:translate,scale,rotate,background-color,box-shadow,color,filter;transition-duration:.16s;transition-timing-function:cubic-bezier(.27,.75,.32,1.35)}
+#dialog button,#controls button,#photo button{transition-property:translate,scale,rotate,background-color,box-shadow,color,filter;transition-duration:.16s;transition-timing-function:cubic-bezier(.27,.75,.32,1.35)}
 @media(hover:hover){
- #dialog #content button:enabled:hover,#title button:hover,#top button:hover,#photo button:hover{translate:0 -2px;filter:brightness(1.055)}
+ #dialog #content button:enabled:hover,#photo button:hover{translate:0 -2px;filter:brightness(1.055)}
 }
-#dialog #content button:enabled:active,#title button:active,#top button:active,#controls button:active,#photo button:active{scale:.95;translate:0 1px;transition-duration:.06s}
-#dialog #sheet .primary,#title #start{background:linear-gradient(#ff7840,#e94c29);box-shadow:inset 0 2px #fff3aa80,0 4px #a53224,0 6px 12px #68291d38;text-shadow:0 2px #98201770;color:#fff9dd}
-#dialog #sheet .cream{background:linear-gradient(#fffeeb,#ffecbe);box-shadow:0 3px #d6a86a,0 5px 7px #68291d19}
+#dialog #content button:enabled:active,#controls button:active,#photo button:active{scale:.95;translate:0 1px;transition-duration:.06s}
 #dialog[data-panel=help] .vistasPost .ventana{width:auto;height:100%;margin-left:auto;mask-image:linear-gradient(90deg,transparent 0,#000 35%)}
 #dialog[data-panel=help] .row .recorte{width:32px}
 #dialog[data-panel=help] .row button{background:linear-gradient(#fff6d8,#f4ddac);box-shadow:0 3px #d6b67a}
 #dialog[data-panel=info] #content>.ventana{border:5px solid white;box-shadow:0 4px 8px #653d173b;border-radius:12px;width:min(100%,390px);margin:14px auto 21px;rotate:-1.3deg}
 #dialog[data-panel=pieza] .resultado>.recorte{display:block;width:150px;margin:0 auto 15px;filter:drop-shadow(0 9px 5px #7f43233a)}
-#menuAnahi #album{background:linear-gradient(135deg,#fff7ce,#ffcf63);box-shadow:0 3px #ad551d,0 4px 7px #122e3645;overflow:visible}
-#menuAnahi #album .recorte{width:2.55em;margin:-.6em 0 -.5em -.55em;rotate:-9deg}
-#menuAnahi #contador .recorte{width:1.55em}
-#top #bandeja .recorte{width:104%}
-#top #bandeja[aria-expanded=true] .recorte{rotate:70deg}
-#top #utiles .recorte{width:32px}
-body.playing.desplegar #top #utiles{background:#fffae5;border:3px solid white;box-shadow:0 5px #e1b671,0 9px 23px #17333945;animation:sacarUtiles .24s cubic-bezier(.19,.75,.22,1.2);transform-origin:75% 0}
 @keyframes sacarUtiles{from{scale:.69;opacity:.35;rotate:-5deg}}
-#title .coleccion .recorte,#opFoto .recorte{width:1.74em}
+#opFoto .recorte{width:1.74em}
 #dialog[data-panel=album] #sheet{max-width:min(1190px,96vw);border:0;background:none;box-shadow:none;overflow:visible}
 #dialog[data-panel=album] #content{display:grid;grid-template-columns:37% minmax(0,1fr);align-items:center;overflow:visible;max-height:none;isolation:isolate}
 #dialog[data-panel=album] #paginas{background:#fff8dc;box-shadow:0 5px #dcc196,0 8px #fff5d8,0 14px #143f4e,0 19px 48px #06192f77;overflow:auto;scrollbar-width:thin;scrollbar-color:#ad723f #ffefc2;overscroll-behavior:contain;max-height:90dvh;border:3px solid #fff9de;border-radius:22px;position:relative}
@@ -92,7 +83,6 @@ body.playing.desplegar #top #utiles{background:#fffae5;border:3px solid white;bo
 #estiloEquipo #listoAnahi{background:linear-gradient(#ff7e3b,#f34f28);font-size:20px;box-shadow:0 3px #b33a29}
 #estiloEquipo #verAnahi .recorte{width:22px}
 #conjunto{text-align:center;font:800 12px/1.12 Nunito;color:#4f524b}
-
 @media(max-width:920px),(max-height:545px){
  #dialog[data-panel=album] #sheet{max-width:min(744px,96vw)}
  #dialog[data-panel=album] #content{display:flex;flex-direction:column-reverse;align-items:stretch;max-height:93dvh}
@@ -153,7 +143,6 @@ body.playing.desplegar #top #utiles{background:#fffae5;border:3px solid white;bo
 #chart{display:block;cursor:grab}
 #chart:active{cursor:grabbing}
 #dialog[data-panel=map] .map .dim,#verPlano{background:#fffae7;box-shadow:0 2px #c59c5e,0 4px 8px #49372133;font-size:14px;color:#174654;padding:9px 13px;border-radius:12px}
-#dialog[data-panel=map] .map .round{background:#fffaeb;box-shadow:0 2px #c29453,0 5px 8px #38161244;font-size:23px;width:39px;height:39px}
 #centrarme .recorte{width:36px}
 .vistaEntera{position:absolute;bottom:10px;right:60px}
 #dialog[data-panel=map] #centrarme[hidden]{display:none}
@@ -195,7 +184,6 @@ body.playing.desplegar #top #utiles{background:#fffae5;border:3px solid white;bo
  #dialog[data-panel=map] .atlas .map{height:clamp(240px,36dvh,426px);flex:none}
  #dialog[data-panel=map] .diarioMapa{max-height:none}
  #dialog[data-panel=map] #content .listing{max-height:clamp(110px,22dvh,250px)}
- #dialog[data-panel=map] .map .round{width:33px;height:33px}
  #centrarme .recorte{width:30px}
  .vistaEntera{right:49px}
  #dialog[data-panel=map] .map #credit{font-size:9px;max-width:48%}
@@ -211,13 +199,12 @@ body.playing.desplegar #top #utiles{background:#fffae5;border:3px solid white;bo
  #dialog[data-panel=map] .atlas .map{height:70dvh;position:sticky;top:0}
  #dialog[data-panel=map] #content .listing{max-height:37dvh}
 }
-#miniAccion .recorte,.listaCerca i .recorte{width:100%;height:auto}
-#premio>.recorte{width:52px}
+.listaCerca i .recorte{width:100%;height:auto}
 #dialog[data-panel=album] #paginas header #verLona{padding:0;background:none;box-shadow:none}
 #dialog[data-panel=carta] .anverso>.recorte{width:53%;margin:-30px -4px -7% 0;align-self:end;rotate:18deg;filter:drop-shadow(0 5px 3px #50251059)}
 #dialog[data-panel=carta] .vistapostal{width:100%}
 #dialog[data-panel=carta] #vamos .recorte{width:32px}
-#paginas .interior .cara>.recorte, #dialog[data-panel=pieza] .resultado>.recorte{animation:alzarObjeto .46s cubic-bezier(.17,.8,.2,1.14)}
+#paginas .interior .cara>.recorte,#dialog[data-panel=pieza] .resultado>.recorte{animation:alzarObjeto .46s cubic-bezier(.17,.8,.2,1.14)}
 @keyframes alzarObjeto{from{opacity:0;translate:0 12px;rotate:-20deg;scale:.76}70%{opacity:1;translate:0 -4px;scale:1.04}}
 @keyframes entrarEnCuadro{from{translate:0 23%;opacity:.25;scale:.86}to{translate:none;opacity:1;scale:1}}
 @keyframes colocarFoto{from{translate:20% -25%;rotate:12deg;scale:.84;opacity:.5}}
@@ -260,9 +247,11 @@ body.playing.desplegar #top #utiles{background:#fffae5;border:3px solid white;bo
  #dialog[data-panel=album] #content.verLona #paginas{height:100%;max-height:100%}
  #dialog[data-panel=album] #paginas #verLona{background:#ffffff1a;border:1px dashed #ffe49f;border-radius:13px}
 }
-@media(max-height:545px){#dialog[data-panel=album] #paginas #verLona{display:none}}
+@media(max-height:545px){
+ #dialog[data-panel=album] #paginas #verLona{display:none}
+}
 @media(prefers-reduced-motion:reduce){
- #dialog *,#top *,#title *,#controls *{animation:none!important;transition:none!important}
+ #dialog *,#controls *{animation:none!important;transition:none!important}
  #dialog[data-panel=album] .lona button[aria-pressed=true]:after{display:none}
 }
 /* El mostrador, la cámara y las tarjetas de expresión */
@@ -276,8 +265,6 @@ body.playing.desplegar #top #utiles{background:#fffae5;border:3px solid white;bo
 #photo #gestos [data-gesto][aria-pressed=true]{background:linear-gradient(#fff0a8,#ffc849);box-shadow:0 2px #c3691f}
 .caraFoto{display:block;width:47px;height:47px;border-radius:50%;background:#83dfca url("%%gestos%%") no-repeat;background-size:500% 200%;box-shadow:inset 0 2px 3px #154a4b86,0 1px 2px #06151838}
 #photo #gestos [aria-pressed=true] .caraFoto{background-color:#fff8cc}
-#photo #photobar .primary{background:linear-gradient(#ff723c,#ea4929);box-shadow:0 4px #a33623,0 6px 12px #173a3749}
-#photo #photobar .round,#photo #photobar .cream{box-shadow:0 3px #c4a172,0 7px 12px #19313e40}
 #photo #gestos:not([hidden]),#photo #photobar{animation:alzarControles .25s ease-out}
 @keyframes alzarControles{from{opacity:0;translate:0 12px}}
 @media(max-width:850px){
@@ -288,7 +275,6 @@ body.playing.desplegar #top #utiles{background:#fffae5;border:3px solid white;bo
 }
 @media(max-width:650px) and (min-height:501px){
  #photo:has(#gestos:not([hidden])) #opFoto{top:calc(max(18px,env(safe-area-inset-top)) + 74px)}
- body.shooting:has(#gestos:not([hidden])) #top{top:calc(max(18px,env(safe-area-inset-top)) + 74px)}
 }
 @media(max-height:500px){
  #photo #gestos [data-gesto]{font-size:12px;min-width:44px;padding:4px;gap:2px}
@@ -355,6 +341,11 @@ body.playing.desplegar #top #utiles{background:#fffae5;border:3px solid white;bo
  #dialog[data-panel=map] #misSitios{right:48px;top:12px;font-size:13px;padding:6px}
  #dialog[data-panel=ajustes] .brisa-op{grid-template-columns:1fr}
 }
-@media(prefers-reduced-motion:reduce){#dialog[data-panel=ajustes] .brisa-op input:before{transition:none}}
+@media(prefers-reduced-motion:reduce){
+ #dialog[data-panel=ajustes] .brisa-op input:before{transition:none}
+}
 body.b-quieto #dialog[data-panel=ajustes] .brisa-op input:before{transition:none}
-@media(forced-colors:active){#dialog[data-panel=ajustes] .brisa-op input{appearance:auto}#dialog[data-panel=ajustes] .brisa-op input:before{display:none}}
+@media(forced-colors:active){
+ #dialog[data-panel=ajustes] .brisa-op input{appearance:auto}
+ #dialog[data-panel=ajustes] .brisa-op input:before{display:none}
+}

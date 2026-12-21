@@ -9,10 +9,15 @@
 #content .cartaPizza button:is(:hover,:focus-visible){background:#fff1b7;border-color:#c25f32}
 #content .cartaPizza button:active{transform:translateY(2px);box-shadow:none}
 #content .cartaPizza p{font-size:15px;line-height:1.3;margin:17px 0 5px}
-@media (max-width:480px){.cartaPizza{padding:29px 14px 12px}.cartaPizza kbd{display:none}#content .cartaPizza button{grid-template-columns:22% 1fr;gap:9px}}
-
+@media (max-width:480px){
+ .cartaPizza{padding:29px 14px 12px}
+ .cartaPizza kbd{display:none}
+ #content .cartaPizza button{grid-template-columns:22% 1fr;gap:9px}
+}
 .agenda{background-image:repeating-linear-gradient(90deg,#218984 0 23px,#ffcf52 23px 46px,#fa7745 46px 69px)}
 #content .agenda b{color:#176468}
 #content .agenda button{border-color:#b9daca;box-shadow:0 3px #8fc0b6}
 #content .agenda button>:last-child{width:37px}
-@media(max-width:480px){#content .agenda button>:last-child{display:none}}
+@media(max-width:480px){
+ #content .agenda button>:last-child{display:none}
+}

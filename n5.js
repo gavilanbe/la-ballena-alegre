@@ -40,12 +40,12 @@ export function rotularCalles(c,proyectar,w,h,fuente,activa){
   const x=Math.min(w-19,u+28),y=Math.max(13,anterior+27,v)
   anterior=y
   const activaAqui=activa===calle
-  c.strokeStyle='#fff9e3';c.fillStyle=activaAqui?'#c74925':'#14599b'
+  c.strokeStyle='#fff';c.fillStyle=activaAqui?'#df3327':'#1a4fa3'
   c.beginPath();c.moveTo(u,v);c.lineTo(x-16,y);c.stroke()
   c.beginPath();c.arc(u,v,2.4,0,Math.PI*2);c.fill();c.stroke()
   c.beginPath();c.moveTo(x-23,y);c.lineTo(x-13,y-10.8);c.lineTo(x+15,y-10.8)
   c.lineTo(x+15,y+10.8);c.lineTo(x-13,y+10.8);c.closePath();c.fill();c.stroke()
-  c.fillStyle='#fff9e3';c.fillText(calle.codigo,x+1,y+.5)
+  c.fillStyle='#fff';c.fillText(calle.codigo,x+1,y+.5)
   zonas.push({x,y,calle})
  }
  c.restore()

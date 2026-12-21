@@ -52,16 +52,11 @@ export function bolsillos(n,tab){
 export function marcarPuesto(el,prefs){
  if(movimiento(prefs))el.animate([{scale:'.84',rotate:'-4deg'},{scale:'1.045',rotate:'2deg',offset:.65},{scale:'1',rotate:'0deg'}],{duration:260,easing:'ease-out'})
 }
-export function herramientas(){
+// Las caras de Anahí en los botones de gestos de la cámara.
+export function carasFoto(){
  for(const [i,b] of document.querySelectorAll('[data-gesto]').entries()){
   b.insertAdjacentHTML('afterbegin',`<span class="caraFoto" aria-hidden="true" style="background-position:${i%5*25}% ${i<5?0:100}%"></span>`)
  }
- for(const [id,nombre] of [['bandeja','brujula'],['ropa','rayas'],['cam','camara'],['radioBtn','radio']])$(id).innerHTML=figura(nombre)
- $('ropa').dataset.texto='Probador'
- $('ropa').removeAttribute('aria-pressed')
- $('ropa').title='Abrir el probador de Anahí · T para cambiarse rápido'
- $('ropa').setAttribute('aria-label',$('ropa').title)
-
 }
 export function filtrosPlano(lista,favoritos,alFiltrar){
  const rotulo=document.querySelector('#dialog h2')

@@ -43,34 +43,30 @@ export function giros(roads){
    f.encolado=false
   }
  }
- return (c,p,dest,plano=null)=>{
+ return (c,p,dest,plano)=>{
   if(dest.x!==ex||dest.z!==ez){
    ex=dest.x;ez=dest.z;fin=proximo(ex,ez,24)
    if(fin)camino(fin)
   }
   if(!fin)return
-  let a=proximo(p.x,p.z,plano?24:9)
+  const corto=plano.corto
+  let a=proximo(p.x,p.z,corto?9:24)
   if(!a||!a.sig||a.d>Math.hypot(p.x-ex,p.z-ez)*2.2)return
   const salir=a.d,via=a.via
   let marca
-  c.save();c.translate(...(plano?plano.origen:[108,108]));c.lineCap='round';c.lineJoin='round'
+  c.save();c.translate(...plano.origen);c.lineCap='round';c.lineJoin='round'
   c.beginPath();c.moveTo(0,0)
-  const escala=plano?.escala??1.58
-  while(a&&(plano||salir-a.d<72)){
+  const escala=plano.escala
+  while(a&&(!corto||salir-a.d<72)){
    const x=(a.x-p.x)*escala,y=(a.z-p.z)*escala
    c.lineTo(x,y)
    if(!marca&&a.via!==via&&salir-a.d>14&&salir-a.d<53)marca=[x,y]
    a=a.sig
   }
-  if(plano){
-   c.lineWidth=6;c.strokeStyle='#fff9de';c.stroke()
-   c.lineWidth=3.6;c.strokeStyle='#de4f23';c.setLineDash([6,5]);c.stroke()
-   c.restore();return
-  }
-  c.strokeStyle='#0a424c';c.lineWidth=8;c.stroke()
-  c.strokeStyle='#ffe582';c.lineWidth=4;c.stroke()
-  if(marca){
-   c.fillStyle='#ffbb47';c.strokeStyle='#fffbea';c.beginPath();c.arc(...marca,6,0,6.284);c.fill();c.stroke()
+  c.lineWidth=corto?13:7;c.strokeStyle='#fff';c.stroke()
+  c.lineWidth=corto?7:4;c.strokeStyle='#1a4fa3';c.stroke()
+  if(corto&&marca){
+   c.fillStyle='#fbd21a';c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.arc(...marca,6.5,0,6.284);c.fill();c.stroke()
   }
   c.restore()
  }

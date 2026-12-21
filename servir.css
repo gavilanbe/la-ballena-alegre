@@ -1,4 +1,4 @@
-body.enSelf #controls,body.enSelf #toast,body.enSelf #acciones,body.enSelf #gamepad,body.enSelf #goal{display:none!important}
+body.enSelf #controls,body.enSelf #gamepad{display:none!important}
 #autoservicio{position:absolute;z-index:18;bottom:max(4vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(490px,94vw);background:#fff8df;border:3px solid #194753;box-shadow:0 6px #183e47c7,0 13px 15px #172e3930;border-radius:20px;overflow:hidden;font-family:Nunito;color:#193f49}
 #autoservicio[hidden]{display:none}
 #autoservicio header{display:flex;align-items:center;justify-content:space-between;padding:8px 11px 8px 18px;font:24px/1 Lilita,system-ui;background:#106764;color:#fff4d8}

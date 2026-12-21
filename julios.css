@@ -65,7 +65,8 @@
 #dialog #content .elige p{margin:7px 0 12px;font:15px/1.36 Nunito}
 .tresJulios{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tresJulios button{background:#ffebb2;border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;border:2px solid #eed39c}
-.tresJulios svg{width:56px}.tresJulios b{font:18px Lilita}
+.tresJulios svg{width:56px}
+.tresJulios b{font:18px Lilita}
 .tresJulios [aria-pressed=true]{background:#ffda69;border-color:#b55c37}
 #content #confirmarJulio:not(:empty){padding:12px 0 0;text-align:center}
 #volverJulios{margin:9px 24px 23px}
@@ -110,30 +111,40 @@
  .papelB button{font-size:14px;padding:8px;justify-content:center;flex:1}
  .misVeranos section{margin-inline:11px}
  .misVeranos header{padding:18px 14px}
- .archivoJulio{gap:5px}.archivoJulio svg{display:none}
+ .archivoJulio{gap:5px}
+ .archivoJulio svg{display:none}
  .archivoJulio b{font-size:16px}
  .archivoJulio button,.archivoJulio em{font-size:13px;padding:7px}
  #content .archivoJulio small{font-size:11px}
  .elige{padding:13px}
  .tresJulios{display:flex;flex-direction:column;gap:7px}
  .tresJulios button{flex-direction:row;gap:10px;padding:7px}
- .tresJulios svg{width:32px}.tresJulios b{font-size:16px}
+ .tresJulios svg{width:32px}
+ .tresJulios b{font-size:16px}
  #content .tresJulios small{display:none}
  .ritmoB button{font-size:16px;padding:10px 6px}
  .ecoB{font-size:14px}
 }
-@media(prefers-reduced-motion:reduce){#dialog[data-panel=final] .fotoFin{animation:none!important}}
-
+@media(prefers-reduced-motion:reduce){
+ #dialog[data-panel=final] .fotoFin{animation:none!important}
+}
 #dialog #altavozFin{display:block;color:#ffdd7d;background:none;border:0;text-decoration:underline;text-underline-offset:2px;font:13px Nunito;padding:5px 3px 1px}
-@media(min-aspect-ratio:2/1){.rodando #instante{object-fit:contain}}
+@media(min-aspect-ratio:2/1){
+ .rodando #instante{object-fit:contain}
+}
 @media(max-width:640px){
  .postalFin footer{position:sticky;bottom:-1px;background:var(--papel);box-shadow:0 -7px 10px #fff7dd;margin:0;padding:8px 0 11px;gap:4px 8px;z-index:2}
  .postalFin footer button{font-size:14px;padding:8px 4px;line-height:1.04}
  #dialog[data-panel=final] #close{width:34px;height:34px}
  #dialog #altavozFin{font-size:12px}
 }
-@media(max-height:520px){.postalFin footer{position:static}}
-@media(max-width:360px){.archivoJulio{display:grid;grid-template-columns:1fr auto}.archivoJulio div{grid-column:span 2}}
+@media(max-height:520px){
+ .postalFin footer{position:static}
+}
+@media(max-width:360px){
+ .archivoJulio{display:grid;grid-template-columns:1fr auto}
+ .archivoJulio div{grid-column:span 2}
+}
 @media(max-width:640px){
  #dialog #content .postalFin footer button{font:14px/1.08 Lilita;white-space:normal;padding:7px 4px;min-width:0}
 }

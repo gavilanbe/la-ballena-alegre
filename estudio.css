@@ -39,7 +39,8 @@
 .renglon .bajaCorte svg{transform:rotate(180deg)}
 .renglon button:not(:disabled):hover{background:#ffe9ac;border-radius:10px}
 .juliocinta footer{margin:0 21px 19px;border-top:1px dashed #99794173;padding-top:12px}
-.juliocinta footer #wav{padding:10px 24px}#volverCinta{font:18px Lilita;text-decoration:none}
+.juliocinta footer #wav{padding:10px 24px}
+#volverCinta{font:18px Lilita;text-decoration:none}
 #detalleCorte{margin:11px 22px;color:#3b625e;font:800 13px/1.25 Nunito}
 .girando .cassette circle[stroke-dasharray]{transform-box:fill-box;transform-origin:center;animation:giraBobina 1.3s linear infinite}
 @keyframes giraBobina{to{transform:rotate(360deg)}}
@@ -143,7 +144,6 @@ body #dialog #miCinta{gap:7px}
  #content .plazaJulio .row button{font-size:13px;min-height:35px;padding:6px}
  #volverIntro{grid-column:1/3;padding:3px}
 }
-
 .entradaPie{display:flex;align-items:center;justify-content:center;gap:12px}
 #content #sonidoCinta{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#11695f;color:#fff4d8;box-shadow:0 2px #0e4546;padding:7px;flex-shrink:0}
 #content #sonidoCinta svg{width:24px;height:24px}
@@ -165,4 +165,6 @@ body #dialog #miCinta{gap:7px}
  .entradaPie{grid-column:1/3}
  #content .entradaPie #sonidoCinta{width:32px;height:32px;padding:4px}
 }
-@media(prefers-reduced-motion:reduce){.girando .cassette circle[stroke-dasharray]{animation:none}}
+@media(prefers-reduced-motion:reduce){
+ .girando .cassette circle[stroke-dasharray]{animation:none}
+}

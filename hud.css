@@ -1,0 +1,241 @@
+/* Lo que se ve al jugar. Tres piezas del camping, siempre con el mismo papel:
+   el panel de recepción dice dónde estás, la señal azul adónde vas y las
+   placas del cartel amarillo lo que puedes hacer. */
+:root{
+ --canto:#c79a00;--alza:0 7px 15px #0a1a2b47;
+ --relieve:inset 0 1px 0 #fff,inset 0 -2px 0 #e3dfcf;
+ --bajo:max(24px,env(safe-area-inset-bottom));--borde-x:max(20px,env(safe-area-inset-left),env(safe-area-inset-right));
+}
+#controls{pointer-events:none}
+#controls button,#controls #pad{pointer-events:auto}
+kbd{display:inline-grid;place-items:center;min-width:1.62em;height:1.62em;padding:.08em .42em 0;border-radius:.3em;background:var(--negro);color:#fdfcf5;font:800 13px/1 Rotulo,Arial,sans-serif;letter-spacing:.01em;box-shadow:0 .14em 0 #14171b45}
+.picto{display:block;width:100%;height:auto;overflow:visible}
+
+/* Bastidor amarillo y placa blanca */
+#top,#acciones>div{display:flex;gap:5px;padding:5px;border-radius:10px;background:var(--amarillo);box-shadow:inset 0 1.5px 0 #ffeb85,0 3px 0 var(--canto),var(--alza)}
+#top button,#act,#otra{--chapa:#fdfcf5;color:var(--negro);background:var(--chapa);border-radius:6px;box-shadow:var(--relieve)}
+#goal>i,#timbre,#montar,#verCesta,#salirRuta,#crono,#pistaAmigo,#premio,#jugarParque,#cancelarTrayecto{--chapa:#fdfcf5;color:var(--negro);background:var(--chapa) padding-box;border:5px solid var(--amarillo);border-radius:10px;box-shadow:var(--relieve),0 3px 0 var(--canto),var(--alza)}
+#top button,#controls button{transition:background-color .12s,color .12s,translate .12s,scale .12s}
+@media(hover:hover){
+ #top button:hover,#act:hover,#otra:hover,#timbre:hover,#montar:hover,#verCesta:hover,#salirRuta:hover,#pistaAmigo:hover,#jugarParque:hover,#cancelarTrayecto:hover{--chapa:var(--azul);color:#fff;filter:none}
+ #top button:hover kbd,#controls button:hover kbd{background:var(--amarillo);color:var(--negro)}
+}
+#top button:active,#controls button:active{translate:0 2px;filter:none}
+#top button:focus-visible,#controls button:focus-visible{outline:3px solid var(--azul);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+
+/* Dónde estás */
+.corner{position:absolute;left:var(--borde-x);top:var(--safe);width:206px}
+#location{position:relative;z-index:2;display:flex;justify-content:flex-start;gap:9px;width:100%;height:33px;padding:0 10px 1px 11px;border-radius:9px 9px 0 0;background:var(--marino);color:var(--amarillo);font:900 min(18px,calc(312px/var(--letras,12)))/1 Rotulo,Arial,sans-serif;letter-spacing:.005em;overflow:hidden;text-align:left;transform-origin:50% 100%}
+#location:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--rojo);box-shadow:0 0 0 2px #fff;flex:none}
+#mini{position:relative;z-index:1;display:block;width:100%;padding:0 4px 4px;border-radius:0 0 9px 9px;background:#fdfcf5;box-shadow:0 3px 0 #b9b6a6,var(--alza)}
+#mini canvas{display:block;width:100%;height:auto;aspect-ratio:400/248;border-radius:0 0 5px 5px;background:#efe5bb}
+#mini kbd{position:absolute;right:9px;bottom:9px;font-size:11px;opacity:.9}
+@media(hover:hover){#location:hover{background:var(--azul)}#mini:hover{background:var(--amarillo)}}
+#contador{position:absolute;left:8px;top:100%;z-index:0;display:flex;gap:13px;height:34px;padding:6px 12px 0 9px;border-radius:0 0 8px 8px;background:var(--marino);color:var(--amarillo);--chapa:var(--marino);font:900 17px/1 Rotulo,Arial,sans-serif;translate:0 -112%;visibility:hidden;transition:translate .42s cubic-bezier(.3,1.45,.5,1),visibility 0s .42s}
+#contador.asoma{translate:0 -3px;visibility:visible;transition-delay:0s}
+#contador span{display:flex;align-items:center;gap:5px}
+#contador .picto{width:20px}
+#contador em{font-style:normal;font-weight:800;font-size:13px;color:#aebfe8}
+
+/* Adónde vas */
+#rumboRuta{position:absolute;left:50%;top:var(--safe);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:9px}
+#goal{display:flex;gap:0;max-width:min(430px,44vw);filter:none}
+#goal[hidden]{display:none}
+#goal>i{position:relative;z-index:1;width:54px;height:54px;padding:5px;flex:none}
+#goal>i .picto{transform:rotate(var(--rumbo,0rad));transition:transform .13s linear}
+#goal>span{display:flex;align-items:baseline;gap:9px;min-width:0;margin-left:-4px;padding:9px 16px 10px 17px;border:2.5px solid #fff;border-radius:0 9px 9px 0;background:var(--azul);color:#fff;font:900 18px/1.08 Rotulo,Arial,sans-serif;text-align:left;white-space:normal;text-wrap:balance;box-shadow:0 3px 0 #0e2f69,var(--alza)}
+#goal em{font-style:normal;color:var(--amarillo);white-space:nowrap}
+#goal em:empty{display:none}
+@media(hover:hover){#goal:hover>span{background:var(--marino)}}
+#goal.memoriaN5>i .picto{display:none}
+#goal.memoriaN5>i:after{content:'?';display:grid;place-items:center;height:100%;font:900 31px/1 Rotulo}
+#carrera{display:flex;align-items:stretch;gap:7px}
+#crono{min-width:148px;padding:5px 15px 6px;text-align:center;font:900 27px/1.1 Rotulo,Arial,sans-serif;font-variant-numeric:tabular-nums}
+#salirRuta{width:52px;padding:7px}
+
+/* Qué puedes hacer */
+#acciones{position:absolute;left:50%;bottom:var(--bajo);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:9px;max-width:94vw}
+#act,#otra{height:52px;padding:0 17px 1px 11px;gap:11px;font:900 21px/1 Rotulo,Arial,sans-serif}
+#act{max-width:min(560px,74vw)}
+#act>span{overflow:hidden;text-overflow:ellipsis;padding:.12em 0 .18em}
+#act kbd{font-size:16px}
+#miniAccion{display:block;width:37px;flex:none;margin:0 -1px 0 1px}
+#otra{padding:0 13px 1px 10px;gap:7px}
+#otra i{display:block;width:21px}
+#fase{position:relative;max-width:min(470px,90vw);padding:9px 17px 10px;border-radius:9px;background:var(--marino);color:#fff;font:800 18px/1.15 Rotulo,Arial,sans-serif;text-align:center;box-shadow:0 3px 0 #0b1e47,var(--alza);overflow:hidden}
+#fase[style*="--avance"]{padding-bottom:16px}
+#fase[style*="--avance"]:after{content:'';position:absolute;left:0;bottom:0;height:6px;width:var(--avance);background:var(--amarillo);transition:width .12s linear}
+#acciones.trayecto{flex-direction:row;justify-content:center}
+#acciones.trayecto>div{display:none}
+#cancelarTrayecto{height:50px;padding:0 13px 0 9px;gap:9px;font:900 18px/1 Rotulo,Arial,sans-serif;flex:none}
+#cancelarTrayecto i{display:none;width:20px}
+#jugarParque{position:relative;min-width:196px;min-height:58px;padding:7px 17px;gap:11px;font:900 21px/1 Rotulo,Arial,sans-serif;touch-action:manipulation}
+#jugarParque kbd:empty{display:none}
+#jugarParque:has(i:not([hidden])){padding-bottom:22px}
+#jugarParque>i{position:absolute;left:12px;right:12px;bottom:8px;height:8px;border-radius:4px;background:linear-gradient(90deg,#d5d1c0 var(--margen),var(--azul) var(--margen) calc(100% - var(--margen)),#d5d1c0 calc(100% - var(--margen)))}
+#jugarParque>i[hidden]{display:none}
+#jugarParque>i b{position:absolute;top:50%;width:15px;height:15px;transform:translate(-50%,-50%);border-radius:50%;background:var(--rojo);border:2.5px solid #fff;box-shadow:0 1px 3px #0006}
+#controls #jugarParque.acierto{--chapa:var(--azul);color:#fff}
+
+/* Bici: la señal de velocidad lleva en el aro el impulso que queda */
+#ciclos{position:absolute;right:var(--borde-x);bottom:var(--bajo);display:flex;align-items:flex-end;gap:9px}
+#ciclos.guardada #timbre,#ciclos.guardada #montar{display:none}
+#timbre,#montar{position:relative;width:60px;height:60px;padding:6px}
+#timbre kbd,#montar kbd,#top kbd{position:absolute;right:-6px;bottom:-8px;z-index:1;font-size:11.5px;box-shadow:0 0 0 2px #fdfcf5}
+.tocaN5 #timbre{--chapa:var(--azul);color:#fff;animation:llama 1s ease-in-out infinite}
+@keyframes llama{40%{scale:1.09;rotate:-4deg}60%{scale:1.09;rotate:4deg}}
+#energia{position:relative;width:88px;height:88px;display:grid;place-content:center;justify-items:center;color:var(--negro);filter:drop-shadow(0 6px 8px #0a1a2b40)}
+#energia[hidden]{display:none}
+#energia svg{position:absolute;inset:0;width:100%;rotate:-90deg}
+#energia circle{fill:none;stroke-width:12}
+#energia circle:first-child{fill:#fdfcf5}
+#energia circle:nth-child(2){stroke:#dbd6c6}
+#carga{stroke:var(--rojo);stroke-dasharray:100;transition:stroke-dashoffset .1s linear,stroke .15s}
+#energia b{position:relative;font:900 33px/.82 Rotulo,Arial,sans-serif;font-variant-numeric:tabular-nums}
+#energia small{position:relative;font:800 11px/1 Rotulo,Arial,sans-serif}
+#energia.vacia #carga{stroke:var(--amarillo)}
+#energia.vacia b{opacity:.4}
+
+/* Menú y cámara */
+#top{position:absolute;right:var(--borde-x);top:var(--safe);z-index:3}
+#top button{position:relative;width:50px;height:50px;padding:7px}
+#despejar{display:none}
+body:not(.playing) #top,body.shooting #top{display:none}
+
+/* Placas clavadas en cada sitio */
+#puntos{position:absolute;inset:0;pointer-events:none}
+.punto{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;padding:0}
+.punto[hidden]{display:none}
+.punto i{--chapa:#fdfcf5;position:absolute;left:-19px;bottom:12px;width:38px;height:38px;padding:3px;border:3.5px solid var(--amarillo);border-radius:8px;background:var(--chapa) padding-box;color:var(--negro);box-shadow:0 2px 0 var(--canto),0 4px 9px #0a1a2b45;transform-origin:50% calc(100% + 12px);animation:clavar .34s cubic-bezier(.3,1.5,.5,1)}
+.punto i:after{content:'';position:absolute;left:50%;top:calc(100% + 5.5px);width:4px;height:12px;margin-left:-2px;border-radius:0 0 2px 2px;background:var(--tubo)}
+.punto.elegido i{--chapa:var(--azul);color:#fff;scale:1.16}
+@media(hover:hover){.punto:hover i{--chapa:var(--azul);color:#fff}}
+.punto.conNombre i{display:flex;align-items:center;gap:6px;left:0;width:max-content;translate:-50% 0;padding:3px 11px 3px 5px;font:900 17px/1 Rotulo,Arial,sans-serif}
+.punto.conNombre .picto{width:25px}
+@keyframes clavar{0%{transform:translateY(-15px) scale(.6);opacity:0}}
+
+/* Avisos */
+#toast{position:absolute;left:50%;bottom:calc(var(--bajo) + 82px);transform:translateX(-50%);width:max-content;max-width:min(520px,82vw);padding:11px 20px 12px;border-radius:9px;background:var(--marino);color:#fff;font:700 16.5px/1.32 Letra,Arial,sans-serif;text-align:center;text-wrap:balance;box-shadow:0 3px 0 #0b1e47,var(--alza);pointer-events:none;animation:asomar .3s cubic-bezier(.3,1.4,.5,1)}
+#toast[hidden]{display:none}
+#toast.dialogo{background:#fdfcf5;color:var(--negro);box-shadow:0 3px 0 #c9c5b4,var(--alza)}
+#toast.dialogo:after{content:'';position:absolute;left:50%;top:calc(100% - 1px);border:9px solid transparent;border-top-color:#fdfcf5;border-bottom:0;margin-left:-9px;filter:drop-shadow(0 3px 0 #c9c5b4)}
+@keyframes asomar{0%{translate:0 14px;opacity:0}}
+#efecto{position:absolute;left:var(--borde-x);bottom:var(--bajo);display:flex;align-items:center;gap:8px;padding:7px 13px 8px 9px;border-radius:7px;background:#14171bcc;color:#fff;font:700 15px/1.2 Letra,Arial,sans-serif;--chapa:#14171b}
+#efecto[hidden]{display:none}
+#efecto .picto{width:19px}
+#premio{position:absolute;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(330px,60vw);padding:8px 17px 9px 9px;pointer-events:none;z-index:2}
+#premio[hidden]{display:none}
+#premio>:first-child{width:52px;height:auto;flex:none}
+#premio>.recorte{height:52px}
+#premio div{display:grid;gap:3px;text-align:left}
+#premio b{font:900 19px/1.02 Rotulo,Arial,sans-serif}
+#premio span:not(.recorte){font:700 14px/1.25 Letra,Arial,sans-serif;color:#454a50}
+#pistaAmigo{position:absolute;right:var(--borde-x);top:calc(var(--safe) + 76px);height:50px;padding:0 15px 0 9px;gap:9px;font:900 17px/1 Rotulo,Arial,sans-serif}
+#pistaAmigo .picto{width:29px}
+#pistaAmigo[hidden]{display:none}
+#helpkeys{position:absolute;left:var(--borde-x);bottom:var(--bajo);display:flex;align-items:flex-end;gap:11px;color:#fff;--chapa:#14171b;filter:drop-shadow(0 2px 5px #0a1a2b59)}
+#helpkeys[hidden]{display:none}
+#helpkeys .cruz{display:grid;grid-template-columns:repeat(3,33px);gap:4px}
+#helpkeys .cruz kbd:first-child{grid-column:2}
+#helpkeys .cruz kbd:nth-child(2){grid-column:1}
+#helpkeys kbd{font-size:16px;height:33px;min-width:33px;border-radius:6px;box-shadow:inset 0 -3px 0 #3a4048,0 0 0 1.5px #ffffff3d}
+#helpkeys>.picto{width:44px;margin-bottom:5px}
+#helpkeys .fila{display:flex;align-items:center;gap:9px;font:900 18px/1 Rotulo}
+#helpkeys .fila .picto{width:38px}
+#verCesta{position:absolute;left:50%;top:var(--safe);transform:translateX(-50%);height:60px;padding:0 13px 0 9px;gap:11px;text-align:left}
+#verCesta[hidden]{display:none}
+#verCesta .picto{width:38px}
+#verCesta span{display:grid;gap:4px}
+#verCesta b{font:900 19px/1 Rotulo,Arial,sans-serif}
+#verCesta em{font:700 14px/1 Letra,Arial,sans-serif;font-style:normal;color:#4a4f55}
+@media(hover:hover){#verCesta:hover em{color:#d5e0f7}}
+#stats{position:absolute;right:var(--borde-x);bottom:calc(var(--bajo) + 100px);padding:6px 11px;border-radius:7px;background:#14171bcc;color:#fff;font:700 12.5px/1.35 Letra,monospace;font-variant-numeric:tabular-nums;white-space:pre-line;pointer-events:none}
+#stats[hidden]{display:none}
+
+/* Mandos táctiles */
+#touch{display:none}
+.mobile #touch{display:block}
+.mobile #helpkeys,.mobile #controls kbd,.mobile #top kbd{display:none}
+.mobile #pad{position:absolute;left:var(--orilla);bottom:var(--suelo);width:var(--mando);height:var(--mando);border-radius:50%;background:#fdfcf53d;border:4px solid #fdfcf5e6;box-shadow:0 0 0 1.5px #14171b30,inset 0 0 0 1.5px #14171b24,0 5px 12px #0a1a2b33;touch-action:none}
+.mobile #pad>div{position:absolute;inset:27%;display:grid;place-items:center;border-radius:50%;background:#fdfcf5;color:var(--negro);box-shadow:inset 0 -2px 0 #dcd8c8,0 3px 0 #a9a698,0 5px 9px #0a1a2b40}
+#pad .picto{width:62%;opacity:.82}
+.mobile #jump{position:absolute;right:var(--orilla);bottom:calc(var(--suelo) + 8px);width:78px;height:78px;padding:9px;border-radius:50%;--chapa:#fdfcf5;color:var(--negro);background:var(--chapa) padding-box;border:6px solid var(--amarillo);box-shadow:var(--relieve),0 4px 0 var(--canto),var(--alza);touch-action:none}
+.mobile #jump:active{translate:0 3px;box-shadow:var(--relieve),0 1px 0 var(--canto)}
+.mobile.ciclista #jump{border:0;border-radius:0;padding:0;background:var(--rojo);color:#fff;box-shadow:none;clip-path:polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%)}
+.mobile.ciclista #jump:before{content:'';position:absolute;inset:4px;background:linear-gradient(#fff,#fff) content-box,#fff;clip-path:polygon(evenodd,29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%,29.3% 0,30.4% 3.4%,3.4% 30.4%,3.4% 69.6%,30.4% 96.6%,69.6% 96.6%,96.6% 69.6%,96.6% 30.4%,69.6% 3.4%,30.4% 3.4%)}
+#jump b{font:900 23px/1 Rotulo,Arial,sans-serif;letter-spacing:.01em}
+.mobile .corner{width:138px;left:var(--orilla)}
+.mobile #location{width:max-content;min-width:100%;max-width:236px;height:28px;gap:7px;padding-left:9px;font-size:min(15px,calc(290px/var(--letras,12)))}
+.mobile #contador{left:0;gap:9px;padding:6px 10px 0 8px;font-size:15px}
+.mobile #location:before{width:8px;height:8px;box-shadow:0 0 0 1.5px #fff}
+.mobile #top{right:var(--orilla)}
+.mobile #top button{width:46px;height:46px}
+.mobile #act,.mobile #otra{height:50px;font-size:19px}
+.mobile #act{padding:0 15px 1px 9px;max-width:calc(100vw - 2*var(--orilla) - 76px)}
+.mobile #acciones{left:auto;right:var(--orilla);bottom:calc(var(--suelo) + 102px);transform:none;align-items:flex-end}
+.mobile #ciclos{right:calc(var(--orilla) + 88px);bottom:calc(var(--suelo) + 8px);gap:7px}
+.mobile #timbre,.mobile #montar{width:56px;height:56px;padding:5px}
+.mobile.enMarcha #montar{display:none}
+.mobile #energia{position:fixed;left:var(--orilla);bottom:calc(var(--suelo) + var(--mando) + 13px);width:66px;height:66px}
+.mobile #energia b{font-size:25px}
+.mobile #energia small{font-size:9px}
+.mobile #toast{bottom:calc(var(--suelo) + 178px)}
+.mobile #efecto{bottom:auto;top:calc(var(--safe) + 126px);left:var(--orilla)}
+.mobile #cancelarTrayecto i{display:block}
+.mobile #acciones.trayecto{left:50%;right:auto;transform:translateX(-50%)}
+.mobile #acciones.recreo{bottom:calc(var(--suelo) + 8px)}
+.mobile #acciones.recreo~#touch{display:none}
+.mobile #pistaAmigo{top:auto;bottom:calc(var(--suelo) + 172px);right:var(--orilla)}
+@media(orientation:portrait) and (max-width:700px){
+ .mobile #rumboRuta{left:auto;right:var(--orilla);top:calc(var(--safe) + 67px);transform:none;align-items:flex-end}
+ .mobile #goal{max-width:calc(100vw - 2*var(--orilla) - 148px)}
+ .mobile #goal>i{width:46px;height:46px;border-width:4px;padding:4px}
+ .mobile #goal>span{display:grid;gap:2px;padding:6px 12px 7px 14px;font-size:15px}
+ #acciones.trayecto.recreo{display:grid;grid-template-columns:auto auto;justify-items:center}
+ #acciones.recreo #fase{grid-column:1/-1}
+ .mobile #verCesta{left:auto;right:var(--orilla);top:calc(var(--safe) + 67px);transform:none}
+ .mobile.corriendo #rumboRuta{top:var(--safe)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .mobile .corner{width:126px}
+ .mobile #goal>i{width:44px;height:44px;border-width:4px;padding:4px}
+ .mobile #goal>span{padding:6px 13px 7px 14px;font-size:16px}
+ .mobile #acciones{right:calc(var(--orilla) + 92px);bottom:calc(var(--suelo) + 12px)}
+ .mobile #act{max-width:42vw}
+ .mobile #ciclos{right:var(--orilla);bottom:calc(var(--suelo) + 96px);flex-direction:column}
+ .mobile #energia{left:calc(var(--orilla) + var(--mando) + 12px);bottom:var(--suelo)}
+ .mobile #toast{bottom:calc(var(--suelo) + 80px)}
+ .mobile.corriendo #rumboRuta{flex-direction:row}
+ .mobile #pistaAmigo{bottom:calc(var(--suelo) + 80px);right:calc(var(--orilla) + 92px)}
+}
+/* Mandos cambiados de lado */
+.mobile.b-zurda #pad{left:auto;right:var(--orilla)}
+.mobile.b-zurda #jump{right:auto;left:var(--orilla)}
+.mobile.b-zurda #acciones:not(.trayecto){right:auto;left:var(--orilla);align-items:flex-start}
+.mobile.b-zurda #ciclos{right:auto;left:calc(var(--orilla) + 88px)}
+.mobile.b-zurda #energia{left:auto;right:var(--orilla)}
+@media(max-height:500px) and (orientation:landscape){
+ .mobile.b-zurda #acciones:not(.trayecto){left:calc(var(--orilla) + 92px)}
+ .mobile.b-zurda #ciclos{left:var(--orilla)}
+ .mobile.b-zurda #energia{right:calc(var(--orilla) + var(--mando) + 12px)}
+}
+.b-grande :is(#goal,#act,#otra,#fase,#toast,#premio,#location){zoom:1.14}
+@media(min-width:1700px) and (min-height:900px){body:not(.mobile) :is(.corner,#top,#rumboRuta,#acciones,#ciclos,#helpkeys,#toast,#premio){zoom:1.18}}
+
+/* Momentos que piden menos cosas en pantalla */
+.b-libre.playing:not(.corriendo):not(.shooting) :is(#goal,#helpkeys,#pistaAmigo,#cam,#more,.corner,#puntos,#premio,#energia,#fase,#stats,#efecto,#toast:not(.dialogo)){display:none!important}
+.b-libre.playing:not(.corriendo) #despejar{display:inline-flex}
+.b-libre.playing #top{opacity:.72}
+.corriendo :is(#ciclos #timbre,#ciclos #montar,#location,#top,#contador){display:none}
+.corriendo #mini{pointer-events:none;border-radius:9px;padding-top:4px}
+.corriendo #mini canvas{border-radius:5px}
+.enSuper #controls :is(#goal,#helpkeys,#pistaAmigo){display:none!important}
+.escuchandoN5 :is(#toast,#top){visibility:hidden!important}
+body.enPistas :is(#top,#controls,#toast){display:none!important}
+.conversando :is(#controls,#top,#toast,#stats){visibility:hidden!important}
+body.playing.enEscena :is(#top,.corner,#touch,#ciclos,#helpkeys,#fase){visibility:hidden!important}
+body.playing.enEscena #acciones{left:auto;right:var(--borde-x);transform:none}
+body.conMar #goal{visibility:hidden!important}
+body.enSelf :is(#toast,#acciones,#goal){display:none!important}
+@media(prefers-reduced-motion:reduce){.punto i,#toast,.tocaN5 #timbre{animation:none}#contador,#goal>i .picto{transition:none}}
+.b-quieto :is(.punto i,#toast,#timbre){animation:none}

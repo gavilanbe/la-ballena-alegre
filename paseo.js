@@ -10,9 +10,6 @@ const $=id=>document.getElementById(id)
 const ang=a=>atan2(sin(a),cos(a))
 const estilo=document.createElement('style')
 estilo.textContent=`
-#energia>div{position:relative}#energia>div:after{content:'';position:absolute;left:29%;top:0;bottom:0;border-left:2px solid #144d56}
-#energia.vacia #carga{background:#ff7660}#energia.vacia{outline:2px solid #ff9a76}
-#recarga{font:800 11px Nunito;color:#fff4af;padding-left:4px}
 #vistaBici{width:100%;height:159px;display:block;touch-action:pan-y;cursor:grab;outline-offset:-3px}
 #opColor{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0 0}
 #opColor span{flex:1;min-width:120px;font-size:13px}#opColor button{padding:7px 12px;font-size:15px}
@@ -22,17 +19,6 @@ estilo.textContent=`
 #planoPrueba{background:#dff3ea;border-radius:18px;margin:9px 0;padding:7px 11px}#planoPrueba small{color:#176673}
 `
 document.head.append(estilo)
-function carga(){
- const b=document.createElement('span');b.id='recarga';b.setAttribute('aria-live','polite');$('energia').append(b)
- return b
-}
-export function regularImpulso(energia,vacia,pulso=false){
- const el=$('energia'),barra=el.querySelector('div'),b=$('recarga')||carga(),txt=vacia?'Recarga '+Math.min(100,Math.floor(energia*100/.29))+' %':''
- if(b.textContent!==txt)b.textContent=txt
- b.hidden=!vacia
- el.classList.toggle('vacia',vacia)
- if(pulso)barra.animate([{boxShadow:'0 0 0 3px #fff3ae',filter:'brightness(1.7)'},{boxShadow:'0 0 0 0px #fff0',filter:'none'}],{duration:480})
-}
 export function nuevaVuelta(a,partida){
  a.huella=[[0,Math.round(a.ruta.x*100),Math.round(a.ruta.z*100),Math.round(a.ruta.yaw*100)]]
  a.tramos=[];a.mejor=partida.vueltas?.[a.ruta.id]

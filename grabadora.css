@@ -1,5 +1,5 @@
 /* Grabadora de Anahí. El entorno queda visible y sigue vivo. */
-.escuchandoN5 #controls,.escuchandoN5 #toast,.escuchandoN5 #top{visibility:hidden!important}
+.escuchandoN5 #controls{visibility:hidden!important}
 #radioN5{position:absolute;inset:0;z-index:7;display:flex;align-items:flex-end;justify-content:center;padding:0 10px max(3.2vh,env(safe-area-inset-bottom));background:linear-gradient(transparent 55%,#14334255);pointer-events:auto}
 #radioN5 .magneto{width:min(492px,100%);background:var(--paper);border:3px solid var(--ink);border-radius:25px;padding:13px 15px 15px;position:relative;box-shadow:0 5px 0 #123a43,0 12px 32px #0e292c43;animation:open .18s ease-out}
 #fueraToma{position:absolute;top:7px;right:7px;border-radius:50%;background:#e8e7cb;width:34px;height:34px;font:26px Lilita}
@@ -33,23 +33,24 @@
 #miRecuerdo{padding:10px 0}
 #miRecuerdo p{margin:10px auto 16px}
 #miRecuerdo .cassette{width:110px;margin-bottom:12px}
-#goal.memoriaN5{background:var(--paper);border:2px solid var(--ink);color:var(--ink)}
-#goal.memoriaN5 i{display:none}
-#goal.memoriaN5:after{content:'?';display:grid;place-items:center;width:22px;height:22px;background:#ffca51;border-radius:50%;font:17px Lilita}
-.tocaN5 #ciclos #timbre{background:var(--gold);box-shadow:0 0 0 4px var(--paper),var(--shade)}
-.tocaN5 #helpkeys{display:none}
 @media(max-width:550px){
  #radioN5{padding-bottom:max(20px,env(safe-area-inset-bottom))}
  #radioN5 .magneto{padding:11px 10px}
  #radioN5 .elegirToma button,#radioN5 .mandos button{font-size:16px;gap:4px}
- .cabToma .cassette{width:57px}.cabToma{gap:9px}.cabToma small{letter-spacing:.9px;font-size:10px}.cabToma strong{font-size:19px}
+ .cabToma .cassette{width:57px}
+ .cabToma{gap:9px}
+ .cabToma small{letter-spacing:.9px;font-size:10px}
+ .cabToma strong{font-size:19px}
  #radioN5 .mandos span,.elegirToma span{font-size:13px}
  .elegirToma i{width:21px;height:21px;font-size:14px}
 }
 @media(max-height:550px) and (orientation:landscape){
  #radioN5{justify-content:flex-end;align-items:center;padding:8px}
  #radioN5 .magneto{width:min(340px,45vw);padding:11px}
- .cabToma .cassette{display:none}.cabToma strong{font-size:18px}
+ .cabToma .cassette{display:none}
+ .cabToma strong{font-size:18px}
  #radioN5 .elegirToma button,#radioN5 .mandos button{font-size:15px}
 }
-@media(prefers-reduced-motion:reduce){#radioN5 .magneto{animation:none}}
+@media(prefers-reduced-motion:reduce){
+ #radioN5 .magneto{animation:none}
+}

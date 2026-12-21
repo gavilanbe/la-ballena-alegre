@@ -21,40 +21,39 @@
  </nav>
 </div>
 <div id="controls" hidden>
- <div class="corner"><button id="mini" title="Mapa · M"><canvas id="radar" width="216" height="216"></canvas></button>
- <div><button id="location" title="Historia del lugar · I"></button>
- <div id="menuAnahi"></div></div></div>
+ <div class="corner">
+  <button id="location" title="Historia del lugar · I"></button>
+  <button id="mini" title="Plano · M"><canvas id="radar" width="400" height="248"></canvas><kbd>M</kbd></button>
+  <button id="contador" title="Mis chapas"></button>
+ </div>
  <button id="verCesta" hidden title="Mi lista de la compra · H"></button>
  <div id="rumboRuta">
- <button id="goal" hidden><i data-icon="north"></i><span></span></button>
- <div id="carrera"><b id="crono" hidden></b><button id="salirRuta" title="Pausa · Esc" hidden>Ⅱ</button></div>
+  <button id="goal" hidden><i><!--picto:flecha--></i><span><b></b><em></em></span></button>
+  <div id="carrera"><b id="crono" hidden></b><button id="salirRuta" title="Pausa · Esc" aria-label="Pausa" hidden><!--picto:pausa--></button></div>
  </div>
- <div id="helpkeys"><b>WASD</b> caminar <b>⇧</b> correr <b>Espacio</b> saltar y planear <b>E</b> usar <b>Z</b> cambiar acción <b>T</b> bañador <b>M</b> mapa</div>
- <div id="puntos"></div><div id="efecto" role="status" hidden></div><span id="score" hidden></span><button id="pistaAmigo" hidden></button>
+ <div id="helpkeys"></div>
+ <div id="puntos"></div><div id="efecto" role="status" hidden></div><button id="pistaAmigo" hidden><!--picto:hablar--><span></span></button>
  <div id="premio" hidden></div>
- <div id="ciclos"><button id="timbre" title="Timbre · H" hidden></button><button id="montar" title="Bici · R" hidden></button></div>
- <div id="energia" hidden><div><i id="carga"></i></div><b id="velocidad">0</b> km/h</div>
- <div id="acciones" hidden><span id="fase" hidden></span><button id="jugarParque" hidden><kbd></kbd><span></span><i hidden><b></b></i></button><button id="cancelarTrayecto" hidden><kbd>Esc</kbd><i data-icon="x"></i><span>Parar</span></button><div>
+ <div id="ciclos">
+  <button id="timbre" title="Timbre · H" aria-label="Tocar el timbre" hidden><!--picto:campana--><kbd>H</kbd></button>
+  <button id="montar" title="Bici · R" hidden><!--picto:bici--><kbd>R</kbd></button>
+  <div id="energia" hidden><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="41"/><circle cx="42" cy="42" r="34.5" pathLength="100"/><circle id="carga" cx="42" cy="42" r="34.5" pathLength="100"/></svg><b id="velocidad">0</b><small>km/h</small></div>
+ </div>
+ <div id="acciones" hidden><span id="fase" hidden></span><button id="jugarParque" hidden><kbd></kbd><span></span><i hidden><b></b></i></button><button id="cancelarTrayecto" hidden><kbd>Esc</kbd><i><!--picto:cerrar--></i><span>Parar</span></button><div>
   <button id="act" hidden><kbd>E</kbd><i id="miniAccion"></i><span></span></button>
-  <button id="otra" title="Siguiente acción · Z" aria-label="Elegir una acción"><kbd>Z</kbd><span></span></button>
+  <button id="otra" title="Siguiente acción · Z" aria-label="Elegir una acción" aria-haspopup="dialog"><kbd>Z</kbd><i><!--picto:lista--></i><span></span></button>
  </div></div>
  <div id="cambio"></div>
  <div id="touch">
- <div id="pad" title="Mover a Anahí · Toca el centro para orientar la cámara"><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5h4m8 0h4v4M4 15v4h4m8 0h4v-4"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></div></div>
- <button id="jump" class="round" aria-label="Saltar y planear"><i data-icon="jump"></i></button>
+  <div id="pad" title="Mover a Anahí · Toca el centro para orientar la cámara"><div><!--picto:centrar--></div></div>
+  <button id="jump" aria-label="Saltar y planear"></button>
  </div>
 </div>
 <output id="stats" hidden></output>
 <div id="top">
- <button class="round ingame" id="despejar" aria-label="Cambiar paseo limpio">○</button>
- <button class="round ingame" id="bandeja" aria-label="Herramientas" title="Herramientas">•••</button>
- 
- <button class="round ingame" id="radioBtn" title="Radio Ballena y mezcla · N"><i data-icon="music"></i></button>
- <button class="round ingame" id="ropa" title="Ponerse el bañador · T" aria-pressed="false"><i data-icon="shirt"></i></button>
- <button class="round ingame" id="cam" title="Postales · C"><i data-icon="cam"></i></button>
- <button class="round" id="light" title="Cambiar la luz · L"><i data-icon="sun"></i></button>
- <button class="round" id="sound" title="Sonido · B"><i data-icon="vol"></i></button>
- <button class="round ingame" id="more" title="Controles y ajustes · Esc"><i data-icon="menu"></i></button><div id="utiles" role="group" aria-label="Herramientas"></div>
+ <button class="ingame" id="cam" title="Hacer una postal · C" aria-label="Hacer una postal"><!--picto:camara--><kbd>C</kbd></button>
+ <button class="ingame" id="more" title="Menú · Esc" aria-label="Menú"><!--picto:cartel--><kbd>Esc</kbd></button>
+ <button class="ingame" id="despejar"><!--picto:mirar--></button>
 </div>
 <div id="photo" hidden>
  <div class="finder"></div>

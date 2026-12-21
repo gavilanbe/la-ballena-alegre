@@ -1,5 +1,4 @@
 /* Conversación sobre el mundo en marcha. Siempre hay un botón de salida. */
-.conversando :is(#controls,#top,#toast,#stats){visibility:hidden!important}
 #encuentro{position:absolute;inset:0;display:grid;align-content:end;justify-items:center;z-index:8;padding:8px 10px max(3.5vh,env(safe-area-inset-bottom));background:linear-gradient(transparent 55%,#14354361);outline:none;--acento:#126863}
 #encuentro[data-quien=noa]{--acento:#a83c36}
 #encuentro[data-quien=jan]{--acento:#314e85}
@@ -43,7 +42,6 @@
 #content .postales p{font:800 14px/1.27 Nunito;margin:3px 0 0;text-wrap:pretty}
 #content .postales button{gap:6px;min-height:44px;background:#17665f;color:var(--paper);font:17px Lilita;padding:8px 13px;border-radius:19px}
 #content .postales button svg{width:16px;height:16px;transform:rotate(38deg);color:#ffdc7c}
-#content .postales .cream{background:none;color:var(--ink)}
 @media(max-width:600px){
  .bocadillo{padding:0 11px 12px}
  .banda{margin-left:-7px}
@@ -79,16 +77,9 @@
 }
 #content #verFila{border-radius:20px;padding:5px 11px;background:#17665f;color:var(--paper);font:16px Lilita;gap:6px;margin:0 10px 0 0}
 #verFila svg{width:18px;height:18px;color:#ffdf92}
-.punto.conNombre{width:85px;left:-42.5px;gap:4px;padding:0 7px;font:16px Lilita}
-.punto.conNombre:after{left:35px}
-.punto.conNombre svg{flex-shrink:0}
-@media(min-width:601px){#content .postales h3 span:before{content:'· '}}
-body.playing.enEscena :is(#top,#controls>.corner,#controls>#touch,#ciclos,#helpkeys,#fase){visibility:hidden!important}
-body.playing.enEscena #acciones{bottom:max(15px,env(safe-area-inset-bottom));right:16px;left:auto;transform:none;gap:0}
-body.playing.enEscena #acciones #act{background:#163b47bf;color:var(--paper);font:16px Lilita;padding:8px 14px;min-height:44px}
-body.playing.enEscena #act kbd{font-size:14px;min-width:24px;width:24px;height:24px}
-
-body.conMar #goal{visibility:hidden!important}
+@media(min-width:601px){
+ #content .postales h3 span:before{content:'· '}
+}
 /* El intervalo de la orilla conserva el sitio de la frase sin adelantarla. */
 #encuentro.respirar p{visibility:hidden}
 #deLaMano{display:flex;align-items:center;gap:7px;position:absolute;top:calc(var(--safe) + 77px);left:50%;transform:translateX(-50%);z-index:5;pointer-events:auto}
@@ -106,8 +97,9 @@ body.conMar #goal{visibility:hidden!important}
  #encuentro[data-quien=plaza] .respuestas:has(.pasar),#encuentro[data-quien=levante] .respuestas:has(.pasar){flex-direction:row;gap:7px;flex-wrap:wrap}
  #encuentro:is([data-quien=plaza],[data-quien=levante]) .respuestas:has(.pasar) button{font-size:16px;padding:7px 10px 7px 6px}
 }
-@media(max-height:500px){#deLaMano{top:auto;bottom:calc(var(--safe) + 8px)}}
-
+@media(max-height:500px){
+ #deLaMano{top:auto;bottom:calc(var(--safe) + 8px)}
+}
 /* Revelado de las dos fotos de la orilla */
 #encuentro.retratoMar>.bocadillo{display:none}
 #carreteMar{position:absolute;inset:0;display:grid;place-items:center;isolation:isolate;overflow:auto;overscroll-behavior:contain}
@@ -151,7 +143,6 @@ body.conMar #goal{visibility:hidden!important}
  .guardaMar{display:grid;grid-template-columns:1fr 1.4fr}
  #carreteMar #dosMar{grid-column:1/3}
 }
-
 /* El texto ampliado también alcanza las charlas y sus decisiones. */
 .b-grande #encuentro .bocadillo p{font-size:clamp(19px,2.7vh,23px);line-height:1.26}
 .b-grande #encuentro .respuestas button{font-size:clamp(18px,2.45vh,21px);min-height:44px}

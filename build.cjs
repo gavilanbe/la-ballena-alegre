@@ -7,7 +7,7 @@ const lilita='@font-face{font-family:Lilita;src:url(FONT1) format("woff2");font-
 const cara=([f,w])=>`@font-face{font-family:${f};src:url(${embed('letras/'+f.toLowerCase()+'-'+w+'.woff2')}) format("woff2");font-weight:${w};font-display:swap}`
 // La primera entrega de HTML sólo lleva la letra de la llegada.
 const llegadaLetra=[['Rotulo',900]].map(cara).join('\n'),tipos=[['Rotulo',800],['Letra',500],['Letra',700],['Mano',400]].map(cara).join('\n')+'\n'+lilita
-const hojas=['style','radio','aventura','grabadora','pandilla','cuaderno','estudio','julios','servir','compras','patio','pizzeria','juegos-pistas','bar','senales']
+const hojas=['style','radio','aventura','grabadora','pandilla','cuaderno','estudio','julios','servir','compras','patio','pizzeria','juegos-pistas','bar','senales','hud']
 const style=hojas.map(n=>fs.readFileSync(n+'.css','utf8')).join('\n').replace('FONT2',font('nunito',800))
 const notices=['node_modules/three/LICENSE',base+'/@fontsource/lilita-one/LICENSE',base+'/@fontsource/nunito/LICENSE',...['rotulo','letra','mano'].map(n=>'letras/OFL-'+n+'.txt')].map(p=>fs.readFileSync(p,'utf8')).join('\n\n')
 // Los JPG del comparador son datos opcionales. Se insertan fuera del

@@ -1,13 +1,16 @@
 import {Vector3} from 'three'
-import {icon,$} from './ui.js'
+import {$} from './ui.js'
 import {floorAt,boom} from './fisica.js'
+import {ilustrarAccion,huecosHUD} from './hud.js'
 const indicador=new Vector3(),desde=new Vector3()
 const botones=[]
-export function etiquetas(camera,p,acciones,near,act){
+// Placas clavadas en cada cosa que se puede usar. La punta del poste marca el sitio.
+export function etiquetas(camera,p,acciones,near,act,t){
  const usados=[]
  let i=0
  if(acciones.length)camera.updateMatrixWorld()
  if(acciones.some(e=>e.historia))acciones=acciones.slice().sort((a,b)=>Number(!!b.historia)-Number(!!a.historia))
+ const huecos=acciones.length?huecosHUD(t):[]
  for(const e of acciones){
   if(!e.pin)continue
   if(i>=4)break
@@ -18,8 +21,8 @@ export function etiquetas(camera,p,acciones,near,act){
   if(indicador.z>1||indicador.z<0||Math.abs(indicador.x)>.913||indicador.y<-.53||indicador.y>.73)continue
   const x=Math.round(innerWidth*(indicador.x+1)/2),y=Math.round(innerHeight*(1-indicador.y)/2)
   if(Math.abs(x-innerWidth/2)<Math.min(94,innerHeight*.115)&&Math.abs(y-innerHeight/2)<innerHeight*.221)continue
-  if(usados.some(o=>Math.abs(o.x-x)<50&&Math.abs(o.y-y)<48))continue
-  if(y<90&&x>innerWidth-310||y<142&&x<195)continue
+  if(usados.some(o=>Math.abs(o.x-x)<50&&Math.abs(o.y-y)<52))continue
+  if(huecos.some(([l,a,r,b])=>x>l-24&&x<r+24&&y>a-6&&y<b+52))continue
   if(e.type==='door'){
    desde.set(p.x,p.y+1.23,p.z);indicador.set(e.x,tope,e.z)
    if(boom(desde,indicador)+.43<desde.distanceTo(indicador))continue
@@ -31,9 +34,10 @@ export function etiquetas(camera,p,acciones,near,act){
    botones.push(b)
   }
   if(b.obj!==e||b.nombre!==e.nombre){
+   const nombre=e.historia&&e.nombre
    b.nombre=e.nombre
-   b.classList.toggle('conNombre',!!e.historia&&!!e.nombre)
-   b.innerHTML=icon(e.pin)+(e.historia&&e.nombre?'<span>'+e.nombre+'</span>':'');b.title=e.label;b.setAttribute('aria-label',e.label);b.obj=e
+   b.classList.toggle('conNombre',!!nombre)
+   b.innerHTML='<i>'+ilustrarAccion(e)+(nombre?'<span>'+nombre+'</span>':'')+'</i>';b.title=e.label;b.setAttribute('aria-label',e.label);b.obj=e
   }
   if(b.x!==x||b.y!==y){b.style.transform='translate3d('+x+'px,'+y+'px,0)';b.x=x;b.y=y}
   b.classList.toggle('elegido',near===e)

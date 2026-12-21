@@ -7,6 +7,8 @@ import {pista,campo,grava,calles,inicioTenis,inicioPetanca} from './pistas.js'
 import {animacion,mostradorPizza,vistaPizza,recepcion} from './fachada.js'
 import {setosEnPlano,contiene} from './lindes.js'
 import {cercado} from './perimetro.js'
+import {pintarPicto} from './pictos.js'
+import {pictoSitio} from './sitios.js'
 import {forest,vans,cars,buildings,grounds,shoreline,poolOutline,cabins,lots,roads,places,curving,courts} from './model.js'
 import {clamp} from './fisica.js'
 function ap(id,title,x,z,eye,target,pics,info){
@@ -42,57 +44,87 @@ places.find(p=>p.id===23).info+=' En la foto 99 se ve el palo del centro de la b
 export const list=[19,1,2,41,20,6,3,40,42,43,39,37,38,27,4,5,25,15,16,17,30,21,23,29,11,7,33,24,36,22,26,8,31,9,35,44,45,10,13,32,34,18,46,12,28,14].map(id=>places[id-1])
 export const here=id=>places[id-1]
 export function atlas(){
-const cv=document.createElement('canvas'),g=cv.getContext('2d')
-cv.width=cv.height=2048;g.scale(3.2,3.2);g.translate(0,20);g.lineCap='round';g.lineJoin='round'
+const cv=document.createElement('canvas')
+let g=cv.getContext('2d')
+cv.width=cv.height=2048;g.scale(3.2,3.2);g.translate(0,20)
 const poly=(points,color,w=0)=>{g.beginPath();for(let [x,z] of points)g.lineTo(x,z);if(w){g.lineWidth=w;g.strokeStyle=color;g.stroke()}else{g.fillStyle=color;g.fill()}}
 const dot=(x,z,r,c)=>{g.beginPath();g.arc(x,z,r,0,Math.PI*2);g.fillStyle=c;g.fill()}
 const rect=([x,z,w,d,a],c)=>{g.save();g.translate(x,z);g.rotate(a||0);g.fillStyle=c;g.fillRect(-w/2,-d/2,w,d);g.restore()}
-rect([320,300,650,650],'#d9d9a6')
-poly(grounds,'#e5d7a2')
-poly([[0,448],[640,448],[640,610],[0,610]],'#fbe1aa')
-for(let [n,color] of [[-2,'#fffada'],[1,'#93dcc6'],[10,'#55c4be'],[34,'#359fbc']])poly([...shoreline.map(([x,z])=>[x,z+n]),[645,533+n],[645,640],[0,640]],color)
-for(let i=0;i<94;i++)poly([[i*7,566+Math.sin(i*12.23)*12],[i*7+6,566+Math.sin(i*12.23)*12]],'#9cdbcf',1)
-poly([[2,160],[10,230],[2,382],[48,493]],'#63b5aa',10)
-for(let [x,z,r] of forest)dot(x,z,r*1.52,x%2>1?'#99bb7d':'#7eaf76')
+// Los colores del panel de recepción: parcelas en verde casi negro sobre tierra
+// crema, pinos como bolas de oliva, tejados de teja y el mar en azul.
+const tinte={tierra:'#e6dbac',recinto:'#efe6bf',via:'#dccfa8',borde:'#c9ba8e',asfalto:'#c3bfba',parcela:'#1f4b36',luz:'#2b5c44',cesped:'#2c7d43',teja:'#c4492b',alero:'#fdf8e4',agua:'#3a9ce0',arena:'#f7ecbd'}
+const ondas=(z,color,ancho,paso=9)=>{g.beginPath();for(let x=-10;x<650;x+=paso)g.quadraticCurveTo(x+paso*.25,z-2.6,x+paso*.5,z),g.quadraticCurveTo(x+paso*.75,z+2.6,x+paso,z);g.lineWidth=ancho;g.strokeStyle=color;g.stroke()}
+function pintar(){
+g.lineCap='round';g.lineJoin='round'
+rect([320,300,650,650],tinte.tierra)
+poly([[0,448],[640,448],[640,610],[0,610]],tinte.arena)
+for(const [n,color] of [[-2,'#fffbe9'],[1,'#8fd0f2'],[8,'#4aa3e0'],[30,'#2470ba']])poly([...shoreline.map(([x,z])=>[x,z+n]),[645,533+n],[645,640],[0,640]],color)
+for(const [z,o] of [[588,.5],[599,.34],[611,.24]])ondas(z,'rgba(255,255,255,'+o+')',1.1)
+poly([[2,160],[10,230],[2,382],[48,493]],'#4aa3e0',10)
+// Las manzanas son lo que queda entre calles: primero el recinto entero en
+// verde y encima cada vial con su bordillo claro.
+poly(grounds,tinte.luz)
+g.save();g.beginPath();for(const [x,z] of grounds)g.lineTo(x,z);g.closePath();g.clip()
+for(let k=-10;k<650;k+=10.4){poly([[k,60],[k,470]],'#24523c',.5);poly([[-5,k],[645,k]],'#24523c',.5)}
+g.restore()
+for(const r of roads)poly(r.p,tinte.recinto,r.w+(r.surface==='asfalto'?3.4:2.2))
+poly(curving,tinte.recinto,2.4)
 for(let {bounds:[x,z,X,Z],contorno} of lots){
- if(contorno)poly(contorno,'#cfc594')
- else rect([(x+X)/2,(z+Z)/2,X-x-1,Z-z-1],'#bfbc80')
+ if(contorno)poly(contorno,tinte.parcela)
+ else{rect([(x+X)/2,(z+Z)/2,X-x-.5,Z-z-.5],'#17402c');rect([(x+X)/2,(z+Z)/2,X-x-1.3,Z-z-1.3],tinte.parcela)}
 }
-for(let {a,b,w} of setosEnPlano)poly([a,b],'#7e9761',w)
-for(let [x,z,a] of vans)rect([x,z,5.6,3.7,a],'#f4eed7')
-for(let r of roads)poly(r.p,r.surface==='asfalto'?'#9c9284':r.surface==='dudoso'?'#ecdfba':'#fff4d5',r.w)
-poly(curving,'#9c9284')
-for(let f of cercado)poly(f,'#357363',.72)
-for(let b of [...buildings,...cabins,[248.5,212.5,11,25],[259.1,210.4,10,21],[208.56,207,37.18,14.2,.04],[jonas[0],jonas[1],15.1,11.1,jonas[2]],nave,obra,cocheras,[186.3,190.2,14.2,14.97],[191.8,174.77,12.9,7.86],[215.624,177.655,11.938,7.55],[141,292,24,14,-.11],[241,363,18,7],[293,251,19,15,-.09],[413,324,14,24,.03],[468,174,19,29,-.03],[581,313.23,17,15,.991],[578,330,18,11,-.08],[265.47,388.54,19.1,12.58,-.04],[280.66,381.91,9.98,27.7,-.041],[245.05,389,18.86,7.48]])rect(b,'#ca704f')
-for(const b of alojamientos)rect([...mundo(b,0,b.hasta-.49),b.ancho,.99,b.a],'#ffdf96')
-rect([animacion.x-1.23,animacion.z,2.46,2.42],'#28575b')
-rect([mostradorPizza.x-1.23,mostradorPizza.z+1,2.46,4.32],'#ffe5ae')
-rect([lavado.x+3.54,lavado.z-2.74,7.23,15.08],'#91c7c9')
-rect([lavado.x,lavado.z-2.74,.58,15.08],'#fffae7')
-rect([204.1,190.37,21.34,18.3],'#e8cda2')
-rect([204.31,190.27,10.68,9.52],'#739555')
-rect([193.4,189.279,1,2.458],'#fff9e0');rect([191.8,178.7,2.44,1],'#fff9e0')
-rect([217.92,200.28,2.43,1],'#fff9e0')
-rect([285.68,375.38,1.22,2.96,-.041],'#fff9e0');rect([245.05,392.67,3.6,.96],'#fff9e0')
-rect(courts[1],'#759971')
-rect(pista,'#ae5641')
+for(let {a,b,w} of setosEnPlano)poly([a,b],'#17402c',w)
+for(let r of roads)poly(r.p,r.surface==='asfalto'?tinte.asfalto:tinte.recinto,r.w)
+poly(curving,tinte.asfalto)
+for(let [x,z,a] of vans){rect([x+.5,z+.7,5.4,3.3,a],'#0d2a1c66');rect([x,z,5.4,3.3,a],'#f6f1df');rect([x,z,3.1,1.1,a],'#9db6c6')}
+for(let [i,[x,z,r]] of forest.entries()){
+ if(i%6)continue
+ const k=r*1.6
+ dot(x+.6,z+.9,k,'#0d2a1c66');dot(x,z,k,'#93a94c');dot(x-k*.26,z-k*.3,k*.56,'#b9c96c')
+}
+for(let f of cercado)poly(f,'#4d5a49',.8)
+for(let b of [...buildings,...cabins,[248.5,212.5,11,25],[259.1,210.4,10,21],[208.56,207,37.18,14.2,.04],[jonas[0],jonas[1],15.1,11.1,jonas[2]],nave,obra,cocheras,[186.3,190.2,14.2,14.97],[191.8,174.77,12.9,7.86],[215.624,177.655,11.938,7.55],[141,292,24,14,-.11],[241,363,18,7],[293,251,19,15,-.09],[413,324,14,24,.03],[468,174,19,29,-.03],[581,313.23,17,15,.991],[578,330,18,11,-.08],[265.47,388.54,19.1,12.58,-.04],[280.66,381.91,9.98,27.7,-.041],[245.05,389,18.86,7.48]]){
+ rect([b[0]+.9,b[1]+1.2,b[2]+.6,b[3]+.6,b[4]],'#3a24153d');rect([b[0],b[1],b[2]+1,b[3]+1,b[4]],tinte.alero);rect(b,tinte.teja)
+ const largo=b[2]>=b[3];rect([b[0],b[1],largo?b[2]:.5,largo?.5:b[3],b[4]],'#e07450')
+}
+for(const b of alojamientos)rect([...mundo(b,0,b.hasta-.49),b.ancho,.99,b.a],'#f4c86d')
+rect([animacion.x-1.23,animacion.z,2.46,2.42],'#16357a')
+rect([mostradorPizza.x-1.23,mostradorPizza.z+1,2.46,4.32],'#fdf8e4')
+rect([lavado.x+3.54,lavado.z-2.74,7.23,15.08],'#9fc4dc')
+rect([lavado.x,lavado.z-2.74,.58,15.08],'#fdf8e4')
+rect([204.1,190.37,21.34,18.3],tinte.alero)
+rect([204.31,190.27,10.68,9.52],tinte.cesped)
+rect([193.4,189.279,1,2.458],'#fdf8e4');rect([191.8,178.7,2.44,1],'#fdf8e4')
+rect([217.92,200.28,2.43,1],'#fdf8e4')
+rect([285.68,375.38,1.22,2.96,-.041],'#fdf8e4');rect([245.05,392.67,3.6,.96],'#fdf8e4')
+const campoVerde=courts[1];rect([campoVerde[0],campoVerde[1],campoVerde[2]+2,campoVerde[3]+2,campoVerde[4]],'#1f5c31');rect(campoVerde,tinte.cesped)
+rect([campoVerde[0],campoVerde[1],.7,campoVerde[3]-3,campoVerde[4]],'#ffffffa8')
+rect(pista,'#a63d25')
 for(const u of [-8,8]){
- rect([...campo(u,0),11,23.77,pista[4]],'#387960')
- rect([...campo(u,0),12.78,.42,pista[4]],'#fff9e0')
+ rect([...campo(u,0),11,23.77,pista[4]],'#fdf8e4');rect([...campo(u,0),9.8,22.6,pista[4]],'#c65a3c')
+ rect([...campo(u,0),12.78,.6,pista[4]],'#fdf8e4')
 }
 for(const u of calles){
- rect([...campo(u,grava.v),grava.w+.33,grava.d+.33,pista[4]],'#804e31')
- rect([...campo(u,grava.v),grava.w-.48,grava.d-.48,pista[4]],'#ffdb87')
+ rect([...campo(u,grava.v),grava.w+.33,grava.d+.33,pista[4]],'#8a6236')
+ rect([...campo(u,grava.v),grava.w-.48,grava.d-.48,pista[4]],'#f2d99a')
 }
-poly(bordeAgua,'#efcc91')
-for(const q of cierreAgua)poly(q,'#357363',.67)
-for(const [x,z,a] of hamacasAgua)rect([x,z,.88,2,a],'#fff9e0')
-poly(pasoAgua,'#fff7dd',1.8)
-dot(puertaAgua.x,puertaAgua.z,2.1,'#fbfff4')
-dot(puertaAgua.x,puertaAgua.z,1.39,'#007f75')
-for(let [x,z,r] of [[296,421.6,7.16],[309,440.34,2.16]])dot(x,z,r,'#26abbd')
-rect([263.25,421.55,25,12.4,-.062],'#26abbd');poly(poolOutline,'#26abbd');rect([242,420.5,6.6,6.75,-.062],'#26abbd')
-for(let [x,z] of [[215,387],[587,347]])rect([x,z,8,20],'#e9ac4b')
+poly(bordeAgua,'#f3ddae')
+for(const q of cierreAgua)poly(q,'#4d5a49',.8)
+for(const [x,z,a] of hamacasAgua)rect([x,z,.88,2,a],'#fdf8e4')
+poly(pasoAgua,'#fdf8e4',1.8)
+dot(puertaAgua.x,puertaAgua.z,2.1,'#fdf8e4')
+dot(puertaAgua.x,puertaAgua.z,1.39,'#1a4fa3')
+for(const m of [1.5,0]){
+ const c=m?'#fdf8e4':tinte.agua
+ for(let [x,z,r] of [[296,421.6,7.16],[309,440.34,2.16]])dot(x,z,r+m,c)
+ rect([263.25,421.55,25+2*m,12.4+2*m,-.062],c)
+ if(m)poly([...poolOutline,poolOutline[0]],c,2*m)
+ poly(poolOutline,c)
+ rect([242,420.5,6.6+2*m,6.75+2*m,-.062],c)
+}
+for(let [x,z] of [[215,387],[587,347]])rect([x,z,8,20],'#e8b04a')
+}
+pintar()
 const photo=new Image()
 photo.decoding='async'
 function foto(draw,estado){
@@ -106,46 +138,66 @@ function foto(draw,estado){
  if(!photo.src)photo.src='%%AEREA%%'
 }
 function base(c,w,h,centerX,centerZ,ratio,photoMode){
- c.save();c.fillStyle='#ded9ad';c.fillRect(0,0,w,h);c.translate(w/2,h/2);c.scale(ratio,ratio);c.translate(-centerX,-centerZ)
+ c.save();c.fillStyle='#e6dbac';c.fillRect(0,0,w,h);c.translate(w/2,h/2);c.scale(ratio,ratio);c.translate(-centerX,-centerZ)
  if(photoMode&&photo.naturalWidth)c.drawImage(photo,-20,-80,680,650)
+ // De cerca se vuelve a trazar entero: los bordes salen limpios a cualquier tamaño.
+ else if(ratio>2.4){const antes=g;g=c;pintar();g=antes}
  else c.drawImage(cv,0,-20,640,640)
  c.restore()
 }
-function arrow(c,x,y,theta,size){
- c.save();c.translate(x,y);c.rotate(-theta);c.scale(size/18,size/18)
- c.beginPath();c.moveTo(0,17);c.lineTo(-12,-14);c.lineTo(0,-8);c.lineTo(12,-14);c.closePath()
- c.lineWidth=7;c.strokeStyle='#184956';c.stroke();c.lineWidth=4;c.strokeStyle='#fff9e2';c.stroke();c.fillStyle='#fb4023';c.fill();c.restore()
+// «Usted se encuentra aquí»: el punto rojo del panel, con un pico hacia donde mira.
+function aqui(c,x,y,theta,r){
+ c.save();c.translate(x,y);c.rotate(-theta);c.lineJoin='round'
+ c.beginPath();c.arc(0,0,r,-.35,Math.PI+.35,true);c.lineTo(0,r*1.86);c.closePath()
+ c.lineWidth=r*.62;c.strokeStyle='#fff';c.stroke();c.fillStyle='#df3327';c.fill();c.restore()
+}
+// Los cuadros azules del panel. Los aseos van en amarillo, como allí.
+function cuadro(c,x,y,lado,id,elegido){
+ const wc=pictoSitio[id]==='wc',fondo=elegido?'#fdfcf5':wc?'#fbd21a':'#1a4fa3',r=lado*.14,l=x-lado/2,a=y-lado/2
+ c.beginPath();c.roundRect(l,a,lado,lado,r);c.fillStyle=fondo;c.fill()
+ c.lineWidth=elegido?lado*.11:Math.max(1,lado*.055);c.strokeStyle=elegido?'#fbd21a':'#fff';c.stroke()
+ pintarPicto(c,pictoSitio[id]||'info',l+lado*.11,a+lado*.11,lado*.78,{tinta:elegido||wc?'#14171b':'#fff',chapa:fondo})
 }
 let radar=document.getElementById('radar').getContext('2d')
+const RW=radar.canvas.width,RH=radar.canvas.height,RX=RW/2,RZ=RH/2,ESC=1.86
 let px=Infinity,pz=Infinity,py=Infinity,mark
 const guiar=giros(roads)
 let orientacion=false
+// Lo que cabe en el panel pequeño: los sitios de paso, no los 46.
+const visibles=[1,2,3,7,8,11,12,13,14,18,19,20,21,22,23,24,29,31,33,36,40,41,46,5,25,15,16,17,30,27,37,38].map(here)
 function mini(p,yaw,target,orientado=false){
  if(orientado!==orientacion){orientacion=orientado;px=Infinity}
  if(Math.abs(p.x-px)<.032&&Math.abs(p.z-pz)<.032&&Math.abs(yaw-py)<.005&&(!target&&!mark||target&&mark&&mark.x===target.x&&mark.z===target.z))return
  px=p.x;pz=p.z;py=yaw;mark=target
+ const giro=orientado?yaw+Math.PI:0,cos=Math.cos(giro),sen=Math.sin(giro)
+ // Con el plano girado, los cuadros siguen derechos.
+ const punto=(x,z)=>{const u=(x-p.x)*ESC,v=(z-p.z)*ESC;return [RX+u*cos-v*sen,RZ+u*sen+v*cos]}
  radar.save()
- if(orientado){radar.translate(108,108);radar.rotate(yaw+Math.PI);radar.translate(-108,-108)}
- base(radar,216,216,p.x,p.z,1.58,false)
- for(let x of [153.4,220,289.5,387,457,547]){
-   const X=108+(x-p.x)*1.58,Y=108+(455.8-p.z)*1.58
-   if(Math.hypot(X-108,Y-108)>103)continue
-   radar.fillStyle='#175355';radar.fillRect(X-9,Y-8,18,16)
-   radar.fillStyle='#fff9d5';radar.fillRect(X-4,Y-6,8,12)
+ if(orientado){radar.translate(RX,RZ);radar.rotate(giro);radar.translate(-RX,-RZ)}
+ base(radar,RW,RH,p.x,p.z,ESC,false)
+ if(target?.siguientes){
+  radar.beginPath();radar.moveTo(RX,RZ)
+  for(const [x,z] of [[target.x,target.z],...target.siguientes])radar.lineTo(RX+(x-p.x)*ESC,RZ+(z-p.z)*ESC)
+  radar.lineJoin=radar.lineCap='round';radar.lineWidth=13;radar.strokeStyle='#fff';radar.stroke()
+  radar.lineWidth=7;radar.strokeStyle='#1a4fa3';radar.stroke()
+ }else if(target)guiar(radar,p,target,{origen:[RX,RZ],escala:ESC,corto:true})
+ radar.restore()
+ const puestos=[]
+ for(const q of visibles){
+  const [x,y]=punto(q.x,q.z)
+  if(x<-14||x>RW+14||y<-14||y>RH+14||Math.hypot(x-RX,y-RZ)<34||puestos.some(([a,b])=>Math.abs(a-x)<28&&Math.abs(b-y)<28))continue
+  puestos.push([x,y]);cuadro(radar,x,y,29,q.id)
  }
  if(target){
- let dx=target.x-p.x,dz=target.z-p.z,scale=Math.min(1.58,90/Math.hypot(dx,dz))
- if(!target.siguientes)guiar(radar,p,target)
- if(target.siguientes){
-  radar.save();radar.translate(108,108)
-  radar.beginPath();radar.moveTo(0,0);radar.lineTo(dx*1.58,dz*1.58)
-  for(const [x,z] of target.siguientes)radar.lineTo((x-p.x)*1.58,(z-p.z)*1.58)
-  radar.lineJoin='round';radar.lineWidth=12;radar.strokeStyle='#184956';radar.stroke()
-  radar.lineWidth=6;radar.strokeStyle='#ffdc59';radar.stroke();radar.restore()
+  let [x,y]=punto(target.x,target.z)
+  // Fuera del panel, la meta se queda asomada en el borde.
+  const k=Math.min(1,(RX-20)/Math.abs(x-RX||1e-6),(RZ-20)/Math.abs(y-RZ||1e-6))
+  x=RX+(x-RX)*k;y=RZ+(y-RZ)*k
+  radar.beginPath();radar.arc(x,y,13,0,7);radar.fillStyle='#fff';radar.fill()
+  radar.beginPath();radar.arc(x,y,9.4,0,7);radar.fillStyle='#1a4fa3';radar.fill()
+  radar.beginPath();radar.arc(x,y,4,0,7);radar.fillStyle='#fbd21a';radar.fill()
  }
- radar.beginPath();radar.arc(108+dx*scale,108+dz*scale,10,0,6.29);radar.fillStyle='#ffc638';radar.fill();radar.lineWidth=4;radar.strokeStyle='#fff';radar.stroke()
- }
- arrow(radar,108,108,yaw,23);radar.restore()
+ aqui(radar,RX,RZ,yaw-giro,11)
 }
 function map(el,p,yaw,sel,select,freePoint){
  const c=el.getContext('2d')
@@ -161,12 +213,6 @@ function map(el,p,yaw,sel,select,freePoint){
   const point=(x,z)=>[w/2+(x-center[0])*ratio,h/2+(z-center[1])*ratio]
   markers=[];carteles=[]
   if(!showPlots&&!real){
-   const fondo=c.createLinearGradient(0,0,w,0)
-   for(const x of [0,.333,.666]){
-    fondo.addColorStop(x,'#fffada28');fondo.addColorStop(x+.18,'#fffada00')
-    fondo.addColorStop(x+.332,'#53331d1f')
-   }
-   c.fillStyle=fondo;c.fillRect(0,0,w,h)
    const destino=pin?{x:pin[0],z:pin[1]}:sel&&here(sel)
    if(destino&&(!sel||!filtro||filtro.has(sel)))guiar(c,p,destino,{origen:point(p.x,p.z),escala:ratio})
   }
@@ -178,11 +224,11 @@ function map(el,p,yaw,sel,select,freePoint){
     let corners=[[x,z],[X,z],[X,Z],[x,Z]],k='NESW'.indexOf(q.side)
     c.beginPath();for(let j=1;j<=4;j++)c.lineTo(...point(...corners[(j+k)%4]))
     if(q.partial)c.setLineDash([4,3])
-    c.strokeStyle=real?'#fff5b7':'#245442';c.stroke();c.setLineDash([])
+    c.strokeStyle=real?'#fff5b7':'#8fc0a0';c.stroke();c.setLineDash([])
    }
    if(ratio>1.3){
     c.save();c.lineCap='butt'
-    c.lineWidth=Math.max(1.34,.57*ratio);c.strokeStyle=real?'#fff5b7':'#245442'
+    c.lineWidth=Math.max(1.34,.57*ratio);c.strokeStyle=real?'#fff5b7':'#8fc0a0'
     c.setLineDash([Math.max(3,ratio*.66),Math.max(2,ratio*.38)])
     for(const {a,b} of setosEnPlano){
      c.beginPath();c.moveTo(...point(...a));c.lineTo(...point(...b));c.stroke()
@@ -197,7 +243,7 @@ function map(el,p,yaw,sel,select,freePoint){
     if(r.tierraDesde){c.strokeStyle='#fcbe52';c.beginPath();c.moveTo(...point(...r.p[r.tierraDesde]));c.lineTo(...point(240.94,250.83));c.stroke()}
    }
   }
-  if(showPlots&&ratio>1.3)carteles=rotularCalles(c,(x,z)=>point(x,z),w,h,'15px Lilita')
+  if(showPlots&&ratio>1.3)carteles=rotularCalles(c,(x,z)=>point(x,z),w,h,'900 15px Rotulo')
   // El marcador elegido tiene prioridad. Reservar la zona del jugador, las leyendas
   // y los botones antes de repartir los números alrededor de sus anclajes.
   const [px,pz]=point(p.x,p.z)
@@ -208,7 +254,7 @@ function map(el,p,yaw,sel,select,freePoint){
     !markers.some(m=>(x-m[0])**2+(y-m[1])**2<(r+m[3]+2)**2)
   for(const q of [...list].sort((a,b)=>(b.id===sel)-(a.id===sel))){
    if(showPlots||filtro&&!filtro.has(q.id))continue
-   const [u,v]=point(q.x,q.z),active=q.id===sel,r=active?16:w<400&&!filtro?8.5:filtro||scale>1.3?13:10.8
+   const [u,v]=point(q.x,q.z),active=q.id===sel,r=active?21:w<400&&!filtro?9.5:filtro||scale>1.3?16:12.5
    if(u<0||u>w||v<0||v>h)continue
    let x=u,y=v
    for(let j=1;j<=380&&!cabe(x,y,r);j++){
@@ -217,25 +263,17 @@ function map(el,p,yaw,sel,select,freePoint){
    }
    markers.push([x,y,q.id,r])
    if(Math.hypot(x-u,y-v)>r){
-    c.beginPath();c.moveTo(u,v);c.lineTo(x,y);c.strokeStyle=active?'#c94b22':'#28464a99';c.lineWidth=active?2:1.2;c.stroke()
+    c.beginPath();c.moveTo(u,v);c.lineTo(x,y);c.strokeStyle=active?'#26342f':'#1a4fa3b3';c.lineWidth=active?3:1.4;c.stroke()
     c.beginPath();c.arc(u,v,2,0,6.29);c.fillStyle=c.strokeStyle;c.fill()
    }
   }
   for(const [x,y,id,r] of [...markers].reverse()){
    const active=id===sel
-   if(active){
-    c.fillStyle='#ffae3f8c'
-    c.beginPath();c.arc(x,y,r+5,0,6.29);c.fill()
-   }
-   c.fillStyle='#12363259'
-   c.beginPath();c.arc(x,y+2,r+1.6,0,6.29);c.fill()
-   c.beginPath();c.arc(x,y,r,0,6.29);c.fillStyle=active?'#dc452c':[8,13,20,21,26,31,32,34].includes(id)?'#1661a2':[7,11,24,33,36,41].includes(id)?'#a84920':[12,18,22,23,27,29,37].includes(id)?'#704699':'#0f5557';c.fill();c.strokeStyle='#fff6d8';c.lineWidth=active?3:1.55;c.stroke()
-   c.fillStyle='#fff9dd';c.font=(r*1.17)+'px Lilita';c.textAlign='center';c.textBaseline='middle';c.fillText(id,x,y+.8)
+   c.fillStyle='#0a1a2b42';c.beginPath();c.roundRect(x-r-1,y-r+1.5,r*2+2,r*2+2,r*.3);c.fill()
+   cuadro(c,x,y,r*2,id,active)
   }
-  if(pin){let [x,y]=point(...pin);c.fillStyle='#ed4729';c.strokeStyle='#fff7e0';c.lineWidth=3
-   c.beginPath();c.arc(x,y,8,0,6.29);c.fill();c.stroke()}
-  c.beginPath();c.arc(px,pz,9,0,6.29);c.fillStyle='#ffdc59';c.fill()
-  arrow(c,px,pz,yaw,9)
+  if(pin){let [x,y]=point(...pin);c.beginPath();c.arc(x,y,12,0,7);c.fillStyle='#fff';c.fill();c.beginPath();c.arc(x,y,9,0,7);c.fillStyle='#1a4fa3';c.fill();c.beginPath();c.arc(x,y,3.6,0,7);c.fillStyle='#fbd21a';c.fill()}
+  aqui(c,px,pz,yaw,8)
  }
  const zoom=f=>{scale=clamp(scale*f,1,18);if(scale<=1)center=[317,290];else if(pin)center=[...pin];else if(scale/f<1.01&&sel)center=[here(sel).x,here(sel).z];draw()}
  el.onwheel=e=>{

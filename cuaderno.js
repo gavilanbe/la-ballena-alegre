@@ -98,58 +98,7 @@ export function cuaderno(panel,prefs){
  }
 }
 
-// Miniaturas a escala de las acciones. Mantienen el mismo grosor de línea que las de la cinta.
-const miniaturas={
- super:'<path fill="#36bf91" d="M6 22H58L53 54H11Z"/><path fill="#ffcc5e" d="M4 20H60V28H4Z"/><path d="M15 20 26 6m23 14L38 6M22 35l1 11m9-11v11m10-11-1 11" fill="none" stroke-width="5"/>',
- sign:'<path fill="#cb8a4c" d="M12 19h8v41h-8z"/><path fill="#1e7097" d="M4 10h42l15 14-15 14H4z"/><text x="12" y="31" font-family="Lilita" font-size="21" fill="white" stroke="none">CALLE</text>',
- tobogan:'<path fill="#e95138" d="M6 17h23v13H6z"/><path d="M8 16v-6a5 5 0 0 1 10 0v7m1 0v-6a5 5 0 0 1 10 0v6" stroke="#51696a" fill="none"/><path d="M8 30v27m12-27v27M8 37h12M8 46h12"/><path fill="#47b4df" d="M21 19h9c11 4 7 28 26 28h5v10h-8C31 57 32 30 21 29z"/><path d="M33 26q6 19 13 21" stroke="#bceff3" fill="none"/>',
- trepador:'<path fill="#a5d9bb" d="M3 47Q3 14 32 12q28 1 29 35z"/><path fill="none" d="M3 47l8-21 7 21 14-35 14 35 7-21 8 21m-49-21h41M18 47l14-20 14 20"/><circle fill="#f35d38" cx="32" cy="12" r="6"/><circle fill="#ffb434" cx="12" cy="26" r="5"/><circle fill="#209e8f" cx="53" cy="26" r="5"/>',
- muelle:'<path d="M31 33v4l10 4-16 5 16 5-10 5m-11 0h24" stroke-width="4" fill="none"/><path fill="#ffce59" d="M5 22q10 6 22 1Q22 9 37 7q14 0 13 13v8c0 19-44 17-45-6Z"/><path fill="#ea6842" d="M49 18l11 6-11 4Z"/><circle cx="40" cy="15" r="1.5"/><path d="M15 27q3 10 15 4" fill="none"/>',
- aguaFuente:'<path fill="#8bbbac" d="M20 53h24v7H20zm6-44h12v44H26z"/><path fill="#195e5e" d="M19 11q0-9 13-9t13 9Z"/><path fill="#f1ba6a" d="M32 17h20q5 0 5 6v5h-7v-4H32z"/><path fill="#71cbe9" d="M54 33q-11 14 0 15 11-2 0-15Z"/><path fill="#235c60" d="M23 32h18v7H23z"/>',
- lavabo:'<path fill="#9bc5cc" d="M18 27V13a12 12 0 0 1 24 0v5h-8v-5a4 4 0 0 0-8 0v14z"/><path d="M38 23v6m-6-5v4m12-4v4" stroke="#238bc6"/><path fill="#fffdf3" d="M6 32h52q0 12-18 17v11H24V49Q6 45 6 32Z"/><path fill="#92d7d0" d="M4 30h56v7H4z"/>',
- acceso:'<path fill="#ffecbc" d="M10 58V8h42v50z"/><path fill="#238b85" d="M12 8l26 7v45l-26-4z"/><circle cx="31" cy="34" r="3" fill="#ffca5a"/><path stroke-width="5" fill="none" d="M3 58h57"/>',
- toalla:'<path fill="#75b9c9" d="M11 48V16q11-10 21 0t21 0v32q-10 10-21 0t-21 0z"/><path fill="#fff7df" d="M11 24q10-10 21 0t21 0v9q-10 10-21 0t-21 0z"/><path d="M11 8v44m-4 4h8m38-48v44m-4 4h8" stroke-width="4"/>',
- caballo:'<path d="M31 33v4l10 4-16 5 16 5-10 5m-11 0h24" stroke-width="4" fill="none"/><path fill="#d48445" d="M6 22q8-11 18 2h7L40 7l7 3 6-4-1 8 9 9-5 7-8-4q-3 15-24 13T6 22Z"/><path fill="#f45b39" d="M17 21h14v9H17z"/><circle cx="47" cy="18" r="1.6"/>'
-}
-export function ilustrarAccion(e){
- const tipo=e.type==='ride'?e.ride?.id==='caballo'?'caballo':e.ride?.tipo:e.type
- const objeto=({bici:'bici',sonarN5:'timbre',bell:'timbre',prize:'caracola',ladder:'gafas',shower:'gota',rutaBici:'bandera',estreno:'cinta',photo:'camara',cotejo:'album',map:'plano',ice:'helado'})[tipo]
- // El único span de la acción es su texto. Las pruebas y ayudas lo leen aparte.
- if(objeto)return figura(objeto,'i')
- const nombre=({slide:'tobogan',subirSlide:'tobogan',water:'aguaFuente',door:'acceso',wash:'lavabo',laundry:'toalla'})[tipo]||tipo
- if(miniaturas[nombre])return `<svg aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="#163f49" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${tipo==='sign'?miniaturas.sign.replace('CALLE',e.calle.codigo):miniaturas[nombre]}</svg>`
- const s=({bici:'bici',sonarN5:'llama',bell:'llama',ride:'parque',prize:'concha',ladder:'agua',shower:'agua',rutaBici:'bandera',stageUp:'musica',estreno:'cinta'})[e.type]
- return s?dibujo(s):icon(e.pin||({talk:'habla',photo:'cam',cotejo:'photos',tower:'tower',map:'map'})[e.type]||'pin')
-}
-
 export function familiar(prefs,key){
  const k=Object.keys(prefs.teclas||{}).find(i=>prefs.teclas[i]===key)||key
  return k.replace('Key','').replace('Space','Espacio').replace('ArrowUp','↑').replace('ArrowDown','↓').replace('ArrowRight','→').replace('ArrowLeft','←')
-}
-export function prepararBotones(prefs){
- const b=$('bandeja')
- b.innerHTML='<svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#ed6e3c" stroke="currentColor" stroke-width="2.2" d="M3 9h22v13H3z"/><path d="M10 9V5h8v4M3 15h22" stroke="currentColor" fill="none" stroke-width="2"/><path d="M8 13v5m12-5v5" stroke="#ffedac" stroke-width="3"/></svg>'
- b.setAttribute('aria-label','Abrir herramientas')
- b.title='Herramientas'
- $('more').setAttribute('aria-label','Pausa y ajustes')
- $('mini').setAttribute('aria-label','Abrir el plano del camping')
- $('otra').title='Ver todas las acciones · Mantén '+familiar(prefs,'KeyZ')
- $('otra').setAttribute('aria-haspopup','dialog')
- $('otra').insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 5h1m0 7H3m0 7h1M9 5h12M9 12h12M9 19h12"/></svg>')
- const fila=$('utiles')
- for(let [k,label,tecla] of [['ropa','Ropa','T'],['light','Luz','L'],['cam','Postal','C'],['radioBtn','Radio','N'],['sound','Sonido','B'],['despejar','Vista limpia','U']]){
-  const el=$(k);el.dataset.texto=label;el.dataset.atajo=tecla;el.setAttribute('aria-label',k==='despejar'?el.title:label+' · '+tecla)
-  fila.append(el)
- }
- const cerrar=()=>{document.body.classList.remove('desplegar');b.setAttribute('aria-expanded','false')}
- b.setAttribute('aria-controls','utiles');cerrar()
- b.onclick=()=>{
-  const abierto=document.body.classList.toggle('desplegar')
-  b.setAttribute('aria-expanded',String(abierto))
-  b.blur()
- }
- fila.addEventListener('click',e=>{if(e.target.closest('button'))cerrar()})
- document.addEventListener('pointerdown',e=>{if(!e.target.closest('#top'))cerrar()},{capture:true})
- document.addEventListener('focusin',e=>{if(!e.target.closest('#top'))cerrar()})
- return cerrar
 }

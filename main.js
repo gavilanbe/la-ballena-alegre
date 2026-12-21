@@ -1,5 +1,5 @@
 import {probador} from './probador.js'
-import {figura,postal as vistaLugar,aparicion,bolsillos,herramientas,filtrosPlano,marcarPuesto} from './bolsillos.js'
+import {figura,postal as vistaLugar,aparicion,bolsillos,carasFoto,filtrosPlano,marcarPuesto} from './bolsillos.js'
 import {rinconesBar,cartaBar,atenderBar} from './merienda.js'
 import {bajada as tramoEscena,enBajada,tabla as tablaEscena,alpha as ejeEscena} from './escenario.js'
 import {llamar,dibujar,billar} from './actividades-patio.js'
@@ -17,7 +17,9 @@ import {tocon} from './tocon.js'
 import {rutasJulio,rutaDe,cabecera,mostrarJulios,sobreFinal,controlesFinal,escuchaSecreta} from './julios.js'
 import {partitura,recordarJuego,corte} from './partitura.js'
 import {mesaCinta} from './montaje.js'
-import {cuaderno,prepararBotones,franjas,sello,ilustrarAccion,familiar,escalas} from './cuaderno.js'
+import {cuaderno,franjas,sello,familiar,escalas} from './cuaderno.js'
+import {ilustrarAccion,girar,huecosHUD,rotularSitio,apuntarMeta,velocidad,golpeImpulso,contar,ayudaTeclas} from './hud.js'
+import {picto} from './pictos.js'
 import {cota,pendiente as rasanteEn} from './relieve.js'
 import * as paseo from './paseo.js'
 import {sitios,deFila,invitados,paraContar,sonidoParque,posdata} from './historias.js'
@@ -105,11 +107,11 @@ let vel=new V(),stick={x:0,y:0},yaw=0,pitch=.201,zoom=4.69,bearing=0,viewLen=4.8
 import {mesa} from './mesas.js'
 let servicio, salirMesa,humedad=0,arcoActivo=null
 import {postal,preferencias} from './brisa-ui.js'
-let opcionesBrisa,limpiarCinta,opTimer,cerrarUtiles,pulsoZ,iconoPrevio,teclasCerca
+let opcionesBrisa,limpiarCinta,opTimer,pulsoZ,iconoPrevio,teclasCerca
 const usadas=new Set()
 function avisoSonoro(txt){
  if(!prefs.sonoras||prefs.libre)return
- $('efecto').textContent='♪  '+txt;$('efecto').hidden=false;clearTimeout(opTimer);opTimer=setTimeout(()=>$('efecto').hidden=true,2150)
+ $('efecto').innerHTML=picto('nota')+'<span></span>';$('efecto').lastElementChild.textContent=txt;$('efecto').hidden=false;clearTimeout(opTimer);opTimer=setTimeout(()=>$('efecto').hidden=true,2150)
 }
 let actualN=callesN[0],focoPlaca=centroPlaca(actualN.placa)
 let mode=0,lens=53,camYaw=0,camPitch=0,orbit=26,camY=10.6,roll=0
@@ -271,12 +273,7 @@ function gameItems(){
 }
 const stampCount=()=>prefs.stamps.length
 function refresh(){
- $('score').textContent=stampCount()+' / '+tasks.length
-
  pintarAltavoz()
- $('sound').innerHTML=icon(prefs.sound?'vol':'mute')
- $('sound').setAttribute('aria-pressed',String(!!prefs.sound))
- $('light').innerHTML=icon(dusk?'sunset':'sun')
  const seguir=partida.iniciada?'Seguir el verano':'Empezar el verano'
  $('start').querySelector('span').textContent=seguir
  $('luzTitulo').setAttribute('aria-pressed',String(!!dusk));$('sonidoTitulo').setAttribute('aria-pressed',String(!!prefs.sound))
@@ -302,7 +299,7 @@ let quitarProbador,quitarBici
 function close(silencio=false){
  quitarProbador?.();quitarProbador=null;quitarBici?.();quitarBici=null
  mapUI?.destroy?.()
- anularZ();teclasCerca=null;cerrarUtiles?.()
+ anularZ();teclasCerca=null
  limpiarCinta?.();limpiarCinta=null
  salirMesa?.();salirMesa=null
  if(opMusical){opMusical.salir();opMusical=null}
@@ -420,7 +417,7 @@ const lotesN=lots.filter(l=>l.calleN)
 let zonaN,sectorPiscina
 function updateLocation(calle,sector){
  zonaN=calle;sectorPiscina=sector
- $('location').textContent=calle&&(calle!=='N5'||closest.id!==20)?'Calle '+calle:sector||closest.title
+ rotularSitio(calle&&(calle!=='N5'||closest.id!==20)?'Calle '+calle:sector||closest.title,prefs)
  $('location').title='Historia y fotografías de '+closest.title+' · I'
 }
 function atlasPanel(id=closest.id){
@@ -586,7 +583,7 @@ import {rumboN5,cita,enRecepcion,cercaN5,juntos,primeraVuelta,planN5,indicios,aR
 import {crearColeccion,hallazgos,iconoHallazgo} from './coleccion.js'
 import {crearRally,rutas} from './rally.js'
 import {crearJuguetes} from './juguetes.js'
-import {casete,dibujo,juegoUI,concierto} from './verano.js'
+import {casete,dibujo,concierto} from './verano.js'
 const partida=prefs.aventura={amistad:[],estrellas:false,iniciada:false,bici:false,fin:false,sonidos:[],items:[],marcas:{},color:0,cometa:true,pato:true,iman:true,...prefs.aventura}
 const bolsa=new Set(partida.items),chapas=()=>bolsa.size-tesoros.filter(h=>bolsa.has(h.id)).length
 const tesoros=hallazgos.filter(h=>h.tipo==='tesoro'),piezas=hallazgos.filter(h=>h.tipo==='chapa')
@@ -758,10 +755,7 @@ function situarPremio(){
  for(const y of [.68,1.04,1.33])punto(p.x,p.y+y,p.z,r)
  if(accionPremio==='bell')punto(246.636,1.225,215,r*.8)
  if(accionPremio==='slide'){let v=slidePath.getPointAt(.94);punto(v.x,v.y,v.z,r)}
- for(const id of ['mini','location','menuAnahi','goal','acciones','toast','efecto','energia','ciclos','top','jump','stick']){
-   const box=$(id)?.getBoundingClientRect()
-   if(box?.width&&box.height&&box.height<H*.6&&box.width<W*.96)zonas.push([box.left-6,box.top-6,box.right+6,box.bottom+6,2])
- }
+ for(const [x,y,X,Y] of huecosHUD(t))zonas.push([x-6,y-6,X+6,Y+6,2])
  let mejor=Infinity,l=der,a=85
  const tope=H<470?74:W<500?111:90
  const anteriorX=parseFloat(el.style.left),anteriorY=parseFloat(el.style.top)
@@ -797,7 +791,7 @@ function grabar(id){
 function objetivo(){
  if(carrera){
   const {ruta,indice}=carrera,[x,z]=ruta.puntos[indice]
-  return {x,z,nombre:(carrera.aviso?carrera.aviso+' · ':'')+'Aro '+(indice+1)+' de '+ruta.puntos.length,siguientes:ruta.puntos.slice(indice+1,indice+5)}
+  return {x,z,nombre:carrera.aviso||'Siguiente aro',cuenta:(indice+1)+' / '+ruta.puntos.length,siguientes:ruta.puntos.slice(indice+1,indice+5)}
  }
  if(guide)return null
  if(volverN5())return aMar(p,partida.guiaN5)
@@ -833,20 +827,19 @@ function ubicar(v,viaje){
  actualizarHUD()
 }
 function actualizarHUD(){
- $('album').innerHTML=figura('bolsa')+'<span>Mochila</span><kbd>J</kbd>'
- $('contador').innerHTML=figura('chapa')+chapas()+'<em>/28</em>'+(historia?'<i></i>'+figura('cinta')+partida.sonidos.length+'<em>/5</em>':'')
+ contar([['chapa',chapas(),28],...(historia?[['cinta',partida.sonidos.length,5]]:[])],prefs)
  $('montar').hidden=!partida.bici
- $('montar').innerHTML=figura('bici')+'<span>'+(montada?'Bajar':'Bici')+'</span><kbd>R</kbd>'
+ $('montar').setAttribute('aria-label',montada?'Bajar de la bici':'Subir a la bici');$('montar').classList.toggle('bajar',montada)
  $('timbre').hidden=!montada||!!carrera
  $('energia').hidden=!montada
- $('jump').innerHTML=montada?dibujo('freno'):icon('jump')
+ $('jump').innerHTML=montada?'<b>STOP</b>':picto('saltar')
  $('jump').setAttribute('aria-label',montada?'Frenar':'Saltar y planear')
  document.body.classList.toggle('ciclista',montada)
  document.body.classList.toggle('tocaN5',montada&&avisarBici())
  document.body.classList.toggle('corriendo',!!carrera)
  $('crono').hidden=!carrera
  $('salirRuta').hidden=!carrera
- $('helpkeys').innerHTML=montada?'<b>'+familiar(prefs,'KeyW')+'</b> Pedalear &nbsp; <b>'+familiar(prefs,'Space')+'</b> Frenar':'<b>'+['KeyW','KeyA','KeyS','KeyD'].map(k=>familiar(prefs,k)).join(' ')+'</b> Caminar'
+ ayudaTeclas(montada,k=>familiar(prefs,k))
  biciSuelo.visible=!partida.bici&&started
 }
 function timbre(otra=false){
@@ -971,10 +964,9 @@ function pedalear(dt){
   pieBici=elegirApoyo(p,bearing,pieBici,floorAt,resolve);buscarPie=false
  }
  if(motion.speed<.085||motion.speed<previoV*.43)motion.traccion=false
- if(energia<1||$('carga').style.transform!=='scaleX(1)')$('carga').style.transform='scaleX('+energia+')'
- const kmh=String(Math.round(motion.speed*3.6))
- paseo.regularImpulso(energia,agotada)
- if($('velocidad').textContent!==kmh){$('velocidad').textContent=kmh;document.body.classList.toggle('enMarcha',Number(kmh)>5)}
+ const kmh=Math.round(motion.speed*3.6)
+ velocidad(String(kmh),energia,agotada)
+ document.body.classList.toggle('enMarcha',kmh>5)
  return 'idle'
 }
 
@@ -1005,7 +997,7 @@ function pasar(){
  if(!carrera||!carrera.iniciada)return
  const a=carrera,r=a.ruta
  a.indice++;now=0;energia=Math.min(1,energia+.055)
- a.tramos.push(Math.round(a.tiempo*100));paseo.regularImpulso(energia,agotada,true)
+ a.tramos.push(Math.round(a.tiempo*100));golpeImpulso(prefs)
  if(a.indice<r.puntos.length){if(prefs.sound)audio.nota([0,4,5,2,1,0][(a.indice-1)%6]);return}
  const mejor=partida.marcas[r.id],primera=!pinta(7)
  const nuevo=!mejor||a.tiempo<mejor
@@ -1360,7 +1352,6 @@ function album(n=pagina){
    cambiar:traje=>{
     prefs.sombrero=traje.sombrero;prefs.blusa=traje.blusa
     vestirAnahi();vestir(traje.agua);save()
-    $('ropa').innerHTML=figura(banador?'gafas':prefs.blusa?'blusa':'rayas')
    },
    retrato:()=>{close();openCamera(2);orbit=Math.max(1.81,Math.min(2.7,.99/camera.aspect))}
   })
@@ -1431,7 +1422,7 @@ function anotarVecino(v){
  proximaPista=pistaCercana()
  if(proximaPista){
   hastaPista=t+7
-  $('pistaAmigo').textContent='Pedir una pista a '+nombres[v.i]
+  $('pistaAmigo').lastElementChild.textContent='Pedir una pista a '+nombres[v.i]
  }
 }
 function vecindario(){
@@ -1594,9 +1585,6 @@ function prepararVerano(){
  montarCharlas()
  $('pistaAmigo').onclick=()=>{hastaPista=-1;if(proximaPista)detalleHallazgo(proximaPista)}
  
- $('menuAnahi').innerHTML=juegoUI()
- $('timbre').innerHTML=dibujo('llama')
- $('energia').insertAdjacentHTML('afterbegin',dibujo('rayo'))
  $('montar').onclick=alternarBici;$('timbre').onclick=timbre;$('salirRuta').onclick=pararRuta
  $('contador').onclick=()=>album(2)
  const decor=new T.Group();decor.name='Aventura';scene.add(decor);capaJuego=decor
@@ -1769,10 +1757,6 @@ let posibles=[],elegida=null,banador=false,anteriorAgua=false
 function vestir(b,manual=false){
  if(b===banador)return
  banador=b
- const btn=$('ropa')
- btn.innerHTML=figura(b?'gafas':prefs.blusa?'blusa':'rayas')
- btn.title='Probador de Anahí · T para '+(b?'vestirse de paseo':'ponerse el bañador')
- btn.setAttribute('aria-label',btn.title)
  if(manual){
   audio.fx('wardrobe')
   toast(b?'Bañador y gafas · ¡Al agua!':'Lista para pasear',1.8)
@@ -2424,7 +2408,7 @@ function proximity(){
  if(guiado&&$('cancelarTrayecto').lastElementChild.textContent!==label)$('cancelarTrayecto').lastElementChild.textContent=label
  if(label&&!guiado){
   const i=active?'x':chosen.type+'-'+chosen.pin+'-'+(chosen.calle?.codigo||chosen.ride?.id)
-  if(iconoPrevio!==i){iconoPrevio=i;$('miniAccion').innerHTML=active?icon('x'):ilustrarAccion(chosen)}
+  if(iconoPrevio!==i){iconoPrevio=i;$('miniAccion').innerHTML=active?picto('cerrar'):ilustrarAccion(chosen)}
   for(const [b,k] of [['act',familiar(prefs,'KeyE')],['otra',familiar(prefs,'KeyZ')]]){
    const el=$(b).querySelector('kbd')
    if(el.textContent!==k)el.textContent=k
@@ -2438,7 +2422,7 @@ function proximity(){
  if(sub&&!active?.ride&&$('fase').textContent!==sub)$('fase').textContent=sub
  if(label&&!guiado&&$('act').lastElementChild.textContent!==label){
   $('act').lastElementChild.textContent=label
-  if(!prefs.quieto&&!matchMedia('(prefers-reduced-motion: reduce)').matches)$('miniAccion').animate([{transform:'scale(.67) rotate(-17deg)'},{transform:'scale(1.13) rotate(5deg)'},{transform:'none'}],{duration:225,easing:'ease-out'})
+  girar($('act'),prefs)
  }
  let dest=active?null:targetForGuide()
  if(dest&&!carrera&&chosen&&hypot(chosen.x-dest.x,chosen.z-dest.z)<.88&&hypot(p.x-dest.x,p.z-dest.z)<chosen.r)dest=null
@@ -2446,9 +2430,7 @@ function proximity(){
  $('goal').classList.toggle('memoriaN5',!!dest?.memoria)
  if(dest){
  let dx=dest.x-p.x,dz=dest.z-p.z,d=hypot(dx,dz)
- $('goal').firstElementChild.style.transform='rotate('+(yaw-atan2(dx,dz))+'rad)'
- const texto=dest.memoria?dest.nombre:(dest.nombre||task(guide)?.[1]||here(guide)?.title)+' · '+Math.round(d)+' m'
- if($('goal').lastElementChild.textContent!==texto)$('goal').lastElementChild.textContent=texto
+ apuntarMeta(yaw-atan2(dx,dz),dest.nombre||task(guide)?.[1]||here(guide)?.title,dest.cuenta||(dest.memoria?'':Math.round(d)+' m'))
  if(d<2.1&&!carrera&&guide&&!dest.nombre)guide=0
  }
  cart.mini(p,yaw,dest?.memoria?null:dest,prefs.orientado)
@@ -2965,7 +2947,7 @@ function centrarVista(){
 }
 function inputs(){
  opcionesBrisa=preferencias(prefs,save,sheet,help)
- cerrarUtiles=prepararBotones(prefs);herramientas()
+ carasFoto()
  function actualizarFoto(){
   $('aspecto').textContent=['Libre','Vertical','Horizontal'][prefs.formato||0]+' ↻'
   $('pieFoto').textContent=prefs.pie?'Con pie':'Sin pie'
@@ -2977,7 +2959,7 @@ function inputs(){
  for(const [id,k] of [['aspecto','formato'],['capaFoto','limpia'],['pieFoto','pie'],['discoFoto','caratula']])click(id,()=>{prefs[k]=k==='formato'?((prefs[k]||0)+1)%3:!prefs[k];actualizarFoto();save()})
  actualizarFoto();addEventListener('resize',actualizarFoto)
 
- click('archivoBtn',()=>comparar());click('radioBtn',abrirMusica);click('escuchar',abrirMusica)
+ click('archivoBtn',()=>comparar());click('escuchar',abrirMusica)
  addEventListener('resize',resize)
  function click(id,fn){$(id).onclick=()=>{$(id).blur();fn()}}
  click('tour',tourStart);click('takeNext',()=>changeTake(tour+1));click('takePrev',()=>changeTake(tour-1));click('takePause',()=>{paused=!paused;$('takePause').textContent=paused?'▶':'Ⅱ'});click('takeExit',()=>tourEnd(false));click('takePlay',()=>tourEnd(true))
@@ -2986,13 +2968,13 @@ function inputs(){
  const partir=()=>{audio.activar(prefs.sound);cambiarEscena(comenzar,saltarPaso())}
  click('start',partir);click('how',help);click('close',close);click('more',help)
  click('introMap',()=>{historia=false;atlasPanel(prefs.last)});click('mini',()=>atlasPanel())
- click('light',light);click('luzTitulo',light);click('sonidoTitulo',sound);click('album',album);click('sound',sound);click('goal',()=>{if(volverN5())return ubicacionMar();if(carrera)return pararRuta();if(guide||foco){guide=0;foco=null;now=0;return}album(0)})
+ click('luzTitulo',light);click('sonidoTitulo',sound);click('goal',()=>{if(volverN5())return ubicacionMar();if(carrera)return pararRuta();if(guide||foco){guide=0;foco=null;now=0;return}album(0)})
  click('cam',()=>openCamera(1));click('angle',()=>openCamera(mode>=5||mode===3&&closest.id!==19||mode===4?1:mode+1))
  for(const [i,b] of $('gestos').querySelectorAll('[data-gesto]').entries())b.onclick=()=>{b.blur();elegirGesto(i);marcarPuesto(b,prefs);audio.fx('tap')}
  $('masGestos').onclick=()=>elegirGesto(gesto>=5?0:5)
  click('exitPhoto',exitCamera);click('snap',snapshot)
  click('plus',()=>adjust(-1));click('less',()=>adjust(1));click('location',()=>info(closest.id))
- click('jugarParque',()=>{if(active?.ride)jump()});click('act',usar);click('cancelarTrayecto',()=>{if(enCamino()&&active.t>.32){back();proximity()}});click('ropa',()=>{if(started&&!panel&&!mode&&!carrera)album(1)});click('otra',accionesCerca)
+ click('jugarParque',()=>{if(active?.ride)jump()});click('act',usar);click('cancelarTrayecto',()=>{if(enCamino()&&active.t>.32){back();proximity()}});click('otra',accionesCerca)
  $('dialog').onclick=e=>{if(e.target===$('dialog'))close()}
  $('world').onwheel=e=>{if(!panel&&started)adjust(Math.sign(e.deltaY))}
  $('world').oncontextmenu=e=>e.preventDefault()
@@ -3009,7 +2991,6 @@ function inputs(){
   if(e.code==='Space'&&e.target.closest('button'))return
  }
  if(e.target.id==='buscarSitio'&&!['Escape','Tab'].includes(e.code))return
- if(e.code==='Escape'&&document.body.classList.contains('desplegar')){cerrarUtiles();return}
  if(panel==='merienda'&&/^(Digit|Numpad)[1-3]$/.test(e.code)){
   e.preventDefault()
   if(!e.repeat)$('content').querySelector('[data-merienda="'+(Number(e.code.slice(-1))-1)+'"]')?.click()
@@ -3379,7 +3360,7 @@ function tick(delta,skip=false){
   if(active?.ride)ayudaParque(active,prefs,mobile())
   if(!mode&&!equipoN5.activa&&t>now){now=t+.109;proximity()}
   $('helpkeys').hidden=t-early>18||!!carrera||!!active||usadas.has(montada?'bici':'pie')
-  if(!mode&&!skip){etiquetas(camera,p,active||!ground?[]:posibles,near,act);if(t<=noticia)situarPremio()}
+  if(!mode&&!skip){etiquetas(camera,p,active||!ground?[]:posibles,near,act,t);if(t<=noticia)situarPremio()}
  }
  if(active?.retrato)charla.exponer()
  if(!DEBUG||!skip){shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)}
