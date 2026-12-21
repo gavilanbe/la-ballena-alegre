@@ -102,7 +102,7 @@ function imprimir(celda,activo,t=null){
   for(const l of lineas)px=min(px,ajustar(l,px,ancho,900))
   const alto=px*.94,y0=H/2+px*.33-(lineas.length-1)*alto/2-(def.dato?px*.3:0)
   g.font=letra(px,900);lineas.forEach((l,i)=>g.fillText(l,x,y0+i*alto))
-  if(def.dato){g.fillStyle=activo?tintas.chapa:tintas.marino;ajustar(def.dato,H*.21,ancho,800);g.fillText(def.dato,x,y0+px*.82)}
+  if(def.dato){g.fillStyle=activo?tintas.chapa:tintas.marino;ajustar(def.dato,H*.235,ancho,800);g.fillText(def.dato,x+px*.03,y0+px*.86)}
  }else{
   const lado=min(H*(def.lado||.6),W*.8)
   pintarPicto(g,def.picto,W/2-lado/2,H*.075+(H*(def.lado||.6)-lado)/2,lado,op)
@@ -118,6 +118,20 @@ function imprimir(celda,activo,t=null){
   }
  }
  celda.textura.needsUpdate=true
+}
+// Flechas del teclado: de las placas que quedan enfrente en esa dirección, la más cercana
+export function placaVecina(botones,actual,tecla){
+ const vertical=tecla==='ArrowUp'||tecla==='ArrowDown',signo=tecla==='ArrowDown'||tecla==='ArrowRight'?1:-1
+ const tramo=(r,v)=>v?[r.top,r.bottom]:[r.left,r.right],medio=([a,b])=>(a+b)/2
+ const yo=actual.getBoundingClientRect(),ancho=tramo(yo,!vertical)
+ let mejor=actual,d=1e9
+ for(const b of botones){
+  const r=b.getBoundingClientRect(),otro=tramo(r,!vertical),lejos=(medio(tramo(r,vertical))-medio(tramo(yo,vertical)))*signo
+  if(b===actual||lejos<9||Math.min(otro[1],ancho[1])-Math.max(otro[0],ancho[0])<6)continue
+  const c=Math.round(lejos/20)*20+Math.abs(medio(otro)-medio(ancho))*.15
+  if(c<d){d=c;mejor=b}
+ }
+ return mejor
 }
 // filas: [[{id,tipo,picto,texto,dato,ancho}]]  ·  u: lado de una placa en metros
 export function crearCartel({filas,columnas=5,u=.3,pie=1.4,cabecera=null,anisotropia=8,altos=[]}){

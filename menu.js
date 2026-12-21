@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {crearCartel,luzPino} from './cartel3d.js'
+import {crearCartel,luzPino,placaVecina} from './cartel3d.js'
 import {crearPersonaje} from './personaje.js'
 
 // El menú del juego es el cartel de flechas, con Anahí al lado. Todo lo que antes
@@ -7,7 +7,7 @@ import {crearPersonaje} from './personaje.js'
 const {PI,sin,cos,tan,exp,min,max,abs}=Math
 const clamp=(x,a=0,b=1)=>min(b,max(a,x))
 const piezas={
- meta:{tipo:'ancha',picto:'bandera',texto:'',ancho:4.2,lado:.8,pega:.95,cuerpo:.42},
+ meta:{tipo:'ancha',picto:'bandera',texto:'',ancho:4.2,lado:.76,pega:1.14,cuerpo:.42},
  plano:{picto:'plano',texto:'Plano'},cinta:{picto:'cinta',texto:'La cinta'},album:{picto:'album',texto:'Álbum'},chapas:{picto:'chapa',texto:'Chapas'},rutas:{picto:'bici',texto:'Rutas'},
  camara:{picto:'camara',texto:'Cámara'},radio:{picto:'radio',texto:'Radio'},ropa:{picto:'ropa',texto:'Ropa'},luz:{picto:'sol',texto:'Día'},sonido:{picto:'sonido',texto:'Sonido'},
  volver:{picto:'volver',texto:'Volver'},ayuda:{picto:'ayuda',texto:'Ayuda'},ajustes:{picto:'ajustes',texto:'Ajustes'},partida:{picto:'disquete',texto:'Partida'},portada:{picto:'ballena',texto:'Portada'}
@@ -133,19 +133,11 @@ export function crearMenu({renderer,fondo,sonar,quieto,traje,elegir}){
    animar(dt);dibujar();colocar()
   },
   luz(x){tarde=x},
-  // Flechas del teclado: la placa más cercana en esa dirección
+  enfocar(id){botones.get(id)?.focus({preventScroll:true})},
   tecla(k){
-   const paso={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];if(!paso)return false
-   const centro=b=>{const r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}
+   if(!k.startsWith('Arrow'))return false
    const actual=botones.get(cartel.foco||'')
-   if(!actual){botones.get(ultimo||'plano').focus({preventScroll:true});return true}
-   const [x,y]=centro(actual);let mejor=null,d=1e9
-   for(const b of botones.values()){
-    if(b===actual)continue
-    const [u,w]=centro(b),a=(u-x)*paso[0]+(w-y)*paso[1],q=abs((u-x)*paso[1])+abs((w-y)*paso[0])
-    if(a>8&&a+q*2.2<d){d=a+q*2.2;mejor=b}
-   }
-   mejor?.focus({preventScroll:true});return true
+   ;(actual?placaVecina(botones.values(),actual,k):botones.get(ultimo||'plano')).focus({preventScroll:true});return true
   }
  }
 }

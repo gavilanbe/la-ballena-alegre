@@ -21,6 +21,12 @@ require('./banco-prueba.cjs')(async({p,ev,key,wait,assert,sim})=>{
   })
   assert.deepEqual(mal,[],n);await p.screenshot({path:'qa/ui-'+width+'-'+n+'.jpg',quality:92})
  }
+ // En la portada, las flechas recorren el cartel
+ if(!touch){
+  await ev(()=>{for(let i=0;i<3;i++)test.cuadro(1/30,i<2)})
+  await key('ArrowDown');assert.equal(await ev(()=>document.activeElement.id),'start')
+  await key('ArrowDown');assert(await ev(()=>['introMap','tour'].includes(document.activeElement.id)),'flechas en la portada')
+ }
  await tocar('#start');await comprobar('carta');await tocar('#vamos')
  await ev(()=>{test.stop();test.audio.activar(false);test.start(36);test.step(5)})
  // El cartel del menú. Cada placa lleva a un sitio y la flecha vuelve al cartel.
@@ -32,7 +38,14 @@ require('./banco-prueba.cjs')(async({p,ev,key,wait,assert,sim})=>{
   await tocar('[data-ir="'+id+'"]');assert.equal(await panel(),destino);await comprobar('menu-'+id)
   await tocar('#close');assert.equal(await panel(),'menu',id+' vuelve al cartel');await plantado()
  }
- if(!touch){await key('ArrowRight');await key('ArrowDown');assert(await ev(()=>document.activeElement?.dataset.ir))}
+ if(!touch){
+  await key('ArrowRight');await key('ArrowDown');assert(await ev(()=>document.activeElement?.dataset.ir))
+  // Con el teclado se vuelve a la placa por la que se salió
+  for(const id of ['radio','album']){
+   await p.locator('[data-ir="'+id+'"]').focus();await key('Enter');assert.notEqual(await panel(),'menu')
+   await key('Escape');assert.equal(await panel(),'menu',id);assert.equal(await ev(()=>document.activeElement?.dataset.ir),id);await plantado()
+  }
+ }
  await tocar('[data-ir="cinta"]');await comprobar('cinta')
  await tocar('[data-tab="1"]')
  await comprobar('probador')

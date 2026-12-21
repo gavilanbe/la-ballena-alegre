@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {crearCartel,luzPino,estandar,tintas} from './cartel3d.js'
+import {crearCartel,luzPino,placaVecina,estandar,tintas} from './cartel3d.js'
 import {trazos,curva} from './rotulo.js'
 
 // La portada es una escena montada a propósito: Anahí delante, la torre detrás
@@ -127,7 +127,7 @@ export function crearPortada({scene,camera,renderer,floorAt,sonar,quieto}){
  let cartel,rotulo,mata,chorro,vertical=null,forma='',aspecto=0,edad=99,visible=false,listo=false,gotas
  const sitio=new V(182,0,130),origen=new V(188.7,20.45,156.2),desde=new V(),hacia=new V(),q=new T.Quaternion(),ojo={p:new V(),q:new T.Quaternion(),fov:50}
  const mirada={x:0,y:0,tx:0,ty:0},auxiliar=new T.PerspectiveCamera()
- let rumbo=0,parada=false,ultimoFoco=null,sorbo=2.5,puntero=false
+ let rumbo=0,parada=false,ultimoFoco=null,ultimaPlaca='start',sorbo=2.5,puntero=false
  const torre=scene.getObjectByName('Torre · La Ballena Alegre')
  if(torre){torre.updateWorldMatrix(true,false);torre.localToWorld(origen.set(.36,20.5,-2.12))}
 
@@ -247,7 +247,7 @@ export function crearPortada({scene,camera,renderer,floorAt,sonar,quieto}){
   })
   for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{if(visible&&edad>.05&&edad<T0.fin-.6)saltar()},{capture:true})
  }
- function foco(id){if(visible&&cartel?.enfocar(id)&&id&&id!==ultimoFoco)sonar('placa');ultimoFoco=id}
+ function foco(id){if(visible&&cartel?.enfocar(id)&&id&&id!==ultimoFoco)sonar('placa');ultimoFoco=id;if(id)ultimaPlaca=id}
  function saltar(){edad=T0.fin;rotulo.escribir(rotulo.total+9);chorro.visible=false;cartel.asentar();cartel.raiz.position.copy(cartel.base)}
  escuchar()
  return {
@@ -255,6 +255,11 @@ export function crearPortada({scene,camera,renderer,floorAt,sonar,quieto}){
   get viva(){return visible&&(edad<T0.fin+1||puntero)},
   get cartel(){return cartel},get edad(){return edad},
   poner(id,cambios){cartel?.poner(id,cambios)},
+  tecla(k){
+   if(!visible||!k.startsWith('Arrow'))return false
+   const actual=cartel.foco&&$(cartel.foco)
+   ;(actual?placaVecina(ids.map($),actual,k):$(ultimaPlaca)).focus({preventScroll:true});return true
+  },
   mostrar(si,entrada=true){
    if(si===visible)return
    visible=grupo.visible=si;puntero=false

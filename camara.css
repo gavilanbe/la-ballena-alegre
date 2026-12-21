@@ -10,7 +10,7 @@
 #photo #opFoto button{--chapa:#fdfcf5;display:grid;justify-items:center;gap:1px;width:78px;min-height:64px;padding:5px 2px 7px;border-radius:7px;background:var(--chapa);color:var(--negro);box-shadow:var(--relieve);font:800 13px/1 Rotulo,sans-serif;transition:background-color .12s,color .12s}
 #opFoto button>i{display:grid;place-items:center;width:36px;height:36px}
 #aspecto i:before{content:'';width:29px;height:22px;border:4px dashed;border-radius:4px;transition:width .16s,height .16s}
-#aspecto[data-formato='1'] i:before{width:21px;height:28px;border-style:solid}
+#aspecto[data-formato='1'] i:before{width:20px;height:25px;border-style:solid}
 #aspecto[data-formato='2'] i:before{width:33px;height:23px;border-style:solid}
 #photo #opFoto button[aria-pressed=true]{--chapa:var(--azul);color:#fff}
 .disparador{position:absolute;left:50%;bottom:max(38px,env(safe-area-inset-bottom));translate:-50%;z-index:3;display:grid;justify-items:center;gap:14px;max-width:100%}
@@ -116,7 +116,7 @@ body.shooting #toast{bottom:calc(var(--mandosFoto,200px) + 16px)}
  #opFoto{right:max(10px,env(safe-area-inset-right));top:9px;gap:4px;padding:4px}
  #photo #opFoto button{width:62px;min-height:48px;padding:3px 0 5px;font-size:12px}
  #opFoto button>i{width:27px;height:27px}
- #aspecto i{scale:.78}
+ #aspecto i{scale:.78}#aspecto[data-formato='1'] i:before{width:18px;height:22px}
  .disparador{gap:8px;bottom:26px}
  #photobar{width:360px;grid-template-columns:1fr 78px 1fr;padding:5px}
  #photo #photobar button:not(#snap){height:40px;font-size:15px}

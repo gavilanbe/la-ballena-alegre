@@ -299,11 +299,11 @@ function collect(id,junto=false){
 let limpiarRadio
 function abrirMusica(){
  if(panel==='radio')return close()
- limpiarRadio=abrirRadio({audio,temas,sheet,cerrar:close})
+ limpiarRadio=abrirRadio({audio,temas,sheet,cerrar:volverAtras})
  audio.radio(true)
 }
 function anularZ(){clearTimeout(pulsoZ);pulsoZ=0}
-let quitarProbador,quitarBici,menu,fondo,vieneDelMenu=false
+let quitarProbador,quitarBici,menu,fondo,vieneDelMenu=false,conTeclas=false
 function close(silencio=false){
  quitarProbador?.();quitarProbador=null;quitarBici?.();quitarBici=null;quitarRutas?.()
  mapUI?.destroy?.()
@@ -331,10 +331,12 @@ const elMenu=()=>{
   luz:{picto:luz,texto:dusk?'Tarde':'Día'},sonido:{picto:prefs.sound?'sonido':'mudo',texto:prefs.sound?'Sonido':'Silencio'}
  }
 }
-function abrirMenu(){
+function abrirMenu(desde){
  if(!started||mode||carrera||tour>=0)return
  velar(panel);close(true);audio.pararBici();panel=document.body.dataset.panel='menu';vieneDelMenu=false
  resize();menu.abrir(elMenu(),dusk);audio.fx('chapa')
+ // Con el teclado, el menú recuerda la placa por la que se salió
+ if(desde&&conTeclas)menu.enfocar(desde)
  menu.fotograma(0,.001)
 }
 const destinos={
@@ -350,7 +352,7 @@ function elegirEnMenu(id){
   // La luz cambia también detrás del cartel
   day=dusk;updateWorld(t,0,day,p,prefs.eco);fondo.capturar(scene,camera);return
  }
- const ir=()=>{if(panel!=='menu')return;destinos[id]();if(panel&&panel!=='menu')vieneDelMenu=true}
+ const ir=()=>{if(panel!=='menu')return;destinos[id]();if(panel&&panel!=='menu')vieneDelMenu=id}
  if(prefs.quieto||DEBUG&&location.search.includes('still'))ir()
  else setTimeout(ir,85)
 }
@@ -367,7 +369,7 @@ function sheet(id,html,wide=false){
 let atras=null
 function volverAtras(){
  if(atras){const f=atras;atras=null;f()}
- else if(vieneDelMenu&&panel!=='menu')abrirMenu()
+ else if(vieneDelMenu&&panel!=='menu')abrirMenu(vieneDelMenu)
  else close()
 }
 function resetActions(){
@@ -3066,7 +3068,9 @@ function inputs(){
  $('world').onwheel=e=>{if(!panel&&started)adjust(Math.sign(e.deltaY))}
  $('world').oncontextmenu=e=>e.preventDefault()
  const fisicas=new Map()
+ addEventListener('pointerdown',()=>{conTeclas=false},true)
  addEventListener('keydown',e=>{
+ conTeclas=true
  if(e.ctrlKey||e.altKey||e.metaKey)return
  if(active?.deporte&&!panel){partidos.tecla(e);return}
  if(panel==='album'&&!e.repeat){
@@ -3096,7 +3100,7 @@ function inputs(){
    return
  }
  if(panel&&e.code==='Tab'&&panel!=='comparar'){
-  const b=[...$('sheet').querySelectorAll('button:not(:disabled),input,select,summary,[tabindex="0"]')].filter(o=>o.getClientRects().length)
+  const b=[...$('sheet').querySelectorAll('button:not(:disabled),input,select,summary,[tabindex="0"]'),...$('secciones').querySelectorAll('button')].filter(o=>o.getClientRects().length)
   if(b.length){
    const i=b.indexOf(document.activeElement)
    e.preventDefault();b[i<0?(e.shiftKey?b.length-1:0):(i+(e.shiftKey?-1:1)+b.length)%b.length]?.focus()
@@ -3146,6 +3150,7 @@ function inputs(){
   return
  }
  if(panel){if(k==='KeyJ'&&(panel==='album'||panel==='pieza'||panel==='estudio')||k==='KeyM'&&panel==='map'||k==='KeyI'&&panel==='info')close();return}
+ if(!started&&entrada.tecla(k))return
  if(!mode&&k==='KeyF'){comparar();return}
  if(k==='KeyB')sound()
  if(k==='KeyK'){prefs.stats=!prefs.stats;ritmo.mostrar();save()}
