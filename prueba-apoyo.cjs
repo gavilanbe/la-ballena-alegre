@@ -102,9 +102,9 @@ require('./banco-prueba.cjs')(async({start,ev,assert,p,key})=>{
  const pausa=await ev(()=>{
   const t=test,p=t.player.root.position,origen=p.clone()
   t.setKeys({KeyW:true});t.sim(300,1/30)
-  return [origen.distanceTo(p),document.getElementById('dialog').dataset.panel]
+  return [origen.distanceTo(p),document.body.dataset.panel]
  })
- assert.deepEqual(pausa,[0,'help']);await p.locator('#resume').click()
+ assert.deepEqual(pausa,[0,'menu']);await key('Escape')
  await p.keyboard.down('w')
  const avance=await ev(()=>{const t=test,p=t.player.root.position,x=p.clone();t.sim(60,1/60);return p.distanceTo(x)})
  await p.keyboard.up('w');assert(avance>1.55)

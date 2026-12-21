@@ -356,9 +356,9 @@ function elegirEnMenu(id){
 }
 function sheet(id,html,wide=false){
  const previo=panel,d=$('dialog')
- const altura=previo==='album'&&id==='album'?$('content').querySelector('.vitrina')?.scrollTop||0:0,misma=d.dataset.tab===String(pagina)
+ const altura=previo==='album'&&id==='album'?$('content').querySelector('.vitrina')?.scrollTop||0:0,misma=d.dataset.pagina===String(pagina)
  velar(previo);close(true);audio?.pararBici();panel=document.body.dataset.panel=id;fondo?.pintar()
- d.dataset.panel=id;d.dataset.tab=id==='album'?pagina:'';$('sheet').classList.toggle('wide',wide);$('content').innerHTML=html;d.hidden=false;atras=null
+ d.dataset.panel=id;d.dataset.pagina=id==='album'?pagina:'';$('sheet').classList.toggle('wide',wide);$('content').innerHTML=html;d.hidden=false;atras=null
  vestirPanel(id,{tab:pagina,previo,quieto:!!prefs.quieto||movimientoSistema.matches});cuaderno(id);$('content').scrollTop=0
  if(altura&&misma)$('content').querySelector('.vitrina').scrollTop=altura
  if(started&&id!=='radio'&&id!=='final')audio.fx(id==='album'?(previo==='album'?'broche':'cremallera'):id==='map'?'plegar':'open')
@@ -496,7 +496,7 @@ function atlasPanel(id=closest.id){
  const sitios=prefs.sitios
  let pin=null
  const distancia=(x,z)=>started?Math.round(hypot(x-p.x,z-p.z))+' m':''
- const rotular=(arte,nombre,dato)=>{$('mapName').innerHTML=`<div class="arte">${arte}</div><div class="letrero"><h3><strong>${nombre}</strong></h3>${dato?'<span>'+dato+'</span>':''}</div>`;enfocarFicha()}
+ const rotular=(arte,nombre,dato,extra='')=>{$('mapName').innerHTML=`<div class="arte">${arte}</div><div class="letrero"><h3><strong>${nombre}</strong></h3>${dato?'<span>'+dato+'</span>':''}</div>${extra}`;enfocarFicha()}
  const irA=(dibujo,texto)=>{$('go').innerHTML=`<i>${picto(dibujo)}</i><span>${texto}</span>`}
  function choose(n){
   resaltar(null)
@@ -507,7 +507,7 @@ function atlasPanel(id=closest.id){
    b.setAttribute('aria-pressed',String(on))
    if(on&&!b.hidden){let q=b.parentElement;if(b.offsetTop-q.offsetTop<q.scrollTop||b.offsetTop-q.offsetTop+b.offsetHeight>q.scrollTop+q.clientHeight)q.scrollTop=b.offsetTop-q.offsetTop-q.clientHeight*.35}
   }
-  rotular(vistaLugar(n)+'<button id="guardarSitio">'+picto('corazon')+'</button>',here(n).title,distancia(here(n).x,here(n).z))
+  rotular(vistaLugar(n),here(n).title,distancia(here(n).x,here(n).z),'<button id="guardarSitio">'+picto('corazon')+'</button>')
   const boton=$('guardarSitio')
   function marcar(){
    const guardado=sitios.includes(n)

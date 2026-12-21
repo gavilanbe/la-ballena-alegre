@@ -58,7 +58,7 @@ require('./banco-prueba.cjs')(async({p,ev,key,click,start,sim,assert})=>{
   }
  })
  const escena=async k=>{
-  await key('j');await click('[data-tab="4"]');await click('#misHistorias')
+  await key('j');await click('[data-tab="4"]');await click('#verFila')
   await click('[data-amigo="'+k+'"]');await sim(21)
   assert.equal(await ev(()=>test.proxima()?.historia),k)
   await key('e')
@@ -124,12 +124,12 @@ require('./banco-prueba.cjs')(async({p,ev,key,click,start,sim,assert})=>{
  for(const width of [1280,390,320,844]){
   await p.setViewportSize({width,height:width===844?390:800})
   for(const nombre of ['calma','risa','curiosa','atenta','asombro','orgullo','nostalgia','sonrisa']){
-   if(nombre==='curiosa'||nombre==='sonrisa')await click('#masGestos')
    const sel='[data-gesto="'+nombre+'"]'
    await click(sel);await ev(()=>test.sim(31,1/60))
    assert.equal(await p.getAttribute(sel,'aria-pressed'),'true')
+   // En pantallas estrechas la tira se desliza: la cara elegida queda a la vista
    const ok=await ev(()=>[...document.querySelectorAll('#gestos button:not([hidden])')].every(b=>{
-    const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+.5&&b.scrollWidth<=b.clientWidth+1
+    const r=b.getBoundingClientRect();return b.scrollWidth<=b.clientWidth+1&&(b.getAttribute('aria-pressed')!=='true'||r.left>=0&&r.right<=innerWidth+.5)
    }))
    assert(ok,width+' · '+nombre)
    gestos[nombre]=await ev(()=>retrato())

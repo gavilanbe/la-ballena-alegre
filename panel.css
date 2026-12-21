@@ -243,6 +243,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:24px;border:4px solid var(
 #credit{position:absolute;left:14px;bottom:14px;padding:5px 10px;border-radius:6px;background:#14171bd1;color:#fff;font:700 13px/1.2 Letra,sans-serif}
 .diarioMapa{overflow:hidden}
 .diarioMapa .arte{height:min(168px,20vh)}
+#mapName{position:relative}
 #guardarSitio{position:absolute;right:10px;top:10px;width:44px;height:44px;padding:8px;border-radius:9px;background:#fdfcf5;color:#a9a594;--chapa:#fdfcf5;box-shadow:0 0 0 3.5px var(--amarillo),0 4px 9px #0a1a2b66}
 #guardarSitio[aria-pressed=true]{color:var(--rojo)}
 .diarioMapa .letrero{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-top:12px}
@@ -387,7 +388,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:24px;border:4px solid var(
  .vitrina.map{flex:1 1 50%}
  .diarioMapa{display:flex;flex:1 1 50%;max-height:52%}
  .diarioMapa .arte{display:none}
- .diarioMapa .letrero{padding:12px 15px 0}
+ #mapName{display:flex;align-items:center;gap:10px;padding:9px 13px 0 15px}
+ .diarioMapa .letrero{flex:1;min-width:0;align-items:center;padding:0}
+ #guardarSitio{position:static;flex:none;box-shadow:0 0 0 2.5px var(--linea)}
  #content .diarioMapa>.mapactions{padding:9px 13px 11px}
  .buscaLugar{margin:10px 13px 7px;height:40px}
  .filtrosLugar{margin:0 13px 7px}
@@ -468,6 +471,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:24px;border:4px solid var(
  .atlas{grid-template-columns:minmax(0,1fr) 288px}
  .diarioMapa{overflow:auto}
  .diarioMapa .arte{display:none}
+ #mapName{display:flex;align-items:center;gap:8px;padding:8px 12px 0}
+ .diarioMapa .letrero{flex:1;min-width:0;align-items:center;padding:0}
+ #guardarSitio{position:static;flex:none;box-shadow:0 0 0 2.5px var(--linea)}
  #content .diarioMapa>.mapactions{padding:8px 12px 10px;gap:6px}
  .mapactions :is(.primary,.cream){padding-inline:5px;font-size:15px}
  .mapactions :is(.primary,.cream)>i{display:none}

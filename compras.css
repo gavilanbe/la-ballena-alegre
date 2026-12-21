@@ -112,12 +112,13 @@
  .notaSuper li{gap:7px;font-size:22px}.notaSuper li:before{width:15px;height:15px}
  .tienda.deLista{grid-template-rows:auto minmax(0,1fr);padding-top:22px}
  .deLista .notaSuper ul{display:grid;gap:4px}
- .cab .recadosSuper i{width:26px}
+ .cab .recadosSuper i{width:min(26px,6vw)}
+ .mostradorCaja{margin:0 -17px}
  .pasillos{gap:9px;align-content:start}
  .pasillos button{height:min(146px,17.3vh)}
  .pasillos b{font-size:15px;padding:6px 2px 8px}
  .cestaSuper{margin:0 -17px -20px}
- .huecos{gap:4px;height:62px;padding:0 15px}.huecos>*{height:62px}
+ .huecos{gap:4px;height:62px;padding:0 15px}.huecos>*{flex:1 1 0;min-width:0;height:62px}
  .huecos .recorte{width:56px;margin-bottom:-12px}.huecos>i:after{width:40px;height:28px}
  .frente{padding:25px 15px 17px;gap:9px}
  .frente>b{padding:9px 10px 11px;font-size:20px}

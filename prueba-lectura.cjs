@@ -6,9 +6,9 @@ require('./banco-prueba.cjs')(async({start,ev,p,key,assert})=>{
  await start()
  const boton=(s,k)=>touch?p.tap(s):k?key(k):p.click(s)
  assert(await ev(()=>test.prefs.quieto))
- await boton('#more','Escape');await boton('#masOpciones')
+ await boton('#more','Escape');await ev(()=>test.cuadroMenu(1/30,60));await boton('[data-ir=ajustes]')
  assert(await p.locator('[data-pref=quieto]').isChecked())
- await boton('[data-pref=grande]');await boton('#ajVolver');await boton('#resume')
+ await boton('[data-pref=grande]');await boton('#close');await ev(()=>test.cuadroMenu(1/30,60));await boton('[data-ir=volver]')
  const marca=await ev(()=>JSON.parse(localStorage.getItem('laBallena.verano.5')))
  assert(marca.grande&&marca.quieto)
  const errores=[]

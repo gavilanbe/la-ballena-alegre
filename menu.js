@@ -57,7 +57,7 @@ export function crearMenu({renderer,fondo,sonar,quieto,traje,elegir}){
  }
  function crearBotones(){
   for(const id of Object.keys(piezas)){
-   const b=document.createElement('button');b.dataset.ir=id;nav.append(b);botones.set(id,b)
+   const b=document.createElement('button');b.dataset.ir=id;b.textContent=piezas[id].texto||'';nav.append(b);botones.set(id,b)
    b.onpointerenter=e=>{if(e.pointerType!=='touch')foco(id)}
    b.onpointerleave=()=>{if(document.activeElement!==b)foco(null)}
    b.onfocus=()=>foco(id)

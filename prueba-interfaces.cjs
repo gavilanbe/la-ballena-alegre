@@ -3,26 +3,43 @@ const touch=process.argv.includes('--tactil'),reducir=process.argv.includes('--q
 const width=touch?390:1440,height=touch?844:900
 require('./banco-prueba.cjs')(async({p,ev,key,wait,assert,sim})=>{
  const tocar=s=>touch?p.tap(s):p.click(s)
+ const panel=()=>ev(()=>document.body.dataset.panel||'')
  const comprobar=async n=>{
-  await wait(reducir?140:520)
-  const [recorte,anchura]=await ev(()=>{
-   const c=document.querySelector('#paginas')||document.querySelector('#content')
-   return [c.scrollWidth-c.clientWidth,innerWidth]
+  await wait(reducir?140:460)
+  const mal=await ev(()=>{
+   const c=document.querySelector('#content'),fallos=[]
+   if(!document.querySelector('#dialog').hidden){
+    if(c.scrollWidth-c.clientWidth>4)fallos.push('ancho '+(c.scrollWidth-c.clientWidth))
+    // La flecha, el título y las secciones se ven siempre enteros
+    for(const e of document.querySelectorAll('#close,#content .cab h2,#secciones:not([hidden]) button')){
+     const r=e.getBoundingClientRect()
+     if(r.left<-.5||r.top<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5||e.scrollWidth-e.clientWidth>2)fallos.push(e.textContent.trim()||e.id)
+    }
+   }
+   if(document.documentElement.scrollWidth>innerWidth)fallos.push('página')
+   return fallos
   })
-  assert(recorte<5,n+' · exceso horizontal '+recorte+' en '+anchura)
-  await p.screenshot({path:'qa/ui-'+width+'-'+n+'.jpg',quality:92})
+  assert.deepEqual(mal,[],n);await p.screenshot({path:'qa/ui-'+width+'-'+n+'.jpg',quality:92})
  }
  await tocar('#start');await comprobar('carta');await tocar('#vamos')
  await ev(()=>{test.stop();test.audio.activar(false);test.start(36);test.step(5)})
- if(touch)await tocar('#album');else await key('j')
- await comprobar('mochila')
- if(touch){await tocar('#verLona');await comprobar('lona')}
+ // El cartel del menú. Cada placa lleva a un sitio y la flecha vuelve al cartel.
+ const plantado=()=>ev(()=>test.cuadroMenu(1/30,60))
+ await tocar('#more');assert.equal(await panel(),'menu');await plantado();await comprobar('menu')
+ const placas=await ev(()=>[...document.querySelectorAll('#menu [data-ir]')].map(b=>{const r=b.getBoundingClientRect();return {id:b.dataset.ir,texto:b.textContent,ok:r.width>=44&&r.height>=40&&r.left>=0&&r.top>=0&&r.right<=innerWidth+.5&&r.bottom<=innerHeight+.5}}))
+ assert(placas.length>=15&&placas.every(q=>q.ok&&q.texto),JSON.stringify(placas))
+ for(const [id,destino] of [['ajustes','ajustes'],['ayuda','help'],['partida','partida'],['radio','radio'],['rutas','album'],['plano','map']]){
+  await tocar('[data-ir="'+id+'"]');assert.equal(await panel(),destino);await comprobar('menu-'+id)
+  await tocar('#close');assert.equal(await panel(),'menu',id+' vuelve al cartel');await plantado()
+ }
+ if(!touch){await key('ArrowRight');await key('ArrowDown');assert(await ev(()=>document.activeElement?.dataset.ir))}
+ await tocar('[data-ir="cinta"]');await comprobar('cinta')
  await tocar('[data-tab="1"]')
  await comprobar('probador')
  await tocar('#estiloEquipo [data-look="blusa"]')
  await tocar('#estiloEquipo [data-look="sombrero"]')
  assert(await ev(()=>test.prefs.blusa&&test.prefs.sombrero))
- await tocar('#gestoAnahi');await comprobar('sombrero')
+ await comprobar('sombrero')
  const visor=await p.locator('#maniqui').boundingBox()
  const x=visor.x+visor.width/2,y=visor.y+visor.height/2
  await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+132,y,{steps:7});await p.mouse.up()
@@ -32,18 +49,20 @@ require('./banco-prueba.cjs')(async({p,ev,key,wait,assert,sim})=>{
  assert(await ev(()=>test.get().banador))
  await tocar('#deshacerLook')
  assert(await ev(()=>!test.get().banador&&!test.prefs.blusa&&!test.prefs.sombrero))
- await tocar('#listoAnahi');await sim()
+ // Una pulsación fuera del tablero devuelve al juego, sin pasar por el cartel
+ if(!touch){await p.mouse.click(12,height-12);assert.equal(await panel(),'')}
+ else await key('Escape').then(()=>key('Escape'))
+ await sim();assert.equal(await panel(),'')
  await key('t');assert(await ev(()=>test.get().banador));await key('t')
- await tocar('#bandeja');await comprobar('utiles')
- await tocar('#ropa');await tocar('#verAnahi');await sim()
+ await key('j');await tocar('[data-tab="1"]');await tocar('#verAnahi');await sim()
  assert.equal(await ev(()=>test.get().mode),2);await comprobar('retrato')
  assert.equal(await ev(()=>[...document.querySelectorAll('#estiloFoto .recorte')].filter(o=>o.offsetWidth).length),2)
- await tocar('#masGestos');await tocar('[data-gesto="asombro"]')
+ await tocar('[data-gesto="asombro"]')
  await sim();await comprobar('gestos')
  await key('Escape');await sim()
- await tocar('#album');await tocar('[data-obj="t03"]');await comprobar('tesoro')
- await tocar('#volverBolsa');await tocar('[data-tab="2"]')
+ await key('j');await tocar('[data-tab="2"]')
  assert.equal(await p.locator('.chapas button').count(),28)
+ await tocar('[data-obj="t03"]');await comprobar('tesoro')
  await tocar('[data-tab="3"]');await comprobar('rutas')
  await tocar('[data-tab="4"]');await comprobar('album')
  await tocar('#planoBolsa');await comprobar('plano')
@@ -80,7 +99,7 @@ require('./banco-prueba.cjs')(async({p,ev,key,wait,assert,sim})=>{
  await tocar('#centrarme');await tocar('#verPlano')
  await p.fill('#buscarSitio','n5');await tocar('[data-spot="20"]')
  await tocar('#parcelas');await tocar('[data-calle="N4"]');await comprobar('parcelas')
- assert.equal(await ev(()=>document.querySelector('#go').innerText),'Entrar en N4')
+ assert.equal(await ev(()=>document.querySelector('#go').innerText.trim()),'Entrar en N4')
  await tocar('#toggle');await wait(290);await comprobar('vuelo')
  await tocar('#toggle');await tocar('#parcelas')
  await tocar('[data-spot="36"]');await tocar('#go');await sim()
@@ -97,5 +116,5 @@ require('./banco-prueba.cjs')(async({p,ev,key,wait,assert,sim})=>{
  await key('m');await comprobar('plano2')
  await key('Escape')
  assert(await ev(()=>document.getElementById('dialog').hidden))
- console.log(width,'OK · mochila, seis bolsillos, giro, ropa, deshacer, retrato, cambio rápido, filtros, zoom, calles y viaje')
+ console.log(width,'OK · cartel, vuelta atrás, seis secciones, giro, ropa, deshacer, retrato, filtros, zoom, calles y viaje')
 },{width,height,touch,semilla:2005,reducir}).catch(e=>{console.error(e);process.exitCode=1})

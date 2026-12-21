@@ -27,18 +27,16 @@ require('node:fs').mkdirSync('mini',{recursive:true})
      await clic(sel);await p.waitForTimeout(410);await foto(gesto)
      assert.equal(await p.getAttribute(sel,'aria-pressed'),'true')
     }
-    await clic('#masGestos')
     for(const gesto of ['curiosa','atenta','asombro','orgullo','nostalgia']){
      const sel='[data-gesto="'+gesto+'"]'
      await clic(sel);await p.waitForTimeout(393);await foto(gesto)
      assert.equal(await p.getAttribute(sel,'aria-pressed'),'true')
     }
-    await clic('#masGestos')
     await clic('[data-gesto="sonrisa"]')
     await clic('#estiloFoto [data-look="blusa"]');await clic('#estiloFoto [data-look="sombrero"]')
     await foto('ropa')
     await clic('#exitPhoto')
-    if(touch)await p.tap('#album')
+    if(touch){await p.tap('#more');await p.tap('[data-ir="ropa"]')}
     else await p.keyboard.press('j')
     await clic('[data-tab="1"]')
     await p.locator('#estiloEquipo').waitFor()
@@ -51,7 +49,7 @@ require('node:fs').mkdirSync('mini',{recursive:true})
     await clic('#estiloFoto [data-look="blusa"]');await clic('#estiloFoto [data-look="sombrero"]')
     await prueba('Foto',false)
     assert.deepEqual(errores,[])
-    console.log(width,height,'OK · Retrato, dos páginas de gestos, prendas, mochila, recarga')
+    console.log(width,height,'OK · Retrato, diez caras, prendas, probador, recarga')
    }catch(e){await foto('error');throw e}
    finally{await p.close()}
   }

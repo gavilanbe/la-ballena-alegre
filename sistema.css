@@ -161,7 +161,7 @@ a.cream{color:var(--negro)!important;text-decoration:none}
 .estante :is(button,.hueco):after{content:'';position:absolute;left:var(--i,-9px);right:var(--d,-9px);bottom:12px;height:15px;background:linear-gradient(#e6bd87 0 3px,#8b5f35 3px);box-shadow:0 7px 9px #3d240e73}
 .estante .casete{position:relative;z-index:1;rotate:0deg;filter:drop-shadow(0 4px 3px #3d240e80);transition:translate .16s}
 .estante b{position:absolute;z-index:2;bottom:0;max-width:100%;padding:6px 11px 7px;border-radius:5px;background:#fdfcf5;box-shadow:0 2px 4px #3d240e80;font:800 16px/1 Rotulo,sans-serif;white-space:nowrap}
-.estante em{position:absolute;z-index:2;right:2px;top:-7px;min-width:30px;padding:5px 9px 6px;border-radius:7px;background:var(--rojo);color:#fff;--chapa:var(--rojo);font:800 14px/1 Rotulo,sans-serif}
+.estante em{position:absolute;z-index:2;right:-3px;bottom:29px;min-width:30px;padding:5px 9px 6px;border-radius:7px;background:var(--rojo);color:#fff;--chapa:var(--rojo);font:800 14px/1 Rotulo,sans-serif}
 .estante em .picto{width:20px;height:20px}
 @media(hover:hover){.estante button:hover :is(.casete,i){translate:0 -5px}}
 .estante button[aria-pressed=true] b{background:var(--azul);color:#fff}

@@ -61,7 +61,7 @@ require('./banco-prueba.cjs')(async({p,ev,sim,key,assert})=>{
  }
  await viaje(40);await clic('#act');await sim(62);await key('Space');await sim(38)
  assert(!await ev(()=>test.accion()))
- await clic('#location');await foto('ficha')
+ await clic('#location');await ev(()=>{for(const d of document.querySelectorAll('#content details'))d.open=true});await foto('ficha')
  assert((await p.locator('#content').innerText()).includes('cuatro idiomas'))
  await key('Escape')
  await pose(162.5,224.58,-1.99);await foto('calle')

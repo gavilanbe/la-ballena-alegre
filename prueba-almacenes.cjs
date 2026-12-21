@@ -34,13 +34,17 @@ require('./banco-prueba.cjs')(async({p,ev,sim,key,assert})=>{
   assert.equal(await ev(()=>test.get().closest),id)
   await clic(boton)
   await p.locator('#content .apunte').waitFor()
+  // Cómo se ha reconstruido va plegado
+  await ev(()=>{for(const d of document.querySelectorAll('#content details'))d.open=true})
   assert((await p.locator('#content').innerText()).includes(pista))
   await foto('ficha-'+pista.split(' ')[0])
  }
  await leer('El edificio de mahones','foto 152','#act')
  await clic('#cotejar');await foto('foto152')
  assert.equal(await p.locator('#which').inputValue(),'152')
- await key('Escape');await sim(4);await clic('#location')
+ // Escape vuelve primero a la ficha y después al paseo
+ await key('Escape');await p.locator('#cotejar').waitFor();await key('Escape')
+ await sim(4);await clic('#location')
  await clic('[data-patio="42"]');await sim(21);await foto('bovedas')
  await leer('Almacenes','figura 86','#act')
  await clic('[data-patio="40"]');await sim(21);await foto('lavado')
