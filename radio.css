@@ -1,295 +1,95 @@
-/* Carcasa, programa de la cinta y mandos. Fuera de la radio no se altera el diálogo. */
-#sheet.radioabierta{max-width:min(936px,96vw);padding:0;
- background:linear-gradient(155deg,#237f80 0,#166468 56%,#125457);
- color:#fff5da;border:3px solid #103e48;border-radius:32px;
- box-shadow:inset 0 3px #8cdacb,inset 0 -7px #0e4b54,inset 4px 0 #53aa9b,inset -4px 0 #10535b,0 6px 0 #0b343f,0 15px 40px #06293185;}
-#sheet.radioabierta #close{right:21px;top:21px;width:42px;height:42px;color:#153d4b;
- box-shadow:inset 0 2px #fff9eb,0 3px 0 #9c946f,0 4px 0 #0b444b;
- background:#fff1ce;border:1px solid #fef8e7}
-#sheet.radioabierta #close:hover{background:#ffdfa3}
-#sheet.radioabierta #close:active{box-shadow:inset 0 2px #fff9eb,0 1px 0 #9c946f}
-#sheet.radioabierta #content{max-height:min(93dvh,calc(100dvh - 26px));padding:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b3d9bd #13525b}
-#radioballena{--crema:#fff4d3;--tinta:#173e4a;--dorado:#ffcc55;--ranura:#0b3645;
- --radio:17px;--hueco:20px;--margen:24px;
- font:800 16px/1.26 Nunito,Arial,sans-serif;
- padding:20px var(--margen) 27px;
- color:var(--crema);touch-action:pan-y;}
-#radioballena button{font:inherit;position:relative;touch-action:manipulation}
-#radioballena button:hover{transform:none}
-#radioballena button:disabled{opacity:.72;cursor:progress}
-#radioballena button:focus-visible,#radioballena input:focus-visible{outline:3px solid #ffb53d;outline-offset:3px;z-index:1}
-#radioballena .raico{height:22px;width:22px;display:block;flex:none}
-#radioballena .raestado{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#radioballena .racabeza{display:flex;align-items:center;gap:12px;padding:0 49px 0 0;margin:0 0 16px;min-height:48px}
-#radioballena .ramarca{width:72px;flex-shrink:0;transform:rotate(-6deg);filter:drop-shadow(0 2px #073f47)}
-#radioballena .ralogo{flex-shrink:0}
-#radioballena #ranombre{font:34px/.96 Lilita,Arial,sans-serif;letter-spacing:-.02em;color:var(--crema);padding:0;outline:0;text-shadow:0 2px 0 #0d4250}
-#radioballena #ranombre span{color:var(--dorado)}
-#radioballena .racredito{margin-top:5px;font-size:12px;letter-spacing:.025em;color:#e3f8df}
-#radioballena .rarejilla{height:30px;flex:auto;
- background:radial-gradient(circle,#0c4650 28%,transparent 35%) 0 0/10px 10px,
- radial-gradient(circle,#46968b 35%,transparent 42%) 0 1px/10px 10px;
- background-repeat:round;opacity:.85;margin:0 16px}
-#radioballena .ramaster,#radioballena .razona{border:1px solid #123b45;border-radius:12px;
- box-shadow:0 3px #0d4148,inset 0 2px #ffffff38;
- background:#1b5960;font-size:14px;min-height:44px;gap:7px;padding:0 13px}
-#radioballena .ramaster{border-radius:24px;margin-left:auto;min-width:125px}
-#radioballena .ramaster .raico:nth-child(2),#radioballena.ramudo .ramaster .raico:first-child{display:none}
-#radioballena.ramudo .ramaster .raico:nth-child(2){display:block}
-#radioballena .raluz{width:10px;height:10px;display:inline-block;border-radius:50%;background:#102f3a;box-shadow:inset 0 2px 2px #0005,0 1px #ffffff4a;flex:none}
-#radioballena [aria-pressed=true] .raluz{background:#ffe488;box-shadow:inset 0 1px #fff6cf,0 0 6px #ffcd56b3}
-#radioballena :is(.ramaster,.razona):hover{background:#11636b}
-#radioballena :is(.ramaster,.razona):active{transform:translateY(2px);box-shadow:inset 0 3px #123d48,0 1px #0e535b}
-#radioballena .racuerpo{display:grid;grid-template-columns:1.04fr 1fr;grid-template-areas:'reproductor cinta' 'mezcla mezcla';
- gap:var(--hueco);align-items:stretch}
-#radioballena .radeck{display:flex;flex-direction:column;grid-area:reproductor;
- min-width:0;border:2px solid #0a3742;
- border-radius:var(--radio);padding:10px 12px 15px;gap:6px;
- background:linear-gradient(145deg,#133f49,#10303e 85%);box-shadow:0 2px 0 #55a498,inset 0 4px 6px #0004}
-#radioballena .rabandeja{display:flex;align-items:center;justify-content:center;gap:8px;
- border:1px solid #0b2d38;border-radius:13px;
- background:linear-gradient(#071e29,#0d333c);
- box-shadow:0 1px #51807b,inset 0 4px 9px #041e27;
- padding:8px 7px 10px}
-#radioballena .rabandeja>i{flex:1;align-self:stretch;min-width:6px;
- border-radius:6px;margin-block:7%;
- background:repeating-linear-gradient(180deg,#1d434a 0 2px,#15353f 2px 5px,#091f29 5px 8px)}
-#radioballena .raarte{flex:none;display:block;width:min(92%,max(286px,49vh));
- filter:drop-shadow(0 3px #060f19)}
-#radioballena .rapantalla{padding:7px 4px 0;min-width:0;flex:auto;display:flex;flex-direction:column;justify-content:center}
-#radioballena .rapista{display:flex;align-items:center;gap:12px}
-#radioballena .ranum{min-width:55px;display:grid;place-items:center;align-self:stretch;
- border-radius:8px;color:#ffdd77;
- background:repeating-linear-gradient(#081d28 0 2px,#0b2530 2px 4px);
- box-shadow:inset 0 3px 3px #04191d,0 1px 0 #365e64;
- font:800 30px/.95 "Courier New",monospace;letter-spacing:1px;
- text-shadow:0 0 8px #fbc45455}
-#radioballena .raficha{min-width:0}
-#radioballena .ratema{font:25px/1.06 Lilita,Arial,sans-serif;letter-spacing:-.012em;overflow-wrap:anywhere;text-wrap:pretty}
-#radioballena .radetalles{margin-top:3px;font-size:13px;color:#a6e2d5}
-#radioballena.ramudo .radetalles,#radioballena.racargando .radetalles{color:#ffdc89}
-#radioballena .ratiempo{display:flex;gap:10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums;margin:3px 0 0}
-#radioballena .ratiempo span{min-width:32px}
-#radioballena .rafin{text-align:right}
-#radioballena input[type=range]{min-width:0;width:100%;height:34px;margin:0;cursor:grab;
- appearance:none;-webkit-appearance:none;background:transparent;
- accent-color:#ffc550;touch-action:pan-y;color:var(--dorado);border-radius:8px;
- --fill:var(--dorado);--rest:#43616b;--pos:0%;
- --rail:linear-gradient(to right,var(--fill) var(--pos),var(--rest) var(--pos));
- --perilla:17px;--alto:17px;--borde:50%;--boton:var(--crema);
- --sombra:0 0 0 2px #152f3b,0 2px 0 #081b29;}
-#radioballena input[type=range]:disabled{opacity:.6;cursor:default}
-#radioballena input[type=range]:active{cursor:grabbing}
-#radioballena input[type=range]::-webkit-slider-runnable-track{border-radius:8px;height:6px;background:var(--rail);box-shadow:inset 0 1px 2px #05213240}
-#radioballena input[type=range]::-moz-range-track{border-radius:8px;height:6px;background:var(--rail);box-shadow:inset 0 1px 2px #05213240}
-#radioballena input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
- width:var(--perilla);height:var(--alto);margin-top:calc(3px - var(--alto) / 2);
- background:var(--boton);border:0;border-radius:var(--borde);box-shadow:var(--sombra)}
-#radioballena input[type=range]::-moz-range-thumb{width:var(--perilla);height:var(--alto);
- background:var(--boton);border:0;border-radius:var(--borde);box-shadow:var(--sombra)}
-#radioballena .ratransporte{display:flex;align-items:stretch;gap:10px}
-#radioballena .rateclas{flex:auto;
- display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:4px}
-#radioballena .rateclas button{min-height:46px;color:#153b48;
- background:linear-gradient(#fff5d5 73%,#f7e5b3);
- box-shadow:inset 0 2px #fffdf5,0 4px #b1a67d,0 6px #061e29;
- border-radius:6px;min-width:42px}
-#radioballena .rateclas button:first-child{border-radius:11px 6px 6px 11px}
-#radioballena .rateclas button:last-child{border-radius:6px 11px 11px 6px}
-#radioballena .rateclas button[data-accion=tocar]{background:linear-gradient(#ffda72,#ffbe42);
- box-shadow:inset 0 2px #fff3a7,0 4px #c38036,0 6px #061e29}
-#radioballena .rateclas button[data-accion=tocar] .raico{width:24px;height:24px}
-#radioballena .rateclas button[data-accion=tocar] .raico+svg,#radioballena.rasuena .rateclas button[data-accion=tocar] .raico:first-child{display:none}
-#radioballena.rasuena .rateclas button[data-accion=tocar] .raico+svg{display:block}
-#radioballena .rateclas button:active{transform:translateY(3px);box-shadow:inset 0 2px #fff3a7,0 1px #ad9863,0 3px #061e29}
-#radioballena .razona{background:#27565f;border-color:#0a232e;box-shadow:0 4px #091e29,inset 0 1px #77a8a4;padding-inline:12px;white-space:normal;line-height:1.06}
-#radioballena .razona[aria-pressed=true]{background:#196862}
-#radioballena .rahoja{grid-area:cinta;position:relative;min-width:0;min-height:0;
- display:flex;flex-direction:column;gap:0;
- border:2px solid #123e44;border-radius:var(--radio);padding:13px 14px 11px;
- background:#fff6d8;
- color:var(--tinta);box-shadow:inset 0 3px #fffdf3,0 2px 0 #60a89a,0 4px 4px #0b424440}
-#radioballena .ratitular,#radioballena .ratitular h3{display:flex;align-items:center;gap:9px}
-#radioballena .ratitular{justify-content:space-between;margin:0 4px;padding-bottom:10px;border-bottom:2px solid #3b726a}
-#radioballena .ratitular h3{margin:0;color:#154e58;font:23px/1 Lilita,Arial,sans-serif}
-#radioballena .ratitular .raico{width:25px;height:25px}
-#radioballena .ratitular>span{font-size:13px;color:#476360;white-space:nowrap}
-#radioballena .racanciones{display:flex;flex-direction:column;align-items:stretch;position:relative;
- list-style:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
- scrollbar-color:#91aba0 transparent;
- margin:4px -3px 4px;padding:0 3px;touch-action:pan-y;
- flex:1 1 0;height:0;scroll-snap-type:y proximity;}
-#radioballena .racanciones li{display:flex;flex:auto;align-items:stretch;scroll-snap-align:start}
-#radioballena .racanciones button{display:grid;
- width:100%;grid-template-columns:30px minmax(0,1fr) max-content;gap:9px;
- text-align:left;padding:5px 10px 5px 7px;
- min-height:var(--fila,37px);line-height:1.15;font-size:15px;
- background:transparent;border-radius:0;white-space:normal;
- box-shadow:inset 0 -1px #d4d7bdaa;cursor:pointer}
-#radioballena .racanciones li:last-child button{box-shadow:none}
-#radioballena .racanciones button:hover{background:#f7eac4;border-radius:8px;color:#10584e}
-#radioballena .racanciones button[aria-current]{background:#ffce5e;color:#153b45;border-radius:8px;box-shadow:inset 0 -2px #d59a38}
-#radioballena .racanciones button:focus-visible{outline:3px solid #146860;outline-offset:-3px}
-#radioballena .ratitulo{min-width:0;overflow-wrap:anywhere}
-#radioballena .raorden,#radioballena .ralargo{font:800 13px/1 Nunito,Arial,sans-serif;font-variant-numeric:tabular-nums;color:#4b6d6a;text-align:center}
-#radioballena .racanciones [aria-current] :is(.raorden,.ralargo){color:#16454b}
-#radioballena .rametro{display:none}
-#radioballena .racanciones [aria-current] .raorden>span:first-child{display:none}
-#radioballena .racanciones [aria-current] .rametro{display:flex;justify-content:center;align-items:end;gap:2px;height:16px}
-#radioballena .rametro i{background:#184751;width:3px;height:15px;border-radius:2px;transform-origin:bottom;transform:scaleY(.38)}
-#radioballena .rametro i:nth-child(2){transform:scaleY(.82)}
-#radioballena .rametro i:nth-child(3){transform:scaleY(.65)}
-#radioballena.rasuena .rametro i{animation:ravu .48s ease-in-out infinite alternate}
-#radioballena.rasuena .rametro i:nth-child(2){animation-delay:-.5s;animation-duration:.35s}
-#radioballena.rasuena .rametro i:nth-child(3){animation-delay:-.35s;animation-duration:.62s}
-#radioballena.rasuena .rametro i:nth-child(4){animation-delay:-.63s;animation-duration:.43s}
-@keyframes ravu{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
-#radioballena .rainstrumentos{color:#dae4d4;font-size:13px;line-height:1.25;padding:6px 0 0;
- overflow-wrap:anywhere}
-#radioballena .ramezcla{grid-area:mezcla;
- align-self:stretch;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
- color:var(--tinta);padding:12px 4px 8px;
- background:linear-gradient(100deg,#ffefc9,#f2e4bf);
- border-radius:var(--radio);border:2px solid #103944;
- box-shadow:inset 0 2px #fff9e0,0 2px #45827f;}
-#radioballena .racanal{display:flex;flex-direction:column;justify-content:center;padding:0 20px;gap:1px;cursor:pointer;min-width:0}
-#radioballena .racanal+.racanal{border-left:1px solid #b1b098}
-#radioballena .ranivel{display:flex;align-items:center;gap:7px;font-size:15px;color:#144650}
-#radioballena .ravalor{margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums}
-#radioballena .ranivel .raico{width:20px;height:20px}
-#radioballena .racanal input.rafader{--perilla:20px;--alto:23px;--borde:4px;
- --fill:#117470;--rest:#b9b99d;
- --boton:linear-gradient(to right,#194855 0 44%,#ffcf68 44% 56%,#194855 56% 100%);
- --sombra:0 2px #092f38,0 3px 3px #16273745,inset 0 2px #397279;}
-#radioballena .racanal input:focus-visible{outline-color:#11635c;outline-offset:0}
-#radioballena .rapestanas{display:none}
-@media (max-width:851px){
- #radioballena{--margen:16px;--hueco:14px}
- #radioballena .rarejilla{margin:0 6px}
- #sheet.radioabierta #close{right:12px}
- #radioballena .radeck{padding-inline:9px}
- #radioballena .ratema{font-size:23px}
- #radioballena .razona{padding:0 10px 0 8px;max-width:119px}
- #radioballena .razona .raico{display:none}
- #radioballena .rahoja{padding-inline:10px}
- #radioballena .racanciones button{gap:6px;padding-right:6px;padding-left:4px;font-size:14px}
- #radioballena .racanal{padding:0 13px}
-}
-@media (max-height:712px) and (min-width:681px){
- #sheet.radioabierta{max-width:min(875px,96vw)}
- #radioballena{--margen:18px;--hueco:13px;padding-block:13px 20px}
- #radioballena .racabeza{min-height:44px;margin-bottom:10px}
- #radioballena .ramarca{width:63px}
- #radioballena #ranombre{font-size:30px}
- #radioballena .racredito{margin-top:3px}
- #sheet.radioabierta #close{top:14px;right:17px}
- #radioballena .raarte{width:min(90%,46vh)}
- #radioballena .rahoja{padding-block:10px}
- #radioballena .ratitular{padding-bottom:6px}
- #radioballena .racanciones button{min-height:var(--fila,32px)}
- #radioballena .rainstrumentos{padding-top:6px;font-size:12px}
- #radioballena .ratema{font-size:22px}
- #radioballena .rapantalla{padding-top:3px}
- #radioballena .radeck{gap:3px}
- #radioballena .ramezcla{padding-block:9px 5px}
- #radioballena .ratiempo{margin:0}
- #radioballena .rabandeja{padding-block:6px 7px}
-}
-@media (max-width:680px),(max-height:565px) and (min-width:681px){
- #radioballena .rapestanas{display:grid;grid-template-columns:1fr 1fr;
-    grid-area:tabs;gap:4px;padding:4px;
-    background:#0f3f49;border-radius:13px;box-shadow:0 1px #44908d}
- #radioballena .rapestanas button{min-height:38px;line-height:1;font-size:15px;gap:6px;border-radius:9px}
- #radioballena .rapestanas button[aria-pressed=true]{background:var(--crema);color:var(--tinta)}
- #radioballena .rapestanas .raico{width:19px;height:19px}
- #radioballena[data-tab=temas] .ramezcla,#radioballena[data-tab=mezcla] .rahoja{display:none}
- #radioballena .ramezcla,#radioballena .rahoja{grid-area:cinta}
- #radioballena .ramezcla{grid-template-columns:auto;padding:5px 12px;gap:0}
- #radioballena .racanal{padding:5px 7px}
- #radioballena .racanal+.racanal{border-left:0;border-top:1px solid #b1b098}
- #radioballena .ratitular{display:none}
- #radioballena .rahoja{padding:5px 9px 9px}
- #radioballena .racanciones{margin-top:0}
- #radioballena .racanciones button{min-height:var(--fila,43px);line-height:1.16;font-size:15px}
- #radioballena .rainstrumentos{padding-top:6px;font-size:12px}
-}
-@media (max-width:680px) and (min-height:566px), (max-width:539px){
- #sheet.radioabierta{max-width:min(96vw,456px);border-radius:24px}
- #sheet.radioabierta #close{width:38px;height:38px;top:15px;right:12px}
- #sheet.radioabierta #content{max-height:min(94dvh,calc(100dvh - 26px))}
- #radioballena{--margen:12px;--hueco:9px;--radio:14px;padding-block:14px 19px}
- #radioballena .racabeza{min-height:39px;padding-right:46px;gap:6px;margin-bottom:10px}
- #radioballena .rarejilla,#radioballena .ramaster .raluz,#radioballena .ramaster span{display:none}
- #radioballena .ramarca{width:49px}
- #radioballena .ramaster{min-width:39px;min-height:39px;padding:0 6px}
- #radioballena #ranombre{font-size:26px}
- #radioballena .racredito{font-size:10px;letter-spacing:0;margin-top:3px}
- #radioballena .racuerpo{grid-template-columns:minmax(0,1fr);
-    grid-template-areas:'reproductor' 'tabs' 'cinta';
-    height:clamp(390px,calc(94dvh - 84px),860px);grid-template-rows:auto auto minmax(138px,1fr)}
- #radioballena .radeck{padding:8px 9px 12px;gap:4px}
- #radioballena .raarte{width:min(91%,clamp(214px,40dvh,345px))}
- #radioballena .rabandeja{padding:5px 7px 7px}
- #radioballena .rapista{gap:9px}
- #radioballena .ratema{font-size:22px}
- #radioballena .ranum{min-width:44px;font-size:23px}
- #radioballena .radetalles{font-size:12px}
- #radioballena .rapantalla{padding:5px 1px 0}
- #radioballena .ratiempo{font-size:13px;margin:0}
- #radioballena .rateclas button{min-width:41px;min-height:45px}
- #radioballena .razona{max-width:140px;gap:6px;padding-inline:9px;font-size:13px}
-}
-@media (max-width:370px){
- #radioballena{--margen:9px}
- #radioballena .ramarca{display:none}
- #radioballena .razona{max-width:91px}
- #radioballena .ratema{font-size:19px}
- #radioballena .rateclas button{min-width:38px}
- #radioballena .racanciones button{font-size:14px}
-}
-@media (max-height:565px) and (min-width:540px){
- #sheet.radioabierta #content{max-height:92dvh}
- #sheet.radioabierta{max-width:min(840px,96vw);border-radius:22px}
- #sheet.radioabierta #close{top:9px;right:14px;height:35px;width:35px}
- #radioballena{--margen:13px;--hueco:9px;padding-block:8px 15px}
- #radioballena .racuerpo{grid-template-areas:'reproductor tabs' 'reproductor cinta';
-   grid-template-rows:45px minmax(0,1fr);}
- #radioballena .racabeza{gap:8px;min-height:36px;margin-bottom:7px;padding-right:44px}
- #radioballena .ramaster{min-height:35px}
- #radioballena .ramarca{width:45px}
- #radioballena #ranombre{font-size:25px}
- #radioballena .racredito{display:none}
- #radioballena .raarte{width:min(88%,clamp(132px,calc(163dvh - 376px),324px))}
- #radioballena .rabandeja{padding-block:2px 3px}
- #radioballena .radeck{padding:5px 8px 10px;gap:2px}
- #radioballena .ratema{font-size:19px}
- #radioballena .radetalles{font-size:12px;margin:0}
- #radioballena .rainstrumentos{display:none}
- #radioballena .ratiempo input[type=range]{height:28px}
- #radioballena .rateclas button,#radioballena .razona{min-height:39px}
- #radioballena .racanal{padding:1px 5px;flex-direction:row;align-items:center;gap:13px}
- #radioballena .ranivel{flex:none;width:106px;justify-content:space-between;font-size:13px;gap:4px}
- #radioballena .ranivel .raico{display:none}
- #radioballena .ranivel .ravalor{font-size:13px}
-}
-@media (min-width:681px) and (min-height:713px){
- #radioballena .rahoja{min-height:min(451px,calc(93dvh - 232px))}
-}
-@media (min-width:681px) and (min-height:566px) and (max-height:712px){
- #radioballena .rahoja{min-height:min(420px,calc(93dvh - 196px))}
-}
-@media (max-width:680px) and (min-height:566px) and (max-height:740px), (max-width:539px) and (max-height:740px){
- #radioballena .raarte{width:min(88%,clamp(139px,calc(89dvh - 358px),275px))}
- #radioballena .rainstrumentos{display:none}
- #radioballena .racanal{padding:1px 5px;flex-direction:row;align-items:center;gap:13px}
- #radioballena .ranivel{flex:none;width:106px;justify-content:space-between;font-size:13px;gap:4px}
- #radioballena .ranivel .raico{display:none}
- #radioballena .ranivel .ravalor{font-size:13px}
- #radioballena .ramezcla{padding:2px 6px}
-}
-#radioballena .racanciones::-webkit-scrollbar{width:7px}
-#radioballena .racanciones::-webkit-scrollbar-thumb{background:#80a198;border-radius:4px}
-#radioballena .racanciones::-webkit-scrollbar-track{background:#eee3c0;border-radius:4px}
+/* Radio Ballena: el casete amarillo a un lado, la carátula escrita a mano al otro
+   y la mesa de mezclas debajo. */
+#sheet.radioabierta{width:min(1000px,calc(100vw - 48px))}
+.radioabierta #content{display:flex;flex-direction:column;padding:0;overflow:hidden auto}
+.radioabierta .cab{flex:none;margin:0}
+#radioballena,.racuerpo{flex:1;display:flex;flex-direction:column;min-height:0}
+.racuerpo{display:grid;grid-template:'deck hoja' minmax(0,1fr) 'mezcla mezcla' auto/minmax(0,1.06fr) minmax(0,1fr)}
+.raestado{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#ranombre{outline:0}
+.cab .ramaster{min-height:44px;margin-left:auto}
+.cab .ramaster[aria-pressed=false]{--chapa:var(--rojo);color:#fff;box-shadow:0 3px 0 #97190f}
+
+.radeck{grid-area:deck;display:flex;flex-direction:column;gap:14px;min-width:0;padding:18px 20px 22px;background:linear-gradient(#ffe05a,var(--amarillo) 14%,#f2c500)}
+.rabandeja{display:flex;align-items:center;justify-content:center;gap:13px;padding:12px 13px;border-radius:14px;background:var(--negro);box-shadow:inset 0 4px 9px #000,0 2px 0 #ffeb85}
+.rabandeja>i{flex:1;align-self:stretch;margin:7px 0;background:radial-gradient(circle,#ffffff3d 26%,transparent 34%) 50% 50%/9px 9px round}
+.raarte{display:block;flex:none;width:min(88%,47vh);overflow:visible}
+.rapantalla{padding:12px 16px 5px;border:6px solid var(--negro);border-radius:13px;background:#c6dc93 linear-gradient(#0000001f,transparent 24%);box-shadow:inset 0 4px 9px #3c4d1a73,0 2px 0 #ffeb85;color:#1c2a10}
+.rapista{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}
+.ranum{min-width:26px;font:900 42px/.9 Rotulo,sans-serif;text-align:center;opacity:.82}
+.ratema{font:900 24px/1.05 Rotulo,sans-serif;text-wrap:balance}
+.radetalles{margin-top:3px;font:700 15px/1.2 Letra,sans-serif;opacity:.76}
+.ratiempo{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:11px;font:900 16px/1 Rotulo,sans-serif;font-variant-numeric:tabular-nums}
+#radioballena .ratiempo input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#1c2a10 var(--lleno,0%),#1c2a1038 0);box-shadow:none}
+#radioballena .ratiempo input::-webkit-slider-thumb{width:13px;height:25px;margin-top:-8px;border:0;border-radius:4px;background:#1c2a10;box-shadow:none}
+.ratiempo input:disabled{opacity:.5}
+.rametro{display:flex;align-items:flex-end;gap:3px;height:32px}
+.rametro i{width:6px;height:100%;border-radius:2px;background:currentColor;transform-origin:bottom;transform:scaleY(.16)}
+.rasuena .rametro i{animation:ravu .48s ease-in-out infinite alternate}
+.rasuena .rametro i:nth-child(2){animation-duration:.35s;animation-delay:-.5s}
+.rasuena .rametro i:nth-child(3){animation-duration:.62s;animation-delay:-.35s}
+.rasuena .rametro i:nth-child(4){animation-duration:.43s;animation-delay:-.63s}
+@keyframes ravu{from{transform:scaleY(.16)}to{transform:scaleY(1)}}
+.ratransporte{display:grid;grid-template-columns:1fr 1.35fr 1fr 1.9fr;gap:9px}
+.ratransporte button{--chapa:#fdfcf5;gap:9px;min-height:60px;padding:4px 10px 6px;border-radius:10px;background:var(--chapa);color:var(--negro);box-shadow:var(--relieve),0 4px 0 #a88400;font:900 18px/1.04 Rotulo,sans-serif;white-space:normal;text-align:left;transition:background-color .12s,color .12s,translate .08s}
+.ratransporte i{flex:none;width:36px}
+.ratransporte [data-accion=tocar]{--chapa:var(--azul);color:#fff;box-shadow:inset 0 2px 0 #ffffff40,0 4px 0 #0f2f6b}
+.ratransporte [data-accion=tocar] i{width:42px}
+.razona[aria-pressed=true]{--chapa:var(--azul);color:#fff}
+@media(hover:hover){.ratransporte button:hover{--chapa:var(--azul);color:#fff}.ratransporte [data-accion=tocar]:hover{--chapa:#2560c4}}
+.ratransporte button:active,.rasuena .ratransporte [data-accion=tocar]{translate:0 3px;box-shadow:inset 0 3px 5px #0003,0 1px 0 #a88400}
+.ratransporte button:disabled{opacity:.6}
+
+/* La carátula */
+.rahoja{grid-area:hoja;display:flex;flex-direction:column;min-width:0;min-height:0;padding:15px 20px 12px;background:#fffdf4}
+.ratitular{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:9px}
+.ratitular>span{color:var(--gris);font:900 17px/1 Rotulo,sans-serif;font-variant-numeric:tabular-nums}
+.raswitch,.rapestanas{display:flex;gap:4px;padding:4px;border-radius:11px;background:var(--amarillo);box-shadow:inset 0 1.5px 0 #ffeb85,0 2px 0 var(--canto)}
+:is(.raswitch,.rapestanas) button{--chapa:#fdfcf5;gap:7px;min-height:38px;padding:0 13px 1px 9px;border-radius:7px;background:var(--chapa);color:var(--negro);box-shadow:var(--relieve);font:900 17px/1 Rotulo,sans-serif}
+:is(.raswitch,.rapestanas) i{width:26px}
+:is(.raswitch,.rapestanas) button[aria-pressed=true]{--chapa:var(--azul);color:#fff}
+.racanciones{flex:1 1 0;height:0;min-height:0;display:flex;flex-direction:column;position:relative;margin:0 -8px;padding:0;overflow-y:auto;overscroll-behavior:contain;list-style:none;scrollbar-width:thin;scrollbar-color:#bdb9a9 transparent}
+.racanciones li{flex:auto;display:flex;box-shadow:inset 0 -1.5px 0 #8fb4dc80}
+.racanciones li:last-child{box-shadow:none}
+.racanciones button{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:var(--fila,40px);padding:0 11px 0 6px;border-radius:7px 11px 8px 12px;color:#23407e;text-align:left;white-space:normal}
+.ratitulo{font:400 27px/1 Mano,cursive}
+.raorden{display:grid;place-items:center;font:900 17px/1 Rotulo,sans-serif;color:var(--rojo)}
+.ralargo{color:var(--gris);font:700 15px/1 Letra,sans-serif;font-variant-numeric:tabular-nums}
+.raorden .rametro{display:none;height:19px;color:var(--marino)}
+.raorden .rametro i{width:4px}
+.racanciones [aria-current]{background:linear-gradient(94deg,#ffe45c,#ffe985 60%,#ffe262);color:var(--marino)}
+.racanciones [aria-current] :is(.ralargo){color:var(--marino)}
+.racanciones [aria-current] .raorden>span:first-child{display:none}
+.racanciones [aria-current] .rametro{display:flex}
+@media(hover:hover){.racanciones button:not([aria-current]):hover{background:#e8eef9}}
+.racanciones button:focus-visible{outline-offset:-3px}
+
+/* Efectos: el xilófono de la torre y las teclas de cada ruido */
+.ramuestras{flex:1 1 0;height:0;min-height:0;margin:0 -8px 0 0;padding:0 8px 8px 0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bdb9a9 transparent}
+.ramotivo>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ramotivo h4,.rasonidos h4{margin:0;font:900 20px/1.05 Rotulo,sans-serif}
+.ramotivo .raoir{min-height:40px;padding-inline:8px 13px;font-size:16px}.raoir>i{width:24px}
+.rafrase{display:flex;justify-content:center;gap:8px;margin:11px 0}
+.rafrase b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;box-shadow:inset 0 0 0 3.5px var(--tecla);color:var(--tecla);font:900 14.5px/1 Rotulo,sans-serif}
+.rafrase .raon{background:var(--tecla);color:#fff}
+.radioabierta .ralaminas{gap:6px;height:154px;padding:0 3px}
+.radioabierta .ralaminas button{font-size:18px}
+.ramensaje{margin:9px 0 4px;text-align:center;font:900 17px/1.2 Rotulo,sans-serif}
+.rasonidos h4{margin:17px 0 8px}
+.rasonidos>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rasonidos button{--chapa:#fdfcf5;justify-content:flex-start;gap:7px;min-height:44px;padding:4px 9px 6px 5px;border-radius:8px;background:var(--chapa);box-shadow:inset 0 0 0 2.5px #cfcab8,0 3px 0 #b8b39f;color:var(--negro);font:700 15px/1.08 Letra,sans-serif;text-align:left;white-space:normal}
+.rasonidos i{flex:none;width:24px;color:var(--azul)}
+@media(hover:hover){.rasonidos button:hover{box-shadow:inset 0 0 0 2.5px var(--azul),0 3px 0 var(--marino)}}
+.rasonidos button:active{translate:0 3px;box-shadow:inset 0 0 0 2.5px var(--azul)}
+
+/* La mesa */
+.ramezcla{grid-area:mezcla;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;padding:12px 22px 11px;background:var(--marino);--chapa:var(--marino);color:#fff;box-shadow:inset 0 3px 0 #0d2456}
+.racanal{display:grid;cursor:pointer}
+.ranivel{display:flex;align-items:center;gap:8px;font:900 17px/1 Rotulo,sans-serif}
+.ranivel i{width:27px;color:var(--amarillo)}
+.ravalor{margin-left:auto;color:#b7c6ea;font-variant-numeric:tabular-nums}
+#radioballena .racanal input::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--amarillo) var(--lleno,50%),#0b1e47 0)}
+.rapestanas{display:none}
 #radioballena[data-ambiente=agua] #racielo stop:nth-child(1){stop-color:#76cfef}
 #radioballena[data-ambiente=agua] #racielo stop:nth-child(2){stop-color:#a1e6e5}
 #radioballena[data-ambiente=agua] #racielo stop:nth-child(3){stop-color:#fecc76}
@@ -299,19 +99,10 @@
 #radioballena[data-ambiente=n5] #racielo stop:nth-child(2){stop-color:#ff9e7a}
 #radioballena[data-ambiente=parques] #racielo stop:nth-child(1){stop-color:#a3d8e9}
 #radioballena[data-ambiente=parques] #racielo stop:nth-child(2){stop-color:#ffd186}
-@media (prefers-reduced-motion:reduce){
- #sheet.radioabierta,#radioballena .rametro i{animation:none!important}
- #radioballena button{transition:none}
-}
-@media (forced-colors:active){
- #radioballena button,#radioballena input{border:1px solid ButtonText}
- #radioballena button[aria-pressed=true],#radioballena button[aria-current]{outline:2px solid Highlight;outline-offset:-3px}
-}
 #radioballena[data-ambiente=levante] #racielo stop:nth-child(1){stop-color:#fde890}
 #radioballena[data-ambiente=levante] #racielo stop:nth-child(2){stop-color:#ffd198}
 #radioballena[data-ambiente=mar] #racielo stop:nth-child(1){stop-color:#94badf}
 #radioballena[data-ambiente=mar] #racielo stop:nth-child(2){stop-color:#f8e4de}
-#radioballena[data-ambiente=mar] #ramar stop:first-child{stop-color:#369ac9}
 #radioballena[data-ambiente=tarde] #racielo stop:nth-child(1){stop-color:#b997da}
 #radioballena[data-ambiente=tarde] #racielo stop:nth-child(2){stop-color:#fc9282}
 #radioballena[data-ambiente=tarde] #ramar stop:first-child{stop-color:#756fb1}
@@ -320,69 +111,51 @@
 #radioballena[data-ambiente=verbena] #ramar stop:first-child{stop-color:#5c579e}
 #radioballena[data-ambiente=verbena] #ramar stop:last-child{stop-color:#2b3359}
 #radioballena[data-ambiente=verbena] .rasol{fill:#fff6cc}
-#radioballena .raestrellas,#radioballena[data-ambiente=verbena] .rarayos{display:none}
-#radioballena[data-ambiente=verbena] .raestrellas{display:block}
-@media (max-height:565px) and (min-width:540px) and (max-width:680px){
- #radioballena .ratema{font-size:18px}
- #radioballena .radetalles{font-size:11px}
- #radioballena .ranum{min-width:36px;font-size:20px}
- #radioballena .rapista{gap:7px}
- #radioballena .rateclas button{min-width:37px}
- #radioballena .razona{max-width:93px;font-size:12px;padding:0 6px;gap:4px}
- #radioballena .ratransporte{gap:6px}
- #radioballena .racanciones button{font-size:13px;grid-template-columns:20px minmax(0,1fr) max-content}
- #radioballena .rapestanas button{font-size:13px}
+.raestrellas,[data-ambiente=verbena] .rarayos{display:none}
+[data-ambiente=verbena] .raestrellas{display:block}
+@media(prefers-reduced-motion:reduce){.rametro i{animation:none!important;transform:scaleY(.6)}}
+
+@media(max-width:760px),(max-height:520px){
+ .rapestanas{display:flex;grid-area:tabs;border-radius:0;box-shadow:inset 0 1.5px 0 #ffeb85;padding:5px;gap:5px}
+ .rapestanas button{flex:1;min-height:44px;padding:0 6px 1px 3px}
+ .ratitular,[data-tab=mezcla] .rahoja,:is([data-tab=temas],[data-tab=efectos]) .ramezcla{display:none}
+ .ramezcla{grid-area:hoja;grid-template-columns:1fr;align-content:space-evenly;gap:4px;padding:10px 18px}
 }
-#radioballena .ratitular{margin:0;padding:0 0 7px;gap:4px}
-#radioballena .raswitch{display:flex;padding:3px;border-radius:10px;gap:2px;background:#e7dcaf}
-#radioballena .raswitch button{padding:5px 10px;font-size:14px;color:#24545b;border-radius:8px;gap:6px;min-height:29px}
-#radioballena .raswitch .raico{height:20px;width:20px}
-#radioballena .raswitch [aria-pressed=true]{color:var(--crema);background:#185863;box-shadow:0 2px #13424a}
-#radioballena .ramuestras{height:0;flex:1 1 0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-color:#719f92 transparent;scrollbar-width:thin;padding:0 6px 6px 0}
-#radioballena .rasonidos h4{margin:0;padding:10px 0 7px;font:18px/1 Lilita,Arial,sans-serif;color:#256361}
-#radioballena .rasonidos>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-#radioballena .rasonidos button{background:#f4eac4;white-space:normal;text-align:left;justify-content:start;padding:7px 8px;min-height:38px;line-height:1.13;font-size:13px;border-radius:8px;box-shadow:0 2px #cfc494}
-#radioballena .rasonidos button:hover{background:#ffe5a0}
-#radioballena .rasonidos button:active{translate:0 1px}
-#radioballena .rasonidos i{display:block;width:0;height:0;border-left:8px solid #166560;border-top:5px solid transparent;border-bottom:5px solid transparent}
-@media(min-width:681px) and (max-width:860px){
- #radioballena .ratitular>span{font-size:11px}
- #radioballena .raswitch button{padding:5px 7px;font-size:13px}
+@media(max-width:760px) and (orientation:portrait){
+ #sheet.radioabierta{height:min(780px,calc(100dvh - 24px))}
+ .racuerpo{grid-template:'deck' auto 'tabs' auto 'hoja' minmax(150px,1fr)/minmax(0,1fr)}
+ .cab .ramaster{padding:0 9px}.ramaster span{display:none}
+ .radeck{gap:10px;padding:12px 12px 15px}
+ .rabandeja{padding:9px;gap:9px}
+ .raarte{width:min(84%,34vh)}
+ .rapantalla{padding:9px 12px 3px;border-width:5px}
+ .rapista{gap:11px}.ranum{font-size:35px}.ratema{font-size:21px}.radetalles{font-size:14px}
+ .ratransporte{gap:7px}
+ .ratransporte button{min-height:54px;padding-inline:7px;font-size:16px}
+ .ratransporte i{width:31px}.ratransporte [data-accion=tocar] i{width:36px}
+ .razona i{display:none}.razona{text-align:center!important}
+ .rahoja{padding:5px 13px 9px}
+ .ramuestras{padding-top:9px}
+ .ratitulo{font-size:23px}
+ .rafrase{gap:6px;margin:8px 0}.rafrase b{width:36px;height:36px}
+ .radioabierta .ralaminas{height:132px}
 }
-@media(max-width:680px),(max-height:565px) and (min-width:681px){
- #radioballena[data-tab=efectos] .ramezcla{display:none}
- #radioballena .rapestanas{grid-template-columns:1.22fr 1fr 1fr}
- #radioballena .rapestanas button{gap:4px;font-size:14px}
-}
-@media(max-width:400px),(max-height:565px){
- #radioballena .rapestanas .raico{display:none}
- #radioballena .rapestanas button{font-size:13px}
-}
-#radioballena .ramotivo{margin:4px 0 7px;padding:10px 12px 8px;border-radius:12px;background:#1a5559;color:#fff4d3;box-shadow:inset 0 2px 3px #0e3949}
-#radioballena .ramotivo>div:first-child{display:flex;justify-content:space-between;align-items:center}
-#radioballena .ramotivo h4{margin:0;font:19px/1 Lilita,Arial,sans-serif}
-#radioballena .ramotivo .raoir{padding:7px 12px;font-size:13px;border-radius:9px;background:#fcd26e;color:#16434e;box-shadow:0 2px #ad6d23}
-#radioballena .rafrase{display:grid;grid-template-columns:repeat(6,1fr);margin:10px 0 9px;gap:4px}
-#radioballena .rafrase b{text-align:center;background:#103c47;border-radius:6px;padding:5px 0;font:800 16px/1 Nunito}
-#radioballena .rafrase b.raon{background:#ffcb54;color:#124549}
-#radioballena .ralaminas{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;align-items:center}
-#radioballena .ralaminas button{height:calc(77px - 3px * var(--barra));flex-direction:column;background:#fff0c7;color:#163f4a;gap:4px;font-size:14px;border-radius:6px;box-shadow:0 4px #d2903d;touch-action:manipulation}
-#radioballena .ralaminas span{font-size:11px;color:#8f4f2c}
-#radioballena .ralaminas button:hover{background:#ffe5a0}
-#radioballena .ralaminas button.raon{background:#ffbd45;transform:translateY(3px);box-shadow:0 1px #cf7635}
-#radioballena .ramensaje{margin-top:11px;text-align:center;font-size:13px;color:#bfead5}
-@media (max-width:385px),(max-height:600px){
- #radioballena .ramotivo{padding:6px}
- #radioballena .ramotivo h4{font-size:16px}
- #radioballena .ramotivo .raoir{font-size:12px;padding:7px 9px}
- #radioballena .rafrase{margin:7px 0}
- #radioballena .rafrase b{font-size:14px}
- #radioballena .ralaminas{gap:2px}
- #radioballena .ralaminas button{height:49px;gap:0;font-size:12px}
- #radioballena .ramensaje{margin-top:8px;font-size:12px}
-}
-@media(max-width:539px) and (max-height:650px){
- #radioballena[data-tab=efectos] .raarte{width:min(78%,125px)}
- #radioballena[data-tab=efectos] .rapantalla{padding-top:2px}
- #radioballena[data-tab=efectos] .radetalles{display:none}
+@media(max-height:520px){
+ #sheet.radioabierta{width:min(840px,calc(100vw - 28px));height:calc(100dvh - 18px)}
+ .racuerpo{grid-template:'deck tabs' auto 'deck hoja' minmax(0,1fr)/minmax(0,1fr) minmax(0,1.02fr)}
+ .cab .ramaster{min-height:34px}
+ .radeck{justify-content:space-between;gap:8px;padding:10px 12px 14px}
+ .rabandeja{padding:6px 9px}
+ .raarte{width:min(66%,41vh)}
+ .rapantalla{padding:6px 11px 0;border-width:5px}
+ .ranum{font-size:29px}.ratema{font-size:18px}.radetalles{margin-top:1px;font-size:13px}.rapista .rametro{height:24px}
+ .ratiempo input{height:27px}
+ .ratransporte{gap:7px}.ratransporte button{min-height:44px;padding-inline:7px;font-size:15px}
+ .ratransporte i{width:28px}.razona i{display:none}.razona{text-align:center!important}
+ .rapestanas button{min-height:36px;font-size:16px}
+ .rahoja{padding:4px 13px 7px}
+ .ratitulo{font-size:23px}
+ .ramuestras{padding-top:7px}
+ .rafrase{margin:6px 0}.rafrase b{width:33px;height:33px;font-size:14px}
+ .radioabierta .ralaminas{height:104px}
 }

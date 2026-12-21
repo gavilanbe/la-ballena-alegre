@@ -1,6 +1,6 @@
 /* Objetos horneados en 3D, vistas de los sitios y caras de Anahí. Las texturas
    se incrustan una sola vez en cada edición. */
 :root{--modelos:url("%%objetos%%");--vistas:url("%%postales%%");--caras:url("%%gestos%%")}
-.recorte{display:inline-block;width:2em;aspect-ratio:1;flex:none;vertical-align:middle;background:var(--modelos) no-repeat;background-size:600% 700%;filter:drop-shadow(0 2px 1px #0a1a2b40);pointer-events:none}
+.recorte{display:inline-block;width:2em;aspect-ratio:1;flex:none;vertical-align:middle;background:var(--modelos) no-repeat;background-size:600% 800%;filter:drop-shadow(0 2px 1px #0a1a2b40);pointer-events:none}
 .ventana{display:block;width:100%;aspect-ratio:2;background:var(--vistas) no-repeat;background-size:500% 1000%;pointer-events:none}
 .caraFoto{display:block;width:47px;height:47px;border-radius:50%;background:#bfe0f5 var(--caras) no-repeat;background-size:500% 200%}

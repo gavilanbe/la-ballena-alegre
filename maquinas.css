@@ -1,0 +1,213 @@
+/* Recreativos, locutorio y barras: cada aparato con su carcasa, dentro del
+   mismo tablero que el resto de la interfaz. */
+.toldillo{--p:30px;height:36px;margin:-22px -26px 0;background:linear-gradient(#0a1a2b38,transparent 9px),repeating-linear-gradient(90deg,var(--t1,var(--marino)) 0 var(--p),var(--t2,#f7f2e2) var(--p) calc(2*var(--p)));-webkit-mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - var(--p)/2 + 1px) no-repeat,radial-gradient(circle at 50% 0,#000 calc(var(--p)/2 - .5px),transparent calc(var(--p)/2)) 0 100%/var(--p) calc(var(--p)/2) repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - var(--p)/2 + 1px) no-repeat,radial-gradient(circle at 50% 0,#000 calc(var(--p)/2 - .5px),transparent calc(var(--p)/2)) 0 100%/var(--p) calc(var(--p)/2) repeat-x}
+[data-panel=pizzas]{--t1:var(--rojo)}[data-panel=super]{--t1:#0f7d6f}
+
+/* La barra y las pizzas: tres cosas en el mostrador */
+:is([data-panel=merienda],[data-panel=pizzas]) #sheet{width:min(780px,calc(100vw - 48px))}
+.mostrador{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.mostrador button{position:relative;flex-direction:column;justify-content:flex-start;gap:5px;padding:7px 7px 17px;border-radius:14px;--chapa:#fdfcf5;background:var(--chapa);color:var(--negro);box-shadow:inset 0 0 0 2.5px #cfcab8,0 4px 0 #b8b39f;text-align:center;white-space:normal;transition:background-color .12s,color .12s,translate .12s}
+.plato{display:grid;place-items:center;width:100%;aspect-ratio:1.08;margin-bottom:9px;border-radius:9px;background:var(--c) radial-gradient(circle at 50% 38%,#ffffffb0,transparent 68%);box-shadow:inset 0 -9px 0 #0a1a2b17;overflow:hidden}
+.plato .recorte{width:78%;filter:drop-shadow(0 11px 6px #0a1a2b52);transition:scale .2s cubic-bezier(.3,1.6,.5,1),rotate .2s}
+.mostrador kbd{position:absolute;left:15px;top:15px;font-size:16px}
+.mostrador b{padding:0 6px;font:900 22px/1.02 Rotulo,sans-serif;text-wrap:balance}
+.mostrador em{padding:0 8px;color:var(--gris);font:700 14.5px/1.2 Letra,sans-serif;text-wrap:balance}
+@media(hover:hover){.mostrador button:hover{--chapa:var(--azul);color:#fff;box-shadow:inset 0 0 0 2.5px var(--azul),0 4px 0 var(--marino)}.mostrador button:hover em{color:#dbe5fa}.mostrador button:hover .recorte{scale:1.1;rotate:-5deg}}
+.mostrador button:active{translate:0 4px}
+
+/* Teléfono público */
+[data-panel=llamada] #sheet{width:min(720px,calc(100vw - 48px))}
+.telefono{display:grid;grid-template-columns:178px 1fr;gap:0 26px;margin:-22px -26px -24px;padding:26px 30px 28px 22px;background:var(--azul) linear-gradient(165deg,#ffffff26,transparent 38%,#0a1a2b3d);--chapa:#fdfcf5}
+.auricular{grid-row:1/3;width:100%;height:auto;align-self:center;overflow:visible}
+.mango{filter:drop-shadow(0 9px 6px #0a1a2b80)}.hueco{fill:#0f2f6b}.hueco+path{fill:none;stroke:#ffffff2b;stroke-width:3}
+.mango{transform-origin:60px 280px;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.telefono:not([data-habla='']) .mango{transform:translate(4px,-8px) rotate(-7deg)}
+.mango>path:first-child{fill:#1b1f25}.mango .luz{fill:none;stroke:#4a525c;stroke-width:5;stroke-linecap:round}
+.rejilla path{stroke:#59626d;stroke-width:4;stroke-linecap:round}
+.muelle{fill:none;stroke:#1b1f25;stroke-width:9;stroke-linecap:round}
+.ondas path{fill:none;stroke:var(--amarillo);stroke-width:7;stroke-linecap:round;opacity:0}
+[data-habla=ella] .ondas path{animation:onda 1s ease-in-out infinite}
+[data-habla=ella] .ondas path+path{animation-delay:.18s}
+[data-habla=yo] .ondas{transform:translateY(172px)}
+[data-habla=yo] .ondas path{animation:onda 1s ease-in-out infinite}
+@keyframes onda{0%,100%{opacity:0}40%,70%{opacity:1}}
+.visorTel{display:flex;flex-direction:column;gap:7px;min-height:158px;padding:15px 20px 17px;border:6px solid #14171b;border-radius:13px;background:#c6dc93 linear-gradient(180deg,#0000001f,transparent 24%);box-shadow:inset 0 4px 9px #3c4d1a73,0 2px 0 #ffffff40;color:#1c2a10}
+.visorTel b{font:900 17px/1 Rotulo,sans-serif;opacity:.72}
+#content .visorTel p{margin:0;font:700 20px/1.28 Letra,sans-serif;text-wrap:pretty}
+#content .visorTel .marcado{font-size:30px;letter-spacing:.12em}
+.tecladoTel{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:16px}
+.tecladoTel i{display:grid;place-items:center;height:36px;border-radius:7px;background:#dfe3e8;color:var(--negro);font:900 19px/1 Rotulo,sans-serif;box-shadow:inset 0 2px 0 #fff,0 4px 0 #8b95a3;transition:translate .05s}
+.tecladoTel .dentro{translate:0 4px;background:var(--amarillo);box-shadow:inset 0 2px 0 #fff6}
+#content .telefono .row{grid-column:2;margin-top:21px}
+.telefono .accionTel{flex:1}
+.telefono .cream{box-shadow:0 3px 0 #0d2456}
+@media(hover:hover){.telefono .cream:hover{--chapa:var(--rojo);box-shadow:0 3px 0 #8d1a11}}
+
+/* Ordenador del locutorio */
+[data-panel=pc] #sheet{width:min(860px,calc(100vw - 48px),calc((100dvh - 268px)*1.74 + 90px))}
+.monitor{margin:-22px -26px -24px;padding:20px 22px 0;background:#d8d0bb linear-gradient(170deg,#fffbe8 0,#d8d0bb 30%,#bdb399);--chapa:#c9ccd1}
+.ventanaPc{padding:4px;border:9px solid #0e7f86;border-radius:9px;outline:7px solid #23272d;background:#c9ccd1;box-shadow:inset 2px 2px 0 #fff,inset -2px -2px 0 #6f757d}
+.tituloPc{display:flex;align-items:center;gap:5px;padding:4px 6px 4px 7px;background:linear-gradient(90deg,var(--marino),#3f83d8);color:#fff;font:700 16px/1.2 Letra,sans-serif}
+.tituloPc i{width:21px;--chapa:var(--marino)}
+.tituloPc b{flex:1}
+.tituloPc u{width:19px;height:17px;background:#c9ccd1 linear-gradient(var(--negro),var(--negro)) 50% 78%/9px 2.5px no-repeat;box-shadow:inset 1.5px 1.5px 0 #fff,inset -1.5px -1.5px 0 #6f757d}
+.tituloPc u:nth-of-type(2){background:#c9ccd1 radial-gradient(#c9ccd1,#c9ccd1) 50% 60%/6px 5px no-repeat,linear-gradient(var(--negro),var(--negro)) 50% 50%/10px 9px no-repeat;background-color:#c9ccd1;background-blend-mode:normal}
+.tituloPc u:nth-of-type(3){background:#c9ccd1 linear-gradient(45deg,transparent 43%,var(--negro) 43% 57%,transparent 57%) 50%/10px 9px no-repeat;position:relative}
+.tituloPc u:nth-of-type(3):after{content:'';position:absolute;inset:4px 4.5px;background:linear-gradient(-45deg,transparent 43%,var(--negro) 43% 57%,transparent 57%)}
+.botoneraPc{display:flex;gap:4px;padding:5px 3px}
+.botoneraPc button{gap:7px;min-height:42px;padding:3px 13px 4px 8px;color:var(--negro);font:700 16px/1 Letra,sans-serif;box-shadow:inset 1.5px 1.5px 0 #fff,inset -1.5px -1.5px 0 #6f757d}
+.botoneraPc i{width:25px}
+#anteriorPc .picto{scale:-1 1}
+#salvarPc{margin-left:auto}
+.botoneraPc button:active,.paletaPc button:active{box-shadow:inset 1.5px 1.5px 0 #6f757d,inset -1.5px -1.5px 0 #fff}
+.botoneraPc button:disabled{opacity:.42;pointer-events:none}
+@media(hover:hover){.botoneraPc button:hover{background:#dfe2e6;--chapa:#dfe2e6}}
+.ventanaPc canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none;cursor:crosshair;box-shadow:0 0 0 2px #6f757d}
+.paletaPc{display:grid;grid-template-columns:58px repeat(12,1fr);gap:4px;padding:7px 3px 4px}
+.paletaPc button,#colorPc{height:36px;background:var(--color);box-shadow:inset 0 0 0 2px #fff,inset 2px 2px 0 2px #6f757d,0 0 0 1px #6f757d}
+.paletaPc button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff,0 0 0 3px var(--negro);z-index:1}
+.pieMonitor{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 9px;color:#7d745e;font:900 15px/1 Rotulo,sans-serif}
+.pieMonitor i{width:26px;height:9px;border-radius:5px;background:#51e07a;box-shadow:0 0 9px #51e07a,inset 0 1px 2px #0006}
+
+/* Mesas de juego: marcador, mesa y mandos */
+:is([data-panel=billar],[data-panel=mesa]) #sheet{width:min(900px,calc(100vw - 48px),calc((100dvh - 268px)*1.71 + 60px))}
+:is([data-panel=billar],[data-panel=mesa],[data-panel=arcade]) #content{padding-bottom:20px;overflow-x:hidden}
+.tanteo{display:flex;align-items:center;justify-content:center;gap:10px;margin:-22px -26px 14px;padding:9px 26px 11px;background:#23272d;color:#fdfcf5;font:900 20px/1 Rotulo,sans-serif}
+[data-panel=billar] .tanteo{justify-content:space-between}
+.tanteo>b{display:grid;place-items:center;min-width:52px;height:48px;border-radius:7px;background:linear-gradient(#e94b3e 0 49%,#8d1a11 49% 51%,#df3327 51%);color:#fff;font-size:35px;box-shadow:0 2px 0 #000}
+.tanteo>.suyo{background:linear-gradient(#2a66c4 0 49%,#0f2a63 49% 51%,#1a4fa3 51%)}
+.tanteo .nombre{flex:1;text-align:right;font-size:22px;background:none}
+.tanteo .nombre.suyo{text-align:left;background:none}
+.bolas{display:flex;gap:9px}
+.bolas i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--c,#626b76);color:var(--c,#7f8894);font:900 16px/1 Rotulo,sans-serif;transition:background-color .2s}
+.bolas .dentro{background:radial-gradient(circle at 33% 27%,#fffc 0 9%,transparent 30%),var(--c,#ffb63b);box-shadow:inset -2px -4px 5px #0004;color:#fff;animation:entrar-bola .36s cubic-bezier(.3,1.6,.5,1)}
+@keyframes entrar-bola{0%{scale:0;rotate:-120deg}}
+.pistaMesa{position:relative}
+.pistaMesa canvas{display:block;width:100%;height:auto;border-radius:17px;touch-action:none;cursor:crosshair;filter:drop-shadow(0 9px 8px #0a1a2b4d)}
+[data-panel=mesa] .pistaMesa canvas{cursor:ns-resize}
+#cartelMesa{position:absolute;left:50%;top:50%;translate:-50% -50%;rotate:-3deg;padding:9px 24px 13px;border-radius:12px;background:var(--amarillo);color:var(--negro);font:900 clamp(30px,5vw,50px)/1 Rotulo,sans-serif;white-space:nowrap;box-shadow:inset 0 0 0 4px #fdfcf5,0 5px 0 var(--canto),0 16px 26px #0a1a2b80;pointer-events:none}
+#cartelMesa:empty{display:none}
+#content #avisoBola{min-height:1.35em;margin:9px 0 0;text-align:center;font-weight:700}
+.mandosJuego{display:flex;align-items:center;gap:14px;margin-top:14px}
+#avisoBola+.mandosJuego{margin-top:7px}
+#content .mandosJuego p{display:flex;align-items:center;gap:6px;flex:1;margin:0;font-weight:700}
+.mandosJuego p span{margin-left:6px}
+.mandosJuego .primary{min-width:148px}
+.mandosJuego .fuerza{display:flex;align-items:center;gap:13px;flex:1;font:900 17px/1 Rotulo,sans-serif}
+.fuerza input::-webkit-slider-runnable-track{height:15px;border-radius:8px;background:linear-gradient(90deg,#ffd94a,#ff9b2e 55%,#df3327);box-shadow:inset 0 0 0 100vmax #0000,inset 0 2px 3px #0005}
+.fuerza input::-webkit-slider-thumb{margin-top:-9px}
+.giros{display:flex;gap:4px;padding:4px;border-radius:10px;background:var(--amarillo);box-shadow:0 3px 0 var(--canto)}
+.giros button{--chapa:#fdfcf5;width:46px;height:42px;padding:7px 9px;border-radius:7px;background:var(--chapa);box-shadow:var(--relieve)}
+.giros button:first-child .picto{scale:-1 1}
+.giros button:disabled{opacity:.45}
+@media(hover:hover){.giros button:not(:disabled):hover{--chapa:var(--azul);color:#fff}}
+
+/* La recreativa */
+[data-panel=arcade] #sheet{width:min(760px,calc(100vw - 48px),calc((100dvh - 252px)*1.81 + 80px))}
+#content .cab .premioArcade{display:flex;align-items:center;gap:8px;color:#fff}
+.premioArcade i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 34% 27%,#fff9 0 10%,transparent 28%),#ff6fa3;box-shadow:0 0 0 2.5px #fff}
+.premioArcade:not(.ganado) i{background:repeating-linear-gradient(45deg,#ff6fa3 0 4px,#fff 4px 7px)}
+.premioArcade.ganado span:before{content:'✓ '}
+.maquina{margin:-22px -26px -20px;background:#14171b}
+.tubo{position:relative;margin:0;padding:20px 24px 22px}
+#machine{display:block;width:100%;height:auto;border-radius:22px/18px;image-rendering:pixelated;touch-action:none;cursor:ew-resize}
+.tubo:after{content:'';position:absolute;inset:20px 24px 22px;border-radius:22px/18px;background:repeating-linear-gradient(#0000 0 2px,#0000001f 2px 4px),radial-gradient(ellipse at 50% 45%,transparent 56%,#00000073 100%),linear-gradient(155deg,#ffffff1f 0 16%,transparent 34%);box-shadow:inset 0 0 0 3px #000,0 0 0 3px #30363e;pointer-events:none}
+#letreroArcade{position:absolute;z-index:1;left:50%;top:46%;translate:-50% -50%;color:#fff;font:900 clamp(27px,5vw,46px)/1 Rotulo,sans-serif;white-space:nowrap;paint-order:stroke;-webkit-text-stroke:9px #0d1b46;pointer-events:none}
+#letreroArcade:empty{display:none}
+@keyframes parpadeo{50%{opacity:0}}
+#letreroArcade.late{animation:parpadeo 1.2s steps(1) infinite}
+.consola{display:flex;align-items:center;gap:20px;padding:15px 26px 21px 32px;border-top:5px solid var(--amarillo);background:var(--rojo) linear-gradient(#ffffff2e,transparent 30%,#0000002e);color:#fff}
+.palanca{position:relative;width:50px;height:50px;border-radius:50%;background:#14171b;box-shadow:0 0 0 4px #8d1a11,inset 0 3px 5px #000}
+.palanca:before{content:'';position:absolute;left:21px;bottom:23px;width:8px;height:38px;border-radius:4px;background:linear-gradient(90deg,#8b959f,#fff,#8b959f);transform-origin:50% 100%;rotate:var(--g,0deg)}
+.palanca i{position:absolute;left:10px;bottom:52px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 9%,transparent 34%),var(--amarillo);box-shadow:inset -3px -4px 5px #0003;transform-origin:50% 44px;rotate:var(--g,0deg)}
+#content .consola p{display:flex;align-items:center;gap:6px;flex:1;margin:0;font:900 19px/1 Rotulo,sans-serif}
+.consola p span{margin-left:7px}
+.consola .primary{min-width:190px}
+
+@media(max-width:760px) and (orientation:portrait){
+ .toldillo{--p:24px;height:28px;margin:-17px -17px 0}
+ .mostrador{grid-template-columns:1fr;gap:11px;margin-top:11px}
+ .mostrador button{display:grid;grid-template-columns:104px 1fr;justify-items:start;align-content:center;column-gap:15px;row-gap:4px;padding:6px 12px 6px 6px;text-align:left}
+ .mostrador .plato{grid-row:1/3;margin:0;aspect-ratio:1}
+ .mostrador :is(b,em){padding:0}
+ .mostrador b{align-self:end;font-size:21px}.mostrador em{align-self:start}
+ .mobile .mostrador kbd{display:none}
+ .telefono{grid-template-columns:104px 1fr;gap:0 14px;margin:-17px -17px -20px;padding:18px 15px 20px 11px}
+ .auricular{grid-row:1}
+ .visorTel{min-height:206px;padding:12px 14px;border-width:5px}
+ #content .visorTel p{font-size:17.5px}
+ .tecladoTel{display:none}
+ #content .telefono .row{grid-column:1/-1;gap:10px;margin-top:17px}
+ .telefono .accionTel{min-width:0;gap:7px;padding-inline:8px 10px;font-size:18px}.telefono .accionTel>i{width:28px}
+ .telefono .cream{padding-inline:12px}
+ .monitor{margin:-17px -17px -20px;padding:13px 13px 0}
+ .ventanaPc{border-width:5px;outline-width:5px}
+ .botoneraPc button{flex:1;flex-direction:column;gap:2px;min-height:52px;padding:4px 2px 6px;font-size:14px}
+ .paletaPc{grid-template-columns:repeat(6,1fr);gap:7px;padding-top:9px}
+ .paletaPc button{height:44px}#colorPc{display:none}
+ .tanteo{margin:-17px -17px 12px;padding:8px 17px 10px;font-size:18px}
+ .tanteo .nombre{font-size:19px}
+ .pistaMesa{margin:0 -8px}
+ .pistaMesa canvas{border-radius:10px}
+ .mandosJuego{flex-wrap:wrap;gap:12px}
+ .mandosJuego .fuerza{flex:1 1 55%}
+ .billarPatio .mandosJuego :is(.primary,.cream){flex:1;min-width:0}
+ .mobile :is(.mandosJuego,.consola) kbd{display:none}
+ .mobile .mandosJuego p span{margin:0}
+ [data-panel=mesa] .mandosJuego .primary{flex:1}
+ .maquina{margin:-17px -17px -20px}
+ .tubo{padding:13px 13px 15px}.tubo:after{inset:13px 13px 15px;border-radius:14px}#machine{border-radius:14px}
+ .consola{gap:15px;padding:15px 17px 20px 20px}
+ #content .consola p{display:none}
+ .consola .primary{flex:1;min-width:0}
+}
+@media(max-height:520px){
+ :is([data-panel=merienda],[data-panel=pizzas]) #sheet{width:min(690px,calc(100vw - 48px))}
+ .toldillo{--p:22px;height:21px;margin:-14px -20px 0}
+ .mostrador{gap:12px;margin-top:9px}
+ .mostrador .plato{aspect-ratio:1.55;margin-bottom:4px}
+ .mostrador .plato .recorte{width:auto;height:92%}
+ .mostrador button{padding-bottom:10px}
+ .mostrador b{font-size:18px}.mostrador em{font-size:13px}
+ .mobile .mostrador kbd{display:none}
+ .telefono{grid-template-columns:108px 1fr;margin:-14px -20px -16px;padding:16px 20px 18px 14px}
+ .visorTel{min-height:128px;padding:10px 15px}
+ #content .visorTel p{font-size:17px}
+ .tecladoTel{display:none}
+ #content .telefono .row{margin-top:14px}
+ [data-panel=pc] #sheet{width:min(780px,calc(100vw - 48px))}
+ .monitor{margin:-14px -20px -16px;padding:9px 11px}
+ .pieMonitor,.tituloPc,#colorPc{display:none}
+ .ventanaPc{display:grid;grid-template-columns:112px 1fr 92px;gap:6px;border-width:5px;outline-width:4px}
+ .botoneraPc{flex-direction:column;padding:2px}
+ .botoneraPc button{justify-content:flex-start;padding-inline:7px;font-size:14px}
+ #salvarPc{margin:auto 0 0}
+ .ventanaPc canvas{height:calc(100dvh - 128px);width:auto;max-width:100%;justify-self:center;object-fit:contain}
+ .paletaPc{grid-template-columns:1fr 1fr;gap:6px;padding:2px}
+ .paletaPc button{height:auto;min-height:36px}
+ :is([data-panel=billar],[data-panel=mesa],[data-panel=arcade]) #sheet{width:min(740px,calc(100vw - 48px))}
+ [data-panel=mesa] #content,.billarPatio{display:grid;grid-template-columns:auto 1fr;gap:0 16px;align-items:start}
+ [data-panel=mesa] #content>.cab{grid-column:1/-1}
+ .pistaMesa{grid-row:1/4;margin:-5px 0 0 -9px}
+ [data-panel=mesa] .pistaMesa{grid-row:2/4}
+ .pistaMesa canvas{height:calc(100dvh - 112px);width:auto;border-radius:9px}
+ .tanteo{grid-column:2;margin:-14px -20px 0 -16px;padding:9px 10px;gap:6px;flex-wrap:wrap}
+ .tanteo .nombre{font-size:16px}.tanteo>b{min-width:36px;height:38px;font-size:26px}
+ [data-panel=billar] .tanteo{justify-content:center}
+ .bolas{gap:6px}.bolas i{width:28px;height:28px;font-size:14px}
+ #content #avisoBola{grid-column:2;margin-top:9px;font-size:14px;text-align:left}
+ .mandosJuego{grid-column:2;flex-direction:column;align-items:stretch;gap:9px;margin-top:9px}
+ .mandosJuego .fuerza{flex:none}.mandosJuego .fuerza span{display:none}
+ .giros{align-self:center}
+ .mobile :is(.mandosJuego,.consola) kbd{display:none}
+ .mobile .mandosJuego p{display:none!important}
+ .mandosJuego .primary{min-width:0}
+ .maquina{display:flex;margin:-14px -20px -16px}
+ .tubo{padding:12px 13px}.tubo:after{inset:12px 13px;border-radius:14px}
+ #machine{height:calc(100dvh - 116px);width:auto;border-radius:14px}
+ .consola{flex:1;flex-direction:column;justify-content:space-evenly;padding:22px 12px 14px;border:0;border-left:5px solid var(--amarillo)}
+ .palanca{margin-top:34px}
+ .mobile .consola p{display:none}
+ .consola .primary{width:100%;min-width:0;padding-inline:8px;font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.ondas path,#letreroArcade.late{animation:none!important}[data-habla] .ondas path{opacity:1}}

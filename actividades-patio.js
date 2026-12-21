@@ -1,30 +1,58 @@
 // Actividades locales. No se envían llamadas, dibujos ni datos a la red.
+import {picto} from './pictos.js'
+import {mando} from './panel.js'
 const $=id=>document.getElementById(id)
-export function llamar(sheet,audio,close){
- sheet('llamada',`<section class="llamada"><small>Recepción · Teléfono público</small><h2>Una llamada a casa</h2>
-  <div class="visorTel" aria-live="polite"></div><div class="cableTel"></div>
-  <button class="accionTel"></button> <button class="finTel">Colgar</button></section>`)
- const visor=document.querySelector('.visorTel'),btn=document.querySelector('.accionTel')
+const auricular=`<svg class="auricular" viewBox="0 0 170 330" aria-hidden="true">
+ <rect class="hueco" x="6" y="10" width="142" height="300" rx="34"/><path d="M12 282V42Q14 14 42 13"/>
+ <path class="muelle" d="M85 262C85 292 60 300 56 286S78 268 82 286 60 308 56 296M82 296C90 316 128 322 150 300"/>
+ <g class="mango"><path d="M52 34Q30 34 30 62V88Q30 104 46 106L62 108Q70 109 70 118V200Q70 209 62 210L46 212Q30 214 30 230V256Q30 284 52 284H84Q124 284 124 232V86Q124 34 84 34Z"/>
+ <path class="luz" d="M84 44Q114 46 114 86V232Q114 270 86 274"/>
+ <g class="rejilla"><path d="M41 62h16M41 72h16M41 82h16M41 236h16M41 246h16M41 256h16"/></g></g>
+ <g class="ondas"><path d="M20 52Q8 74 20 96"/><path d="M8 40Q-10 74 8 108"/></g></svg>`
+export function llamar(sheet,audio,close,quieto=false){
+ sheet('llamada',`<h2>Una llamada a casa</h2><div class="telefono">${auricular}<div class="aparatoTel">
+  <div class="visorTel" aria-live="polite"></div>
+  <div class="tecladoTel" aria-hidden="true">${[...'123456789*0#'].map(n=>`<i>${n}</i>`).join('')}</div></div>
+  <div class="row">${mando('','telefono','','primary accionTel')}<button class="cream finTel"><span>Colgar</span></button></div></div>`)
+ const tel=document.querySelector('.telefono'),visor=tel.querySelector('.visorTel'),btn=tel.querySelector('.accionTel'),teclas=tel.querySelectorAll('.tecladoTel i')
  const charla=[
- ['ANAHÍ','Abuela, ¿sabes desde dónde te llamo?','Escuchar'],
- ['ABUELA','A ver… Oigo las chicharras y una pelota que va de un lado al otro. ¿Estás en el camping?','Contestar'],
- ['ANAHÍ','¡Sí! Desde aquí veo la torre. Esta tarde te voy a hacer un dibujo en el ordenador del locutorio.','Escuchar'],
- ['ABUELA','Ponme también un pino, anda. De los que te llenan las sandalias de pinaza.','Despedirse'],
- ['ANAHÍ','Te dibujo el más alto de todos. ¡Hasta luego, abuela!','Colgar']
+ ['Anahí','Abuela, ¿sabes desde dónde te llamo?','Escuchar'],
+ ['Abuela','A ver… Oigo las chicharras y una pelota que va de un lado al otro. ¿Estás en el camping?','Contestar'],
+ ['Anahí','¡Sí! Desde aquí veo la torre. Esta tarde te voy a hacer un dibujo en el ordenador del locutorio.','Escuchar'],
+ ['Abuela','Ponme también un pino, anda. De los que te llenan las sandalias de pinaza.','Despedirse'],
+ ['Anahí','Te dibujo el más alto de todos. ¡Hasta luego, abuela!','Colgar']
  ]
  let i=-1
  const pinta=(nombre,frase,boton)=>{
   visor.innerHTML=`<b>${nombre}</b><p>${frase}</p>`
-  btn.innerText=boton
+  btn.querySelector('span').textContent=boton
+  tel.dataset.habla=nombre==='Abuela'?'ella':nombre==='Anahí'?'yo':''
+  if(!quieto)visor.lastChild.animate([{opacity:0,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:190,easing:'ease-out'})
  }
- pinta('LÍNEA LIBRE','Queda una moneda en el bolsillo de la mochila.','Llamar a la abuela')
- document.querySelector('.finTel').onclick=close
- btn.onclick=()=>{
+ pinta('Línea libre','Queda una moneda en el bolsillo.','Llamar a la abuela')
+ tel.querySelector('.finTel').onclick=close
+ const sigue=()=>{
   i++
   if(i>=charla.length)return close()
   audio.fx(i===0?'bell':'talk',{tono:i%2?.87:1.13})
   pinta(...charla[i])
-  document.querySelector('.finTel').hidden=i===charla.length-1
+  tel.querySelector('.finTel').hidden=i===charla.length-1
+ }
+ // La primera vez marca el número: las teclas se hunden solas.
+ btn.onclick=()=>{
+  if(i>=0||quieto)return sigue()
+  btn.disabled=true;tel.dataset.habla='yo'
+  visor.innerHTML='<b>Llamando</b><p class="marcado"></p>'
+  const orden=[5,2,7,0,3,8,1,4,6];let n=0
+  const marca=()=>{
+   if(!tel.isConnected)return
+   teclas.forEach(b=>b.classList.remove('dentro'))
+   if(n===orden.length){btn.disabled=false;return sigue()}
+   teclas[orden[n]].classList.add('dentro')
+   visor.lastChild.textContent+='•';audio.fx('tap',{tono:1.3+.11*(orden[n]%4)});n++
+   setTimeout(marca,88)
+  }
+  marca()
  }
 }
 
@@ -52,16 +80,16 @@ export function dibujar(sheet,audio,prefs,save){
  }
  const leer=()=>typeof prefs.dibujoPatio==='string'&&prefs.dibujoPatio.length===w*h&&/^[0-9ab]+$/.test(prefs.dibujoPatio)?[...prefs.dibujoPatio].map(a=>parseInt(a,12)):fondo()
  let t=leer(),pincel=3,trazo=null,antes=[]
- sheet('pc',`<section class="pcPatio"><small>Locutorio · PC 05</small><h2>Postal para la abuela</h2>
-  <div class="ventanaPc"><div><b>pinar.bmp</b><span>40 × 23</span></div>
+ const nombres=['Cielo','Marfil','Sol','Rojo','Rosa','Tronco','Pino','Hoja','Turquesa','Mar','Tinta','Arena']
+ sheet('pc',`<h2>Postal para la abuela</h2><div class="monitor"><div class="ventanaPc">
+  <div class="tituloPc"><i>${picto('fotos')}</i><b>pinar.bmp</b><u></u><u></u><u></u></div>
+  <div class="botoneraPc"><button id="anteriorPc"><i>${picto('girar')}</i><span>Deshacer</span></button><button id="limpiarPc"><i>${picto('goma')}</i><span>En blanco</span></button><button id="salvarPc"><i>${picto('disquete')}</i><span>Guardar</span></button></div>
   <canvas tabindex="0" width="800" height="460" aria-label="Dibuja arrastrando o usa las flechas y espacio"></canvas>
-  <div class="paletaPc">${paleta.map((c,i)=>`<button aria-label="${['Cielo','Marfil','Sol','Rojo','Rosa','Tronco','Pino','Hoja','Turquesa','Mar','Tinta','Arena'][i]}" style="--color:${c}" data-pintura-pc="${i}"></button>`).join('')}</div></div>
-  <p>Elige un color y pinta encima. Tu dibujo se queda en este ordenador del juego.</p>
-  <div class="botoneraPc"><button id="anteriorPc">Deshacer</button><button id="limpiarPc">En blanco</button><button id="salvarPc">Guardar PNG</button></div>
- </section>`)
+  <div class="paletaPc"><b id="colorPc"></b>${paleta.map((c,i)=>`<button aria-label="${nombres[i]}" title="${nombres[i]}" style="--color:${c}" data-pintura-pc="${i}"></button>`).join('')}</div></div>
+  <div class="pieMonitor"><b>PC 05</b><i></i></div></div>`)
  const cv=document.querySelector('.ventanaPc canvas'),ctx=cv.getContext('2d')
  const botones=[...document.querySelectorAll('[data-pintura-pc]')]
- function elegir(i){pincel=i;botones.forEach((b,j)=>b.setAttribute('aria-pressed',j===i?'true':'false'))}
+ function elegir(i){pincel=i;botones.forEach((b,j)=>b.setAttribute('aria-pressed',j===i?'true':'false'));$('colorPc').style.background=paleta[i]}
  botones.forEach((b,i)=>b.onclick=()=>elegir(i));elegir(pincel)
  let cursor=[20,11],teclado=false
  function ver(){
@@ -107,28 +135,30 @@ export function dibujar(sheet,audio,prefs,save){
 // Mesa en planta. Las colisiones se integran a paso fijo para que una bola
 // no atraviese la banda o a otra al caer la frecuencia de dibujo.
 export function billar(sheet,audio,prefs,save){
- sheet('billar',`<section class="billarPatio"><small>Recreativos · Paño verde</small><h2>Una partida de billar</h2>
-  <div class="pistaMesa"><canvas width="960" height="544" aria-label="Mesa de billar. Apunta tocando el paño o con las flechas."></canvas>
-  <div><b id="tantos"></b><span id="marcaMesa"></span></div></div>
+ const tintas=['#fff6dc','#e2402b','#fbb61c','#2f86d6']
+ sheet('billar',`<h2>Billar</h2><small data-cab id="marcaMesa"></small><section class="billarPatio">
+  <div class="tanteo" id="tantos"></div>
+  <div class="pistaMesa"><canvas width="960" height="544" aria-label="Mesa de billar. Apunta tocando el paño o con las flechas."></canvas></div>
   <p id="avisoBola" aria-live="polite"></p>
-  <label>Fuerza <input type="range" min="1" max="10" value="6" id="fuerzaBola"></label>
-  <div class="botoneraPc"><button id="izqBola" aria-label="Girar a la izquierda">↶</button><button id="derBola" aria-label="Girar a la derecha">↷</button>
-  <button id="reponer">Reiniciar</button><button id="taco">Tirar</button></div></section>`)
+  <div class="mandosJuego"><span class="giros"><button id="izqBola" aria-label="Girar a la izquierda">${picto('girar')}</button><button id="derBola" aria-label="Girar a la derecha">${picto('girar')}</button></span>
+  <label class="fuerza"><span>Fuerza</span><input type="range" min="1" max="10" value="6" id="fuerzaBola"></label>
+  ${mando('reponer','rebobinar','Otra vez','cream')}${mando('taco','billar','Tirar')}</div></section>`)
  const cv=document.querySelector('.billarPatio canvas'),g=cv.getContext('2d')
  const {cos,sin,atan2,hypot,PI}=Math,r=16
  const troneras=[[57,57],[480,51],[903,57],[57,487],[480,493],[903,487]]
  let bolas,blanca,angulo,tiros,rodando,fin,anterior,resto,raf,fallo,ultima=-1
  const estado=texto=>{$('avisoBola').textContent=texto}
  const contadores=()=>{
-  $('tantos').textContent=`Bolas ${3-bolas.filter(b=>b.n&&b.viva).length}/3 · Tiros ${tiros}`
-  $('marcaMesa').textContent=prefs.tacos?'Récord · '+prefs.tacos:''
+  $('tantos').innerHTML=`<span class="bolas">${tintas.slice(1).map((c,k)=>`<i class="${bolas.find(b=>b.n===k+1).viva?'':'dentro'}" style="--c:${c}">${k+1}</i>`).join('')}</span><span>Tiros ${tiros}</span>`
+  $('marcaMesa').textContent=prefs.tacos?'Récord '+prefs.tacos:''
   for(const id of ['taco','izqBola','derBola','fuerzaBola'])$(id).disabled=rodando||fin
+  document.querySelector('.billarPatio').classList.toggle('mesaLimpia',!!fin)
  }
  function inicia(){
   cancelAnimationFrame(raf)
-  bolas=[[278,270,'#fff6dc'],[590,270,'#ec5339'],[681,115,'#ffb515'],[705,434,'#419bdb']].map(([x,y,color],n)=>({x,y,vx:0,vy:0,n,color,viva:true}))
+  bolas=[[278,270],[590,270],[681,115],[705,434]].map(([x,y],n)=>({x,y,vx:0,vy:0,n,color:tintas[n],viva:true}))
   blanca=bolas[0];tiros=angulo=0;rodando=fin=fallo=false
-  estado('Toca el paño para apuntar. Mete las tres de color en el menor número de tiros.')
+  estado('Mete las tres en pocos tiros.')
   contadores();dibujarMesa()
  }
  function circ(x,y,radio,color){
@@ -137,14 +167,40 @@ export function billar(sheet,audio,prefs,save){
  function rect(x,y,w,h,c,b=0){
   g.beginPath();g.roundRect(x,y,w,h,b);g.fillStyle=c;g.fill()
  }
+ // Mesa: madera con vetas, bandas con bisel, troneras de cuero y latón.
+ const mesaFija=document.createElement('canvas');mesaFija.width=960;mesaFija.height=544
+ {
+  const h=mesaFija.getContext('2d'),caja=(x,y,w,a,c,b)=>{h.beginPath();h.roundRect(x,y,w,a,b);h.fillStyle=c;h.fill()}
+  const madera=h.createLinearGradient(0,0,0,544);madera.addColorStop(0,'#a8653a');madera.addColorStop(.09,'#7d4427');madera.addColorStop(.9,'#6d3920');madera.addColorStop(1,'#4b2413')
+  caja(0,0,960,544,madera,30)
+  h.save();h.clip();h.globalAlpha=.16;h.strokeStyle='#2c1207'
+  for(let i=0;i<46;i++){h.lineWidth=.8+i%3*.5;h.beginPath();for(let x=0;x<=960;x+=40)h.lineTo(x,i*12+3*sin(x*.011+i*1.9)+2*sin(x*.031+i));h.stroke()}
+  h.restore()
+  caja(33,33,894,478,'#0b3d2b',24);caja(38,36,884,470,'#2c8a5e',20)
+  for(const [x,y,w,a] of [[82,36,372,19],[506,36,372,19],[82,489,372,19],[506,489,372,19],[36,82,19,380],[905,82,19,380]])caja(x,y,w,a,'#4cab7a',7)
+  const pano=h.createRadialGradient(480,240,60,480,272,560);pano.addColorStop(0,'#2f9a68');pano.addColorStop(.62,'#1f7d54');pano.addColorStop(1,'#125438')
+  h.save();h.beginPath();h.roundRect(52,52,856,440,12);h.fillStyle=pano;h.shadowColor='#04221766';h.fill();h.clip()
+  h.globalAlpha=.05;for(let i=0;i<1500;i++){h.fillStyle=i%2?'#fff':'#000';h.fillRect((i*197.3)%860+50,(i*83.7)%444+50,3,1)}
+  h.globalAlpha=.34;for(const [a,b,c,d] of [[52,52,856,12],[52,52,12,440]]){const s=h.createLinearGradient(a,b,a+(c<d?12:0),b+(c<d?0:12));s.addColorStop(0,'#03180f');s.addColorStop(1,'#03180f00');h.fillStyle=s;h.fillRect(a,b,c,d)}
+  h.restore()
+  h.fillStyle='#ffffff30';h.beginPath();h.arc(278,272,4,0,7);h.arc(682,272,4,0,7);h.fill()
+  for(const x of [154,263,372,588,697,806])for(const y of [18,526]){h.save();h.translate(x,y);h.rotate(PI/4);h.fillStyle='#ffe9b0';h.fillRect(-4,-4,8,8);h.restore()}
+  for(const y of [163,272,381])for(const x of [18,942]){h.save();h.translate(x,y);h.rotate(PI/4);h.fillStyle='#ffe9b0';h.fillRect(-4,-4,8,8);h.restore()}
+  for(const [x,y] of troneras){
+   const l=h.createLinearGradient(x,y-32,x,y+32);l.addColorStop(0,'#ffe08a');l.addColorStop(1,'#9c6a1c')
+   h.beginPath();h.arc(x,y,31,0,7);h.fillStyle=l;h.fill();h.beginPath();h.arc(x,y,26,0,7);h.fillStyle='#0a0f10';h.fill()
+   h.beginPath();h.arc(x,y+5,20,0,7);h.fillStyle='#000';h.fill();h.beginPath();h.arc(x,y,25,3.5,5.9);h.lineWidth=2;h.strokeStyle='#ffffff2e';h.stroke()
+  }
+ }
+ function esfera(x,y,c,n){
+  g.beginPath();g.ellipse(x+4,y+7,r*1.02,r*.92,0,0,7);g.fillStyle='#03180f70';g.fill()
+  const l=g.createRadialGradient(x-6,y-7,1,x,y,r*1.08);l.addColorStop(0,'#fff');l.addColorStop(.18,n?c:'#fffdf4');l.addColorStop(.72,c);l.addColorStop(1,n?'#0006':'#c9bd97')
+  circ(x,y,r,c);g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=l;g.fill()
+  if(n){circ(x,y+.5,8.6,'#fffdf2');g.fillStyle='#14171b';g.textAlign='center';g.textBaseline='middle';g.font='900 14px Rotulo,Arial';g.fillText(n,x,y+1.4)}
+  g.beginPath();g.ellipse(x-6,y-8,4.6,2.7,-.7,0,7);g.fillStyle='#ffffffd9';g.fill()
+ }
  function dibujarMesa(){
-  rect(0,0,960,544,'#422a25')
-  rect(9,8,942,526,'#895433',37)
-  rect(28,27,904,490,'#095549',31)
-  rect(52,52,856,440,'#237a5e',13)
-  for(let i=0;i<8;i++)rect(52+i*107,52,53,440,'#ffffff05')
-  for(const x of [154,263,375,585,697,806])for(const y of [19,525])circ(x,y,4,'#e7c68c')
-  for(const [x,y] of troneras){circ(x,y,29,'#c09354');circ(x,y,24,'#0f2726')}
+  g.clearRect(0,0,960,544);g.drawImage(mesaFija,0,0)
   if(!rodando&&!fin){
    const {x,y}=blanca,c=cos(angulo),s=sin(angulo)
    g.save();g.translate(x,y);g.rotate(angulo)
@@ -155,25 +211,25 @@ export function billar(sheet,audio,prefs,save){
     if(u<68||u>892||v<68||v>476||objetivo)break
     distancia=i
    }
-   for(let i=24;i<distancia;i+=16)circ(i,0,3,'#fff8d5b9')
-   g.strokeStyle='#fff9cead';g.lineWidth=2;g.beginPath();g.arc(distancia,0,r,0,2*PI);g.stroke()
-   rect(-350,-6,314,12,'#eac490',6);rect(-205,-6,34,12,'#8e422d')
-   rect(-36,-6,9,12,'#5eabc0');g.restore()
+   for(let i=26;i<distancia-r;i+=17)circ(i,0,3.2,'#ffffffd0')
+   g.strokeStyle='#ffffffd0';g.lineWidth=2.5;g.beginPath();g.arc(distancia,0,r,0,2*PI);g.stroke()
+   // El taco se echa atrás tanto como la fuerza elegida
+   const atras=8+Number($('fuerzaBola').value)*5
+   g.translate(-atras,0);g.shadowColor='#03180f80';g.shadowBlur=7;g.shadowOffsetY=8
+   const palo=g.createLinearGradient(0,-7,0,7);palo.addColorStop(0,'#ffe3ad');palo.addColorStop(.5,'#e2ad68');palo.addColorStop(1,'#a06a34')
+   g.beginPath();g.moveTo(-24,-3.6);g.lineTo(-470,-8);g.lineTo(-470,8);g.lineTo(-24,3.6);g.closePath();g.fillStyle=palo;g.fill();g.shadowColor='transparent'
+   g.fillStyle='#16357a';g.beginPath();g.moveTo(-262,-6.1);g.lineTo(-470,-8);g.lineTo(-470,8);g.lineTo(-262,6.1);g.fill();g.fillStyle='#fbd21a';g.fillRect(-270,-6.2,8,12.4)
+   rect(-28,-3.8,7,7.6,'#fffdf2');rect(-21,-3.8,5,7.6,'#2f86d6',1);g.restore()
    if(objetivo){
     const ang=atan2(objetivo.y-y-distancia*s,objetivo.x-x-distancia*c)
-    for(let i=22;i<165;i+=12){
+    for(let i=24;i<165;i+=13){
      const u=objetivo.x+cos(ang)*i,v=objetivo.y+sin(ang)*i
      if(u<59||u>901||v<59||v>485)break
-     circ(u,v,2.77,'#ffdf84')
+     circ(u,v,3,'#fbd21a')
     }
    }
   }
-  for(const b of bolas)if(b.viva){
-   const {x,y,color,n}=b
-   circ(x+2,y+5,r,'#08242186');circ(x,y,r,color)
-   if(n){circ(x,y,10,'#fff7dd');g.fillStyle='#15343a';g.textAlign='center';g.font='bold 15px Arial';g.fillText(n,x,y+5)}
-   circ(x-8,y-9,3.8,'#fff9e2ba')
-  }
+  for(const b of bolas)if(b.viva)esfera(b.x,b.y,b.color,b.n)
  }
  function paso(dt){
   for(const b of bolas)if(b.viva){
@@ -218,7 +274,7 @@ export function billar(sheet,audio,prefs,save){
     if(!prefs.tacos||tiros<prefs.tacos){prefs.tacos=tiros;save()}
     audio.fx('stamp')
    }
-   estado((fallo?'Blanca dentro, un tiro de penalización. ':'')+(fin?'¡Mesa limpia! Pulsa Reiniciar para jugar otra vez.':'Apunta con el dedo o afina con las flechas.'))
+   estado((fallo?'Blanca dentro: un tiro más. ':'')+(fin?'¡Mesa limpia!':'Toca el paño para apuntar.'))
    contadores()
   }
   dibujarMesa()
@@ -228,7 +284,7 @@ export function billar(sheet,audio,prefs,save){
   tiros++;fallo=false;rodando=true;resto=0
   const f=170+Number($('fuerzaBola').value)*101
   blanca.vx=f*cos(angulo);blanca.vy=f*sin(angulo)
-  audio.fx('tap',{tono:1.1});estado('…');contadores()
+  audio.fx('tap',{tono:1.1});estado('');contadores()
   anterior=performance.now();raf=requestAnimationFrame(cuadro)
  }
  function apuntar(e){
@@ -245,9 +301,18 @@ export function billar(sheet,audio,prefs,save){
   if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();girar(e.code==='ArrowLeft'?-1:1)}
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)tirar()}
  }
- $('izqBola').onclick=()=>girar(-1);$('derBola').onclick=()=>girar(1)
+ // Un toque afina medio grado; mantener pulsado sigue girando.
+ let giro=0
+ for(const [id,n] of [['izqBola',-1],['derBola',1]]){
+  const b=$(id),suelta=()=>{clearInterval(giro);giro=0}
+  b.onpointerdown=()=>{suelta();girar(n);const t=performance.now();giro=setInterval(()=>{if(performance.now()-t>210)girar(2*n)},24)}
+  b.onpointerup=b.onpointerleave=b.onpointercancel=suelta
+  b.onclick=e=>{if(!e.detail)girar(n)}
+ }
+ const fuerza=$('fuerzaBola'),medir=()=>fuerza.style.setProperty('--lleno',(fuerza.value-1)/9*100+'%')
+ fuerza.oninput=()=>{medir();dibujarMesa()};medir()
  $('taco').onclick=tirar;$('reponer').onclick=inicia
  window.addEventListener('keydown',tecla)
  inicia()
- return ()=>{window.removeEventListener('keydown',tecla);cancelAnimationFrame(raf)}
+ return ()=>{window.removeEventListener('keydown',tecla);cancelAnimationFrame(raf);clearInterval(giro)}
 }

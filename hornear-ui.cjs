@@ -8,12 +8,11 @@ const {chromium}=require('playwright-core'),sharp=require('sharp')
   const kit=require('esbuild').buildSync({entryPoints:['objetos-ui.js'],bundle:true,write:false})
   await p.addScriptTag({content:kit.outputFiles[0].text})
   const partes=[]
-  for(let i=-1;i<42;i++){
+  for(let i=0;i<48;i++){
    const foto=Buffer.from((await p.evaluate(i=>window.hornear(i),i)).split(',')[1],'base64')
-   if(i===-1)await sharp(foto).resize(960).webp({quality:91}).toFile('mochila.webp')
-   else partes.push({input:await sharp(foto).resize(192).png().toBuffer(),top:Math.floor(i/6)*192,left:(i%6)*192})
+   partes.push({input:await sharp(foto).resize(240).png().toBuffer(),top:Math.floor(i/6)*240,left:(i%6)*240})
   }
-  await sharp({create:{width:1152,height:1344,channels:4,background:'#0000'}}).composite(partes).webp({quality:93}).toFile('objetos.webp')
+  await sharp({create:{width:1440,height:1920,channels:4,background:'#0000'}}).composite(partes).webp({quality:90,alphaQuality:92}).toFile('objetos.webp')
   const caras=[]
   for(const [i,n] of ['sonrisa','saludo','guino','risa','calma','curiosa','atenta','asombro','orgullo','nostalgia'].entries()){
    const foto=Buffer.from((await p.evaluate(([n,i])=>window.gestoUI(n,i),[n,i])).split(',')[1],'base64')

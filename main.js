@@ -20,7 +20,7 @@ import {tocon} from './tocon.js'
 import {rutasJulio,rutaDe,nombreDe,mostrarJulios,sobreFinal,controlesFinal,escuchaSecreta} from './julios.js'
 import {partitura,recordarJuego,corte} from './partitura.js'
 import {mesaCinta} from './montaje.js'
-import {cuaderno,franjas,sello,familiar,matasellos} from './cuaderno.js'
+import {cuaderno,familiar,matasellos} from './cuaderno.js'
 import {ilustrarAccion,girar,huecosHUD,rotularSitio,apuntarMeta,velocidad,golpeImpulso,contar,ayudaTeclas} from './hud.js'
 import {picto} from './pictos.js'
 import {crearMenu} from './menu.js'
@@ -60,6 +60,7 @@ import vistas from './vistas.json'
 import * as T from 'three'
 import {campo,desdeCampo,grava,calles,pista} from './pistas.js'
 import {crearPartidos} from './juegos-pistas.js'
+import {pesca} from './arcade.js'
 import {montarMundo,contact} from './mundo.js'
 import {vida} from './vida.js'
 import {crearSombras} from './sombras.js'
@@ -72,7 +73,7 @@ import {equipar} from './plazas.js'
 import {clamp,angle,mix,floorAt,resolve,boom,pool,vaso} from './fisica.js'
 import {atlas,here,list} from './mapa.js'
 import {slide,places,roads,dist,lots,equipo} from './model.js'
-import {drawIcons,$,icon,format,tasks,isTouch,link} from './ui.js'
+import {$,format,tasks,isTouch,link} from './ui.js'
 import catalog from './catalog.json'
 const V=T.Vector3,{cos,sin,hypot,PI,atan2,exp}=Math
 const horas=[0,.045,.12,.25,.39,.61]
@@ -1776,32 +1777,7 @@ function salirAPortada(){
 function credits(){
  sheet('sources','<h2>Fuentes</h2><div class="fuentes"><p>El trazado combina el '+link('https://visors.icgc.cat/fototeca/','vuelo 2005134 del ICGC')+' del 3 de julio, el '+link('https://www.flickr.com/photos/oele/387185793/','panel de recepción')+' del 21 de julio y el '+link('https://web.archive.org/web/20011220083705id_/http://ballena-alegre.com:80/ballena1/imagen/mapa.jpg','plano de servicios')+'. Las proporciones se apoyan en el '+link('https://dau.url.edu/bitstream/handle/20.500.14342/2714/Luna-Martich-MPIA.pdf?isAllowed=y&sequence=5','estudio de Ariana Luna Martich')+'.</p><p>El mapa incluye un mosaico adaptado de los fotogramas del ICGC. Se ha girado el plano para dejar el mar abajo. Hay errores de ajuste de varios metros. '+link('https://www.icgc.cat/es/Ayuda/Aviso-legal','Condiciones de uso')+'.</p><p>Las fotos de '+link('https://www.flickr.com/photos/oele/albums/72157594532391737/','oeleboele')+' y Joep van de Sanden se enlazan desde cada lugar. El archivo de la antigua web ayudó a identificar los alojamientos y sus plantas.</p><h3>Qué se ha interpretado</h3><p>Un campista recuerda el camino de tierra de N5, la flecha azul con letras blancas y los setos que separaban las parcelas de la avenida. La posición de los huecos bajo las copas está estimada. El perfil y la posición del poste se han estimado a partir de la '+link('https://www.flickr.com/photos/oele/387182465/','tablilla D de la foto 106')+'. El campista sitúa N1 frente al parque y recuerda el orden de N5 a N1. La correspondencia de N4, N3 y N2 con los ramales intermedios es una hipótesis. Se desconoce la numeración de las parcelas. De los '+roads.length+' trazados, '+roads.filter(r=>r.surface==='dudoso').length+' tienen firme incierto. Se han aproximado alturas, edificios, mobiliario, distribución interior, setos, pinos y vehículos.</p><p>Los personajes, las conversaciones, los juegos y los sonidos son originales. El camping se presenta con ambiente de verano aunque el día del vuelo muchas parcelas estaban vacías.</p></div>',true)
 }
-function arcade(){
- sheet('arcade','<small>Sala de juegos · 2005</small><h2>Pesca de estrellas</h2><p>Mueve la cesta con el ratón, el dedo o las flechas. Atrapa 8 estrellas en 20 segundos.</p><canvas id="machine" width="510" height="282" style="background:#0e4558;width:100%;border-radius:16px;touch-action:none"></canvas><div class="row"><button class="primary" id="again">Echar moneda</button><button class="cream" id="out">Salir</button></div>')
- const el=$('machine'),q=el.getContext('2d')
- let u=255,start=0,last=0,left=20,count=0,items=[],delay=0
- function paint(text=''){
- q.fillStyle='#103d51';q.fillRect(0,0,510,282);q.fillStyle='#167577';q.fillRect(0,232,510,50)
- q.font='22px Lilita';q.textAlign='left';q.fillStyle='#ffeecc';q.fillText(count+' / 8',18,30);q.fillText(Math.ceil(left)+' s',453,30)
- q.textAlign='center';q.font='31px Lilita';q.fillStyle='#ffc53e'
- for(let b of items)q.fillText('✦',b.x,b.y)
- q.fillStyle='#f66e43';q.fillRect(u-40,235,80,20);q.fillStyle='#fff3d2';q.fillRect(u-46,231,92,9)
- if(text){q.font='40px Lilita';q.fillText(text,255,140)}
- }
- function frame(now){
- if(panel!=='arcade'||!el.isConnected)return
- let dt=Math.min(.09,(now-last)/1e3);last=now;left=Math.max(0,20-(now-start)/1000)
- u=clamp(u+dt*380*((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)),39,471)
- delay-=dt;if(delay<0){items.push({x:44+421*Math.random(),y:0});delay=.89}
- for(let b of items){b.y+=dt*134;if(b.y>=231&&b.y<255&&Math.abs(u-b.x)<52){b.y=420;audio.fx('ding');count++}}
- items=items.filter(o=>o.y<300)
- if(left<=0||count>=8){if(count>=8){partida.estrellas=true;save()}paint(count>=8?'¡Pintura rosa!':'Otra partida');audio.fx(count>=8?'win':'open');$('again').disabled=false;return}
- paint();requestAnimationFrame(frame)
- }
- el.onpointermove=el.onpointerdown=e=>{let r=el.getBoundingClientRect();u=(e.clientX-r.left)*510/r.width}
- $('again').onclick=()=>{audio.fx('arcade');$('again').disabled=true;items=[];count=0;delay=0;start=last=performance.now();requestAnimationFrame(frame)}
- $('out').onclick=close;paint('✦  ✦  ✦')
-}
+function arcade(){salirMesa=pesca(sheet,audio,{ganada:!!partida.estrellas,ganar(){partida.estrellas=true;save()}})}
 function launch(){
  if(carrera)return pararRuta()
  if(stampCount()<tasks.length)return
@@ -1917,11 +1893,11 @@ function act(fijado){
  }
  if(e.type==='map')return atlasPanel(2)
  if(e.type==='cotejo')return comparar(e.num)
- if(e.type==='llamada')return llamar(sheet,audio,close)
+ if(e.type==='llamada')return llamar(sheet,audio,close,!!prefs.quieto||movimientoSistema.matches)
  if(e.type==='pc'){salirMesa=dibujar(sheet,audio,prefs,save);return}
  if(e.type==='billar'){salirMesa=billar(sheet,audio,prefs,save);return}
  if(e.type==='arcade')return arcade()
- if(e.type==='fut'||e.type==='ping'){salirMesa=mesa(e.type==='fut',sheet,audio,prefs,save,close);return}
+ if(e.type==='fut'||e.type==='ping'){salirMesa=mesa(e.type==='fut',sheet,audio,prefs,save);return}
  if(e.type==='info')return info(e.lugar??closest.id)
  if(e.type==='photo')return openCamera(1)
  if(e.type==='tower'){toast('');collect(19);openCamera(4);return}
@@ -3252,7 +3228,7 @@ function tick(delta,skip=false){
  if(started&&swim&&!banador)vestir(true)
  if(started&&!montada&&ground&&!swim&&!active&&!banador){
   const playa=p.z>482,piscina=dentroAgua(p.x,p.z)
-  if(!anteriorAgua&&(playa||piscina)&&t>early+3&&t>=toastUntil){toast(mobile()?'Toca la camiseta para ponerte el bañador':'Pulsa T para ponerte el bañador',3.4);anteriorAgua=true}
+  if(!anteriorAgua&&(playa||piscina)&&t>early+3&&t>=toastUntil){toast(mobile()?'Métete y te pones el bañador':'Pulsa T para ponerte el bañador',3.4);anteriorAgua=true}
   else if(!playa&&!piscina)anteriorAgua=false
  }
  if(!started){entrada.actualizar(t,dt,day);p.copy(entrada.sitio);bearing=entrada.rumbo;ground=true;swim=false;vel.set(0,0,0)}
@@ -3642,7 +3618,7 @@ function entrarDesdePlano(){
 
 function* init(){
  yield [41,'Llegando a la entrada…']
- drawIcons();montarPanel({plano:()=>atlasPanel(),seccion:n=>{album(n);$('secciones').querySelector('[data-tab="'+n+'"]').focus({preventScroll:true})},fuera:()=>{if(panel&&panel!=='final')close()}});refresh()
+ montarPanel({plano:()=>atlasPanel(),seccion:n=>{album(n);$('secciones').querySelector('[data-tab="'+n+'"]').focus({preventScroll:true})},fuera:()=>{if(panel&&panel!=='final')close()}});refresh()
  if(isTouch)document.body.classList.add('mobile')
  scene=new T.Scene();camera=new T.PerspectiveCamera(58,1,.065,900)
  renderer=new T.WebGLRenderer({canvas:$('world'),antialias:true,preserveDrawingBuffer:DEBUG,powerPreference:'high-performance'})

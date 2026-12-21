@@ -1,4 +1,4 @@
-import {figura} from './bolsillos.js'
+import {mostrador} from './panel.js'
 import {crearExtra} from './extras.js'
 import {consumiciones} from './personaje.js'
 import {mesasAzules,haySilla} from './terraza-poniente.js'
@@ -32,14 +32,12 @@ export function rinconesBar(spot){
 }
 
 const carta=[
- ['Granizado de limón','Con hielo picado y pajita','#fbe060','#29867b'],
- ['Zumo de naranja','Un brik recién sacado de la nevera','#ff9d38','#057e86'],
- ['Polo de naranja','De los que te tiñen la lengua','#ff8435','#ce4f2d']
+ ['limon','Granizado de limón','Con pajita','#ffd94a'],
+ ['zumo','Zumo de naranja','De la nevera','#35b7a4'],
+ ['polo','Polo de naranja','Tiñe la lengua','#ff9c57']
 ]
 export function cartaBar(sheet,elegir){
- sheet('merienda','<div class="cartaBar"><small>Bar de Poniente</small><h2>¿Qué te pongo?</h2>'+
-  carta.map(([nombre,nota],i)=>'<button data-merienda="'+i+'">'+figura(['limon','zumo','polo'][i])+'<span><b>'+nombre+'</b>'+nota+'</span><kbd>'+(i+1)+'</kbd></button>').join('')+
-  '<p>Por la cristalera se sale a las mesas azules.</p></div>')
+ sheet('merienda','<h2>¿Qué te pongo?</h2><small data-cab>Bar de Poniente</small>'+mostrador('merienda',carta))
  for(const b of document.querySelectorAll('[data-merienda]'))b.onclick=()=>elegir(Number(b.dataset.merienda))
 }
 export function atenderBar(scene){

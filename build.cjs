@@ -1,15 +1,12 @@
 const fs=require('fs'),esbuild=require('esbuild')
-const base=fs.existsSync('fonts/node_modules')?'fonts/node_modules':'node_modules'
 const embed=(name,type='font/woff2')=>'data:'+type+';base64,'+fs.readFileSync(name,'base64')
-const font=(name,w)=>embed(base+'/@fontsource/'+name+'/files/'+name+'-latin-'+w+'-normal.woff2')
-const lilita='@font-face{font-family:Lilita;src:url(FONT1) format("woff2");font-display:swap}'.replace('FONT1',font('lilita-one',400))
 // Rotulo: los carteles. Letra: lo que se lee. Mano: lo que escribe Anahí.
 const cara=([f,w])=>`@font-face{font-family:${f};src:url(${embed('letras/'+f.toLowerCase()+'-'+w+'.woff2')}) format("woff2");font-weight:${w};font-display:swap}`
 // La primera entrega de HTML sólo lleva la letra de la llegada.
-const llegadaLetra=[['Rotulo',900]].map(cara).join('\n'),tipos=[['Rotulo',800],['Letra',500],['Letra',700],['Mano',400]].map(cara).join('\n')+'\n'+lilita
-const hojas=['style','radio','servir','compras','patio','pizzeria','juegos-pistas','bar','senales','hud','panel','sistema','papel','estudio','charla','grabadora','camara']
-const style=hojas.map(n=>fs.readFileSync(n+'.css','utf8')).join('\n').replace('FONT2',font('nunito',800))
-const notices=['node_modules/three/LICENSE',base+'/@fontsource/lilita-one/LICENSE',base+'/@fontsource/nunito/LICENSE',...['rotulo','letra','mano'].map(n=>'letras/OFL-'+n+'.txt')].map(p=>fs.readFileSync(p,'utf8')).join('\n\n')
+const llegadaLetra=[['Rotulo',900]].map(cara).join('\n'),tipos=[['Rotulo',800],['Letra',500],['Letra',700],['Mano',400]].map(cara).join('\n')
+const hojas=['style','radio','servir','compras','juegos-pistas','senales','hud','panel','sistema','papel','estudio','charla','grabadora','camara','maquinas']
+const style=hojas.map(n=>fs.readFileSync(n+'.css','utf8')).join('\n')
+const notices=['node_modules/three/LICENSE',...['rotulo','letra','mano'].map(n=>'letras/OFL-'+n+'.txt')].map(p=>fs.readFileSync(p,'utf8')).join('\n\n')
 // Los JPG del comparador son datos opcionales. Se insertan fuera del
 // programa para que el compilador JS no procese el álbum al arrancar.
 const photos=Object.entries(require('./anteriores.json')).map(([n,url])=>{
@@ -20,7 +17,7 @@ const canciones=[...require('./temas.json').map(t=>t.id),'pasos'].map(id=>{
  if(!/^[a-z0-9]+$/.test(id))throw Error('Identificador de música')
  return '<script type="application/octet-stream" id="bso-'+id+'">'+fs.readFileSync('banco/'+id+'.mp3','base64')+'</script>'
 }).join('')
-const taller=fs.readFileSync('bolsillos.css','utf8').replace(/%%(mochila|postales|objetos|gestos)%%/g,(_,n)=>embed(n+'.webp','image/webp'))
+const taller=fs.readFileSync('bolsillos.css','utf8').replace(/%%(postales|objetos|gestos)%%/g,(_,n)=>embed(n+'.webp','image/webp'))
 const leer=archivo=>fs.readFileSync(archivo,'utf8')
 // Los pictogramas fijos de la página salen del mismo juego que usa el programa.
 const cargar=archivo=>{const m={exports:{}};new Function('module','exports',esbuild.buildSync({entryPoints:[archivo],bundle:true,write:false,format:'cjs'}).outputFiles[0].text)(m,m.exports);return m.exports}

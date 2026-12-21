@@ -1,4 +1,5 @@
 import {picto} from './pictos.js'
+import {figura} from './bolsillos.js'
 import {$} from './ui.js'
 
 // Armazón de todos los paneles: un tablero colgado del tubo, con su banda azul,
@@ -10,6 +11,8 @@ const pictos={
  super:'cesta',merienda:'bar',pizzas:'pizza',tablon:'libreta',panelAgua:'piscina',accionesCerca:'lista',interrumpir:'pausa',pieza:'chapa'
 }
 export const mando=(id,p,texto,clase='primary',extra='')=>`<button ${id?`id="${id}" `:''}class="${clase}" ${extra}>${p?`<i>${picto(p)}</i>`:''}<span>${texto}</span></button>`
+// Tres cosas para elegir, servidas bajo el toldo de quien las vende
+export const mostrador=(dato,lista)=>`<div class="toldillo"></div><div class="mostrador">${lista.map(([forma,nombre,nota,color],i)=>`<button data-${dato}="${i}" style="--c:${color}"><span class="plato">${figura(forma)}</span><kbd>${i+1}</kbd><b>${nombre}</b><em>${nota}</em></button>`).join('')}</div>`
 export function montarPanel({plano,seccion,fuera}){
  const nav=$('secciones')
  nav.innerHTML=secciones.map(([p,t,n],i)=>`<button ${n==null?'id="planoBolsa"':`data-tab="${n}"`} title="${t} · ${n==null?'M':n+1}"><i>${picto(p)}</i><span>${t}</span></button>`).join('')

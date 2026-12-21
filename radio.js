@@ -1,80 +1,54 @@
 import {instrumento,tocarMelodia} from './melodia.js'
+import {picto} from './pictos.js'
 import catalogoSonoro from './catalogo-sonoro.json'
 // Todos los elementos del radiocasete se dibujan localmente, sin imágenes
 // remotas ni otro motor de audio. El transporte se sincroniza con el juego.
-const bpm=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2})
 const dos=n=>String(n).padStart(2,'0')
 const tiempo=n=>{
  const t=Math.floor(Math.max(0,+n||0))
  return Math.floor(t/60)+':'+dos(t%60)
 }
 const seguro=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const iconos={
- anterior:'M5 4v16M19 5 8 12l11 7z',
- siguiente:'M19 4v16M5 5l11 7-11 7z',
- tocar:'M6 4.5q0-1.6 1.65-.67L20 11.25q1.26.75 0 1.5L7.65 20.17q-1.65.93-1.65-.67Z',
- pausa:'M5 4h4v16H5zM15 4h4v16h-4z',
- sonido:'M3 9h4l5-4v14l-5-4H3zM15.5 8.5a5 5 0 010 7M18.5 5a9.5 9.5 0 010 14',
- silencio:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m-6 0 6-6',
- musica:'M9 17V6l11-3v12M9 9l11-3M9 17a3 2.7 0 11-6 0 3 2.7 0 116 0Zm11-2a3 2.7 0 11-6 0 3 2.7 0 116 0Z',
- ambiente:'M2 14q2.5 2.6 5 0t5 0 5 0 5 0M2 19q2.5 2.6 5 0t5 0 5 0 5 0M6 10a6.1 6.1 0 0 1 12 0M12 1V.5M4.6 4 3.4 2.7M19.4 4l1.2-1.3',
- voces:'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6',
- efectos:'m12 2 .3 2.1Q13.4 11 20 12q-6.6 1-7.7 7.9L12 22q-1.1-9-8-10 6.9-1 8-10ZM4 2v4M2 4h4M20 17v4M18 19h4',
- repetir:'M3 11V8a3 3 0 0 1 3-3h14m-4-3 4 3-4 3m5 5v3a3 3 0 0 1-3 3H4m4 3-4-3 4-3',
- zona:'M20 10c0 5.4-8 12-8 12S4 15.4 4 10a8 8 0 0 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
- cinta:'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2Zm3 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm10 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM6 19l1-3h10l1 3',
- mezcla:'M5 3v3m0 5v10M3 6h4v5H3zM12 3v11m0 5v2m-2-7h4v5h-4zM19 3v6m0 5v7m-2-12h4v5h-4z'
-}
-const icono=n=>`<svg class="raico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" stroke="currentColor" stroke-width="2.1" fill="${['anterior','siguiente','tocar','pausa'].includes(n)?'currentColor':'none'}" stroke-linecap="round" stroke-linejoin="round"><path d="${iconos[n]}"/></svg>`
-const marca=`<svg class="ramarca" viewBox="0 0 88 64" aria-hidden="true">
- <circle cx="40" cy="35" r="26" fill="#ffca55"/>
- <g stroke="#fff1d2" fill="none" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
- <path d="M7 25l-4-1M12 16l-5-4m14-3-3-5m43 5 4-5m4 13 6-3"/>
- <path d="M11 45C9 29 24 22 38 26s22 21 29 9q-5-9 2-13 6 1 7 8 3-4 9-3 0 9-9 11c-2 15-28 23-49 18Q14 53 11 45Z" fill="#153f52"/>
- <path d="M29 20q-1-8-8-7m12 7q4-8 9-7M32 13V6"/>
- <path d="M4 52q6-5 13 0t14 0 14 0 14 0 14 0 11-1M13 57q4 4 11 1m13 1q8-2 16 0m18-1q6 2 9-1" stroke="#91ded2" stroke-width="3.7"/>
- </g><circle cx="24" cy="36" r="1.75" fill="#fff6df"/>
- <path d="M11 40q9 2 18-3-4 10-17 8" fill="#fff6df"/>
-</svg>`
+const icono=n=>`<i>${picto(n)}</i>`
 
 const repite=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
 function bobina(x,lado){
  return `<g transform="translate(${x} 121)">
-  <circle r="35.5" fill="#08212d"/>
+  <circle r="35.5" fill="#0b0d10"/>
   <circle class="racinta" r="${lado?34:52}" stroke="#523737" stroke-width="1.5" fill="#30282c"/>
-  <circle r="34" fill="#0c2530" stroke="#163b40" stroke-width="2.5"/>
-  <circle r="31.5" fill="#173440" stroke="#050f1b" stroke-width="2"/>
+  <circle r="34" fill="#14171b" stroke="#2a2f36" stroke-width="2.5"/>
+  <circle r="31.5" fill="#23282f" stroke="#0b0d10" stroke-width="2"/>
   <g class="rarueda">
-   <circle r="28.4" fill="#eacb91" stroke="#fff5d5" stroke-width="2.5"/>
-   <circle r="23" fill="#102c36"/>
-   ${repite(6,i=>`<path d="M-5-26h10l-1 9-8-.1Z" transform="rotate(${i*60})" fill="#fff3cd"/>`)}
-   <circle r="7" fill="#17383f" stroke="#678587" stroke-width="1.5"/>
+   <circle r="28.4" fill="#fbd21a" stroke="#ffeb85" stroke-width="2.5"/>
+   <circle r="23" fill="#14171b"/>
+   ${repite(6,i=>`<path d="M-5-26h10l-1 9-8-.1Z" transform="rotate(${i*60})" fill="#fdfcf5"/>`)}
+   <circle r="7" fill="#23282f" stroke="#6b737d" stroke-width="1.5"/>
    <circle cx="13.2" cy="22.6" r="2.6" fill="#d85331"/>
-   ${repite(6,i=>`<path d="M-4-18h8" stroke="#d3a85d" stroke-width="2" transform="rotate(${i*60})"/>`)}
+   ${repite(6,i=>`<path d="M-4-18h8" stroke="#c79a00" stroke-width="2" transform="rotate(${i*60})"/>`)}
   </g></g>`
 }
 function casete(){
  return `<svg class="raarte" viewBox="0 0 456 254" aria-hidden="true" focusable="false">
   <defs>
-   <linearGradient id="racar" x2="0" y2="1"><stop stop-color="#52737a"/><stop offset=".045" stop-color="#344e56"/><stop offset=".56" stop-color="#24414c"/><stop offset="1" stop-color="#142d39"/></linearGradient>
-   <linearGradient id="ramar" x2=".15" y2="1"><stop stop-color="#22adb0"/><stop offset="1" stop-color="#0e5973"/></linearGradient>
+   <linearGradient id="racar" x2="0" y2="1"><stop stop-color="#5a616b"/><stop offset=".045" stop-color="#3a4049"/><stop offset=".56" stop-color="#262b32"/><stop offset="1" stop-color="#14171b"/></linearGradient>
+   <linearGradient id="ramar" x2=".15" y2="1"><stop stop-color="#2f9fd8"/><stop offset="1" stop-color="#1a4fa3"/></linearGradient>
    <linearGradient id="racielo" x2="0" y2="1"><stop stop-color="#ffebbc"/><stop offset=".45" stop-color="#ffbf74"/><stop offset="1" stop-color="#ed7851"/></linearGradient>
    <linearGradient id="raglass" x2=".58" y2="1"><stop stop-color="#ffffff" stop-opacity=".25"/><stop offset=".41" stop-color="#fff" stop-opacity=".014"/><stop offset=".45" stop-color="#e9f4f4" stop-opacity=".1"/><stop offset="1" stop-color="#76b2be" stop-opacity=".04"/></linearGradient>
-   <pattern id="rastr" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 .6h4" stroke="#80a1a1" opacity=".29"/><path d="M0 2.6h4" stroke="#060f18" opacity=".55"/></pattern>
+   <pattern id="rastr" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 .6h4" stroke="#8b929c" opacity=".29"/><path d="M0 2.6h4" stroke="#060f18" opacity=".55"/></pattern>
    <pattern id="race" width="5.8" height="4.3" patternUnits="userSpaceOnUse"><rect width="5.8" height="4.3" fill="#fff1cd"/><rect x="1" y=".87" width="3.9" height="2.55" fill="#885241"/></pattern>
    <clipPath id="rapaisaje"><rect x="18" y="16" width="420" height="169" rx="16"/></clipPath>
    <clipPath id="ravidrio"><rect x="109" y="84" width="238" height="74" rx="37"/></clipPath>
-   <g id="ratornillo"><circle r="6.8" fill="#6c8180"/><circle cy="-.9" r="6.6" fill="#09242c"/><circle r="3.8" fill="#9ea7a1"/><path d="M0-2.7v5.4m-2.7-2.7h5.4" stroke="#33434b" stroke-width="1.9" stroke-linecap="round"/></g>
+   <g id="ratornillo"><circle r="6.8" fill="#6b737d"/><circle cy="-.9" r="6.6" fill="#0b0d10"/><circle r="3.8" fill="#a7adb5"/><path d="M0-2.7v5.4m-2.7-2.7h5.4" stroke="#3a4049" stroke-width="1.9" stroke-linecap="round"/></g>
    <g id="rapino">
     <path d="M-4 0Q-1-29-8-57l1-3Q0-48 1-40l6-18 2 1Q1-36 3 0z" fill="#6b3f36"/>
     <path d="M-30-54q-11-3-1-11 0-7 12-7 0-8 11-7 12-7 26 3 12 2 13 12 14 10 0 13-4 6-16 2-9 3-16-2-11 7-17 2-10 3-12-5Z" fill="#114550"/>
     <path d="M-34-62q3-11 15-10 2-8 11-7 12-7 26 3 12 2 13 12-10-6-21 1-14-6-18 0-12-5-26 1Z" fill="#226762"/>
    </g>
   </defs>
-  <rect x="1" y="2" width="454" height="251" rx="20" fill="#081e2a"/>
-  <rect x="5" y="4" width="446" height="243" rx="16" fill="url(#racar)" stroke="#719192" stroke-width="1.65"/>
+  <rect x="1" y="2" width="454" height="251" rx="20" fill="#0b0d10"/>
+  <rect x="5" y="4" width="446" height="243" rx="16" fill="url(#racar)" stroke="#6b737d" stroke-width="1.65"/>
   <rect x="11" y="10" width="434" height="231" rx="12" fill="url(#rastr)"/>
-  <rect x="15" y="13" width="426" height="175" rx="17" fill="#fbe8bf" stroke="#142932" stroke-width="2"/>
+  <rect x="15" y="13" width="426" height="175" rx="17" fill="#fdfcf5" stroke="#14171b" stroke-width="2"/>
   <g clip-path="url(#rapaisaje)">
    <rect x="18" y="16" width="420" height="169" fill="url(#racielo)"/>
    <circle class="rasol" cx="95" cy="87" r="41" fill="#fff2a1"/>
@@ -102,7 +76,7 @@ function casete(){
     <path d="M11 15l11-5v19l-11 5Z" fill="#de8651"/>
     <rect x="-19" y="14" width="30" height="2.5" fill="#b83d33"/>
     <path d="M-13 19h19v3h-19Zm0 10h19v2h-19Z" fill="#a5372d"/>
-    <text x="-3.5" y="27.9" font-size="5.8" text-anchor="middle" fill="#323f42" font-family="Lilita, sans-serif">CAMPING</text>
+    <text x="-3.5" y="27.9" font-size="5.8" text-anchor="middle" fill="#323f42" font-family="Rotulo,sans-serif" font-weight="900">CAMPING</text>
     <path d="M3 13v-24" stroke="#713b38" stroke-width="1.6"/><path d="M3-10q10 3 19-1v9q-7 4-19 1Z" fill="#eb4d31"/>
     <path d="M3-8q9 3 19-1" stroke="#ffda58" stroke-width="2.7" fill="none"/>
    </g>
@@ -123,18 +97,18 @@ function casete(){
    </g>
    <path d="M326 33q6-4 12 3 1-8 10-8m-7 15q5-4 9 1 2-6 7-6M112 67q4-3 8 2 1-6 6-5" fill="none" stroke="#754549" stroke-width="2" stroke-linecap="round"/>
    <g transform="rotate(-3 228 46)">
-    <text x="228" y="55" font-family="Lilita, sans-serif" font-size="31" text-anchor="middle" fill="#194957" stroke="#fff2cc" stroke-width="5.7" stroke-linejoin="round" paint-order="stroke">Verano de 2005</text>
-    <path d="M153 64q61-7 133 1-66-2-125 2Z" fill="#d64c32"/>
+    <text x="228" y="55" font-family="Rotulo,sans-serif" font-weight="900" font-size="28.5" text-anchor="middle" fill="#16357a" stroke="#fdfcf5" stroke-width="5.7" stroke-linejoin="round" paint-order="stroke">Verano de 2005</text>
+    <path d="M153 64q61-7 133 1-66-2-125 2Z" fill="#df3327"/>
    </g>
-   <rect x="29" y="26" width="24" height="24" rx="4" fill="#184654"/>
-   <text x="41" y="45" text-anchor="middle" font-family="Lilita, sans-serif" font-size="19" fill="#fff3ce">A</text>
-   <path d="M19 177h418" stroke="#e66441" stroke-width="5"/>
-   <path d="M19 181h418" stroke="#ffc650" stroke-width="6"/>
+   <rect x="29" y="26" width="24" height="24" rx="4" fill="#16357a"/>
+   <text x="41" y="45" text-anchor="middle" font-family="Rotulo,sans-serif" font-weight="900" font-size="19" fill="#fbd21a">A</text>
+   <path d="M19 177h418" stroke="#1a4fa3" stroke-width="5"/>
+   <path d="M19 181h418" stroke="#fbd21a" stroke-width="6"/>
   </g>
-  <rect x="103" y="78" width="250" height="86" rx="43" fill="#142a31" stroke="#fff0c8" stroke-width="3"/>
+  <rect x="103" y="78" width="250" height="86" rx="43" fill="#14171b" stroke="#fdfcf5" stroke-width="3"/>
   <g clip-path="url(#ravidrio)">
-   <rect x="107" y="84" width="242" height="74" fill="#628183"/>
-   <path d="M140 85h178l-11 23H139Z" fill="#3c545b"/>
+   <rect x="107" y="84" width="242" height="74" fill="#666d77"/>
+   <path d="M140 85h178l-11 23H139Z" fill="#3a4049"/>
    <path d="M141 157Q205 150 308 157" stroke="#20252a" stroke-width="6" fill="none"/>
    ${bobina(146,0)}${bobina(310,1)}
    <path d="M114 87h147l-32 69h-128Z" fill="url(#raglass)"/>
@@ -143,95 +117,78 @@ function casete(){
     ${repite(15,i=>`<path d="M${186+i*6} 86v${i%7===0?10:5}"/>`)}
    </g>
   </g>
-  <rect x="108" y="83" width="240" height="76" rx="38" fill="none" stroke="#77989c" stroke-width="2"/>
-  <g fill="#e9e9d2" font-family="Nunito,sans-serif" font-size="10" letter-spacing="1.7" text-anchor="middle">
+  <rect x="108" y="83" width="240" height="76" rx="38" fill="none" stroke="#8b929c" stroke-width="2"/>
+  <g fill="#e9e9d2" font-family="Rotulo,sans-serif" font-weight="800" font-size="10" letter-spacing="1.7" text-anchor="middle">
    <text x="228" y="119">ESTÉREO</text>
    <path d="M205 126h46v2h-46zm41-3 7 4-7 4Z"/>
 
   </g>
-  <path d="M87 245l14-44q1-4 6-4h242q5 0 6 4l14 44" fill="#122d3a" stroke="#0a222c" stroke-width="3"/>
-  <path d="M91 245l13-40q1-4 6-4h236q5 0 6 4l13 40" fill="#304e56" stroke="#6b8583" stroke-width="1.5"/>
-  <path d="M232 208h99l4 14H228Z" fill="#294750"/>
-  <rect x="193" y="209" width="70" height="7" rx="2" fill="#152e38"/>
+  <path d="M87 245l14-44q1-4 6-4h242q5 0 6 4l14 44" fill="#14171b" stroke="#0b0d10" stroke-width="3"/>
+  <path d="M91 245l13-40q1-4 6-4h236q5 0 6 4l13 40" fill="#333941" stroke="#6b737d" stroke-width="1.5"/>
+  <path d="M232 208h99l4 14H228Z" fill="#2a2f36"/>
+  <rect x="193" y="209" width="70" height="7" rx="2" fill="#14171b"/>
   <rect x="193" y="209" width="70" height="8" fill="url(#rastr)"/>
-  <g fill="#081f29" stroke="#7d9791" stroke-width="1.3">
+  <g fill="#0b0d10" stroke="#7a828c" stroke-width="1.3">
    <circle cx="135" cy="230" r="8"/><circle cx="321" cy="230" r="8"/>
    <rect x="167" y="223" width="13" height="10" rx="2"/><rect x="276" y="223" width="13" height="10" rx="2"/>
   </g>
-  <text x="228" y="173" text-anchor="middle" font-family="Nunito,sans-serif" font-size="8.6" font-weight="800" letter-spacing="2.4" fill="#fff5cc">VILADECANS</text>
+  <text x="228" y="173" text-anchor="middle" font-family="Rotulo,sans-serif" font-size="8.6" font-weight="800" letter-spacing="2.4" fill="#fff5cc">VILADECANS</text>
   <use href="#ratornillo" x="17" y="17"/><use href="#ratornillo" x="439" y="17"/>
   <use href="#ratornillo" x="17" y="234"/><use href="#ratornillo" x="439" y="234"/><use href="#ratornillo" x="228" y="223"/>
  </svg>`
 }
 
-const canales=[['musica','Música'],['ambiente','Ambiente'],['efectos','Efectos'],['voces','Voces']]
-const luz='<span class="raluz" aria-hidden="true"></span>'
+const canales=[['musica','Música','nota'],['ambiente','Ambiente','mar'],['efectos','Efectos','campana'],['voces','Voces','hablar']]
 const medidor='<span class="rametro" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'
 function panel(temas){
  const total=temas.reduce((s,t)=>s+(+t.duracion||0),0)
- return `<div id="radioballena" data-tab="temas">
-  <header class="racabeza">
-   ${marca}
-   <div class="ralogo"><h2 id="ranombre" tabindex="-1">Radio <span>Ballena</span></h2>
-   <div class="racredito">Música original · La Ballena Alegre</div></div>
-   <div class="rarejilla" aria-hidden="true"></div>
-   <button type="button" class="ramaster" aria-pressed="false" aria-label="Sonido general">
-    ${icono('sonido')}${icono('silencio')}<span>Sonido</span>${luz}
-   </button>
-  </header>
+ return `<header class="cab">${icono('radio')}<h2 id="ranombre" tabindex="-1">Radio Ballena</h2>
+   <button type="button" class="cream ramaster" aria-pressed="false" aria-label="Sonido general">${icono('sonido')}<span>Sonido</span></button></header>
+ <div id="radioballena" data-tab="temas">
   <div class="racuerpo">
    <section class="radeck" aria-label="Reproductor">
-    <div class="rabandeja">
-     <i aria-hidden="true"></i>${casete()}<i aria-hidden="true"></i>
-    </div>
+    <div class="rabandeja"><i aria-hidden="true"></i>${casete()}<i aria-hidden="true"></i></div>
     <div class="rapantalla">
      <div class="rapista">
       <div class="ranum" aria-hidden="true">01</div>
-      <div class="raficha">
-       <div class="ratema"></div>
-       <div class="radetalles"></div>
-      </div>
+      <div class="raficha"><div class="ratema"></div><div class="radetalles"></div></div>
+      ${medidor}
      </div>
-     <div class="rainstrumentos" title="Instrumentación"></div>
      <div class="ratiempo"><span class="rainicio">0:00</span>
       <input class="raavance" type="range" min="0" max="1" value="0" step="1" aria-label="Posición en el tema">
       <span class="rafin">0:00</span>
      </div>
     </div>
     <div class="ratransporte">
-     <div class="rateclas">
-      <button type="button" data-accion="anterior" aria-label="Tema anterior" title="Tema anterior">${icono('anterior')}</button>
-      <button type="button" data-accion="tocar" aria-label="Reproducir">${icono('tocar')}${icono('pausa')}</button>
-      <button type="button" data-accion="siguiente" aria-label="Tema siguiente" title="Tema siguiente">${icono('siguiente')}</button>
-     </div>
-     <button type="button" class="razona" aria-label="Elegir la música según la zona del camping" aria-pressed="false">
-      ${icono('zona')}<span>Según la zona</span>${luz}
-     </button>
+     <button type="button" data-accion="anterior" aria-label="Tema anterior" title="Tema anterior">${icono('rebobinar')}</button>
+     <button type="button" data-accion="tocar" aria-label="Reproducir">${icono('play')}</button>
+     <button type="button" data-accion="siguiente" aria-label="Tema siguiente" title="Tema siguiente">${icono('avanzar')}</button>
+     <button type="button" class="razona" aria-label="Elegir la música según la zona del camping" aria-pressed="false">${icono('plano')}<span>Según la zona</span></button>
     </div>
    </section>
    <div class="rapestanas" aria-label="Panel de sonido">
-    <button type="button" data-tab="temas" aria-controls="raprograma" aria-pressed="true">${icono('cinta')}Temas · ${temas.length}</button>
-    <button type="button" data-tab="efectos" aria-controls="raprograma" aria-pressed="false">Efectos</button>
-    <button type="button" data-tab="mezcla" aria-controls="ramezcla" aria-pressed="false">${icono('mezcla')}Mezcla</button>
+    <button type="button" data-tab="temas" aria-controls="raprograma" aria-pressed="true">${icono('cinta')}<span>La cinta</span></button>
+    <button type="button" data-tab="efectos" aria-controls="raprograma" aria-pressed="false">${icono('campana')}<span>Efectos</span></button>
+    <button type="button" data-tab="mezcla" aria-controls="ramezcla" aria-pressed="false">${icono('ajustes')}<span>Mezcla</span></button>
    </div>
    <section class="rahoja" id="raprograma" aria-label="Lista de temas">
     <div class="ratitular">
-     <div class="raswitch"><button type="button" data-modo="temas" aria-pressed="true">${icono('cinta')}La cinta</button><button type="button" data-modo="efectos" aria-pressed="false">Efectos</button></div>
-     <span>${temas.length} ${temas.length===1?'tema':'temas'} · ${tiempo(total)}</span>
+     <div class="raswitch"><button type="button" data-modo="temas" aria-pressed="true">${icono('cinta')}<span>La cinta</span></button><button type="button" data-modo="efectos" aria-pressed="false">${icono('campana')}<span>Efectos</span></button></div>
+     <span>${tiempo(total)}</span>
     </div>
     <ol class="racanciones">
      ${temas.map((t,i)=>`<li><button type="button" data-indice="${i}" title="${seguro([t.titulo,t.lugar,t.instrumentos].filter(Boolean).join(' · '))}">
-      <span class="raorden"><span>${dos(i+1)}</span>${medidor}</span>
+      <span class="raorden"><span>${i+1}</span>${medidor}</span>
       <span class="ratitulo">${seguro(t.titulo)}</span><span class="ralargo">${tiempo(t.duracion)}</span>
      </button></li>`).join('')}
     </ol>
     <div class="ramuestras" hidden>${instrumento}
-      ${Object.entries(catalogoSonoro).map(([nombre,archivos])=>`<section class="rasonidos"><h4>${seguro(nombre)}</h4><div>${archivos.map(([id,n,d])=>`<button type="button" data-fx="${id}" data-d="${d}" title="Escuchar · ${seguro(n)}"><i aria-hidden="true"></i>${seguro(n)}</button>`).join('')}</div></section>`).join('')}
+      ${Object.entries(catalogoSonoro).map(([nombre,archivos])=>`<section class="rasonidos"><h4>${seguro(nombre)}</h4><div>${archivos.map(([id,n,d])=>`<button type="button" data-fx="${id}" data-d="${d}">${icono('play')}<span>${seguro(n)}</span></button>`).join('')}</div></section>`).join('')}
     </div>
    </section>
    <section class="ramezcla" id="ramezcla" aria-label="Mesa de mezcla">
-    ${canales.map(([id,nombre])=>`<label class="racanal">
-     <span class="ranivel">${icono(id)}<span>${nombre}</span><span class="ravalor" aria-hidden="true"></span></span>
+    ${canales.map(([id,nombre,p])=>`<label class="racanal">
+     <span class="ranivel">${icono(p)}<span>${nombre}</span><span class="ravalor" aria-hidden="true"></span></span>
      <input class="rafader" aria-label="Volumen de ${nombre.toLowerCase()}" data-canal="${id}" type="range" min="0" max="100" step="1">
     </label>`).join('')}
    </section>
@@ -245,18 +202,18 @@ export function abrirRadio({audio,temas,sheet,cerrar,externo=false}){
  const raiz=document.getElementById('radioballena'),modal=raiz.closest('#sheet')
  const buscar=s=>raiz.querySelector(s)
  const botones=Array.from(raiz.querySelectorAll('[data-indice]'))
- const encabezado=buscar("#ranombre")
+ const encabezado=modal.querySelector('#ranombre')
  const pestanas=Array.from(raiz.querySelectorAll('button[data-tab]'))
  const faders=Array.from(raiz.querySelectorAll('[data-canal]'))
  const piezas=raiz.querySelectorAll('.racinta'),ruedas=raiz.querySelectorAll('.rarueda')
- const tocar=buscar('[data-accion="tocar"]'),auto=buscar('.razona'),sonido=buscar('.ramaster')
+ const tocar=buscar('[data-accion="tocar"]'),auto=buscar('.razona'),sonido=modal.querySelector('.ramaster')
  if(externo){
-  auto.innerHTML=icono('repetir')+'<span>Repetir</span>'+luz
+  auto.innerHTML=icono('girar')+'<span>Repetir</span>'
   auto.setAttribute('aria-label','Repetir el tema actual')
  }
  const avance=buscar('.raavance'),tiempoActual=buscar('.rainicio'),duracion=buscar('.rafin')
  const numero=buscar('.ranum'),titulo=buscar('.ratema'),datos=buscar('.radetalles')
- const instrumentos=buscar('.rainstrumentos'),estado=buscar('.raestado'),lista=buscar('.racanciones')
+ const estado=buscar('.raestado'),lista=buscar('.racanciones')
  const reducido=window.matchMedia('(prefers-reduced-motion: reduce)')
  const anteriores=['role','aria-modal','aria-labelledby'].map(k=>[k,modal.getAttribute(k)])
  const controlador=new AbortController()
@@ -278,7 +235,7 @@ export function abrirRadio({audio,temas,sheet,cerrar,externo=false}){
   }
   if(!arrastre)avance.value=String(Math.round(pos))
   if(forzar||Math.abs(fraccion-progreso)>.0009){
-   avance.style.setProperty('--pos',(fraccion*100)+'%')
+   avance.style.setProperty('--lleno',(fraccion*100)+'%')
    piezas[0].setAttribute('r',Math.sqrt(54**2-fraccion*1728).toFixed(2))
    piezas[1].setAttribute('r',Math.sqrt(36**2+fraccion*1728).toFixed(2))
    progreso=fraccion
@@ -305,7 +262,7 @@ export function abrirRadio({audio,temas,sheet,cerrar,externo=false}){
   const alto=lista.clientHeight
   if(!alto)return
   const compacto=pestanas[0].offsetWidth>0
-  const filas=compacto?Math.max(1,Math.floor(alto/(alto<123?38:42))):Math.max(1,Math.min(temas.length,Math.floor(alto/30)))
+  const filas=compacto?Math.max(1,Math.floor(alto/(alto<123?38:44))):Math.max(1,Math.min(temas.length,Math.floor(alto/36)))
   lista.style.setProperty('--fila',Math.floor(alto/filas*10)/10+'px')
   verSeleccion()
  }
@@ -334,21 +291,21 @@ export function abrirRadio({audio,temas,sheet,cerrar,externo=false}){
    auto.title=externo?(s.auto?'Continuar con la lista':'Repetir el tema'):s.auto?'Fijar este tema':'Cambiar de tema al recorrer el camping'
    sonido.setAttribute('aria-pressed',String(!!s.activo))
    sonido.title=s.activo?'Silenciar':'Activar el sonido'
+   sonido.firstElementChild.innerHTML=picto(s.activo?'sonido':'mudo')
    sonido.querySelector('span').textContent=s.activo?'Sonido':'Silencio'
    tocar.title=sonando?'Pausar':'Reproducir'
+   tocar.firstElementChild.innerHTML=picto(sonando?'pausa':'play')
    tocar.setAttribute('aria-label',tocar.title)
    tocar.disabled=!!s.cargando||!tema
    dur=Number(tema?.duracion)||0
    duracion.textContent=tiempo(dur)
    avance.max=String(Math.max(1,Math.ceil(dur)))
    avance.disabled=i<0||!dur
-   let linea=[tema?.lugar,tema?.bpm&&bpm.format(tema.bpm)+' BPM',tema?.compas].filter(Boolean).join(' · ')
+   const linea=tema?.lugar||''
    const aviso=s.cargando?'Cargando…':!s.activo?'Sonido desactivado':i<0?'Elige un tema':sonando?'Sonando':'En pausa'
-   numero.textContent=tema?dos(Math.max(0,i)+1):'–'
+   numero.textContent=tema?Math.max(0,i)+1:'–'
    titulo.textContent=tema?.titulo||'Radio Ballena'
    datos.textContent=s.cargando||!s.activo||i<0?aviso:linea
-   instrumentos.textContent=tema?.instrumentos||linea
-   instrumentos.title=instrumentos.textContent
    raiz.dataset.ambiente=tema?.id||''
    const frase=[aviso,tema?.titulo,linea,s.auto?(externo?'Repetir':'Según la zona'):''].filter(Boolean).join('. ')
    if(estado.textContent!==frase)estado.textContent=frase
@@ -362,7 +319,7 @@ export function abrirRadio({audio,temas,sheet,cerrar,externo=false}){
  }
  function ajustar(f,v){
   f.value=String(v)
-  f.style.setProperty('--pos',v+'%')
+  f.style.setProperty('--lleno',v+'%')
   f.setAttribute('aria-valuetext',v+' por ciento')
   f.previousElementSibling.lastElementChild.textContent=v+' %'
  }
@@ -406,7 +363,7 @@ export function abrirRadio({audio,temas,sheet,cerrar,externo=false}){
   if(tab==='mezcla')return
   for(const q of modos)q.setAttribute('aria-pressed',String(q.dataset.modo===tab))
   const fx=tab==='efectos'
-  duracionTotal.textContent=fx?ejemplos.length+' sonidos':original
+  duracionTotal.textContent=fx?ejemplos.length:original
   lista.hidden=fx;banco.hidden=!fx
   if(!fx)medir()
  }
@@ -415,7 +372,7 @@ export function abrirRadio({audio,temas,sheet,cerrar,externo=false}){
  for(const b of ejemplos)al(b,'click',()=>{
    audio.escuchar(b.dataset.fx)
    b.getAnimations().forEach(x=>x.cancel())
-   b.animate([{backgroundColor:'#ffca50'},{backgroundColor:'#ffe5a0',offset:.84},{backgroundColor:'#f4eac4'}],{duration:Math.max(300,+b.dataset.d*1000)})
+   b.animate([{backgroundColor:'#fbd21a'},{backgroundColor:'#ffe98a',offset:.84},{backgroundColor:'#fdfcf5'}],{duration:Math.max(300,+b.dataset.d*1000)})
  })
  al(modal,'keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey)return

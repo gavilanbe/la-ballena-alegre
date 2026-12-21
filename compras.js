@@ -1,4 +1,6 @@
 import {figura} from './bolsillos.js'
+import {picto} from './pictos.js'
+import {mando,vestirPanel} from './panel.js'
 import {articulos as productos,recados,dinero,secciones,leerCompra,mundoSuper,localSuper,dentroSuper} from './surtido.js'
 import {guardarTique} from './tique.js'
 import {montarCaja} from './caja.js'
@@ -23,7 +25,7 @@ export function compras({scene,player,audio,partida,spot,sheet,close,save,toast,
  const caja=montarCaja(scene,player),boton=document.getElementById('verCesta'),contenido=document.getElementById('content')
  const datos=()=>partida.compra??(partida.compra=leerCompra())
  if(partida.compra)partida.compra=leerCompra(partida.compra)
- let clave='',activo=false,tomar=0,actual='',selloNuevo=''
+ let clave='',activo=false,tomar=0,actual='',selloNuevo='',recien=-1
  const primero=()=>recados.findIndex((r,i)=>!(datos().sellos&1<<i))
  function registrar(){
   for(const [k,x,z,w,d,a] of puestos){
@@ -48,64 +50,65 @@ export function compras({scene,player,audio,partida,spot,sheet,close,save,toast,
   clave=key
   const r=primero(),faltan=r<0?[]:falta(d,r)
   const pista=cobro?dinero(cobro.importe):faltan.length?productos[faltan[0]].nombre:d.cesta.length?'Ir a caja':'Hacer la compra'
-  boton.innerHTML=`${dibujoCompra()}<span><b>Cesta · ${d.cesta.length}/6</b><em>${pista}</em></span><kbd>H</kbd>`
+  boton.innerHTML=`${dibujoCompra()}<span><b>Cesta ${d.cesta.length}/6</b><em>${pista}</em></span><kbd>H</kbd>`
  }
  const abrirLista=()=>{if(activo&&puedeAbrir())abrir('lista')}
  boton.onclick=abrirLista
- function cabecera(titulo,linea){
-  return `<div class="toldoSuper"></div><div class="tituloSuper"><small>${linea}</small><h2>${titulo}</h2></div>`
+ const cuenta=()=>`<b data-cab>${datos().cesta.length}/6</b>`
+ const titulo=(t,p='cesta',dato=cuenta())=>`<h2 data-picto="${p}">${t}</h2>${dato}`
+ // Una estrella por recado cumplido
+ const estrellas=(extra='')=>`<p class="recadosSuper" ${extra}>${recados.map((x,i)=>`<i class="${datos().sellos&1<<i?'ya':''}" title="${x[0]}">${picto('estrella')}</i>`).join('')}</p>`
+ // La nota de casa: tres recados, uno detrás de otro
+ function nota(){
+  const d=datos(),r=primero()
+  if(r<0)return '<aside class="notaSuper"><h3>¡Todo hecho!</h3><p>Ahora, lo que te apetezca.</p></aside>'
+  return `<aside class="notaSuper"><h3>${recados[r][0]}</h3><ul>${recados[r].slice(1).map(i=>`<li class="${d.cesta.includes(i)?'ya':''}">${productos[i].nombre}</li>`).join('')}</ul></aside>`
  }
- function encargo(){
-  const r=primero(),d=datos()
-  if(r<0)return '<div class="listaSuper"><strong>¡Los tres recados hechos!</strong> Sigue comprando a tu gusto.</div>'
-  return `<div class="listaSuper"><strong>${recados[r][0]}<i>${r+1} / 3</i></strong><div>${recados[r].slice(1).map(i=>`<span class="${d.cesta.includes(i)?'tachado':''}">${d.cesta.includes(i)?'✓':'○'} ${productos[i].nombre}</span>`).join('')}</div></div>`
- }
- function eliges(k){
+ function lineal(k){
   const d=datos(),llena=d.cesta.length>=6
-  return `<div class="generos">${productos.filter(a=>a.seccion===k).map(({nombre,precio,id})=>{
+  return `<div class="lineal" data-seccion="${k}">${productos.filter(a=>a.seccion===k).map(({nombre,precio,id},n)=>{
    const en=d.cesta.includes(id)
-   return `<button data-tomar="${id}" aria-pressed="${en}" ${!en&&llena?'disabled':''}>${dibujoCompra(id)}<b>${nombre}</b><span>${dinero(precio)}</span><strong>${en?'✓ Devolver':llena?'Cesta llena':'+ Coger'}</strong></button>`
+   return `<button data-tomar="${id}" aria-pressed="${en}" ${!en&&llena?'disabled':''}><kbd>${n+1}</kbd>${dibujoCompra(id)}<span><b>${nombre}</b><em>${dinero(precio)}</em></span></button>`
   }).join('')}</div>`
  }
- function contenidoCesta(art,quita=true){
-  return `<div class="lineasSuper">${art.map(i=>`<div>${dibujoCompra(i)}<b>${productos[i].nombre}</b><span>${dinero(productos[i].precio)}</span>${quita?`<button data-quitar="${i}" aria-label="Devolver ${productos[i].nombre}">×</button>`:''}</div>`).join('')}</div>`
+ // Lo que llevas asoma por el borde de la cesta. Tocarlo lo devuelve al estante.
+ function enCesta(lista,acciones){
+  return `<div class="cestaSuper"><div class="huecos">${Array.from({length:6},(_,j)=>{
+   const i=lista[j]
+   return i==null?'<i></i>':`<button data-quitar="${i}" class="${i===recien?'nuevo':''}" aria-label="Devolver ${productos[i].nombre}" title="Devolver ${productos[i].nombre}">${dibujoCompra(i)}<em>${picto('cerrar')}</em></button>`
+  }).join('')}</div><div class="frente"><b>${dinero(total(lista))}</b>${acciones}</div></div>`
  }
- function estantes(){
+ function pasillos(){
   const r=primero(),faltan=r<0?[]:falta(datos(),r)
-  return `<h3>Ir a una sección</h3><div class="seccionesSuper">${Object.entries(secciones).map(([k,[titulo]])=>{
-   const i=productos.find(p=>p.seccion===k).id
-   return `<button data-ir="${k}" class="${faltan.some(id=>productos[id].seccion===k)?'recomendada':''}">${dibujoCompra(i)}<span>${titulo}</span></button>`
+  return `<div class="pasillos">${Object.entries(secciones).map(([k,[nombre]],n)=>{
+   const i=(faltan.map(id=>productos[id]).find(p=>p.seccion===k)||productos.find(p=>p.seccion===k)).id
+   return `<button data-ir="${k}" class="${faltan.some(id=>productos[id].seccion===k)?'recomendada':''}"><kbd>${n+1}</kbd>${dibujoCompra(i)}<b>${nombre}</b></button>`
   }).join('')}</div>`
  }
- function pie(acciones){
-  return `<div class="pieSuper">${acciones}</div>`
- }
- const volver='<button data-salir>Seguir comprando</button>'
- const cestaBtn='<button data-ver="lista">Ver cesta</button>'
+ const seguir=(clase='cream')=>mando('','caminar','Seguir',clase,'data-salir')
  function html(k){
-  const d=datos(),n=d.cesta.length,t=total(d.cesta),resumen=`Cesta · ${n}/6 · ${dinero(t)}`
-  const pagar=`<button class="principalSuper" data-ir="caja">Ir a caja · ${dinero(t)}</button>`
+  const d=datos(),n=d.cesta.length,t=total(d.cesta)
+  const pagar=mando('','euro','Ir a caja','primary','data-ir="caja"')
   if(k==='tique'){
-   const premio=selloNuevo||'¡Gracias por venir!'
-   return `<div class="ticketSuper">${cabecera('La Ballena Alegre','Caja 2  ·  Julio de 2005')}${contenidoCesta(d.ultimo,false)}
-    <div class="importeSuper"><b>Total pagado</b>${dinero(total(d.ultimo))}</div><div class="selloSuper">${premio}</div><div class="barrasSuper"></div>
-    <p>${[1,2,4].map(i=>d.sellos&i?'★':'☆').join(' ')} · ${d.sellos===7?'Sello de vecina de N5 conseguido':'Recados del verano'}</p><button class="guardarTique" data-guardar-tique>Guardar tique ilustrado ↓</button></div>${pie('<button data-salir>Salir</button>'+(d.ultimo.includes(10)&&!d.polo?'<button data-probar class="principalSuper">Tomar el polo</button>':'<button data-ver="lista" class="principalSuper">Mi lista</button>'))}`
+   return `<h2 data-picto="lista">Tu tique</h2><div class="mostradorCaja"><div class="tiqueSuper"><header>${picto('ballena')}<b>La Ballena Alegre</b><small>Supermercado · Caja 2</small></header>
+    <ul>${d.ultimo.map(i=>`<li><span>${productos[i].nombre}</span><b>${dinero(productos[i].precio)}</b></li>`).join('')}</ul>
+    <strong><span>Total</span>${dinero(total(d.ultimo))}</strong><i class="barras"></i>${selloNuevo?`<em>${selloNuevo}</em>`:''}</div>
+    ${estrellas()}</div>
+    <div class="row">${d.ultimo.includes(10)&&!d.polo?mando('','polo','Tomar el polo','primary','data-probar'):mando('','lista','Mi lista','primary','data-ver="lista"')}${mando('','disquete','Guardar tique','cream','data-guardar-tique')}${seguir()}</div>`
   }
-  if(k==='lista'||k==='caja'){
-   const pago=k==='caja'&&n>0
-   return cabecera(pago?'La caja de Mireia':'La lista de Anahí',resumen)+encargo()+contenidoCesta(d.cesta)+
-    (pago?'<p class="notaSuper">Puedes pagar aunque te falte algo del recado.</p>':estantes())+
-    pie(pago?volver+`<button data-pagar class="principalSuper">Pagar ${dinero(t)}</button>`:
-     (n?pagar:'<button data-salir class="principalSuper">Explorar a pie</button>')+(d.ultimo.length?'<button data-ver="tique">Último tique</button>':''))
-  }
-  return cabecera(secciones[k][0],resumen)+eliges(k)+encargo()+pie(cestaBtn+'<button data-salir class="principalSuper">Seguir comprando</button>')
+  if(k==='caja'&&n)return titulo('La caja de Mireia','euro')+`<div class="toldillo"></div><div class="tienda"><div class="cintaCaja"><div style="--n:${Math.max(4,n)}">${d.cesta.map(dibujoCompra).join('')}</div><b>${dinero(t)}</b></div>${nota()}</div>`+
+   `<div class="row">${mando('','euro',`Pagar ${dinero(t)}`,'primary','data-pagar')}${seguir()}</div>`
+  if(k==='lista'||k==='caja')return titulo('La lista de Anahí','lista',estrellas('data-cab'))+`<div class="toldillo"></div><div class="tienda deLista">${nota()}${pasillos()}</div>`+
+   enCesta(d.cesta,(d.ultimo.length?mando('','lista','Último tique','cream','data-ver="tique"'):'')+(n?pagar:seguir('primary')))
+  return titulo(secciones[k][0])+`<div class="toldillo"></div><div class="tienda">${lineal(k)}${nota()}</div>`+
+   enCesta(d.cesta,mando('','lista','Lista','cream','data-ver="lista"')+seguir('primary'))
  }
  function abrir(k,refrescar=false){
   actual=k
-  const vista=`<div class="compraSuper">${html(k)}</div>`
+  const vista=html(k)
   if(refrescar){
    const y=contenido.scrollTop
-   contenido.innerHTML=vista;contenido.scrollTop=y
+   contenido.innerHTML=vista;vestirPanel('super',{quieto:true});contenido.scrollTop=y
    document.getElementById('sheet').setAttribute('aria-label',contenido.querySelector('h2').textContent)
   }else sheet('super',vista)
   const d=datos()
@@ -120,9 +123,9 @@ export function compras({scene,player,audio,partida,spot,sheet,close,save,toast,
    const i=Number(b.dataset.tomar??b.dataset.quitar),j=d.cesta.indexOf(i)
    if(j<0){
     if(d.cesta.length>=6)return
-    d.cesta.push(i);tomar=.57;audio.fx('mochila')
+    d.cesta.push(i);tomar=.57;recien=i;audio.fx('mochila')
    }else{d.cesta.splice(j,1);audio.fx('tap')}
-   save();abrir(k,true);actualizarHud(true)
+   save();abrir(k,true);recien=-1;actualizarHud(true)
    contenido.querySelector('[data-tomar="'+i+'"]')?.focus({preventScroll:true})
   })
  }
@@ -148,7 +151,7 @@ export function compras({scene,player,audio,partida,spot,sheet,close,save,toast,
   if(!d.cesta.length)return
   selloNuevo=''
   if(j!==-1&&!falta(d,j).length){
-   d.sellos|=1<<j;selloNuevo='✓ '+recados[j][0]
+   d.sellos|=1<<j;selloNuevo=recados[j][0]
    audio.fx('stamp')
   }
   d.ultimo=d.cesta;d.cesta=[];delete d.polo

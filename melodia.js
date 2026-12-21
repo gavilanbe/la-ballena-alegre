@@ -1,3 +1,4 @@
+import {picto} from './pictos.js'
 // Notas de la llamada de la torre. Una unidad temporal equivale a una corchea.
 export const escala=[62,64,66,67,69,71,73,74]
 export const notas=['Re','Mi','Fa♯','Sol','La','Si','Do♯','Re']
@@ -43,15 +44,16 @@ export function celesta(ctx,salida){
  return {tocar,parar}
 }
 export const instrumento=`<section class="ramotivo" aria-label="Instrumento">
- <div><h4>La llamada de la torre</h4><button type="button" class="raoir" aria-label="Escuchar las seis notas">▶ Oír</button></div>
- <div class="rafrase">${frase.map(i=>'<b>'+notas[i]+'</b>').join('')}</div>
- <div class="ralaminas">${notas.map((nombre,n)=>'<button type="button" data-nota="'+n+'" aria-label="'+nombre+', tecla '+(n+1)+'" style="--barra:'+n+';--tecla:'+colores[n]+'"><span>'+(n+1)+'</span>'+nombre+'</button>').join('')}</div>
+ <div><h4>La llamada de la torre</h4><button type="button" class="cream raoir" aria-label="Escuchar las seis notas"><i>${picto('play')}</i><span>Oír</span></button></div>
+ <div class="rafrase">${frase.map(i=>'<b style="--tecla:'+colores[i]+'">'+notas[i]+'</b>').join('')}</div>
+ <div class="ralaminas">${notas.map((nombre,n)=>'<button type="button" data-nota="'+n+'" aria-label="'+nombre+', tecla '+(n+1)+'" style="--barra:'+n+';--tecla:'+colores[n]+'"><kbd>'+(n+1)+'</kbd>'+nombre+'</button>').join('')}</div>
  <div class="ramensaje" aria-live="polite">Toca las seis notas en orden</div>
 </section>`
 export function tocarMelodia(raiz,audio,al){
  const teclas=[...raiz.querySelectorAll('[data-nota]')],pauta=[...raiz.querySelectorAll('.rafrase b')]
  const mensaje=raiz.querySelector('.ramensaje'),oir=raiz.querySelector('.raoir')
  let secuencia=[],muestra=false,tareas=new Set()
+ const rotular=si=>{oir.firstElementChild.innerHTML=picto(si?'parar':'play');oir.lastElementChild.textContent=si?'Parar':'Oír'}
  function luego(t,f){const id=setTimeout(()=>{tareas.delete(id);f()},t);tareas.add(id)}
  function limpiar(){
   tareas.forEach(id=>clearTimeout(id));tareas.clear()
@@ -59,7 +61,7 @@ export function tocarMelodia(raiz,audio,al){
   muestra=false;secuencia=[]
   mensaje.textContent='Toca las seis notas en orden'
   for(const n of [...teclas,...pauta])n.classList.remove('raon')
-  oir.textContent='▶ Oír'
+  rotular(false)
  }
  function pulsar(n){
   if(muestra||secuencia.length===frase.length)limpiar()
@@ -75,7 +77,7 @@ export function tocarMelodia(raiz,audio,al){
  al(oir,'click',()=>{
   if(muestra){limpiar();return}
   limpiar();muestra=true
-  audio.nota(-1);oir.textContent='■ Parar';mensaje.textContent='Escucha el ritmo'
+  audio.nota(-1);rotular(true);mensaje.textContent='Escucha el ritmo'
   for(const [j,n] of frase.entries()){
    const espera=61+ritmo[j]*30000/114
    luego(espera,()=>{teclas[n].classList.add('raon');pauta[j].classList.add('raon')})

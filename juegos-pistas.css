@@ -1,51 +1,68 @@
-#partido{--tinta:#143f48;--crema:#fff6d8;--sol:#ffca51;position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:max(15px,env(safe-area-inset-top)) 12px max(21px,env(safe-area-inset-bottom));z-index:44;touch-action:none;color:var(--crema);font:20px/1 Lilita,sans-serif;pointer-events:auto}
+/* Petanca y tenis: marcador arriba, mandos abajo y la pista en medio. */
+#partido{position:fixed;inset:0;z-index:44;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:max(20px,env(safe-area-inset-top)) 12px max(26px,env(safe-area-inset-bottom));touch-action:none;pointer-events:auto;color:var(--negro)}
 #partido[hidden],#partido [hidden]{display:none!important}
-.cabeceraPista,.mandoPista,#notaPista,#pulsoPista{background:var(--tinta);border:3px solid var(--crema);box-shadow:0 5px #0e343652,0 6px 18px #3b260c26;border-radius:22px}
-.cabeceraPista,.mandoPista{display:flex;align-items:center;gap:15px;padding:8px 9px 8px 19px}
-.cabeceraPista small{color:var(--sol);font-size:13px;text-transform:uppercase;letter-spacing:1.6px;display:block;margin-bottom:3px}
-.cabeceraPista strong{font:23px/1 Lilita,sans-serif}
-.cabeceraPista>div+div{padding-left:16px;border-left:2px solid #fff3}
-#partido button{border:0;border-radius:14px;padding:0 16px;min-height:44px;background:var(--crema);font:18px Lilita,sans-serif;box-shadow:inset 0 -4px #a3652d36;color:var(--tinta);cursor:pointer}
-#partido button:active{transform:translateY(2px);box-shadow:none}
-#partido button:disabled{opacity:.59;cursor:default}
-.accionPista{display:grid;justify-items:center;gap:11px;width:100%}
-#notaPista{font-size:19px;padding:9px 19px;text-align:center;border-width:2px;line-height:1.15}
-#pulsoPista{height:20px;width:min(84%,430px);position:relative;background:linear-gradient(to right,#c76544,#ffbc39 74%,#34996b 74%,#34996b 97%,#ffb539 97%);border-width:3px}
-#pulsoPista i{position:absolute;height:34px;width:8px;top:-10px;background:white;border-radius:4px;box-shadow:0 2px 6px #0006;transform:translateX(-4px)}
-.mandoPista{background:var(--crema);color:var(--tinta);border-color:#fffaf0;max-width:100%}
-#apuntar{width:min(360px,49vw)}
-#apuntar label{display:grid;align-items:center;grid-template-columns:58px 1fr 54px;gap:10px;font:17px Lilita,sans-serif}
-#apuntar b{text-align:right;font-size:15px;font-weight:400}
-#partido input{display:block;width:100%;margin:0;height:35px;min-width:0;cursor:ew-resize;accent-color:#078e82;touch-action:none}
-#partido #lanzar{background:var(--sol);min-height:60px;font-size:23px;padding-inline:20px}
-#partido kbd{font:18px Lilita,sans-serif;background:var(--tinta);color:var(--crema);margin-left:10px;padding:4px 9px;border-radius:9px}
-#partido[data-fase=fin] .mandoPista{padding:6px}
-@media (pointer:coarse){
- #partido kbd{display:none}
- #partido input{height:43px}
-}
+.cabeceraPista{display:flex;align-items:center;gap:15px;height:62px;padding:0 6px 0 12px;border:5px solid var(--amarillo);border-radius:12px;background:var(--marino) padding-box;color:#fff;--chapa:var(--marino);box-shadow:0 3px 0 var(--canto),0 9px 18px #0a1a2b57}
+.cabeceraPista>i{width:35px;color:var(--amarillo)}
+.cabeceraPista>div{display:grid;gap:3px;margin-right:5px}
+.cabeceraPista strong{font:900 21px/1 Rotulo,sans-serif;color:var(--amarillo)}
+.cabeceraPista small{font:700 14px/1 Letra,sans-serif;color:#c4d2f2}
+.cabeceraPista .bolas{gap:7px}
+.cabeceraPista .bolas i{--c:#aebfe8;width:23px;height:23px;box-shadow:inset 0 0 0 2.5px #5575be}
+.cabeceraPista .bolas .toca{box-shadow:0 0 0 3px var(--amarillo);background:radial-gradient(circle at 33% 27%,#fff 0 12%,transparent 34%),var(--c)}
+.cabeceraPista .bolas .dentro{background:radial-gradient(circle at 33% 27%,#fff 0 12%,transparent 34%),var(--c);box-shadow:inset -2px -3px 4px #0005;animation:none}
+[data-juego=tenis] .bolas i{--c:#d9ee3c}
+.cabeceraPista .bolas .fallo{background:none;box-shadow:inset 0 0 0 2.5px #5575be}
+.cabeceraPista .bolas .fallo:after{content:'';width:13px;height:3px;border-radius:2px;background:#ff8a7d;rotate:45deg}
+.cabeceraPista #tanteo{display:grid;place-items:center;min-width:112px;height:40px;padding:0 13px 2px;border-radius:7px;background:#fdfcf5;color:var(--negro);font-size:22px;font-variant-numeric:tabular-nums}
+.accionPista{display:grid;justify-items:center;gap:12px;width:100%}
+#notaPista{max-width:min(520px,94vw);padding:10px 19px 12px;border-radius:9px;background:var(--marino);color:#fff;font:800 19px/1.12 Rotulo,sans-serif;text-align:center;text-wrap:balance;box-shadow:0 3px 0 #0b1e47,0 7px 15px #0a1a2b47}
+.mandoPista{display:flex;gap:6px;padding:6px;border-radius:14px;background:var(--amarillo);box-shadow:inset 0 1.5px 0 #ffeb85,0 4px 0 var(--canto),0 13px 24px #04101c5c;max-width:100%}
+#apuntar{display:grid;align-content:center;gap:1px;width:min(430px,50vw);padding:5px 17px 5px 18px;border-radius:9px;background:#fdfcf5;box-shadow:var(--relieve)}
+#apuntar label{display:grid;grid-template-columns:62px 1fr 84px;align-items:center;gap:12px;font:900 17px/1 Rotulo,sans-serif}
+#apuntar b{color:var(--azul);font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+#partido input{height:37px;touch-action:none;cursor:ew-resize}
+#direccionPista::-webkit-slider-runnable-track{background:linear-gradient(90deg,transparent calc(50% - 2px),var(--negro) 0 calc(50% + 2px),transparent 0),linear-gradient(90deg,var(--azul),#cfcbbb 45% 55%,var(--azul))}
+#fuerzaPista::-webkit-slider-runnable-track{height:13px;border-radius:7px;background:linear-gradient(90deg,#ffd94a,#ff9b2e 55%,#df3327)}
+#fuerzaPista::-webkit-slider-thumb{margin-top:-10px}
+#lanzar{--chapa:var(--azul);gap:12px;min-width:186px;min-height:66px;padding:0 19px 1px 14px;border-radius:9px;background:var(--azul);color:#fff;font:900 25px/1 Rotulo,sans-serif;box-shadow:inset 0 2px 0 #ffffff40,inset 0 -4px 0 #0f2f6b;transition:background-color .12s}
+#lanzar>i{width:40px}
+#partido kbd{font-size:16px;background:var(--amarillo);color:var(--negro)}
+@media(hover:hover){#lanzar:hover{--chapa:#2560c4;background:#2560c4}}
+#lanzar:active{translate:0 2px}
+#lanzar:disabled{opacity:.5}
+/* El golpe: la aguja recorre la pista y hay que darle en la franja verde */
+#pulsoPista{position:relative;width:min(92%,520px);height:30px;border:5px solid var(--amarillo);border-radius:10px;background:linear-gradient(90deg,#df3327,#ffb63b 74%,#1f9a5a 74% 97%,#ffb63b 97%) padding-box;box-shadow:inset 0 3px 5px #0004,0 3px 0 var(--canto),0 9px 16px #0a1a2b4d}
+#pulsoPista i{position:absolute;top:-11px;width:12px;height:42px;margin-left:-6px;border-radius:5px;background:#fdfcf5;box-shadow:0 0 0 3px var(--negro),0 4px 8px #0006}
+#partido[data-fase=fin] #lanzar{min-width:230px}
+@media(pointer:coarse){#partido kbd{display:none}#partido input{height:44px}}
 @media(max-width:620px){
- #partido{padding-inline:7px}
- .cabeceraPista{gap:10px;padding:7px 8px 7px 14px}
- .cabeceraPista>div+div{padding-left:12px}
- .cabeceraPista small{font-size:11px}
- .cabeceraPista strong{font-size:19px}
- #partido #lanzar{font-size:19px;padding-inline:12px}
- #notaPista{font-size:16px;padding:9px 14px}
- .mandoPista{padding:5px 6px 5px 11px;gap:7px}
- #apuntar{width:min(220px,100vw - 149px)}
- #apuntar label{font-size:13px;grid-template-columns:42px minmax(0,1fr) 39px;gap:4px}
- #apuntar b{font-size:12px}
- #partido kbd{display:none}
+ #partido{padding:max(74px,calc(env(safe-area-inset-top) + 66px)) 8px max(18px,env(safe-area-inset-bottom))}
+ .cabeceraPista{gap:9px;height:56px;padding-left:8px;border-width:4px}
+ .cabeceraPista>i{width:29px}.cabeceraPista strong{font-size:18px}.cabeceraPista small{font-size:12.500px}
+ .cabeceraPista .bolas{gap:4px}.cabeceraPista .bolas i{width:18px;height:18px}
+ .cabeceraPista #tanteo{min-width:0;height:36px;padding:0 9px 1px;font-size:17px}
+ #notaPista{font-size:17px}
+ .mandoPista{width:100%}
+ #apuntar{flex:1;width:auto;min-width:0;padding:4px 10px 4px 12px}
+ #apuntar label{grid-template-columns:minmax(0,1fr) auto;gap:0 7px;font-size:15px}
+ #apuntar label span{padding-top:5px}
+ #apuntar label b{grid-row:1;grid-column:2;padding-top:5px}
+ #apuntar label input{grid-column:1/-1}
+ #lanzar{flex-direction:column;gap:3px;min-width:104px;padding:7px 9px 9px;font-size:20px}
+ #lanzar>i{width:46px}
+ #partido[data-fase=fin] #lanzar{flex:1;flex-direction:row;gap:11px}
 }
-@media(max-height:520px){
- #partido{padding-block:5px}
- .accionPista{gap:6px}
- .cabeceraPista{align-self:flex-start;border-radius:14px;padding:4px 8px}
- .cabeceraPista strong{font-size:16px}
- .cabeceraPista small{font-size:10px}
- #partido input{height:30px}
- #notaPista{padding:5px 12px;font-size:14px}
- .mandoPista{padding:3px 6px 3px 14px}
- #partido #lanzar{font-size:18px;min-height:46px}
+@media(max-height:500px) and (orientation:landscape){
+ #partido{padding:12px 12px max(12px,env(safe-area-inset-bottom))}
+ .cabeceraPista{height:50px;border-width:4px}
+ .cabeceraPista>div{display:flex;align-items:baseline;gap:7px}
+ .cabeceraPista #tanteo{height:32px;font-size:18px}
+ .accionPista{gap:7px}
+ #notaPista{padding:6px 14px 8px;font-size:15.500px}
+ #apuntar{display:flex;gap:19px;width:min(530px,66vw);padding:2px 14px}
+ #apuntar label{flex:1;grid-template-columns:auto minmax(0,1fr);gap:9px;font-size:15px}
+ #apuntar b{display:none}
+ #lanzar{min-height:50px;min-width:136px;font-size:20px}#lanzar>i{width:31px}
+ #partido input{height:38px}
+ #pulsoPista{height:26px}#pulsoPista i{height:36px}
 }

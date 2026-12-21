@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {picto} from './pictos.js'
 import {campo,pista,grava,calles} from './pistas.js'
 
 const {PI,abs,hypot,sin,cos,min,max}=Math
@@ -82,10 +83,9 @@ function materializar(scene,player){
 function marcador(){
  const el=document.createElement('section')
  el.id='partido';el.hidden=true;el.setAttribute('aria-label','Partida en las pistas')
- el.innerHTML=`<div class="cabeceraPista">
- <div><small id="pistaNumero"></small><strong id="deporte"></strong></div>
- <div><small id="cuentaBolas"></small><strong id="tanteo"></strong></div>
- <button id="dejarPista" title="Salir de la pista · Esc">Salir</button></div>
+ el.innerHTML=`<button class="volverAca" id="dejarPista" title="Salir de la pista · Esc" aria-label="Salir de la pista">${picto('volver')}</button>
+ <div class="cabeceraPista"><i id="signoPista"></i><div><strong id="deporte"></strong><small id="pistaNumero"></small></div>
+ <span id="cuentaBolas" class="bolas"></span><strong id="tanteo"></strong></div>
  <div class="accionPista">
  <div id="notaPista" role="status"></div>
  <div id="pulsoPista" hidden><i></i></div>
@@ -94,7 +94,7 @@ function marcador(){
  <label><span>Apunta</span><input aria-label="Dirección" id="direccionPista" type="range" min="-100" max="100" step="1"><b id="ladoPista"></b></label>
  <label id="potencia"><span>Fuerza</span><input aria-label="Fuerza" id="fuerzaPista" type="range" min="0" max="100" step="1"><b id="metrosPista"></b></label>
  </div>
- <button id="lanzar"><span></span><kbd>E</kbd></button>
+ <button id="lanzar"><i></i><span></span><kbd>E</kbd></button>
  </div></div>`
  document.body.append(el)
  const ui={el}
@@ -104,10 +104,10 @@ function marcador(){
 
 export function crearPartidos(scene,player,camera,prefs,audio,save,salir){
  let modelos,ui,partida,tenis,u,turno,fase,tiempo,dist,objetivo,aciertos,mejor,guia,fin,vuelo,cercania,semilla=0,rebote,gesto
- let bolas,actual,boliche
+ let bolas,actual,boliche,marcas=[]
  const posicion=new T.Vector3(),punto=new T.Vector3()
  const aviso=t=>{if(ui.notaPista.textContent!==t)ui.notaPista.textContent=t}
- const boton=(t,b=false)=>{ui.lanzar.firstChild.textContent=t;ui.lanzar.disabled=b}
+ const boton=(t,b=false)=>{ui.lanzar.children[1].textContent=t;ui.lanzar.disabled=b}
  const sonido=id=>audio.fx(id)
  function iniciar(f){
   fase=f;tiempo=0;ui.el.dataset.fase=f
@@ -117,7 +117,8 @@ export function crearPartidos(scene,player,camera,prefs,audio,save,salir){
   dist=4.5+.072*Number(ui.fuerzaPista.value)
   guia={x:u+valor*.014,z:grava.aro-dist}
   ui.metrosPista.textContent=Math.round(+ui.fuerzaPista.value)+' %'
-  ui.ladoPista.textContent=valor===0?'Centro':(valor<0?'◀ ':'▶ ')+(tenis?(valor<0?'Izq.':'Der.'):Math.abs(valor))
+  ui.fuerzaPista.style.setProperty('--lleno',ui.fuerzaPista.value+'%')
+  ui.ladoPista.textContent=valor===0?'Centro':tenis?(valor<0?'Izquierda':'Derecha'):Math.abs(valor)+(valor<0?' izq.':' der.')
   if(tenis){
    objetivo=valor+1
    modelos.circulos.forEach((m,i)=>{
@@ -130,7 +131,8 @@ export function crearPartidos(scene,player,camera,prefs,audio,save,salir){
   }
  }
  function actualizar(){
-  ui.cuentaBolas.textContent=(tenis?'Pelota ':'Bola ')+min(turno+1,fin)+' / '+fin
+  ui.cuentaBolas.innerHTML=Array.from({length:fin},(_,i)=>`<i class="${marcas[i]==null?i===turno?'toca':'':marcas[i]?'dentro':'fallo'}"></i>`).join('')
+  ui.cuentaBolas.setAttribute('aria-label',(tenis?'Pelota ':'Bola ')+min(turno+1,fin)+' de '+fin)
   ui.tanteo.textContent=tenis?aciertos+' de '+fin:mejor<Infinity?cm(mejor):'Al boliche'
  }
  function preparar(){
@@ -163,6 +165,8 @@ export function crearPartidos(scene,player,camera,prefs,audio,save,salir){
   gesto=-10;partida.gesto=partida.carga=0
   ui.el.hidden=false;document.body.classList.add('enPistas')
   ui.deporte.textContent=tenis?'Tenis':'Petanca'
+  ui.el.dataset.juego=tenis?'tenis':'petanca'
+  ui.signoPista.innerHTML=ui.lanzar.firstChild.innerHTML=picto(tenis?'tenis':'petanca')
   ui.pistaNumero.textContent='Pista '+(tenis?(u<0?1:2):1+calles.indexOf(u))
   ui.potencia.hidden=tenis
   ui.direccionPista.max=tenis?1:100;ui.direccionPista.min=tenis?-1:-100
@@ -171,7 +175,7 @@ export function crearPartidos(scene,player,camera,prefs,audio,save,salir){
   modelos.raqueta.visible=tenis;modelos.meta.visible=!tenis
   for(const m of modelos.circulos)m.visible=tenis
   for(const b of [...modelos.bolas,modelos.tenis,modelos.boliche])b.ocultar()
-  bolas=[]
+  bolas=[];marcas=[]
   if(!tenis){
    const variante=++semilla+calles.indexOf(u)*2
    boliche={x:u+.808*sin(variante*1.94),z:grava.aro-8.38+1.548*cos(variante*1.43),vx:0,vz:0,...modelos.boliche}
@@ -187,7 +191,7 @@ export function crearPartidos(scene,player,camera,prefs,audio,save,salir){
  function completar(){
   iniciar('fin')
   ui.apuntar.hidden=true;ui.pulsoPista.hidden=true
-  ui.cuentaBolas.textContent='Final'
+  actualizar()
   const records=prefs.deportes??={}
   const marca=tenis?aciertos:Math.round(mejor*100)
   const nuevo=tenis?marca>(records.tenis??-1):marca<(records.petanca??Infinity)
@@ -296,6 +300,7 @@ export function crearPartidos(scene,player,camera,prefs,audio,save,salir){
   cinta.visible=true;cinta.position.set((cerca.x+boliche.x)/2,.129,(cerca.z+boliche.z)/2)
   cinta.rotation.y=Math.atan2(cerca.x-boliche.x,cerca.z-boliche.z)
   cinta.scale.set(.026,distancia(cerca,boliche),1)
+  marcas[turno]=true
   aviso((medida(actual)<.25?'¡Buen tiro! · ':'Esta bola · ')+cm(medida(actual)))
   actualizar();iniciar('pausa')
  }
@@ -317,6 +322,7 @@ export function crearPartidos(scene,player,camera,prefs,audio,save,salir){
   ui.pulsoPista.hidden=true;ui.direccionPista.disabled=true
   boton('Golpear',true)
   if(!bien){
+   marcas[turno]=false;actualizar()
    aviso(tiempo<1.6?'Un poco pronto…':'Se escapó por poco')
    modelos.tenis.ocultar()
    iniciar('pausa');return
@@ -339,8 +345,8 @@ export function crearPartidos(scene,player,camera,prefs,audio,save,salir){
   modelos.tenis.situar(x,y,combinar(9.84,-8.7,k))
   if(t<1)return
   sonido('boteTenis')
-  if(modelos.circulos[objetivo].scale.x===1){aciertos++;aviso('¡Diana! · +1')}
-  else aviso('Casi… apunta al círculo grande')
+  if(modelos.circulos[objetivo].scale.x===1){aciertos++;marcas[turno]=true;aviso('¡Diana!')}
+  else{marcas[turno]=false;aviso('Casi… apunta al círculo grande')}
   actualizar();iniciar('pausa')
  }
  function avanzar(dt,e){

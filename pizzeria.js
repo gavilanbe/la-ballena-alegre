@@ -1,4 +1,4 @@
-import {figura} from './bolsillos.js'
+import {mostrador} from './panel.js'
 import * as T from 'three'
 
 import {animacion,mostradorPizza,recepcion} from './fachada.js'
@@ -20,7 +20,7 @@ function letreros(canvas){
 function colores(canvas){
  const {g,tex}=canvas(1024,192)
  g.fillStyle='#2e556a';g.fillRect(0,0,1024,192)
- g.font='900 143px Lilita, sans-serif';g.lineJoin='round';g.textAlign='center'
+ g.font='900 137px Rotulo, sans-serif';g.lineJoin='round';g.textAlign='center'
  Array.from('ANIMACIÓN').forEach((letra,k)=>{
   g.save();g.translate(96+104*k,141+8*sin(k*1.67));g.rotate(sin(k*2)*.103)
   g.fillStyle='#153645';g.strokeStyle=g.fillStyle;g.lineWidth=14;g.strokeText(letra,0,0)
@@ -137,9 +137,8 @@ export function montarPizzeria({frame,box,block,bricks,cyl,beam,canvas,quad,hit,
 
 // Carta y servicio de juego. El archivo no conserva las recetas ni las tarifas.
 export function cartaPizza(sheet,pedir){
- sheet('pizzas','<div class="cartaPizza"><small>Pizzas · Junto a Animación</small><h2>¿De qué te apetece?</h2>'+
-   variedades.map(([nombre,ingredientes],i)=>'<button data-pizza="'+i+'">'+figura(['margarita','jamon','huerta'][i])+'<span><b>'+nombre+'</b>'+ingredientes+'</span><kbd>'+(i+1)+'</kbd></button>').join('')+
-   '<p>Elige una y prueba la primera porción aquí mismo.</p></div>')
+ sheet('pizzas','<h2>¿De qué te apetece?</h2><small data-cab>Pizzas</small>'+
+  mostrador('pizza',variedades.map(([nombre,ingredientes],i)=>[['margarita','jamon','huerta'][i],nombre,ingredientes,['#7cc07a','#ffb39c','#f6c64a'][i]])))
  for(const b of document.querySelectorAll('[data-pizza]'))b.onclick=()=>pedir(Number(b.dataset.pizza))
 }
 
