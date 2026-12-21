@@ -1,7 +1,7 @@
 import {tiempos,teclaCinta} from './contactos.js'
 // Grabaciones de la escena. El juego no pide el micrófono del dispositivo.
 import {frase as llamada,notas as nombres} from './melodia.js'
-import {casete} from './verano.js'
+import {casete} from './casete.js'
 export const etiquetasToma={
  0:['Solo mi timbre','Dos bicis en N5'],
  2:['Solo la campanilla','Con el llavero']

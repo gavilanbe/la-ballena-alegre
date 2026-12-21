@@ -1,4 +1,5 @@
 import {cota,inclinar} from './relieve.js'
+import {mando} from './panel.js'
 import * as T from 'three'
 import {crearBici} from './bici.js'
 import {floorAt} from './fisica.js'
@@ -93,29 +94,23 @@ function crearVisor(){
   return ()=>{tam.disconnect();visible.disconnect();cancelAnimationFrame(frame);cv.remove()}
  }
 }
-export function taller(partida,pinturas,pinta,guardar,fx,actualizar,quieto=false){
- const nota=$('tallerNota')
+export function taller(partida,pinturas,pinta,guardar,fx,quieto=false){
+ const nota=$('tallerNota'),sitio=$('garaje')
  if(!nota||!partida.bici)return
- const panel=document.createElement('div')
- panel.id='planoPrueba';panel.innerHTML='<small>Arrastra la bici para girarla</small><div></div><div id="opColor"><span></span><button>Aplicar</button></div>'
- nota.closest('.taller').after(panel)
- const botones=Array.from(document.querySelectorAll('[data-pintura]'))
- const aplica=panel.querySelector('button'),leyenda=panel.querySelector('span')
- const actual=partida.color
- let candidato=actual,detener
+ const botones=Array.from(document.querySelectorAll('[data-pintura]')),pie=$('opColor')
+ let candidato=partida.color,detener
  function ver(i){
   candidato=i
-  const [nombre,color,precio]=pinturas[i]
-  leyenda.textContent=nombre+(i===actual?' · En uso':pinta(i)?' · Disponible':i===8?' · Atrapa ocho estrellas':i===7?' · Termina las tres rutas':i===6?' · Toca en la última verbena':' · Necesitas '+precio+' chapas')
-  aplica.disabled=!pinta(i)||i===actual
-  botones.forEach(b=>b.classList.toggle('prueba',i!==actual&&i===+b.dataset.pintura))
+  const [nombre,color,precio]=pinturas[i],puede=pinta(i),puesta=i===partida.color
+  nota.textContent=nombre
+  pie.innerHTML=puesta?'<p>La que llevas</p>':puede?mando('aplicar','ok','Pintarla'):'<p>'+(i===8?'Atrapa ocho estrellas en los recreativos':i===7?'Termina las tres rutas':i===6?'Toca en la última verbena':precio+' chapas')+'</p>'
+  if($('aplicar'))$('aplicar').onclick=()=>{partida.color=candidato;guardar();fx();ver(candidato)}
+  botones.forEach(b=>{b.classList.toggle('prueba',i===+b.dataset.pintura);b.setAttribute('aria-pressed',String(+b.dataset.pintura===partida.color))})
   visor??=crearVisor()
-  detener?.();detener=visor(panel.querySelector('div'),color,quieto)
+  detener?.();detener=visor(sitio,color,quieto)
  }
- botones.forEach(b=>b.onclick=()=>ver(+b.dataset.pintura))
- aplica.onclick=()=>{if(!pinta(candidato))return;partida.color=candidato;guardar();fx();actualizar()}
- nota.textContent='Prueba un color antes de aplicarlo.'
- ver(actual)
+ botones.forEach(b=>b.onclick=()=>{ver(+b.dataset.pintura);fx()})
+ ver(partida.color)
  return ()=>detener?.()
 }
 const encargos=[

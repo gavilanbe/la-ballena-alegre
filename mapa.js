@@ -53,12 +53,12 @@ const rect=([x,z,w,d,a],c)=>{g.save();g.translate(x,z);g.rotate(a||0);g.fillStyl
 // Los colores del panel de recepción: parcelas en verde casi negro sobre tierra
 // crema, pinos como bolas de oliva, tejados de teja y el mar en azul.
 const tinte={tierra:'#e6dbac',recinto:'#efe6bf',via:'#dccfa8',borde:'#c9ba8e',asfalto:'#c3bfba',parcela:'#1f4b36',luz:'#2b5c44',cesped:'#2c7d43',teja:'#c4492b',alero:'#fdf8e4',agua:'#3a9ce0',arena:'#f7ecbd'}
-const ondas=(z,color,ancho,paso=9)=>{g.beginPath();for(let x=-10;x<650;x+=paso)g.quadraticCurveTo(x+paso*.25,z-2.6,x+paso*.5,z),g.quadraticCurveTo(x+paso*.75,z+2.6,x+paso,z);g.lineWidth=ancho;g.strokeStyle=color;g.stroke()}
+const ondas=(z,color,ancho,paso=9)=>{g.beginPath();for(let x=-460;x<1100;x+=paso)g.quadraticCurveTo(x+paso*.25,z-2.6,x+paso*.5,z),g.quadraticCurveTo(x+paso*.75,z+2.6,x+paso,z);g.lineWidth=ancho;g.strokeStyle=color;g.stroke()}
 function pintar(){
 g.lineCap='round';g.lineJoin='round'
-rect([320,300,650,650],tinte.tierra)
-poly([[0,448],[640,448],[640,610],[0,610]],tinte.arena)
-for(const [n,color] of [[-2,'#fffbe9'],[1,'#8fd0f2'],[8,'#4aa3e0'],[30,'#2470ba']])poly([...shoreline.map(([x,z])=>[x,z+n]),[645,533+n],[645,640],[0,640]],color)
+rect([320,300,3200,2400],tinte.tierra)
+poly([[-1200,448],[1900,448],[1900,1400],[-1200,1400]],tinte.arena)
+for(const [n,color] of [[-2,'#fffbe9'],[1,'#8fd0f2'],[8,'#4aa3e0'],[30,'#2470ba']])poly([[-1200,shoreline[0][1]+n],...shoreline.map(([x,z])=>[x,z+n]),[645,533+n],[1900,533+n],[1900,1400],[-1200,1400]],color)
 for(const [z,o] of [[588,.5],[599,.34],[611,.24]])ondas(z,'rgba(255,255,255,'+o+')',1.1)
 poly([[2,160],[10,230],[2,382],[48,493]],'#4aa3e0',10)
 // Las manzanas son lo que queda entre calles: primero el recinto entero en
@@ -140,9 +140,8 @@ function foto(draw,estado){
 function base(c,w,h,centerX,centerZ,ratio,photoMode){
  c.save();c.fillStyle='#e6dbac';c.fillRect(0,0,w,h);c.translate(w/2,h/2);c.scale(ratio,ratio);c.translate(-centerX,-centerZ)
  if(photoMode&&photo.naturalWidth)c.drawImage(photo,-20,-80,680,650)
- // De cerca se vuelve a trazar entero: los bordes salen limpios a cualquier tamaño.
- else if(ratio>2.4){const antes=g;g=c;pintar();g=antes}
- else c.drawImage(cv,0,-20,640,640)
+ // Se traza entero cada vez: los bordes salen limpios a cualquier tamaño.
+ else{const antes=g;g=c;pintar();g=antes}
  c.restore()
 }
 // «Usted se encuentra aquí»: el punto rojo del panel, con un pico hacia donde mira.
@@ -360,7 +359,31 @@ function map(el,p,yaw,sel,select,freePoint){
    return real
   }}
 }
-return {mini,map,vuelo(){
+// Las rutas en bici sobre el mismo plano, con la elegida por delante
+function recorrido(cv,rutas,elegida){
+ const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return
+ cv.width=w*2;cv.height=h*2
+ const c=cv.getContext('2d'),todos=rutas.flatMap(r=>r.puntos),xs=todos.map(q=>q[0]),zs=todos.map(q=>q[1])
+ const [a,b,d,e]=[Math.min(...xs)-34,Math.max(...xs)+34,Math.min(...zs)-34,Math.max(...zs)+30],pie=Math.min(96,h*.2)
+ const ratio=Math.min(w/(b-a),(h-pie)/(e-d)),cx=(a+b)/2,cz=(d+e)/2+pie/2/ratio
+ c.setTransform(2,0,0,2,0,0);base(c,w,h,cx,cz,ratio,false)
+ const punto=([x,z])=>[w/2+(x-cx)*ratio,h/2+(z-cz)*ratio]
+ for(const i of [0,1,2].sort((q,r)=>(q===elegida)-(r===elegida))){
+  const si=i===elegida,pts=rutas[i].puntos.map(punto)
+  c.beginPath();c.moveTo(...pts[0])
+  for(let k=1;k<pts.length-1;k++){const [x,y]=pts[k],[u,v]=pts[k+1];c.quadraticCurveTo(x,y,(x+u)/2,(y+v)/2)}
+  c.lineTo(...pts.at(-1));c.lineJoin=c.lineCap='round'
+  c.lineWidth=si?13:7;c.strokeStyle=si?'#fff':'#ffffffa6';c.stroke();c.lineWidth=si?7.5:3.4;c.strokeStyle=si?'#1a4fa3':'#1a4fa399';c.stroke()
+  if(si)for(const [x,y] of pts.slice(1,-1)){c.beginPath();c.arc(x,y,2.6,0,7);c.fillStyle='#fbd21a';c.fill()}
+ }
+ for(const i of [0,1,2].sort((q,r)=>(q===elegida)-(r===elegida))){
+  const [x,y]=punto(rutas[i].puntos[0]),[u,v]=punto(rutas[i].puntos.at(-1)),si=i===elegida
+  if(si){c.fillStyle='#0a1a2b42';c.fillRect(u-14,v-12,30,30);c.fillStyle='#fdfcf5';c.beginPath();c.roundRect(u-16,v-16,32,32,6);c.fill();pintarPicto(c,'bandera',u-13,v-13,26,{tinta:'#14171b',chapa:'#fdfcf5'})}
+  const r=si?17:13;c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#fff';c.fill();c.beginPath();c.arc(x,y,r-3,0,7);c.fillStyle=si?'#1a4fa3':'#5c7db5';c.fill()
+  c.fillStyle='#fff';c.font='900 '+(si?18:14)+'px Rotulo';c.textAlign='center';c.textBaseline='alphabetic';c.fillText(i+1,x,y+(si?6.4:5))
+ }
+}
+return {mini,map,recorrido,vuelo(){
  if(!photo.src)foto(null)
  return photo.src
 }}

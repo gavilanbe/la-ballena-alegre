@@ -21,17 +21,8 @@ const signos={
 export function dibujo(id,c='#17a391'){
  return `<svg aria-hidden="true" viewBox="0 0 64 64" fill="none" style="color:${c}" stroke="#163f49" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">${signos[id]}</svg>`
 }
-export function casete(n){
- const rueda=x=>`<circle cx="${x}" cy="68" r="19" fill="#143a44"/><circle cx="${x}" cy="68" r="10.8" fill="#fff8d9" stroke="#769995" stroke-width="4.5" stroke-dasharray="3.5 7.8"/>`
- return `<svg aria-hidden="true" class="cassette" viewBox="0 0 230 150"><rect x="4" y="8" width="222" height="137" rx="14" fill="#133b4b"/><rect x="4" y="4" width="222" height="133" rx="13" fill="#ffc34e" stroke="#163c48" stroke-width="6"/><rect x="13" y="14" width="204" height="95" rx="9" fill="#fffbdf"/>
- <path fill="#f36442" d="M13 44h204v48H13z"/><path fill="#f59a4c" d="M13 85h204v8H13z"/><path fill="#29a290" d="M13 93h204v6H13z"/>
- <text x="115" y="36" text-anchor="middle" fill="#184757" font-family="Lilita" font-size="18">VERANO DEL 05</text>
- <rect x="32" y="48" width="166" height="40" rx="20" fill="#1c5457"/>${rueda(53)}${rueda(177)}
- <rect x="78" y="57" width="74" height="22" rx="5" fill="#103241"/>
- ${Array.from({length:5},(_,i)=>'<rect x="'+(83+13*i)+'" y="61" width="10" height="14" rx="2" fill="'+(i<n?'#ffcd59':'#618485')+'"/>').join('')}
- <path fill="#f29d38" stroke="#183d47" stroke-width="3" d="M37 139l8-23h140l8 23Z"/><g fill="#173f49"><circle cx="69" cy="129" r="5"/><circle cx="161" cy="129" r="5"/><circle cx="18" cy="124" r="3"/><circle cx="212" cy="124" r="3"/></g></svg>`
-}
 // La radio y la plaza comparten los índices, el ritmo y los colores.
+import {casete} from './casete.js'
 import {frase as patron,ritmo,notas,colores as color,teclaMusical} from './melodia.js'
 import {partitura,lugarToma} from './partitura.js'
 export function concierto(el,audio,terminar,partida){

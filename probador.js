@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {crearPersonaje} from './personaje.js'
 import {figura,movimiento,marcarPuesto} from './bolsillos.js'
+import {picto} from './pictos.js'
+import {mando} from './panel.js'
 
 // Un solo maniquí, independiente de la animación, el agua y la posición del mundo.
 let perchero
@@ -22,7 +24,7 @@ function modelo(){
   const ancho=Math.round(w*factor),alto=Math.round(h*factor)
   if(cv.width!==ancho||cv.height!==alto){
    gl.setSize(ancho,alto,false)
-   cam.top=Math.max(.967,.56*h/w);cam.bottom=-cam.top
+   cam.top=Math.max(.93,.5*h/w);cam.bottom=-cam.top
    cam.right=cam.top*w/h;cam.left=-cam.right;cam.updateProjectionMatrix()
   }
   t+=dt
@@ -32,20 +34,17 @@ function modelo(){
  }
  return {pintar,cv,anahi}
 }
-export function probador(panel,{prefs,traje,cambiar,cerrar,retrato,sonar,bloqueado}){
+const poses=[['','Quieta'],['sonrisa','Sonrisa'],['saludo','Saludo'],['guino','Guiño'],['risa','Risa']]
+export function probador(panel,{prefs,traje,cambiar,cerrar,retrato,sonar,bloqueado,bici}){
  const inicio={...traje}
  const botones=[['rayas','Rayas'],['blusa','Blusa'],['sombrero','Sombrero'],['gafas','Bañador']]
- panel.innerHTML=`<div class="espejo">
- <div class="peana"></div>
- <div class="mandosGiro"><button aria-label="Girar a la izquierda">‹</button><button id="gestoAnahi">Posar</button><button aria-label="Girar a la derecha">›</button></div></div>
- <div class="prendas"><small>El probador de Anahí</small><h3>¿Qué me pongo?</h3>
- <div class="armario">${botones.map(([k,n])=>`<button data-look="${k}">${figura(k)}<b>${n}</b></button>`).join('')}</div>
- <div class="pieEspejo"><button id="deshacerLook">Deshacer</button><button id="verAnahi">${figura('camara')}Retrato</button></div>
- <button id="listoAnahi">¡Lista!</button><span id="conjunto" role="status"></span></div>`
+ panel.innerHTML=`<div class="vitrina deRopa"><div class="espejo"><div class="toldo"></div><div class="mandosGiro"><button aria-label="Girar a la izquierda">${picto('volver')}</button><button id="gestoAnahi">Posar</button><button aria-label="Girar a la derecha">${picto('flecha')}</button></div></div>
+ <div class="garaje" id="garaje">${bici?'':`<i class="silueta">${picto('bici')}</i>${mando('buscaBici','flecha','Ir a por la bici')}`}</div></div>
+ <aside class="ficha deRopa" id="estiloEquipo"><div class="armario">${botones.map(([k,n])=>`<button data-look="${k}">${figura(k)}<b>${n}</b></button>`).join('')}</div>
+ <span id="conjunto" role="status"></span><div class="row">${mando('verAnahi','camara','Retrato')}${mando('deshacerLook','rebobinar','Deshacer','cream')}</div>${bici?'<div class="letrero"><h3>La bici</h3><span id="tallerNota"></span></div>'+bici+'<div class="row" id="opColor"></div>':''}</aside>`
  const {pintar,anahi,cv}=perchero??=modelo()
  const q=s=>panel.querySelector(s),espejo=q('.espejo'),botonesRopa=panel.querySelectorAll('[data-look]')
  espejo.prepend(cv)
- const poses=['','sonrisa','saludo','guino','risa']
  let vista=.15,giro=.15,gesto=0,mano,id=0,antes=0,visible=true,abierto=true
  const calma=()=>!movimiento(prefs)
  function ver(t){
@@ -55,13 +54,13 @@ export function probador(panel,{prefs,traje,cambiar,cerrar,retrato,sonar,bloquea
   if(dt>=1/25||!antes||mano){
    antes=t
    vista+=calma()||mano?giro-vista:(giro-vista)*(1-Math.exp(-dt*14))
-   pintar(dt,vista,poses[gesto],traje)
+   pintar(dt,vista,poses[gesto][0],traje)
   }
   if(!calma())id=requestAnimationFrame(ver)
  }
  function refrescar(){
   if(!abierto)return
-  if(calma()){vista=giro;pintar(.06,vista,poses[gesto],traje)}
+  if(calma()){vista=giro;pintar(.06,vista,poses[gesto][0],traje)}
   else if(!id)id=requestAnimationFrame(ver)
  }
  const pantalla=new IntersectionObserver(([d])=>{visible=d.isIntersecting;if(visible)refrescar()})
@@ -94,11 +93,10 @@ export function probador(panel,{prefs,traje,cambiar,cerrar,retrato,sonar,bloquea
  for(const b of botonesRopa)b.onclick=()=>elegir(b.dataset.look,b)
  q('#deshacerLook').onclick=e=>elegir('volver',e.currentTarget)
  q('#verAnahi').onclick=retrato
- q('#listoAnahi').onclick=cerrar
  q('#gestoAnahi').onclick=()=>{
   giro=Math.round(giro/(2*Math.PI))*Math.PI*2
-  gesto=(gesto+1)%poses.length
-  if(calma())for(let j=0;j<7;j++)pintar(.065,giro,poses[gesto],traje)
+  gesto=(gesto+1)%poses.length;q('#gestoAnahi').textContent=gesto?poses[gesto][1]:'Posar'
+  if(calma())for(let j=0;j<7;j++)pintar(.065,giro,poses[gesto][0],traje)
   sonar('tap');refrescar()
  }
  function girar(signo){giro+=signo*Math.PI/3;refrescar()}

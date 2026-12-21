@@ -23,25 +23,7 @@
 .juntas :is(.banda,p,#dejarCharla){display:none}
 .juntas .bocadillo{width:auto;border:0;padding:0;background:transparent;box-shadow:none}
 .juntas .respuestas button{flex:none;border-radius:24px}
-#encuentro button:focus-visible,#content .postales button:focus-visible{outline:3px solid #087084;outline-offset:3px}
-#content #misHistorias{border-radius:20px;gap:12px;padding:7px 16px 7px 7px;background:#fada8a;color:#173c48;font:20px/1 Lilita;text-align:left;box-shadow:0 3px #dca765;white-space:normal;flex:1;justify-content:space-between}
-#misHistorias span{flex:1}
-#content #misHistorias em{display:block;color:#2d535e;font:800 13px/1.3 Nunito;margin:3px 0 0}
-#misHistorias .pegatina{width:44px;height:44px}
-.filaPortada{display:flex;align-items:center;gap:12px;margin:0 0 18px}
-.filaPortada .epigrafe{flex:1;margin:0}
-#dialog[data-panel=pieza] #sheet:has(.postales){width:670px;max-width:96vw}
-#content .postales h2{padding-top:0;margin:0 0 10px}
-.postales article{background:#ffdf92;border-radius:19px;padding:12px 14px;display:flex;gap:13px;align-items:center;margin-bottom:9px}
-.postales article:first-of-type{background:#d1ede0}
-.postales article:nth-of-type(n+3){background:#f9ddc9}
-.postales article:nth-of-type(4){background:#c9e8ed}
-.postales article div{flex:1}
-#content .postales h3{margin:0 0 3px;font:22px/1 Lilita}
-#content .postales h3 span{font:800 14px Nunito;color:#304e59}
-#content .postales p{font:800 14px/1.27 Nunito;margin:3px 0 0;text-wrap:pretty}
-#content .postales button{gap:6px;min-height:44px;background:#17665f;color:var(--paper);font:17px Lilita;padding:8px 13px;border-radius:19px}
-#content .postales button svg{width:16px;height:16px;transform:rotate(38deg);color:#ffdc7c}
+#encuentro button:focus-visible{outline:3px solid #087084;outline-offset:3px}
 @media(max-width:600px){
  .bocadillo{padding:0 11px 12px}
  .banda{margin-left:-7px}
@@ -52,15 +34,6 @@
  .respuestas button{font-size:17px}
  .respuestas .pasar{align-self:flex-end}
  .juntas .respuestas{flex-direction:row}
- .filaPortada{display:block;margin-bottom:8px}
- #content #misHistorias{width:100%;margin-bottom:13px;font-size:18px}
- .postales article{padding:10px;gap:8px;position:relative;align-items:flex-start}
- .postales .pegatina{width:36px;height:36px}
- #content .postales button{font-size:15px;padding:6px 9px}
- #content .postales article button svg{display:none}
- #content .postales h3 span{font-size:12px;display:block}
- #content .postales p{margin-left:-42px}
- #content .postales h3{font-size:20px}
  #insignia{font-size:16px}
 }
 @media(max-height:500px){
@@ -74,11 +47,6 @@
  .respuestas{flex-direction:row}
  .respuestas button{font-size:16px;min-height:38px;padding:5px 10px}
  #insignia{top:5px;font-size:14px;padding:6px 11px}
-}
-#content #verFila{border-radius:20px;padding:5px 11px;background:#17665f;color:var(--paper);font:16px Lilita;gap:6px;margin:0 10px 0 0}
-#verFila svg{width:18px;height:18px;color:#ffdf92}
-@media(min-width:601px){
- #content .postales h3 span:before{content:'· '}
 }
 /* El intervalo de la orilla conserva el sitio de la frase sin adelantarla. */
 #encuentro.respirar p{visibility:hidden}

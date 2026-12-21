@@ -1,4 +1,5 @@
-import {casete,dibujo} from './verano.js'
+import {casete} from './casete.js'
+import {dibujo} from './verano.js'
 import {corte,partitura,parquesDe,nombrePista,iconoDe,lugarToma} from './partitura.js'
 import {guardarWav} from './estudio.js'
 const mm=t=>'0:'+String(Math.floor(t)).padStart(2,'0')

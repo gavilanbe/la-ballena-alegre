@@ -1,6 +1,4 @@
-import {figura} from './bolsillos.js'
-import {$,icon} from './ui.js'
-import {dibujo} from './verano.js'
+import {$} from './ui.js'
 
 // Gráfica de la papelería de Anahí. Las tintas y los perfiles se comparten
 // entre el sello postal, el lomo de la libreta y las fichas del plano.
@@ -36,66 +34,9 @@ export const matasellos=`<svg class="matasellos" viewBox="0 0 142 84" aria-hidde
  <g fill="currentColor" text-anchor="middle"><text x="44" y="47" font-family="Nunito" font-size="12">JUL 05</text><text x="44" y="27" font-family="Lilita" font-size="15">N5</text><text x="44" y="66" font-family="Lilita" font-size="11">★</text></g></svg>`
 export const sello=`<div class="selloPostal">${litoral(true)}<b>VILADECANS</b></div>${matasellos}`
 export const franjas='<div aria-hidden="true" class="bandas"></div>'
-export function escalas(valor){
- return '<div class="escalas" aria-hidden="true">'+[0,1,2,3,4].map(i=>'<i class="'+(i<valor?'llena':'')+'"></i>').join('')+'</div>'
-}
-export function cuaderno(panel,prefs){
+export function cuaderno(){
  const el=$('content')
- el.onscroll=null
- el.classList.remove('desplazado')
- if(panel==='album')el.onscroll=()=>el.classList.toggle('desplazado',el.scrollTop>24)
  $('sheet').setAttribute('aria-label',el.querySelector('h2')?.textContent||'La Ballena Alegre')
- if(panel==='help'){
-  const lista=el.querySelector('.guide'),intro=el.querySelector('p')
-  lista.insertAdjacentHTML('beforebegin','<details class="teclasPost"><summary>Controles del juego</summary></details>')
-  lista.previousElementSibling.append(lista)
-  intro.insertAdjacentHTML('beforebegin','<details class="notaPost"><summary>El encargo de Mar</summary></details>')
-  intro.previousElementSibling.append(intro)
-  el.querySelector('h2').insertAdjacentHTML('afterend','<div class="vistasPost">'+litoral()+'</div>')
-  const acciones=el.querySelector('.row')
-  acciones.before($('resume'))
-  const s=['masOpciones','miPartida','openM','abreRadio','scale','toggleV','source','door']
-  for(let i=0;i<s.length;i++){
-   let b=$(s[i]);if(!b)continue
-   b.insertAdjacentHTML('afterbegin',icon(['menu','star','pin','music','sun','cam','photos','leave'][i]))
-   acciones.append(b)
-  }
-  $('openM').textContent='Plano del camping';$('openM').insertAdjacentHTML('afterbegin',icon('pin'))
-  el.querySelector('small').textContent='La Ballena Alegre   ·   Julio de 2005'
- }
- if(panel==='album'){
-  el.querySelector('header').insertAdjacentHTML('beforeend',matasellos)
-  el.querySelectorAll('[data-escena]').forEach((b,i)=>{
-   b.insertAdjacentHTML('afterbegin','<small class="numeroPista">'+(i===5?'★':'0'+(i+1))+'</small>')
-   if(b.classList.contains('hecha'))b.setAttribute('aria-label','Grabada · '+b.innerText)
-  })
- }
- if(panel==='map'){
-  const primer=el.querySelector('h2')
-  primer.insertAdjacentHTML('beforebegin','<small class="localidad">Viladecans &nbsp; / &nbsp; Julio de 2005</small>')
-  const elem=el.querySelector('[data-spot]')?.parentElement
-  if(elem){
-   elem.insertAdjacentHTML('beforebegin','<label class="buscaLugar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input id="buscarSitio" placeholder="Buscar por lugar o número" type="search" aria-label="Buscar en el plano"><span id="cuantos"></span></label><div id="sinSitio" hidden>Prueba con «piscina» o «N5».</div>')
-   const busca=$('buscarSitio'),filas=Array.from(elem.querySelectorAll('[data-spot]'))
-   const simple=q=>q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
-   busca.oninput=()=>{
-    const q=simple(busca.value)
-    for(const b of filas)b.hidden=!!q&&!(simple(b.textContent).includes(q)||simple(b.textContent.replace(/^(\d\d)/,'$1 ')).includes(q))
-    const n=filas.filter(b=>!b.hidden).length
-    $('cuantos').textContent=n
-    $('sinSitio').hidden=n!==0
-    elem.scrollTop=0
-   }
-   busca.oninput()
-   busca.onkeydown=e=>{
-    if(e.code==='Escape'&&busca.value){busca.value='';busca.oninput();e.preventDefault();e.stopPropagation()}
-    if(e.code==='Enter'){const b=filas.find(b=>!b.hidden);if(b){e.preventDefault();b.click();busca.blur();$('go').focus()}}
-   }
-  }
- }
- if(!prefs.quieto&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&['album','carta','pista','help','info','map','acerca','ajustes'].includes(panel)){
-  el.animate([{opacity:.55,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:168,easing:'ease-out'})
- }
 }
 
 export function familiar(prefs,key){

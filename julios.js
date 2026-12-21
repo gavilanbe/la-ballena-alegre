@@ -1,7 +1,8 @@
 // Tres maneras de recorrer el último julio. Son recuerdos de ficción.
 import {corte,partitura,motivoB} from './partitura.js'
 import {posdata} from './historias.js'
-import {casete,dibujo} from './verano.js'
+import {casete} from './casete.js'
+import {dibujo} from './verano.js'
 import {litoral,franjas,matasellos} from './cuaderno.js'
 const $=s=>document.getElementById(s)
 export const rutasJulio=[

@@ -34,19 +34,14 @@ function nota(k,a){
  if(f.salto)return 'Me falta preguntarle cuál era su parque favorito.'
  return k==='plaza'?'A veces mira hacia el columpio que hay junto al murete.':'A Mar le gusta venir cuando se encienden las luces del bar.'
 }
-export function minifila(a){
- const f=a.fila||{},proxima=f.sitio===23?'levante':f.sitio===29?'plaza':citaParque(a)
- const id=['noa','jan',proxima,'orilla'].find(k=>paraContar(k,a)&&((k==='noa'&&f.noa)||(k==='jan'&&f.jan)||(k===proxima&&a.sonidos.includes(23))||(k==='orilla'&&a.sonidos.includes(32))))
- return `<button id="misHistorias">${pegatina(id||'noa')}<span>Primera fila<em>${id?sitios[id].nombre+' · '+sitios[id].lugar:'Noa, Jan y Mar'}</em></span>›</button>`
-}
 export function paginas(a){
  const f=a.fila||{}
  const orden=['noa','jan',f.sitio===29?'levante':'plaza','orilla',f.sitio===29?'plaza':'levante']
  if(!f.sitio&&citaParque(a)==='levante') [orden[2],orden[4]]=[orden[4],orden[2]]
- return `<div class="postales"><small>Álbum de Anahí · Julio de 2005</small><h2>Primera fila</h2>${orden.map(k=>{
+ return `<div class="historias">${orden.map(k=>{
   const s=sitios[k]
-  return `<article>${pegatina(k)}<div><h3>${s.nombre} <span>${s.lugar}</span></h3><p>${nota(k,a)}</p></div><button data-amigo="${k}">${paraContar(k,a)?'Ir a ver':'Volver'} ${icon('north')}</button></article>`
- }).join('')}<button id="irPostalMar">${icon('cam')} Postal con Mar</button> <button class="cream" id="misFirmas">Volver al álbum</button></div>`
+  return `<button data-amigo="${k}" class="${paraContar(k,a)?'nueva':''}">${pegatina(k)}<span><b>${s.nombre}</b><em>${s.lugar}</em></span><q>${nota(k,a)}</q></button>`
+ }).join('')}</div>`
 }
 const compases={prueba:[0,.27],ritmo1:[0,.307,.921],ritmo2:[0,.614,.921]}
 // Controlado por el mismo reloj que la marcha y la expresión facial.
