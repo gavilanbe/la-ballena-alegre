@@ -19,14 +19,14 @@ const segundos={
  poste:1.72,slide:1.52,poolslide:3.52,splash:1.66,ladder:1.11,water:1.83,
  pizza:3.71,lavacoches:3.9,shower:3.52,wash:2.26,spa:4.19,laundry:3.76,drink:1.97,meal:1.65,
  wave:.85,ice:1.32,seat:.93,ball:2.02,prize:1.14,shell:1.23,pinecone:1.11,
- broche:.41,cremallera:.72,plegar:.64,cuerda:.88,llaves:.84,climb:.39,spring:.57,swing:.92
+ placa:.17,chapa:.42,broche:.41,cremallera:.72,plegar:.64,cuerda:.88,llaves:.84,climb:.39,spring:.57,swing:.92
 }
 const materiales=['asfalto','placa','madera','tierra','pinaza','arena','agua','metal']
 const musica=new Set(['stamp','win','talk','open','close','tap','arcade','ding','wave','prize','shell','pinecone','jump'])
 const largos=new Set(['poste','pizza','lavacoches','shower','wash','poolslide','spa','laundry'])
 const pasos=new Set(['step','mojado','chancla','skid','land','climb'])
 const impacto={pizza:.203,mojado:.192,chancla:.177,cima:.121,aliento:.097,mochila:.073,tapon:.126,carrete:.113,pandereta:.168,palmas:.152,
- vozAnahi:.136,vozMar:.13,vozNoa:.164,vozJan:.141,vozVecino:.134,step:.16,land:.303,skid:.258,climb:.157,stroke:.266,spring:.257,swing:.257,sail:.261,tap:.259,ding:.273,fold:.26,close:.26}
+ vozAnahi:.136,vozMar:.13,vozNoa:.164,vozJan:.141,vozVecino:.134,step:.16,land:.303,skid:.258,climb:.157,stroke:.266,spring:.257,swing:.257,placa:.085,chapa:.15,sail:.261,tap:.259,ding:.273,fold:.26,close:.26}
 export function sintetiza(ctx,id,variante,suelo,pie){
  const n=Math.ceil(segundos[id]*SR)
  const audio=ctx.createBuffer(2,n,SR),L=audio.getChannelData(0),R=audio.getChannelData(1)
@@ -368,6 +368,16 @@ export function sintetiza(ctx,id,variante,suelo,pie){
  case 'close':
   papel(0,.205,.48,.18);golpe(.142,188,.67,-.116,1.24)
   tecla(.126,62,.225,.44);break
+ // Uña sobre una placa esmaltada, y la chapa que cae en su bandeja
+ case 'placa':
+  tono(0,r(1510,1640),1490,.12,.42,0,.0012,7);tono(.001,r(2920,3080),2900,.07,.2,.1,.001,8);aire(0,2600,1500,.03,.34,0,1.2,.001,6)
+  break
+ case 'chapa':{
+  const f=r(560,720)
+  aire(0,1500,420,.06,.62,0,1.1,.001,5);tono(0,f,f*.985,.3,.5,-.1,.0014,6);tono(.002,f*2.41,f*2.39,.2,.3,.12,.0012,7)
+  tono(.003,f*3.87,f*3.86,.13,.17,-.05,.001,7);aire(.052,1200,500,.04,.3,.05,1.2,.001,5);tono(.053,f*1.02,f,.16,.22,.05,.001,6)
+  break
+ }
  case 'broche':
   madera(.002,.56,-.1);pestillo(.068,.27,.11);break
  case 'llaves':

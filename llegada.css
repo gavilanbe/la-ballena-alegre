@@ -6,7 +6,7 @@ html.abriendo #loading~*{visibility:hidden}
  --ancho:min(112vh,99vw);--base:74%;--horizonte:51%;--paseo:85%;--titulo:min(9.4vh,10.4vw);
  --ruta:min(62vh,69vw);--tinta:#123e52;--nata:#fff9dd;--oro:#ffcf50;
  position:fixed;inset:0;z-index:2147483640;isolation:isolate;overflow:hidden;text-align:center;
- user-select:none;color:var(--nata);font:400 16px/1.12 Lilita,"Arial Rounded MT Bold",sans-serif;
+ user-select:none;color:var(--nata);font:900 16px/1.12 Rotulo,"Gill Sans",sans-serif;
  background:radial-gradient(ellipse at 50% 49%,#fff8bc 0%,#fff4be55 27%,transparent 64%),
  linear-gradient(#249fe1,#74d6fb 26%,#ecf8dd var(--horizonte),#98dcd8);
 }
@@ -56,23 +56,24 @@ html.abriendo #loading~*{visibility:hidden}
  background:radial-gradient(ellipse,#04394c 37%,#016c7db5 61%,#12c5c6 67%,#b1ffed 69%,#50e4da30 70%,transparent 71%);
  box-shadow:0 .15em #cbfff580,0 .53em #0ed5c166,0 .65em #80fff278}
 .l-onda:before{content:'';position:absolute;inset:-9% -3%;border-radius:50%;border:2px solid #cafffb66;animation:l-espuma 3.27s ease-out infinite}
-.l-logo{position:absolute;z-index:1;top:max(2.2%,env(safe-area-inset-top));left:50%;transform:translateX(-50%) rotate(-3deg);
- font-size:var(--titulo);letter-spacing:-.036em;line-height:.96;white-space:nowrap;filter:drop-shadow(0 .05em 0 #06446934)}
-.l-logo svg{display:block;width:2.02em;margin:0 auto -.139em}
-.l-logo>div:first-of-type{paint-order:stroke;-webkit-text-stroke:.108em var(--tinta);text-shadow:0 .068em var(--tinta)}
-.l-logo span{color:var(--oro)}
-.l-cinta{position:relative;font-size:.204em;line-height:1.72;letter-spacing:.094em;text-transform:uppercase;
- margin:.87em auto 0;width:max-content;padding:0 1.22em;background:#145574;box-shadow:0 .16em var(--tinta);border-radius:.23em}
-.l-cinta span{padding:0 .43em}
-.l-cinta:before,.l-cinta:after{position:absolute;content:'';left:-1.23em;top:.34em;width:2.32em;height:100%;background:#103f5b;z-index:-1;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,23% 50%)}
-.l-cinta:after{left:auto;right:-1.23em;transform:scaleX(-1)}
+/* Panel azul de carretera, colgado de su pórtico */
+.l-logo{position:absolute;z-index:1;top:max(.52em,env(safe-area-inset-top));inset-inline:0;margin-inline:auto;width:max-content;font-size:var(--titulo);
+ white-space:nowrap;transform-origin:50% -1.4em;animation:l-colgado 3.4s ease-in-out infinite alternate}
+.l-logo:before,.l-logo:after{content:'';position:absolute;bottom:calc(100% - .06em);left:13%;width:.13em;height:3em;background:linear-gradient(90deg,#5c6a66,#26342f 60%)}
+.l-logo:after{left:auto;right:13%}
+.l-panel{position:relative;display:flex;align-items:center;gap:.26em;padding:.3em .48em .3em .34em;border-radius:.2em;text-align:left;color:#fff;background:#1a4fa3;
+ box-shadow:inset 0 0 0 .065em #1a4fa3,inset 0 0 0 .115em #fff,0 .085em 0 #0c2f68,0 .3em .5em #0a35603d}
+.l-panel i{flex:none;width:.98em;height:.98em;padding:.08em;border-radius:.09em;background:#fdfcf5;color:#14171b}
+.l-panel i svg{display:block;width:100%;height:100%}
+.l-panel b{display:block;font:900 .74em/.86 Rotulo,"Gill Sans",sans-serif;letter-spacing:-.012em}
+.l-panel small{display:block;font:900 .275em/1 Rotulo,"Gill Sans",sans-serif;color:#fbd21a;margin-top:.5em;letter-spacing:.01em}
 
 .l-viaje{position:absolute;z-index:2;left:50%;top:var(--paseo);width:100%;transform:translateX(-50%);font-size:clamp(16px,min(3vh,5.6vw),36px);text-shadow:0 .09em #104b60}
 .l-ruta{margin:auto;position:relative;width:var(--ruta);height:clamp(11px,2.1vh,28px)}
-.l-asfalto{position:absolute;inset:0;background:#0a4156;border-radius:4em;overflow:hidden;
- box-shadow:0 0 0 .11em var(--nata),0 .25em 0 .11em #09354a55,0 -.07em #08374e inset}
+.l-asfalto{position:absolute;inset:0;background:#26303a;border-radius:4em;overflow:hidden;
+ box-shadow:0 0 0 .11em var(--nata),0 .25em 0 .11em #09354a55}
 .l-asfalto:before{content:'';position:absolute;inset:45% 1%;height:max(1px,10%);background:repeating-linear-gradient(90deg,transparent 0 9px,#effdea88 9px 23px)}
-.l-asfalto i{position:absolute;inset:0;border-radius:4em;background:linear-gradient(#ffe97d 0 20%,#ffc43c 21% 76%,#f89734 77%)}
+.l-asfalto i{position:absolute;inset:0;border-radius:4em;background:linear-gradient(#ffe45c 0 20%,#fbd21a 21% 76%,#dfb20c 77%)}
 .l-trayecto,.l-asfalto i{transform:translateX(var(--km,-100%));transition:transform .39s cubic-bezier(.22,.62,.31,1)}
 .l-trayecto{position:absolute;inset:0;pointer-events:none}
 .l-trayecto>div{position:absolute;right:0;bottom:94%;width:15.5%;transform:translateX(50%)}
@@ -81,15 +82,16 @@ html.abriendo #loading~*{visibility:hidden}
  width:12%;aspect-ratio:1;border-radius:50%;background:#fffadd;box-shadow:-.51em -.2em 0 -.044em #fffce9;animation:l-polvo 1.1s ease-out infinite}
 .l-furgo{display:block;width:100%;height:auto;transform-origin:50% 95%;animation:l-motor .58s ease-in-out alternate infinite}
 #l-paso{margin:.67em auto 0}
-#l-ayuda{font:700 clamp(12px,1.8vh,19px)/1.32 Nunito,sans-serif;margin:.46em auto 0;max-width:92vw;color:#b1f5ee}
+#l-ayuda{font:900 clamp(13px,1.9vh,19px)/1.32 Rotulo,sans-serif;margin:.46em auto 0;max-width:92vw;color:#fff}
 #loading .l-aviso,#loading noscript{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:4;
- width:min(430px,91vw);padding:clamp(16px,4vh,30px);border-radius:1.55em;background:#fff7d9;color:var(--tinta);font:700 16px/1.32 Nunito,sans-serif;
- outline:none;box-shadow:0 0 0 100vmax #083c55a6,0 6px 0 #e7b369,0 16px 43px #10414e66;max-height:92%;overflow:auto;touch-action:pan-y}
-#loading .l-aviso h2{margin:0;font:400 clamp(23px,4vh,31px)/1.12 Lilita,sans-serif;color:var(--tinta)}
+ width:min(430px,91vw);padding:clamp(16px,4vh,30px);border-radius:10px;background:#fdfcf5;color:#14171b;font:900 17px/1.36 Rotulo,sans-serif;
+ outline:none;box-shadow:0 0 0 100vmax #083c55a6,0 0 0 9px #fbd21a,0 16px 43px #10414e66;max-height:92%;overflow:auto;touch-action:pan-y}
+#loading .l-aviso h2{margin:0;font:900 clamp(24px,4vh,32px)/1.05 Rotulo,sans-serif;color:#16357a}
 #loading .l-aviso p{margin:1em 0}
-#l-reintento{cursor:pointer;background:#08726d;color:#fffbe4;border:0;border-radius:100px;padding:.56em 1.23em;font:400 20px Lilita,sans-serif;box-shadow:0 4px #094756;margin-bottom:.8em}
-#loading .l-aviso a{display:inline-block;color:#0d626b;padding:7px 3px;text-decoration:underline}
+#l-reintento{cursor:pointer;background:#1a4fa3;color:#fff;border:0;border-radius:6px;padding:.6em 1em;font:900 20px Rotulo,sans-serif;box-shadow:inset 0 0 0 2px #1a4fa3,inset 0 0 0 4px #fff,0 3px #0c2f68;margin-bottom:.8em}
+#loading .l-aviso a{display:inline-block;color:#1a4fa3;padding:7px 3px;text-decoration:underline}
 #l-ayuda button{cursor:pointer;font:inherit;color:inherit;text-decoration:underline;background:none;border:0;padding:5px}
+@keyframes l-colgado{from{transform:rotate(-.55deg)}to{transform:rotate(.55deg)}}
 @keyframes l-deriva{to{transform:translateX(3.2em)}}
 @keyframes l-planear{to{transform:translate(-2.2em,-1em) rotate(5deg)}}
 @keyframes l-motor{to{transform:translateY(-3%) rotate(-1.6deg)}}
@@ -99,16 +101,15 @@ html.abriendo #loading~*{visibility:hidden}
 @keyframes l-espuma{from{transform:scale(.94);opacity:0}38%{opacity:1}to{transform:scale(1.06,1.33);opacity:0}}
 @media(max-aspect-ratio: 11/10){
  #loading{--base:69%;--ancho:99vw;--titulo:min(9.9vh,11.3vw);--paseo:81%;--ruta:70vw}
- .l-logo{top:4.7%}
  .l-vuelo{right:6%}
  .l-nube:first-child{left:-6%}
  .l-velero{left:2%;top:1%}
 }
 @media(max-aspect-ratio: 4/5){
- #loading{--titulo:min(8.7vh,16.3vw);--base:calc(50% + 24vw);--paseo:min(82%,calc(64% + 24vw));--ruta:min(55vh,74vw)}
- .l-logo{top:max(1.7%,env(safe-area-inset-top),calc(33% - 19vw - 1.96 * var(--titulo)))}
- .l-logo>div:first-of-type span{display:block;font-size:1.2em;line-height:.8}
- .l-cinta{margin-top:1.51em}
+ #loading{--titulo:min(8.7vh,14.6vw);--base:calc(50% + 24vw);--paseo:min(82%,calc(64% + 24vw));--ruta:min(55vh,74vw)}
+ .l-logo{top:max(1.1em,env(safe-area-inset-top))}
+ .l-panel b span{display:block}
+ .l-panel i{width:1.3em;height:1.3em}
  .l-vuelo{top:59%;right:9%;font-size:3.2vw}
  .l-nube:nth-child(3){top:63%;right:-11%}
  .l-nube:nth-child(2){left:0}
@@ -120,7 +121,6 @@ html.abriendo #loading~*{visibility:hidden}
 @media(max-height:520px){
  #loading{--paseo:84%}
  .l-ruta{height:2.35vh}
- .l-cinta{font-size:.246em}
  #l-paso{margin-top:.46em}
  #l-ayuda{display:none}
  #l-ayuda:has(button){display:block;position:fixed;bottom:0;right:4%}

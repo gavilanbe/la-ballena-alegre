@@ -57,6 +57,8 @@ import {crearSombras} from './sombras.js'
 import {crearPisadas} from './pisadas.js'
 import {crearSonido} from './sonido.js'
 import {crearPersonaje} from './personaje.js'
+import {crearPortada} from './portada.js'
+import {pasar as cambiarEscena} from './paso.js'
 import {equipar} from './plazas.js'
 import {clamp,angle,mix,floorAt,resolve,boom,pool,vaso} from './fisica.js'
 import {atlas,here,list} from './mapa.js'
@@ -82,7 +84,7 @@ seguirSistema()
 movimientoSistema.addEventListener?.('change',seguirSistema)
 let guardadoLocal=true
 const save=()=>{try{localStorage.setItem(saved,JSON.stringify(prefs));guardadoLocal=true}catch{guardadoLocal=false}}
-let partidos,ponienteBar,pizzeria,lavar,camera,scene,renderer,updateWorld,life,extras,p,player,shadow,cart,audio,started=false,t=0,last=0,early=0,now=0,toastUntil=0,day=0,dusk=0,panel='',keys={},closest=here(19),selected=19,free=false,forceTarget=0,near,friend,active,auto,drag,mapUI
+let entrada,partidos,ponienteBar,pizzeria,lavar,camera,scene,renderer,updateWorld,life,extras,p,player,shadow,cart,audio,started=false,t=0,last=0,early=0,now=0,toastUntil=0,day=0,dusk=0,panel='',keys={},closest=here(19),selected=19,free=false,forceTarget=0,near,friend,active,auto,drag,mapUI
 import {crearSeguimiento} from './camara.js'
 const seguimiento=crearSeguimiento()
 let pieBici=1,buscarPie=true,salidaParque=null
@@ -275,7 +277,12 @@ function refresh(){
  $('sound').innerHTML=icon(prefs.sound?'vol':'mute')
  $('sound').setAttribute('aria-pressed',String(!!prefs.sound))
  $('light').innerHTML=icon(dusk?'sunset':'sun')
- $('start').querySelector('span').textContent=partida.iniciada?'Continuar aventura':'Empezar aventura'
+ const seguir=partida.iniciada?'Seguir el verano':'Empezar el verano'
+ $('start').querySelector('span').textContent=seguir
+ $('luzTitulo').setAttribute('aria-pressed',String(!!dusk));$('sonidoTitulo').setAttribute('aria-pressed',String(!!prefs.sound))
+ entrada?.poner('start',{texto:seguir})
+ entrada?.poner('luzTitulo',{picto:dusk?'atardecer':'sol'})
+ entrada?.poner('sonidoTitulo',{picto:prefs.sound?'sonido':'mudo'})
 }
 function toast(txt,n=3){$('toast').classList.toggle('dialogo',active?.type==='talk');$('toast').textContent=txt;$('toast').hidden=!txt;toastUntil=t+n}
 function collect(id,junto=false){
@@ -363,8 +370,8 @@ function start(id){
  amigas.cortar();juntoAMar.fin()
  visita=null
  montar(false);foco=null;hastaPista=-1
- close();posibles=[];$('premio').hidden=true;document.body.classList.add('playing');$('title').hidden=true
- if(!started){audio.activar(prefs.sound);started=true;early=t;audio.fx('bell')}
+ close();posibles=[];$('premio').hidden=true;document.body.classList.add('playing');$('title').hidden=true;entrada.mostrar(false)
+ if(!started){audio.activar(prefs.sound);started=true;resize();early=t;audio.fx('bell')}
  mode=0;exitCamera();resetActions();interlocutor=null;encuentro=0
  salidaParque=null;seguimiento.reiniciar();bajada=subida=recentrar=ultimoArrastre=-10;player.reset();desdeAsiento=null;salute=photoAt=-10;tracks.ocultar();leadX=leadZ=extraFov=jumpWindow=orbitVel=gap=0;eyeLine=.93;friend=null;miradaVecino=null;desdeMirada=0
  let o=here(id)||here(19);selected=o.id;guide=0
@@ -579,7 +586,7 @@ import {rumboN5,cita,enRecepcion,cercaN5,juntos,primeraVuelta,planN5,indicios,aR
 import {crearColeccion,hallazgos,iconoHallazgo} from './coleccion.js'
 import {crearRally,rutas} from './rally.js'
 import {crearJuguetes} from './juguetes.js'
-import {casete,dibujo,portada,juegoUI,concierto} from './verano.js'
+import {casete,dibujo,juegoUI,concierto} from './verano.js'
 const partida=prefs.aventura={amistad:[],estrellas:false,iniciada:false,bici:false,fin:false,sonidos:[],items:[],marcas:{},color:0,cometa:true,pato:true,iman:true,...prefs.aventura}
 const bolsa=new Set(partida.items),chapas=()=>bolsa.size-tesoros.filter(h=>bolsa.has(h.id)).length
 const tesoros=hallazgos.filter(h=>h.tipo==='tesoro'),piezas=hallazgos.filter(h=>h.tipo==='chapa')
@@ -704,7 +711,8 @@ function comenzar(){
   encuadrarN5()
  }
  guardarPos();save();actualizarHUD();proximity()
- if(nuevo&&!partida.bici)carta()
+ // La carta se lee ya delante de la parcela, no sobre la portada.
+ if(nuevo&&!partida.bici){tick(.001);carta()}
 }
 function carta(){
  sheet('carta',`${franjas}<div class="sobre"><div class="anverso"><div class="vistapostal">${vistaLugar(19)}<strong>La Ballena Alegre</strong><small>Viladecans &nbsp; ✦ &nbsp; Costa de Barcelona</small></div>${figura('cinta')}</div><div class="reverso"><div class="sellado">${sello}</div><small>${partida.julio?rutaDe(partida).lugar:'Calle N5'}<br>Julio de 2005</small>
@@ -1585,7 +1593,7 @@ function ofrecerCharlas(){
 function prepararVerano(){
  montarCharlas()
  $('pistaAmigo').onclick=()=>{hastaPista=-1;if(proximaPista)detalleHallazgo(proximaPista)}
- portada()
+ 
  $('menuAnahi').innerHTML=juegoUI()
  $('timbre').innerHTML=dibujo('llama')
  $('energia').insertAdjacentHTML('afterbegin',dibujo('rayo'))
@@ -1639,8 +1647,9 @@ function veranoTick(dt){
 
 let tour=-1,reelTime=0,paused=false,oldLight=0
 function tourStart(){
+ tour=0;resize()
  oldLight=dusk;paused=false;$('takePause').textContent='Ⅱ';audio.activar(prefs.sound)
- document.body.classList.add('tour');$('title').hidden=true;$('visit').hidden=false
+ document.body.classList.add('tour');$('title').hidden=true;$('visit').hidden=false;entrada.mostrar(false)
  changeTake(0)
 }
 function changeTake(n){
@@ -1651,9 +1660,9 @@ function changeTake(n){
 }
 function tourEnd(walk=false){
  let id=vistas[tour][0]
- tour=-1;dusk=oldLight;day=dusk;$('visit').hidden=true;$('title').hidden=false;biciSuelo.visible=false;document.body.classList.remove('tour')
+ tour=-1;dusk=oldLight;day=dusk;$('visit').hidden=true;$('title').hidden=false;if(!walk)entrada.mostrar(true,false);biciSuelo.visible=false;document.body.classList.remove('tour')
  if(walk)start(id)
- else audio.activar(false)
+ else{resize();audio.activar(false)}
 }
 function tourUpdate(dt){
  if(!paused)reelTime+=dt
@@ -2671,19 +2680,7 @@ function photoCam(dt){
 }
 function position(dt){
  player.root.visible=true
- if(!started){
- let offset=sin(t*.19)*.64
- let r=innerWidth/innerHeight
- if(r<.75){
- camera.position.set(182+offset,.96,126)
- camera.lookAt(188,22.17,154);p.set(184.78,0,135.2);bearing=.22;fov(89)
- }else{
- camera.position.set(180.5+offset,1.02,130.3)
- camera.lookAt(187.2+Math.min(11.9,r*6.13),10.99,154);p.set(183.4+.77*offset,-.076,136.54);bearing=.25
- fov(59)
- }
- return
- }
+ if(!started)return entrada.camara()
  extras.parks.despejar(null)
  if(mode)return photoCam(dt)
  if(active?.type==='pagarSuper'){
@@ -2901,7 +2898,9 @@ function snapshot(){
  audio.fx('pic');toast('¡Postal lista!',1.7)
 }
 function resize(){
- let w=innerWidth,h=innerHeight,r=Math.min(prefs.eco?1:1.64,devicePixelRatio||1.25,Math.sqrt((prefs.eco?750000:2950000)/(w*h)))
+ // La portada se mueve poco: admite más definición para que el cartel sea nítido.
+ const w=innerWidth,h=innerHeight,cartel=!started&&tour<0,[tope,area]=cartel?[2.2,3.3e6]:prefs.eco?[1,750000]:[1.64,2950000]
+ const r=Math.min(tope,devicePixelRatio||1.25,Math.sqrt(area/(w*h)))
  const factor=ritmo?.factor??1
  // Evita invalidar los dos búferes al volver a aplicar el mismo tamaño.
  if(renderer.getPixelRatio()!==r*factor||renderer.domElement.width!==Math.floor(w*r*factor)||renderer.domElement.height!==Math.floor(h*r*factor))
@@ -2982,9 +2981,12 @@ function inputs(){
  addEventListener('resize',resize)
  function click(id,fn){$(id).onclick=()=>{$(id).blur();fn()}}
  click('tour',tourStart);click('takeNext',()=>changeTake(tour+1));click('takePrev',()=>changeTake(tour-1));click('takePause',()=>{paused=!paused;$('takePause').textContent=paused?'▶':'Ⅱ'});click('takeExit',()=>tourEnd(false));click('takePlay',()=>tourEnd(true))
- click('start',comenzar);click('how',help);click('close',close);click('more',help)
+ // En las pruebas a fotograma parado no hay cortinilla que esperar.
+ const saltarPaso=()=>prefs.quieto||DEBUG&&location.search.includes('still')
+ const partir=()=>{audio.activar(prefs.sound);cambiarEscena(comenzar,saltarPaso())}
+ click('start',partir);click('how',help);click('close',close);click('more',help)
  click('introMap',()=>{historia=false;atlasPanel(prefs.last)});click('mini',()=>atlasPanel())
- click('light',light);click('album',album);click('sound',sound);click('goal',()=>{if(volverN5())return ubicacionMar();if(carrera)return pararRuta();if(guide||foco){guide=0;foco=null;now=0;return}album(0)})
+ click('light',light);click('luzTitulo',light);click('sonidoTitulo',sound);click('album',album);click('sound',sound);click('goal',()=>{if(volverN5())return ubicacionMar();if(carrera)return pararRuta();if(guide||foco){guide=0;foco=null;now=0;return}album(0)})
  click('cam',()=>openCamera(1));click('angle',()=>openCamera(mode>=5||mode===3&&closest.id!==19||mode===4?1:mode+1))
  for(const [i,b] of $('gestos').querySelectorAll('[data-gesto]').entries())b.onclick=()=>{b.blur();elegirGesto(i);marcarPuesto(b,prefs);audio.fx('tap')}
  $('masGestos').onclick=()=>elegirGesto(gesto>=5?0:5)
@@ -3076,7 +3078,7 @@ function inputs(){
  if(k==='KeyK'){prefs.stats=!prefs.stats;ritmo.mostrar();save()}
  if(k==='KeyL')light()
  if(k==='KeyM')atlasPanel()
- if(!started){if(k==='Enter'||k==='Space')comenzar();return}
+ if(!started){if(k==='Enter'||k==='Space')partir();return}
  if(k==='KeyC')mode?exitCamera():openCamera(1)
  if(mode===2&&k==='KeyH'){elegirGesto((gesto+1)%gestos.length);return}
  if(mode){if(k==='Enter'||k==='Space'||k==='KeyP')snapshot();if(k==='Minus')adjust(1);if(k==='Equal')adjust(-1);return}
@@ -3191,9 +3193,10 @@ function tick(delta,skip=false){
   if(!anteriorAgua&&(playa||piscina)&&t>early+3&&t>=toastUntil){toast(mobile()?'Toca la camiseta para ponerte el bañador':'Pulsa T para ponerte el bañador',3.4);anteriorAgua=true}
   else if(!playa&&!piscina)anteriorAgua=false
  }
- if(!started){p.set(183,.07,134);bearing=.28;ground=true;swim=false;vel.set(0,0,0)}
+ if(!started){entrada.actualizar(t,dt,day);p.copy(entrada.sitio);bearing=entrada.rumbo;ground=true;swim=false;vel.set(0,0,0)}
  if(active||!ground||swim||mode||montada){salute=photoAt=-10;fotoPendiente=false}
  motion.voz=null;motion.reconoce=false;motion.portrait='';motion.focus=false;motion.gazePitch=0;motion.dialogueTime=-1
+ if(!started){const g=entrada.gesto(motion);if(g)pose=g[0]}
  if(started&&mode===2){
   const a=camYaw+PI-bearing,w=atan2(sin(a),cos(a)),adj=1-suave((Math.abs(w)-1.21)/1.08)
   pose=gesto===1?'wave':'idle';motion.portrait=gestos[gesto];motion.portraitTime=t-posando
@@ -3250,7 +3253,7 @@ function tick(delta,skip=false){
  motion.pieBici=pieBici
  motion.enlace=montada?t-subida:t-bajada
  const inWater=swim&&!active?.ride
- Object.assign(motion,{banador,swim:inWater,grounded:ground,vy:vel.y,vx:vel.x,vz:vel.z,action:pose,actionTime:mode===2?motion.portraitTime:active?.tComida??(active?.visita||active?.t),floor:floorAt})
+ Object.assign(motion,{banador,swim:inWater,grounded:ground,vy:vel.y,vx:vel.x,vz:vel.z,action:pose,actionTime:mode===2||!started?motion.portraitTime:active?.tComida??(active?.visita||active?.t),floor:floorAt})
  if(started&&pose==='idle'&&!active&&t-salute<1.53){
    motion.greeting=t-salute
    if(motion.speed<.04){motion.action='wave';motion.actionTime=motion.greeting}
@@ -3388,7 +3391,7 @@ function frame(ms){
  if(document.hidden||panel){last=0;requestAnimationFrame(frame);return}
  // En pantallas de 90, 120 y 144 Hz se aprovecha cada
  // refresco de paseo. Portada y visita en pausa no necesitan ese ritmo.
- const andando=started||tour>=0&&!paused
+ const andando=started||tour>=0&&!paused||entrada.viva
  const dt=last?(ms-last)/1000:1/60
  if(!last||andando||dt>=.032){
   last=ms
@@ -3598,9 +3601,11 @@ function* init(){
   cobrar:punto=>irSuper('caja',punto,true),
   comer:()=>ejecutar({type:'ice',pose:'ice',rumbo:bearing,label:'Tomar el polo'})})
  gameItems();prepararVerano()
+ entrada=crearPortada({scene,camera,renderer,floorAt,sonar:id=>audio.fx(id),quieto:()=>!!prefs.quieto})
+ entrada.mostrar(true,DEBUG&&location.search.includes('still')?true:'espera');refresh()
  yield [94,'¡Ya se ve la torre!']
  inputs();tick(.001);entrarDesdePlano()
- if(DEBUG)window.test={mercado,rutaSuper,postalOrilla,apoyos,servicio,mar,amigas,juntoAMar,visitar,audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=enAgua(p);bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
+ if(DEBUG)window.test={get portada(){return entrada},cuadro:tick,mercado,rutaSuper,postalOrilla,apoyos,servicio,mar,amigas,juntoAMar,visitar,audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=enAgua(p);bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
  if(!DEBUG||!location.search.includes('still'))requestAnimationFrame(frame)
 }
 // Dejar pintar entre lotes costosos sin añadir tiempo mínimo de espera.
@@ -3611,7 +3616,7 @@ async function abrirCamping(){
    viaje.avanzar(...etapa)
    if(!instantaneo&&!document.hidden)await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
   }
-  viaje.terminar(instantaneo)
+  viaje.terminar(instantaneo);entrada.arrancar()
  }catch(error){
   console.error(error)
   viaje.fallo()

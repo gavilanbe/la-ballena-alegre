@@ -8,26 +8,17 @@
 <canvas id="world"></canvas>
 <div id="vignette"></div>
 <div id="title">
- <section id="cover">
- <div class="logo">
-  <svg class="whale" viewBox="0 0 260 121" aria-hidden="true">
-   <path fill="#ffc652" d="M56 96a74 74 0 01148 0"/>
-   <path stroke="#fff5ce" stroke-width="6" fill="none" stroke-linecap="round" d="M43 40l-10-10m23-1L49 16m136 8 7-11m7 25 14-9M88 13l-2-7m78 7 3-7"/>
-   <path fill="#164458" stroke="#fff6d8" stroke-width="5" stroke-linejoin="round" d="M59 85C70 43 114 44 131 55c25 15 36 42 57 16q-7-17 7-29 12 6 13 19 10-10 26-4c-1 14-10 21-27 21-16 42-71 41-110 35q-41-10-38-28Z"/>
-   <path fill="#fff3cd" d="M60 86q48 9 61-11 0 24-37 25-16-2-24-14Z"/>
-   <circle fill="#fff6d9" cx="92" cy="72" r="4"/>
-   <path d="M98 41q-2-22-17-20m25 20q11-24 23-19m-24 7 2-17" fill="none" stroke="#fff9df" stroke-width="6" stroke-linecap="round"/>
-   <path d="M4 98q21-12 42 0t42 0 42 0 42 0 42 0 42 0v26H4" fill="#17616a" stroke="#fff5d5" stroke-width="5"/>
-   <path d="M35 111q17-9 32 0m102 0q26-12 57 0" fill="none" stroke="#7edcd0" stroke-linecap="round" stroke-width="5"/>
-  </svg>
-  <h1>La Ballena<br><em>Alegre</em></h1>
- </div>
- <div class="year">VILADECANS <span>✦</span> VERANO DE 2005</div>
- <div class="row"><button id="start" class="primary"><i data-icon="play"></i><span>Empezar el verano</span></button></div>
- <div class="row sub"><button id="introMap">Elegir lugar</button><button id="tour">Visita guiada</button><button id="how">Cómo jugar</button></div>
- <div class="row coleccion"><button id="archivoBtn"><i data-icon="photos"></i>Comparar fotos</button>
- <button id="escuchar" title="Banda sonora · N"><i data-icon="music"></i>Radio Ballena</button></div>
- </section>
+ <h1>La Ballena Alegre</h1>
+ <nav id="cover" aria-label="Portada">
+  <button id="start"><span>Empezar el verano</span></button>
+  <button id="introMap">Paseo libre</button>
+  <button id="tour">Visita guiada</button>
+  <button id="archivoBtn">Comparar fotos</button>
+  <button id="escuchar">Radio Ballena</button>
+  <button id="how">Cómo jugar</button>
+  <button id="luzTitulo">Cambiar la luz</button>
+  <button id="sonidoTitulo">Sonido</button>
+ </nav>
 </div>
 <div id="controls" hidden>
  <div class="corner"><button id="mini" title="Mapa · M"><canvas id="radar" width="216" height="216"></canvas></button>

@@ -57,11 +57,6 @@ export function herramientas(){
   b.insertAdjacentHTML('afterbegin',`<span class="caraFoto" aria-hidden="true" style="background-position:${i%5*25}% ${i<5?0:100}%"></span>`)
  }
  for(const [id,nombre] of [['bandeja','brujula'],['ropa','rayas'],['cam','camara'],['radioBtn','radio']])$(id).innerHTML=figura(nombre)
- for(const [id,nombre] of [['archivoBtn','camara'],['escuchar','radio']]){
-  const el=$(id)
-  el.querySelector('i')?.remove()
-  el.insertAdjacentHTML('afterbegin',figura(nombre))
- }
  $('ropa').dataset.texto='Probador'
  $('ropa').removeAttribute('aria-pressed')
  $('ropa').title='Abrir el probador de Anahí · T para cambiarse rápido'

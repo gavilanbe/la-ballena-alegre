@@ -31,10 +31,6 @@ export function casete(n){
  ${Array.from({length:5},(_,i)=>'<rect x="'+(83+13*i)+'" y="61" width="10" height="14" rx="2" fill="'+(i<n?'#ffcd59':'#618485')+'"/>').join('')}
  <path fill="#f29d38" stroke="#183d47" stroke-width="3" d="M37 139l8-23h140l8 23Z"/><g fill="#173f49"><circle cx="69" cy="129" r="5"/><circle cx="161" cy="129" r="5"/><circle cx="18" cy="124" r="3"/><circle cx="212" cy="124" r="3"/></g></svg>`
 }
-export function portada(){
- document.querySelector('.year').innerHTML='Viladecans <span>✦</span> Julio de 2005'
- document.querySelector('#introMap').textContent='Paseo libre'
-}
 export function juegoUI(){
  return `<button id="contador" title="Ver mis chapas"></button><button id="album" title="Abrir la mochila · J"></button>`
 }

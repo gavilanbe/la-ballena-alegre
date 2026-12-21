@@ -1,0 +1,16 @@
+/* Señales del camping: el cartel de flechas, el panel de recepción y la chapa
+   azul de las calles. Tres materiales y un solo juego de pictogramas. */
+:root{
+ --amarillo:#fbd21a;--chapa:#fdfcf5;--negro:#14171b;--azul:#1a4fa3;--marino:#16357a;--rojo:#df3327;--tubo:#26342f;
+}
+/* Portada: los botones de verdad van encima de las placas pintadas en 3D */
+#title{background:none}
+#title h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#cover{position:absolute;inset:0;left:0;top:0;transform:none;width:auto;display:block;font-size:16px;pointer-events:none}
+#title #cover button{position:absolute;left:0;top:0;margin:0;padding:0;border:0;border-radius:4px;background:none;box-shadow:none;opacity:0;font-size:12px;pointer-events:auto;cursor:pointer;overflow:hidden}
+body:not(.playing):not(.tour) #top{display:none}
+#paso{position:fixed;inset:0;z-index:60;overflow:hidden;pointer-events:none}
+#paso>div{--p:54vh;position:absolute;top:0;height:100%;left:calc(-3vw - var(--p));width:calc(106vw + 2*var(--p));background:var(--amarillo);display:grid;place-items:center;clip-path:polygon(0 0,calc(100% - var(--p)) 0,100% 50%,calc(100% - var(--p)) 100%,0 100%,var(--p) 50%);will-change:transform}
+#paso>div:before{content:'';position:absolute;inset:2.6vh 5vh;background:var(--chapa);clip-path:polygon(0 0,calc(100% - var(--p)) 0,100% 50%,calc(100% - var(--p)) 100%,0 100%,var(--p) 50%)}
+#paso i{position:relative;width:min(62vh,72vw);color:var(--negro);--chapa:#fdfcf5}
+#paso svg{display:block;width:100%;height:auto}
