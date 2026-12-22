@@ -567,8 +567,7 @@ export function crearPersonaje() {
   const tejido=acabados(mat,rebote);
   let pajaPuesta=false;
   const hat=joint(head,0,.18,-.012),pack=joint(upper,0,.32,-.14);
-  const copa=build(hat,paja,'gorra');
-  copa.material=tejido.paja;copa.position.set(0,-.18,.012);
+  const goggles=joint(head),flor=joint(hat,.270,.079,.113);goggles.name='Gafas';flor.name='Margarita del sombrero';
   pack.name='Mochila';
   const toalla=joint(pack,0,-.277,-.092);
   toalla.name='Toalla';
@@ -589,17 +588,12 @@ export function crearPersonaje() {
     return {s,thigh,knee,ankle,arm,fore,wrist,locks,palma,punos:Object.fromEntries(Object.keys(AGARRES).map(k=>[k,k])),fuerza:0,abierta:0,punta:0,
       paso:{},pin:null,anchor:{x:0,z:0,a:0},lastFoot:{x:0,z:0,lift:0},sole:new T.Vector3()};
   });
-  const figura=crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toalla,limbs}),{sonrojo:mejillas,mojada,pelo:peloMojado}=figura.telas.u;
+  const figura=crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toalla,limbs,hat,flor,goggles}),{sonrojo:mejillas,mojada,pelo:peloMojado}=figura.telas.u;
   const face=crearExpresion(head,crearRostro(head,figura.datos,figura.telas.rostro));
-  const goggles=build(head,gafas,'gafas'),rodete=build(head,recogido,'recogido');
-  const flor=joint(hat,.278,.065,.114);
-  build(flor,margarita,'margarita').position.set(-.278,-.245,-.102);
   const gota=build(goggles,({ball})=>{
     ball(0x74e1f7,0,0,0,.009,.014,.006);ball(0xeaffff,-.003,.005,.004,.004);
   },'gota de las gafas');
   gota.visible=false;
-  const cristales=mat.clone();cristales.onBeforeCompile=rebote;
-  goggles.material=rodete.material=cristales;
   let empapada=0,seca=10,antesAgua=false,limpia=false;
   function secar(t,dt,state){
     empapada=clamp(state.humedad??(state.swim?1:empapada-dt/18));
@@ -607,9 +601,6 @@ export function crearPersonaje() {
     antesAgua=!!state.swim;
     if(!state.swim&&state.grounded!==false&&!state.activa)seca+=dt;
     mojada.value=empapada;peloMojado.value=empapada;
-    cristales.color.setRGB(1-.163*empapada,1-.146*empapada,1-.104*empapada);
-    cristales.roughness=.56-.3*empapada;
-
     const fase=(t*.63)%1;
     if(state.swim||state.activa?.type==='shower')limpia=false
     if(state.nado.limpiar>.5&&state.nado.pasada>.43)limpia=true
@@ -619,7 +610,7 @@ export function crearPersonaje() {
       gota.scale.setScalar(empapada*min(1,fase*11,(.83-fase)*9));
     }
   }
-  goggles.visible=rodete.visible=false;
+  goggles.visible=false;
   let trajePuesto=false,blusaPuesta=false;
   function sombrero(activo){
     pajaPuesta=!!activo;
@@ -633,7 +624,7 @@ export function crearPersonaje() {
   function vestir(nadar){
     if(nadar===trajePuesto)return;
     trajePuesto=nadar;figura.vestir(nadar?'agua':blusaPuesta?'blusa':'rayas');
-    hat.visible=pajaPuesta&&!nadar;goggles.visible=rodete.visible=nadar;
+    hat.visible=pajaPuesta&&!nadar;goggles.visible=nadar;
   }
   // Al saludar, la mano se abre poco a poco y se vuelve a cerrar.
   function abrirMano(f){limbs[0].abierta=f}
@@ -1608,8 +1599,7 @@ export function crearPersonaje() {
     // Las gafas de la frente a los ojos: giran sobre las sienes y la goma las clava.
     {
       const k=moja*(ban?ban.gafas:0),r=moja*(ban?ban.rebote:0)
-      goggles.rotation.x=.395*k+.05*r;goggles.position.set(0,-.004*k,-.034*k+.010*r)
-      goggles.scale.set(1+.014*k,1,1)
+      goggles.rotation.x=-.58*(1-k)+.05*r;goggles.position.set(0,.018*(1-k),.036*(1-k)+.010*r)
     }
     // Muelles amortiguados. La inercia se integra en pasos cortos para el modo ligero.
     const recoil=active*(.53+.47*run)*sin(2*swing-.75),target=.13*speedBias-.08*recoil+.23*spring-.017*vy;

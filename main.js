@@ -3766,10 +3766,10 @@ function* init(){
  updateWorld=yield* montarMundo(renderer,scene,camera,prefs.eco)
  yield [80,'Saludando a los vecinos…']
  extras=equipar(scene);fiesta=verbena(scene);life=vida(scene);life.campers.guardar=save;player=crearPersonaje();lavar=mangueras(scene,player);manantial=crearFuentes(scene);caudal=crearChorro(scene,manantial,player,floorAt);grifo=crearGrifo(scene,extras.wc,player,floorAt);ducha=crearDucha(scene,extras.wc,player,floorAt);remolino=crearRemolino(scene,extras.wc,player,floorAt);pizzeria=atenderPizza(scene);ponienteBar=atenderBar(scene);vestirAnahi();p=player.root.position;scene.add(player.root)
- player.root.traverse(m=>{m.castShadow=false});shadow=contact(scene,1.13)
+ player.root.traverse(m=>{m.castShadow=false});shadow=contact(scene,1.13,true)
  mar=crearMar(scene);contactoMar=contact(scene,.91);contactoMar.visible=false
  shade=crearSombras(renderer,scene,camera,player,{campers:[...life.campers,{actor:mar.actor}]})
- tracks=crearPisadas(scene);feet=[-1,1].map(()=>{let o=contact(scene,.39);o.rotation.order='YXZ';o.scale.x=.64;return o})
+ tracks=crearPisadas(scene);feet=[-1,1].map(()=>{let o=contact(scene,.39,true);o.rotation.order='YXZ';o.scale.x=.64;return o})
  apoyos=crearApoyos(scene,shadow,feet)
  ritmo=controlRitmo(renderer,prefs,resize,$('stats'))
  yield [87,'Preparando la mochila…']

@@ -9,17 +9,25 @@ import {MeshoptSimplifier as S,MeshoptEncoder as E} from 'meshoptimizer'
 import {malla,poda,compacta,sombra,gradiente} from './sdf.mjs'
 import {HUESOS} from './huesos.mjs'
 import * as cuerpo from './cuerpo.mjs'
-const extra=async n=>{try{return await import(n)}catch(e){if(e.code==='ERR_MODULE_NOT_FOUND'&&e.message.includes(n.slice(2)))return {piezas:[]};throw e}}
-const ropa=await extra('./ropa.mjs'),mochila=await extra('./mochila.mjs'),pelo=await extra('./pelo.mjs')
-const piezas=[...cuerpo.piezas,...ropa.piezas,...mochila.piezas,...pelo.piezas]
+import * as ropa from './ropa.mjs'
+import * as mochila from './mochila.mjs'
+import * as pelo from './pelo.mjs'
+import * as blusa from './blusa.mjs'
+import * as bano from './bano.mjs'
+import * as sombrero from './sombrero.mjs'
+import * as gafas from './gafas.mjs'
+// Cada malla guarda sus prendas en este orden: así, cada conjunto es un tramo seguido y un solo dibujado.
+const ORDEN={piel:['descalza','cuerpo','calzada'],ropa:['banador','munecas','camiseta','bajo','blusa'],pelo:['melena','base','recogido']}
+const puesto=p=>{const o=ORDEN[p.g];return o?o.indexOf(p.zona||'bajo'):0}
+const piezas=[cuerpo,ropa,blusa,bano,mochila,pelo,sombrero,gafas].flatMap(m=>m.piezas).sort((a,b)=>puesto(a)-puesto(b))
 const solo=process.env.SOLO&&new RegExp(process.env.SOLO)
 
-// Sombra propia: todo lo que haya cerca, y la mata de pelo como un volumen.
-const bulto=pelo.bulto
-const fuentes=piezas.filter(p=>p.f&&p.sombra!==false).map(p=>({f:p.f,c:p.caja,de:p.viste||'paseo'}))
+// Sombra propia: todo lo que se lleva puesto a la vez, y la mata de pelo como un volumen.
+const fuentes=piezas.filter(p=>p.f&&p.sombra!==false&&p.g!=='cristal').map(p=>({f:p.f,c:p.caja,de:p.viste||'paseo'}))
 const lejos=(c,x,y,z)=>Math.max(c[0]-x,x-c[3],c[1]-y,y-c[4],c[2]-z,z-c[5])
-const escena=traje=>{const l=fuentes.filter(q=>q.de==='siempre'||q.de===traje||q.de==='paseo'&&traje==='paseo');return (x,y,z)=>{
- let d=bulto&&traje!=='agua'?bulto(x,y,z):.3
+const JUNTAS={rayas:['siempre','paseo','rayas'],blusa:['siempre','paseo','blusa'],agua:['siempre','agua'],gorro:['gorro'],gafas:['gafas']}
+const escena=traje=>{const l=fuentes.filter(q=>JUNTAS[traje].includes(q.de)),mata=traje==='rayas'||traje==='blusa'?pelo.bulto:traje==='agua'?pelo.bultoAgua:null;return (x,y,z)=>{
+ let d=mata?mata(x,y,z):.3
  for(const {f,c} of l){const e=lejos(c,x,y,z);if(e>=d)continue;const v=f(x,y,z);if(v<d)d=v}
  return d
 }}
@@ -55,7 +63,7 @@ async function trabaja(p){
   }
   o.i.push(r.get(a))
  }
- o.s=p.luz===false?o.p.filter((_,i)=>i%3===0).map(()=>1):sombra(o,escena(p.viste==='agua'?'agua':'paseo'),{largo:p.alcance||.16,fuerza:p.fuerza??1})
+ o.s=p.luz===false?o.p.filter((_,i)=>i%3===0).map(()=>1):sombra(o,escena(JUNTAS[p.viste]?p.viste:'rayas'),{largo:p.alcance||.16,fuerza:p.fuerza??1})
  return {...o,antes}
 }
 if(!isMainThread){
@@ -69,7 +77,7 @@ if(!isMainThread){
  // Por grupos: cada uno es una malla y un material.
  const grupos={}
  piezas.forEach((p,j)=>{const r=hechas[j];if(!r)return
-  const g=grupos[p.g]??={p:[],n:[],i:[],w:[],b:[],c:[],d:[],s:[],z:[],g:[],piezas:[]},base=g.p.length/3
+  const g=grupos[p.g]??={p:[],n:[],i:[],w:[],b:[],c:[],d:[],s:[],z:[],g:[],r:{},piezas:[]},base=g.p.length/3,q=g.r[p.zona||'bajo']??=[g.i.length,0];q[1]+=r.i.length
   for(const k of ['p','n','w','b','c','d','s','g'])for(const v of r[k])g[k].push(v)
   for(const v of r.i)g.i.push(v+base);g.z.push([r.p.length/3,p.tipo||0,p.color??0xffffff])
   g.piezas.push(p.n+' '+r.i.length/3)
@@ -88,7 +96,7 @@ if(!isMainThread){
   // Índices: distancia al vértice más nuevo, casi siempre un número pequeño.
   const I=new Int32Array(g.i.length);let alto=0;for(let i=0;i<g.i.length;i++){I[i]=alto-g.i[i];if(g.i[i]===alto)alto++}
   const chico=I.every(v=>v>-32768&&v<32768)
-  mapa[nombre]={nv,ni:g.i.length,esc:ESC,p:filas(g.p,3,ESC,Int16Array),n:suelto(octa(g.n),2,Int8Array),w:suelto(w,4,Uint8Array),b:suelto(g.b,4,Uint8Array),
+  mapa[nombre]={r:g.r,nv,ni:g.i.length,esc:ESC,p:filas(g.p,3,ESC,Int16Array),n:suelto(octa(g.n),2,Int8Array),w:suelto(w,4,Uint8Array),b:suelto(g.b,4,Uint8Array),
    s:mete(Uint8Array.from(g.s.map(v=>Math.round(v*63)))),z:g.z,d:filas(g.d,3,ESC,Int16Array),i:chico?mete(Int16Array.from(I)):mete(I),corto:chico,
    ...(g.g.length?{g:suelto(octa(g.g),2,Int8Array),c:mete(Uint8Array.from(g.c.filter((_,i)=>i%3===0).map(v=>Math.round(v*255))))}:{})}
   total+=g.i.length/3;vt+=nv
@@ -98,7 +106,7 @@ if(!isMainThread){
  {
   const x0=-.21,y0=-.25,h=.005,nx=85,ny=71,Z=[],pt=[],nn=[]
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=x0+i*h,y=y0+j*h,z=cuerpo.zCara(x,y);Z.push(z);const g=gradiente(cuerpo.rostro,x,y,z);pt.push(x,y+cuerpo.CABEZA[1],z);nn.push(g[0],g[1],g[2])}
-  const e=escena('paseo'),S=sombra({p:pt,n:nn},(x,y,z)=>e(x,y,z),{largo:.16,fuerza:1})
+  const e=escena('rayas'),S=sombra({p:pt,n:nn},(x,y,z)=>e(x,y,z),{largo:.16,fuerza:1})
   const a=new Int16Array(Z.length);for(let i=0,q=0;i<Z.length;i++){const v=Math.round(Z[i]*16000);a[i]=v-q;q=v}
   mapa.cara={x0,y0,h,nx,ny,z:mete(a),s:mete(Uint8Array.from(S.map(v=>Math.round(v*255))))}
  }

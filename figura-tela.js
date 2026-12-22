@@ -28,6 +28,24 @@ const oclusion=`
 const cambia=(s,pares)=>{for(const [a,b] of pares){if(!s.includes(a))throw Error('Falta '+a);s=s.replace(a,b)}return s}
 
 // ── Ropa y equipaje ─────────────────────────────────────────────────────────
+const dibujos=`
+float ballena(inout vec3 tela,vec2 p,float cerca){
+ if(abs(p.x)>.075||abs(p.y)>.06)return 0.;
+ float cu=length(vec2(p.x+.002,p.y*(p.y>0.?1.72:2.05)))-.0335;
+ vec2 c=p-vec2(.021,-.003),d=vec2(.0215,.0205);float h=clamp(dot(c,d)/dot(d,d),0.,1.);cu=min(cu,length(c-d*h)-mix(.0105,.0036,h));
+ vec2 a=mat2(.80,.60,-.60,.80)*(p-vec2(.0375,.0232)),b=mat2(.72,-.69,.69,.72)*(p-vec2(.0505,.0180));
+ cu=min(cu,min(length(vec2(a.x,a.y*2.1))-.0100,length(vec2(b.x,b.y*2.1))-.0100));
+ float an=max(fwidth(p.x),.0004),dentro=1.-smoothstep(-an,an,cu);
+ float panza=smoothstep(-an,an,-p.y-.0052-9.*(p.x+.008)*(p.x+.008))*step(p.x,.0225);
+ vec3 hilo=mix(vec3(.006,.052,.105),vec3(.93,.80,.58),panza*(.72+.28*step(.35,fract((p.y+.02)*330.))));
+ float ojito=1.-smoothstep(.0021,.0021+an,length(p-vec2(-.0185,.0012)));hilo=mix(hilo,vec3(1.,.93,.80),ojito);
+ float chorro=1.-smoothstep(.0011,.0011+an,min(abs(length(p-vec2(-.0125,.0232))-.0068)+max(0.,(.0218-p.y))*4.,abs(length(p-vec2(.0015,.0232))-.0068)+max(0.,(.0218-p.y))*4.));
+ tela=mix(tela,hilo,dentro);tela=mix(tela,vec3(.012,.30,.36),chorro);
+ return max(dentro,chorro)*(.0008+.00020*cerca*sin((p.x*.6+p.y)*4200.));
+}
+float flor5(vec2 p,float r){float a=atan(p.y,p.x);return length(p)-r*(.74+.26*cos(a*5.));}
+float hoja(vec2 p,vec2 o,float g,float l){p-=o;p=vec2(cos(g)*p.x+sin(g)*p.y,-sin(g)*p.x+cos(g)*p.y);return length(vec2(p.x,p.y*2.6))-l;}
+`
 const tejidos=`
  float altura=0.,rug=.92,metal=0.,pelusa=.0;
  float t=floor(vTipo+.5),px=length(fwidth(vLocal)),cerca=1.-smoothstep(.0007,.0034,px),medio=1.-smoothstep(.0022,.0075,px);
@@ -44,20 +62,7 @@ const tejidos=`
   float dob=mix(v+.0150,m-.1060,k);altura-=medio*.0007*(campanada(dob,.0010)+campanada(dob-.0042,.0010));
   altura+=.00015*cerca*sin(L.x*1750.+sin(L.y*1750.)*.8)*sin(L.y*1750.);pelusa=1.;
   // La ballena bordada en el pecho.
-  if(L.z>.05&&k<.5){
-   vec2 p=vec2(L.x-.0405,v-.2715);p*=1.08;
-   float cu=length(vec2(p.x+.002,p.y*(p.y>0.?1.72:2.05)))-.0335;
-   vec2 c=p-vec2(.021,-.003),d=vec2(.0215,.0205);float h=clamp(dot(c,d)/dot(d,d),0.,1.);cu=min(cu,length(c-d*h)-mix(.0105,.0036,h));
-   vec2 a=mat2(.80,.60,-.60,.80)*(p-vec2(.0375,.0232)),b=mat2(.72,-.69,.69,.72)*(p-vec2(.0505,.0180));
-   cu=min(cu,min(length(vec2(a.x,a.y*2.1))-.0100,length(vec2(b.x,b.y*2.1))-.0100));
-   float an=max(fwidth(p.x),.0004),dentro=1.-smoothstep(-an,an,cu);
-   float panza=smoothstep(-an,an,-p.y-.0052-9.*(p.x+.008)*(p.x+.008))*step(p.x,.0225);
-   vec3 hilo=mix(vec3(.006,.052,.105),vec3(.93,.80,.58),panza*(.72+.28*step(.35,fract((p.y+.02)*330.))));
-   float ojito=1.-smoothstep(.0021,.0021+an,length(p-vec2(-.0185,.0012)));hilo=mix(hilo,vec3(1.,.93,.80),ojito);
-   float chorro=1.-smoothstep(.0011,.0011+an,min(abs(length(p-vec2(-.0125,.0232))-.0068)+max(0.,(.0218-p.y))*4.,abs(length(p-vec2(.0015,.0232))-.0068)+max(0.,(.0218-p.y))*4.));
-   diffuseColor.rgb=mix(diffuseColor.rgb,hilo,dentro);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.30,.36),chorro);
-   altura+=max(dentro,chorro)*(.0008+.00020*cerca*sin((p.x*.6+p.y)*4200.));
-  }
+  if(L.z>.05&&k<.5)altura+=ballena(diffuseColor.rgb,vec2(L.x-.0405,v-.2715)*1.08,cerca);
  }else if(t<2.5){ // pantalón de sarga
   float w=max(fwidth(vDato.y),.0003),lado=step(.045,vDato.z),b=franja(vDato.y,-.0095,.0095,w)*lado;
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.86,.72),b);
@@ -82,6 +87,75 @@ const tejidos=`
  else if(t<7.5){rug=.26;metal=1.;}
  else{ // rizo de toalla
   float n=ruido(L.xy*520.+L.z*410.)*.6+ruido(L.zx*760.+L.y*300.)*.4;altura+=.0007*medio*n;diffuseColor.rgb*=.90+.20*mix(.5,n,medio);rug=1.;pelusa=1.6;
+  if(t>8.5){rug=.92;altura=0.;pelusa=0.;diffuseColor.rgb=vColor.rgb;}
+ }
+ if(t>8.5){
+ if(t<9.5){ // blusa de algodón: canesú, vainica en el bajo y ramo bordado a cada lado
+  float v=vDato.x,m=vDato.y,r=vDato.z,k=smoothstep(-.0012,.0012,r);
+  altura-=.0011*campanada(r,.0021)*medio;diffuseColor.rgb*=1.-.13*campanada(r,.0016)*medio;
+  float can=campanada(v-.3110,.0014)*(1.-k);altura-=.0012*can*medio;diffuseColor.rgb*=1.-.14*can*medio;
+  altura+=.00011*cerca*sin(L.x*2000.)*sin(L.y*2000.);pelusa=1.;
+  float g=atan(L.x,L.z)*4.7746,w=max(fwidth(v),.0004);
+  if(k<.5&&v<.02){
+   vec2 q=vec2(fract(g)-.5,(v+.0105)/.0370);float oj=length(q*vec2(1.,1.))-.165;
+   float an=max(fwidth(q.x),.03);float ag=1.-smoothstep(-an,an,oj);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.30,.25),ag*.72*medio);altura+=medio*(.0009*campanada(oj-.05,.05)-.0016*ag);
+   float li=campanada(v-.0040,.0011);altura-=.0008*li*medio;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.36,.38),franja(v,.0062,.0088,w));
+  }
+  if(k<.5&&L.z>.03){
+   vec2 p=vec2(abs(L.x),v);float an=max(fwidth(p.x),.0004),y=p.y;
+   float tx=.0470+.0120*sin((y-.150)*40.),ta=abs(p.x-tx)-.0011;ta=max(ta,max(.150-y,y-.292));
+   float ho=1.;for(int i=0;i<5;i++){float q=.166+float(i)*.0245,l=mod(float(i),2.)<.5?1.:-1.,x=.0470+.0120*sin((q-.150)*40.);ho=min(ho,hoja(p,vec2(x+l*.0085,q+.0050),l>0.?.62:2.52,.0092));}
+   vec3 c=diffuseColor.rgb;float md=0.,s=1.-smoothstep(-an,an,min(ta,ho));c=mix(c,vec3(.010,.330,.330)*(.86+.28*step(.5,fract((p.x+p.y)*620.))),s);md=s;
+   vec2 f1=p-vec2(.0560,.2930),f2=p-vec2(.0325,.2500),f3=p-vec2(.0660,.2080),f4=p-vec2(.0330,.1720);
+   s=1.-smoothstep(-an,an,flor5(f1,.0150));c=mix(c,vec3(.900,.090,.050),s);md=max(md,s);
+   s=1.-smoothstep(-an,an,flor5(f2,.0125));c=mix(c,vec3(1.,.44,.055),s);md=max(md,s);
+   s=1.-smoothstep(-an,an,flor5(f3,.0115));c=mix(c,vec3(.900,.090,.050),s);md=max(md,s);
+   s=1.-smoothstep(-an,an,flor5(f4,.0090));c=mix(c,vec3(.030,.40,.42),s);md=max(md,s);
+   float ce=min(min(length(f1)-.0040,length(f2)-.0034),min(length(f3)-.0031,length(f4)-.0026));s=1.-smoothstep(-an,an,ce);c=mix(c,vec3(1.,.66,.16),s);
+   diffuseColor.rgb=c;altura+=md*medio*(.0007+.0002*cerca*sin((p.x*.8+p.y)*3600.));
+  }
+ }else if(t<10.5){ // neopreno: rosa arriba, azul abajo, costadillo y olas en la cintura
+  float v=vDato.x,m=vDato.y,k=smoothstep(-.0010,.0010,vDato.z),an=atan(L.x,L.z),w=max(fwidth(v)*.8,.0004);
+  vec3 rosa=diffuseColor.rgb,azul=vec3(.0075,.092,.170),menta=vec3(.24,.86,.64),nata=vec3(1.,.88,.64),coral=vec3(1.,.095,.050);
+  float o=v-.0620-.0115*sin(an*4.+.6)-.0045*sin(an*7.+2.),bj=(abs(L.x)-.092)*.05996-(L.y-.528)*.9982;
+  // Costadillo: una curva que baja de la sisa y se ensancha en la cadera.
+  float cz=L.z+.004-.020*smoothstep(.14,.30,v),an2=mix(.030,.062,smoothstep(.32,.06,v)),co=abs(cz)-an2;float la=max(fwidth(co)*.8,.0004);
+  vec3 c=mix(rosa,azul,1.-smoothstep(-la,la,co));c=mix(c,nata,franja(co,.0002,.0046,la));
+  c=mix(c,azul,1.-smoothstep(-w,w,o));c=mix(c,menta,franja(o,.0000,.0085,w));c=mix(c,nata,franja(o,.0085,.0145,w));c=mix(c,coral,franja(o,.0145,.0255,w));
+  float wb=max(fwidth(bj)*.8,.0004),pier=step(v,.0);c=mix(c,menta,franja(bj,.0905,.0965,wb)*pier);c=mix(c,coral,smoothstep(-wb,wb,bj-.1025)*pier);
+  float wm=max(fwidth(m)*.8,.0004);vec3 cm=mix(rosa,nata,franja(m,.0690,.0750,wm));cm=mix(cm,coral,smoothstep(-wm,wm,m-.0830));c=mix(c,cm,k);
+  diffuseColor.rgb=c;
+  altura-=medio*(.0010*campanada(vDato.z,.0018)+.0009*(1.-k)*step(.0,o)*campanada(co,.0012)+.0008*campanada(o,.0012));
+  // Cremallera corta en el pecho.
+  if(k<.5&&L.z>.02&&v>.205){float x=abs(L.x);diffuseColor.rgb=mix(diffuseColor.rgb,azul*.7,1.-smoothstep(.0052,.0052+w,x));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.62,.13),(1.-smoothstep(.0022,.0022+w,x))*mix(.7,step(.42,fract(v*260.)),cerca));altura+=medio*(.0012*campanada(x-.0062,.0012)+.0008*campanada(x,.0018)*step(.42,fract(v*260.)));}
+  // Sol sobre las olas, como el de la mochila.
+  if(k<.5&&L.z>.02){vec2 p=vec2(L.x-.0600,v-.2620);float r=length(p),e=max(fwidth(p.x),.0004);
+   if(r<.045){vec3 d=nata;float a=atan(p.y,p.x);d=mix(d,azul,1.-smoothstep(.0270,.0270+e,r));
+    float so=length(p-vec2(0.,-.0010))-.0125;float ra=step(abs(fract(a*2.5465)-.5),.20)*step(.0152,length(p-vec2(0.,-.001)))*step(length(p-vec2(0.,-.001)),.0205)*step(-.002,p.y);
+    d=mix(d,vec3(1.,.50,.045),max((1.-smoothstep(-e,e,so))*step(-.0055,p.y),ra));
+    float ol=min(abs(p.y+.0085-.0016*sin(p.x*380.)),abs(p.y+.0150-.0016*sin(p.x*380.+2.)));d=mix(d,menta,(1.-smoothstep(.0012,.0012+e,ol))*step(r,.0245));
+    float s=1.-smoothstep(.0310,.0310+e,r);diffuseColor.rgb=mix(diffuseColor.rgb,d,s);altura+=medio*s*.0006;}}
+  // La ballena, grande, en la espalda.
+  if(k<.5&&L.z<-.02){vec2 p=vec2(-L.x+.0060,v-.2130)*.56;vec3 d=diffuseColor.rgb;
+   float e=max(fwidth(p.x),.0004);vec2 f=p*vec2(1.,1.35)-vec2(.006,.007);d=mix(d,nata,1.-smoothstep(.0480,.0480+e,length(f)));altura+=medio*ballena(d,p,cerca);diffuseColor.rgb=d;}
+  altura+=.00010*cerca*ruido(L.xy*900.+L.z*700.);rug=.58;pelusa=.25;
+ }else if(t<11.5){ // paja trenzada
+  // La trenza va cosida en espiral desde el centro de la copa: se mide lo recorrido hasta aquí.
+  vec3 h=L-vec3(0.,${(CARA_Y+.196).toFixed(3)},-.022);h=vec3(h.x,h.y*.99449-h.z*.10481,h.y*.10481+h.z*.99449);
+  float r=length(h.xz),a=atan(h.x,h.z),arc=a*max(r,.03),s=(min(r,.236)+clamp(.196-h.y,0.,.196)+max(0.,r-.304))/.0118+a*.15915,i=floor(s),f=fract(s)-.5;
+  float lomo=1.-pow(abs(f)*2.,3.),q=arc*230.+i*2.1,tr=sin(q+f*5.)*sin(q*.5-f*5.);
+  altura+=medio*(.0022*lomo+.0007*tr);
+  float hoja2=azar2(vec2(i,floor(q*.32)));
+  diffuseColor.rgb*=mix(.70,1.06,mix(.75,lomo,medio))*(.90+.16*mix(.5,hoja2,medio))*(1.+.10*medio*tr);
+  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.05,.86,.62),.45*step(.80,hoja2)*medio);rug=.74;pelusa=.5;
+ }else if(t<12.5){ // cinta y cuello: pespunte a lo largo del borde
+  float b=vDato.x;altura-=medio*.0007*campanada(b-.0052,.0009);
+  if(vDato.y>.5){altura+=.00030*cerca*sin(atan(L.x,L.z+.022)*560.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.36,.20),franja(b,.0065,.0092,max(fwidth(b),.0003)));}
+  else{float g=atan(L.x,L.z+.018);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.36,.38),franja(b,.0072,.0098,max(fwidth(b),.0003))*mix(.8,step(.30,fract(g*16.)),medio));altura+=.00012*cerca*sin(L.x*2000.)*sin(L.z*2000.);}
+  pelusa=.8;
+ }else{ // cinta elástica
+  float w=max(fwidth(vDato.x),.0003);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.56,.05),franja(abs(vDato.x),-.0045,.0045,w));altura+=.0004*medio*sin(vDato.y*900.);rug=.66;pelusa=.3;
+ }
  }
 `
 function visteTela(s,mojada){
@@ -89,7 +163,7 @@ function visteTela(s,mojada){
  s.vertexShader=vCab+cambia(s.vertexShader,[['#include <begin_vertex>',vCuerpo]])
  s.fragmentShader='uniform float mojada;\n'+cambia(s.fragmentShader,[
   ['#include <common>','#include <common>\n'],
-  ['void main() {',comun+'void main() {'],
+  ['void main() {',comun+dibujos+'void main() {'],
   ['#include <color_fragment>','#include <color_fragment>\n'+tejidos+' diffuseColor.rgb*=mix(1.,.62,mojada*(1.-metal));'],
   ['#include <roughnessmap_fragment>','float roughnessFactor=mix(rug,.34,mojada*.8);'],
   ['#include <normal_fragment_maps>','if(altura!=0.)normal=abulta(normal,altura);'],
@@ -113,7 +187,7 @@ const tonoPiel=`
    vec3 n=(C-vec3(0.,-.056,.262))/vec3(.030,.024,.030);calor+=.36*exp(-dot(n,n));
    calor+=.34*smoothstep(.252,.272,abs(C.x))*smoothstep(-.115,-.09,C.y)*smoothstep(.02,-.01,C.y);
    calor+=.10*exp(-dot(C-vec3(0.,-.200,.17),C-vec3(0.,-.200,.17))*900.);
-  }else calor+=.34*vDato.x;
+  }else{calor+=.34*vDato.x;if(vDato.y>.5){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.46,.36),.62);rug=.34;}}
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.905,.155,.090),clamp(calor,0.,.8));
   diffuseColor.rgb*=1.+.035*(ruido(vLocal.xy*46.+vLocal.z*31.)-.5);
  }
@@ -215,6 +289,19 @@ function vistePelo(s,mojada){
    float canto=pow(1.-clamp(dot(V,normal),0.,1.),3.);outgoingLight+=vec3(.30,.17,.13)*.115*canto*hueco;
    #include <opaque_fragment>`]])
 }
+// ── Cristal de las gafas: deja ver los ojos, con reflejo de cielo y agua ─────
+function visteCristal(s){
+ s.vertexShader=vCab+cambia(s.vertexShader,[['#include <begin_vertex>',vCuerpo]])
+ s.fragmentShader=cambia(s.fragmentShader,[
+  ['void main() {',comun+'void main() {'],
+  ['#include <opaque_fragment>',`
+   vec3 V=normalize(vViewPosition),R=reflect(-V,normal),up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;float f=pow(1.-clamp(dot(V,normal),0.,1.),3.),e=dot(R,up);
+   vec2 p=vec2(abs(vLocal.x)-.101,vLocal.y-CARA+.010);
+   float franjaL=franja(p.x*.82+p.y*.57,-.034,-.012,.0016)+.7*franja(p.x*.82+p.y*.57,-.005,.002,.0014);
+   outgoingLight=mix(vec3(.030,.330,.430),vec3(.42,.86,.92),smoothstep(-.4,.8,e))*(.55+.6*max(dot(reflectedLight.directDiffuse,vec3(.4)),.25))+reflectedLight.directSpecular*2.+vec3(.95,1.,1.)*franjaL*.55;
+   diffuseColor.a=clamp(.34+.50*f+.34*franjaL+max(reflectedLight.directSpecular.r,0.)*.8,0.,.92);
+   #include <opaque_fragment>`.replace('CARA',CARA_Y.toFixed(3))]])
+}
 const hecho=(m,clave,f)=>{m.onBeforeCompile=f;m.customProgramCacheKey=()=>'anahi-'+clave;return m}
 export function telasAnahi(){
  const u={sonrojo:{value:0},mojada:{value:0},pelo:{value:0}}
@@ -223,5 +310,6 @@ export function telasAnahi(){
   piel:hecho(new T.MeshStandardMaterial({...base,color:0xf3a67a,name:'Piel de Anahí',vertexColors:false}),'piel',s=>vistePiel(s,u,false)),
   rostro:hecho(new T.MeshStandardMaterial({...base,color:0xf3a67a,name:'Rasgos de Anahí',vertexColors:false,side:T.DoubleSide}),'rostro',s=>vistePiel(s,u,true)),
   tela:hecho(new T.MeshStandardMaterial({...base,name:'Tela de Anahí'}),'tela',s=>visteTela(s,u.mojada)),
+  cristal:hecho(new T.MeshStandardMaterial({color:0xffffff,roughness:.12,transparent:true,name:'Cristal de las gafas'}),'cristal',visteCristal),
   pelo:hecho(new T.MeshStandardMaterial({...base,name:'Pelo de Anahí',side:T.DoubleSide}),'pelo',s=>vistePelo(s,u.pelo))}
 }

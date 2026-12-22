@@ -33,4 +33,7 @@ for(const s of [-1,1]){
  pon('cadera'+k,[s*MUSLO[0],MUSLO[1],0],s*PIERNA);pon('muslo'+k,[s*MUSLO[0],MUSLO[1],0],s*PIERNA);pon('rodilla'+k,r,s*PIERNA);pon('pierna'+k,r,s*PIERNA)
  pon('tobillo'+k,t);pon('pie'+k,t);pon('punta'+k,[t[0],t[1]-.098,.072])
 }
+// Lo que se quita y se pone: sombrero, gafas (la cinta reparte su giro), moño y dedos descalzos.
+pon('gorro',[0,CADERA+.706+.18,-.012]);pon('flor',[.270,CADERA+.706+.2592,.101]);pon('gafas',[0,CADERA+.706,0]);pon('gafasM',[0,CADERA+.706,0]);pon('rodete',[0,CADERA+.706+.255,-.207])
+for(const s of [-1,1]){const r=va(MUSLO,dPierna,L.muslo,s),t=va([r[0]*s,r[1]],dPierna,L.pierna,s);pon('dedosPie'+(s<0?'D':'I'),[t[0],t[1]-.0575,.072])}
 export const INDICE=Object.fromEntries(HUESOS.map((h,i)=>[h.n,i]))

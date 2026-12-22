@@ -1,7 +1,8 @@
 // La melena: mechones en capas, cada uno barrido por su camino, con su raya, su dirección y su peso.
-import {sin,cos,min,max,abs,sqrt,hypot,atan2,PI,exp,floor,lim,mez,paso,camp,smin,smax,bola,tabla,curva} from './sdf.mjs'
+import {sin,cos,min,max,abs,sqrt,hypot,atan2,PI,exp,floor,lim,mez,paso,camp,smin,smax,bola,huevo,mueve,tabla,curva} from './sdf.mjs'
 import {HUESOS,INDICE as B} from './huesos.mjs'
 import {CABEZA,cabeza as craneo} from './cuerpo.mjs'
+import {margarita} from './sombrero.mjs'
 const azar=n=>{const s=sin(n*127.1+311.7)*43758.5453;return s-floor(s)}
 // ── Superficie sobre la que cae: primero el cráneo, después la espalda ─────
 const C=[0,.045,-.022],R=[.264,.250,.258]
@@ -51,7 +52,8 @@ const fuera=p=>{
 const cruz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],uni=a=>{const l=hypot(...a)||1;return a.map(v=>v/l)}
 const mezv=(a,b,t)=>a.map((v,i)=>mez(v,b[i],t))
 const todo=[]
-function mechon({camino,ancho,grueso,anillos=16,giro=0,raya=2.5,fase=0,peso,color=.5,punta=.34,raiz=.30,capa=1,filo=1.7,romo=0}){
+let zona='melena'
+function mechon({nor=fuera,camino,ancho,grueso,anillos=16,giro=0,raya=2.5,fase=0,peso,color=.5,punta=.34,raiz=.30,capa=1,filo=1.7,romo=0}){
  const f=curva(camino),N=anillos,OUT=7,IN=3,M=OUT+IN,v={p:[],n:[],d:[],g:[],w:[],i:[]},id=azar(todo.length*3.7+.31)
  const largoT=(()=>{let s=0,a=f(0);for(let i=1;i<=30;i++){const b=f(i/30);s+=hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);a=b}return s})()
  let ant=null
@@ -59,7 +61,7 @@ function mechon({camino,ancho,grueso,anillos=16,giro=0,raya=2.5,fase=0,peso,colo
  for(let k=0;k<=N;k++){
   // Más anillos hacia la punta, que es donde se afila.
   const t=k/N,q=1-(1-t)**1.25,c=f(q),e=.012,T=uni(mezv(f(min(1,q+e)),f(max(0,q-e)),0).map((x,i)=>x-f(max(0,q-e))[i]))
-  let n=fuera(c);const h=n[0]*T[0]+n[1]*T[1]+n[2]*T[2];n=uni(n.map((x,i)=>x-T[i]*h));let b=cruz(T,n)
+  let n=nor(c);const h=n[0]*T[0]+n[1]*T[1]+n[2]*T[2];n=uni(n.map((x,i)=>x-T[i]*h));let b=cruz(T,n)
   if(ant&&b[0]*ant[0]+b[1]*ant[1]+b[2]*ant[2]<0)b=b.map(x=>-x);ant=b
   const g=typeof giro==='function'?giro(q):giro,cg=cos(g),sg=sin(g),bb=b.map((x,i)=>x*cg+n[i]*sg),nn=n.map((x,i)=>x*cg-b[i]*sg)
   const r=raiz+(1-raiz)*paso(0,.30,q),s=lim((q-(1-punta))/punta),p=romo+(1-romo)*(1-s**filo)*(s<1?1:0)
@@ -85,7 +87,7 @@ function mechon({camino,ancho,grueso,anillos=16,giro=0,raya=2.5,fase=0,peso,colo
   const m=pos[4].reduce((s,x)=>[s[0]+x[0]/M,s[1]+x[1]/M,s[2]+x[2]/M],[0,0,0]),e=pos[4][3],o=[e[0]-m[0],e[1]-m[1],e[2]-m[2]],ne=v.n.slice((4*M+3)*3,(4*M+3)*3+3)
   if(ne[0]*o[0]+ne[1]*o[1]+ne[2]*o[2]<0)for(let i=0;i<v.n.length;i++)v.n[i]*=-1
   const n2=v.n.slice(v.i[M*24+18]*3,v.i[M*24+18]*3+3);if(q[0]*n2[0]+q[1]*n2[1]+q[2]*n2[2]<0)for(let i=0;i<v.i.length;i+=3)[v.i[i+1],v.i[i+2]]=[v.i[i+2],v.i[i+1]]}
- v.c=v.p.map((_,i)=>i%3?0:color);v.capa=capa;todo.push(v);return v
+ v.c=v.p.map((_,i)=>i%3?0:color);v.capa=capa;v.zona=zona;todo.push(v);return v
 }
 // Camino de un mechón que nace en el remolino y cae por detrás.
 const caida=({a,b,fin,o=.024,ola=.010,fase=0,fuera:F=.010,sale=0,nace=.14})=>{
@@ -116,6 +118,7 @@ for(const s of [-1,1])for(const [a,b,fin,o,w,k] of [[1.02,1.76,-.35,.026,.043,.3
  const F=s>0?a:2*PI-a,G=s>0?b:2*PI-b;mechon({camino:caida({a:F,b:G,fin:fin-.03*(s>0?0:1),o,ola:.013,fase:k+s,fuera:.008,sale:.016}),ancho:w,grueso:.0140,anillos:19,giro:-s*.22,punta:.32,filo:1.6,peso:pesoAtras,color:.46+.12*k,raya:1.3,capa:2})
 }
 // Mechones delante de la oreja.
+zona='base'
 for(const s of [-1,1]){
  const sube=(a,b,o)=>[.16,.45,.80,1.12].map(q=>domo(s*mez(a,b,paso(.2,1.1,q)),q,o))
  mechon({camino:[...sube(.86,1.12,.024),[s*.2660,.050,.092],[s*.2620,-.018,.104],[s*.2480,-.078,.110],[s*.2340,-.132,.106],[s*.2235,-.186-(s>0?.006:0),.090]],ancho:q=>.0330*mez(1,.86,paso(.4,.8,q)),grueso:.0130,anillos:18,giro:s*.30,punta:.44,filo:1.35,peso:(x,y,z)=>pesoMecha(x,y,z),color:.58,raya:1.3,fase:1+s})
@@ -130,6 +133,7 @@ for(let i=0;i<13;i++){
  mechon({camino:frente(f,.0800-.024*m*m-TIJERA[i],.0185+.0060*(i%2)+.0020*r,cae),ancho:q=>mez(.0330,.0375,r)*mez(.84,1,paso(.3,.85,q)),grueso:q=>.0135*mez(1,.62,q),anillos:18,giro:(i%2?.13:-.15),punta:.150,filo:2.7,romo:.24,peso:pesoFleco,color:.42+.26*r,raya:1.7,fase:i*1.3})
 }
 for(const [f,fin,w,c,k] of [[-.84,.060,.0125,.78,.008],[-.60,.070,.0110,.86,-.010],[-.36,.069,.0135,.74,.009],[-.10,.075,.0120,.84,-.009],[.12,.070,.0125,.70,.011],[.34,.073,.0115,.88,-.008],[.58,.066,.0130,.76,.009],[.82,.061,.0120,.82,-.007]])mechon({camino:frente(f,fin,.0300,k),ancho:w,grueso:.0080,anillos:16,giro:.1,punta:.40,filo:1.45,peso:pesoFleco,color:c,raya:1.2,capa:2})
+zona='melena'
 // Puntas sueltas que se abren y rompen el contorno.
 for(const [a,b,fin,o,w,sale] of [[2.3,2.25,-.43,.036,.0135,.050],[3.6,3.66,-.50,.034,.0140,.042],[4.35,4.38,-.37,.038,.0125,.054],[1.62,1.84,-.41,.034,.0120,.044]])mechon({camino:caida({a,b,fin,o,ola:.022,fase:a*3,fuera:.012,sale}),ancho:w,grueso:.0070,anillos:18,punta:.5,filo:1.3,raiz:.5,peso:pesoAtras,color:.78,raya:.5,capa:3})
 // Casquete: el pelo pegado a la cabeza que cierra todo por debajo, hasta la nuca.
@@ -142,7 +146,7 @@ const casquete=()=>{
   const q=fin*min(1,k/NQ),p=domo(f,q,.006)
   if(k>NQ){
    // Baja pegado a la piel y se afina en la línea del pelo.
-   const w=(k-NQ)/NB,y=mez(p[1],min(p[1],mez(-.050,-.214,paso(1.62,2.62,a))),w),r=pielEn(f,y),z=nuca(f,r,mez(.011,.0015,w**2)),m=1-paso(0,.55,w),P=[mez(z[0],p[0],m),y,mez(z[2],p[2],m)]
+   const w=(k-NQ)/NB,y=mez(p[1],min(p[1],mez(-.050,-.240,paso(1.62,2.70,a))),w),r=pielEn(f,y),z=nuca(f,r,mez(.011,.0015,w**2)),m=1-paso(0,.55,w),P=[mez(z[0],p[0],m),y,mez(z[2],p[2],m)]
    v.p.push(...P);v.n.push(...uni([sin(f),-.35*w,cos(f)]));v.d.push(j%2-.5,.13*fin+.05*w,0);v.g.push(0,-1,0);v.w.push([[B.cabeza,1]]);continue
   }
   const n=uni([(p[0]-C[0])/R[0]**2,(p[1]-C[1])/R[1]**2,(p[2]-C[2])/R[2]**2])
@@ -153,12 +157,44 @@ const casquete=()=>{
   const a=k*(NF+1)+j,b=a+1,c=a+NF+1,d=c+1,area=(x,y,z)=>{const P=i=>[v.p[i*3],v.p[i*3+1],v.p[i*3+2]],A=P(x),e=P(y).map((q,i)=>q-A[i]),g=P(z).map((q,i)=>q-A[i]);return hypot(...cruz(e,g))}
   for(const t of [[a,c,b],[b,c,d]])if(area(...t)>1e-6)v.i.push(...t)
  }
- v.c=v.p.map((_,i)=>i%3?0:.26);return v
+ v.c=v.p.map((_,i)=>i%3?0:.26);v.zona='base';return v
 }
+// ── Recogido para el agua: todo estirado hacia un moño alto ─────────────────
+zona='recogido'
+const EJE=uni([0,.76,-.65]),sobre=(u,o)=>u.map((v,i)=>C[i]+v*(R[i]+o))
+const arco=(a,b,t)=>{const w=Math.acos(lim(a[0]*b[0]+a[1]*b[1]+a[2]*b[2],-1,1)),s=sin(w)||1;return w<1e-4?a:a.map((v,i)=>(v*sin((1-t)*w)+b[i]*sin(t*w))/s)}
+export const NACE=sobre(EJE,.014),MONO=NACE.map((v,i)=>v+EJE[i]*.108)
+const E1=[1,0,0],E2=cruz(EJE,E1),rueda=(c,a,r,h)=>c.map((v,i)=>v+(E1[i]*cos(a)+E2[i]*sin(a))*r+EJE[i]*h)
+const LINEA=tabla([[1.0,.080],[1.25,.044],[1.5,.022],[1.72,-.020],[1.95,-.092],[2.3,-.166],[2.7,-.214],[3.15,-.236]])
+const estira=({f,q,o=.012,alza=.012,tuerce=0,entra=-.004,baja=0})=>{
+ let a
+ if(q===undefined){const y=LINEA(abs(f>PI?f-2*PI:f))+baja,r=pielEn(f,y);a=[sin(f)*(r+.0025),y,C[2]+cos(f)*(r+.0025)]}else a=domo(f,q,entra)
+ const u=uni(a.map((v,i)=>(v-C[i])/R[i])),p=[]
+ for(const t of [0,.12,.28,.46,.64,.82,1]){const g=t*.955,d=arco(u,EJE,g),e=sobre(d,o+alza*sin(PI*t)+.016*paso(.70,1,t)),w=paso(0,q===undefined?.34:.22,t),k=tuerce*sin(PI*t);p.push(a.map((v,i)=>mez(v,e[i],w)+k*cruz(EJE,d)[i]))}
+ return p
+}
+const fijo=()=>[[B.cabeza,1]],bota=()=>[[B.rodete,1]]
+for(let i=0;i<22;i++){const f=mez(1.02,2*PI-1.02,i/21),r=azar(i*2.9+.6),a=abs(PI-f)/2.12;mechon({camino:estira({f,o:.007+.005*(i%2),alza:.010+.006*r,tuerce:.010*(r-.5),baja:-.016*r*a-.004*(i%2)}),ancho:q=>mez(.0480,.0170,paso(.18,.95,q))*mez(1,.86,a),grueso:q=>.0128*mez(.16,1,paso(0,.30,q))*mez(1,.75,q),anillos:17,giro:(i%2?.10:-.12),punta:.10,filo:2.4,romo:.5,raiz:.30,nor:c=>uni(c.map((v,j)=>(v-C[j])/R[j]**2)),peso:fijo,color:.34+.30*r,raya:1.9,fase:i*1.7})}
+for(let i=0;i<11;i++){const u=i/10,f=mez(-1.06,1.06,u),r=azar(i*5.3+2.2);mechon({camino:estira({f,q:.80-.10*abs(u-.5),o:.017+.005*(i%2),alza:.010+.006*r,tuerce:.008*(r-.5)}),ancho:q=>mez(.0440,.0180,paso(.15,.95,q)),grueso:q=>.0130*mez(1,.75,q),anillos:14,giro:(i%2?-.10:.12),punta:.10,filo:2.4,romo:.5,raiz:.70,nor:c=>uni(c.map((v,j)=>(v-C[j])/R[j]**2)),peso:fijo,color:.40+.30*r,raya:1.9,fase:i*2.1,capa:2})}
+// Pelos finos por encima, que rompen el peinado liso.
+for(let i=0;i<13;i++){const f=mez(1.12,2*PI-1.12,(i+.4)/13),r=azar(i*3.3+7.7);mechon({camino:estira({f,o:.018,alza:.014+.006*r,tuerce:.034*(r-.5)}),ancho:q=>.0110*mez(1,.55,q),grueso:.0060,anillos:14,punta:.30,filo:1.5,raiz:.35,nor:c=>uni(c.map((v,j)=>(v-C[j])/R[j]**2)),peso:fijo,color:.62+.30*r,raya:1,fase:i,capa:2})}
+// El moño: mechones gruesos que se enroscan de la base a la coronilla.
+const desdeMono=c=>uni(c.map((v,i)=>v-MONO[i]+EJE[i]*.010))
+for(let i=0;i<8;i++){
+ const r=azar(i*4.7+3.1),p=[];for(let k=0;k<=7;k++){const t=k/7,h=mez(2.55,.05,t**.92),a=i*2*PI/8+t*2.55,w=sin(h);p.push(rueda(MONO,a,(.106+.006*(i%2)+.004*r)*w,.094*cos(h)))}
+ mechon({camino:p,ancho:q=>.0500*(.50+.50*sin(PI*lim(.10+.80*q)))*(1+.10*r),grueso:q=>.0235*(.55+.45*sin(PI*lim(.08+.80*q))),anillos:19,giro:.34,punta:.14,filo:2,romo:.30,raiz:.55,nor:desdeMono,peso:bota,color:.36+.34*r,raya:1.7,fase:i*1.9,capa:2})
+}
+// La vuelta de fuera, que cierra la rosca por abajo.
+for(const [a0,la,h0,h1,w,c,g] of [[.4,4.3,1.98,1.62,.0290,.52,.021],[3.5,4.0,1.74,1.32,.0250,.70,.019]]){const p=[];for(let k=0;k<=9;k++){const t=k/9,h=mez(h0,h1,t),a=a0+la*t;p.push(rueda(MONO,a,.121*sin(h),.100*cos(h)))}mechon({camino:p,ancho:w,grueso:g,anillos:26,giro:.12,punta:.22,filo:1.8,romo:.1,raiz:.40,nor:desdeMono,peso:bota,color:c,raya:1.7,fase:a0,capa:2})}
+// La nuca se remata con mechones finos que suben pegados a la piel.
+for(let i=0;i<15;i++){const f=mez(1.86,2*PI-1.86,(i+.5)/15),r=azar(i*6.1+1.3),c=1-abs(PI-f)/1.3;mechon({camino:estira({f,o:.004,alza:.006,tuerce:.020*(r-.5),baja:-.016-.018*r*c}).slice(0,4),ancho:.0125+.004*r,grueso:.0048,anillos:10,punta:.45,filo:1.6,raiz:.18,nor:c=>uni(c.map((v,j)=>(v-C[j])/R[j]**2)),peso:fijo,color:.30+.25*r,raya:1,fase:i,capa:2})}
+// Pelitos que se escapan: del moño y de la nuca.
+for(const [a,h,l,k] of [[.7,1.1,.060,1],[2.6,.9,.052,-1],[4.4,1.25,.064,1],[5.4,.6,.046,-1]]){const b=rueda(MONO,a,.098*sin(h),.086*cos(h)),o=desdeMono(b),t=uni(cruz(o,EJE)).map(v=>v*k);mechon({camino:[0,.33,.66,1].map(q=>b.map((v,i)=>v+o[i]*(.012+l*q*.75)+t[i]*l*q*q*1.1+EJE[i]*l*.25*sin(PI*q))),ancho:.0062,grueso:.0042,anillos:10,punta:.6,filo:1.2,raiz:.5,nor:desdeMono,peso:bota,color:.8,raya:.5,capa:3})}
+for(const [f,y,l,k] of [[2.55,-.176,.070,.016],[2.92,-.192,.058,-.012],[3.42,-.190,.074,.014],[3.78,-.172,.060,-.014]]){const r=pielEn(f,y);mechon({camino:[0,.3,.65,1].map(q=>{const R0=pielEn(f+k*q*4,max(-.30,y-l*q))+.006+.016*q*q,g=f+k*q*4;return [sin(g)*R0,y-l*q,C[2]+cos(g)*R0]}),ancho:.0075,grueso:.0046,anillos:10,punta:.62,filo:1.2,raiz:.45,peso:fijo,color:.6,raya:.5,capa:3})}
 todo.unshift(casquete())
-const reune=()=>{
+const reune=z=>()=>{
  const m={p:[],n:[],i:[],x:{d:[],g:[],w:[],c:[]}}
- for(const v of todo){const b=m.p.length/3;for(let i=0;i<v.p.length;i+=3)m.p.push(v.p[i],v.p[i+1]+CABEZA[1],v.p[i+2]);m.n.push(...v.n);for(const i of v.i)m.i.push(i+b)
+ for(const v of todo){if(v.zona!==z)continue;const b=m.p.length/3;for(let i=0;i<v.p.length;i+=3)m.p.push(v.p[i],v.p[i+1]+CABEZA[1],v.p[i+2]);m.n.push(...v.n);for(const i of v.i)m.i.push(i+b)
   m.x.d.push(...v.d);m.x.g.push(...v.g);m.x.w.push(...v.w);m.x.c.push(...v.c)}
  return m
 }
@@ -175,4 +211,14 @@ export const bulto=(X,Y,Z)=>{
  return d
 }
 export const cabecera={pelo:{y:CABEZA[1],cadenas:cadenas.map(c=>c.map(p=>p.map(v=>+v.toFixed(4)))),fleco:[[-.15,.215,.165],[0,.225,.200],[.15,.215,.165]]}}
-export const piezas=[{n:'melena',g:'pelo',tipo:0,hecha:reune,alcance:.075,fuerza:1.15,desde:.003,viste:'pelo'}]
+const rodete=huevo(...MONO,.112,.108,.110)
+export const bultoAgua=(X,Y,Z)=>{const y=Y-CABEZA[1];if(y>.6||y<-.4||abs(X)>.5||abs(Z)>.6)return .25
+ const l=hypot(X/(R[0]+.014),(y-C[1])/(R[1]+.014),(Z-C[2])/(R[2]+.014)),a=abs(atan2(X,Z-C[2])),corte=a<1?.10:LINEA(a);return min(max(abs((l-1)*.27+.008)-.010,corte-y),rodete(X,y,Z)+.012)}
+// Coletero de tela fruncida y la misma margarita del sombrero.
+const enMono=(x,y,z)=>{const d=[x-NACE[0],y-NACE[1],z-NACE[2]],h=d[0]*EJE[0]+d[1]*EJE[1]+d[2]*EJE[2],a=d[0]*E1[0]+d[1]*E1[1]+d[2]*E1[2],b=d[0]*E2[0]+d[1]*E2[1]+d[2]*E2[2];return [a,b,h]}
+const coletero=(x,y,z)=>{const [a,b,h]=enMono(x,y,z),g=atan2(b,a),r=hypot(a,b)-.0660,k=h-.0240;return (hypot(r,k*.86)-.0235-.0040*sin(17*g+1.4*sin(3*g))-.0016*sin(29*g+2*atan2(k,r)))*.72}
+const GF=-.62,DF=[cos(GF),sin(GF)],flor=f=>(x,y,z)=>{const [a,b,h]=enMono(x,y,z),n=a*DF[0]+b*DF[1]-.0910,t=-a*DF[1]+b*DF[0];return f(t,h-.0290,n)}
+const cajaM=[-.13,CABEZA[1]+.14,-.34,.15,CABEZA[1]+.38,-.07],tela=(n,f,tipo,color)=>({n,g:'ropa',zona:'banador',viste:'agua',tipo,color,f:mueve(f,0,CABEZA[1],0),caja:cajaM,h:.0036,error:.0009,pesos:bota})
+const hebra=(n,o)=>({n,g:'pelo',zona:n,tipo:0,hecha:reune(n),alcance:.075,fuerza:1.15,desde:.003,viste:'pelo',...o})
+export const piezas=[hebra('melena'),hebra('base'),hebra('recogido',{viste:'agua',error:.0006}),
+ {...tela('coletero',coletero,0,0xff6247),costo:3},{...tela('florMono',flor(margarita(9,.0360,.0098)),6,0xfffbf0),h:.0024},{...tela('botonMono',flor(huevo(0,0,.0085,.0120,.0120,.0080)),0,0xffbb3a),h:.0024}]

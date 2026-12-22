@@ -40,27 +40,37 @@ for(const s of [-1,1])GIROS[s]={reposo:new T.Quaternion(),
  cuenco:base(V(0,-s,0),V(0,0,-1),V(s,0,0)),plato:base(V(0,-s,0),V(s,0,0),V(0,0,1))}
 const nada=new T.Quaternion(),uno=new T.Vector3(1,1,1)
 
-export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toalla,limbs}){
+// Qué tramo de cada malla lleva puesto en cada conjunto, de la primera zona a la última.
+const CONJUNTO={rayas:{piel:['cuerpo','calzada'],ropa:['munecas','bajo'],pelo:['melena','base']},
+ blusa:{piel:['cuerpo','calzada'],ropa:['bajo','munecas2'],pelo:['melena','base']},
+ agua:{piel:['descalza','cuerpo'],ropa:['banador','munecas'],pelo:['base','recogido']}}
+export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toalla,limbs,hat,flor,goggles}){
  const datos=datosAnahi(),telas=telasAnahi(),H={},huesos=[],inversas=[]
  const atar=(n,padre,x=0,y=0,z=0)=>{const b=new T.Bone();b.name='H '+n;b.position.set(x,y,z);padre.add(b);H[n]=b;return b}
  atar('pelvis',hip);atar('cintura',hip);atar('pecho',upper);atar('cuello',upper,0,.40,0);atar('cabeza',head)
- atar('carga',pack);atar('bidon',cantimplora);atar('toalla',toalla)
+ atar('gorro',hat);atar('flor',flor);atar('gafas',goggles);atar('gafasM',head);atar('rodete',head,0,.255,-.207);atar('carga',pack);atar('bidon',cantimplora);atar('toalla',toalla)
  for(const l of limbs){
   const k=l.s<0?'D':'I',s=l.s
   atar('clavicula'+k,upper,s*.045,.335,-.01);atar('hombro'+k,upper,s*.179,.336,0);atar('brazo'+k,l.arm);atar('codo'+k,l.arm,0,-.192,0)
   atar('antebrazo'+k,l.fore);atar('giroA'+k,l.fore,0,-.145,0);atar('giroB'+k,l.fore,0,-.145,0);atar('mano'+k,l.wrist)
   for(const d of [...DEDOS,'pulgar']){atar(d+'1'+k,H['mano'+k]);atar(d+'2'+k,H[d+'1'+k])}
-  atar('cadera'+k,hip,s*.092,0,0);atar('muslo'+k,l.thigh);atar('rodilla'+k,l.thigh,0,-.218,0);atar('pierna'+k,l.knee);atar('tobillo'+k,l.knee,0,-.188,0);atar('pie'+k,l.ankle);atar('punta'+k,l.ankle,0,-.098,.072)
+  atar('cadera'+k,hip,s*.092,0,0);atar('muslo'+k,l.thigh);atar('rodilla'+k,l.thigh,0,-.218,0);atar('pierna'+k,l.knee);atar('tobillo'+k,l.knee,0,-.188,0);atar('pie'+k,l.ankle);atar('punta'+k,l.ankle,0,-.098,.072);atar('dedosPie'+k,l.ankle,0,-.0575,.072)
  }
  const M=new T.Matrix4(),eje=new T.Vector3(0,0,1),q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion(),v1=new T.Vector3(),v2=new T.Vector3()
  for(const [n,x,y,z,a] of datos.huesos){if(!H[n])throw Error('Hueso '+n);huesos.push(H[n]);inversas.push(new T.Matrix4().compose(v1.set(x,y,z),q1.setFromAxisAngle(eje,a),uno).invert())}
  const peinado=crearPeinado(datos,{root,balanceo,hip,upper,head,pack,limbs})
  peinado.huesos.forEach((h,i)=>{huesos.push(h);inversas.push(new T.Matrix4().makeTranslation(-peinado.reposo[i].x,-peinado.reposo[i].y,-peinado.reposo[i].z))})
  const esqueleto=new T.Skeleton(huesos,inversas),mallas={}
- const NOMBRE={piel:'Piel de Anahí',ropa:'Ropa de paseo',equipaje:'Equipaje',pelo:'Melena de Anahí'}
- for(const [n,g] of Object.entries(datos.mallas)){
-  const m=new T.SkinnedMesh(g,n==='piel'?telas.piel:n==='pelo'||n==='rodete'?telas.pelo:telas.tela);m.name=NOMBRE[n]||n
-  m.bind(esqueleto,new T.Matrix4());m.castShadow=m.receiveShadow=true;m.boundingSphere=new T.Sphere(new T.Vector3(0,.75,0),1.5);root.add(m);mallas[n]=m
+ const NOMBRE={piel:'Piel de Anahí',ropa:'Ropa de Anahí',equipaje:'Equipaje',pelo:'Melena de Anahí',sombrero:'Sombrero de paja',gafas:'Gafas de bucear',cristal:'Cristales de las gafas'}
+ {// Relojes y pulseras se repiten al final del orden: así también quedan junto a la blusa.
+  const g=datos.mallas.ropa,z=g.userData.zonas
+  if(!z.munecas2){const I=g.index.array,[o,n]=z.munecas,N=new Uint32Array(I.length+n);N.set(I);N.set(I.subarray(o,o+n),I.length);z.munecas2=[I.length,n];g.setIndex(new T.BufferAttribute(N,1))}
+ }
+ for(const [n,o] of Object.entries(datos.mallas)){
+  // Cada Anahí elige su tramo; los datos de la malla los comparten todas.
+  const g=new T.BufferGeometry();for(const k in o.attributes)g.setAttribute(k,o.attributes[k]);g.setIndex(o.index);g.boundingSphere=o.boundingSphere;g.userData=o.userData
+  const m=new T.SkinnedMesh(g,telas[n]||telas.tela);m.name=NOMBRE[n]||n
+  m.bind(esqueleto,new T.Matrix4());m.castShadow=m.receiveShadow=n!=='cristal';m.renderOrder=2;m.boundingSphere=new T.Sphere(new T.Vector3(0,.75,0),1.5);root.add(m);mallas[n]=m
  }
  // Datos fijos de cada dedo, en los ejes de la mano.
  const E={brazo:.66,ded:[[-.066,.0305,.20,.047],[-.069,.0100,.05,.052],[-.067,-.0105,-.10,.047],[-.062,-.0295,-.26,.038]],pulgar:{o:[-.004,-.020,.030],d:[-.20,-.66,.72],l:.030}}
@@ -73,11 +83,13 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
  const gira=(h,q,o)=>{h.quaternion.copy(q);h.position.copy(o).sub(v2.copy(o).applyQuaternion(q))}
  // Parte de un giro que es vuelta sobre el eje del miembro.
  const vuelta=q=>2*atan2(q.y,q.w),cerca=(a,b)=>a+2*PI*Math.round((b-a)/(2*PI))
- let traje='rayas',primera=true,reloj=0,bota=0,botaV=0,ladeo=0
+ let traje='',primera=true,reloj=0,bota=0,botaV=0,ladeo=0
  function vestir(que){
+  if(que===traje)return
   traje=que
-  mallas.ropa.visible=true
+  for(const [n,[a,b]] of Object.entries(CONJUNTO[que])){const g=mallas[n].geometry,z=g.userData.zonas;g.setDrawRange(z[a][0],z[b][0]+z[b][1]-z[a][0])}
  }
+ vestir('rayas')
  function abre(tipo){return AGARRES[tipo]||AGARRES.libre}
  function mueveMano(m,dt,state,andar,correr){
   const {l,s}=m,tipo=l.palma.geometry,g=abre(tipo),quieto=tipo==='libre',f=primera?1:1-exp(-dt*(quieto?9:17)),abierta=l.abierta||0,cierra=quieto?.72*correr+.10*andar:0
@@ -126,18 +138,22 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
    const p=l.thigh.quaternion,tp=vuelta(p);H['cadera'+k].quaternion.copy(p).multiply(q1.setFromAxisAngle(v1.set(0,1,0),-tp*.6)).slerp(nada,.10)
    H['cadera'+k].position.copy(l.thigh.position)
    H['rodilla'+k].quaternion.copy(nada).slerp(l.knee.quaternion,.5);H['tobillo'+k].quaternion.copy(nada).slerp(l.ankle.quaternion,.5)
-   H['punta'+k].quaternion.setFromAxisAngle(v1.set(1,0,0),-(l.punta||0))
+   H['punta'+k].quaternion.setFromAxisAngle(v1.set(1,0,0),-(l.punta||0));H['dedosPie'+k].quaternion.copy(H['punta'+k].quaternion)
    mueveMano(m,dt,state,andar,correr)
   }
   H.bidon.scale.setScalar(cantimplora.visible?1:.0001);H.toalla.scale.setScalar(toalla.visible?1:.0001)
-  mallas.equipaje.visible=pack.visible
+  mallas.equipaje.visible=pack.visible;mallas.sombrero.visible=hat.visible
+  mallas.gafas.visible=mallas.cristal.visible=goggles.visible
+  // La cinta de las gafas reparte su giro: delante acompaña al cristal y en la nuca se queda.
+  H.gafasM.quaternion.copy(nada).slerp(goggles.quaternion,.5);H.gafasM.position.copy(goggles.position).multiplyScalar(.5)
   peinado.update(t,dt,state,mallas.pelo.visible)
   primera=false
  }
  // Un punto de la suela en el mundo: pasada la raíz de los dedos manda la puntera.
  function suela(l,x,z,v){
-  if(z>.072)return v.set(x,-.0245,z-.072).applyMatrix4(H['punta'+(l.s<0?'D':'I')].matrixWorld)
-  return v.set(x,-.1225,z).applyMatrix4(l.ankle.matrixWorld)
+  const k=l.s<0?'D':'I',agua=traje==='agua'
+  if(z>.072)return v.set(x,-.0245,z-.072).applyMatrix4(H[(agua?'dedosPie':'punta')+k].matrixWorld)
+  return v.set(x,agua?-.082:-.1225,z).applyMatrix4(l.ankle.matrixWorld)
  }
  return {mallas,telas,datos,H,manos,peinado,vestir,update,suela,reset(){peinado.reset();primera=true}}
 }

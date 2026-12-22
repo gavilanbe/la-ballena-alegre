@@ -457,7 +457,9 @@ function sombraContacto(){
  c.fillStyle=gradient;c.fillRect(0,0,96,96)
  return new T.CanvasTexture(canvas)
 }
-export function contact(scene,size=.95){
+// «Antes»: se pinta sobre el suelo y por debajo de quien la da; no tiñe los pies descalzos.
+export function contact(scene,size=.95,antes=false){
  const sh=new T.Mesh(new T.PlaneGeometry(size*1.2,size),new T.MeshBasicMaterial({map:shadeMap??=sombraContacto(),depthWrite:false,transparent:true,polygonOffset:true,polygonOffsetFactor:-1}))
+ if(antes){sh.material.transparent=false;sh.material.blending=T.CustomBlending;sh.renderOrder=1}
  sh.rotation.x=-Math.PI*.5;scene.add(sh);return sh
 }

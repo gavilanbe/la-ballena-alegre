@@ -28,7 +28,7 @@ export function datosAnahi(){
   A('color',col,3);A('tipo',Float32Array.from(tipo),1);if(m.g)A('hebra',octa(m.g),3)
   const d=lee(m.i,m.corto?Int16Array:Int32Array),I=new Uint32Array(d.length);let alto=0
   for(let i=0;i<d.length;i++){const v=alto-d[i];I[i]=v;if(v===alto)alto++}
-  g.setIndex(new T.BufferAttribute(I,1));g.boundingSphere=new T.Sphere(new T.Vector3(0,.8,0),1.6)
+  g.setIndex(new T.BufferAttribute(I,1));g.userData.zonas=m.r;g.boundingSphere=new T.Sphere(new T.Vector3(0,.8,0),1.6)
   mallas[n]=g
  }
  // Relieve de la cara, con interpolación cúbica: lo recorren párpados y labios.

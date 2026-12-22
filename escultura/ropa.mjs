@@ -54,19 +54,19 @@ const aro=(rx,rz,cz,yy,r,n=30)=>tubo(Array.from({length:14},(_,i)=>{const g=i*PI
 const cuelloTela=aro(.0725,.0680,-.018,(x,z)=>.9155-.17*z,.0098)
 
 // ── Pantalón corto ──────────────────────────────────────────────────────────
-const cinturilla=torneado([[.405,.128,.116,0,-.004],[.440,.147,.128,0,-.004],[.480,.156,.133,0,-.003],[.520,.154,.127,0,0],[.560,.147,.119,0,.002],[.592,.142,.114,0,.002]],{tapa:.01,cuadra:2.2})
+const cinturilla=torneado([[.440,.122,.106,0,-.004],[.456,.144,.124,0,-.004],[.484,.156,.133,0,-.003],[.520,.154,.127,0,0],[.560,.147,.119,0,.002],[.592,.142,.114,0,.002]],{tapa:.01,cuadra:2.2})
 const G=[sin(PIERNA),-cos(PIERNA)],baja=(x,y)=>(abs(x)-MUSLO[0])*G[0]+(y-MUSLO[1])*G[1]
-const pernera=hueso([.086,.488,-.002],[.1035,.385,0],.0815,.0955)
+const pernera=hueso([.0880,.488,-.002],[.1050,.385,0],.0805,.0905)
 const arrugaPantalon=(x,y,z)=>{const g=atan2(z,abs(x)-.095),t=baja(x,y)
  return paso(.05,.13,t)*(.0040*sin(4*g+(x>0?.4:2.2))+.0026*sin(7*g+(x>0?1.8:.3)))+lomo([.012,.452,.118],[.128,.474,.088],.011,.0040)(x,y,z)+lomo([-.012,.455,.118],[-.130,.468,.086],.011,.0042)(x,y,z)+lomo([.040,.424,.108],[.150,.440,.050],.011,.0036)(x,y,z)+lomo([-.040,.428,.108],[-.150,.436,.052],.011,.0036)(x,y,z)
   +lomo([.03,.430,-.112],[.13,.452,-.080],.012,.0040)(x,y,z)+lomo([-.03,.428,-.112],[-.13,.455,-.080],.012,.0040)(x,y,z)}
-const calzon=(x,y,z)=>{let d=smin(cinturilla(x,y,z),pernera(abs(x),y,z),.034);return d-arrugaPantalon(x,y,z)}
+const calzon=(x,y,z)=>{let d=smin(cinturilla(x,y,z),smin(pernera(x,y,z),pernera(-x,y,z),.012),.028);return d-arrugaPantalon(x,y,z)}
 const FIN=.1235
 const huecoP=(x,y,z)=>max(pernera(abs(x),y,z)-arrugaPantalon(x,y,z)+.0100,.088-baja(x,y))
-export const pantalon=(x,y,z)=>{let d=smax(calzon(x,y,z),baja(x,y)-FIN,.006);d=smax(d,.0035-abs(x)-2*max(0,y-.413),.008);return smax(d,-huecoP(x,y,z),.004)}
-const vuelta=(x,y,z)=>{const t=baja(x,y),p=pernera(abs(x),y,z)-arrugaPantalon(x,y,z);return smax(smax(smax(p-.0062,abs(t-(FIN-.0135))-.0155,.007),-(p+.0065),.004),.006-abs(x),.004)}
+export const pantalon=(x,y,z)=>{let d=smax(calzon(x,y,z),baja(x,y)-FIN,.006);return smax(d,-huecoP(x,y,z),.004)}
+const vuelta=(x,y,z)=>{const t=baja(x,y),p=pernera(abs(x),y,z)-arrugaPantalon(x,y,z);return smax(smax(smax(p-.0062,abs(t-(FIN-.0135))-.0155,.007),-(p+.0065),.004),.004-abs(x),.004)}
 const pesoPantalon=(x,y,z)=>{
- const k=x<0?'D':'I',h=paso(.545,.425,y),l=paso(-.016,.046,abs(x)),o=x<0?'I':'D'
+ const k=x<0?'D':'I',h=paso(.545,.425,y),l=max(paso(-.016,.046,abs(x)),paso(.458,.428,y)),o=x<0?'I':'D'
  return N(['pelvis',1-h],['cadera'+k,h*(.5+.5*l)],['cadera'+o,h*(.5-.5*l)])
 }
 
@@ -120,8 +120,8 @@ const cajaMuneca=s=>s<0?[-.44,.57,-.055,-.31,.68,.055]:[.31,.57,-.055,.44,.68,.0
 
 const w=[-1,1]
 export const piezas=[
- {n:'camiseta',g:'ropa',tipo:1,f:camiseta,caja:[-.33,.48,-.17,.33,.945,.17],h:.0056,error:.00042,pd:.12,color:MARFIL,pesos:pesoCamiseta,dato:datoCamiseta,costo:9},
- {n:'cuello',g:'ropa',tipo:0,f:cuelloTela,caja:[-.09,.88,-.11,.09,.95,.075],h:.0036,error:.00035,color:ROJO,pesos:(x,y,z)=>N(['pecho',.8],['cuello',.2]),bajo:[(x,y,z)=>camiseta(x,y,z)+.001]},
+ {n:'camiseta',g:'ropa',zona:'camiseta',viste:'rayas',tipo:1,f:camiseta,caja:[-.33,.48,-.17,.33,.945,.17],h:.0056,error:.00042,pd:.12,color:MARFIL,pesos:pesoCamiseta,dato:datoCamiseta,costo:9},
+ {n:'cuello',g:'ropa',zona:'camiseta',viste:'rayas',tipo:0,f:cuelloTela,caja:[-.09,.88,-.11,.09,.95,.075],h:.0036,error:.00035,color:ROJO,pesos:(x,y,z)=>N(['pecho',.8],['cuello',.2]),bajo:[(x,y,z)=>camiseta(x,y,z)+.001]},
  {n:'pantalon',g:'ropa',tipo:2,f:pantalon,caja:[-.215,.385,-.155,.215,.605,.155],h:.0056,error:.00042,pd:.10,color:TURQ,pesos:pesoPantalon,dato:(x,y,z)=>[baja(x,y),z,abs(x)-.10],tira:(x,y)=>y>.572,costo:6},
  {n:'vuelta',g:'ropa',tipo:0,f:vuelta,caja:[-.225,.375,-.13,.225,.45,.13],h:.0050,error:.00040,color:MAR,pesos:pesoPantalon,costo:4},
  ...w.flatMap(s=>[
@@ -141,11 +141,11 @@ export const piezas=[
   {n:'chapa'+s,g:'ropa',tipo:6,f:enPie(s,chapa(.0195,.0027)),caja:cajaPie(s),h:.0026,error:.0003,color:MARFIL,pesos:pesoPie(s),bajo:[enPie(s,empeine)],margen:.001},
   {n:'chapita'+s,g:'ropa',tipo:6,f:enPie(s,chapa(.0125,.0042)),caja:cajaPie(s),h:.0022,error:.0003,color:TURQ,pesos:pesoPie(s),bajo:[enPie(s,(x,y,z)=>empeine(x,y,z)-.0022)],margen:.001}
  ]),
- ...w.map(s=>({n:'pendiente'+s,g:'piel',tipo:7,f:(x,y,z)=>une(.0015,bola(.2790,-.1005,-.0060,.0098),bola(.2830,-.1200,-.0065,.0062))(s*x,y-CABEZA[1],z),caja:s<0?[-.31,1.09,-.03,-.255,1.16,.02]:[.255,1.09,-.03,.31,1.16,.02],h:.0026,error:.0004,color:ORO,pesos:()=>[[B.cabeza,1]]})),
- {n:'correa',g:'ropa',tipo:6,f:enBrazo(-1,correa),caja:cajaMuneca(-1),h:.0024,error:.0003,color:MAR,pesos:pesoBrazo(-1)},
- {n:'reloj',g:'ropa',tipo:7,f:enBrazo(-1,esfera(.0165,.0325,.0415)),caja:cajaMuneca(-1),h:.0020,error:.0003,color:ORO,pesos:pesoBrazo(-1)},
- {n:'esfera',g:'ropa',tipo:6,f:enBrazo(-1,esfera(.0128,.036,.0428)),caja:cajaMuneca(-1),h:.0018,error:.0003,color:0xfffbf0,pesos:pesoBrazo(-1)},
- {n:'agujas',g:'ropa',tipo:6,f:enBrazo(-1,une(.001,hueso([.0428,-.3155,0],[.0428,-.3085,.0015],.0012),hueso([.0428,-.3155,0],[.0428,-.3185,.0055],.0012))),caja:cajaMuneca(-1),h:.0009,error:.0003,color:TINTA,pesos:pesoBrazo(-1)},
- {n:'pulseraRoja',g:'ropa',tipo:0,f:enBrazo(1,cuerda(-.3205,.0030,.0030,.0040)),caja:cajaMuneca(1),h:.0022,error:.0003,color:ROJO,pesos:pesoBrazo(1),costo:2},
- {n:'pulseraOro',g:'ropa',tipo:0,f:enBrazo(1,cuerda(-.3110,.0032,-.0026,.0043)),caja:cajaMuneca(1),h:.0022,error:.0003,color:ORO,pesos:pesoBrazo(1),costo:2}
+ ...w.map(s=>({n:'pendiente'+s,g:'piel',zona:'cuerpo',viste:'siempre',tipo:7,f:(x,y,z)=>une(.0015,bola(.2790,-.1005,-.0060,.0098),bola(.2830,-.1200,-.0065,.0062))(s*x,y-CABEZA[1],z),caja:s<0?[-.31,1.09,-.03,-.255,1.16,.02]:[.255,1.09,-.03,.31,1.16,.02],h:.0026,error:.0004,color:ORO,pesos:()=>[[B.cabeza,1]]})),
+ {n:'correa',g:'ropa',zona:'munecas',viste:'siempre',tipo:6,f:enBrazo(-1,correa),caja:cajaMuneca(-1),h:.0024,error:.0003,color:MAR,pesos:pesoBrazo(-1)},
+ {n:'reloj',g:'ropa',zona:'munecas',viste:'siempre',tipo:7,f:enBrazo(-1,esfera(.0165,.0325,.0415)),caja:cajaMuneca(-1),h:.0020,error:.0003,color:ORO,pesos:pesoBrazo(-1)},
+ {n:'esfera',g:'ropa',zona:'munecas',viste:'siempre',tipo:6,f:enBrazo(-1,esfera(.0128,.036,.0428)),caja:cajaMuneca(-1),h:.0018,error:.0003,color:0xfffbf0,pesos:pesoBrazo(-1)},
+ {n:'agujas',g:'ropa',zona:'munecas',viste:'siempre',tipo:6,f:enBrazo(-1,une(.001,hueso([.0428,-.3155,0],[.0428,-.3085,.0015],.0012),hueso([.0428,-.3155,0],[.0428,-.3185,.0055],.0012))),caja:cajaMuneca(-1),h:.0009,error:.0003,color:TINTA,pesos:pesoBrazo(-1)},
+ {n:'pulseraRoja',g:'ropa',zona:'munecas',viste:'siempre',tipo:0,f:enBrazo(1,cuerda(-.3205,.0030,.0030,.0040)),caja:cajaMuneca(1),h:.0022,error:.0003,color:ROJO,pesos:pesoBrazo(1),costo:2},
+ {n:'pulseraOro',g:'ropa',zona:'munecas',viste:'siempre',tipo:0,f:enBrazo(1,cuerda(-.3110,.0032,-.0026,.0043)),caja:cajaMuneca(1),h:.0022,error:.0003,color:ORO,pesos:pesoBrazo(1),costo:2}
 ]

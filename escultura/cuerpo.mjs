@@ -14,7 +14,7 @@ const orejaFuera=gira(huevo(0,0,0,.0155,.052,.0365),[.16,.42,-.10],[.262,-.048,-
 const concha=gira(huevo(.016,.004,.004,.0145,.031,.0195),[.16,.42,-.10],[.262,-.048,-.012])
 const helice=gira(tubo([[.006,-.022,.021],[.010,.004,.029],[.010,.032,.019],[.008,.043,-.004],[.004,.034,-.026],[.002,.008,-.033],[.002,-.018,-.026]],[.006,.0072,.0074,.0074,.007,.006,.004]),[.16,.42,-.10],[.262,-.048,-.012])
 const trago=gira(huevo(.009,-.006,.024,.007,.010,.006),[.16,.42,-.10],[.262,-.048,-.012])
-export const cuello=hueso([0,-.352,-.030],[0,-.165,-.018],.0635,.068)
+export const cuello=hueso([0,-.356,-.027],[0,-.190,-.018],.0545,.0675)
 const nuca=huevo(0,-.12,-.12,.15,.14,.10)
 // Sin orejas ni cuello: es también la superficie sobre la que se apoyan los ojos y la boca.
 export const rostro=(x,y,z)=>{
@@ -126,16 +126,16 @@ export {N}
 // Tono de cada punto, en gris de 0 a 1: cuánto se sonroja la piel.
 const roce=(x,y,z,s)=>0
 export const piezas=[
- {n:'cabeza',g:'piel',f:mueve(cabeza,...CABEZA),caja:[-.31,CABEZA[1]-.36,-.30,.31,CABEZA[1]+.31,.30],h:.0062,error:.00035,
+ {n:'cabeza',g:'piel',zona:'cuerpo',viste:'siempre',f:mueve(cabeza,...CABEZA),caja:[-.31,CABEZA[1]-.36,-.30,.31,CABEZA[1]+.31,.30],h:.0062,error:.00035,
   // El cráneo queda bajo el pelo: no hace falta malla fina ahí.
   tira:(X,Y,Z)=>{const y=Y-CABEZA[1];return y>.115&&Z<.17||Z<-.10&&y>-.09},
   pesos:pesoCabeza,dato:(X,Y,Z)=>[X,Y-CABEZA[1],Z,1]},
  ...[-1,1].flatMap(s=>[
-  {n:'brazo'+s,g:'piel',f:brazo(s),caja:s<0?[-.50,.46,-.075,-.13,.93,.085]:[.13,.46,-.075,.50,.93,.085],h:.0036,error:.00030,pesos:pesoBrazo(s),
+  {n:'brazo'+s,g:'piel',zona:'cuerpo',viste:'siempre',f:brazo(s),caja:s<0?[-.50,.46,-.075,-.13,.93,.085]:[.13,.46,-.075,.50,.93,.085],h:.0036,error:.00030,pesos:pesoBrazo(s),
    // El hombro va por dentro de la manga: no se malla.
    tira:(X,Y)=>-((s*X-HOMBRO[0])*sin(BRAZO)-(Y-HOMBRO[1])*cos(BRAZO))>-.052,
    dato:enBrazo(s,(x,y,z)=>[.75*camp(y+.194,.028)*paso(.005,-.03,z)+.55*paso(-W-.085,-W-.118,y)+.35*camp(y+W+.066,.012)*paso(0,.012,x),0,0,0])},
-  {n:'pierna'+s,g:'piel',f:pierna(s),caja:s<0?[-.21,.10,-.09,-.005,.53,.09]:[.005,.10,-.09,.21,.53,.09],h:.0068,error:.00035,pesos:pesoPierna(s),
+  {n:'pierna'+s,g:'piel',zona:'calzada',f:pierna(s),caja:s<0?[-.21,.10,-.09,-.005,.53,.09]:[.005,.10,-.09,.21,.53,.09],h:.0068,error:.00035,pesos:pesoPierna(s),
    tira:(X,Y,Z)=>Y>.475||Y<.175,
    dato:enPierna(s,(x,y,z)=>[.75*camp(y+.212,.030)*paso(.01,.045,z),0,0,0])}])
 ]
