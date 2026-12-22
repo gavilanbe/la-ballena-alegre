@@ -43,9 +43,11 @@ export function avanzarRemojo(q,dt,oir=()=>{}){
   const c=cancion(q),antes=q.p;q.p+=dt
   if(antes<entrada-.04&&q.p>=entrada-.04)oir('canta'+c.n)
   for(const [id,s] of [['resbala',c.escurre],['toque',c.toca],['caza',c.caza]])if(antes<s&&q.p>=s)oir(id)
+  // Mientras canta, el reloj de enjabonarse se adelanta casi hasta el aclarado.
+  if(q.p>entrada)q.t=max(q.t,h.aclara-.26)
   if(q.p>=c.fin){
    q.cantadas++
-   if(q.otra){q.verso++;q.p=entrada-.20;q.otra=false}else{q.p=0;q.t=max(q.t,h.aclara-.02)}
+   if(q.otra){q.verso++;q.p=1e-5;q.otra=false}else q.p=0
   }
  }else{
   const antes=q.t;q.t+=dt
@@ -105,7 +107,8 @@ export function medir(q){
  q.fase=(t-h.frota)*compas*tau
  q.aclara=pulso(t,h.aclara-.04,h.aclara+.26,h.sube-.34,h.sube-.06)
  q.limpio=e((t-h.aclara-.14)/.98)
- q.barre=t<h.aclara?0:((t-h.aclara)/.52)%1
+ // Dos pasadas hacia atrás; las manos vuelven a la frente por el aire.
+ {const u=t<h.aclara?0:((t-h.aclara)/.56)%1;q.barre=u<.64?e(u/.64):1-e((u-.64)/.36);q.regresa=u<.64?0:sin(PI*(u-.64)/.36)}
  // Recoger: la pastilla a su rejilla, los dos pomos y a sacudirse.
  q.deja=pulso(t,h.deja-.30,h.deja-.02,h.deja+.03,h.deja+.20)
  q.cierra=e((t-h.deja-.02)/.22)*(1-e((t-h.corta-.02)/.18))
@@ -122,7 +125,7 @@ export function medir(q){
  q.delta=DE_LADO;q.rueda=0
  for(const [t0,a,b,d] of vueltas)if(t>t0){const u=(t-t0)/d;q.delta=a+(b-a)*e(u);if(u<1)q.rueda=(b-a)*6*u*(1-u)/d}
  q.delta-=.92*q.coge
- q.foco=e(t/.80)*(1-e((t-h.fin+.80)/.80))
+ q.foco=e(t/.80)
  return q
 }
 // La huella de cada pie al girar en el sitio: uno abre, el otro cierra y el
@@ -197,9 +200,9 @@ export function mano(q,s,c){
  ve(e((t-h.frota+.16)/.26),P.x,P.y-.080,P.z-.016,-1.40,0,-s*(1.40+.18*g))
  // 6. Aclararse: de la frente hacia atrás, dos pasadas.
  if(t>h.aclara-.10){
-  const b=e(q.barre*1.35),k=e((t-h.aclara+.10)/.26)
+  const b=q.barre,k=e((t-h.aclara+.10)/.26),r=q.regresa
   P=c.cabeza(s*lerp(.140,.300,b),lerp(.105,.050,b),lerp(.290,-.020,b))
-  ve(k,P.x+s*.03*sin(PI*min(1,q.barre*1.2)),P.y-.080,P.z-.012,-1.36,0,-s*lerp(2.6,1.35,b))
+  ve(k,P.x+s*(.03*sin(PI*b)+.035*r),P.y-.080+.030*r,P.z-.012+.050*r,-1.36,0,-s*lerp(2.6,1.35,b))
  }
  lente(e((t-h.sube+.20)/.22),q.gafas)
  // 7. La pastilla a la rejilla y los dos pomos a la vez.

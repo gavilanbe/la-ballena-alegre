@@ -28,11 +28,13 @@ export function pedirPompa(q){
 export function avanzarLavado(q,dt,oir=()=>{}){
  const {h}=q
  // Con espuma suficiente, la pompa pedida empieza sin esperar al aclarado.
- if(!q.p&&q.otra&&q.t>=h.frota+.96&&!(q.pila&&q.t<h.suelta+.12)){q.p=1e-5;q.otra=false}
+ if(!q.p&&q.otra&&q.t>=h.frota+.96&&!(q.pila&&q.t<h.suelta+.34)){q.p=1e-5;q.otra=false}
  if(q.p){
   const antes=q.p;q.p+=dt
   for(const [id,s] of [['inspira',pompa.aire],['soplo',pompa.sopla],['suelta',pompa.suelta]])if(antes<s&&q.p>=s){oir(id);if(id==='suelta')q.pompas++}
-  if(q.p>=pompa.fin){if(q.otra){q.p=.24;q.otra=false}else{q.p=0;q.t=max(q.t,h.aclara-.02)}}
+  // Con las manos en el aro nadie ve que la friega se adelanta casi hasta el aclarado.
+  if(q.p>=pompa.sopla)q.t=max(q.t,h.aclara-.24)
+  if(q.p>=pompa.fin){q.p=q.otra?1e-5:0;q.otra=false}
  }else{
   const antes=q.t;q.t+=dt
   for(const [id,s] of q.sonidos)if(antes<s&&q.t>=s)oir(id)
@@ -85,7 +87,7 @@ export function medir(q){
  q.ojeada=q.pila?0:pulso(t,h.frota+.52,h.frota+.70,h.frota+1.04,h.frota+1.24)*(1-q.sube)
  q.vista=e((t-.02)/.26)*(1-e((t-h.sacude+.02)/.26))*(1-.9*q.ojeada)*(1-q.sube)
  q.nuca=e((t-.04)/.40)*(1-e((t-h.seca+.10)/.36))
- q.foco=e(t/.80)*(1-e((t-h.fin+.86)/.86))
+ q.foco=e(t/.80)
  return q
 }
 const lerp=(a,b,k)=>a+(b-a)*k

@@ -86,6 +86,8 @@ export function crearAseos(scene) {
     sombra(id,u,v,w,d,angle+a,h<1.14?.7:1,vuelo)
     walls.push([X+u*C-v*S,Z+u*S+v*C,w,d,A+angle+a,Y+h])
   }
+  // Un canto redondo no frena de frente: quien lo roza se desliza hacia el hueco.
+  function canto(x,z,r,h){wall(x,z,2*r,2*r,0,h);walls.at(-1).push(true)}
   // Un vértice guarda posición, tinte, acabado y la medida dentro de la pieza.
   // uv: cuatro números son un recorte del atlas de rótulos; dos, un valor fijo.
   function add(g,x,y,z,w,h,d,c,mat=0,a=0,tilt=0,roll=0,uv=null) {
@@ -400,7 +402,7 @@ export function crearAseos(scene) {
     wall(x,z+.13,.34,.30,0,1.03)
   }
   // Mampara de terrazo negro con la esquina redonda, la de la foto 121.
-  const biombo=(()=>{const q=new T.Shape(),a=.47,h=1.86,r=.24;q.moveTo(0,0);q.lineTo(a,0);q.lineTo(a,h-r);q.absarc(a-r,h-r,r,0,pi/2);q.lineTo(0,h);q.closePath()
+  const biombo=(()=>{const q=new T.Shape(),a=.38,h=1.86,r=.22;q.moveTo(0,0);q.lineTo(a,0);q.lineTo(a,h-r);q.absarc(a-r,h-r,r,0,pi/2);q.lineTo(0,h);q.closePath()
     const g=new T.ExtrudeGeometry(q,{depth:.036,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:1,curveSegments:8});g.deleteAttribute('normal');return g})()
   const gancho=unir([cajon(.052,.052,.007,.002,1),poner(0,0,.0035)],tubo([[0,-.008,.006],[0,-.012,.030],[0,-.002,.048],[0,.014,.052]],[.0055,.0055,.0045],{tramos:8,lados:8}))
   function shower(w,d){
@@ -416,15 +418,16 @@ export function crearAseos(scene) {
     b(.29,1.02,f+.052,.115,.006,.085,plata,CROMO);for(const k of [-1,1])b(.29+k*.055,1.034,f+.052,.005,.030,.085,plata,CROMO);b(.29,1.034,f+.094,.115,.005,.004,plata,CROMO)
     if(d>2.2){
       add(biombo,-w/2+.043,.0,z1+.010,1,1,1,'#b9beae',TERRAZO)
-      wall(-w/2+.043+.235,z1+.028,.47,.040,0,1.86)
+      for(let k=0;k<5;k++)canto(-w/2+.043+.360-.085*k,z1+.028,.020,1.86)
     }
-    // Banco para la ropa y dos perchas en la pared.
-    const u=w*.5-.043
+    // Banco para la ropa y dos perchas en la pared. Donde hay mampara van detrás de
+    // ella, del lado de la puerta: así se sale recto.
+    const honda=d>2.2,q=honda?-1:1,u=q*(w*.5-.043),l=honda?.44:.50,zb=honda?z1+.056+l/2:d-.52
     if(d>1.5){
-      b(u-.140,.46,d-.52,.28,.030,.50,'#f6efdc',LOZA);wall(u-.140,d-.52,.26,.50,0,.50)
-      for(const k of [-1,1])b(u-.110,.30,d-.52+k*.19,.20,.30,.030,'#cfc8b5',PINTURA)
+      b(u-q*.105,.46,zb,.21,.030,l,'#f6efdc',LOZA);wall(u-q*.095,zb,.19,l,0,.50)
+      for(const k of [-1,1])b(u-q*.080,.30,zb+k*(l/2-.06),.14,.30,.030,'#cfc8b5',PINTURA)
     }
-    for(const k of [-1,1])frame(u,d*.60+k*.11,pi/2,()=>add(gancho,0,1.62,0,1,1,1,plata,CROMO))
+    for(const k of [-1,1])frame(u,(honda?zb:d*.60)+k*.11,q*pi/2,()=>add(gancho,0,1.62,0,1,1,1,plata,CROMO))
   }
   const pomoPuerta=unir([torno([[.020,0],[.019,.004],[.010,.007],[.009,.020],[.017,.026],[.021,.034],[.018,.042],[0,.045]],14),poner(0,0,0,pi/2)])
   // Una hilera de cabinas. El marco amarillo corre entero por arriba, con el
@@ -446,7 +449,7 @@ export function crearAseos(scene) {
         b(left+s*(media+poste/2),1.118,depth,poste,2.060,.076,marco,PINTURA)
         b(left+s*(media+poste/2),.045,depth,poste+.008,.090,.084,'#a5a698')
       }
-      wall(left,depth,2*(media+poste),.094,0,2.2)
+      wall(left,depth,2*(media+poste)-.08,.094,0,2.2);for(const s of [-1,1])canto(left+s*(media+poste-.047),depth,.047,2.2)
       if(k===count)continue
       const x=left+step*.5
       const open=(k%3!==1)

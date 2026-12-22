@@ -2781,7 +2781,27 @@ function photoCam(dt){
  player.root.visible=mode===2||mode===3
  fov(mode===5&&orbit>radioLibreN5?Math.min(104,360/PI*Math.atan(Math.tan(lens*PI/360)*orbit/radioLibreN5)):lens)
 }
+// En los aseos la lente va derecha de seguir a Anahí al plano del gesto, y al revés:
+// mezclar los dos puntos de mira haría pasar el rayo por el marco de una puerta.
+const relevo={t:1,dura:1,toma:false,p:new T.Vector3(),q:new T.Quaternion(),fov:50,f:new T.Quaternion(),antes:{p:new T.Vector3(),q:new T.Quaternion(),fov:50}}
 function position(dt){
+ situar(dt)
+ const r=relevo,u=r.antes,toma=!!(active?.remojo||active?.lavado)&&!prefs.first
+ if(toma!==r.toma){
+  r.toma=toma;r.dura=toma?.86:.62
+  r.t=prefs.quieto||prefs.first||u.p.distanceToSquared(camera.position)>9?1:0
+  r.p.copy(u.p);r.q.copy(u.q);r.fov=u.fov
+ }
+ if(r.t<1){
+  r.t=Math.min(1,r.t+dt/r.dura)
+  const k=suave(r.t)
+  camera.position.lerpVectors(r.p,camera.position,k)
+  camera.quaternion.slerpQuaternions(r.q,r.f.copy(camera.quaternion),k)
+  fov(mix(r.fov,camera.fov,k));player.root.visible=true
+ }
+ u.p.copy(camera.position);u.q.copy(camera.quaternion);u.fov=camera.fov
+}
+function situar(dt){
  player.root.visible=true
  if(!started)return entrada.camara()
  extras.parks.despejar(null)
@@ -2909,10 +2929,10 @@ function position(dt){
   Object.assign(v,active.trago?planoFuente(active.trago,camera.aspect,active.costado):active.remojo?planoRemojo(active.remojo,camera.aspect,prefs.quieto):active.barco?planoBarco(active.barco,camera.aspect,prefs.quieto):planoLavado(active.lavado,camera.aspect,prefs.quieto))
   // Con poco movimiento, o al venir de primera persona, se corta al plano.
   // La cadena se ve desde la pared, al otro lado de ella: ahí se corta siempre.
-  const corte=prefs.quieto||prefs.first||!!active.barco,k=corte?+(plano.foco>.02):plano.foco
+  const corte=prefs.quieto||prefs.first||!active.trago,k=corte?+(plano.foco>0):plano.foco
   v.corta=!!active.barco
   v.libre=active.libre?v.corta?0:mix(v.libre,0,1-exp(-dt*7)):1;v.peso=k*v.libre
- }else v.peso=prefs.quieto||v.corta||v.peso<.004?0:v.peso*exp(-dt*6)
+ }else v.peso=prefs.quieto||v.corta||relevo.toma||v.peso<.004?0:v.peso*exp(-dt*6)
  const bebiendo=first?0:v.peso
  if(bebiendo){
   heading=angle(heading,v.rumbo,bebiendo);up=mix(up,v.alto,bebiendo);largo=mix(largo,v.largo,bebiendo)
