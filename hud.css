@@ -14,10 +14,10 @@ kbd{display:inline-grid;place-items:center;min-width:1.62em;height:1.62em;paddin
 /* Bastidor amarillo y placa blanca */
 #top,#acciones>div{display:flex;gap:5px;padding:5px;border-radius:10px;background:var(--amarillo);box-shadow:inset 0 1.5px 0 #ffeb85,0 3px 0 var(--canto),var(--alza)}
 #top button,#act,#otra{--chapa:#fdfcf5;color:var(--negro);background:var(--chapa);border-radius:6px;box-shadow:var(--relieve)}
-#goal>i,#timbre,#montar,#verCesta,#salirRuta,#crono,#pistaAmigo,#premio,#jugarParque,#otroParque,#cancelarTrayecto{--chapa:#fdfcf5;color:var(--negro);background:var(--chapa) padding-box;border:5px solid var(--amarillo);border-radius:10px;box-shadow:var(--relieve),0 3px 0 var(--canto),var(--alza)}
+#goal>i,#timbre,#montar,#pierna,#verCesta,#salirRuta,#crono,#pistaAmigo,#premio,#jugarParque,#otroParque,#cancelarTrayecto{--chapa:#fdfcf5;color:var(--negro);background:var(--chapa) padding-box;border:5px solid var(--amarillo);border-radius:10px;box-shadow:var(--relieve),0 3px 0 var(--canto),var(--alza)}
 #top button,#controls button{transition:background-color .12s,color .12s,translate .12s,scale .12s}
 @media(hover:hover){
- #top button:hover,#act:hover,#otra:hover,#timbre:hover,#montar:hover,#verCesta:hover,#salirRuta:hover,#pistaAmigo:hover,#jugarParque:hover,#otroParque:hover,#cancelarTrayecto:hover{--chapa:var(--azul);color:#fff;filter:none}
+ #top button:hover,#act:hover,#otra:hover,#timbre:hover,#montar:hover,#pierna:hover,#verCesta:hover,#salirRuta:hover,#pistaAmigo:hover,#jugarParque:hover,#otroParque:hover,#cancelarTrayecto:hover{--chapa:var(--azul);color:#fff;filter:none}
  #top button:hover kbd,#controls button:hover kbd{background:var(--amarillo);color:var(--negro)}
 }
 #top button:active,#controls button:active{translate:0 2px;filter:none}
@@ -90,9 +90,11 @@ kbd{display:inline-grid;place-items:center;min-width:1.62em;height:1.62em;paddin
 
 /* Bici: la señal de velocidad lleva en el aro el impulso que queda */
 #ciclos{position:absolute;right:var(--borde-x);bottom:var(--bajo);display:flex;align-items:flex-end;gap:9px}
-#ciclos.guardada #timbre,#ciclos.guardada #montar{display:none}
-#timbre,#montar{position:relative;width:60px;height:60px;padding:6px}
-#timbre kbd,#montar kbd,#top kbd{position:absolute;right:-6px;bottom:-8px;z-index:1;font-size:11.5px;box-shadow:0 0 0 2px #fdfcf5}
+#ciclos.guardada #timbre,#ciclos.guardada #montar,#ciclos.guardada #pierna{display:none}
+#timbre,#montar,#pierna{position:relative;width:60px;height:60px;padding:6px}
+#pierna{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pierna[aria-pressed=true]{--chapa:var(--azul);color:#fff}
+#timbre kbd,#montar kbd,#pierna kbd,#top kbd{position:absolute;right:-6px;bottom:-8px;z-index:1;font-size:11.5px;box-shadow:0 0 0 2px #fdfcf5}
 .tocaN5 #timbre{--chapa:var(--azul);color:#fff;animation:llama 1s ease-in-out infinite}
 @keyframes llama{40%{scale:1.09;rotate:-4deg}60%{scale:1.09;rotate:4deg}}
 #energia{position:relative;width:88px;height:88px;display:grid;place-content:center;justify-items:center;color:var(--negro);filter:drop-shadow(0 6px 8px #0a1a2b40)}
@@ -186,7 +188,7 @@ body:not(.playing) #top,body.shooting #top{display:none}
 .mobile #act{padding:0 15px 1px 9px;max-width:calc(100vw - 2*var(--orilla) - 76px)}
 .mobile #acciones{left:auto;right:var(--orilla);bottom:calc(var(--suelo) + 102px);transform:none;align-items:flex-end}
 .mobile #ciclos{right:calc(var(--orilla) + 88px);bottom:calc(var(--suelo) + 8px);gap:7px}
-.mobile #timbre,.mobile #montar{width:56px;height:56px;padding:5px}
+.mobile #timbre,.mobile #montar,.mobile #pierna{width:56px;height:56px;padding:5px}
 .mobile.enMarcha #montar{display:none}
 .mobile #energia{position:fixed;left:var(--orilla);bottom:calc(var(--suelo) + var(--mando) + 13px);width:66px;height:66px}
 .mobile #energia b{font-size:25px}
@@ -239,7 +241,7 @@ body:not(.playing) #top,body.shooting #top{display:none}
 .b-libre.playing:not(.corriendo):not(.shooting) :is(#goal,#helpkeys,#pistaAmigo,#cam,#more,.corner,#puntos,#premio,#energia,#fase,#stats,#efecto,#toast:not(.dialogo)){display:none!important}
 .b-libre.playing:not(.corriendo) #despejar{display:inline-flex}
 .b-libre.playing #top{opacity:.72}
-.corriendo :is(#ciclos #timbre,#ciclos #montar,#location,#top,#contador){display:none}
+.corriendo :is(#ciclos #timbre,#ciclos #pierna,#ciclos #montar,#location,#top,#contador){display:none}
 .corriendo #mini{pointer-events:none;border-radius:9px;padding-top:4px}
 .corriendo #mini canvas{border-radius:5px}
 .enSuper #controls :is(#goal,#helpkeys,#pistaAmigo){display:none!important}

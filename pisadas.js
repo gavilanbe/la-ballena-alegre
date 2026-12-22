@@ -569,5 +569,7 @@ export function crearPisadas(scene){
     return 'duro'
   }
   tick.ocultar=ocultar
+  // Agujas que saltan al arrastrar el pie.
+  tick.soltar=(x,z,a,k)=>loose(x,z,a+PI,1,PINE,k)
   return tick
 }

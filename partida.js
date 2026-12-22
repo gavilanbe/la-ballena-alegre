@@ -3,6 +3,7 @@ const validar=b=>{if(!b)throw Error('Datos incompatibles')}
 import {leerMontaje} from './partitura.js'
 import {leerCompra} from './surtido.js'
 import {leerFila} from './historias.js'
+import {leerCabanas} from './cabana.js'
 export function leerCopia(texto,{hallazgos,tasks,rutas,places}){
  const doc=JSON.parse(texto)
  validar(doc?.juego==='La última verbena'&&doc.version===1&&doc.aventura)
@@ -41,6 +42,7 @@ export function leerCopia(texto,{hallazgos,tasks,rutas,places}){
  if(origen.carrete)a.carrete=unicos(origen.carrete,i=>Number.isInteger(i)&&i>=0&&i<6)
  const valido=q=>q&&Number.isInteger(q.sonidos)&&q.sonidos>=0&&q.sonidos<=a.sonidos.length
  if(origen.compra)a.compra=leerCompra(origen.compra)
+ const cabanas=leerCabanas(origen.cabanas);if(cabanas)a.cabanas=cabanas
  const {picnic,colada}=origen
  if(valido(picnic)&&[1,2,3].includes(picnic.fase))a.picnic={fase:picnic.fase,sonidos:picnic.sonidos}
  if(valido(colada))a.colada={sonidos:colada.sonidos,recogida:colada.recogida===true,seca:colada.seca===true}

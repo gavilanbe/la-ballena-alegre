@@ -57,7 +57,7 @@ function trazar(){
   e+=.22*max(0,orilla[k])*rampa(.1,.8,c)
   // En la calzada queda la que cae; el borde lo dibuja la distancia, sin escalones.
   e*=.05+.95*rampa(-.85,.35,calle[k]+.5*(m-.5))
-  mapa[k]=round(255*clip(e*.62))
+  mapa[k]=round(255*clip(e*.80))
  }
  return mapa
 }

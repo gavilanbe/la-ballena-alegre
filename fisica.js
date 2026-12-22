@@ -23,7 +23,9 @@ export function add(x,z,w,d,a=0,h=4,round=false){
  for(let i=floor((x-r)/10);i<=floor((x+r)/10);i++)for(let j=floor((z-r)/10);j<=floor((z+r)/10);j++){
  let k=i+j*1024;if(!bins.has(k))bins.set(k,[]);bins.get(k).push(body)
  }
+ return body
 }
+export function quitar(body){for(const l of bins.values()){const i=l.indexOf(body);if(i>=0)l.splice(i,1)}}
 function tree(x,z,r,h=8){add(x,z,2*r,2*r,0,h,true)}
 function wall(x,z,X,Z,h,w=.075){add((X+x)/2,(Z+z)/2,hypot(X-x,Z-z),w,Math.atan2(Z-z,X-x),h)}
 for(let [x,z,r] of forest)tree(x,z,.11+.028*r)

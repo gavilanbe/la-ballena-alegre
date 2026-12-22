@@ -114,7 +114,7 @@ export function* montarMundo(renderer,scene,camera,eco){
  const viento={value:0}
  // El campo guarda lo que Anahí ha movido a su alrededor (pinaza.js).
  const vacio=new T.DataTexture(new Uint8Array(4),1,1);vacio.needsUpdate=true
- const pinar=scene.userData.pinar={pino:{value:pin},manto:{value:mapaPinaza()},campo:{value:vacio},centroCampo:{value:new T.Vector3()}}
+ const pinar=scene.userData.pinar={pino:{value:pin},manto:{value:mapaPinaza()},campo:{value:vacio},centroCampo:{value:new T.Vector3()},under:{value:ao},ruido}
  scene.userData.sombraSuelo=ao
  scene.userData.pasos={uLocalSun:{value:0},uLocalMatrix:{value:new T.Matrix4()},uLocalDepth:{value:null}}
  mat.onBeforeCompile=function(shader){
@@ -305,7 +305,7 @@ export function* montarMundo(renderer,scene,camera,eco){
     // Donde clarea quedan agujas sueltas; donde hay grueso no se ve la tierra.
     float cubre=smoothstep(.0,.034,capa+.016*junta*step(.0015,capa));
     float suelta=smoothstep(1.02-1.25*cubre,1.2-1.25*cubre,aguja.a+.24);
-    vec3 paja=aguja.rgb*(1.+.42*t1+.3*t2)*mix(vec3(1.),vec3(1.12,1.05,.93),smoothstep(-.1,.3,dry));
+    vec3 paja=aguja.rgb*(1.+.42*t1+.3*t2)*mix(vec3(1.07,1.,.86),vec3(1.19,1.05,.8),smoothstep(-.1,.3,dry));
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.14,.077),.62*cubre*smoothstep(.02,.05,capa));
     diffuseColor.rgb=mix(diffuseColor.rgb,paja,suelta);
     lum=mix(lum,1.+.55*(lum-1.),suelta);

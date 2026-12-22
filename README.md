@@ -20,6 +20,14 @@ Hay cinco fuentes de hierro. Acércate a una y pulsa **E** o toca **Beber de la 
 
 La columna, la bandeja y el dado de N5 siguen la [foto 190](https://www.flickr.com/photos/oele/387190498/). Las losas y el giro de las demás parten de las fotos [108](https://www.flickr.com/photos/oele/387182681/), [84](https://www.flickr.com/photos/oele/387180455/) y [157](https://www.flickr.com/photos/oele/387187647/). Las medidas son aproximadas y el sitio exacto de las de Poniente, Levante y los bungalós es una estimación. Pruebas con `npm run fuente`.
 
+## El suelo y la pinaza
+
+`suelo.js` dibuja los materiales (árido del asfalto, grava, acículas) y calcula un mapa de grosor de pinaza a medio metro: crece bajo las copas de `forest`, clarea en las calles y se amontona en sus orillas. El sombreado del terreno en `mundo.js` y los pies de Anahí leen ese mismo mapa.
+
+`pinaza.js` lleva el grosor alrededor de Anahí en celdas de 10 cm. Mantener **X** (o el botón de la pierna) empuja lo que encuentra el pie, el montón se desmorona al pasar de su talud y la cantidad se conserva. Los surcos duran la visita.
+
+`cabana.js` levanta hasta tres cabañas donde la capa es gruesa y caben los palos. Se cubren con la pinaza que se arrastra contra ellos, se puede entrar y quedan en la partida (`cabanas`). Prueba: `npm run pinaza`.
+
 ## El arbolado
 
 Los pinos piñoneros se han rehecho a partir de las fotos de 2005. Tienen el tronco torcido y abierto en ramas, muñones secos, corteza de placas y una copa en cúpula hecha de borlas de acículas. Hay seis modelos de pino, dos árboles de hoja ancha y un sauce.

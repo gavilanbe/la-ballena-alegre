@@ -1080,6 +1080,8 @@ export function crearPersonaje() {
     conReloj.arm.position.y+=A.hombro;pulsera.arm.position.y+=A.hombro;
     hip.position.y=lerp(.519+.002*breath-.004*A.espera,A.baja,active)-.108*shock-.026*spring-.049*brake-.144*collect+.124*bounce-.042*windup+.017*shoot;
     hip.position.y-=.1225-talon+(trajePuesto?.009*active:0);
+    // Con la pierna estirada baja la cadera y carga el peso en la izquierda.
+    const arr=state.arrastre?.peso||0;hip.position.y-=.075*arr;hip.position.x+=.030*arr;
     hip.position.y+=E.hunde+.050*E.talones+.012*E.estira;
     hip.position.y+=-.059*flex-.031*active*(1-arranque)+(.046+(trajePuesto?.041:0))*alcance;
     // Preparar el descenso antes de cruzar el borde de una acera.
@@ -1386,6 +1388,11 @@ export function crearPersonaje() {
       }
       if(bar){const v=pieBarco(bar,s);xx+=v.x*bota;zz+=v.z*bota;pitch+=v.giro*bota;alzaPie+=v.alza*bota;}
       if(trans.peso>.5)limb.pin=null;
+      if(arr>0&&s<0){
+        const o=state.arrastre;
+        xx=lerp(xx,-.125,arr);zz=lerp(zz,o.z,arr);pitch=lerp(pitch,-.10,arr);pie.lift*=1-arr;alzaPie+=o.alza*arr;giroPie-=.62*arr;
+        limb.pin=null;
+      }
       // Rodar alrededor del punto de contacto después de colocar el pie.
       // La pierna que descansa levanta el talón y se queda sobre los dedos.
       const suelta=max(0,-s*A.peso)*A.espera*ease((restTime-.62)/.55);
@@ -1409,7 +1416,7 @@ export function crearPersonaje() {
         if(edge>.024&&edge<.224)level=max(level,edge*ease((v-.25)/.38));
       }
       limb.level=planted&&(level>.023||Math.abs(level)<.021)?level:damp(limb.level||0,level,33);
-      if(pie.contacto||heelStrike&&motion>.48&&speed>.32&&trans.modo!=='toque'&&trans.modo!=='giro'&&trans.modo!=='freno')contact={x:targetX-d*rueda*active,y:pos.y+limb.level,z:targetZ-c*rueda*active,side:s,angle:a};
+      if(!(arr>.5&&s<0)&&(pie.contacto||heelStrike&&motion>.48&&speed>.32&&trans.modo!=='toque'&&trans.modo!=='giro'&&trans.modo!=='freno'))contact={x:targetX-d*rueda*active,y:pos.y+limb.level,z:targetZ-c*rueda*active,side:s,angle:a};
       // Dos segmentos de 21,8 y 18,8 cm. El centro del tobillo sube al
       // girar la suela sobre el talón o la puntera.
       // El rodamiento se mide desde la suela apoyada en la pendiente.
@@ -1557,7 +1564,7 @@ export function crearPersonaje() {
       // debe girar sobre el suelo al desplazar la cadera lateralmente.
       const plano=max(active,trans.peso,A.espera);
       if(plano>.001&&libre>.001){
-        const pieYaw=s*(.09-.025*active+.15*suelta)+pie.giro+(limb.pin?signed(delta(limb.pin.a-a))*.42:0);
+        const pieYaw=s*(.09-.025*active+.15*suelta)+pie.giro-(s<0?.62*arr:0)+(limb.pin?signed(delta(limb.pin.a-a))*.42:0);
         const transversal=Math.atan(state.peralte||0);
         planoPie.set(pitch,pieYaw,transversal,'YXZ');
         pieMundo.setFromEuler(planoPie);
