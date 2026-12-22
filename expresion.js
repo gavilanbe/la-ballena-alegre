@@ -259,10 +259,11 @@ export function crearExpresion(cabeza,anahi=false){
   const saluda=saludo*(1-conversacion)
   const respuesta=voz?.acento||0
   const entreCierra=.75*(voz?.pausa||0)+.17*nostalgia
-  const gozo=limitar(.45*baile+.24*bote+.93*saluda+.88*muelle+.91*tobogan+.51*vuelo+.54*tiro+.39*ducha+
+  const {trago,sed}=estado
+  const gozo=limitar(.78*(trago?max(trago.alivio,.62*trago.oye)*sed:0)+.45*baile+.24*bote+.93*saluda+.88*muelle+.91*tobogan+.51*vuelo+.54*tiro+.39*ducha+
       .49*(estado.comparte||0)+.326*amistad+.163*curiosidad+.5*orgullo+.096*nostalgia+.261*(voz?.final||0)+
       (risita?1:guino?.81:pose==='sonrisa'?(anahi?.87:.56):0))
-  const beber=accion==='water'||accion==='drink'?pulso(reloj,.56,.783,1.44,1.714)*bebe:0
+  const beber=trago?trago.boca*sed:accion==='drink'?pulso(reloj,.56,.783,1.44,1.714)*bebe:0
   const helado=accion==='ice'?(pulso(reloj,.47,.692,.851,1.005)+pulso(reloj,1.246,1.44,1.61,1.81))*bebe:0
   const bocado=pulso(reloj,.84,1.099,1.272,1.412)*come
   const masticar=come*pulso(reloj,1.37,1.49,2.01,2.24)
@@ -293,7 +294,7 @@ export function crearExpresion(cabeza,anahi=false){
   }
   const deriva=quieta*(1-conversacion)*(retrato||mirando?0:1)
   rapidoX=interp(rapidoX,.012*max(-1,min(1,.84*orienta+.148*gira+.75*mirada*deriva)),51)
-  rapidoY=interp(rapidoY,max(-.009,min(.009,.005*miraY*deriva-.02*cabeceo-.035*(estado.adelanto||0)-.003*nostalgia+.003*trepa-.0073*come-.004*bebe-.002*equilibrio)),34)
+  rapidoY=interp(rapidoY,max(-.009,min(.009,.005*miraY*deriva-.02*cabeceo-.035*(estado.adelanto||0)-.003*nostalgia+.003*trepa-.0073*come-.004*bebe-.002*equilibrio-(trago?.009*trago.vista*sed:0))),34)
   if(tiempo>=siguiente){
    parpadeo=0
    if(!segundo&&sin(t*3.18)>.66){segundo=1;siguiente=tiempo+.256}
@@ -301,7 +302,7 @@ export function crearExpresion(cabeza,anahi=false){
   }
   const blink=retrato?0:pulso(parpadeo,0,.059,.081,.178)
   parpadeo+=dt
-  const cerrar=max(.911*frio,.213*atencion+.164*orgullo,blink,.81*choque,.86*ducha,.135*gozo+.063*esfuerzo+.045*sin(t*1.38)*quieta,entreCierra)
+  const cerrar=max(trago?sed*max(.97*trago.ojos,.55*trago.alivio,.8*trago.seca,.96*trago.oye):0,.911*frio,.213*atencion+.164*orgullo,blink,.81*choque,.86*ducha,.135*gozo+.063*esfuerzo+.045*sin(t*1.38)*quieta,entreCierra)
   for(const l of lados){
    const gui=guino&&l.s===1?suave(estado.fotoTiempo/.196):foto&&l.s===1?foto:0
    const foco=max(cerrar,gui,risita?.99*suave(estado.fotoTiempo/.206):0)

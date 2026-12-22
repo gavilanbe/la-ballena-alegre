@@ -6,6 +6,7 @@
     "pistas": "npm run dev && node prueba-pistas.cjs && node prueba-pistas.cjs --tactil",
     "llegada": "npm run dev && node prueba-llegada.cjs",
     "interfaces": "npm run dev && node prueba-interfaces.cjs && node prueba-interfaces.cjs --tactil",
+    "fuente": "npm run dev && node prueba-fuente.cjs && node prueba-fuente.cjs --tactil",
     "bar": "npm run dev && node prueba-bar.cjs && node prueba-bar.cjs --tactil",
     "trasera": "npm run dev && node prueba-trasera.cjs && node prueba-trasera.cjs --tactil",
     "acampada": "npm run dev && node prueba-acampada.cjs && node prueba-acampada.cjs --tactil",

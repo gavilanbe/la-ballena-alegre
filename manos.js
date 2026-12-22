@@ -51,6 +51,18 @@ export function gesto({ball},tipo,s){
   b(0,-.002,.025,.044,.018,.038)
   for(let j=0;j<4;j++)b((j-1.5)*.02,.005,.072-.005*Math.abs(j-1),.012,.011,.031,-.23)
   b(-.037,.012,.04,.017,.016,.026,-.32,-.53)
+ }else if(tipo==='cuenco'){
+  // Palma hacia arriba. El meñique queda en el centro, más bajo, y el
+  // pulgar por fuera: las dos manos juntas forman un cuenco.
+  b(0,-.004,.004,.035,.021,.024)
+  b(.003,-.011,.036,.043,.016,.041,-.09,0,.31)
+  for(let j=0;j<4;j++){
+   const x=.036-.0212*j,y=-.008+.30*x,d=.004*Math.abs(j-1.3)
+   b(x,y+.002,.078-d,.0118,.0108,.026,-.27)
+   b(x*.96,y+.0175,.109-d*1.6,.0108,.0102,.020,-.82)
+  }
+  b(.046,.012,.041,.0145,.0145,.027,-.30,-.14)
+  b(.046,.026,.068,.0122,.0122,.019,-.52,-.34)
  }
 }
 export function moneda({cyl,ball}){

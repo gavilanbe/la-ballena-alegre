@@ -16,6 +16,7 @@ import {mesasAzules,haySilla,palmaBar} from './terraza-poniente.js'
 import {crearAmbiente,sombrillas} from './ambiente.js'
 import {superficieDeportiva} from './superficies-deportes.js'
 import {crearTorre} from './torre.js'
+import {fuentes,enFuente} from './fuente.js'
 const V=T.Vector3, col=s=>new T.Color(s)
 function ambientMap(){
  const cv=document.createElement('canvas'),c=cv.getContext('2d')
@@ -58,7 +59,8 @@ function ambientMap(){
   for(let s of [-1,1]){shade(x+.84*s,z,.34,.34,0,.8);shade(x,z+.75*s,.34,.34,0,.8)}
  }
  shade(580.01,328.02,7.77,1.36,-.08,.91)
- for(let [x,z,w] of [[247.45,243.5,.9],[250.2,242,2],[249.5,240.7,2],[248.8,239,2],...callesN.map(({placa})=>[placa.x,placa.z,.31]),[placaD.x,placaD.z,.28],[300.4,397.2,.98],[150.7,407.55,.98],[188.5,158.3,5]])shade(x,z,w,w)
+ for(let [x,z,w] of [[250.2,242,2],[249.5,240.7,2],[248.8,239,2],...callesN.map(({placa})=>[placa.x,placa.z,.31]),[placaD.x,placaD.z,.28],[188.5,158.3,5]])shade(x,z,w,w)
+ for(const f of fuentes){const q=enFuente(f,0,0,.09);shade(q.x,q.z,.66,.84,f.a,.9);if(!f.losa)shade(q.x,q.z,.5,.66,f.a,.8)}
  // El canal verde codifica la sección del firme. El rojo conserva la
  // oclusión original, incluso bajo las copas. Los cruces son continuos.
  c.save();c.globalCompositeOperation='multiply';c.lineJoin='round';c.lineCap='round'
@@ -119,7 +121,8 @@ export function* montarMundo(renderer,scene,camera,eco){
  const textura=scene.userData.granoJulio=trama(),ruido={value:tablaGrano()},sol={value:new T.Vector2()}
  const hora=scene.userData.tardeJulio={value:0}
  const temporal=scene.userData.horaToldo={value:0}
- const viento={value:0},humedad=scene.userData.humedad={value:0}
+ const viento={value:0}
+ scene.userData.sombraSuelo=ao
  scene.userData.pasos={uLocalSun:{value:0},uLocalMatrix:{value:new T.Matrix4()},uLocalDepth:{value:null}}
  mat.onBeforeCompile=function(shader){
  filtro.aplicar(shader)
@@ -132,7 +135,7 @@ export function* montarMundo(renderer,scene,camera,eco){
    transformed+=(despl*mat3(instanceMatrix))/(s*s+.000001);
  }`)
 
- Object.assign(shader.uniforms,scene.userData.pasos,{viento,humedad})
+ Object.assign(shader.uniforms,scene.userData.pasos,{viento})
  shader.uniforms.trama=textura;shader.uniforms.ruido=ruido
  shader.uniforms.under={value:ao};shader.uniforms.pino={value:pin}
  shader.vertexShader=vientoGLSL+`uniform float viento; varying vec3 localPos;
@@ -167,7 +170,7 @@ export function* montarMundo(renderer,scene,camera,eco){
  #ifdef RASANTE
  varying float materialY;
  #endif
- uniform sampler2D under,pino,trama,ruido; uniform float humedad,viento;
+ uniform sampler2D under,pino,trama,ruido; uniform float viento;
  float hash2(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
  float grain(vec2 p){vec2 b=floor(p),u=fract(p);u=u*u*(3.0-2.0*u);return textureLod(ruido,(b+u+.5)*(1./1024.),0.).r-.5;}
  `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -186,22 +189,6 @@ export function* montarMundo(renderer,scene,camera,eco){
  vec2 tarima=mat2(.51910,-.85471,.85471,.51910)*(punto.xz-vec2(221.4,405.44));
  bool trasera=punto.y<1.25&&abs(tarima.x-1.94)<2.06&&abs(tarima.y-3.57)<.94;
  if(punto.y<.19&&!trasera){
-  if(distance(vec2(247.45,243.52),punto.xz)<1.17&&punto.y>.109&&punto.y<.121){
-    vec2 grid=punto.xz*4.86;vec2 q=floor(grid);float first=30.,second=30.;
-    for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
-      vec2 b=q+vec2(float(i),float(j));
-      float dist=length(b+vec2(hash2(b),hash2(b+32.))-grid);
-      if(dist<first){second=first;first=dist;}else if(dist<second)second=dist;
-    }
-    lum*=mix(.53,1.,smoothstep(.017,.068,second-first));
-    vec2 dif=punto.xz-vec2(247.325,243.814);
-    float h=length(dif*vec2(.91,1.14))-.17*t3-.16*t2;
-    float isla=1.-smoothstep(.296,.472+.317*humedad,h);
-    lum*=mix(.58,1.,smoothstep(.19,.89,h));
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.215,.149),isla*(.56+.31*humedad));
-    diffuseColor.rgb+=isla*humedad*vec3(.05,.074,.091)*smoothstep(.71,.95,sin(h*37.-viento*8.15));
-    lum*=mix(.78,1.,smoothstep(.0,.051,abs(punto.z-244.1-.08*(punto.x-246.5))));
-  }
   vec3 mapa=texture2D(under,punto.xz/640.).rgb;
   float occlusion=mapa.r;
   float orilla=clamp(mapa.g/max(.006,mapa.r),0.,1.);

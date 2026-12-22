@@ -1,4 +1,5 @@
 import {forest,shoreline} from './model.js'
+import {fuentes as puntos} from './fuente.js'
 
 // Síntesis mono a 24 kHz. Guardamos el material seco, no una grabación
 // de la mezcla. Cada reproducción tiene su tiempo, distancia y orientación.
@@ -265,7 +266,7 @@ export function muestra(ctx,nombre,ciclo){
 }
 
 // Fuentes sonoras estables en el mismo sistema de coordenadas que el mapa.
-const fuentes=[[247.45,243.35],[300.4,397.2],[150.7,407.55],[401.5,434.5],[545.1,409.86]]
+const fuentes=puntos.map(f=>[f.x,f.z])
 const mesas=[[268,391],[280.4,376],[578.6,329]]
 const vasos=[[242,420.5],[253,422],[262.5,421.55],[272,421],[296,421.6],[311,424],[323,421],[326,433],[309,440]]
 const salidas=[[290.5,422],[309,440.34]]
@@ -498,16 +499,17 @@ export function crearPaisaje(ctx,salida){
   plano('lamina','vaso',.0213*patio*agua.frente,agua.pan*.742,.954)
   plano('rebose','vaso',.0145*patio,-.61*agua.pan,1.136)
   plano('tobogan','chorro',.0253*cascada*salto.frente,salto.pan,salto.x>300?.854:1.08)
-  plano('murmullo','fuente',.0168*caudal*fuente.frente,.94*lado(fuente.x-x,fuente.z-z,1.05),1.06)
+  // Cerrada, la fuente solo gotea (chorro.js). Abierta suena a chapa cuando
+  // el chorro da en la rejilla y más apagada cuando cae en las manos.
+  const corre=(estado.cano?.caudal||0)*caudal*fuente.frente,chapa=estado.cano?.rejilla||0,ladoCano=.94*lado(fuente.x-x,fuente.z-z,1.05)
+  plano('murmullo','fuente',(.046+.030*chapa)*corre,ladoCano,.94+.25*chapa)
+  plano('rejilla','chorro',.021*chapa*corre,ladoCano,1.31)
   if(nada){
    plano('nadoI','vaso',.0174,-.511,.681)
    plano('nadoD','vaso',.0168,.545,.791)
   }
   if(listo('agua',patio>.15,2.79,6.27)){
    detalle('salpicadura',agua.x+r(-4.2,4.2),agua.z+r(-2,2),.12,r(.691,1.188),r(.053,.081),32,r(.256,.997))
-  }
-  if(listo('gota',caudal>.142,1.48,4.67)){
-   detalle('gota',fuente.x,fuente.z,.714,r(.791,1.47),r(.034,.052),10,.324)
   }
   const cocina=grupo==='bar'||grupo==='comedor'||grupo==='autoservicio'
   const retrete=grupo.startsWith('wc')

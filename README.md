@@ -16,6 +16,10 @@ Un campista recuerda varias pistas juntas a la derecha del tenis. El vuelo de ju
 
 Desde N5, pasa la fuente y sigue el asfalto. Encontrarás la ventanilla de **PIZZAS**, el tablón de **Animación** y la puerta de **Recepción** en ese orden. En el tablón puedes elegir una actividad para localizarla en el plano.
 
+Hay cinco fuentes de hierro. Acércate a una y pulsa **E** o toca **Beber de la fuente**. Anahí aprieta el botón, junta las manos bajo el caño y bebe. Pulsa otra vez para tomar **Otro trago**. Si echas a andar, el grifo se cierra solo.
+
+La columna, la bandeja y el dado de N5 siguen la [foto 190](https://www.flickr.com/photos/oele/387190498/). Las losas y el giro de las demás parten de las fotos [108](https://www.flickr.com/photos/oele/387182681/), [84](https://www.flickr.com/photos/oele/387180455/) y [157](https://www.flickr.com/photos/oele/387187647/). Las medidas son aproximadas y el sitio exacto de las de Poniente, Levante y los bungalós es una estimación. Pruebas con `npm run fuente`.
+
 ## Rumbo al camping · 6.38.0
 
 Anahí recibe a los viajeros junto a la torre y la tablilla de N5. La furgoneta avanza a medida que se prepara el juego. La postal se cierra al dibujarse la primera escena y respeta la opción de reducir movimiento.

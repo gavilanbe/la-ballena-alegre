@@ -25,9 +25,9 @@ const respuestas={
 }
 const tabla=new Float32Array(2048)
 for(let i=0;i<2048;i++)tabla[i]=sin(i*PI/1024)
-export function cantar(id,modo,L,R,sr){
+export function cantar(id,modo,L,R,sr,notas=respuestas[id]?.[modo%4]??gestos[modo%4]){
  const [base,escala,nasal,aire]=perfiles[id]
- for(const [t,d,a,b,m,n] of respuestas[id]?.[modo%4]??gestos[modo%4]){
+ for(const [t,d,a,b,m,n] of notas){
   const inicio=round(t*sr),dur=round(d*sr)
   let fase=0
   // Actualizar los coeficientes cada milisegundo. Eliminar parciales por

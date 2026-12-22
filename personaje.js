@@ -14,6 +14,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 // Anahí. Cada volumen conserva sus colores locales al moverse con el esqueleto.
 const mat = new T.MeshStandardMaterial({vertexColors:true, roughness:.88});
 import {rebote} from './luz-personas.js'
+import {enFuente,medidas} from './fuente.js'
 mat.onBeforeCompile=rebote;
 const pi=Math.PI, {sin,cos,min,max}=Math;
 const ivory=0xfff1ce, gold=0xffbf3d, red=0xff553e, teal=0x16b8b2, sea=0x006777,
@@ -465,17 +466,6 @@ function bebida({box,ball,wire,cyl}){
   wire(ivory,.006,[[.027,.069,.009],[.027,.119,.009],[.03,.132,-.003],[.044,.144,-.088]],8);
   for(let j=0;j<2;j++)cyl(red,.027,.087+j*.018,.009,.0063,.0063,.007,1,0,0,0,8);
 }
-function botellin({cyl,profile,ball}){
-  profile(0x50c4ce,0,0,0,[[0,-.092],[.038,-.092],[.049,-.084],[.051,-.073],[.051,.071],[.049,.087],[.026,.111],[0,.111]],1,18);
-  cyl(sea,0,-.077,0,.052,.052,.021,1,0,0,0,18);
-  cyl(ivory,0,.004,0,.052,.052,.069,1,0,0,0,18);
-  cyl(gold,0,.033,0,.053,.053,.009,1,0,0,0,18);
-  ball(0x106688,0,.002,.053,.017,.019,.002);
-  ball(0x90e5e3,-.004,.007,.055,.005,.005,.002);
-  cyl(sea,0,.114,0,.033,.032,.029,1,0,0,0,16);
-  cyl(red,0,.135,0,.019,.021,.016);
-
-}
 function helado({box,ball}){
   box(0xe7ae6a,0,.001,0,.025,.121,.011,.005);
   box(0xf48d19,0,.111,0,.083,.125,.055,.025);
@@ -722,13 +712,11 @@ export function crearPersonaje() {
     for(let i=0;i<2;i++)box(0xffffff,0,0,.006,.094,.006,.004,0,0,0,pi*i/2+.24);
   },'destelloFoto');
   chispa.position.set(-.045,.037,.053);
-  const drinks={drink:build(upper,bebida,'zumo'),water:build(upper,botellin,'botellin'),ice:build(upper,helado,'polo')};
+  const drinks={drink:build(upper,bebida,'zumo'),ice:build(upper,helado,'polo')};
   const limon=build(upper,granizado,'limon')
   limon.visible=false;limon.name='Granizado de limón'
   const porciones=[0,1,2].map(i=>build(upper,g=>porcion(i,g),'pizza'+i))
   for(const [i,pieza] of porciones.entries()){pieza.visible=false;pieza.name='Porción de pizza '+i}
-  const tapon=build(drinks.water,({cyl})=>cyl(0xff8565,0,0,0,.014,.015,.016),'tapón');
-  tapon.name='Tapón de la cantimplora';tapon.position.y=.151
   const platoArroz=build(upper,paella,'paella'),tortilla=build(upper,({profile,cyl,box,ball})=>{
     profile(ivory,0,0,0,[[0,-.024],[.092,-.024],[.129,.003],[.143,.009],[.143,.016],[.132,.016],[.104,.004],[0,.004]],1,28)
     box(0xe59a33,0,.035,0,.142,.063,.133,.013,0,.17)
@@ -753,7 +741,7 @@ export function crearPersonaje() {
     for(const tipo of (limb.s<0?['foto','vaso','palo','cuchara','plato']:['foto','plato'])){
       limb.punos[tipo]=build(null,tools=>agarre(tools,tipo,limb.s),'agarre'+tipo+limb.s);
     }
-    for(const tipo of ['borde','indice','pinza','barra','agua','poste']){
+    for(const tipo of ['borde','indice','pinza','barra','agua','poste','cuenco']){
       limb.punos[tipo]=build(null,tools=>gesto(tools,tipo,limb.s),'gesto'+tipo+limb.s)
     }
     limb.fuerza=0;
@@ -924,7 +912,7 @@ export function crearPersonaje() {
       coger(der,spoon,'cuchara',fuerza);
       return;
     }
-    const pizza=porciones.includes(bottle),polo=bottle===drinks.ice||pizza,agua=bottle===drinks.water;
+    const pizza=porciones.includes(bottle),polo=bottle===drinks.ice||pizza;
     const beber=ease((r-.243)/.548)*ease((1.963-r)/.493);
     const probar=ease((r-.251)/.431)*ease((1.141-r)/.331)+ease((r-1.153)/.329)*ease((2.033-r)/.412);
     // Bajar el recipiente aún sujeto antes de soltar los dedos y el codo.
@@ -935,11 +923,7 @@ export function crearPersonaje() {
     const tam=ease((mano-.604)/.306)*ease((duracion-.131-r)/.07);
     bottle.visible=tam>.022;
     bottle.scale.setScalar(tam);
-    if(agua){
-      tapon.position.y=.142+.009*ease((r-.192)/.124)*ease((1.927-r)/.121)
-      bottle.rotation.set(-.092-k*(.566+.028*sin(11*r)),.023,-.159-.253*k);
-      extremo.set(0,.159,0);
-    }else if(pizza){
+    if(pizza){
       bottle.rotation.set(-.37-.74*k,-.045,-.104-.185*k);
       extremo.set(0,.172,0);
     }else if(polo){
@@ -981,7 +965,7 @@ export function crearPersonaje() {
   let foreShift=0,feetBlend=0,arranque=0,montaje=0,reajuste=0;
   let torsion=0,contrapeso=0,flex=0,brusca=0;
   const iniBrazo=new T.Quaternion(),iniCodo=new T.Quaternion(),iniMano=new T.Quaternion();
-  function tocar(f,peso,x,y,z,rx,ry=0){
+  function tocar(f,peso,x,y,z,rx,ry=0,fuera=.63,alza=-.72,frente=-.44){
     if(peso<.001)return;
     const {arm,fore,wrist,s}=f;
     iniBrazo.copy(arm.quaternion);iniCodo.copy(fore.quaternion);iniMano.copy(wrist.quaternion);
@@ -990,8 +974,45 @@ export function crearPersonaje() {
     localMano.setFromAxisAngle(vertical,ry);giroPuño.premultiply(localMano);
     puntoPuño.set(x,y,z).sub(hip.position).applyQuaternion(invHip).sub(upper.position).applyQuaternion(invUpper);
     giroPuño.premultiply(invHip).premultiply(invUpper);
-    encajar(arm,fore,wrist,puntoPuño,giroPuño,.192,.145,s*.63,-.72,-.44);
+    encajar(arm,fore,wrist,puntoPuño,giroPuño,.192,.145,s*fuera,alza,frente);
     arm.quaternion.slerp(iniBrazo,1-peso);fore.quaternion.slerp(iniCodo,1-peso);wrist.quaternion.slerp(iniMano,1-peso);
+  }
+  // Pulsar con el índice, juntar las manos bajo el caño, llevarlas a la boca,
+  // sacudirlas y secarse con el antebrazo. Todo en coordenadas de la raíz.
+  function manosAlAgua(limb,q,peso){
+    const {s}=limb,diestra=s<0,junto=q.cuenco,k=peso*(diestra?q.der:q.izq);
+    let x=cañoAqui.x+s*lerp(.006,.043,junto),y=cañoAqui.y-.094,z=cañoAqui.z-.074,rx=-.14;
+    if(diestra&&junto<1){
+      const rodeo=sin(pi*junto);
+      x=lerp(botonAqui.x-.025,x,junto)-.075*rodeo;
+      y=lerp(botonAqui.y+.004,y,junto);
+      z=lerp(botonAqui.z-.118-.085*(1-q.dedo)+.008*q.hundir,z,junto)-.045*rodeo;
+      rx=lerp(.02,rx,junto);
+    }
+    x=lerp(x,labios.x+s*.0385,q.alto);
+    // El borde del cuenco se apoya en el labio y se vuelca con cada sorbo.
+    y=lerp(y,labios.y-.083+.012*q.echa,q.alto);
+    z=lerp(z,labios.z+.036-.006*q.echa,q.atras);
+    rx=lerp(rx,-.80-.30*q.echa-.05*q.sorbo,q.alto);
+    const golpe=q.latigo*q.sacude;
+    x=lerp(x,s*(.142+.012*golpe),q.sale);
+    y=lerp(y,.63+.026*golpe,q.sale);
+    z=lerp(z,.318,q.sale);
+    rx=lerp(rx,.33+.68*golpe,q.sale);
+    tocar(limb,k,x,y,z,rx,-s*lerp(.05*junto+.13*q.alto,.16,q.sale));
+    const tipo=diestra&&junto<.42?(q.dedo>.3?'indice':''):q.sale>.5?(q.sacude>.08?'agua':''):'cuenco';
+    if(k>.36&&tipo)limb.palma.geometry=limb.punos[tipo];
+    if(diestra&&q.seca){
+      ayuda.set(.06-.15*q.pasada,-.112,.272).applyQuaternion(head.quaternion).add(head.position)
+        .applyQuaternion(upper.quaternion).add(upper.position).applyQuaternion(hip.quaternion).add(hip.position);
+      tocar(limb,peso*q.seca,ayuda.x,ayuda.y,ayuda.z,-.2,1.28,.93,-.12,.2);
+    }
+    if(q.oye){
+      // Las palmas descansan sobre los muslos, justo encima de la rodilla.
+      ayuda.set(s*.012,-.150,.052).applyQuaternion(limb.thigh.quaternion).add(limb.thigh.position)
+        .applyQuaternion(hip.quaternion).add(hip.position);
+      tocar(limb,peso*q.oye,ayuda.x,ayuda.y,ayuda.z,.52,-s*.12,.92,-.2,-.3);
+    }
   }
   function mirarMundo(x,z){
     const dx=x-root.position.x,dz=z-root.position.z,a=root.rotation.y;
@@ -1016,6 +1037,10 @@ export function crearPersonaje() {
     n.material=pinturaBici;
   });
   const pieFirme=new T.Vector3(),orientarPlanta=new T.Quaternion()
+  // Beber de la fuente. Se conserva el último trago: si se interrumpe, los
+  // brazos sueltan la postura poco a poco desde donde estaban.
+  let traga=null
+  const cañoAqui=new T.Vector3(),botonAqui=new T.Vector3(),labios=new T.Vector3()
   function guardarPostura(monta,state){
     transito=state.enlace<.11&&!state.swim&&state.grounded?(monta?.32:.741):0;
     primera=transito;
@@ -1352,6 +1377,8 @@ export function crearPersonaje() {
           water=weight('swim',swim,12),flight=weight('flight',!grounded&&!swim&&!climbing&&!rock&&action!=='balance',19),
           kick=weight('kick'),wash=weight('wash'),pick=weight('pick'),shower=weight('shower'),
           ride=state.swing||0;
+    if(accion?.trago)traga=accion.trago;
+    const bebe=weight('fuente',!!accion?.trago,accion?.trago?34:10),sed=traga&&bebe>.0005?traga:null;
     // El peldaño de apoyo baja respecto a la pelvis a la misma velocidad
     // con que ésta asciende. En la otra media fase avanza el pie libre.
     if(climbing){lastStep=state.climbStep||.22;lastPhase=state.climbPhase??clock*.784}
@@ -1448,7 +1475,7 @@ export function crearPersonaje() {
       muelle:juego,tobogan:slope,choque:shock,subida:rise,bajada:dive,correr:run*active,baile:yay,vuelo:glide,
       nado:strokeMotion,frio,respirar:mar.aire,paso:brake,accion:action,trepa:climb,equilibrio:balance,quieta,foto:picture,bebe:sip,
       come:meal,gira:turn,orienta:giroOjo,cabeceo:cabezaY,pose,dialogo,mirando,fotoTiempo,
-      voz,ceja:state.amiga?.ceja,comparte:state.amiga?.sonrisa,reconoce:state.reconoce,adelanto:cabezaY-cabeceo});
+      trago:sed,sed:bebe,voz,ceja:state.amiga?.ceja,comparte:state.amiga?.sonrisa,reconoce:state.reconoce,adelanto:cabezaY-cabeceo});
     foreShift=damp(foreShift,speedBias*.023-.063*brake,12);
     hip.position.y=lerp(.511+.003*breath,hipY,active)-.086*shock-.045*brake-.144*collect+.124*bounce-.042*windup+.017*shoot;
     hip.position.y-=.1225-talon+(trajePuesto?.009*active:0);
@@ -1510,7 +1537,7 @@ export function crearPersonaje() {
       hip.position.y=lerp(hip.position.y,talon+.232,llegadaBola)
       upper.rotation.x+=.353*llegadaBola
     }
-    const libre=(1-max(picture,meal,sip,climb,rest,water,yay,wash,glide));
+    const libre=(1-max(picture,meal,sip,bebe,climb,rest,water,yay,wash,glide));
     hip.rotation.y+=(contrapeso+trans.cadera)*libre;
     upper.rotation.y+=(torsion+trans.torso)*libre;
     upper.rotation.x+=.326*alzarse+.067*flex*impulso+(recibeCorriendo?.103:planeado?-.113:0)*shock;
@@ -1531,6 +1558,23 @@ export function crearPersonaje() {
       upper.rotation.x+=.38*f+.054*agarre-.063*(servicio.cargar||0)
       upper.rotation.y-=.133*atencion
     }
+    if(sed){
+      // Adelantar la cadera y doblar la cintura. La frente se queda a tres
+      // dedos de la corona de hierro mientras las manos llegan al caño.
+      const q=sed,baja=q.inclina*bebe
+      hip.position.z+=.085*baja-.014*q.echa*bebe
+      hip.position.y-=.066*baja+.014*q.sacude*bebe
+      hip.position.x+=.018*q.seca*bebe
+      upper.rotation.x+=.335*baja+bebe*(.12*q.sacude+.036*q.sacude*q.latigo-.105*q.echa-.05*q.alivio)
+      upper.rotation.y+=bebe*(.17*q.dedo*(1-q.cuenco)+.09*q.seca)
+      upper.position.y+=bebe*(.011*q.alivio-.004*q.sorbo)
+      // Escuchar: el culo atrás, las manos en las rodillas y la oreja al caño.
+      hip.position.z-=.062*q.oye*bebe
+      hip.position.y-=bebe*(.062*q.oye+.009*q.compas)
+      upper.rotation.x+=bebe*(.62*q.oye+.05*q.compas)
+      const hombro=.036*bebe*max(baja,.5*q.alto)
+      conReloj.arm.position.z+=hombro;pulsera.arm.position.z+=hombro
+    }
     head.rotation.set(-.024-.72*upper.rotation.x+.021*float+.012*active*sin(2*swing-.47)-.056*sip+.042*meal+.126*dive
       -.16*climb+.153*balance-.094*rise+.16*collect+.106*shock-.104*shower+.03*hello*sin(greetClock*7.2)+.051*water*cos(swimPhase*2)+cabeceo+asentir+marcar,
       (.051+.039*paso.paso+.033*run)*active*cos(balancePaso-.41)+look+(mirando?.013:.129)*hello-.24*shoot+.635*mar.aire+.239*mar.giro+.441*mar.vuelta+.141*yay*joy,
@@ -1543,6 +1587,16 @@ export function crearPersonaje() {
     head.rotation.y-=.198*limpiar
     head.rotation.x+=.279*reajuste-.087*secarse+.133*agarrar;
     head.rotation.z-=.222*reajuste+.297*pulsar;
+    if(sed){
+      // Mirar el agua que se junta, echar la cabeza atrás con cada sorbo
+      // y soltar el aire al terminar.
+      const q=sed
+      head.rotation.x-=bebe*q.inclina*(1-q.oye)*(trajePuesto?.34:.12)
+      head.rotation.x+=bebe*(.27*q.vista-.31*q.echa+.034*q.sorbo+.09*q.sacude-.05*q.alivio)
+      head.rotation.z+=bebe*(.075*q.dedo*(1-q.cuenco)+.05*q.alivio-.09*q.seca)
+      head.rotation.y+=bebe*(.13*q.seca*(1-2*q.pasada)-.86*q.oye*(q.fuente.mira||1))
+      head.rotation.z-=bebe*(.27*q.oye+.07*q.compas)*(q.fuente.mira||1)
+    }
     // Muelles amortiguados. La inercia se integra en pasos cortos para el modo ligero.
     const recoil=active*(.53+.47*run)*sin(2*swing-.75),target=.13*speedBias-.08*recoil+.23*spring-.017*vy;
     const n=max(1,Math.ceil(dt*100)),h=dt/n;
@@ -1560,6 +1614,11 @@ export function crearPersonaje() {
     pack.rotation.x+=.076*brusca;
     flor.rotation.set(.201*lag+.061*brusca,0,.228*flutter-.215*brusca+.024*sin(t*4.9));
     hat.rotation.x-=.072*reajuste;
+    {
+      // Al agacharse a beber resbala hacia atrás sin despegarse del pelo.
+      const g=sed?.82*sed.nuca*bebe:0;
+      hat.rotation.x-=g;hat.position.y+=.16*(cos(g)-1)-.012*sin(g);hat.position.z=-.012*cos(g)-.16*sin(g);
+    }
     pack.visible=!trajePuesto&&water<.77;
     {
       plate.visible=false;plate=accion?.lista?.[1]===3?tortilla:platoArroz
@@ -1570,6 +1629,17 @@ export function crearPersonaje() {
     const a=root.rotation.y,c=cos(a),d=sin(a),cx=cos(hip.rotation.y),sx=sin(hip.rotation.y);
     const flat=1-clamp(flight+water+rest),pos=root.position;
     feetBlend=damp(feetBlend,onGround&&speed>.18?1:0,18);
+    if(sed){
+      // El caño y el pulsador, vistos desde los pies de Anahí.
+      for(const [o,v] of [[medidas.boca,cañoAqui],[medidas.boton,botonAqui]]){
+        enFuente(sed.fuente,0,o.y,o.z,v);
+        const dx=v.x-pos.x,dz=v.z-pos.z;
+        v.set(dx*c-dz*d,v.y-pos.y,dx*d+dz*c);
+      }
+      labios.set(0,-.106,.238).applyQuaternion(head.quaternion).add(head.position)
+        .applyQuaternion(upper.quaternion).add(upper.position)
+        .applyQuaternion(hip.quaternion).add(hip.position);
+    }
     for(const limb of limbs){
       let {s,thigh,knee,ankle,arm,fore,wrist,locks}=limb;
       locks.rotation.set(-.09-.47*lag-.135*brusca+.046*active*sin(swing+s),-.15*lean-.139*giroNudo,s*(.064+.052*active+.061*float+.092*flight));
@@ -1951,6 +2021,7 @@ export function crearPersonaje() {
           z-lerp(.086+.023*cos(15*clock)*s*frotar,.107,k),.067*(1-k))
         if(arrimar>.35)limb.palma.geometry=k>.52?limb.punos.indice:limb.punos.agua
       }
+      if(sed)manosAlAgua(limb,sed,bebe);
       if(accion?.coche){
         const peso=accion.agarre||0,h=.742+.067*sin(5.42*accion.t+.43)
         tocar(limb,peso,s*.047-.037,h,.271+s*.027,-1.23,-s*.145)

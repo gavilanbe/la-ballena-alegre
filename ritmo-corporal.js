@@ -39,11 +39,11 @@ export function partitura(v,k,i){
 
 export function crearPulso(){
  let turno,plan=[],siguiente=0,ultimaVoz=-10,ultimaCharla=-10,vecino=-1
- let carga=0,subida=0,tiempo=0,enfriar=0,soplo=2,accionAgua=null
+ let carga=0,subida=0,tiempo=0,enfriar=0,soplo=2
  let x=0,z=0,anterior=0
  function reiniciar(){
   carga=subida=enfriar=anterior=0;soplo=2
-  ultimaVoz=ultimaCharla=-10;vecino=-1;turno=accionAgua=null;plan=[]
+  ultimaVoz=ultimaCharla=-10;vecino=-1;turno=null;plan=[]
  }
  function respirar(m,p,dt,fx){
   const viaje=hypot(p.x-x,p.z-z)>2.6
@@ -79,11 +79,6 @@ export function crearPulso(){
     ambiente:mojado&&!caida?.71+.29*m.humedad:1,x:pie.x,z:pie.z})
    if(caida&&!m.banador&&m.land>.36)fx('mochila',{delay:.047,ambiente:.44+.5*m.land})
   }
-  const botella=m.activa?.type==='water'&&m.action==='water'?m.activa:null
-  if(botella&&botella!==accionAgua&&m.actionTime>=1.927){
-   fx('tapon',{pan:-.11});accionAgua=botella
-  }
-  if(!botella)accionAgua=null
  }
  function voces(p,yaw,e,fx){
   const v=e?.type==='talk'?e.turno:null

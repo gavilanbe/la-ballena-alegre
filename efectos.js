@@ -12,20 +12,22 @@ const segundos={
  aceroBolas:.53,grava:.46,raqueta:.35,boteTenis:.26,
  merienda:1.5,nudillos:1.24,
  vozMar:.32,vozAnahi:.32,vozJan:.32,vozNoa:.32,vozVecino:.32,cima:.54,aliento:.64,
- chancla:.39,mojado:.41,mochila:.33,tapon:.285,carrete:.26,pandereta:.34,palmas:.33,
+ chancla:.39,mojado:.41,mochila:.33,carrete:.26,pandereta:.34,palmas:.33,
  bandeja:1.7,cucharas:.42,step:.39,land:.56,skid:.46,stroke:.67,jump:.52,glide:1.04,sail:2.08,fold:.42,
  stamp:1.05,win:2.85,talk:.91,open:.71,close:.39,tap:.22,pic:.49,bell:2.43,
  arcade:1.24,ding:.58,atm:1.62,gate:1.39,door:1.06,wardrobe:.93,
  poste:1.72,slide:1.52,poolslide:3.52,splash:1.66,ladder:1.11,water:1.83,
  pizza:3.71,lavacoches:3.9,shower:3.52,wash:2.26,spa:4.19,laundry:3.76,drink:1.97,meal:1.65,
  wave:.85,ice:1.32,seat:.93,ball:2.02,prize:1.14,shell:1.23,pinecone:1.11,
+ pulsador:.31,brota:.66,junta:1.12,sorbo:.41,alivio:.78,sacudir:.62,cierre:.86,secar:.40,goteo:.52,
  placa:.17,chapa:.42,broche:.41,cremallera:.72,plegar:.64,cuerda:.88,llaves:.84,climb:.39,spring:.57,swing:.92
 }
 const materiales=['asfalto','placa','madera','tierra','pinaza','arena','agua','metal']
 const musica=new Set(['stamp','win','talk','open','close','tap','arcade','ding','wave','prize','shell','pinecone','jump'])
 const largos=new Set(['poste','pizza','lavacoches','shower','wash','poolslide','spa','laundry'])
 const pasos=new Set(['step','mojado','chancla','skid','land','climb'])
-const impacto={pizza:.203,mojado:.192,chancla:.177,cima:.121,aliento:.097,mochila:.073,tapon:.126,carrete:.113,pandereta:.168,palmas:.152,
+const impacto={pizza:.203,mojado:.192,chancla:.177,cima:.121,aliento:.097,mochila:.073,carrete:.113,pandereta:.168,palmas:.152,
+ pulsador:.112,brota:.150,junta:.128,sorbo:.166,alivio:.084,sacudir:.132,cierre:.146,secar:.086,goteo:.094,
  vozAnahi:.136,vozMar:.13,vozNoa:.164,vozJan:.141,vozVecino:.134,step:.16,land:.303,skid:.258,climb:.157,stroke:.266,spring:.257,swing:.257,placa:.085,chapa:.15,sail:.261,tap:.259,ding:.273,fold:.26,close:.26}
 export function sintetiza(ctx,id,variante,suelo,pie){
  const n=Math.ceil(segundos[id]*SR)
@@ -255,11 +257,56 @@ export function sintetiza(ctx,id,variante,suelo,pie){
   tela(.004,.185,.88,-.091);tela(.081,.191,.61,.063)
   tono(.017,218,122,.143,.61,.17,.004,6)
   metal(.077,1401,.126,.144,.134);break
- case 'tapon':
-  aire(0,766,1209,.101,.34,0,2.18,.03)
-  tono(.061,931,448,.056,.62,-.09,.001,4)
-  golpe(.079,436,.85,.073,.51);tono(.078,583,502,.132,.38,.064,.002,5.3)
-  burbuja(.113,588,.19,-.057);break
+ // Beber de la fuente. Cada contacto es un sonido aparte, lanzado por el
+ // reloj de trago.js. El agua que corre es un bucle de paisaje.js.
+ case 'pulsador':
+  golpe(.002,392,.52,.06,.46);pestillo(.004,.42,.09)
+  tono(.006,1934,1921,.171,.17,.11,.001,6);tono(.007,2874,2866,.104,.09,-.09,.001,7)
+  aire(.052,1890,1180,.094,.19,.05,2.6,.022,5);break
+ case 'brota':
+  // Tose el aire que quedaba en el tubo y luego sale el hilo entero.
+  aire(.001,1460,790,.071,.53,.04,1.9,.006,5);aire(.106,1210,1730,.082,.61,-.05,1.6,.009,4.6)
+  aire(.212,960,1510,.437,.50,.02,1.1,.031,2.7,19);aire(.236,2590,3240,.404,.21,-.08,.9,.052,2.6,13)
+  gotas(.028,.193,9,742,.27,.24);gotas(.241,.391,13,1130,.15,.33);break
+ case 'junta':
+  // El hueco se llena: cada burbuja suena un poco más aguda que la anterior.
+  for(let i=0;i<13;i++){
+   const u=i/12,h=.024+.081*i+r(-.012,.016)
+   burbuja(h,(286+352*u*u+92*u)*r(.94,1.07),(.47-.17*u)*r(.72,1),r(-.14,.14),.103-.031*u)
+  }
+  aire(.012,612,1043,1.06,.21,.03,1.3,.12,1.9,9);gotas(.09,.98,17,1290,.10,.36);break
+ case 'sorbo':{
+  const f=[1,1.07,.95][variante%3]
+  // Aspirar por el borde de los labios y tragar.
+  aire(.001,690*f,1980*f,.158,.47,-.02,2.9,.052,2.4,34);aire(.018,1540*f,3170*f,.131,.24,.04,1.7,.047,2.7,41)
+  burbuja(.078,512*f,.17,.05,.061);burbuja(.117,664*f,.14,-.06,.052)
+  tono(.201,231*f,117*f,.122,.92,0,.012,5.2,2);tono(.207,462*f,246*f,.083,.27,0,.009,6)
+  aire(.199,476,214,.108,.31,0,2.2,.011,5);burbuja(.279,358*f,.15,.02,.071);break
+ }
+ case 'alivio':
+  aire(.001,1040,1710,.121,.19,0,1.5,.055,3)
+  cantar('vozAnahi',0,L,R,SR,[[.117,.436,1,0,3,-4.5]])
+  aire(.141,1630,760,.571,.34,0,1.34,.086,2.7);aire(.169,2960,1530,.463,.12,.05,.94,.078,3);break
+ case 'sacudir':
+  for(let i=0;i<5;i++){
+   const h=.012+.0935*i,p=i%2?.15:-.15,g=[1,.94,.83,.63,.4][i]
+   aire(h,610,1890,.079,.56*g,p,.86,.027,4);tela(h+.004,.088,.21*g,-p);gotas(h+.03,.112,6,1870,.17*g,.5)
+  }
+  granos(.216,.337,19,2730,.15);break
+ case 'cierre':
+  golpe(.001,336,.62,.05,.57);metal(.006,902,.15,.27,.08)
+  aire(.004,1530,402,.263,.46,.02,1.5,.004,3.4)
+  for(let i=0;i<5;i++)burbuja(.071+.052*i+.011*i*i,612-83*i,.33-.045*i,i%2?.08:-.08,.082)
+  for(const [h,f,g] of [[.463,934,.29],[.601,1207,.22],[.771,1069,.17]]){burbuja(h,f,g,.04,.058);tono(h+.004,1688,1681,.081,.05,.04,.001,7)}
+  break
+ case 'secar':
+  tela(.002,.301,.83,.10);aire(.021,1130,612,.262,.31,-.09,1.1,.071,3.2,27);tela(.187,.176,.34,-.07);break
+ case 'goteo':{
+  // Una gota sobre la rejilla: el plop y el hierro que contesta.
+  const f=[1,1.19,.86,1.07][variante%4]
+  burbuja(.002,866*f,.92,0,.066);tono(.004,1583*f,1576*f,.231,.17,.05,.001,6.4);tono(.005,2467*f,2460*f,.143,.08,-.05,.001,7)
+  aire(.001,2870,1210,.033,.24,0,1.3,.001,6);burbuja(.079,1390*f,.13,-.04,.041);break
+ }
  case 'carrete':
   for(let i=0;i<7;i++){
    const t=i*.015+.00082*i*i
@@ -794,7 +841,7 @@ export function crearEfectos(ctx,salida,enJuego=false,voces=salida){
   vueltas.set(id,rep+1)
   const voz=id.startsWith('voz')||id==='cima'||id==='aliento'
   const libre=!voz&&!musica.has(id)&&!largos.has(id)&&id!=='poolslide'&&id!=='slide'&&id!=='ball'
-  const variaciones=pasos.has(id)||id==='stroke'||id==='talk'||id.startsWith('voz')?4:id==='spring'||id==='swing'?2:1
+  const variaciones=pasos.has(id)||id==='stroke'||id==='talk'||id==='goteo'||id.startsWith('voz')?4:id==='sorbo'?3:id==='spring'||id==='swing'?2:1
   const variante=op.variante??rep%variaciones
   const veloc=tono*(libre&&rep?1+(Math.random()-.5)*(pasos.has(id)?.142:.084):1)
   const buffer=muestra(id,suelo,pie,variante),a=max(ctx.currentTime+.003,marca)

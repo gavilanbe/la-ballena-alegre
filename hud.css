@@ -59,6 +59,8 @@ kbd{display:inline-grid;place-items:center;min-width:1.62em;height:1.62em;paddin
 #act{max-width:min(560px,74vw)}
 #act>span{overflow:hidden;text-overflow:ellipsis;padding:.12em 0 .18em}
 #act kbd{font-size:16px}
+#act[aria-pressed=true]{--chapa:var(--azul);color:#fff}
+#act[aria-pressed=true] kbd{background:var(--amarillo);color:var(--negro)}
 #miniAccion{display:block;width:37px;flex:none;margin:0 -1px 0 1px}
 #otra{padding:0 13px 1px 10px;gap:7px}
 #otra i{display:block;width:21px}

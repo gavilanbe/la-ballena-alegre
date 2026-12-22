@@ -6,6 +6,7 @@ import {sueloAcampada,cierresParcelas} from './acampada.js'
 import {sueloDeporte,colisionesPistas} from './pistas.js'
 import {cota} from './relieve.js'
 import {vallasPlaya} from './perimetro.js'
+import {fuentes,enFuente,sueloFuente} from './fuente.js'
 import {cuerdaN5} from './lindes.js'
 import {callesN,esTierraN5} from './n5.js'
 import {sueloPiscina} from './piscina.js'
@@ -40,7 +41,12 @@ add(249.77,410.12,2.35,.89,-.46,.76)
 for(const [x,z] of [...brezos,...quitasoles])tree(x,z,.072,2.56)
 for(let [x,u] of vallasPlaya)wall(x,455.8,u,455.8,1.09)
 for(let x of [153,220,289,387,457,547])for(let s of [-1,1]) add(x+s*2,455,.33,2.4,0,1.48)
-for(let q of [[246,242,.85,.85],[251.88,242.12,.83,.88],[247.45,243.35,.27,1.46],[300.4,397.2,.35,1.57],[150.7,407.55,.35,1.57],[250.2,242.38,.8,1.72],[249.5,240.82,.8,1.7],[248.84,239.14,.91,1.61],[181,159,.28],[193.8,159,.28]])tree(...q)
+for(let q of [[246,242,.85,.85],[251.88,242.12,.83,.88],[250.2,242.38,.8,1.72],[249.5,240.82,.8,1.7],[248.84,239.14,.91,1.61],[181,159,.28],[193.8,159,.28]])tree(...q)
+// La peana de las fuentes: bloque trasero, tambor del desagüe y columna.
+for(const f of fuentes){
+ const atras=enFuente(f,0,0,-.14),taza=enFuente(f,0,0,.255),h=f.base-cota(f.x,f.z)
+ add(atras.x,atras.z,.66,.40,f.a,h+.28);tree(taza.x,taza.z,.225,h+.37);tree(f.x,f.z,.16,h+1.52)
+}
 for(const {placa:t} of callesN)tree(t.x,t.z,t.pie*.78,t.alto+t.ancho/2)
 for(let x of [230,239.8])add(x,192,.35,6,0,1.12)
 for(let x of [231.7,235.1,238.4])add(x,192.4,.48,1.68,0,1.28)
@@ -152,7 +158,7 @@ import {sueloInterior} from './entradas.js'
 import {montar,sueloEscenario} from './escenario.js'
 import {sueloParques} from './parques.js'
 montar(add)
-export function floorAt(x,z){return cota(x,z)+nivelLocal(x,z)}
+export function floorAt(x,z){return sueloFuente(x,z)??cota(x,z)+nivelLocal(x,z)}
 export function nivelLocal(x,z){
  const deporte=sueloDeporte(x,z);if(deporte!=null)return deporte
  const piso=sueloAcampada(x,z);if(piso!=null)return piso

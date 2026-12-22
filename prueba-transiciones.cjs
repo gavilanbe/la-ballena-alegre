@@ -88,7 +88,7 @@ require('./banco-prueba.cjs')(async({start,ev,p,assert})=>{
   const gestos=[]
   for(const nombre of ['saludo','agua','asiento']){
    if(nombre==='saludo'){iniciar();t.wave()}
-   if(nombre==='agua'){iniciar(247.45,245.55,Math.PI);t.act(t.events.find(e=>e.type==='water'&&e.x===247.45))}
+   if(nombre==='agua'){iniciar(247.05,243.95,2.44);t.act(t.events.find(e=>e.fuente?.id==='N5'))}
    if(nombre==='asiento'){iniciar(223.51,373.43,Math.PI);t.act(t.events.find(e=>e.tocon))}
    for(let i=0;i<181&&t.get().active==='route';i++)sim()
    sim(61)
@@ -97,12 +97,15 @@ require('./banco-prueba.cjs')(async({start,ev,p,assert})=>{
    r.updateMatrixWorld(true)
    const centro=()=>pos.clone().setFromMatrixPosition(h.head.matrixWorld)
    const inicio=centro()
-   t.setKeys(w);sim();r.updateMatrixWorld(true)
+   // Las manos sueltan la postura sin saltos y acaban en el braceo de andar.
+   const mano=()=>{r.updateMatrixWorld(true);return pos.clone().setFromMatrixPosition(l[0].wrist.matrixWorld).sub(pos)}
+   let antes=mano(),tiron=0
+   const paso=()=>{sim();const q=mano();tiron=Math.max(tiron,q.distanceTo(antes));antes=q}
+   const alta=red(antes.y)
+   t.setKeys(w);paso()
    const avance=red(m.walked),desplazamiento=red(inicio.distanceTo(centro()))
-   sim(5)
-   const agarre=red(l[0].fuerza)
-   sim(26)
-   gestos.push({nombre,previo,avance,desplazamiento,agarre,final:red(l[0].fuerza),libre:!t.accion()})
+   for(let i=0;i<31;i++)paso()
+   gestos.push({nombre,previo,avance,desplazamiento,alta,baja:red(antes.y),tiron:red(tiron),final:red(l[0].fuerza),libre:!t.accion()})
   }
   iniciar(219,444.42,0);t.setKeys(w)
   const bordes=[]
@@ -150,7 +153,7 @@ require('./banco-prueba.cjs')(async({start,ev,p,assert})=>{
  }
  for(const a of datos.gestos){
   assert(a.previo&&a.avance>0&&a.libre&&a.final===0&&a.desplazamiento<.12)
-  if(a.nombre==='agua')assert(a.agarre>.75)
+  if(a.nombre==='agua')assert(a.previo==='water'&&a.alta>.6&&a.baja<.62&&a.tiron<.13)
  }
  // El reloj de la respiración en reposo continúa entre recorridos.
  const camino=fila=>fila.map(p=>p.slice(0,3))

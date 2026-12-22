@@ -1,6 +1,7 @@
 import {Vector2,Vector3} from 'three'
 import {boom,clamp} from './fisica.js'
 import {limiteDintel,techo} from './entradas.js'
+import {enFuente} from './fuente.js'
 const {abs,min,max,sin,cos,atan2,atan,tan,PI,hypot}=Math
 const vuelta=a=>atan2(sin(a),cos(a))
 const rad=PI/180
@@ -31,6 +32,32 @@ export function revelarCuadro(renderer,scene,camera,{w,h}){
   renderer.render(scene,camera)
  }
  return copia
+}
+// Beber se ve de costado y un poco por detrás de la columna: caben a la vez
+// la cara, las manos y el caño. Al llenar baja a las manos y al beber sube.
+const puntoFuente=new Vector3(),plano={}
+const mezcla=(a,b,f)=>a+(b-a)*f
+export function costadoFuente(f,yaw){
+ if(f.mira)return f.mira
+ let mejor=Infinity,lado=1
+ for(const l of [-1,1]){
+  const {rumbo,x,y,z,alto,largo}=planoFuente({fuente:f,atras:0,alto:0,sale:0,junta:1,oye:0},1.6,l)
+  centro.set(x,y,z);lente.set(x-sin(rumbo)*cos(alto)*largo,y+sin(alto)*largo,z-cos(rumbo)*cos(alto)*largo)
+  const nota=abs(vuelta(rumbo-yaw))+4*max(0,1-libre(centro,lente,.15)/largo)
+  if(nota<mejor){mejor=nota;lado=l}
+ }
+ return lado
+}
+export function planoFuente(q,aspecto,lado){
+ const f=q.fuente,sube=q.alto*(1-.45*q.sale),oye=q.oye
+ enFuente(f,0,mezcla(mezcla(.87,.975,sube),.87,oye),mezcla(mezcla(.42,.54,sube),.44,oye),puntoFuente)
+ const angulo=mezcla(mezcla(101,116,sube),106,oye)*rad
+ plano.x=puntoFuente.x;plano.y=puntoFuente.y;plano.z=puntoFuente.z
+ plano.rumbo=PI-f.a+lado*angulo;plano.alto=mezcla(.31,.07,sube);plano.largo=2.36
+ // Lo que tiene que caber: de la rodilla a la coronilla, y del fuste a la mochila.
+ const marco=max(mezcla(mezcla(1.28,1.17,sube),1.14,oye),mezcla(1.22,1.10,sube)/aspecto)
+ plano.fov=2*atan(marco/2/plano.largo)/rad
+ return plano
 }
 // Se decide el lado una vez al abrir la conversación. Mantener el eje
 // entre turnos evita que los personajes se intercambien al contestar.

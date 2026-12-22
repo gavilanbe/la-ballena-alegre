@@ -96,13 +96,10 @@ export function vida(scene){
  }
  ball.add(panels)
  const ballShadow=contact(scene,.47)
- const stream=new T.Mesh(new T.CylinderGeometry(.02,.046,1,7),new T.MeshBasicMaterial({color:'#84e6f4',transparent:true,opacity:.77}));scene.add(stream)
  const motes=new Float32Array(276)
  for(let i=0;i<motes.length;i++)motes[i]=(Math.random()-.5)*(i%3===1?6:38)
  const speck=new T.Points(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(motes,3)),new T.PointsMaterial({color:'#fff2b0',size:.032,transparent:true,opacity:.73,depthWrite:false}))
  scene.add(speck)
- const gotas=new T.InstancedMesh(new T.IcosahedronGeometry(.012,0),stream.material,13)
- gotas.frustumCulled=false;scene.add(gotas)
  function update(t,dt,camera,p,yaw,action,swim,phase){
  const friend=paseantes(t,dt,camera,p,action)
  for(let i=0;i<picked.length;i++){
@@ -113,20 +110,6 @@ export function vida(scene){
  let kick=action?.type==='goal'?clamp((action.t-.32)/1.49,0,1):0
  ball.position.set(555-4.81*kick,.342+Math.sin(kick*PI)*4.16,43-30*kick)
  ball.rotation.x=-kick*63;ballShadow.position.set(ball.position.x,.126,ball.position.z)
- stream.visible=action?.type==='water'
- const mojado=scene.userData.humedad
- if(mojado){
-  const bebe=stream.visible&&action.fountain[0]===247.45
-  mojado.value+=((bebe?1:0)-mojado.value)*(1-Math.exp(-dt*(bebe?2.36:.213)))
- }
- gotas.visible=stream.visible
- if(stream.visible){let [x,z,a]=action.fountain;let y=x===247.45?.115:.27
- for(let j=0;j<13;j++){
-  const u=(t*4.02+.713*j)%1,d=.027+u*(.043+.028*sin(j*.39))
-  m.position.set(d*sin(j*2.4)+x-.403*sin(a),y+.229+.318*u*(1-u),z+.403*cos(a)+d*cos(j*2.4));m.scale.setScalar(1-.51*u);m.updateMatrix();gotas.setMatrixAt(j,m.matrix)
- }
- gotas.instanceMatrix.needsUpdate=true
- stream.position.set(x-.403*sin(a),y+.51,z+.403*cos(a));stream.scale.y=.571+sin(t*39)*.039}
  speck.position.set(p.x+cos(t*.29),3+sin(t*.4),p.z+sin(t*.2));speck.visible=p.z>146&&p.z<375
  return friend
  }

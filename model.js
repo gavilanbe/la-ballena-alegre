@@ -173,7 +173,6 @@ poly(curving,asphalt,.079)
 line(curving.slice(8,12),.21,'#c7bfad',.087)
 poly([[240,234],[246,231],[255.95,238.22],[254,242.69],[252,244],[251,244],[249,244.3],[246.5,244.1],[244,243.2]],'#c4aa80',.084)
 line([[241.2,236],[244,243.2],[246.5,244.1],[249,244.3],[251,244],[252,244],[254,242.69]],.17,'#e1d7bc',.105)
-poly([[244.3,241.7],[247.2,241],[249.3,243.5],[249,244.2],[246.5,244],[244.1,243.2]],'#decda8',.11)
 
 const blocks=[]
 function reserve(x,z,w,d,a=0){blocks.push([x,z,w/2,d/2,cos(a),sin(a)])}
@@ -320,32 +319,7 @@ for(let {bounds:[x,z,X,Z],side,partial} of lots.filter(l=>!l.lev&&!l.cruce)){
  if(side!=='N')hedge(x,z,X,z,partial);if(side!=='S')hedge(x,Z,X,Z,partial)
 }
 
-const coal='#212e33',forestGreen='#30735a',postYellow='#f5c536',orange='#ec792c',gold='#c89638'
-function fountain(x,z,a=0,base=false){
- frame(x,z,a,()=>{
- if(base){slab(0,0,2.4,2.45,'#dcd0b4',.115);post(0,0,.1,.18,1,'#a69b83')}
- const y=base?.27:.115
- box(0,y+.085,.14,.53,.17,.74,'#215d40');post(0,.43,y,.17,.54,'#215d40')
- post(0,.36,y+.17,.045,.36,coal);for(let n=-3;n<=3;n++)box(n*.034,y+.198,.36,.016,.01,.23,'#646662')
- for(let [b,h,d] of [[.17,.07,.45],[.24,.05,.38],[.29,.08,.32],[.37,.68,.263],[1.05,.059,.34],[1.109,.04,.27],[1.15,.095,.35],[1.245,.04,.4],[1.4,.15,.117],[1.52,.07,.052]])obj('round',0,y+b+h/2,0,d,h,d,coal)
- for(let i=0;i<14;i++)post(.134*cos(i*pi/7),.134*sin(i*pi/7),y+.38,.48,.015,'#435254')
- obj('ball',0,y+1.277,0,.371,.36,.371,coal)
- obj('ball',0,y+1.519,0,.141,.15,.141,'#283139')
- for(let j=0;j<20;j++){
- let a=j*pi*.1
- obj('ball',.184*cos(a),y+1.233,.184*sin(a),.046,.054,.045,'#26363a')
- obj('ball',.139*cos(a),y+1.353,.139*sin(a),.106,.198,.039,'#344042',a,0,.57)
- obj('ball',.071*cos(a),y+.92+.071*sin(a),.141,.03,.028,.029,iron)
- }
- for(let [b,d] of [[.22,.47],[.315,.338],[1.128,.29],[1.265,.408],[1.468,.12]])obj('round',0,y+b,0,d,.021,d,'#425055')
- for(let i of [-1,1])obj('ball',i*.071,y+1.516,0,.059,.069,.061,coal)
- obj('ball',0,y+.932,.393,.087,.089,.092,gold)
- obj('ball',0,y+.92,.155,.137,.129,.072,'#9b682b')
- obj('aro',0,y+.219,.353,.38,.38,.3,'#151c1c',0,pi/2)
- for(let j=0;j<13;j++){let a=j*.4833;post(.11*cos(a),.355+.11*sin(a),y+.213,.013,.024,'#0e181c')}
- obj('cyl',0,y+.92,.265,.068,.32,.068,gold,0,pi/2);post(0,.402,y+.795,.156,.06,gold);post(0,.332,y+.93,.09,.062,gold)
- })
-}
+const coal='#212e33',forestGreen='#30735a',postYellow='#f5c536',orange='#ec792c'
 function recycle(x,z,c,block=false){
  if(block){
  box(x,.8,z,1.6,1.51,1.49,c);box(x,1.585,z,1.67,.17,1.55,'#1d3e64');box(x,1.4,z+.759,.81,.11,.08,coal)
@@ -370,17 +344,12 @@ function recycle(x,z,c,block=false){
 }
 area('Fuentes de hierro y recogida selectiva')
 reserve(249,242,22,18);reserve(244,251,26,13)
-fountain(247.45,243.35,.28);recycle(250.2,242.38,'#f8cd32');recycle(249.5,240.82,'#45ac59');recycle(248.84,239.14,'#2a598e',true)
+recycle(250.2,242.38,'#f8cd32');recycle(249.5,240.82,'#45ac59');recycle(248.84,239.14,'#2a598e',true)
 sign(248.677,240.81,1.019,.451,.19,'VIDRE',pi/2,'#44aa5b',cream)
 sign(249.374,242.38,.995,.45,.166,'ENVASOS',pi/2,'#efca25','#795d25')
 sign(248.028,239.14,1.1,.69,.205,'PAPER',pi/2,'#275493',cream)
-for(let i=0;i<42;i++){
- let a=i*2.39,r=.03+.017*i
- let x=247.26+sin(a)*r,z=243.7+cos(a)*r*.58
- obj('rock',x,.115,z,.132,.007,.08,i%4?'#a89774':'#897750',a)
-}
-fountain(300.4,397.2,.25,true);reserve(300,397,3,3)
-fountain(150.7,407.55,0,true);reserve(150.7,407.55,3,3)
+reserve(300,397,3,3)
+reserve(150.7,407.55,3,3)
 for(let [x,z,a] of [[260,250,.39],[252.53,238.17,-.55],[252.5,234.8,-.81],[260.5,259.5,.075]])for(let q=0;q<7;q++){
  let xx=x+q*.69*cos(a),zz=z+q*.69*sin(a)
  obj('leaf',xx,.62,zz,1.27,1.31,1.25,['#506b30','#536f36','#648645'][q%3])
@@ -539,7 +508,8 @@ for(let [x,z,a] of [[288,127,-1.9],[292,125,-1.9],[295.2,124.4,-1.9],[298.6,123.
  }else car(x===167.7&&z===216.8?171.39:x,z,a,pintura)
  reserve(x,z,4.31,1.93,a)
 }
-for(let j=0;j<15;j++)if(j<3||j>=8)slab(294+j*3.23,397.89,.088,4.32,'#e5e0d9',.092,-.54)
+// La tercera raya acaba bajo la losa de la fuente, sin asomar por el otro lado.
+for(let j=0;j<15;j++)if(j<3||j>=8)j===2?slab(300.82,398.5,.088,2.9,'#e5e0d9',.092,-.54):slab(294+j*3.23,397.89,.088,4.32,'#e5e0d9',.092,-.54)
 area('Explanada · plazas y polvo del arcén')
 frame(295.1,124.47,-.317,()=>{
  for(let j=0;j<6;j++){
@@ -660,7 +630,7 @@ for(let [x,z,a] of [[438,271,.09],[320,285,1.6],[486.8,293,.18],[277,263,1.58]])
 export const barriers=[],detailedWalls=[]
 // Las cubiertas, los pasos y el mobiliario medidos se reservan antes de poblar el pinar.
 const pinos=[],bark=['#765e46','#73523b','#83654d','#674e3d','#917150']
-const api={geo,box,post,obj,frame,slab,sign,agave,shrub,area,solid,rail,palm,cabins,reserve,van,pine,clear,fountain,recycle,car,plants}
+const api={geo,box,post,obj,frame,slab,sign,agave,shrub,area,solid,rail,palm,cabins,reserve,van,pine,clear,recycle,car,plants}
 for(let [x,z,h] of [[248.65,401.73,1.1],[259.78,398.07,1.06],[230.5,397,.92],[282.14,364.91,1.16]])pine(x,z,h)
 for(let sector of Object.values(extra))for(let q of sector.green||[]){
  // Retranquear una esquina interpolada en Levante, fuera del eje de T37.

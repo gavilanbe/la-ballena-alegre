@@ -14,7 +14,7 @@ require('./banco-prueba.cjs')(async({start,p,ev,key,assert})=>{
   }
   t.audio.fx=(id,s={})=>{
    const pie=t.player.limbs.find(l=>l.s===s.side)?.sole
-   eventos.push({id,lado:s.side,suelo:s.surface,x:raiz.x,accion:t.accion()?.t,tiempo:t.time(),
+   eventos.push({id,lado:s.side,suelo:s.surface,x:raiz.x,accion:t.accion()?.t,trago:t.accion()?.trago?.t,tiempo:t.time(),
     error:pie?pie.y-t.floorAt(pie.x,pie.z):0,variante:s.variante,voz:t.accion()?.turno?.t})
    fx(id,s)
   }
@@ -28,9 +28,11 @@ require('./banco-prueba.cjs')(async({start,p,ev,key,assert})=>{
   const playa=[con('aliento').length,con('step')[3]?.suelo]
   ir(314,532);t.jump();avanzar(.31);t.release();avanzar(1.15)
   const salto=eventos.map(o=>o.id)
-  ir(300.4,397.2)
-  t.act(t.events.find(e=>e.type==='water'&&e.x===300.4));avanzar(3.12)
-  const agua=con('tapon').map(o=>o.accion)
+  ir(299.4,396.4)
+  t.act(t.events.find(e=>e.fuente?.id==='plaza'))
+  for(let i=0;i<3*hz&&!t.accion()?.trago;i++)t.sim(1,dt)
+  eventos=[];avanzar(5.4)
+  const agua=eventos.filter(o=>o.trago!=null&&o.id!=='goteo').map(o=>[o.id,o.trago])
   ir(246.38,238.4,0);correr(.86);const via=con('step')[1]?.suelo
   const b=t.life.campers.find(o=>o.actor.tipo==='chanclas'&&!o.wet)
   ir(b.p.x+2,b.p.z,0);avanzar(5.2)
@@ -62,7 +64,10 @@ require('./banco-prueba.cjs')(async({start,p,ev,key,assert})=>{
  assert(subida.cimas.length===1&&Math.abs(subida.cimas[0]-157)<3)
  assert.deepEqual(playa,[1,'arena']);assert.equal(via,'asfalto')
  assert(salto.includes('land')&&salto.filter(v=>v==='mochila').length===1)
- assert.equal(agua.length,1);assert(Math.abs(agua[0]-1.927)<1/hz+.001)
+ // Pulsador, agua, tres sorbos y sacudida: cada contacto suena una vez y a tiempo.
+ const compasAgua=[['pulsador',.44],['brota',.57],['junta',.96],['sorbo',2.62],['sorbo',2.97],['sorbo',3.31],['alivio',3.66],['sacudir',4],['cierre',4.3],['secar',4.6]]
+ assert.deepEqual(agua.map(a=>a[0]),compasAgua.map(a=>a[0]))
+ agua.forEach(([id,t],i)=>assert(t>=compasAgua[i][1]&&t-compasAgua[i][1]<1/hz+.001,id))
  assert(chanclas>1&&mojado>0)
  for(const [k,id] of [['jan','vozJan'],['noa','vozNoa'],['plaza','vozMar']]){
   assert(voces[k][0].includes(id)&&voces[k][1],k)
@@ -74,7 +79,7 @@ require('./banco-prueba.cjs')(async({start,p,ev,key,assert})=>{
  assert(espacio[1].corte<espacio[0].corte&&espacio[1].ambiente<.4&&espacio[2].reflejo<espacio[0].reflejo)
  const medidas=await ev(()=>{
   const ctx=test.audio.diagnostico().ctx
-  return ['step','mojado','chancla','vozMar','vozNoa','vozAnahi','vozJan','palmas','pandereta','mochila','carrete','tapon','aliento','cima'].map(k=>{
+  return ['step','mojado','chancla','vozMar','vozNoa','vozAnahi','vozJan','palmas','pandereta','mochila','carrete','pulsador','brota','junta','sorbo','alivio','sacudir','cierre','secar','goteo','aliento','cima'].map(k=>{
    const a=medir.sintetiza(ctx,k,0,'placa',k==='mojado'||k==='chancla'),d=a.getChannelData(0)
    let pico=0,suma=0
    for(const v of d){pico=Math.max(pico,Math.abs(v));suma+=v*v}

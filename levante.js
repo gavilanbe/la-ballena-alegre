@@ -4,7 +4,7 @@ import {vallasPlaya,vallasEste} from './perimetro.js'
 // Cruce de las fotos de julio con las dos hileras visibles en el vuelo de 2005.
 export const extraWalls=[]
 export function levante(api){
- const {box,post,obj,frame,slab,sign,agave,shrub,area,rail,palm,cabins,reserve,pine,clear,fountain,recycle,car}=api
+ const {box,post,obj,frame,slab,sign,agave,shrub,area,rail,palm,cabins,reserve,pine,clear,recycle,car}=api
  const {sin,cos,atan2,hypot,PI}=Math,tau=PI*2
  const white='#fffae8',terra='#b97759',green='#6a8742',iron='#3e5149',wood='#75452e',cane='#9c7348'
  let seed=6843
@@ -178,7 +178,7 @@ export function levante(api){
  // Los siete avances de lona y plástico se construyen completos en parcelas.js.
  area('Levante · servicios del paseo')
  for(let [x,z] of [[401.5,434.5],[545.1,409.86]]){
-  fountain(x,z,.05,true);wall(x,z,.55,.69,0,1.64);reserve(x,z,2.21,2.36)
+  reserve(x,z,2.21,2.36)
  }
  for(let [x,z] of [[390.5,450.81],[550.94,448.59],[544.4,239.45],[597.7,357.68]]){
   for(let j=0;j<2;j++)recycle(x+1.85*j,z,j?'#267550':'#2b6491',true)
