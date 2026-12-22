@@ -1,4 +1,4 @@
-import {materiaAseos,salas,cenefa,cenefa2,hilada,AZULEJO,TERRAZO,ROTULO,LOZA,CROMO,PINTURA,LAMAS,CHAPA,LUZ,MADERA,ESPEJO,LISO,LADRILLO} from './luz-aseos.js'
+import {materiaAseos,salas,cenefa,cenefa2,hilada,AZULEJO,TERRAZO,ROTULO,LOZA,CROMO,PINTURA,LAMAS,CHAPA,LUZ,MADERA,ESPEJO,LISO,LADRILLO,PIEDRA} from './luz-aseos.js'
 import {pintarPlacas} from './ceramica.js'
 import {espejosDeAseo} from './espejos.js'
 import {loza,hueco,lavabo as L1,pila as P1} from './porcelana.js'
@@ -405,8 +405,10 @@ export function crearAseos(scene) {
   const biombo=(()=>{const q=new T.Shape(),a=.38,h=1.86,r=.22;q.moveTo(0,0);q.lineTo(a,0);q.lineTo(a,h-r);q.absarc(a-r,h-r,r,0,pi/2);q.lineTo(0,h);q.closePath()
     const g=new T.ExtrudeGeometry(q,{depth:.036,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:1,curveSegments:8});g.deleteAttribute('normal');return g})()
   const gancho=unir([cajon(.052,.052,.007,.002,1),poner(0,0,.0035)],tubo([[0,-.008,.006],[0,-.012,.030],[0,-.002,.048],[0,.014,.052]],[.0055,.0055,.0045],{tramos:8,lados:8}))
-  function shower(w,d){
-    const f=.068,plato=Math.min(d-.30,.98),z1=f+plato
+  // `azul`: las cabinas gris azulado de Levante, con la hoja a la derecha y la mampara
+  // a la izquierda, como en la foto.
+  function shower(w,d,azul=false){
+    const f=.068,plato=Math.min(d-.30,.98),z1=f+plato,mampara=d>2.2||azul
     cabinas.push({...punto(0,.558),ancho:w,fondo:d,pared:punto(0,f),ducha:punto(0,.211),plato,
       azul:mando('azul',0,f,poner(D.pomos[1],D.altura,.018,pi/2)),rojo:mando('rojo',0,f,poner(D.pomos[0],D.altura,.018,pi/2)),jabon:mando('rosa',0,f,poner(D.jabon.x,D.jabon.y,D.jabon.z)),n:cabinas.length})
     b(0,.019,f+plato/2,w-.087,.038,plato,'#8db4ab',AZULEJO)
@@ -416,19 +418,20 @@ export function crearAseos(scene) {
     pon(grifos.alcachofa,0,0,f,plata,CROMO);pon(grifos.florones,0,0,f,plata,CROMO)
     // Jabonera de rejilla con la pastilla.
     b(.29,1.02,f+.052,.115,.006,.085,plata,CROMO);for(const k of [-1,1])b(.29+k*.055,1.034,f+.052,.005,.030,.085,plata,CROMO);b(.29,1.034,f+.094,.115,.005,.004,plata,CROMO)
-    if(d>2.2){
-      add(biombo,-w/2+.043,.0,z1+.010,1,1,1,'#b9beae',TERRAZO)
+    if(mampara){
+      const corta=azul?.06:0
+      add(biombo,-w/2+.043-corta,.0,z1+.010,1,1,1,'#c4cbbb',PIEDRA)
       // El choque se adelanta hacia el rincón: quien recula resbala hasta el paso.
-      for(let k=0;k<5;k++)canto(-w/2+.043+.360-.085*k,z1+.028-.040*k,.020,1.86)
+      for(let k=0;k<5;k++)canto(-w/2+.043+.360-corta-.085*k,z1+.028-.040*k,.020,1.86)
     }
     // Banco para la ropa y dos perchas en la pared. Donde hay mampara van detrás de
     // ella, del lado de la puerta: así se sale recto.
-    const honda=d>2.2,q=honda?-1:1,u=q*(w*.5-.043),l=honda?.44:.50,zb=honda?z1+.056+l/2:d-.52
+    const q=mampara?-1:1,u=q*(w*.5-.043),l=mampara?.44:.50,zb=mampara?z1+.056+l/2:d-.52
     if(d>1.5){
       b(u-q*.105,.46,zb,.21,.030,l,'#f6efdc',LOZA);wall(u-q*.095,zb,.19,l,0,.50)
       for(const k of [-1,1])b(u-q*.080,.30,zb+k*(l/2-.06),.14,.30,.030,'#cfc8b5',PINTURA)
     }
-    for(const k of [-1,1])frame(u,(honda?zb:d*.60)+k*.11,q*pi/2,()=>add(gancho,0,1.62,0,1,1,1,plata,CROMO))
+    for(const k of [-1,1])frame(u,(mampara?zb-(azul?.06:0):d*.60)+k*.11,q*pi/2,()=>add(gancho,0,1.62,0,1,1,1,plata,CROMO))
   }
   const pomoPuerta=unir([torno([[.020,0],[.019,.004],[.010,.007],[.009,.020],[.017,.026],[.021,.034],[.018,.042],[0,.045]],14),poner(0,0,0,pi/2)])
   // Una hilera de cabinas. El marco amarillo corre entero por arriba, con el
@@ -453,30 +456,31 @@ export function crearAseos(scene) {
       wall(left,depth,2*(media+poste)-.08,.094,0,2.2);for(const s of [-1,1])canto(left+s*(media+poste-.047),depth,.047,2.2)
       if(k===count)continue
       const x=left+step*.5
-      const open=(k%3!==1)
+      const open=(k%3!==1),ducha=(k+phase)%3===0||k===count-1
       const prev=near;near=true
       b(x,1.822,depth,vano,.050,.062,marco,PINTURA)
       if(open){
         frame(x,.0,0,()=>{
-          if((k+phase)%3===0||k===count-1)shower(step,depth-.06)
+          if(ducha)shower(step,depth-.06,azul)
           else{
             toilet(0,.068,step,depth)
             for(const q of [-1,1])frame(step/2-.043,depth*.62+q*.10,pi/2,()=>add(gancho,0,1.62,0,1,1,1,plata,CROMO))
           }
         })
       }
-      const a=open?(depth<1.6?-1.532:-1.484):0
-      const hinge=left+media+poste+.004
+      // Las bisagras van a la izquierda, salvo en las duchas gris azulado.
+      const m=azul&&open&&ducha?-1:1,a=open?m<0?pi/2+.09:depth<1.6?-1.532:-1.484:0
+      const hinge=m>0?left+media+poste+.004:left+step-media-poste-.004
       frame(hinge,depth-.012,a,()=>{
-        const wd=vano-.010
-        for(const v of [.38,1.52]){pipe(-.002,v,.024,.018,.085,plata,.018,0,CROMO);b(.018,v,.0195,.030,.062,.004,plata,CROMO)}
-        b(wd/2,.968,0,wd,1.606,.034,hoja,LAMAS)
-        b(wd/2,1.778,0,wd,.030,.056,marco,PINTURA);b(wd/2,1.752,0,wd,.018,.044,marco,PINTURA)
-        b(wd/2,.166,0,wd,.022,.044,marco,PINTURA)
-        for(const q of [-1,1])frame(wd-.075,q*.017,q<0?pi:0,()=>add(pomoPuerta,0,.985,0,1,1,1,plata,CROMO))
-        tub(wd-.075,1.075,.018,.040,.006,plata,.040,pi/2,CROMO)
-        tub(wd-.075,1.075,.0215,.026,.003,open?'#4f9a63':'#cc4433',.026,pi/2,PINTURA)
-        wall(wd*.5,0,wd,.052,0,1.80)
+        const wd=vano-.010,c=m*wd/2,u=m*(wd-.075)
+        for(const v of [.38,1.52]){pipe(-.002*m,v,.024,.018,.085,plata,.018,0,CROMO);b(.018*m,v,.0195,.030,.062,.004,plata,CROMO)}
+        b(c,.968,0,wd,1.606,.034,hoja,LAMAS)
+        b(c,1.778,0,wd,.030,.056,marco,PINTURA);b(c,1.752,0,wd,.018,.044,marco,PINTURA)
+        b(c,.166,0,wd,.022,.044,marco,PINTURA)
+        for(const q of [-1,1])frame(u,q*.017,q<0?pi:0,()=>add(pomoPuerta,0,.985,0,1,1,1,plata,CROMO))
+        tub(u,1.075,.018,.040,.006,plata,.040,pi/2,CROMO)
+        tub(u,1.075,.0215,.026,.003,open?'#4f9a63':'#cc4433',.026,pi/2,PINTURA)
+        wall(c,0,wd,.052,0,1.80)
       })
       near=prev
     }

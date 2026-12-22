@@ -5,7 +5,7 @@ import {declaraciones} from './sombras.js'
 // número de su acabado; el resto sale de la posición dentro del edificio. Así el
 // azulejo casa de una pared a otra y todo comparte la misma luz: la que entra por
 // los paños translúcidos del tejado, por la puerta y por la celosía.
-export const LISO=0,LADRILLO=1,AZULEJO=2,TERRAZO=3,ROTULO=4,LOZA=5,CROMO=6,PINTURA=7,LAMAS=8,CHAPA=9,LUZ=10,MADERA=11,ESPEJO=12
+export const LISO=0,LADRILLO=1,AZULEJO=2,TERRAZO=3,ROTULO=4,LOZA=5,CROMO=6,PINTURA=7,LAMAS=8,CHAPA=9,LUZ=10,MADERA=11,ESPEJO=12,PIEDRA=13
 
 // Sección de cada bloque. xc: eje de simetría. pi,p: la sala, a cada lado del
 // eje. W: hasta dónde llega el porche. z0,z1: fondo y puerta. xs,ws: centro y
@@ -39,6 +39,7 @@ const cabecera=`
  uniform mat3 normalMatrix;
  ${comun}
  float hash12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+ float ruidoWC(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(hash12(i),hash12(i+vec2(1.,0.)),f.x),mix(hash12(i+vec2(0.,1.)),hash12(i+1.),f.x),f.y);}
  // Junta de una cuadrícula con el ancho del píxel ya integrado.
  float juntas(float p,float ancho,float w){
   w=max(w,1e-4);
@@ -174,6 +175,17 @@ const superficie=`
   }
   albedo*=tex*(1.+grano*.10);
   brillo=.92+.45*grano;aspero=.055;F0=.042;
+ }else if(tipo==${PIEDRA}){
+  // La losa de la foto 121: gris verdoso, con nubes y corros de motas negras.
+  float ve=smoothstep(.0040,.0012,max(anchoPx.x,anchoPx.y));
+  float nube=ruidoWC(uvP*vec2(5.2,3.1)+3.7)*.62+ruidoWC(uvP*vec2(13.,8.)+9.1)*.38;
+  float polvo=ruidoWC(uvP*330.)*.5+ruidoWC(uvP*165.+4.)*.5;
+  float corro=smoothstep(.40,.66,ruidoWC(uvP*vec2(6.3,5.1)+21.)*.68+ruidoWC(uvP*23.+5.)*.32);
+  float trama=ruidoWC(uvP*vec2(236.,207.))*.56+ruidoWC(uvP*vec2(121.,139.)+8.)*.44;
+  float mota=smoothstep(.0,.06,trama-mix(.80,.585,corro));
+  albedo*=mix(.78,1.12,nube)*(1.+(polvo-.5)*.50*ve);
+  albedo=mix(albedo,vec3(.026,.030,.028),mix(corro*.20,mota*.93,ve));
+  brillo=.40;aspero=.12;F0=.04;
  }else if(tipo==${ROTULO}){
   albedo*=textureGrad(rotulosWC,vPieza,dRx,dRy).rgb;brillo=.7;aspero=.05;
  }else if(tipo==${LOZA}){
