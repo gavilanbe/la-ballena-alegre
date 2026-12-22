@@ -1,5 +1,6 @@
 import {filtroSolar} from './sol.js'
 import {tablaGrano} from './grano.js'
+import {laminaPinaza,laminaArido,mapaPinaza,pinazaGLSL,campoGLSL} from './suelo.js'
 import {trama} from './pinar.js'
 import {laminas,materialCopa,materialMadera,sombraCopa} from './arboles.js'
 import {crearLuzLocal} from './porches.js'
@@ -86,19 +87,6 @@ function ambientMap(){
  c.restore()
  const tex=new T.CanvasTexture(cv);tex.flipY=false;return tex
 }
-// Pinaza sobre el suelo. Mapa local de 4 x 4 metros y máscara continua para las manchas bajo los pinos.
-function pinaza(){
- const c=document.createElement('canvas'),p=c.getContext('2d')
- c.width=c.height=768
- let state=15720,rd=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
- for(let n=0;n<6700;n++){
- let x=rd()*768,y=rd()*768,h=7+rd()*23,a=rd()*6.28,dx=Math.sin(a)*h,dz=Math.cos(a)*h
- p.beginPath();p.strokeStyle=['#a17241','#c78d4d','#cbab70','#87623b','#987045','#e0c895'][n%6]
- p.lineWidth=rd()*1.04+.63;p.moveTo(x,y);p.quadraticCurveTo(x+dx*.5+rd()*2,y+dz*.5-rd()*2,x+dx,y+dz);if(n%3===0)p.lineTo(x-3,y+3);p.stroke()
- }
- let t=new T.CanvasTexture(c);t.wrapT=t.wrapS=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
- return t
-}
 // El exportador GLB requiere el mundo completo en la misma llamada.
 export function mundo(...args){
  const trabajo=montarMundo(...args)
@@ -119,11 +107,14 @@ export function* montarMundo(renderer,scene,camera,eco){
  Object.assign(sun.shadow.camera,{left:-54,right:54,top:54,bottom:-54,near:1,far:240});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.027;sun.shadow.bias=-.000095
  scene.fog=new T.Fog('#c4e6df',68,185);scene.background=col('#9bddeb')
  scene.add(sun,sun.target,hemi,rim)
- const mat=new T.MeshLambertMaterial(),ao=ambientMap(),pin=pinaza()
+ const mat=new T.MeshLambertMaterial(),ao=ambientMap(),pin=laminaPinaza(),arido={value:laminaArido()}
  const textura=scene.userData.granoJulio=trama(),ruido={value:tablaGrano()},sol={value:new T.Vector2()}
  const hora=scene.userData.tardeJulio={value:0}
  const temporal=scene.userData.horaToldo={value:0}
  const viento={value:0}
+ // El campo guarda lo que Anahí ha movido a su alrededor (pinaza.js).
+ const vacio=new T.DataTexture(new Uint8Array(4),1,1);vacio.needsUpdate=true
+ const pinar=scene.userData.pinar={pino:{value:pin},manto:{value:mapaPinaza()},campo:{value:vacio},centroCampo:{value:new T.Vector3()}}
  scene.userData.sombraSuelo=ao
  scene.userData.pasos={uLocalSun:{value:0},uLocalMatrix:{value:new T.Matrix4()},uLocalDepth:{value:null}}
  mat.onBeforeCompile=function(shader){
@@ -139,7 +130,7 @@ export function* montarMundo(renderer,scene,camera,eco){
 
  Object.assign(shader.uniforms,scene.userData.pasos,{viento})
  shader.uniforms.trama=textura;shader.uniforms.ruido=ruido
- shader.uniforms.under={value:ao};shader.uniforms.pino={value:pin}
+ shader.uniforms.under={value:ao};shader.uniforms.arido=arido;Object.assign(shader.uniforms,pinar)
  shader.vertexShader=vientoGLSL+`uniform float viento; varying vec3 localPos;
  #ifdef RASANTE
  attribute float nivelLocal;
@@ -162,7 +153,8 @@ export function* montarMundo(renderer,scene,camera,eco){
  #ifdef RASANTE
  varying float materialY;
  #endif
- uniform sampler2D under,pino,trama,ruido; uniform float viento;
+ uniform sampler2D under,arido,trama,ruido; uniform float viento;
+ ${pinazaGLSL}${campoGLSL}
  float hash2(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
  float grain(vec2 p){vec2 b=floor(p),u=fract(p);u=u*u*(3.0-2.0*u);return textureLod(ruido,(b+u+.5)*(1./1024.),0.).r-.5;}
  `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -207,26 +199,37 @@ export function* montarMundo(renderer,scene,camera,eco){
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.903,.714,.455),derrame);
    lum+=nearDetail*(.187*grain(pos2*vec2(3.58,67.))+.16*t3);
   }
-  if(punto.y>.026&&punto.y<.082){
-   float arcen=smoothstep(.38,.93,orilla+.24*t2+.22*t3);
-   float paso=1.-smoothstep(.068,.292,abs(orilla-.219+.071*t2));
-   float tierra=1.-smoothstep(.012,.029,abs(punto.y-.047));
-   float polvo=clamp((.59+.47*t1+.3*t2)*arcen,0.,.86);
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.444,.315,.174)+dry*.116,polvo*tierra*.76);
-   lum-=tierra*(.068*paso+.095*arcen-.027*(1.-orilla));
+  vec4 piedra=vec4(.5),lejana=vec4(.5);
+  if(punto.y<.086){
+   piedra=texture2D(arido,punto.xz*.62);
+   lejana=texture2D(arido,mat2(.8,.6,-.6,.8)*punto.xz*.171);
   }
-  if(punto.y>.041&&punto.y<.082){
-   float asphalt=1.-smoothstep(.013,.082,abs(diffuseColor.r-diffuseColor.b));
-   float pebbles=grain(pos2*21.6+51.)+.4*grain(pos2*43.);
-   lum+=mix(.155,.041,asphalt)*micro*pebbles+nearDetail*(dry*.083+.036*t2);
-   lum-=asphalt*(.048*t2+.056*t3*nearDetail);
-   diffuseColor.rgb+=asphalt*vec3(.012,.017,.024);
-   float pasoTierra=1.-smoothstep(.064,.44,orilla);
-   float polvo=clamp(mapa.b/max(.006,occlusion),0.,1.);
-   float salpica=smoothstep(.15,.83,polvo+.19*t3+.28*t2+.39*pebbles);
-   if(punto.y>.069&&punto.y<.073){
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.676,.52,.317),salpica*(.28+.61*pasoTierra));
-   }
+  // Tierra apisonada: grava suelta en los lados, dos rodadas limpias y el
+  // lomo del centro. El borde se deshace en la parcela, sin bordillo.
+  if(punto.y>.026&&punto.y<.0665){
+   float arcen=smoothstep(.3,.95,orilla+.3*t2+.26*t3);
+   float rodada=1.-smoothstep(.05,.24,abs(orilla-.27+.09*t2+.05*t1));
+   float lomo=1.-smoothstep(.02,.2,orilla+.08*t2);
+   float suelta=clamp(.34+.5*arcen+.5*lomo-.75*rodada+1.1*dry+.4*t2,0.,1.);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.53,.4,.245),.62);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.225,.118)+dry*.12,.78*arcen);
+   diffuseColor.rgb*=mix(vec3(1.),vec3(1.13,1.1,1.04),rodada*(1.-arcen));
+   float china=piedra.a*smoothstep(.25,.7,suelta+.35*(lejana.b-.5));
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.53,.42),.5*china);
+   lum+=nearDetail*suelta*2.1*(piedra.g-.502)+micro*.34*(piedra.b-.5);
+   lum+=.62*suelta*(lejana.g-.502)+.2*(lejana.b-.5)+.19*dry+.09*t1;
+   lum-=.05*rodada+.07*arcen;
+  }else if(punto.y<.026&&punto.y>-.054){
+   // Entre los pinos la tierra es una sola: los tonos de cada parcela se
+   // funden y la hierba seca asoma a manchas. El césped regado no se toca.
+   float parda=1.-smoothstep(1.06,1.3,diffuseColor.g/max(.01,diffuseColor.r));
+   vec3 suelta=mix(vec3(.385,.30,.185),vec3(.50,.405,.265),clamp(.5+1.3*t1+1.2*dry+.5*t2,0.,1.));
+   float seca=smoothstep(.05,.3,grain(punto.xz*.19+17.)+.4*t2+.25*(piedra.b-.5));
+   suelta=mix(suelta,vec3(.345,.33,.15),.5*seca);
+   diffuseColor.rgb=mix(diffuseColor.rgb,suelta,.8*parda);
+   lum+=nearDetail*(1.25*(piedra.g-.502)*(.5+t2)+.24*(piedra.b-.5))+.4*(lejana.g-.502);
+  }
+  if(punto.y>.041&&punto.y<.0665){
    #ifdef RASANTE
    // Rodadas irregulares en el tramo de tierra. Se funden antes de los cruces.
    float centro=378.84+.009*(punto.x-190.)-.036*max(0.,171.-punto.x);
@@ -236,6 +239,34 @@ export function* montarMundo(renderer,scene,camera,eco){
    float broza=smoothstep(1.11,1.64,paso)*(1.-smoothstep(1.67,1.915,paso));
    lum-=marcaSuelo*(.103*surcos*(.84+.44*dry+.31*t1)+.19*broza*(.89+.44*t2));
    #endif
+  }
+  if(punto.y>.0665&&punto.y<.086){
+   float gris=(1.-smoothstep(.013,.082,abs(diffuseColor.r-diffuseColor.b)))*(1.-smoothstep(.36,.5,diffuseColor.r))*smoothstep(.12,.22,diffuseColor.r);
+   float asphalt=gris;
+   float pebbles=grain(pos2*21.6+51.)+.4*grain(pos2*43.);
+   // Asfalto viejo de camping: gris cálido, árido a la vista y polvo encima.
+   float gasto=clamp(.52+1.5*dry+.55*t1,0.,1.);
+   diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.30,.272,.222),vec3(.47,.42,.335),gasto),gris);
+   lum+=gris*(nearDetail*.62*(piedra.r-.42)+.34*(lejana.r-.42)+micro*.2*(piedra.b-.5)+.16*t2*nearDetail);
+   lum+=(1.-gris)*micro*.155*pebbles;
+   // Parches de alquitrán más nuevos y grietas finas que se cortan solas.
+   vec2 losa=floor(punto.xz*.085+.31*t1);
+   float parche=step(.86,hash2(losa+3.7))*gris;
+   vec2 dentro=abs(fract(punto.xz*.085+.31*t1)-.5);
+   parche*=1.-smoothstep(.2,.225,max(dentro.x*1.3,dentro.y)+.012*t3);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.175,.17,.163),.55*parche);
+   float veta=grain(punto.xz*.37+9.+.13*t3)+.26*t2;
+   float grieta=(1.-smoothstep(.0,.011+.9*fwidth(veta),abs(veta)))*smoothstep(-.02,.16,grain(punto.xz*.21+40.));
+   lum-=gris*grieta*.42*nearDetail;
+   float pasoTierra=1.-smoothstep(.064,.44,orilla);
+   float polvo=clamp(mapa.b/max(.006,occlusion),0.,1.);
+   float salpica=smoothstep(.2,.8,polvo+.2*t3+.34*t2+.5*(lejana.b-.5)+.8*(piedra.b-.5));
+   if(punto.y<.073){
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.56,.43,.27),salpica*(.3+.6*pasoTierra));
+    lum+=salpica*nearDetail*1.3*(piedra.g-.502);
+   }
+   // Tierra fina que el paso ha ido dejando a manchas.
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.42,.31),gris*.34*smoothstep(.02,.26,dry+.3*t2));
    if(abs(pos2.x-245.)<15.&&abs(pos2.y-249.)<16.){
     float extremo=pos2.x-240.2-.15*(pos2.y-246.);
     float eje=pos2.y-250.-(pos2.x-226.)/18.;
@@ -266,18 +297,19 @@ export function* montarMundo(renderer,scene,camera,eco){
    vec2 borde=abs(fract(mundo)-.5);
    lum-=.166*smoothstep(.443,.493,max(borde.x,borde.y));
   }
-  float zone=smoothstep(130.,159.,pos2.y)*(1.-smoothstep(335.,378.,pos2.y))*(1.-smoothstep(571.,596.,pos2.x));
-  if(zone>0.&&nearDetail>0.){
-   vec4 layer=texture2D(pino,pos2*.25);
-   float mass=smoothstep(.04,.74,t1*.68+.27*t3+2.29*(1.-occlusion)-.034);
-   float dose=punto.y<.01?.976:(punto.y<.084?.204:.035);
-   if(punto.y>.025&&punto.y<.059){
-    dose+=.64*smoothstep(.33,.9,orilla);
-    mass=max(mass,.74*orilla+.23*t3);
+  if(punto.y>-.054&&punto.y<.13&&punto.z<450.){
+   float capa=espesor(punto.xz);
+   if(capa>.0004){
+    vec4 aguja=leerPinaza(punto.xz,t1);
+    float junta=grain(punto.xz*2.3)*.5+t3*.35;
+    // Donde clarea quedan agujas sueltas; donde hay grueso no se ve la tierra.
+    float cubre=smoothstep(.0,.034,capa+.016*junta*step(.0015,capa));
+    float suelta=smoothstep(1.02-1.25*cubre,1.2-1.25*cubre,aguja.a+.24);
+    vec3 paja=aguja.rgb*(1.+.42*t1+.3*t2)*mix(vec3(1.),vec3(1.12,1.05,.93),smoothstep(-.1,.3,dry));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.14,.077),.62*cubre*smoothstep(.02,.05,capa));
+    diffuseColor.rgb=mix(diffuseColor.rgb,paja,suelta);
+    lum=mix(lum,1.+.55*(lum-1.),suelta);
    }
-   dose*=mass*zone*nearDetail;
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.292,.164,.071),dose*.54);
-   diffuseColor.rgb=mix(diffuseColor.rgb,layer.rgb,min(1.,dose*layer.a*1.67));
   }
   lum+=micro*(.061*(hash2(floor(pos2*28.))-.5)+.022*t3);
  }else{

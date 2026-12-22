@@ -14,6 +14,7 @@ function limite(nombre,g,a,micro){
  if(g==='gravaN5')return 13
  if(g==='brote')return 27
  if(g==='rock'&&micro)return 22
+ if(g==='hierba')return 34
  if(g==='broteN5')return 28
  if(micro)return 48
  if(nombre==='Corteza y copas')return 76
@@ -45,7 +46,7 @@ export function organizar(scene,mat,arboleda,renderer){
  const groups=new Map()
  // Ramas, hojas sueltas y piedras se agrupan en celdas más pequeñas.
  // No hace falta enviar una calle completa de pinaza por ver su esquina.
- const fino=new Set(['brote','broteN5','gravaN5','rock'])
+ const fino=new Set(['brote','broteN5','gravaN5','rock','hierba'])
  for(let [nombre,shapes] of Object.entries(parts)){
   if(skip.has(nombre))continue
   const micro=/Brotes y hojarasca de los setos|Flores silvestres|Vida en las parcelas|hojarasca|Raíces|Perfiles de las caravanas|Avances y cañizos/.test(nombre)

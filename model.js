@@ -160,9 +160,6 @@ for(let kind of ['dudoso','tierra','placa','asfalto']){
        obj('rock',t*Math.min(6.7,L),h+.002,-Math.sign(curva)*d,.066+.04*cos(i+k),.012,.041+.018*sin(k*2),['#b29467','#ceba86','#fff1d2'][k%3],i+k*.535)
       }
      }
-     for(let j=0;j<L*.66;j++)slab((j+.2)*1.51,sin(i*42+j*472.377)*w*.47,.11+(j%4)*.047,.063,j%3?'#ccb991':'#fcf2d4',h+.005,j)
-    }else{
-     for(let j=3;j<L;j+=8.7)slab(j,sin(j*6)*w*.36,.3+.15*Math.abs(sin(j)),.051,'#848484',h+.002,j*8)
     }
     })
    }
@@ -773,7 +770,7 @@ for(let [x,z,r] of forest){
  if(x>221&&x<279&&z>220&&z<279){
   for(let i=0;i<66;i++){
    let l=rr(.21,3.8),a=i*2.389
-   obj('aciculas',x+cos(a)*l,-.022,z+sin(a)*l,rr(.066,.19),.16,.169,i%4?'#986632':'#cf9e5e',rr(0,6))
+   rr();rr() // La pinaza ya va en el suelo (suelo.js).
   }
  }else if(rand()<.081&&clear(x,z,1.25))shrub(x+.71,z-.42,rr(.52,1.58),rr(1.19,2.52))
 }
@@ -817,7 +814,7 @@ function flower(x,z,sz,pink=false){
  for(let i=0;i<7;i++){
   a+=2.4
   let r=rr(.1,.45)*sz
-  obj('rock',x+cos(a)*r,r*.53,z+sin(a)*r,r*1.67,r*.77,r*.67,pick(['#598e47','#a3b947','#639944','#8ea636']),a,0,.57)
+  obj('hierba',x+cos(a)*r,-.01,z+sin(a)*r,r*1.5,r*1.25,r*1.5,pick(['#6f8a45','#94a052','#768f48','#8b9446']),a)
  }
  if(pink||rand()<.16)for(let j=0;j<4;j++){
   const u=x+rr(-.21,.21)*sz,v=rr(.29,.55)*sz,w=z+rr(-.21,.21)*sz,color=pick(pink?['#ff7359','#ffe0d0','#fa6162']:['#fff1c6','#ffe557'])
@@ -852,7 +849,7 @@ for(let j=0;j<4300;j++){
   const [u,v]=desdeCampo(x,z)
   if(u>19.83&&u<32&&v>0&&v<19.1){for(let i=0;i<12;i++)rand();continue}
  }
- for(let k=-1;k<=1;k++){let a=rr(0,6);obj('rock',x+.27*k,.099,z+rr(-.24,.24),.135,rr(.13,.5),.09,pick(['#bec564','#a5ac47','#729747','#d5ca77']),a,0,k*.46)}
+ for(let k=-1;k<=1;k++){let a=rr(0,6);obj('hierba',x+.27*k,-.01,z+rr(-.24,.24),.34,rr(.13,.5)*.8,.34,pick(['#b9b168','#a39f55','#83934c','#cbbd7c']),a)}
 }
 area('Jardines · pies de los bungalós')
 {

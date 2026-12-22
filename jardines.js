@@ -40,6 +40,14 @@ export function jardines({obj,geo,frame}){
    tri([x,0,z],b,[x+.047*sin(a),.019,z-.047*cos(a)])
   }
  })
+ // Mata de hierba: briznas curvas que salen juntas y se abren.
+ geo.hierba=formaLibre((tri,dos)=>{
+  for(let i=0;i<7;i++){
+   const a=i*2.4,f=.35+.65*((i*5)%7)/6,l=1-.42*((i*3)%7)/6,c=cos(a),s=sin(a),w=.085
+   const p=(r,y,k)=>[c*r-s*k*w,y,s*r+c*k*w]
+   dos(p(.05,0,-1),p(.05,0,1),p(.2*f+.05,.58*l,.7));dos(p(.05,0,-1),p(.2*f+.05,.58*l,.7),p(.2*f+.05,.58*l,-.7));dos(p(.2*f+.05,.58*l,-.7),p(.2*f+.05,.58*l,.7),p(.5*f+.06,l,0))
+  }
+ })
  // Los dos extremos se embeben en tronco y follaje. Sin tapas internas.
  geo.horquilla=formaLibre(tri=>{
   // El fuste se abre de forma oblicua hasta el extremo de la rama.
