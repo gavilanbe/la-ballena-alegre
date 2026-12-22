@@ -982,7 +982,12 @@ export function crearPersonaje() {
     const ventana=aparato?.ventana||0,casita=aparato?.agacharse||0
     const llegadaBola=aparato?.amortigua||0,ritmoCadena=aparato?.bombeo||0
     const pendiente=aparato?.inclina||0,empuje=aparato?.empuje||0,volar=accion?.alzar||0;
-    if(pendiente){
+    const colgada=weight('murcielago',action==='murcielago',30)*(aparato?.cuelga??1),plancha=weight('plancha',action==='plancha',30)*(aparato?.plancha??1)
+    if(aparato?.vuelco!=null){
+      // Volteretas y tumbadas: todo el cuerpo gira alrededor de una altura propia.
+      const v=aparato.vuelco,h=aparato.eje;
+      balanceo.rotation.x=v;balanceo.position.set(0,h-h*cos(v),-h*sin(v));
+    }else if(pendiente){
       // Girar sobre el punto de contacto del asiento, no sobre los pies.
       balanceo.rotation.x=pendiente;
       balanceo.position.y=-.123*sin(pendiente);
@@ -1222,6 +1227,8 @@ export function crearPersonaje() {
       -.16*climb+.153*balance+.16*collect+.106*shock-.104*shower+.03*hello*sin(greetClock*7.2)+.051*water*cos(swimPhase*2)+cabeceo+asentir+marcar,
       A.hy+look+(mirando?.013:.129)*hello-.24*shoot+.635*mar.aire+.239*mar.giro+.441*mar.vuelta+.141*yay*joy,
       -.025*sin(t*1.51)+.123*hello+inclinacion+A.hz+.103*yay*beat+.106*lean-.4*swimRoll-.095*sip);
+    if(plancha>.001){upper.rotation.x-=.26*plancha;head.rotation.x-=1.12*plancha}
+    if(colgada>.001){head.rotation.x+=(.16-head.rotation.x)*colgada;head.rotation.y*=1-.5*colgada}
     head.rotation.x+=.224*casita*(1-ventana)-.129*ventana+.151*poste+.151*llegadaBola
     head.rotation.y+=ventana*.172*sin(3*clock)+.168*casita*(1-ventana)
     head.rotation.z+=.119*ventana
@@ -1389,6 +1396,7 @@ export function crearPersonaje() {
       let level=floor&&grounded&&!swim&&!climbing?floor(targetX,targetZ)-pos.y:0;
       if(Math.abs(level)>.224)level=0;
       if(ban)level*=1-moja;
+      if(aparato&&(aparato.vuelco!=null||pos.y>.3))level=0;
       if(floor&&advancing&&!planted&&v>.25){
         const edge=floor(targetX+d*.103,targetZ+c*.103)-pos.y;
         if(edge>.024&&edge<.224)level=max(level,edge*ease((v-.25)/.38));
@@ -1519,6 +1527,15 @@ export function crearPersonaje() {
         manoY=.203*cos(ang)-.277*sin(ang);
         manoZ=.277*cos(ang)+.203*sin(ang)-.123;
       }
+      if(colgada>.001){
+        // Las corvas aprietan la barra y las espinillas cuelgan por detrás.
+        const c=ease(colgada*1.4);
+        thighX=lerp(thighX,-.06,c);thighZ=lerp(thighZ,s*.05,c);k=lerp(k,1.98+.03*sin(t*2+s),c);anklePitch=lerp(anklePitch,.34,c);ankleRoll*=1-c;
+      }
+      if(plancha>.001){
+        thighX=lerp(thighX,.10+.05*sin(t*7+s),plancha);thighZ=lerp(thighZ,s*.10,plancha);k=lerp(k,.34+.26*sin(t*7+s*1.6),plancha);
+        anklePitch=lerp(anklePitch,.62,plancha);ankleRoll*=1-plancha;
+      }
       thighX-=bounce*(.486+.27*s*joy);k+=bounce*(.793+.31*s*joy);
       if(s>0){thighX+=windup*.49-shoot*1.29;k+=windup*.97+.51*shoot*(1-ease((clock-.21)/.15));anklePitch+=.21*shoot}
       thigh.rotation.set(thighX,0,thighZ,'ZXY');
@@ -1609,6 +1626,15 @@ export function crearPersonaje() {
       if(volar){
         ax=lerp(ax,-2.62+.095*s,volar);az=lerp(az,s*.628,volar)
         ex=lerp(ex,-.263,volar);ez=lerp(ez,-s*.302,volar)
+      }
+      if(colgada>.001){
+        // Los brazos caen hacia el suelo, que ahora está encima de la cabeza.
+        const v=(aparato?.balanceo||0),c=colgada;
+        ax=lerp(ax,-2.86-.8*v+.07*sin(t*2.3+s),c);az=lerp(az,s*(.36+.05*sin(t*1.9)),c);ay*=1-c;
+        ex=lerp(ex,-.22-.25*max(0,v),c);ez=lerp(ez,-s*.12,c);wristX=lerp(wristX,.18,c);wristZ*=1-c;
+      }
+      if(plancha>.001){
+        ax=lerp(ax,-2.78+.04*sin(t*9+s),plancha);az=lerp(az,s*.30,plancha);ay*=1-plancha;ex=lerp(ex,-.16,plancha);ez=lerp(ez,-s*.16,plancha);wristX=lerp(wristX,-.25,plancha);
       }
       if(rock||climb>.0001||grip||poste){
         const objetivo=poste||grip||(rock?juego:climb),px=upper.rotation.x;

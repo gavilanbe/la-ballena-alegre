@@ -79,7 +79,7 @@ export function accesos(spot,extras){
   }
  }
  for(const u of extras.parks.juegos)spot(u.x,u.z,7.92,u.nombre,'ride',{
-  ride:u,duration:u.tiempo,fx:'open',stamp:u.x>500?29:23,
+  ride:u,fx:'open',stamp:u.x>500?29:23,
   pin:u.tipo==='tobogan'?'slide':u.tipo==='columpio'?'swing':'star',altura:1.65,
   pasos:p=>hypot(p.x-u.x,p.z-u.z)<(u.radio??.94)*.7?[]:[[u.x,u.z]],prio:-.039
  })

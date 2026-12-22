@@ -4,6 +4,7 @@ import * as T from 'three'
 import {esTierraN5} from './n5.js'
 import {firme,dist,forest,poolOutline,vans,cabins,buildings,tents} from './model.js'
 import {floorAt,coast} from './fisica.js'
+import {enArena} from './parques.js'
 
 const {PI,sin,cos,abs,min,max,sqrt,floor,atan2}=Math, tau=2*PI
 const clip=x=>max(0,min(1,x))
@@ -42,6 +43,7 @@ function terreno(){
   return (x,z)=>{
     const y=floorAt(x,z)-cota(x,z)
     if(esTierraN5(x,z))return DRY
+    if(enArena(x,z))return SAND
     if(z>457){
       if(y>-.038||x<43||x>621||z>510&&abs(x-159.55)<5.35)return 0
       if(z<472&&min(abs(x-153),abs(x-220),abs(x-289),abs(x-387),abs(x-457),abs(x-547))<1.18)return 0

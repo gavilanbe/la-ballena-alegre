@@ -122,6 +122,8 @@ Viladecans, julio de 2005. Anahí y Mar quieren guardar cinco sonidos del verano
 
 [**Conocer a Anahí junto a la torre**](https://gavilanbe.github.io/la-ballena-alegre/#anahi) · Abre **Ropa** para cambiar la camiseta de rayas por la blusa marfil o elegir el sombrero de paja. En **Retrato** tienes los diez gestos en una tira. Con **H** pasas de uno a otro.
 
+[**Jugar en el parque**](https://gavilanbe.github.io/la-ballena-alegre/#parque) · En los columpios y los muelles, mantén **Espacio** cuando el balanceo va hacia delante: la altura se gana. Con **E** saltas del columpio y un banderín guarda tu mejor marca. Los toboganes se bajan sentada, con las manos arriba o de cabeza (**E**), y también se suben por la rampa. En la bola se trepa, se mira la plaza desde arriba, se baja por el palo o te cuelgas boca abajo. **Esc** para bajar. La física vive en `juegos-parque.js` y se prueba con `node prueba-actividades.cjs`.
+
 [**Encontrar a Mar en el parque**](https://gavilanbe.github.io/la-ballena-alegre/#mar) · Habla con ella y elige una respuesta. Pulsa **P** para ir juntas a la plaza. Con **O** puedes parar o retomar el paso. Al volver, inicia vuestro saludo con **H**. Tras grabar el parque, podéis escuchar la toma juntas. En [la orilla](https://gavilanbe.github.io/la-ballena-alegre/#mar=orilla) podrás guardar una postal.
 
 ## Cómo jugar

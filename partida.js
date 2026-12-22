@@ -33,6 +33,10 @@ export function leerCopia(texto,{hallazgos,tasks,rutas,places}){
  a.color=Number.isInteger(origen.color)&&origen.color>=0&&origen.color<=8?origen.color:0
  // Campos opcionales. Una partida anterior no tiene por qué contenerlos.
  if(['columpio','tobogan','esfera','muelle','trepador','casita'].includes(origen.juegoParque))a.juegoParque=origen.juegoParque
+ if(origen.saltos&&typeof origen.saltos==='object'){
+  a.saltos={}
+  for(const k of ['columpio','columpioB','columpio2','levante','levanteB']){const n=origen.saltos[k];if(Number.isInteger(n)&&n>0&&n<900)a.saltos[k]=n}
+ }
  for(const k of ['rival','dedicatoria','buscando','eco'])if(typeof origen[k]==='boolean')a[k]=origen[k]
  if(origen.carrete)a.carrete=unicos(origen.carrete,i=>Number.isInteger(i)&&i>=0&&i<6)
  const valido=q=>q&&Number.isInteger(q.sonidos)&&q.sonidos>=0&&q.sonidos<=a.sonidos.length

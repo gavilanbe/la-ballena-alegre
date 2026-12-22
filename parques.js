@@ -1,11 +1,12 @@
 import {escalonar} from './detalle.js'
 import * as T from 'three'
+import {columpio,muelle,tobogan as deslizar,bola,murcielago} from './juegos-parque.js'
 
 // Plaza: huellas de los juegos en la ortofoto del 3 de julio de 2005,
 // formas y colores en las imágenes 96, 98 y 99 de oeleboele.
 // Levante: vista hacia las casetas en la 113 y foto de la web del camping.
 // El arbolado no permite medir la posición de cada juego de este último.
-const {sin,cos,PI,atan2,hypot,min,max}=Math,tau=PI*2
+const {sin,cos,PI,atan2,hypot,min,max,abs,exp,sqrt}=Math,tau=PI*2
 const sat=x=>min(1,max(0,x))
 function smooth(x){x=sat(x);return x*x*(3-2*x)}
 const ink=0x202c38,grana=0xb6253f,amarillo=0xffc326,hierro=0x49635e,
@@ -41,7 +42,7 @@ function pintura(){
   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    // Sólo las tablas entre la cámara y el pie. La apertura se calcula
    // en metros, en la propia malla, sin duplicar la escena ni la sombra.
-   if(((tipo>5.5&&tipo<7.5&&pasoAnahi.w<.7)||tipo>9.5&&pasoAnahi.w>.7) && pasoAnahi.w>0.){
+   if(((tipo>5.5&&tipo<7.5&&pasoAnahi.w<.7)||tipo>9.5&&tipo<11.5&&pasoAnahi.w>.7) && pasoAnahi.w>0.){
     vec3 pie=pasoAnahi.xyz;
     vec2 eje=cameraPosition.xz-pie.xz;
     float t=dot(sitio.xz-pie.xz,eje)/max(.001,dot(eje,eje));
@@ -60,7 +61,19 @@ function pintura(){
    float light=1.;
    vec3 norm=normalize(cross(dFdx(sitio),dFdy(sitio)));
    if(abs(norm.y)<.675)p=abs(norm.x)>.59?sitio.zy:sitio.xy;
-   if(tipo>10.5){
+   if(tipo>11.5){
+    // Corteza de pino: placas claras separadas por grietas oscuras.
+    vec2 c=vec2((sitio.x+sitio.z*.8)*9.,sitio.y*3.6);
+    c+=.35*vec2(ruidoP(c*.9),ruidoP(c*.9+11.));
+    vec2 celda=floor(c);float d1=9.,d2=9.,tono=0.;
+    for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){
+     vec2 o=celda+vec2(float(i),float(j)),z=fract(sin(vec2(dot(o,vec2(127.1,311.7)),dot(o,vec2(269.5,183.3))))*43758.5);
+     float d=length(o+.15+.7*z-c);
+     if(d<d1){d2=d1;d1=d;tono=z.x;}else if(d<d2)d2=d;
+    }
+    float placa=smoothstep(.03,.2,d2-d1);
+    light*=mix(.54,.93+.24*tono+.2*ruidoP(c*4.),mix(1.,placa,.3+.7*vis))+.12*grain*vis;
+   }else if(tipo>10.5){
     light+=.17*grain*vis;
    }else if(tipo>7.5){
     // Laca, metal y polietileno. La curvatura da un reflejo suave
@@ -163,10 +176,41 @@ function grupo(){
  return {box,orb,rod,pole,pipe,object,polygon,mesh}
 }
 const lamina=new T.TorusGeometry(1,.26,4,8)
+// Hoja doblada por el nervio, mirando a +x.
+const hojita=new T.BufferGeometry().setIndex([0,1,2,0,2,3])
+hojita.setAttribute('position',new T.Float32BufferAttribute([0,-.5,0,.1,0,.36,0,.5,0,.1,0,-.36],3));hojita.computeVertexNormals()
 const plaza=local(213.83,.133,370.9,.082),levante=local(587,.082,347,.25)
 // Dos bocas de albero desgastadas al pie del seto. La misma sección se
 // utiliza para la malla, los pies y cada uno de los ejes de la bicicleta.
 const salidas=[[7.505,1.35,1.5],[19.97,1.46,2.52]]
+// La arena se hunde donde se frena con los pies y se amontona al lado. Lo usan
+// la malla, las pisadas y cada caída, así nadie flota sobre un hoyo.
+const hoyo=(u,v,a,b,h,giro=0)=>({u,v,a,b,h,c:cos(giro),s:sin(giro)})
+const alPie=(u,v,yaw,z,...q)=>hoyo(u+z*sin(yaw),v+z*cos(yaw),...q,yaw)
+const hoyos=[[
+ hoyo(-1.005,3.93,.33,.82,.062),hoyo(.365,3.93,.33,.82,.062),
+ alPie(-1.488,10.454,1.053,4.55,.42,.62,.058),alPie(-1.488,10.454,1.053,-1.05,.36,.3,.03),
+ alPie(-.729,21.97,PI/2-.078,4.0,.42,.58,.055),alPie(-.729,21.97,PI/2-.078,-1.05,.36,.3,.026),
+ alPie(-.837,28.281,2.325,3.5,.42,.58,.055),alPie(-.837,28.281,2.325,-1.05,.36,.3,.03),
+ hoyo(-.42,19.93,.72,.31,.058),hoyo(.493,16.58,.5,.5,.034)
+],[
+ hoyo(-3.564,3.27,.33,.82,.062),hoyo(-2.194,3.27,.33,.82,.062),
+ alPie(.839,-5.477,.284,4.1,.42,.6,.055),alPie(.839,-5.477,.284,-1.05,.36,.3,.028),
+ alPie(4.723,.628,-1.336,3.5,.42,.58,.055),alPie(4.723,.628,-1.336,-1.05,.36,.3,.03)
+]]
+function relieve(k,u,v,fondo=.056){
+ let h=.0075*sin(2.7*u+1.3*sin(1.1*v))*sin(1.9*v+.7*u)+.004*sin(6.3*u-4.1*v)
+ for(const q of hoyos[k]){
+  const du=u-q.u,dv=v-q.v
+  if(abs(du)>2.6||abs(dv)>2.6)continue
+  const x=(du*q.c-dv*q.s)/q.a,z=(du*q.s+dv*q.c)/q.b,d=x*x+z*z
+  if(d<9)h+=q.h*(-1.32*exp(-d*1.5)+.47*exp(-((sqrt(d)-1.42)**2)*5.4))
+ }
+ // Nunca más hondo que la losa que hay debajo.
+ return h<0?-fondo*Math.tanh(-h/fondo):h
+}
+const suaveHoyo=f=>(f=max(0,min(1,f)))*f*(3-2*f)
+export const enArena=(x,z)=>sueloParques(x,z)!=null
 export function sueloParques(x,z){
  if(z<337||z>402)return null
  const p=x<300?plaza:levante
@@ -177,23 +221,22 @@ export function sueloParques(x,z){
   if(u< -4.002&&u> -6.86)for(const [eje,ancho,largo] of salidas){
    if(Math.abs(v-eje)<ancho/2)return p.y-.073*sat((-4.002-u)/largo)
   }
-  return Math.abs(u-.116)<4.118&&Math.abs(v-15.137)<15.142?p.y:null
+  const m=min(4.118-abs(u-.116),15.142-abs(v-15.137))
+  return m>0?p.y+relieve(0,u,v,.056-.046*suaveHoyo((x-215.4)/1.1))*sat(m*2.4):null
  }
- return Math.abs(u-.12)<7.008&&Math.abs(v-.115)<7.748?p.y:null
+ const m=min(7.008-abs(u-.12),7.748-abs(v-.115))
+ return m>0?p.y+relieve(1,u,v)*sat(m*2.4):null
 }
 const mix=(a,b,f)=>a+(b-a)*f
-// Entrada suave con velocidad casi constante en los peldaños interiores.
+// Entrada suave con velocidad casi constante en el centro: el perfil de la canal.
 function progresion(u){
  const r=.108
  u=sat(u)
  return (u<r?.5*u*u/r:u>1-r?1-r-.5*(1-u)**2/r:u-r*.5)/(1-r)
 }
-function escalada(q,n,step){
- q.pose='climb';q.climbStep=step;q.climbPhase=((n-.5)*.5+10)%1
- return q
-}
+const alturaArena=q=>{const y=sueloParques(q.x,q.z);return y==null?0:y-(q.x<300?plaza.y:levante.y)}
 export function crearParques(scene){
- const mat=pintura(),walls=[],bancos=[],juegos=[],rides=new Map(),swings=[]
+ const mat=pintura(),walls=[],bancos=[],juegos=[],swings=[]
  const oeste=grupo(),east=grupo()
  // Las dos mallas detalladas dejan de dibujarse tras la distancia de niebla.
  function recinto(p){
@@ -209,9 +252,6 @@ export function crearParques(scene){
  let g=oeste,seed=60523
  const rand=(a,b)=>a+(b-a)*((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  function wall(p,w,d,h){walls.push([p.x,p.z,w,d,-p.yaw,h+p.y])}
- // El centro de cada activador es un apoyo libre a pie del juego.
- // Las fases se expresan en segundos, incluso en los dispositivos lentos.
- const entrada=.53
  // Componentes estampados de los dos parques, integrados en sus mallas.
  const tablas=new Map()
  function tablaAnillo(int,ext){
@@ -250,16 +290,21 @@ export function crearParques(scene){
  }
  const tierras=[]
  function baseArena(p,w,d){
-  const nx=Math.ceil(w*4.55),ny=Math.ceil(d*4.55)
+  const nx=Math.ceil(w*6.6),ny=Math.ceil(d*6.6),e=4.55/6.6
   const q=new T.PlaneGeometry(w,d,nx,ny).rotateX(-PI/2),color=new T.Color(albero)
   const valores=new Float32Array(3*(nx+1)*(ny+1))
   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
-   const k=j*(nx+1)+i,f=.984+.028*sin(.37*i+.48*j)+.032*sin(.234*i-.296*j)+.021*cos(k*18.49)
+   const k=j*(nx+1)+i,x=move(p,(i/nx-.5)*w,0,(j/ny-.5)*d),y=alturaArena(x)
+   const f=.984+.028*sin(e*(.37*i+.48*j))+.032*sin(e*(.234*i-.296*j))+.021*cos(k*18.49)+(y<0?4.2:1.4)*y
+   q.attributes.position.setY(k,y)
    valores.set([color.r*f,color.g*f,color.b*f],3*k)
   }
+  q.computeVertexNormals()
   q.setAttribute('color',new T.BufferAttribute(valores,3))
   tierras.push({malla:q,pivot:p,ancho:w,largo:d,nx,ny})
-  g.box(0xc39560,move(p,0,-.08,0),w,.142,d,3)
+  // Un marco enterrado cierra el borde; por dentro la arena puede hundirse.
+  g.box(0xc39560,move(p,0,-.17,0),w,.142,d,3)
+  for(const l of [-1,1]){g.box(0xc39560,move(p,l*(w/2-.06),-.08,0),.12,.142,d,3);g.box(0xc39560,move(p,0,-.08,l*(d/2-.06)),w,.142,.12,3)}
  }
  function cerrarArena(){
   const {malla,pivot}=tierras.at(-1)
@@ -278,7 +323,7 @@ export function crearParques(scene){
  let edad=2,origen
  for(let i=0;i<18;i++)polvoMesh.setColorAt(i,new T.Color([0xe5bd8c,0xf5d9a8,0xbd8b52][i%3]))
  scene.add(polvoMesh)
- function polvo(q){edad=0;origen=q}
+ function polvo(q){edad=0;origen={...q,y:0}}
  function granos(dt){
   if(edad>.52)return
   edad+=dt;polvoMesh.visible=edad<.52
@@ -286,57 +331,42 @@ export function crearParques(scene){
   for(let i=0;i<18;i++){
    const t=edad/(.312+.205*(i%7)/6),u=sat(t),r=.064+(.21+.26*(i%5)/4)*u
    const c=move(origen,r*cos(i*2.39),.035+4*u*(1-u)*(.095+.084*(i%4)),r*sin(i*2.39)+.148*u)
-   muestra.position.set(c.x,sueloParques(c.x,c.z)+c.y,c.z)
+   muestra.position.set(c.x,(sueloParques(c.x,c.z)??.1)+c.y,c.z)
    muestra.rotation.set(i,8*u,i*.84);muestra.scale.setScalar(.024*(1-u)*(i%2?1:.7))
    muestra.updateMatrix();polvoMesh.setMatrixAt(i,muestra.matrix)
   }
   polvoMesh.instanceMatrix.needsUpdate=true
  }
 
- function register(id,p,tipo,nombre,duracion,pose,op={}){
+ function register(id,p,tipo,nombre,motor,op={}){
   const camara={columpio:-2.223,columpioB:2.233,columpio2:-2.396,levante:-2.265,levanteB:2.325,rojo:-1.838,verde:-1.925,lila:1.758}[id]??1.94
   const zoom={rojo:2.857,verde:2.73,lila:3.127}[id]??({muelle:2.264,columpio:3.425,tobogan:2.886,trepador:3.495}[tipo]||4.5)
-  const tiempo=duracion+entrada
-  const hitos=(op.hitos||[]).map(([t,texto])=>({t:t+entrada,texto}))
-  const juego={entrada,id,x:p.x,z:p.z,yaw:p.yaw,tipo,nombre,tiempo,camara,zoom,radio:.94,...op,hitos}
-  juegos.push(juego)
-  const frente=p.yaw+(tipo==='muelle'?-PI/2:tipo==='columpio'?0:PI)
-  const nx=sin(frente),nz=cos(frente)
-  rides.set(id,(f,desde)=>{
-   const t=f*tiempo-entrada
-   if(t<0){
-    const a=desde||p,u=smooth(1+t/entrada),q=local(mix(a.x,p.x,u),mix(a.y??p.y,p.y,u),mix(a.z,p.z,u),p.yaw)
-    // Al llegar por un lado, bordear primero la esquina del asiento
-    // o de las escaleras. Desde el frente basta un paso en línea recta.
-    const fondo=(a.x-p.x)*nx+(a.z-p.z)*nz,lado=(a.x-p.x)*nz-(a.z-p.z)*nx
-    if(fondo<-.035&&Math.abs(lado)>.11){
-     const tramo=-fondo/(Math.abs(lado)-fondo),v=1+t/entrada
-     const x=lado*(1-progresion((v-tramo)/(1-tramo))),z=fondo*(1-progresion(v/tramo))
-     q.x=p.x+x*nz+z*nx;q.z=p.z-x*nx+z*nz
-    }
-    if(a.yaw!=null)q.yaw=a.yaw+atan2(sin(p.yaw-a.yaw),cos(p.yaw-a.yaw))*u
-    q.pose='idle'
-    return q
-   }
-   const q=pose(f===1?duracion:min(t,duracion),desde)
-   for(let i=hitos.length-1;i>=0;i--)if(t+entrada>=hitos[i].t){q.accion=hitos[i].texto;break}
-   return q
-  })
+  juegos.push({id,x:p.x,z:p.z,yaw:p.yaw,tipo,nombre,motor,camara,zoom,radio:.94,...op})
  }
- function posicion(id,t,desde){return rides.get(id)?.(sat(t),desde)}
+ // Un palo de polo con su banderín: hasta ahí llegó el mejor salto.
+ const marcas=new Map()
+ function ponerMarca(id,cm){
+  const m=marcas.get(id);if(!m)return
+  m.raiz.visible=cm>0
+  if(!cm)return
+  const q=move(m.suelo,.46,0,cm/100);q.y=m.suelo.y+alturaArena(q)
+  m.raiz.position.set(q.x,q.y,q.z);m.raiz.rotation.set(.07,q.yaw,-.09);m.nace=0
+ }
  function update(t,dt){
   granos(dt)
+  for(const m of marcas.values())if(m.raiz.visible){
+   m.nace=min(1,(m.nace??1)+dt*2.6)
+   const u=m.nace-1;m.raiz.scale.setScalar(max(.01,1+2.7*u*u*u+1.7*u*u))
+   m.tela.rotation.y=.24*sin(3.1*t)+.1*sin(7.3*t)
+  }
   for(const s of swings){
-   // La oscilación libre es pequeña. Al sentarse se usa la pose de la partida.
-   if(s.ocupado&&!s.activo)s.rebote=0
-   s.ocupado=s.activo;s.rebote=(s.rebote??9)+dt
-   if(s.muelle){
-    if(!s.activo)s.mesh.rotation.z=T.MathUtils.damp(s.mesh.rotation.z,.114*sin(s.rebote*s.freq)*Math.exp(-3.1*s.rebote),17,dt)
-   }else if(!s.activo){
-    const target=.124*sin(s.rebote*2.39)*Math.exp(-1.04*s.rebote)+.021*sin(2.15*t+s.phase)+.009*sin(.74*t+s.phase)
-    s.mesh.rotation.x=T.MathUtils.damp(s.mesh.rotation.x,target,14,dt)
-   }
-   s.activo=false
+   // Sin nadie encima cuelga de verdad: sigue con el impulso que llevaba y se para sola.
+   if(s.activo){s.a=s.muelle?-s.mesh.rotation.z:-s.mesh.rotation.x;s.v=0;s.ocupado=true;s.activo=false;continue}
+   if(s.ocupado){s.ocupado=false;if(s.libre){s.a=-s.libre.a;s.v=s.libre.w;s.libre=null}}
+   s.a??=0;s.v??=0
+   const w2=s.muelle?s.freq*s.freq:5.35,roce=s.muelle?3.1:.62,n=max(1,Math.ceil(dt*120)),h=min(dt,.1)/n
+   for(let i=0;i<n;i++){s.v+=h*(-w2*s.a-roce*s.v+(s.muelle?0:.1*sin(1.9*t+s.phase)*sin(.31*t+s.phase)));s.a+=h*s.v}
+   if(s.muelle)s.mesh.rotation.z=-s.a;else s.mesh.rotation.x=-s.a
   }
  }
  function asiento(p,id,high=2.56){
@@ -382,19 +412,16 @@ export function crearParques(scene){
   const nombre={columpio:'Columpio del seto',columpioB:'Columpio del murete',columpio2:'Columpio de la casita',
    levante:'Columpio de la valla',levanteB:'Columpio de los pinos'}[id]
   wall(suelo,.576,.245,.54)
-  const montar=.43,vuelo=5.76,total=vuelo+2*montar
-  register(id,move(suelo,0,0,.625),'columpio',nombre,total,(t,desde)=>{
-   const sit=smooth(min(t,total-t)/montar)
-   const f=sat((t-montar)/vuelo)
-   const swing=sin(f*tau*2)*smooth(f/.21)*smooth((1-f)/.21)
-   const a=(.665*(desde?.amplitud??1)+(desde?.impulso||0))*swing
-   s.activo=true;mesh.rotation.x=-a
-   const q=move(suelo,0,(high-(len-.045)*cos(a))*sit,(len-.045)*sin(a)+mix(.625,.123,sit))
-   q.centro=move(suelo,0,1.278,0);q.foco=.522;q.inclina=-a;q.empuje=desde?.empuje||0
-   q.pose=sit>0?'sit':'idle';q.seatMix=sit;q.swing=a/.665
-   q.bombeo=(desde?.amplitud??1)*cos(f*tau*2-.45)*smooth(f/.14)*smooth((1-f)/.18)
-   return q
-  },{radio:.91,arranque:entrada+montar,ciclos:2,periodo:vuelo/2,hitos:[[montar,'¡Impulso!'],[total-montar,'Pies en la arena']]})
+  const motor=columpio({suelo,high,len,move,mesh,osc:s,id})
+  register(id,move(suelo,0,0,.625),'columpio',nombre,motor,{radio:.91})
+  const palo=grupo(),bandera=grupo(),raiz=new T.Group()
+  palo.box(0xdcb684,local(0,.13,0),.028,.34,.007,1);palo.pole(0xdcb684,local(0,.3,-.0035),local(0,.3,.0035),.014,1,10)
+  bandera.polygon([0xe8503a,0x2f86b4,0xf3b62c][swings.length%3],local(0,.235,0),[[0,-.05],[.15,0],[0,.05]],.006,.001)
+  const tela=bandera.mesh(mat,'Marca de salto · banderín');raiz.add(palo.mesh(mat,'Marca de salto · palo'),tela);raiz.visible=false
+  const medio=move(suelo,.46,0,3);raiz.position.set(medio.x,suelo.y,medio.z)
+  // Cambia de sitio con cada récord: su caja de visibilidad abarca todo el recorrido.
+  for(const m of raiz.children){m.geometry.boundingBox=new T.Box3(new V(-4,-1,-4),new V(4,1,4));m.userData.nivelFijo=true}
+  parent.add(raiz);marcas.set(id,{raiz,tela,suelo})
  }
  function doble(p,id,timber=false){
   const top=2.615,c=timber?0x8d6743:0x675346
@@ -547,94 +574,64 @@ export function crearParques(scene){
    const l=(frente-borde)/6
    g.box(k%2?0xb57946:0xb17243,along(0,h+.002,borde+l*(k+.5)),roof?1.069:.751,.013,l-.007,1)
   }
-  const fondo=ladder-(roof?.132:.449),paso=h/stepCount
-  const subir=.342*stepCount,cruzar=roof?1.12:.755,sentar=.296,bajar=1.395+.27*(d-2.86),salir=roof?.58:.472
-  const cima=subir+cruzar,inicio=cima+sentar,pie=inicio+bajar,total=pie+salir
-  const acceso=along(0,0,-1.23)
-  register(id,acceso,'tobogan',nombre,total,(t,desde)=>{
-   if(t<subir){
-    const f=progresion(t/subir),r=f*stepCount
-    const z=mix(fondo,ladder,f)-.24-(fondo-.24+1.23)*(1-smooth(t/.37))
-    return escalada(along(0,h*f,z),r,paso)
-   }
-   if(t<cima){
-    const f=progresion((t-subir)/cruzar)
-    const ventana=desde?.ventana||0
-    const q=along(.239*ventana,h,mix(ladder-.24,top-.182,f),PI*.5*ventana)
-    q.pose=ventana>.94?'wave':'idle';q.ventana=ventana;q.foco=.74+.32*ventana
-    if(lev)q.agacharse=smooth(f/.289)*smooth((1-f)/.242)
-    return q
-   }
-   if(t<inicio){
-    const f=smooth((t-cima)/sentar),q=along(0,h+.024*f,top-.182+.305*f)
-    q.pose='sit';q.seatMix=f
-    if(id==='azul')q.palma=smooth((f-.142)/.751)
-    return q
-   }
-   if(t<pie){
-    const u=sat((t-inicio)/bajar),v=u*u*(2.18-1.18*u),[z,y]=path(v)
-    const pre=path(max(0,v-.02)),post=path(min(1,v+.079))
-    const q=along(0,y+.024,z+.123)
-    q.pose='slide';q.seatMix=1;q.foco=.48
-    q.inclina=atan2(pre[1]-post[1],post[0]-pre[0])
-    q.velocidad=sin(PI*u)
-    if(id==='azul'){
-     q.palma=1-smooth((u-.048)/.136)
-     q.empujar=smooth(u/.091)*(1-smooth((u-.091)/.123))
-    }
-    return q
-   }
-   const f=smooth((t-pie)/salir)
-   const q=along(0,.343*(1-f)-.045*sin(f*PI)*h/d,end+.123+f*.654)
-   q.pose=f<.997?'sit':'idle';q.seatMix=1-f;q.aterriza=f>.77;q.foco=.48+.26*f
-   return q
-  },{radio:.99,casa:lev,ventana:entrada+subir+.679*cruzar,cima:entrada+subir,salida:entrada+inicio,pie:entrada+pie,subidas:stepCount,lift:h,hitos:[[.12,'Subir los '+stepCount+' peldaños'],[subir,'Arriba del todo'],[inicio,'¡Allá vamos!']]})
+  const fondo=ladder-(roof?.132:.449)
+  const acceso=along(0,0,-1.23),datos={id,along,path,h,d,top,ladder,fondo,n:stepCount,casa:lev}
+  register(id,acceso,'tobogan',nombre,deslizar(datos),{radio:.99,casa:lev})
+  if(!roof){
+   const boca=along(0,0,end+.74,PI)
+   register(id+'Rampa',boca,'tobogan','Subir por la rampa',deslizar({...datos,rampa:true}),{radio:.8,rampa:true,camara:-(({verde:-1.925})[id]??1.94),zoom:2.95})
+  }
  }
  function torreLevante(p,h){
-  // El alzado del lado del bar apenas asoma en la 112. La madera,
-  // el ojo de buey y las uniones de la cubierta son interpretación.
+  // La foto del parque de la web la enseña cerrada: tablas rojas de pie, tres
+  // ventanucos, tejado a dos aguas y una baranda oscura junto a la escalera.
   const a=(x,y,z,yaw=0)=>move(p,x,y,z,yaw)
-  const tabla=0xc45337,teja=0x1e6872,filo=0x154253
+  const rojos=[0xe55f38,0xda5430,0xeb6b42,0xcf4e2c],oscuro=0x3b2a24,teja=0x8b3b29,poste=0x8f4f30
+  const tabla=(x,z,y0,y1,i,ancho=.166)=>{if(y1-y0>.02)g.box(rojos[i%4],a(x,(y0+y1)/2,z),.038,y1-y0,ancho,1)}
   for(const s of [-1,1]){
    for(const t of [-1,1]){
     const x=s*.581,z=t*.604,pie=a(x,0,z)
-    g.rod(0x935533,pie,h+1.611,.077,5,10)
-    pieMetal(pie,.101)
-    for(const y of [h-.19,h+.724,h+1.48]){
-     g.rod(filo,a(x,y,z),.086,.081,8,10)
-     tuerca(a(x+.078*s,y+.04,z),s,.014)
-    }
-    g.pole(0x985631,a(x,h-.521,z),a(x,h-.14,z*.27),.056,5)
+    g.rod(poste,pie,h+1.52,.074,5,10);pieMetal(pie,.101)
+    for(const y of [h-.19,h+1.42])tuerca(a(x+.074*s,y,z),s,.014)
+    g.pole(poste,a(x,h-.5,z),a(x,h-.12,z*.3),.05,5)
    }
-   g.box(madera,a(s*.556,h-.102,0),.104,.156,1.411,1)
-   g.box(0xd35234,a(s*.574,h+.241,0),.053,.445,1.24,1)
-   for(let j=0;j<4;j++)g.box(j%2?0xce4032:0xde5138,a(s*.606,h+.061+j*.111,0),.037,.101,1.19,1)
-   for(const z of [-.499,.499])for(const y of [.08,.393])tuerca(a(s*.625,h+y,z),s,.012)
-   g.box(0xffbf4b,a(s*.577,h+.479,0),.135,.059,1.22,9)
-   for(const z of [-.487,.487]){
-    g.box(0xb13626,a(s*.571,h+.928,z),.07,.921,.172,1)
-    g.box(0xf8c668,a(s*.58,h+.928,z*.82),.116,.927,.045,1)
+   g.box(oscuro,a(s*.556,h-.102,0),.104,.156,1.411,1)
+   for(let j=0;j<7;j++){
+    const z=(j-3)*.171,x=s*.592,techo=h+1.47
+    // Por debajo del piso solo baja el faldón, como en la foto.
+    tabla(x,z,.52+.03*sin(j*4+s),h-.19,j+1)
+    if(s<0){
+     // Tres ventanucos cuadrados en la pared cerrada.
+     if(j===1||j===3||j===5){tabla(x,z,h,h+.72,j);tabla(x,z,h+.93,techo,j)}
+     else tabla(x,z,h,techo,j)
+    }else if(j>0&&j<6){tabla(x,z,h,h+.47,j);tabla(x,z,h+1.24,techo,j)}
+    else tabla(x,z,h,techo,j)
    }
-   g.box(tabla,a(s*.573,h+1.435,0),.084,.119,1.195,1)
-   g.box(0xffcb69,a(s*.565,h+1.382,0),.118,.046,.839,1)
-   for(const z of [-.402,.402])for(const y of [.525,1.331])tuerca(a(s*.639,h+y,z),s,.012)
-   g.box(0x884a2e,a(s*.565,h+.436,0),.16,.031,.89,1)
-   g.pipe(filo,[a(s*.414,h+.02,-.64),a(s*.422,h+.592,-.695),a(s*.482,h+.67,-.631),a(s*.563,h+.653,-.601)],.031,14,8,8)
-   g.box(filo,a(s*.414,h+1.836,0),.989,.091,1.81,0,0,-s*.55)
-   g.box(teja,a(s*.414,h+1.91,0),.991,.064,1.839,9,0,-s*.55)
-   for(let j=-6;j<=6;j++)g.box(0x287b7c,a(s*.414,h+1.949,j*.144),.997,.013,.024,9,0,-s*.55)
-   for(const z of [-.917,.917]){
-    g.box(marfil,a(s*.416,h+1.869,z),1.018,.116,.066,1,0,-s*.55)
-    g.orb(0xf3b332,a(s*.811,h+1.64,z),.076,.071,.068)
+   for(const y of [.6,h-.3])g.box(poste,a(s*.563,y,0),.03,.07,1.19,1)
+   if(s<0)for(const j of [-1,0,1]){
+    const z=j*.342
+    for(const k of [-1,1]){g.box(0xf0b45a,a(-.614,h+.825,z+k*.1),.03,.25,.024,1);g.box(0xf0b45a,a(-.614,h+.825+k*.115,z),.03,.024,.224,1)}
+   }else{
+    // La ventana grande da a la terraza; el alféizar está gastado de apoyarse.
+    for(const z of [-.44,.44])g.box(0xf0b45a,a(.6,h+.855,z),.066,.8,.05,1)
+    g.box(0xf0b45a,a(.6,h+1.245,0),.066,.05,.92,1);g.box(0xe3a552,a(.602,h+.474,0),.15,.05,.95,1)
    }
-   g.polygon(tabla,a(0,h+1.405,s*.718),[[-.657,.074],[-.348,.136],[0,.168],[.348,.136],[.657,.074],[.643,.254],[0,.657],[-.643,.254]],.058,.01,1)
-   const z=s*.757
-   g.pole(filo,a(0,h+1.795,z),a(0,h+1.795,z+s*.018),.142,0,18)
-   g.object(new T.TorusGeometry(.124,.022,6,20),0xffcf61,a(0,h+1.795,z+s*.022),1,1,1,8)
-   g.pole(0x418792,a(0,h+1.795,z+s*.019),a(0,h+1.795,z+s*.022),.093,9,16)
-   g.orb(0xace2dd,a(-.04,h+1.835,z+s*.024),.023,.024,.007)
+   // Hastiales: tablas cortadas a dos aguas sobre la salida y sobre la escalera.
+   for(let j=0;j<7;j++){
+    const x=(j-3)*.166,alto=.64-.82*abs(x),bajo=.05-.34*abs(x)+.09
+    g.box(rojos[(j+2)%4],a(x,h+1.36+(alto+bajo)/2,s*.664),.161,alto-bajo,.036,1)
+   }
+   g.box(0xf0b45a,a(0,h+1.395,s*.688),1.24,.045,.03,1)
+   // Tejado de listones, con el alero volado.
+   for(let j=0;j<7;j++)g.box(j%2?teja:0x7c3324,a(s*(.062+j*.127),h+2.075-j*.083,0),.146,.034,1.86,1,0,-s*.58)
+   for(const z of [-.93,.93])g.box(0xd4502f,a(s*.43,h+1.79,z),1.02,.1,.036,1,0,-s*.58)
+   // Baranda oscura de tubo a los lados de la escalera.
+   g.pipe(0x22282b,[a(s*.52,.35,-1.12),a(s*.52,h*.62,-.98),a(s*.52,h+.5,-.8),a(s*.52,h+.72,-.7),a(s*.56,h+.7,-.6)],.026,20,8,8)
+   for(const y of [.52,h*.55,h*.92])g.pole(0x22282b,a(s*.52,y,-1.1+.18*y/h),a(s*.468,y-.02,-.753+.13*y/h),.017,8)
   }
-  g.pole(filo,a(0,h+2.18,-.97),a(0,h+2.18,.97),.051,8,10)
+  g.pole(0x5d2519,a(0,h+2.11,-.95),a(0,h+2.11,.95),.05,1,8)
+  // El suelo de debajo, a la sombra, es el escondite.
+  g.box(0xb1874f,a(0,h-.21,0),1.05,.03,1.1,1)
  }
 
  function caseta(p,h){
@@ -755,57 +752,17 @@ export function crearParques(scene){
      g.pole(0xd3c79f,a(k*.087,y,s*radio(y)),a(k*.175,y,s*radio(y)),.0278,10,10)
     }
    }
-   const abajo=ext+.485,arriba=sill+.006
-   const subir=3.51,cruce=1.706,giro=.53,bajar=3.585,llegar=.45
-   const mitad=subir+cruce*.5,vuelta=subir+cruce,descenso=vuelta+giro,salida=descenso+bajar,total=salida+llegar
+   const abajo=ext+.485
    const pared=u=>guia(u*sill)+.238-.357*smooth((u-.861)/.139)+.247*(1-smooth(u/.102))
-   const centro=pared(1),cara=s===1?PI:0
-   function cruzar(u){
-    const theta=PI*u
-    const q=a(.765*sin(theta),arriba,s*centro*cos(theta),cara)
-    q.pose='balance';q.climbPhase=u*1.5%1
-    return q
-   }
+   const cara=s===1?PI:0
    huella(a(0,0,s*abajo),.625,.565)
-   register(s===1?'bola':'bolaB',a(0,0,s*abajo,cara),'trepador',s===1?'Bola · lado rojo':'Bola · lado verde',total,(t,desde)=>{
-    if(t<subir){
-     const u=progresion(t/subir)
-     return escalada(a(0,u*arriba,s*pared(u),cara),u*10,paso)
-    }
-    if(t<mitad)return cruzar(.5*progresion((t-subir)/(mitad-subir)))
-    if(desde?.palo){
-     const fase=t-mitad,acercar=smooth(fase/.881)
-     const agarrar=smooth((fase-.32)/.584),bajada=sat((fase-.947)/1.575)
-     const caer=progresion(bajada**1.49)
-     const soltar=smooth((fase-2.52)/.538),girar=smooth((fase-2.68)/.614)
-     const andar=progresion((fase-3.058)/(total-mitad-3.058))
-     const x=.765-.456*acercar+.107*soltar+(ext+.61-.416)*andar
-     const y=arriba*(1-caer)+.032*sin(acercar*PI)
-     const q=a(x,y,0,cara+s*PI/2*acercar-PI*girar)
-     q.pose=fase>3.055?'idle':'firepole'
-     q.derecha=smooth((fase-.219)/.467)*(1-smooth((fase-2.733)/.309))
-     q.izquierda=smooth((fase-.473)/.399)*(1-smooth((fase-2.536)/.303))
-     q.amortigua=smooth((fase-2.418)/.215)*(1-smooth((fase-2.633)/.396))
-     q.palo=true;q.desliza=fase>.947;q.agarre=agarrar*(1-soltar);q.bajada=bajada
-     q.aterriza=bajada>=1
-     q.foco=.822
-     return q
-    }
-    if(t<vuelta)return cruzar(.5+.5*progresion((t-mitad)/(vuelta-mitad)))
-    if(t<descenso){
-     const q=a(0,arriba,-s*centro,cara+PI*smooth((t-vuelta)/giro))
-     q.pose='balance';q.climbPhase=.5
-     return q
-    }
-    if(t<salida){
-     const u=progresion((salida-t)/bajar)
-     return escalada(a(0,u*arriba,-s*pared(u),cara+PI),u*10,paso)
-    }
-    const u=smooth((t-salida)/llegar),q=a(0,0,-s*(abajo+.168*u),cara+PI)
-    q.pose='idle';q.aterriza=true
-    return q
-   },{radio:1.04,subidas:10,lift:arriba,camara:s===1?1.26:-1.816,giroPalo:s===1?2.234:2.17,cima:entrada+subir,mirador:entrada+mitad,descenso:entrada+descenso,pie:entrada+salida,hitos:[[0,'Trepar por las barras'],[subir,'Mantén el equilibrio'],[vuelta,'Girar y bajar']]})
+   register(s===1?'bola':'bolaB',a(0,0,s*abajo,cara),'trepador',s===1?'Bola · lado rojo':'Bola · lado verde',
+    bola({a,s,sill,pared,abajo,ext,cara}),{radio:1.04,camara:s===1?1.26:-1.816,giroPalo:s===1?2.234:2.17})
   }
+  // La barra suelta entre dos meridianos, a la altura justa para colgarse.
+  const beta=PI/4,Rb=R*cos(PI/8)
+  const fuera=u=>a((Rb+u)*sin(beta),0,(Rb+u)*cos(beta),beta+PI)
+  register('murcielago',fuera(1),'trepador','Colgarse boca abajo',murcielago({barra:h,fuera,alto:eje.y+h+.035}),{radio:.85,colgada:true,camara:.62,zoom:2.9,inclinacion:.06})
   wall(eje,2.92,2.95,sill+.61)
  }
 
@@ -837,6 +794,14 @@ export function crearParques(scene){
     g.object(leaf,c,move(p,side*.3,yo,z,rand(0,PI)),rand(.115,.171),.322,.162,4)
    }
    g.object(leaf,c,move(p,0,1.079,z,rand(-.17,.17)),.485,rand(.134,.229),.224,4)
+  }
+  // Hojas sueltas en las caras y en el canto: brillan las que miran al sol.
+  const verdes=[0x4d6b2d,0x5f8036,0x7b9a42,0x91ab4e,0x6b8a3a,0xa3b45a]
+  for(let i=0,n=Math.floor(len*112);i<n;i++){
+   const cara=i%5,z=rand(-len/2,len/2),y=rand(.2,1.17),lado=cara%2?1:-1
+   const q=cara===4?move(p,rand(-.34,.34),rand(1.15,1.3),z,rand(0,tau)):move(p,lado*rand(.335,.415),y,z,rand(-.6,.6)+(lado>0?0:PI))
+   const t=rand(.042,.075),v=verdes[min(5,Math.floor(rand(0,2.4)+(cara===4?3:y*2.6)))]
+   g.object(hojita,v,q,t,t*1.5,t,4,cara===4?rand(-1.7,-1.1):rand(-.5,.5),rand(-.7,.7))
   }
  }
  function farola(p){
@@ -902,17 +867,13 @@ export function crearParques(scene){
  function arena(p,w,d,n){
   for(let j=0;j<53;j++){
    let x=Math.sin(75*j)*w*.446,z=Math.cos(28*j)*d*.454
-   if(g===east){for(let k=0;k<6;k++)g.box(k%2?0xb67c48:0x946546,move(p,x+.28*sin(k*6.86),.005,z+.182*cos(k+j),j+k*.56),.126,.005,.009)}
-   else if(j%3===0)for(let k=0;k<4;k++){
-    const pie=move(p,x+.122*(k%2),.001,z+.229*k-.384,.21*cos(j)+.14*(k%2))
-    g.object(leaf,0xcc9f6b,pie,.049,.004,.067,3)
-    g.object(leaf,0xd3a776,move(p,0,0,-.074),.036,.003,.038,3)
-   }
+   if(g===east){for(let k=0;k<6;k++){const h=move(p,x+.28*sin(k*6.86),.005,z+.182*cos(k+j),j+k*.56);h.y+=alturaArena(h);g.box(k%2?0xb67c48:0x946546,h,.126,.005,.009)}}
   }
   baseArena(p,w,d)
   for(let i=0;i<n;i++){
    const c=i%3===0?0xc49456:i%3===1?0xf8d197:0xd9ab74
-   g.object(leaf,c,move(p,rand(-w/2,w/2),.003,rand(-d/2,d/2),rand(0,PI)),rand(.022,.082),rand(.004,.012),rand(.018,.04),3)
+   const q=move(p,rand(-w/2,w/2),.003,rand(-d/2,d/2),rand(0,PI));q.y+=alturaArena(q)
+   g.object(leaf,c,q,rand(.016,.046),rand(.006,.014),rand(.014,.034),3)
   }
  }
  const A=(x,z,yaw=0)=>move(plaza,x,0,z,yaw)
@@ -962,8 +923,9 @@ export function crearParques(scene){
    g.rod(madera,move(p,s*len/2,0,0),1.032,.065,5)
   }
  }
- function caballito(base,c,duck=false){
+ function caballito(base,c,tipo='caballo'){
   let p=base
+  const duck=tipo==='pato',elefante=tipo==='elefante'
   wall(p,.891,.353,.916)
   huella(p,.738,.538)
   g.rod(hierro,p,.076,.188,8,14)
@@ -980,13 +942,17 @@ export function crearParques(scene){
   // El muelle permanece anclado al suelo y termina justo en la bisagra.
   const estructura=g,altura=.354
   g=grupo();p=local(0,-altura,0)
-  const facing=duck?[[.055,.43],[.128,.704],[.149,.876],[.227,.949],[.365,.954],[.437,.906],[.449,.754],[.371,.682],[.268,.658],[.285,.52],[.33,.422],[.19,.309],[-.256,.309],[-.39,.422],[-.418,.609],[-.305,.531],[-.196,.507],[-.146,.422]]:
+  const trompa=[[-.35,.30],[-.41,.42],[-.42,.57],[-.36,.665],[-.27,.655],[-.225,.56],[-.18,.47],[.02,.47],[.075,.60],[.1,.76],[.155,.89],[.26,.955],[.385,.93],[.465,.85],[.5,.72],[.53,.59],[.575,.5],[.63,.485],[.66,.53],[.705,.5],[.68,.415],[.59,.37],[.485,.405],[.42,.51],[.365,.6],[.3,.585],[.27,.47],[.275,.30],[.13,.30],[.11,.385],[0,.42],[-.13,.395],[-.16,.30]]
+  const facing=elefante?trompa:duck?[[.055,.43],[.128,.704],[.149,.876],[.227,.949],[.365,.954],[.437,.906],[.449,.754],[.371,.682],[.268,.658],[.285,.52],[.33,.422],[.19,.309],[-.256,.309],[-.39,.422],[-.418,.609],[-.305,.531],[-.196,.507],[-.146,.422]]:
    [[.03,.433],[.148,.774],[.091,.967],[.236,.883],[.323,.88],[.486,.734],[.461,.636],[.392,.615],[.267,.677],[.288,.388],[.168,.288],[-.269,.302],[-.36,.448],[-.481,.346],[-.438,.576],[-.284,.591],[-.183,.45]]
   g.polygon(c,move(p,0,0,0),facing,.089,.018,9)
-  g.polygon(duck?0x3487a9:0xefad43,move(p,0,0,0),[[-.266,.436],[.104,.436],[.094,.496],[.034,.509],[-.194,.509],[-.253,.494]],.291,.009,9)
+  g.polygon(duck?0x3487a9:elefante?0x7d2f1d:0xefad43,move(p,0,0,0),[[-.266,.436],[.104,.436],[.094,.496],[.034,.509],[-.194,.509],[-.253,.494]],.291,.009,9)
   if(duck){
    g.orb(0xf29518,move(p,.239,.972,0),.053,.052,.044)
    g.orb(amarillo,move(p,.182,.959,0),.043,.038,.041)
+  }else if(elefante){
+   g.pipe(0xb33f1c,[move(p,-.41,.55,0),move(p,-.475,.5,0),move(p,-.49,.41,0)],.014,10,7,9)
+   g.orb(0x7d2f1d,move(p,-.49,.395,0),.024,.034,.024,9)
   }else{
    g.polygon(0x183f3b,p,[[.027,.509],[.102,.776],[.085,.866],[.016,.813],[.043,.782],[-.012,.702],[.011,.686],[-.03,.593]],.107,.011,9)
    g.polygon(0x193e39,p,[[-.356,.485],[-.398,.388],[-.481,.342],[-.45,.52],[-.385,.574],[-.329,.571]],.102,.008,9)
@@ -1001,6 +967,14 @@ export function crearParques(scene){
     g.orb(0xff9a27,f(.263,.779),.034,.021,.009)
     g.orb(0xffbe38,f(.296,.752),.043,.022,.008)
     g.orb(0xb64920,f(.506,.774),.014,.008,.006)
+   }else if(elefante){
+    // Oreja grande, uñas y colmillo recortados aparte, como en los paneles de madera.
+    g.polygon(0xc9481f,f(0,0,.062),[[.13,.875],[.225,.9],[.3,.84],[.315,.73],[.27,.63],[.19,.585],[.115,.63],[.085,.75]],.026,.007,9)
+    g.polygon(0xf39a5e,f(0,0,.074),[[.15,.83],[.215,.85],[.265,.80],[.272,.73],[.24,.665],[.185,.64],[.135,.675],[.118,.755]],.012,.003,9)
+    g.polygon(marfil,f(0,0,.056),[[.405,.61],[.455,.63],[.52,.6],[.57,.625],[.53,.565],[.46,.565]],.022,.005,9)
+    for(const x of [-.31,-.255,-.2,.17,.215])g.orb(marfil,f(x,.318,.05),.017,.014,.008)
+    for(const [x,y] of [[.545,.545],[.585,.487],[.5,.62]])g.pole(0xb33f1c,f(x-.025,y-.03,.046),f(x+.02,y+.012,.046),.005,9,5)
+    g.pipe(0x7d2f1d,[f(.375,.668,.052),f(.4,.645,.053),f(.435,.65,.052)],.006,8,5)
    }else{
     g.polygon(0xfce6b2,f(0,0),[[.385,.771],[.488,.727],[.469,.644],[.417,.623],[.337,.683]],.017,.006)
     g.orb(ink,f(.45,.705,.068),.012,.01,.004)
@@ -1021,9 +995,10 @@ export function crearParques(scene){
   g.pole(ink,move(p,.205,.718,-.217),move(p,.205,.718,.217),.026)
   g.pole(metal,move(p,.178,.309,-.257),move(p,.178,.309,.257),.024)
   for(let s of [-1,1]){
-   g.orb(marfil,move(p,.299,.813,s*.053),.046,.044,.013)
-   g.orb(ink,move(p,.311,.813,s*.068),.022,.025,.009)
-   g.orb(marfil,move(p,.318,.824,s*.077),.007,.008,.004)
+   const ox=elefante?.098:0
+   g.orb(marfil,move(p,.299+ox,.813,s*.053),.046,.044,.013)
+   g.orb(ink,move(p,.311+ox,.813,s*.068),.022,.025,.009)
+   g.orb(marfil,move(p,.318+ox,.824,s*.077),.007,.008,.004)
    g.orb(amarillo,move(p,.205,.718,s*.214),.038)
    g.orb(ink,move(p,.205,.718,s*.249),.017,.017,.007)
    g.orb(claro,move(p,.205,.718,s*.257),.01,.01,.004)
@@ -1031,45 +1006,47 @@ export function crearParques(scene){
   }
   const pivote=new T.Group()
   pivote.position.set(base.x,base.y+altura,base.z);pivote.rotation.y=base.yaw
-  const mesh=g.mesh(mat,duck?'Patito · asiento de muelle':'Caballito · asiento de muelle')
+  const mesh=g.mesh(mat,{pato:'Patito',elefante:'Elefante',caballo:'Caballito'}[tipo]+' · asiento de muelle')
   pivote.add(mesh);parent.add(pivote);g=estructura
-  const s={muelle:true,freq:duck?13:10,activo:false,mesh}
+  const s={muelle:true,freq:duck?13:elefante?8.4:10,activo:false,mesh}
   swings.push(s)
   const a=(x,y,z)=>move(base,x,y,z,PI/2)
-  const montar=.521,duracion=duck?4.69:4.29,total=duracion+montar*2
-  register(duck?'pato':'caballo',a(.005,0,.647),'muelle',duck?'Montar en el patito':'Montar en el caballo',total,(t,desde)=>{
-   const sit=smooth(min(t,total-t)/montar),f=sat((t-montar)/duracion)
-   const swing=sin(tau*4*f)*smooth(f/.148)*smooth((1-f)/.19)
-   const ang=-(.243+(desde?.impulso||0))*swing
-   s.activo=true;mesh.rotation.z=ang
-   const dx=-.072,dy=.515-altura
-   const q=a(mix(.005,.123+dx*cos(ang)-dy*sin(ang),sit),(altura+dx*sin(ang)+dy*cos(ang))*sit,.647*(1-sit))
-   q.pose=sit>0?'rock':'idle';q.seatMix=sit;q.swing=swing;q.angulo=-ang;q.foco=.423;q.empuje=desde?.empuje||0
-   return q
-  },{radio:.961,arranque:entrada+montar,ciclos:4,periodo:duracion/4,camara:duck?-2.18:-2.77,hitos:[[montar,'¡Arriba y abajo!']]})
+  register(tipo,a(.005,0,.647),'muelle','Montar en el '+{pato:'patito',elefante:'elefante',caballo:'caballo'}[tipo],
+   muelle({a,mesh,osc:s,altura,w:duck?6.4:elefante?5.1:5.9,alto:elefante?.52:.6}),{radio:.961,camara:duck?-2.18:elefante?-2.45:-2.77})
+ }
+ // Fuste irregular: costillas que giran un poco, bultos y la corteza del sombreador.
+ function tronco(puntos,radios,color,lados=13,anillos=17){
+  const curva=new T.CatmullRomCurve3(puntos.map(q=>new V(q.x,q.y,q.z)),false,'centripetal')
+  const q=new T.TubeGeometry(curva,anillos,1,lados,false),pos=q.attributes.position,n=q.attributes.normal,rgb=[],w=rand(0,9),c=new T.Color()
+  for(let i=0;i<=anillos;i++){
+   const t=i/anillos,k=t*(radios.length-1),j=min(radios.length-2,Math.floor(k)),r0=mix(radios[j],radios[j+1],k-j),o=curva.getPointAt(t)
+   for(let l=0;l<=lados;l++){
+    const m=i*(lados+1)+l,al=l/lados*tau,ruga=sin(5*al+w+2.3*t)*.055+sin(3*al-w+5.1*t)*.05+.035*sin(8*al+17*t+w)*sin(23*t+w)
+    const r=r0*(1+ruga)
+    pos.setXYZ(m,o.x+n.getX(m)*r,o.y+n.getY(m)*r,o.z+n.getZ(m)*r)
+    c.setScalar(.93+1.5*ruga);rgb.push(c.r,c.g,c.b)
+   }
+  }
+  q.setAttribute('color',new T.Float32BufferAttribute(rgb,3));q.computeVertexNormals()
+  g.object(q,color,local(),1,1,1,12);q.dispose()
  }
  function pino(p,h,lean){
-  const color=rand(0,1)<.45?0x80563c:0x735039
+  const color=rand(0,1)<.45?0x9c7c62:0x8c6d56
   const crown=move(p,lean,h,rand(-.84,.84))
   const fork=move(p,lean*.43,h*.593,0)
-  g.pole(color,p,fork,.223,5,10,.149)
-  g.pole(color,fork,crown,.159,5,8,.096)
+  tronco([move(p,0,-.05,0),move(p,lean*.05,h*.17,0),move(p,lean*.3-.05*lean,h*.38,.06*lean),fork],[.262,.216,.186,.156],color)
+  tronco([fork,local(mix(fork.x,crown.x,.5)+.12*cos(h*9),mix(fork.y,crown.y,.5),mix(fork.z,crown.z,.5)+.12*sin(h*9)),crown],[.156,.124,.088],color,9,9)
   wall(p,.36,.359,6.22)
   huella(p,.884,.905)
-  for(let j=0;j<11;j++){
-   const a=j*tau/11,d=.195
-   const c=[0x724730,0x563724,0x8e5e3b,0x573a2c][j%4]
-   g.pole(c,move(p,d*cos(a),.018,d*sin(a)),move(fork,.136*cos(a+.107),-.42,.136*sin(a+.107)),.039,5,5,.027)
-  }
   for(let k=0;k<4;k++){
    let a=tau*k/4+rand(-.29,.29)
    const end=move(crown,2.14*cos(a),-.46,2.14*sin(a))
    const origen=move(fork,0,rand(-.34,.66),0)
-   g.pole(color,origen,end,.114,5,7,.056)
+   tronco([origen,local(mix(origen.x,end.x,.5),mix(origen.y,end.y,.5)-.16,mix(origen.z,end.z,.5)),end],[.116,.086,.054],color,7,7)
    const horquilla=local(mix(origen.x,end.x,.511),mix(origen.y,end.y,.511),mix(origen.z,end.z,.511))
    g.pole(0x604632,horquilla,move(end,-.89*sin(a),.44,1.012*cos(a)),.067,5,7,.027)
    g.object(leaf,0x354e30,move(end,-.94*sin(a),-.25,.93*cos(a),a),1.58,.699,1.531,4)
-   g.pole(color,move(p,0,.276,0),move(p,.608*cos(a),.012,.612*sin(a)),.132,5,7,.029)
+   tronco([move(p,0,.34,0),move(p,.23*cos(a),.09,.23*sin(a)),move(p,.62*cos(a),-.03,.62*sin(a))],[.13,.088,.03],color,7,6)
    for(let j=0;j<4;j++){
     const c=[0x24432e,0x375733,0x547038,0x627d41][j]
     g.object(leaf,c,move(end,rand(-1.07,1.077),.29*j+rand(-.168,.168),rand(-1.021,1.021),rand(0,PI)),
@@ -1093,9 +1070,10 @@ export function crearParques(scene){
  brezo(B(-2.486,6.824),4.53)
  banco(B(3.77,6.192,PI))
  banco(B(-5.814,-3.057,PI/2))
- doble(B(-2.879,3.405),'levante')
+ doble(B(-2.879,3.405,PI),'levante')
  caballito(B(4.96,3.806,.11),0x35734b)
- caballito(B(-.337,-1.554,.412),amarillo,true)
+ caballito(B(-.337,-1.554,.412),amarillo,'pato')
+ caballito(B(3.35,-2.35,-.5),0xf57a2e,'elefante')
  tobogan(B(.839,-5.477,.284),'rojo','Casita de Levante · tobogán rojo',0xec4b21,1.627,3.024,'torre')
  tobogan(B(4.723,.628,-1.336),'verde','Tobogán verde',0x269255,1.599,2.776,'rojo')
  for(const [x,z,h,lean] of [[-5.86,5.71,7.88,.59],[-.129,5.552,9.1,.14],[2.12,5.123,8.52,-.72],[6.162,5.372,8.939,.61],
@@ -1126,7 +1104,7 @@ export function crearParques(scene){
   }
   return a
  }
- return {walls,polvo,update,posicion,juegos,bancos,despejar,haciaCamino}
+ return {walls,polvo,update,ponerMarca,juegos,bancos,despejar,haciaCamino}
 }
 
 export {grupo,pintura}

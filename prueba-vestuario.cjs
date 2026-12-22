@@ -26,7 +26,7 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
     for(let i=0;i<241&&t.accion()?.type==='route';i++)tick(1)
     if(k==='asiento')tick(49)
     else for(let j=0;j<800&&!(t.accion()?.muestra?.agacharse>.97);j++){
-     if(t.accion()?.mando==='Asomarse'){t.jump();t.release()}
+     if(t.accion()?.muestra?.otra==='Asomarse')t.runOtra()
      tick(1)
     }
    }

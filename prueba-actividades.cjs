@@ -101,15 +101,20 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
    }
   }
   for(const id of ['azul','bola','bolaB','rojo','levante','levanteB']){
-   const e=t.events.find(o=>o.ride?.id===id),r=e.ride
+   const e=t.events.find(o=>o.ride?.id===id),r=e.ride,columpio=r.tipo==='columpio'
    const entrada=()=>{limpiar(e.x,e.z,r.yaw);if(t.get().banador)t.ropa();paso(18);iniciar(e)}
    for(const cancelar of [true,false]){
     entrada()
     let tocado=false,primera=0,segunda=0,impulso=0,flexion=0,asomar=0,agachar=0,mano=0,inicio=0,final=0
     const manos=h.limbs
-    for(let i=0;i<1050&&t.accion();i++){
+    for(let i=0;i<2400&&t.accion();i++){
      const a=t.accion()
-     if(!tocado&&['Asomarse','Bajar por el palo','Lanzarse','Impulsar'].includes(a.mando)&&(!r.periodo||a.acierto)){t.jump();t.release();tocado=true}
+     const pide=a.muestra||{}
+     if(columpio){
+      t.setKeys(pide.ahora?{Space:true}:{})
+      if(!tocado&&a.reloj>9){t.setKeys({});t.runOtra();tocado=true}
+     }else if(r.casa&&!asomar){if(pide.otra==='Asomarse'){t.runOtra();tocado=true}}
+     else if(['Bajar por el palo','Lanzarse'].includes(pide.mando)||pide.mando==='Seguir'&&asomar>.999){t.jump();t.release();tocado=true}
      paso(1)
      const q=a.muestra
      if(!q)continue
@@ -117,24 +122,26 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
      if(q.izquierda>.75&&!segunda)segunda=i
      impulso=max(impulso,q.empujar||0);flexion=max(flexion,q.amortigua||0)
      asomar=max(asomar,q.ventana||0);agachar=max(agachar,q.agacharse||0)
-     if(r.periodo&&a.reloj>1.3){
-      if(a.reloj<3.8)inicio=max(inicio,abs(q.inclina))
-      if(a.reloj>6.05)final=max(final,abs(q.inclina))
+     if(columpio&&a.reloj>1.3){
+      if(a.reloj<3)inicio=max(inicio,abs(q.inclina||0))
+      else final=max(final,abs(q.inclina||0))
      }
-     if(q.palma>.999||q.derecha>.999&&q.izquierda>.999&&q.bajada<.94||q.ventana>.999||r.periodo&&q.seatMix>.999){
+     if(q.palma>.999||q.derecha>.999&&q.izquierda>.999&&q.bajada<.94||q.ventana>.999||columpio&&q.seatMix>.999&&!q.aire){
       h.root.updateMatrixWorld(true)
       for(const l of manos){
        h.root.children[0].worldToLocal(l.wrist.getWorldPosition(v))
        if(q.palma)meta.set(l.s*.236,.067+.056*(q.empujar||0),-.037-.098*(q.empujar||0))
        else if(q.palo)meta.set(l.s*.068,.757+.067*l.s-.031*sin(PI*q.bajada),.261)
-       else if(r.periodo)meta.set(l.s*.273,.484+.033*l.s,-.151)
+       else if(columpio)meta.set(l.s*.273,.484+.033*l.s,-.151)
        else if(l.s>0)meta.set(.214,.536,.258)
        else continue
        mano=max(mano,v.distanceTo(meta))
       }
      }
-     if(cancelar&&(q.palma>.999||q.agarre>.99||q.ventana>.99||r.periodo&&a.reloj>2.21)){t.act();break}
+     if(cancelar&&(q.palma>.999||q.agarre>.99||q.ventana>.99||columpio&&a.reloj>2.21)){t.act();break}
     }
+    // Cancelar es bajarse: se frena o se desciende antes de devolver el mando.
+    for(let i=0;i<1500&&t.accion();i++)paso(1)
     paso(38)
     const a=t.get().bearing
     const libre=!t.resolve({x:p.x+.27*sin(a),z:p.z+.27*cos(a)},p.y,.29)
@@ -144,7 +151,7 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
     if(id==='azul')comprobar(impulso>.98,'impulso')
     if(r.tipo==='trepador')comprobar(primera>0&&primera<segunda&&flexion>.96,'poste',id)
     if(r.casa)comprobar(agachar>.98&&asomar>.98,'ventana')
-    if(r.periodo)comprobar(inicio>final&&final>.1,'amplitud',id)
+    if(columpio)comprobar(final>1&&final>inicio&&t.partida.saltos?.[id]>200,'amplitud y salto',id,inicio,final,t.partida.saltos?.[id])
     comprobar(mano<.008,'agarre',id,mano)
     parque.push({id,primera,segunda,impulso,flexion,agachar,asomar,inicio,final,mano})
    }

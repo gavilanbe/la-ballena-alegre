@@ -56,7 +56,8 @@ export function titulo(a){
  case 'pagarSuper':return 'Cancelar'
  case 'largo':return 'Parar de nadar'
  case 'route':return 'Detenerse'
- case 'ride':case 'slide':case 'ladder':return 'Cancelar'
+ case 'ride':return 'Bajar'
+ case 'slide':case 'ladder':return 'Cancelar'
  case 'dance':return 'Dejar de bailar'
  case 'water':return a.trago&&cabeOtro(a.trago)?'Otro trago':''
  case 'wash':return a.lavado&&cabePompa(a.lavado)?a.lavado.p||a.lavado.pompas?'Otra pompa':'Hacer una pompa':''
@@ -67,7 +68,7 @@ export function titulo(a){
 }
 export function fase(a){
  switch(a.type){
- case 'ride':return a.accion||a.ride.nombre
+ case 'ride':return ''
  case 'slide':return '¡Al agua!'
  case 'ladder':return a.sale?'Saliendo del agua':'Entrando en el agua'
  case 'largo':return 'Hasta el otro lado · '+Math.ceil(a.resta??a.d)+' m'
