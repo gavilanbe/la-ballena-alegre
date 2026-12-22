@@ -134,5 +134,10 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
   peinado.update(t,dt,state,mallas.pelo.visible)
   primera=false
  }
- return {mallas,telas,datos,H,manos,peinado,vestir,update,reset(){peinado.reset();primera=true}}
+ // Un punto de la suela en el mundo: pasada la raíz de los dedos manda la puntera.
+ function suela(l,x,z,v){
+  if(z>.072)return v.set(x,-.0245,z-.072).applyMatrix4(H['punta'+(l.s<0?'D':'I')].matrixWorld)
+  return v.set(x,-.1225,z).applyMatrix4(l.ankle.matrixWorld)
+ }
+ return {mallas,telas,datos,H,manos,peinado,vestir,update,suela,reset(){peinado.reset();primera=true}}
 }

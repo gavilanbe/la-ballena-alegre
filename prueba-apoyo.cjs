@@ -13,7 +13,7 @@ require('./banco-prueba.cjs')(async({start,ev,assert,p,key})=>{
   function pie(l){
    const puntos=[]
    for(const z of [-.086,.03,.156]){
-    u.set(0,-.1225,z).applyMatrix4(l.ankle.matrixWorld)
+    h.figura.suela(l,0,z,u)
     puntos.push({x:u.x,y:u.y-t.floorAt(u.x,u.z),z:u.z})
    }
    const y=min(...puntos.map(v=>v.y))

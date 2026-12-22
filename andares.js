@@ -16,7 +16,7 @@ export function crearAndares(){
   // ── El ciclo ──────────────────────────────────────────────────────────────
   const hondo=cos(f2-.49-.62*run)
   c.hondo=hondo
-  c.baja=mez(.494-.025*k-.006*paso.blando-.009*paso.baja-.005*paso.sube-(.014+.020*k)*hondo,.476-.049*hondo-.005*paso.blando-.008*paso.baja,run)
+  c.baja=mez(.491-.030*k-.006*paso.blando-.009*paso.baja-.005*paso.sube-(.012+.014*k)*hondo,.476-.031*hondo-.005*paso.blando-.008*paso.baja,run)
   c.lado=-(.019+.007*k-.010*run)*w*sin(fase+.4*run+.025)
   c.pz=-(.034+.052*k-.008*run)*q*sin(fase+.20+.30*run)
   c.py=(.080+.068*k+.040*run)*w*cos(fase+.526*run-.091)
@@ -24,12 +24,12 @@ export function crearAndares(){
   c.tx=w*(.030+.150*run+.018*paso.blando+.049*paso.sube-.016*paso.baja+(.016+.012*k+.020*run)*cos(f2-.95-.62*run))
   c.ty=-(.150+.132*k+.070*run)*w*cos(fase+.526*run-.30)
   c.tz=-1.42*c.pz
-  c.sube=-w*(.004+.004*k+.011*run)*cos(f2-1.20-.62*run)
+  c.sube=-w*(.003+.003*k+.006*run)*cos(f2-1.20-.62*run)
   c.hx=w*(.012+.010*k+.020*run)*cos(f2-2.0-.62*run)
   c.hy=(.066+.066*k+.028*run)*w*cos(fase+.526*run-.44)
   c.hz=.48*c.pz+.016*w*sin(fase-.5)
   c.hombro=-w*(.002+.003*k+.010*run)*cos(f2-1.75-.62*run)
-  c.estira=-w*(.010*k+.030*run)*cos(f2-.75-.62*run)
+  c.estira=-w*(.008*k+.022*run)*cos(f2-.75-.62*run)
   // ── En el aire: salir estirada, encogerse en lo alto y buscar el suelo ─────
   const j=vuelo*(1-plan)
   c.despega=j*rampa((vy-5.1)/2.4);c.cima=brinca*j*exp(-(((vy-.4)/3.1)**2));c.cae=j*max(1-brinca,rampa((-vy-.9)/4.6))

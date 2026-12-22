@@ -33,8 +33,8 @@ require('./banco-prueba.cjs')(async({start,ev,p,assert})=>{
     ancho=Math.min(ancho,distancia(l[0].sole,l[1].sole))
     r.updateMatrixWorld(true)
     const v=pos.clone()
-    for(const o of l)for(const dz of [-.08,.15])for(const dx of [-.055,.055]){
-     v.set(dx,-.1225,dz).applyMatrix4(o.ankle.matrixWorld)
+    for(const o of l)for(const dz of [-.08,.07,.15])for(const dx of [-.055,.055]){
+     h.figura.suela(o,dx,dz,v)
      debajo=Math.max(debajo,pos.y-v.y)
     }
    }

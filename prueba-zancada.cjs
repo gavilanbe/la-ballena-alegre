@@ -21,10 +21,10 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
     inclinacion.push(h.limbs[0].arm.parent.rotation.x)
     let altura=Infinity
     for(let i=0;i<2;i++){
-     const l=h.limbs[i],mat=l.ankle.matrixWorld
+     const l=h.limbs[i]
      let minimo=Infinity,maximo=-Infinity
-     for(const dz of [-.08,.15])for(const dx of [-.055,.055]){
-      v.set(dx,-.1225,dz).applyMatrix4(mat)
+     for(const dz of [-.08,.07,.15])for(const dx of [-.055,.055]){
+      h.figura.suela(l,dx,dz,v)
       const dist=v.y-t.floorAt(v.x,v.z)
       minimo=Math.min(minimo,dist);maximo=Math.max(dist,maximo)
      }
@@ -32,7 +32,7 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
      if(l.pin)rodillas.push(l.knee.rotation.x)
      // El desplazamiento plano excluye el rodamiento intencionado sobre talón y punta.
      if(l.pin&&maximo-minimo<.009){
-      v.set(0,-.1225,.03).applyMatrix4(mat)
+      h.figura.suela(l,0,.1,v)
       if(prev[i]){
        desliz+=Math.hypot(v.x-prev[i][0],v.z-prev[i][1]);muestras++
       }

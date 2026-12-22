@@ -1717,7 +1717,7 @@ export function crearPersonaje() {
       if(trans.peso>.5)limb.pin=null;
       // Rodar alrededor del punto de contacto después de colocar el pie.
       // La pierna que descansa levanta el talón y se queda sobre los dedos.
-      const suelta=max(0,-s*A.peso)*A.espera;
+      const suelta=max(0,-s*A.peso)*A.espera*ease((restTime-.62)/.55);
       const libreta=-s*A.peso>0?1:0;
       pitch+=.30*suelta*(1-E.atras)+.46*E.talones+libreta*E.atras*(.80+.10*E.toque);
       zz-=.150*libreta*E.atras;xx+=s*.012*libreta*E.atras;alzaPie+=libreta*(.050*E.toque*E.atras+.045*sin(pi*E.atras));
@@ -1725,7 +1725,9 @@ export function crearPersonaje() {
       // Al empujar gira sobre la raíz de los dedos, que siguen planos en el suelo.
       const rueda=sn>0?(trajePuesto?talon*sn+.041*(1-cs):.098*sn+.072*(1-cs)):talon*sn+(trajePuesto?-.006:-.086)*(1-cs);
       zz+=rueda*max(active,A.espera);
-      limb.punta=damp(limb.punta,min(.72,max(0,pitch))*(planted||!advancing?1:1-ease(v/.24))*(1-water),planted?60:26);
+      // Los dedos se quedan planos en el suelo: apoyados siguen al empeine y, al despegar, se cierran.
+      const dobla=min(.95,max(0,pitch)),alto=max(0,pie.lift+alzaPie);
+      limb.punta=(1-water)*(planted||!advancing?dobla:max(damp(limb.punta,0,26),dobla-Math.asin(min(1,alto/.086))));
       const targetX=pos.x+c*xx+d*zz,targetZ=pos.z+c*zz-d*xx;
       let level=floor&&grounded&&!swim&&!climbing?floor(targetX,targetZ)-pos.y:0;
       if(Math.abs(level)>.224)level=0;
@@ -2109,7 +2111,9 @@ export function crearPersonaje() {
         tocar(limb,anticipo,-.088,.274+.078*sin(clock*5),.385,-.493);
       }
       // Centro efectivo de la suela para las sombras y la comprobación de alturas.
-      limb.sole.set(0,-talon,.03).applyQuaternion(ankle.quaternion).add(ankle.position)
+      // Con el talón en alto se cuenta desde la puntera, que es la que sigue quieta.
+      const db=cos(limb.punta),sb=sin(limb.punta);
+      limb.sole.set(0,.0245-talon-.0245*db-.042*sb,.072+.0245*sb-.042*db).applyQuaternion(ankle.quaternion).add(ankle.position)
         .applyQuaternion(knee.quaternion).add(knee.position).applyQuaternion(thigh.quaternion)
         .add(thigh.position).applyQuaternion(hip.quaternion).add(hip.position)
         .applyQuaternion(balanceo.quaternion).add(balanceo.position)
