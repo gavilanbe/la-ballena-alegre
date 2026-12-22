@@ -418,7 +418,8 @@ export function crearAseos(scene) {
     b(.29,1.02,f+.052,.115,.006,.085,plata,CROMO);for(const k of [-1,1])b(.29+k*.055,1.034,f+.052,.005,.030,.085,plata,CROMO);b(.29,1.034,f+.094,.115,.005,.004,plata,CROMO)
     if(d>2.2){
       add(biombo,-w/2+.043,.0,z1+.010,1,1,1,'#b9beae',TERRAZO)
-      for(let k=0;k<5;k++)canto(-w/2+.043+.360-.085*k,z1+.028,.020,1.86)
+      // El choque se adelanta hacia el rincón: quien recula resbala hasta el paso.
+      for(let k=0;k<5;k++)canto(-w/2+.043+.360-.085*k,z1+.028-.040*k,.020,1.86)
     }
     // Banco para la ropa y dos perchas en la pared. Donde hay mampara van detrás de
     // ella, del lado de la puerta: así se sale recto.

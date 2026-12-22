@@ -114,6 +114,7 @@ export function crearRemolino(scene,wc,player,piso){
  const hoja=malla(hojaViva(),papel,0,raiz);hoja.castShadow=true
  // ---- La cadena que se mueve: treinta y seis eslabones y el tirador
  const ES=36,eslabones=new T.InstancedMesh(wc.sueltos.eslabon,wc.material,ES),mango=malla(wc.sueltos.mango,wc.material,0)
+ mango.name='tirador'
  eslabones.frustumCulled=false;eslabones.visible=false;eslabones.receiveShadow=true;taza.add(eslabones)
  const TR=16,gt=wc.sueltos.cinta,tira=malla(gt,wc.material,0)
  const m4=new T.Matrix4(),m5=new T.Matrix4(),cero=new T.Matrix4().makeScale(0,0,0),q4=new T.Quaternion(),q5=new T.Quaternion(),aux=V(),aux2=V(),aux3=V(),local=V(),eu=new T.Euler()

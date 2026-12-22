@@ -43,7 +43,7 @@ const CUERPO=['der','izq','alcanza','dobla','ta','baja','suelta','echa','sube','
 export const REPOSO=.262
 export const nivel=s=>s<=0?REPOSO:REPOSO+.020*e(s/.55)-.042*e((s-1.15)/1.15)-.010*e((s-TRAGA+.02)/.12)+.032*e((s-TRAGA-.50)/2.5)
 export const vortice=s=>s<=0?0:.012*e((s-.25)/.6)+.046*e((s-1.0)/1.1)-.058*e((s-TRAGA)/.22)
-export const cortina=s=>s<=0?0:e(s/.16)*(1-.93*e((s-TRAGA+.12)/.55)-.07*e((s-4.2)/.9))
+export const cortina=s=>s<=0?0:e(s/.16)*max(0,1-.93*e((s-TRAGA+.12)/.55)-.07*e((s-4.2)/.9))
 export const giro=s=>{if(s<=0)return 0;const u=s-.22*(1-exp(-s/.22)),f=min(u,TRAGA);return 3.4*f+1.75*f*f+.62*f*f*f+(u>f?24*(1-exp(-(u-f)*1.6)):0)}
 // Dónde va el barco: centro de la taza, a lo ancho y a lo hondo, con su rumbo.
 const nave={x:0,z:0,rumbo:0,proa:0,baja:0,escora:0,r:0,ang:0}

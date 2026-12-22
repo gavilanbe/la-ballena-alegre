@@ -222,15 +222,15 @@ export function mano(q,s,c){
    const a=-.32-.22*alto,b=.50,y=.108*cos(a)-.048*sin(a),z=.108*sin(a)+.048*cos(a)
    P=c.cabeza(-.006,-.172+.012*alto,.312)
    ve(q.canta,P.x-.058*cos(b)-z*sin(b),P.y-y-.008*golpe,P.z+.058*sin(b)-z*cos(b),a,b,0,.03)
-   ve(q.apuro*(q.vuelo<2?1:0),A.x-.070-.05*e((q.vuelo-1)*2),A.y-.03,A.z-.03,-.45,.35,2.2)
+   ve(q.apuro,A.x-.070-.05*e((q.vuelo-1)*2),A.y-.03,A.z-.03,-.45,.35,2.2)
   }else{
    const abre=.5+.5*sin(q.compas*PI*.5-.6)
    ve(q.canta,.300+.050*abre,.720+.110*abre+.015*golpe,.190+.05*abre,-.35,.45,-2.4)
    ve(alto,.345,1.040+.012*sin(t*31),.120,-1.30,.35,-2.2)
-   if(q.vuelo)ve(e((q.vuelo-1)*2.2),B.x+.020,B.y-.050-.05*(q.vuelo<2?1-e((q.vuelo-1.7)/.3):0),B.z-.066,-.10,-.10,-2.9)
+   if(q.vuelo)ve(e((q.vuelo-1)*2.2)*q.canta,B.x+.020,B.y-.050-.05*(q.vuelo<2?1-e((q.vuelo-1.7)/.3):0),B.z-.066,-.10,-.10,-2.9)
   }
   // Las dos palmas la esperan abajo y se cierran contra el pecho.
-  if(q.vuelo>=2){const k=e((q.vuelo-2)*1.7),cierra=q.cazada;ve(k,s*(.090-.020*cierra),C.y-.030-.03*(1-cierra)*(q.vuelo<3?1:0),C.z-.056-.030*cierra,-.12,-s*.62,-s*lerp(2.8,1.6,cierra))}
+  if(q.vuelo>=2){const k=e((q.vuelo-2)*1.7)*q.canta,cierra=q.cazada;ve(k,s*(.090-.020*cierra),C.y-.030-.03*(1-cierra)*(q.vuelo<3?1:0),C.z-.056-.030*cierra,-.12,-s*.62,-s*lerp(2.8,1.6,cierra))}
  }
  O.forma=der?(t<h.prueba-.18||t>h.calienta-.12&&t<h.otra-.16||t>h.deja-.06&&t<h.corta+.06?'pinza':q.pastilla===2&&q.vuelo<1&&(q.canta>.4||t>h.vuelve)?'poste':'agua')
   :t>h.coge-.12&&t<h.trae||t>h.cierra-.30&&t<h.corta+.02?'pinza':'agua'
