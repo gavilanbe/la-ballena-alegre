@@ -256,7 +256,23 @@ export function materialCrasa(mat){
  return m
 }
 // Matas y pitas de los aseos: se levantan con el edificio y van aparte del inventario.
+// Racimos rosas sobre las hojas de fuera de la adelfa.
+function florecer(scene,geo,matas){
+ const pet=[];for(let i=0;i<5;i++){const a=i*Math.PI*.4,p=(r,b,y)=>[Math.cos(a+b)*r,Math.sin(a+b)*r,y];const o=[0,0,0],l=p(.75,-.42,.2),t=p(1,0,.3),r=p(.75,.42,.2);pet.push(...o,...l,...t,...o,...t,...r)}
+ const flor=new T.BufferGeometry();flor.setAttribute('position',new T.Float32BufferAttribute(pet,3));flor.computeVertexNormals()
+ const n=matas.reduce((s,e)=>s+e.flores,0),o=new T.InstancedMesh(flor,new T.MeshLambertMaterial({color:'#fff',emissive:'#7a3a4c',emissiveIntensity:.55,side:T.DoubleSide}),n),d=new T.Object3D(),c=new T.Color();let k=0
+ for(const e of matas){const p=geo[e.g].attributes.position,cand=[];let alto=0;for(let i=0;i<p.count;i++)alto=Math.max(alto,p.getY(i))
+  // El punto más salido de cada sector: la cáscara de la mata.
+  const cel={};for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=Math.hypot(x,z,y-alto*.4);if(y<alto*.3)continue;const id=Math.round(Math.atan2(z,x)*6)+','+Math.round(y/alto*11);if(!cel[id]||cel[id][3]<r)cel[id]=[x,y,z,r]}
+  cand.push(...Object.values(cel));const co=Math.cos(e.a||0),se=Math.sin(e.a||0)
+  for(let i=0;i<e.flores;i++){const q=cand[Math.floor(i/3)*7%cand.length],j=i%3,X=q[0]*e.w*.9,Y=q[1]*e.h*.93,Z=q[2]*e.w*.9,l=Math.hypot(X,Y-alto*e.h*.4,Z)||1,nx=X/l,ny=(Y-alto*e.h*.4)/l,nz=Z/l,u=[0,.09,-.08][j],v=[.02,-.06,.08][j]
+   const wx=X+nx*.03-nz*u,wy=Y+ny*.03+v,wz=Z+nz*.03+nx*u
+   d.position.set(e.x+wx*co+wz*se,e.y+wy,e.z-wx*se+wz*co);d.lookAt(d.position.x+nx*co+nz*se,d.position.y+ny+.3,d.position.z-nx*se+nz*co);d.rotateZ(i*2.4);d.scale.setScalar(.075+.025*(i%4)/3);d.updateMatrix();o.setMatrixAt(k,d.matrix);o.setColorAt(k++,c.set(['#f29ab4','#f8bccb','#e87c9e','#fbd9e0'][(i+j)%4]))}
+ }
+ o.name='Adelfa';o.receiveShadow=true;o.computeBoundingSphere();o.matrixAutoUpdate=false;scene.add(o)
+}
 export function plantarJardin(scene,geo,lista){
+ const conFlor=lista.filter(e=>e.flores);if(conFlor.length)florecer(scene,geo,conFlor)
  const {copa,sombra,crasa}=scene.userData.arboleda,m=new T.Matrix4(),q=new T.Quaternion(),Y=V(0,1,0),c=new T.Color(),grupos={}
  for(const e of lista)(grupos[e.g]??=[]).push(e)
  for(const [g,filas] of Object.entries(grupos)){

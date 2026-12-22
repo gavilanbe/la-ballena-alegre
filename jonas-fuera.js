@@ -55,7 +55,7 @@ export function jardinesJonas({scene,jardin,quad,texture,hit,floor,cyl,box,label
  seto(154.7,177.5,161.9,184.7,.95)
  // La adelfa rosa y las matas que cierran el rincón
  const mata=(x,z,w,h,col,a)=>jardin.push({g:'copa.mata'+(a%2),x,y:.03,z,w:w/1.3,h:h/1.2,a,c:col})
- const adelfa=(x,z,w,h)=>{mata(x,z,w,h,'#5d7a45',1);hit(x,z,w*.55,w*.55,h);for(let i=0;i<70;i++){const a=i*2.4,t=Math.sqrt((i+.5)/70),d=w*.5*t;jardin.push({g:'corola',x:x+cos(a)*d,y:h*(1.0-.62*t**2.2)+.02,z:z+sin(a)*d,w:.17,h:.17,a,c:['#ef9bb2','#f6b9c8','#e27f9d','#fbd6dd'][i%4]})}}
+ const adelfa=(x,z,w,h)=>{jardin.push({g:'copa.mata1',x,y:.03,z,w:w/1.3,h:h/1.2,a:1,c:'#5d7a45',flores:Math.round(w*120)});hit(x,z,w*.55,w*.55,h)}
  adelfa(168.3,159.6,3.1,2.7);adelfa(171.2,159,2.2,2.1)
  for(const [x,z,w,h,a] of [[167.2,166.4,2.3,1.9,2],[170.6,167.4,2.1,1.5,3],[173.3,167.2,1.7,1.2,4]]){mata(x,z,w,h,'#4e6e33',a);hit(x,z,w*.6,w*.6,h)}
  // Explanada de cemento y mesas de terraza, bajo los pinos
