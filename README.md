@@ -28,6 +28,8 @@ Los pinos piñoneros se han rehecho a partir de las fotos de 2005. Tienen el tro
 - **La sombra** repite el contorno de las agujas y deja pasar claros de sol. Las puntas se mueven con la brisa.
 - **Las especies** de hoja ancha y la forma de cada copa son una interpretación.
 
+Los setos y las matas usan el mismo follaje. Los setos van recortados, con el corte recto y las hojas tiernas arriba, como en las fotos de las calles. Su trazado y su altura no cambian.
+
 Los modelos, sus texturas y sus materiales están en `arboles.js` y se generan al cargar. Lejos de la cámara cada árbol pasa a una versión más ligera.
 
 ## Los seis aseos

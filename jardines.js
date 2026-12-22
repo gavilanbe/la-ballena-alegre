@@ -137,17 +137,6 @@ export function jardines({obj,geo,frame}){
    obj('rock',x+.082*cos(a),y-.019,z+.082*sin(a),.041,.067,.039,color,a,0,-.63)
   }
  }
- function follaje(x,z,h,s){
-  for(let j=0;j<9;j++){
-   let a=azar()*6.28,d=(.217+azar()*.195)*s,b=h*(.38+.396*azar()),r=.238+.123*azar()
-   if(j%2===0)obj('leaf',x+d*cos(a),b,z+d*sin(a),r*1.41,r*.79,r*1.15,verde[~~(azar()*4)],a,.31,azar()*.44-.22)
-   hojas(x+(d+.042)*cos(a),b+.09,z+(d+.042)*sin(a),r*1.07,a,azar()*.7-.1)
-  }
-  for(let i=0;i<5;i++){
-   let a=azar()*6.28,d=s*(.085+.289*azar())
-   hojas(x+d*cos(a),h*(.793+azar()*.074),z+d*sin(a),.26+azar()*.13,a,.21+azar()*.22)
-  }
- }
  function orilla(){
   frame(226,250,Math.atan2(1,18),()=>{
    for(let i=0;i<395;i++){
@@ -174,5 +163,5 @@ export function jardines({obj,geo,frame}){
    hojas(240.56+cos(b)*r,.052,252.91+sin(b)*r,.14+azar()*.121,b,.46)
   }
  }
- return {adelfa,follaje,orilla}
+ return {adelfa,orilla}
 }

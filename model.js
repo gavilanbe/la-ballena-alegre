@@ -9,7 +9,7 @@ import {jardines} from './jardines.js'
 import {ponerFlecha} from './tablilla.js'
 import extra from './extra.json'
 import copas from './copas.json'
-import {plantarModelos,ALTO,VUELO} from './arboles.js'
+import {plantarModelos,ALTO,VUELO,SETO,MATA} from './arboles.js'
 import {poniente,levante} from './zonas.js'
 import * as T from 'three'
 import data from './data.json'
@@ -60,7 +60,7 @@ function line(p,w,c,y=.06,dots=true){
 }
 function sign(x,z,y,w,h,t,a=0,color='#144f50',ink='#fff2d6'){signs.push({x,z,y,w,h,t,a,color,ink})}
 const cream='#f9efd6',red='#b55333',roof='#c97854',chalk='#fffaf0',glass='#396465',wood='#754d34',light='#ead6af',iron='#425957',sand='#f3d9a8'
-const {adelfa,follaje,orilla}=jardines({obj,geo,frame})
+const {adelfa,orilla}=jardines({obj,geo,frame})
 plantarModelos(geo)
 area('Terreno y playa')
 poly([[-65,-120],[700,-120],[700,530],...shoreline.slice().reverse(),[-65,530]],'#b2b77b',-.09)
@@ -354,7 +354,7 @@ reserve(300,397,3,3)
 reserve(150.7,407.55,3,3)
 for(let [x,z,a] of [[260,250,.39],[252.53,238.17,-.55],[252.5,234.8,-.81],[260.5,259.5,.075]])for(let q=0;q<7;q++){
  let xx=x+q*.69*cos(a),zz=z+q*.69*sin(a)
- obj('leaf',xx,.62,zz,1.27,1.31,1.25,['#506b30','#536f36','#648645'][q%3])
+ mata(xx,zz,1.35,1.3,1.35,['#506b30','#536f36','#5c7c3e'][q%3])
 }
 area('Postes y orientación')
 for(let a of [-1,1])post(256.86+.97*a,250.15,0,2.16,.061,coal)
@@ -733,21 +733,22 @@ seed=semillaLavado
 area('Brotes y hojarasca de N5')
 orilla()
 area('Setos y pasos de la bifurcación')
-function shrub(x,z,h,s){
- if(s>1&&h>=1.05)follaje(x,z,h,s)
- const pulso=.891+.115*cos(x*8.15+z*2.99)
- h*=pulso
- obj('leaf',x,h*.519,z,s*.833,h*.801,s*.862,'#425f32')
- if(s>.94)for(let k of [-1,1])obj('horquilla',x+k*.105,h*.229,z,.091,h*.59,.096,'#765535',.29+sin(x),0,-k*.436)
- for(let i=0;i<5;i++){
- let ang=i*1.257+cos(x*54+z),size=s*(.47+.12*cos(3*i+x))
- obj('leaf',x+cos(ang)*s*.337,h*(.494+.178*sin(47*i+z)),z+sin(ang)*s*.337,size,h*.72,size,i%3===0?'#687c38':i%3===1?'#567739':'#4a652d',ang)
+// Mata suelta y tramo de seto recortado. Las medidas son las del volumen.
+function mata(x,z,w,h,d,c,a=x*7+z,y=0){obj('copa.mata'+(sin(x*9+z*5)>0?1:0),x,y,z,w/MATA[0],h/MATA[1],d/MATA[2],c,a)}
+function seto(x,z,u,v,h,w,color){
+ const L=Math.hypot(u-x,v-z),n=Math.max(1,Math.round(L/1.35)),a=atan(v-z,u-x)
+ for(let i=0;i<n;i++){
+  const t=(i+.5)/n
+  obj('copa.seto',x+(u-x)*t,0,z+(v-z)*t,(L/n+.05)/SETO[0],h*(1+.035*sin(i*2.7+x))/SETO[1],w*(1+.05*cos(i*1.9+z))/SETO[2],color(i),a+(i%2?pi:0))
  }
+}
+function shrub(x,z,h,s){
+ h*=.891+.115*cos(x*8.15+z*2.99)
+ mata(x,z,s*1.2,h*1.04,s*1.2,['#4e6e33','#5a7a38','#486a30'][Math.floor((.5+.499*sin(x*13+z*7))*3)])
 }
 function plants(x,z,u,v,h=1.41){
  barriers.push([x,z,u,v,h])
- let d=Math.hypot(u-x,v-z)
- for(let t=0;t<1;t+=.76/d)shrub(x+(u-x)*t,z+(v-z)*t,h+.14*sin(t*53+x),1.18)
+ seto(x,z,u,v,h*.98,1.16,i=>['#4a6b31','#507236','#446430'][(i*2+Math.round(x))%3])
 }
 plants(229.3,174,229.3,187);plants(243,178,243,187)
 plants(172.9,417.3,175.6,417.3,1.61);plants(177,416.1,176.8,423.3,1.42);plants(168,416,168,424.9,1.49)
@@ -827,10 +828,9 @@ function flower(x,z,sz,pink=false){
 function bushes(x,z,w,d,n,pink=false){
  for(let i=0;i<n;i++){
  let X=x+rr(-w,w),Z=z+rr(-d,d),h=rr(.38,1.28)
- obj('leaf',X,h*.43,Z,h*1.63,h*1.12,h*1.71,pick(['#406b35','#649538','#528740','#7ea543']),rr(0,5))
+ mata(X,Z,h*1.7,h*1.04,h*1.75,pick(['#4a7236','#648f3a','#55833d','#749a42']),rr(0,5))
  flower(X+.58,Z-.48,h*1.17,pink)
  if(pink){
-  follaje(X,Z,h,h*1.32)
   for(let j=0;j<4;j++)adelfa(X+rr(-.44,.44)*h,h*rr(.8,.96)+.089,Z+rr(-.34,.34)*h,pick(['#ff8172','#f25267','#f695a1']),h<.66)
  }
  }
@@ -907,10 +907,9 @@ for(let [x,z,X,Z,partial] of franjas){
  let ht=partial?.77:1.215
  for(let i=.28;i<d-.25;i+=.972){
  let u=x+i*cos(a),v=z+i*sin(a),h=ht*rr(.76,1.13)
- const hueco=sin(u*6.28+v*1.2)>.72
- if(hueco)obj('horquilla',u,.26*h,v,.097,h*.61,.099,'#78553a',a,0,.31)
- obj('leaf',u,.55*h,v,hueco?1.13:1.55,h*(hueco?.77:1.04),.893,pick(['#53763b','#5b8736','#779248','#678345']),a)
- for(let j of [-1,1])obj('rock',u-.3*j*sin(a),h*rr(.392,.717),v+.3*j*cos(a),1.113,h*(hueco?.57:.795),.58,pick(['#587439','#779b48','#829743']),a,0,rr(-.25,.25))
+ const hueco=sin(u*6.28+v*1.2)>.72,verde=pick(['#53763b','#57803a','#668a42','#5f7c40'])
+ gastar(6)
+ obj('copa.seto',u,0,v,1.02/SETO[0],h*(hueco?.86:1.06)/SETO[1],(hueco?.78:.98)/SETO[2],verde,a+(sin(i*9)>0?pi:0))
  }
  if(rand()<.21)agave(x,z,rr(.56,1.37))
 }
@@ -1065,7 +1064,7 @@ sign(579,335.412,3.28,3.57,.6,'BAR',-.08,'#275e51')
 slab(575.1,324.15,11.41,1.43,'#c77d62',.062,-.106)
 for(let i=0;i<12;i++){
  let x=565.5+sin(i*2.39)*2.37,z=328+cos(i*2.39)*3.24
- obj('leaf',x,.59,z,1.56,1.17,1.29,'#548044')
+ mata(x,z,1.56,1.18,1.29,'#548044')
 }
 recycle(566.74,335.17,'#358257',true)
 for(let i=0;i<8;i++)slab(570.44+i*1.97,337.39,.019,3.78,'#b47a52',.092)

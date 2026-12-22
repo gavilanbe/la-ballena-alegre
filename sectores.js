@@ -10,11 +10,11 @@ import {parts} from './model.js'
 const skip=new Set(['Piscinas y terraza','Tobogán y pasarela','Rocas y palmeras antiguas','Mediterráneo','Torre de agua','Torre · celosía, palmeras y letras'])
 const {floor,max,min}=Math
 function limite(nombre,g,a,micro){
- if(esArbol(g))return 189
+ if(esArbol(g))return /seto|mata/.test(g)?160:189
  if(g==='gravaN5')return 13
  if(g==='brote')return 27
  if(g==='rock'&&micro)return 22
- if(g==='broteN5'||g==='ramaN5'&&micro)return 28
+ if(g==='broteN5')return 28
  if(micro)return 48
  if(nombre==='Corteza y copas')return 76
  if(nombre==='Lindes y entradas')return g==='leaf'?145:80
@@ -31,16 +31,12 @@ function limite(nombre,g,a,micro){
 // zona lejana basta con cambiar el número visible de instancias.
 export function organizar(scene,mat,arboleda,renderer){
  modelarTerreno(parts)
- // Una llamada para la rasante multicolor y otra para los setos que proyectan sombra.
+ // Una sola llamada para la rasante multicolor.
  const terreno=mat.clone()
  terreno.vertexColors=true
  terreno.defines={...mat.defines,RASANTE:1}
  terreno.onBeforeCompile=mat.onBeforeCompile
  terreno.customProgramCacheKey=()=>mat.customProgramCacheKey()+'-terreno'
- const seto=mat.clone()
- seto.onBeforeCompile=mat.onBeforeCompile
- seto.defines={...mat.defines,SETO:1}
- seto.customProgramCacheKey=()=>mat.customProgramCacheKey()+'-seto'
  // Estas mallas ya contienen el color de la hoja o del guijarro. No necesitan
  // la función de la rasante, que incluye piscina, teselas, arena y pinaza.
  const briznas=new T.MeshLambertMaterial({color:0xf5f6ef})
@@ -49,7 +45,7 @@ export function organizar(scene,mat,arboleda,renderer){
  const groups=new Map()
  // Ramas, hojas sueltas y piedras se agrupan en celdas más pequeñas.
  // No hace falta enviar una calle completa de pinaza por ver su esquina.
- const fino=new Set(['brote','broteN5','gravaN5','ramaN5','rock','setoN5'])
+ const fino=new Set(['brote','broteN5','gravaN5','rock'])
  for(let [nombre,shapes] of Object.entries(parts)){
   if(skip.has(nombre))continue
   const micro=/Brotes y hojarasca de los setos|Flores silvestres|Vida en las parcelas|hojarasca|Raíces|Perfiles de las caravanas|Avances y cañizos/.test(nombre)
@@ -77,7 +73,7 @@ export function organizar(scene,mat,arboleda,renderer){
     stem:new T.CylinderGeometry(.31,.5,1,5,1,true),cap:new T.CylinderGeometry(.16,.5,1,5,1,true),
     cyl:new T.CylinderGeometry(.5,.5,1,5),dome:new T.CylinderGeometry(.13,.5,1,12)}
  for(const v of groups.values()){
-  const m=new T.InstancedMesh(v.shape,v.pine?arboleda.copa:v.tree?arboleda.madera:v.shape.attributes.nivelLocal?terreno:v.g==='setoN5'?seto:fino.has(v.g)?briznas:mat,v.count)
+  const m=new T.InstancedMesh(v.shape,v.pine?arboleda.copa:v.tree?arboleda.madera:v.shape.attributes.nivelLocal?terreno:fino.has(v.g)?briznas:mat,v.count)
   // Las superficies opacas de mayor tamaño llenan antes el búfer de profundidad.
   m.renderOrder=v.pine?14:v.g==='broteN5'||v.g==='brote'?10:v.g==='leaf'?7:v.big?4:0
   m.castShadow=v.cast;m.receiveShadow=true;m.userData.campo=true

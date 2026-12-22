@@ -56,19 +56,20 @@ function lena(){
 function follaje(){
  const pos=[],nor=[],uv=[],dato=[],ix=[]
  function vertice(p,n,s,t,d){pos.push(p.x,p.y,p.z);nor.push(n.x,n.y,n.z);uv.push(s,t);dato.push(...d);return pos.length/3-1}
- function masa(c,r,ry,detalle,luz,normal,tono,rnd){
+ // La masa guarda en uv qué dibujo lleva y su tamaño.
+ function masa(c,r,ry,detalle,luz,normal,tono,rnd,celda=0,escala=.62){
   const g=new T.IcosahedronGeometry(1,detalle),a=g.attributes.position,q=V(),base=pos.length/3,fase=rnd(0,6)
   for(let i=0;i<a.count;i++){
    q.fromBufferAttribute(a,i).normalize()
    const b=1+.13*sin(q.x*4.1+fase)+.11*sin(q.z*4.7+q.y*3-fase)
    const p=V(c.x+q.x*r*b,c.y+q.y*ry*b,c.z+q.z*r*b)
-   vertice(p,normal(q),0,0,[luz(q,p),0,tono,0]);ix.push(base+i)
+   vertice(p,normal(q),celda/3,escala,[luz(q,p),0,tono,0]);ix.push(base+i)
   }
  }
- function lamina(p,u,v,normal,luz,tono,celda,q){
+ function lamina(p,u,v,normal,luz,tono,celda,q,tipo=1){
   const k=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([s,t])=>{
    const w=V().copy(p).addScaledVector(u,s).addScaledVector(v,t)
-   return vertice(w,normal,(celda+.004+(s*.5+.5)*.992)/3,t*.5+.5,[luz(q,w),1,tono,.5+.5*t])
+   return vertice(w,normal,(celda+.004+(s*.5+.5)*.992)/3,t*.5+.5,[luz(q,w),tipo,tono,.5+.5*t])
   })
   ix.push(k[0],k[1],k[2],k[0],k[2],k[3])
  }
@@ -80,7 +81,7 @@ function follaje(){
   g.setAttribute('penacho',new T.Float32BufferAttribute(dato,4))
   g.setIndex(ix);return g
  }
- return {masa,lamina,cerrar}
+ return {vertice,ix,masa,lamina,cerrar}
 }
 
 // Una borla: masa oscura que tapa el cielo y penachos que rompen el contorno.
@@ -90,7 +91,7 @@ function borla(f,b,{celda,cerca,centro,altoCopa,bajoCopa,rnd,cae=0}){
  const normal=q=>V(q.x/r,q.y/ry*.8+.12,q.z/r).normalize().multiplyScalar(.62).addScaledVector(fuera,.5).normalize()
  // Oscuro por debajo y hacia el tronco, claro en lo alto de cada borla.
  const luz=(q,p)=>clip((.46+.54*(p.y-c.y)/(ry*1.05))*.72+.28*clip((p.y-bajoCopa)/(altoCopa-bajoCopa)))
- f.masa(c,r*.7,ry*.66,cerca?1:0,luz,normal,tono,rnd)
+ f.masa(c,r*.7,ry*.66,cerca?1:0,luz,normal,tono,rnd,celda)
  const n=cerca?(cae?17:21):8,escala=cerca?1:1.42
  for(let i=0;i<n;i++){
   const h=1-(i+.5)/n*1.62,a=i*oro+tono*9,s=sqrt(max(0,1-h*h))
@@ -194,10 +195,70 @@ const modelos={
  llora:{semilla:173,cruz:.45,codo:[.3,-.2],ramas:5,tallo:.3,celda:1,cae:1.75,borlas:1.05,recto:true,pisos:[{x:0,z:0,y:7.9,R:4,cae:2,n:17,r:1.5}]}
 }
 export const esArbol=g=>/^(madera|copa)\./.test(g)
+// Seto recortado: un tramo de 1,5 × 1,4 × 1 m con los cantos vivos algo
+// comidos. Las hojas van pegadas a la cara y sobresalen en el borde alto.
+export const SETO=[1.5,1.4,1],MATA=[1.3,1.2,1.3]
+function tramoSeto(cerca){
+ const f=follaje(),rnd=sorteo(cerca?613:617),[L,H,D]=SETO
+ const luz=(q,p)=>clip(.1+.72*pow(clip(p.y/H),1.3)+.2*q.y)
+ const g=new T.BoxGeometry(L,1,1,cerca?4:2,cerca?4:2,2),a=g.attributes.position,ap=[]
+ for(let i=0;i<a.count;i++){
+  const x=a.getX(i),v=a.getY(i)+.5,w=a.getZ(i)*2,canto=1-.1*pow(Math.abs(w),4)*v
+  const barriga=.8+.12*sin(v*PI)+.025*sin(x*7+v*5)*(Math.abs(x)<L*.49?1:0)
+  ap.push(f.vertice(V(x,v*(H*.93)*canto,w*D*.5*barriga),V(0,.35+.6*v*v,w).normalize(),1/3,1.5,[clip(.04+.5*v),0,.5,0]))
+ }
+ for(const k of g.index.array)f.ix.push(ap[k])
+ const poner=(n,sitio)=>{for(let i=0;i<n;i++){
+  const {p,q,u,v,t}=sitio(i,(i+.5)/n)
+  f.lamina(p,u.multiplyScalar(t),v.multiplyScalar(t),V(q.x*.2,q.y*.8+.35,q.z).normalize(),luz,rnd(),1,q,2)
+ }}
+ const t0=cerca?.27:.42
+ for(const s of [-1,1])poner(cerca?17:6,(i,k)=>{
+  const y=.12+.98*((i*.618)%1)*(H-.2),x=(k-.5)*L,q=V(rnd(-.3,.3),.12,s).normalize()
+  const giro=rnd(-.5,.5),alza=rnd(.1,.42)
+  return {p:V(x,y,s*D*(.43+.07*rnd())),q,u:V(cos(giro),sin(giro),s*rnd(-.25,.25)),v:V(-sin(giro),cos(giro),s*alza),t:t0*rnd(.85,1.2)}
+ })
+ // Lomo: hojas casi tumbadas y brotes tiernos que rompen la línea del corte.
+ poner(cerca?12:4,(i,k)=>{
+  const a=i*oro,b=rnd(.15,.5)
+  return {p:V((k-.5)*L,H*rnd(.93,.99),D*.36*sin(i*2.1)),q:V(0,1,.2*sin(i)).normalize(),u:V(cos(a),rnd(-.15,.15),sin(a)),v:V(-sin(a),b,cos(a)),t:t0*rnd(.8,1.15)}
+ })
+ poner(cerca?9:3,(i,k)=>{
+  const a=rnd(-.6,.6)
+  return {p:V((k-.5)*L,H*rnd(.97,1.05),D*rnd(-.38,.38)),q:V(0,1,0),u:V(cos(a),0,sin(a)),v:V(rnd(-.25,.25),1,rnd(-.3,.3)).normalize(),t:t0*rnd(.45,.75)}
+ })
+ // Testeros: solo se ven donde el seto termina en un paso.
+ for(const s of [-1,1])poner(cerca?7:2,i=>({p:V(s*L*.5,.16+i*(cerca?.18:.6),D*.27*sin(i*2.4+1)),q:V(s,.1,0).normalize(),u:V(0,rnd(-.3,.3),1),v:V(s*.25,1,0),t:t0*rnd(.85,1.05)}))
+ return f.cerrar()
+}
+// Mata sin podar: varias matitas juntas que nacen a ras del suelo.
+function mata(semilla,cerca){
+ const f=follaje(),rnd=sorteo(semilla),alto=MATA[1]
+ const bultos=[[0,.62,0,.44],...Array.from({length:4},(_,i)=>[cos(i*1.571+semilla)*.33,rnd(.34,.5),sin(i*1.571+semilla)*.33,rnd(.3,.37)])]
+ for(const [x,y,z,r] of bultos){
+  const luz=(q,p)=>clip(.08+.7*pow(clip(p.y/alto),1.15)+.24*q.y)
+  const normal=q=>V(q.x+x*.9,q.y*.8+.45,q.z+z*.9).normalize()
+  const c=V(x,y,z),tono=rnd()
+  f.masa(c,r*.82,min(y,r*1.02),cerca?1:0,luz,normal,tono,rnd,1,1.5)
+  const n=cerca?11:4
+  for(let i=0;i<n;i++){
+   const h=1-(i+.5)/n*1.45,a=i*oro+tono*7,s=sqrt(max(0,1-h*h)),q=V(cos(a)*s,h,sin(a)*s)
+   const lado=V(-sin(a),rnd(-.4,.4),cos(a)).normalize(),t=r*rnd(.62,.85)*(cerca?1:1.45)
+   const v=V().crossVectors(q,lado).normalize().addScaledVector(q,rnd(.25,.75)).normalize()
+   const p=V(x+q.x*r*.88,max(.1,y+q.y*r*.95),z+q.z*r*.88)
+   f.lamina(p,lado.multiplyScalar(t),v.multiplyScalar(t),normal(q),luz,rnd(),1,q,2)
+  }
+ }
+ return f.cerrar()
+}
+
 const piezas={}
 export function plantarModelos(geo){
  for(const [n,m] of Object.entries(modelos)){
   piezas[n]=modelo(m);[geo['madera.'+n],geo['copa.'+n]]=piezas[n]
+ }
+ for(const [n,crear] of [['seto',tramoSeto],['mata0',c=>mata(709,c)],['mata1',c=>mata(727,c)]]){
+  geo['copa.'+n]=crear(true);geo['copa.'+n].userData.lejos=crear(false)
  }
 }
 // Unos pocos pies fuera del inventario general, como los del parque de Levante.
@@ -310,21 +371,21 @@ export function materialCopa(mat,lamina,viento,vientoGLSL){
     diffuseColor.a=borde;
    }else{
     // La masa lleva el mismo dibujo de agujas, proyectado y en sombra.
-    vec2 q=vMundo.xz*.62+vMundo.y*vec2(.41,.27);
-    vec4 d=texture2D(lamina,vec2((.08+.84*fract(q.x))/3.,.08+.84*fract(q.y)));
+    vec2 q=(vMundo.xz+vMundo.y*vec2(.66,.44))*vLamina.y;
+    vec4 d=texture2D(lamina,vec2(vLamina.x+(.08+.84*fract(q.x))/3.,.08+.84*fract(q.y)));
     dibujo.g=mix(.24,.24+.5*d.g,smoothstep(.3,.6,d.r));
    }
    float luzCopa=vPenacho.x;
    vec3 sombraVerde=vec3(.4,.53,.56),solVerde=vec3(1.86,1.56,.96);
    diffuseColor.rgb*=mix(sombraVerde,solVerde,smoothstep(.12,.98,luzCopa));
    diffuseColor.rgb*=(.62+.62*dibujo.g)*(.9+.2*vPenacho.z);
-   diffuseColor.rgb+=vec3(.05,.046,.002)*smoothstep(.55,1.,dibujo.g)*luzCopa*vPenacho.y;`)
+   diffuseColor.rgb+=vec3(.05,.046,.002)*smoothstep(.55,1.,dibujo.g)*luzCopa*min(1.,vPenacho.y);`)
    .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
    .replace('#include <opaque_fragment>',`
    #if NUM_DIR_LIGHTS>0
    // A contraluz las puntas dejan pasar el sol.
    float contra=pow(max(0.,dot(-normalize(vViewPosition),directionalLights[0].direction)),4.);
-   outgoingLight+=diffuseColor.rgb*directionalLights[0].color*vec3(.34,.36,.1)*contra*vPenacho.y*(.25+.75*luzCopa);
+   outgoingLight+=diffuseColor.rgb*directionalLights[0].color*vec3(.34,.36,.1)*contra*min(1.,vPenacho.y)*(.25+.75*luzCopa);
    #endif
    #include <opaque_fragment>`)
  }
@@ -343,7 +404,8 @@ export function sombraCopa(lamina,claros,sol){
    // vez y llegan al suelo. Van anclados al camping, sin bailar con Anahí.
    if(vPenacho.y>.5&&texture2D(lamina,vLamina).r<.5)discard;
    float claro=texture2D(claros,vClaro*.052).r*.55+texture2D(claros,vClaro*.171).r*.45;
-   if(claro>(vPenacho.y>.5?.545:.5))discard;`)
+   // Los setos (tipo 2 y masa de dibujo menudo) son espesos y no los tienen.
+   if(vPenacho.y<1.5&&!(vPenacho.y<.5&&vLamina.y>1.)&&claro>(vPenacho.y>.5?.545:.5))discard;`)
  }
  return m
 }

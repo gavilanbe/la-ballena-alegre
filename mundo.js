@@ -319,14 +319,6 @@ export function* montarMundo(renderer,scene,camera,eco){
    diffuseColor.rgb*=mix(vec3(.48,.69,.97),vec3(1.13,1.054,.87),edad);
    diffuseColor.rgb+=vec3(.085,.096,.018)*moteado*(.19+.81*edad)*nearDetail;
    lum+=.34*(rama.g-.5)+nearDetail*(.58*(hoja.g-.5)+.41*(hoja.a-.5));
-   #ifdef SETO
-   vec2 d=plano*vec2(17.,27.)+hoja.rg*.51;
-   d.x+=.45*floor(d.y);
-   float brillo=hash2(floor(d));
-   d=fract(d)-.5;d.x+=d.y*(brillo-.5)*1.71;
-   float luz=1.-smoothstep(.029,.213,d.x*d.x*2.7+d.y*d.y);
-   diffuseColor.rgb+=vec3(.054,.064,.019)*luz*brillo*micro*smoothstep(.29,.782,hoja.g);
-   #endif
   }
   if(punto.y>4.5&&diffuseColor.g>diffuseColor.r*1.16){
    lum+=.44*t2+.37*t3+.32*t1+.22*grain(pos2*13.)*nearDetail;
