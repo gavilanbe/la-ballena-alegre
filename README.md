@@ -32,6 +32,18 @@ Funcionan los 54 lavabos, las 154 pilas, las 84 duchas y los 51 váteres. Acérc
 
 Los azulejos, las bandas marrones, los espejos y las pilas siguen las fotos [76](https://www.flickr.com/photos/oele/387179504/) y [77](https://www.flickr.com/photos/oele/387179588/). La ducha parte de la [121](https://www.flickr.com/photos/oele/387183919/) y el suelo naranja de Levante, de la [122](https://www.flickr.com/photos/oele/387184026/). El reparto de las cabinas, las jaboneras, los bancos y las cisternas altas con cadena son decisiones de la reconstrucción. Pruebas con `npm run lavabos`.
 
+## Anahí, esculpida de nuevo
+
+[Retrato junto a la torre](https://gavilanbe.github.io/la-ballena-alegre/#anahi)
+
+Sigue siendo ella, con el flequillo, las rayas, la mochila y las zapatillas rojas. Ahora tiene un cuerpo de una sola pieza, manos con dedos, una cara con volumen y una melena de mechones que se mueve con ella.
+
+- **Al moverse** dobla la espalda y ladea la cadera. El pelo, los tirantes y la mochila llegan un poco después que el cuerpo.
+- **Si la dejas quieta** se entretiene sola. Vuelve a la postura normal en cuanto echas a andar.
+- **La ropa** es la camiseta marinera, la blusa bordada, el sombrero de paja y el traje de baño con gafas y moño. Las miniaturas de **Ropa** son esas mismas prendas.
+
+La figura se esculpe por código en `escultura/` y se guarda en `anahi.bin`. Para rehacerla ejecuta `node escultura/esculpir.mjs` y después `npm run dev`. Si cambia su aspecto, vuelve a generar las láminas con `node hornear-ui.cjs` y `node hornear-llegada.cjs`. Pruebas con `npm run ropa`, `npm run caras`, `npm run manos` y `npm run zancada`.
+
 ## Rumbo al camping · 6.38.0
 
 Anahí recibe a los viajeros junto a la torre y la tablilla de N5. La furgoneta avanza a medida que se prepara el juego. La postal se cierra al dibujarse la primera escena y respeta la opción de reducir movimiento.
