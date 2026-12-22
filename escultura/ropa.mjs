@@ -39,6 +39,9 @@ export const camiseta=(x,y,z)=>{
  d=smax(d,bajo(x,z)-y,.007);d=smax(d,y+.17*z-.9185,.006)
  d=smax(d,-max(talle(x,y,z)-A+.0095,y-.548),.004)
  d=smax(d,-max(mangaS(x,y,z)-A+.0088,.070-s),.004)
+ // El dobladillo es un rollo: remata el borde redondo en vez de dejarlo en filo.
+ if(s>.09&&s<.14)d=smin(d,hypot(mangaS(x,y,z)-A+.0046,s-.1128-.0022*sin(81*z+7*x))-.0056,.004)
+ if(y<.53)d=smin(d,hypot(talle(x,y,z)-A+.0050,y-bajo(x,z)-.0050)-.0058,.004)
  return smax(d,-max(hypot(x,z+.020)-.0655,.898-y),.004)
 }
 export const pesoTorso=(x,y,z)=>{
@@ -113,14 +116,14 @@ const pesoPie=s=>{const k=s<0?'D':'I';return enPie(s,(x,y,z)=>{const p=paso(.046
 
 // ── Muñecas ─────────────────────────────────────────────────────────────────
 const muneca=y0=>(x,y,z)=>{const o=brazoLocal(x,y0,z);return o}
-const correa=(()=>{const m=muneca(-.3155);return (x,y,z)=>smax(abs(m(x,y,z)-.0030)-.0027,abs(y+.3155)-.0088,.0028)})()
+const correa=(x,y,z)=>smax(abs(brazoLocal(x,y,z)-.0032)-.0028,abs(y+.3155)-.0088,.0028)
 const esfera=(r,a,b)=>(x,y,z)=>smax(hypot(y+.3155,z)-r,max(a-x,x-b),.0022)
 const cuerda=(y0,g,inc,r)=>{const m=muneca(y0),p=[];for(let i=0;i<18;i++){const a=i*PI/9;let q=.06;for(let k=0;k<40;k++){const d=m(q*cos(a),y0,q*sin(a));if(d<1e-5)break;q-=d*.8}q+=g;p.push([q*cos(a),y0+inc*sin(a+.6),q*sin(a)])}return tubo(p,r,{n:54,cerrado:true})}
 const cajaMuneca=s=>s<0?[-.44,.57,-.055,-.31,.68,.055]:[.31,.57,-.055,.44,.68,.055]
 
 const w=[-1,1]
 export const piezas=[
- {n:'camiseta',g:'ropa',zona:'camiseta',viste:'rayas',tipo:1,f:camiseta,caja:[-.33,.48,-.17,.33,.945,.17],h:.0056,error:.00042,pd:.12,color:MARFIL,pesos:pesoCamiseta,dato:datoCamiseta,costo:9},
+ {n:'camiseta',g:'ropa',zona:'camiseta',viste:'rayas',tipo:1,f:camiseta,caja:[-.33,.48,-.17,.33,.945,.17],h:.0046,error:.00036,pd:.12,color:MARFIL,pesos:pesoCamiseta,dato:datoCamiseta,costo:9},
  {n:'cuello',g:'ropa',zona:'camiseta',viste:'rayas',tipo:0,f:cuelloTela,caja:[-.09,.88,-.11,.09,.95,.075],h:.0036,error:.00035,color:ROJO,pesos:(x,y,z)=>N(['pecho',.8],['cuello',.2]),bajo:[(x,y,z)=>camiseta(x,y,z)+.001]},
  {n:'pantalon',g:'ropa',tipo:2,f:pantalon,caja:[-.215,.385,-.155,.215,.605,.155],h:.0056,error:.00042,pd:.10,color:TURQ,pesos:pesoPantalon,dato:(x,y,z)=>[baja(x,y),z,abs(x)-.10],tira:(x,y)=>y>.572,costo:6},
  {n:'vuelta',g:'ropa',tipo:0,f:vuelta,caja:[-.225,.375,-.13,.225,.45,.13],h:.0050,error:.00040,color:MAR,pesos:pesoPantalon,costo:4},
