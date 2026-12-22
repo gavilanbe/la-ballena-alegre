@@ -690,7 +690,7 @@ export function crearEdificios(scene){
   frame(216,207.3,.04,shop);
   postbox(222.9,199);
   // Armario de la luz y papelera: se ven en rincon.js.
-  hit(229.342,215.57,1.24,.62,1.16);hit(229.749,213.819,.50,.50,1.1);
+  hit(229.342,215.57,1.10,.52,1.12);hit(229.749,213.819,.50,.50,1.1);
   function pixelArt(which){
     return (g,w,h)=>{
       const grad=g.createLinearGradient(0,0,0,h);
