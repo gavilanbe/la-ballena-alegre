@@ -35,6 +35,8 @@ export function pictoAccion(e){
  return porTipo[e.type]||'usar'
 }
 export const ilustrarAccion=e=>picto(pictoAccion(e),e.type==='sign'?e.calle.codigo:'')
+// A mitad de un gesto el botón enseña lo que hará la segunda pulsación.
+export const ilustrarGesto=a=>picto(a.lavado?'pompa':a.remojo?'nota':a.barco?'barquito':pictoAccion(a))
 
 // Huecos que ocupa la interfaz. Medir obliga al navegador a maquetar, así que
 // se hace un par de veces por segundo y lo comparten las placas y los avisos.
