@@ -255,3 +255,7 @@ body.enSelf :is(#toast,#acciones,#goal){display:none!important}
 @media(max-width:350px){.mobile #act{gap:7px;font-size:16.5px;white-space:normal;text-align:left}.mobile #act>span{max-height:2.2em;line-height:1.02;padding:0}}
 
 #fase.grito{white-space:nowrap}
+
+/* Con la cabeza bajo el agua se tiñe la vista, no los carteles. */
+#velo{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .16s;z-index:0;background:radial-gradient(120% 90% at 50% 0,#9df0ff1f,#0a86c229 55%,#06498a63)}
+body.buceando #velo{opacity:1}

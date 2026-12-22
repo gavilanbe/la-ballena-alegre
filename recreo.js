@@ -4,6 +4,7 @@ import {$} from './ui.js'
 import {familiar} from './cuaderno.js'
 import {picto} from './pictos.js'
 const {min,max,exp,PI,sign}=Math
+const mix=(a,b,f)=>a+(b-a)*f
 const limitar=u=>max(0,min(1,u)),ease=u=>(u=limitar(u))*u*(3-2*u)
 let pulsado=false
 export function iniciarRecreo(e,aspecto){
@@ -16,7 +17,7 @@ export function iniciarRecreo(e,aspecto){
  e.duration=Infinity;pulsado=false
 }
 export function jugar(e){if(e.motor){e.toques=1;e.ultimoToque=e.reloj}}
-export function otraAccion(e){if(e.motor){if(e.muestra?.otra)e.otras=1;else if(!e.muestra?.reposo&&!e.muestra?.mando)e.salir=true}}
+export function otraAccion(e){if(e.motor){if(e.muestra?.otra)e.otras=1;else if(!e.muestra?.reposo&&!e.muestra?.mando&&!e.ride.agua)e.salir=true}}
 export function bajarse(e){if(e.motor)e.salir=true}
 // Metros con una coma, como se cuentan en el patio.
 export const metros=d=>d.toFixed(1).replace('.',',')+' m'
@@ -30,10 +31,10 @@ export function avanzarRecreo(e,dt,op){
   polvo:q=>{if(!op.quieto)op.polvo(q)},
   avisar(txt,t=1.6){e.aviso=txt;e.finAviso=e.reloj+t},
   hecho(){e.hecho=true},
-  marcar(id,d){
+  marcar(id,d,rotulo=''){
    const cm=Math.round(d*100),antes=op.marcas[id]||0,mejor=cm>antes
    if(mejor)op.marca(id,cm)
-   m.avisar((mejor&&antes?'¡Récord! ':'')+metros(cm/100),2.4)
+   m.avisar((mejor&&antes?'¡Récord! ':rotulo)+metros(cm/100),2.4)
    op.sonar(mejor?antes?'win':'ding':'tap')
    if(mejor&&antes)op.sonar('risa')
   }
@@ -62,7 +63,14 @@ function camara(e,q,dt,quieto,choca){
  if(quieto)return
  const j=e.ride,lado=sign(j.camara)
  let rumbo=e.baseRumbo,cam=e.baseCam,zoom=e.baseZoom
- if(j.tipo==='columpio'){
+ if(j.agua){
+  if(q.bajoAgua){rumbo=q.yaw;cam=.10;zoom=mix(zoom,2.7,q.bajoAgua)}
+  else if(q.yawLibre)rumbo=q.yaw+.25
+  else if(j.tipo==='toboganAgua'&&!q.arriba)rumbo=q.reposo||q.nada?e.rumbo:q.yaw+.55
+  if(q.aire){zoom+=.9;cam+=.03}
+  // Tumbada, la pared del canal la taparía: se mira más desde arriba.
+  if(j.tipo==='toboganAgua'&&q.velocidad)cam+=q.plancha?.34:.12
+ }else if(j.tipo==='columpio'){
   zoom+=.5*(q.amplitud||0)
   // Al saltar, de perfil y desde un poco atrás: se ve entero el vuelo.
  if(q.salto){
@@ -89,7 +97,7 @@ function camara(e,q,dt,quieto,choca){
 
 // Dos botones y poco más: el principal lleva dentro la altura que se ha cogido
 // y se enciende cuando toca empujar.
-const iconos={'Saltar':'saltar','De cabeza':'nadar','Asomarse':'mirar'}
+const iconos={'Saltar':'saltar','De cabeza':'nadar','Subir':'arriba','Tirarse':'nadar','Asomarse':'mirar'}
 let preparado=false
 function preparar(){
  preparado=true
@@ -108,7 +116,7 @@ export function indicador(e,prefs,movil){
  if(boton.hidden!==!mando){boton.hidden=!mando;if(!mando)pulsado=false}
  if(otro.hidden!==!otra)otro.hidden=!otra
  if(!activo)return
- $('cancelarTrayecto').classList.toggle('discreto',!!(q.reposo||q.aire||q.palo||q.plancha!=null||q.pose==='slide'||e.salir))
+ $('cancelarTrayecto').classList.toggle('discreto',!!(q.reposo||e.ride.agua&&!mando||q.aire||q.palo||q.plancha!=null||q.pose==='slide'||e.salir))
  const aviso=e.reloj<e.finAviso?e.aviso:q.pista||''
  $('fase').hidden=!aviso
  $('fase').classList.toggle('grito',!!aviso)

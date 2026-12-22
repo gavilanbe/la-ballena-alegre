@@ -19,7 +19,7 @@ const porTipo={
  slide:'tobogan',subirSlide:'tobogan',bajarSlide:'bajar',stageUp:'subir',subirTrasera:'subir',stageDown:'bajar',bajarTrasera:'bajar',
  dance:'baile',disco:'disco',estreno:'cinta',caraB:'cinta',marN5:'grabar',route:'caminar'
 }
-const juegos={tobogan:'tobogan',trepador:'trepar',muelle:'muelle',columpio:'columpio'}
+const juegos={tobogan:'tobogan',trepador:'trepar',muelle:'muelle',columpio:'columpio',zambullida:'nadar',buceo:'nadar',orca:'ballena',spa:'pompa',toboganAgua:'tobogan'}
 // El pictograma de cada cosa que se puede hacer: el mismo en el cartel de
 // abajo, en la placa que cuelga del sitio y en la lista de «Aquí cerca».
 export function pictoAccion(e){

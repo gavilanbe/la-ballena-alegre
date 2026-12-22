@@ -9,6 +9,7 @@ import {callesN,placaD} from './n5.js'
 import {crearVehiculos} from './vehiculos.js'
 import {organizar} from './sectores.js'
 import {declaraciones} from './sombras.js'
+import {huecos} from './acabados.js'
 import {indicaciones} from './indicaciones.js'
 import * as T from 'three'
 import {parts,roads,firme,signs,forest,cars,vans,buildings,cabins,tents,franjas,barriers} from './model.js'
@@ -166,7 +167,7 @@ export function* montarMundo(renderer,scene,camera,eco){
   shader.fragmentShader=dibujoCopa+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+hojas)
   return
  }
- shader.fragmentShader=declaraciones+`varying vec3 localPos;
+ shader.fragmentShader=declaraciones+huecos+`varying vec3 localPos;
  #ifdef RASANTE
  varying float materialY;
  #endif
@@ -175,6 +176,7 @@ export function* montarMundo(renderer,scene,camera,eco){
  float grain(vec2 p){vec2 b=floor(p),u=fract(p);u=u*u*(3.0-2.0*u);return textureLod(ruido,(b+u+.5)*(1./1024.),0.).r-.5;}
  `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  #ifdef RASANTE
+ if(localPos.z>413.&&localPos.z<443.&&localPos.x>238.&&localPos.x<334.&&enVaso(localPos.xz))discard;
  vec3 punto=vec3(localPos.x,materialY,localPos.z);
  #else
  vec3 punto=localPos;

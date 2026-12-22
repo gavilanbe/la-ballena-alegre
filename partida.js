@@ -35,7 +35,7 @@ export function leerCopia(texto,{hallazgos,tasks,rutas,places}){
  if(['columpio','tobogan','esfera','muelle','trepador','casita'].includes(origen.juegoParque))a.juegoParque=origen.juegoParque
  if(origen.saltos&&typeof origen.saltos==='object'){
   a.saltos={}
-  for(const k of ['columpio','columpioB','columpio2','levante','levanteB']){const n=origen.saltos[k];if(Number.isInteger(n)&&n>0&&n<900)a.saltos[k]=n}
+  for(const k of ['columpio','columpioB','columpio2','levante','levanteB','bomba']){const n=origen.saltos[k];if(Number.isInteger(n)&&n>0&&n<900)a.saltos[k]=n}
  }
  for(const k of ['rival','dedicatoria','buscando','eco'])if(typeof origen[k]==='boolean')a[k]=origen[k]
  if(origen.carrete)a.carrete=unicos(origen.carrete,i=>Number.isInteger(i)&&i>=0&&i<6)

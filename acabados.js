@@ -1,4 +1,5 @@
 import {declaraciones} from './sombras.js'
+import {poolOutline} from './model.js'
 
 // Una muestra de luz compartida para todos los cristales. El reflejo se
 // obtiene a partir del rayo de vista, sin cámaras ni cubemaps adicionales.
@@ -60,13 +61,25 @@ export function deposito(mat,scene){
  }
 }
 
+// La solera se abre donde está el agua: debajo hay un vaso de verdad.
+export const huecos=`
+ bool enVaso(vec2 p){
+  vec2 a=mat2(.998,.062,-.062,.998)*(p-vec2(263.25,421.55)),b=mat2(.998,.062,-.062,.998)*(p-vec2(242.,420.5));
+  if(abs(a.x)<12.5&&abs(a.y)<6.2||abs(b.x)<3.3&&abs(b.y)<3.375||distance(p,vec2(296.,421.6))<7.12||distance(p,vec2(309.,440.34))<2.155)return true;
+  if(p.x<306.||p.y<416.||p.y>439.)return false;
+  vec2 L[${poolOutline.length}];${poolOutline.map(([x,z],i)=>`L[${i}]=vec2(${x.toFixed(3)},${z.toFixed(3)});`).join('')}
+  bool d=false;
+  for(int i=0;i<${poolOutline.length};i++){vec2 u=L[i],v=L[i==${poolOutline.length-1}?0:i+1];if((u.y>p.y)!=(v.y>p.y)&&p.x<(v.x-u.x)*(p.y-u.y)/(v.y-u.y)+u.x)d=!d;}
+  return d;
+ }
+`
 export function solarium(mat,scene){
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,scene.userData.pasos,{trama:scene.userData.granoJulio})
   s.vertexShader='varying vec3 terraza;\n'+s.vertexShader.replace('#include <project_vertex>',`
    #include <project_vertex>
    terraza=position;`)
-  s.fragmentShader=declaraciones+'varying vec3 terraza; uniform sampler2D trama;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+  s.fragmentShader=declaraciones+huecos+'varying vec3 terraza; uniform sampler2D trama;\n'+s.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    vec2 xy=terraza.xz;
    vec2 uv=xy+vec2(.43,.71)*terraza.y;
@@ -74,6 +87,7 @@ export function solarium(mat,scene){
    vec4 tierra=texture2D(trama,uv*.226);
    vec4 caliza=texture2D(trama,uv*1.48);
    float grano=.084*(tierra.g-.5)+cerca*(.119*(caliza.r-.5)+.058*(caliza.a-.5));
+   if(terraza.y<.165&&enVaso(xy))discard;
    if(terraza.y<.151){
     if(terraza.y<.119){
      // Zonas poco regadas en la extensión de césped.

@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {shoreline,poolOutline} from './model.js'
+import {shoreline} from './model.js'
+import {crearVasos} from './agua-piscina.js'
 
 const {PI,sin,cos}=Math, tau=2*PI
 const attr=(a,n=3)=>new T.Float32BufferAttribute(a,n)
@@ -243,8 +244,8 @@ function agua(scene,uniforms){
    prev++
   }
  }
- const mat=(pool)=>new T.ShaderMaterial({
-  uniforms,defines:pool?{PISCINA:1}:{},
+ const mat=()=>new T.ShaderMaterial({
+  uniforms,
   vertexShader:`
    varying vec3 vPos;
    varying vec2 coord;
@@ -253,13 +254,11 @@ function agua(scene,uniforms){
    void main(){
     vPos=position;
     coord=uv;
-    #ifndef PISCINA
      float d=coord.y;
      float x=position.x;
      float f=clockS*1.51;
      float h=.056*sin(d*.97+f+.48*sin(x*.45))+ .033*sin(x*.81+d*1.56+f*1.32)+.067*sin(d*.43+x*.21+f*.79);
      vPos.y+=.045*(1.-smoothstep(0.,2.7,d))+smoothstep(.35,6.,d)*h;
-    #endif
     vec4 eye=modelViewMatrix*vec4(vPos,1.);
     depth=-eye.z;
     gl_Position=projectionMatrix*eye;
@@ -276,7 +275,6 @@ function agua(scene,uniforms){
     float t=clockS;
     vec3 dir=normalize(vPos-cameraPosition);
     float len=length(vPos-cameraPosition);
-    #ifndef PISCINA
      // A partir del último plano de niebla las ondas siguen en el vértice,
      // pero su color es exactamente el de la bruma.
      float fog=max(smoothstep(62.,210.,len)*.55,smoothstep(155.,570.,len));
@@ -286,7 +284,6 @@ function agua(scene,uniforms){
       ${output}
       return;
      }
-    #endif
     float edge=pow(1.-clamp(abs(dir.y),0.,1.),4.);
     vec2 swell=noise2(p*vec2(.43,1.3)+vec2(.11,.58)*t);
     vec2 wave=noise2(p*vec2(1.33,4.6)+vec2(-.34,.83)*t+swell*.68);
@@ -297,35 +294,6 @@ function agua(scene,uniforms){
     float caustic=texture2D(noiseMap,p*.129+wave*.016+swell*.028+.009*t).b;
     float alpha=1.;
     vec3 c;
-    #ifdef PISCINA
-     // Losas azules vistas a través de la onda, con distinta profundidad en
-     // chapoteo, vaso de calles, piscina libre e hidromasaje.
-     float radioSpa=length(p-vec2(309.,440.34));
-     bool spa=radioSpa<2.22,peques=length(p-vec2(242.,420.5))<4.96;
-     vec2 local=coord.y<20.?coord:p;
-     vec2 ond=wave*.044+swell*.081+tiny*.017;
-     float fondo=coord.y<20.?min(12.5-abs(coord.x),6.2-abs(coord.y)):spa?2.16-radioSpa:
-       peques?3.34-max(abs(p.x-242.),abs(p.y-420.5)):abs(7.2-length(p-vec2(296.,421.6)));
-     local+=ond*(peques?.65:1.0);
-     vec2 losa=local*5.;
-     vec2 linea=abs(fract(losa+.5)-.5);
-     float juntas=(1.-smoothstep(.008,.028+.5*fwidth(losa.x),min(linea.x,linea.y)))*(1.-smoothstep(3.,16.,len));
-     vec3 profundo=mix(vec3(.064,.55,.781),vec3(.017,.352,.666),smoothstep(.05,3.8,fondo));
-     vec3 cielo=vec3(.435,.804,.92);
-     if(spa||peques)profundo=mix(profundo,vec3(.058,.54,.606),.61);
-     c=profundo*(.976-.128*juntas+.102*n.x+.087*swell.y);
-     // La lámina está despejada en las vistas de julio (178 y 182).
-     float ripple=texture2D(noiseMap,p*.099-wave*.017+vec2(t*.012,-.018*t)).b;
-     float rayos=smoothstep(.43,.88,caustic*.76+ripple*.66);
-     c+=vec3(.222,.329,.285)*(rayos*.72+caustic*.21);
-     c=mix(c,cielo,clamp(.055+edge*(.66+n.x*.64)+.083*swell.y,.0,.83));
-     c+=vec3(.277,.284,.227)*smoothstep(.12,.48,n.y-.21*tiny.x)*smoothstep(.31,.52,n.x);
-     if(spa){
-      float reguero=sin(21.*radioSpa+3.1*t+n.x*5.);
-      c+=vec3(.11,.18,.16)*smoothstep(.35,.91,reguero)*smoothstep(.2,1.92,radioSpa);
-     }
-     c=mix(c,c*vec3(1.,.823,.885)+vec3(.126,.012,.02),dusk);
-    #else
      float d=coord.y;
      float shallow=1.-smoothstep(-1.,6.,d+.52*swell.x);
      float murk=d>=67.?1.:smoothstep(8.,64.,d+2.6*swell.x+1.23*sin(.86*d+.68*t+.43*sin(p.x*.24)));
@@ -367,14 +335,9 @@ function agua(scene,uniforms){
       flake=0.;
      }
      }
-    #endif
     c+=flake*mix(vec3(.679,.74,.622),vec3(.881,.511,.327),dusk)*(.85+.5*flare);
     vec3 color=srgb(c);
-    #ifdef PISCINA
-     color=mix(color,haze,smoothstep(68.,185.,depth));
-    #else
      color=mix(color,haze,fog);
-    #endif
     gl_FragColor=vec4(color,alpha);
     ${output}
    }`
@@ -414,33 +377,9 @@ function agua(scene,uniforms){
   return {mesh,filtrar:recortador(mesh,tramos,indices)}
  }
  const bandas=[banda(2,D-1,false),banda(0,2,true)]
- const pos=[],param=[],faces=[]
- function vaso(outline,y,lanes=false){
-  const pts=outline.map(([x,z])=>new T.Vector2(x,z))
-  const base=pos.length/3
-  for(let [x,z] of outline){
-   pos.push(x,y,z)
-   const dx=x-263.25,dz=z-421.55
-   if(lanes)param.push(dx*cos(.062)-dz*sin(.062),dz*cos(.062)+dx*sin(.062))
-   else param.push(0,100)
-  }
-  for(const [a,b,c] of T.ShapeUtils.triangulateShape(pts,[]))faces.push(base+c,base+b,base+a)
- }
- for(const [x,z,w,d] of [[263.25,421.55,25,12.4],[242,420.5,6.6,6.75]]){
-  vaso([[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[x+(i*w*cos(.062)+j*d*sin(.062))/2,z+(j*d*cos(.062)-i*w*sin(.062))/2]),.18,w===25)
- }
- vaso(Array.from({length:36},(_,i)=>[309+2.163*cos(tau*i/36),440.34+2.163*sin(tau*i/36)]),.183)
- vaso(poolOutline,.174)
- vaso(Array.from({length:20},(_,i)=>[296+7.2*cos(tau*i/20),421.6+7.2*sin(tau*i/20)]),.18)
- const pool=new T.Mesh(geom(pos).setAttribute('uv',attr(param,2)).setIndex(faces),mat(true))
- pool.material.polygonOffset=true
- pool.material.polygonOffsetUnits=-2
- pool.material.polygonOffsetFactor=-1
- pool.name='Reflejos en los vasos'
- scene.add(pool)
- pool.geometry.computeBoundingBox()
- return (cam,frustum)=>{
-  pool.visible=frustum.intersectsBox(pool.geometry.boundingBox)
+ const pool=crearVasos(scene,uniforms,{palette,output})
+ return (cam,frustum,t,dt)=>{
+  pool.ver(frustum);pool.update(t,dt)
   for(const b of bandas){
    if(cam.position.z>370&&(!scene.fog||scene.fog.far>130||cam.position.z>392))b.filtrar(frustum,cam)
    else b.mesh.visible=false
@@ -464,7 +403,7 @@ export function crearAmbiente(scene){
   camera.updateWorldMatrix(true,false)
   projectionView.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
   frustum.setFromProjectionMatrix(projectionView)
-  sky(t,camera,projectionView);mar(camera,frustum);birds(camera,frustum);sails(camera,frustum);arena(camera)
+  sky(t,camera,projectionView);mar(camera,frustum,t,dt);birds(camera,frustum);sails(camera,frustum);arena(camera)
  }}
 }
 
