@@ -3,7 +3,7 @@
 // En los bloques con escalinata el cruce empieza ya en el porche cubierto.
 const {PI,cos,sin,abs}=Math
 import {recepcion as fachada} from './fachada.js'
-import {sala,ciber,salidaPatio,porches,jonas,puertaJonas} from './patio.js'
+import {sala,recreativas,billar,salidaPatio,porches,jonas,puertaJonas} from './patio.js'
 import {alojamientos,alojamientoEn,mundo,tarima} from './bungalos.js'
 export const entradas=[]
 function lugar(X,Z,a,grupo){
@@ -21,8 +21,9 @@ recepcion('Recepción',fachada.puerta,0,2.499,1.51,1.82)
 const mercado=lugar(216,207.3,.04,'supermercado')
 mercado('Supermercado',4.203,7.1,2.341,1.37,1.63)
 mercado('Supermercado',salidaPatio,-7.1,2.427,1.38,1.56,PI)
-lugar(...sala,'juegos')('Recreativos y billar',.921,7.1,2.458)
-lugar(...ciber,'internet')('Locutorio',0,3.93,2.44)
+lugar(...sala,'internet')('Locutorio',.921,7.1,2.458)
+lugar(...recreativas,'juegos')('Recreativos',0,3.93,2.44)
+lugar(...billar,'billares')('Billar',0,3.93,2.36)
 lugar(197.393,206.557,.04,'oficina')('Oficina técnica',5.169,7.1,2.436)
 lugar(215.624,177.655,0,'botiquin')('Botiquín',2.336,3.742,2.154)
 lugar(...puertaJonas,'jonas')('Discoteca Jonás',0,0,2.531)
@@ -93,7 +94,7 @@ const fijos=[
 ]
 const bajos=[
  [248.5,212.5,PI/2,25.5,11.5,2.921],[216,207.3,.04,22.9,14.7,3.05],
- [...sala,15.46,14.7,3.03],[...ciber,13.4,8.35,3.03],
+ [...recreativas,13.4,8.35,3.03],[...billar,10.6,8.35,3.03],[...sala,15.46,14.7,3.03],
  [197.393,206.557,.04,15.46,14.7,3.035],
  [215.624,177.655,0,12.46,7.99,2.88],[...jonas,14.77,10.99,2.77],
  [141,292,-.11,25.75,15.02,2.89],[241,361.69,PI-.077,18.56,7.79,2.477],
@@ -168,8 +169,8 @@ export function limiteDintel(eye,end){
 }
 
 // El oyente comparte el volumen de los interiores con la cámara.
-const recintosSonoros=[...bajosCamara.slice(0,13),...fijosCamara]
-const nombreRecinto=['recepcion','supermercado','juegos','internet','oficina','botiquin','jonas','wc1','wc2','wc3','wc4','wc5','wc6','comedor','autoservicio','bar','comedor','bar']
+const recintosSonoros=[...bajosCamara.slice(0,14),...fijosCamara]
+const nombreRecinto=['recepcion','supermercado','juegos','billares','internet','oficina','botiquin','jonas','wc1','wc2','wc3','wc4','wc5','wc6','comedor','autoservicio','bar','comedor','bar']
 export function recintoSonoro(x,y,z){
  const q=dentroParcela(x,z);if(q&&y<q.y+2.55)return q.tienda?'lona':'chale'
  const b=alojamientoEn(x,z)

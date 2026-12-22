@@ -231,11 +231,11 @@ function draw(){
   g.font='800 13.5px Rotulo';let m=g.measureText(name).width+36
   let c=u,r=v-21; if(name==='Fuente'){c-=24;r+=38}
   if(name.startsWith('Duchas')){c+=19;r-=20}
-  if(name==='Recreativos y billar')c-=43
+  if(name==='Recreativos y billar'){r-=9;c+=22}
   if(name==='Recepción'){c+=55;r-=11}
   if(name==='Animación'){c+=63;r=v}
   if(name==='Pizzería'){c+=58;r=v+28}
-  if(name==='Locutorio'){r-=9;c+=12}
+  if(name==='Locutorio')c-=30
   if(name==='Patio')c+=12
   if(name==='N5'&&carteles.length)continue
   if(name==='Parque'&&a===215&&carteles.length){c=u+10;r=v-44}

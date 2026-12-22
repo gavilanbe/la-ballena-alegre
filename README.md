@@ -132,11 +132,11 @@ La guía de hacia 1990 y el panel de recepción de 2005 orientan la ubicación. 
 
 [**Ir a la discoteca Jonás**](https://gavilanbe.github.io/la-ballena-alegre/#jonas)
 
-La guía de 2001 coloca la discoteca al fondo de la zona comercial, después de los juegos y billares. Desde el jardín, pasa entre los recreativos y el locutorio. Pulsa **I** junto a la puerta o **E** frente al mural para comparar el recorrido con la guía y el vuelo del 3 de julio de 2005. La puerta y el mobiliario son interpretaciones. En el interior de Jonás puedes bailar y descansar junto a la pista.
+La guía de 2001 coloca la discoteca al fondo de la zona comercial, después de los juegos y billares. Desde el jardín, pasa entre los recreativos y el locutorio. Pulsa **I** junto a la puerta o **E** frente al mural para comparar el recorrido con la guía y el vuelo del 3 de julio de 2005. Las dos cubiertas plegadas, la franja verde, los jardines con setos y la explanada con mesas están calcados de ese vuelo. La puerta, los muros y el mobiliario son interpretaciones. En el interior de Jonás puedes bailar y descansar junto a la pista.
 
 [**El patio detrás del súper**](https://gavilanbe.github.io/la-ballena-alegre/#patio) · [Recreativos](https://gavilanbe.github.io/la-ballena-alegre/#juegos) · [Billar](https://gavilanbe.github.io/la-ballena-alegre/#billar) · [Locutorio](https://gavilanbe.github.io/la-ballena-alegre/#locutorio) · [Teléfono](https://gavilanbe.github.io/la-ballena-alegre/#telefono)
 
-Pulsa **I** en el patio para ver el plano de los porches. La figura 60 del estudio de Luna Martich orienta la planta histórica y la foto 147 reúne el billar con los futbolines y las máquinas. La colocación de los locales en el verano de 2005 es aproximada. La llamada y el taller de dibujo son actividades ficticias sin conexión externa.
+Pulsa **I** en el patio para ver el plano de los porches. La figura 60 del estudio de Luna Martich orienta la planta histórica y la foto 147 reúne los futbolines con las motos y las máquinas. El plano de 2001 pone seguidos la discoteca, los juegos, los billares y la farmacia. No señala el locutorio: su sitio es una deducción. La llamada y el taller de dibujo son actividades ficticias sin conexión externa.
 
 [**Hacer la compra con Anahí**](https://gavilanbe.github.io/la-ballena-alegre/#super) · [El supermercado antes y ahora](https://gavilanbe.github.io/la-ballena-alegre/supermercado.html)
 

@@ -1,5 +1,6 @@
 import {tiempos,hundir} from './contactos.js'
 import * as T from 'three'
+import {recreativas} from './patio.js'
 const {cos,sin,PI,hypot}=Math
 export function detallesVivos(scene,audio){
  const o=new T.Object3D(),col=new T.Color(),cube=new T.BoxGeometry(),cyl=new T.CylinderGeometry(.5,.5,1,16),bola=new T.IcosahedronGeometry(.5,0)
@@ -21,9 +22,9 @@ export function detallesVivos(scene,audio){
  const punto=inst(bola,2,luz)
  const escena=[cine,timbre,spa,vaso,cartel,altavoz,toalla,huellas,punto]
  let arcos=[],ultimo=null,proxima=0,estadoSpa=0,imp=0,salida=0,prevWet=false,marcas=[],rastro=0
- for(let j=0;j<6;j++)arcos.push([186.482+j*1.015,180.833,0])
- for(let j=0;j<4;j++)arcos.push([184.987,184.881+1.106*j,-PI/2])
- for(let j=0;j<3;j++)arcos.push([198.438,183.081+j*1.055,PI/2])
+ for(let j=0;j<6;j++)arcos.push([recreativas[0]-5.7+j,recreativas[1]-3.2,0])
+ for(let j=0;j<2;j++)arcos.push([recreativas[0]-5.85,recreativas[1]-1.5+1.1*j,-PI/2])
+ cine.count=arcos.length*3
  const mod=(a,b)=>a-b*Math.floor(a/b)
  function update(t,dt,camera,p,a,motion,swim,story,documental,wc){
   const c=camera.position,cerca=(x,z,d)=>Math.abs(x-c.x)<d&&Math.abs(z-c.z)<d
@@ -41,7 +42,7 @@ export function detallesVivos(scene,audio){
     put(timbre,1,u>=0&&u<.18?0xffeb9f:0xfff9ea,246.636,1.225-h,215,.048,.015,.048)
     put(timbre,2,0xe6a640,246.636,1.199-h*.42,215,.021,.043-h,.021)
   }
-  cine.visible=cerca(192,185,21)
+  cine.visible=cerca(192,176,21)
   if(cine.visible)for(const [i,[x,z,r]] of arcos.entries()){
    const px=cos(r),pz=sin(r)
    const f=Math.floor(t*4.4+i*3)
@@ -52,7 +53,7 @@ export function detallesVivos(scene,audio){
   }
   if(modo==='laundry')ultimo=a.maquina.tambor
   if(ultimo&&ultimo.userData.resta<=0){if(cerca(241,362,14))audio.fx('ding');ultimo=null}
-  if(!documental&&t>proxima&&hypot(p.x-192,p.z-182)<5.4){audio.fx('arcade',{pan:-.4});proxima=t+34}
+  if(!documental&&t>proxima&&hypot(p.x-192,p.z-177)<5.4){audio.fx('arcade',{pan:-.4});proxima=t+34}
   if(modo==='bar')imp=6.9;else imp-=dt
   vaso.visible=imp>0&&cerca(578,329,15)
   if(vaso.visible){

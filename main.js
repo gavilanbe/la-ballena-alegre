@@ -2473,7 +2473,7 @@ function proximity(){
  else if(p.x>168&&p.x<189.38&&p.z>178.69&&p.z<182.69)o=here(27)
  else if(enCiber(p.x,p.z))o=here(38)
  else if(enSala(p.x,p.z))o=here(37)
- else if(enPatio(p.x,p.z)&&!(selected===37&&hypot(p.x-193.4,p.z-189.279)<3.15)&&!(selected===38&&hypot(p.x-191.8,p.z-178.7)<3.6))o=here(39)
+ else if(enPatio(p.x,p.z)&&!(selected===38&&hypot(p.x-193.4,p.z-189.279)<3.15)&&!(selected===37&&hypot(p.x-191.8,p.z-178.7)<3.6))o=here(39)
  else if(dentroSuper(p.x,p.z))o=here(3)
  else if(dentroSelf(p.x,p.z))o=here(33)
  else if(dentroBar(p.x,p.z))o=here(36)
@@ -3749,9 +3749,9 @@ function entrarDesdePlano(){
  if(hash.has('billar')||hash.has('telefono')){
   const tel=hash.has('telefono')
   start(tel?2:37)
-  const [x,z]=tel?[241.42,203.987]:[185.015,191.468]
+  const [x,z]=tel?[241.42,203.987]:[201.15,176.05]
   p.set(x,floorAt(x,z),z);cameraFloor.copy(p)
-  yaw=bearing=tel?1.622:.036;pitch=tel?.077:.286;zoom=viewLen=3.092;now=0;proximity();return
+  yaw=bearing=tel?1.622:PI;pitch=tel?.077:.286;zoom=viewLen=3.092;now=0;proximity();return
  }
  if(hash.has('pingpong')){
   start(2);guide=0

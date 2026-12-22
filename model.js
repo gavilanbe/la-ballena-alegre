@@ -717,7 +717,8 @@ for(let [x,z,s] of copas){if(x===141.5&&z===217.5)x=137.16;
  if(!clear(x,z,.85)||x>440&&x<480&&z>155&&z<195||x>511&&z<141&&x>521||x>343&&x<405&&z<140)continue
  // El pino despeja el nuevo locutorio sin cambiar la secuencia del resto del bosque.
  // El paso desde el locutorio termina en la explanada de Jonás.
- if(x===174.5&&z===179.5){pine(175.18,177.64,s);continue}
+ if(x===174.5&&z===179.5){pine(180.7,175.3,s);continue}
+ if(x>196.5&&x<211&&z>168.6&&z<181){pine(x,167.4,s);continue}
  pine(x,x===194.5&&z===172.5?168.727:z,s)
 }
 for(let z of [354,374,402,425])for(let x=310;x<=520;x+=10)if(clear(x,z,1.3))pine(x,z,.38)

@@ -9,7 +9,7 @@ const piezas=[
  ['Pino piñonero','pino','#13855F',229.35,253.55,'Desde la N5 sigue el camino de tierra hacia poniente. Mira a la izquierda.'],
  ['Macedonia','naranja','#EA5937',225.16,223.41,'Busca en el extremo de la fila de bancos del supermercado.'],
  ['Primer baño','ola','#177FB9',234.71,219.51,'Al salir de recepción, mira hacia la avenida de los pinos.'],
- ['Media luna','luna','#3D518F',174.83,186.32,'Pasea junto al muro de Jonás, entre la pista de baile y los recreativos.'],
+ ['Media luna','luna','#3D518F',174.83,186.32,'Pasea junto al muro de Jonás, entre la pista de baile y el locutorio.'],
  ['La viajera','gaviota','#3389A2',210.89,140.62,'Sigue el camino al norte de la torre hacia el cruce de la entrada.'],
  ['Sierra azul','montaña','#377B93',341.71,167.68,'Bordea por el sur las pistas de tenis cercanas a la entrada.'],
  ['Bajo los pinos','pino','#417446',466.76,148.1,'Desde los aseos del norte, sigue el sendero que sube entre los árboles.'],

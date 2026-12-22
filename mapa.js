@@ -22,8 +22,8 @@ ap(33,'Self-service',281.21,376,[288.82,375.19],[279,375.82],[105,107],'Entrada 
 ap(34,'El espigón',158,551,[158,551],[158,568],[89,90,91,92],'En poniente, las rocas se adentraban en el mar. Desde ellas se veía la línea completa de playa y el borde del camping.')
 ap(35,'Bungalós de la piscina',312.85,390.6,[315.39,396.12],[312.85,390.6],[79,106,170],'Esta fila abre hacia el paseo y las piscinas. A espaldas de los chalés, los porches de la otra fila dan al camino de tierra. Un campista recuerda las dos orientaciones. Entra por la puerta verde o siéntate en uno de los bancos.')
 ap(36,'Bar de Poniente',245.05,389,[245.05,394.45],[245.05,388.2],[185,186,176],'Desde el parque, sigue los toldos de rayas y entra por la cristalera. En la foto 185 se ven la barra en L, la cafetera y el rótulo TAKE AWAY. Las fotos 176 y 186 muestran las mesas azules frente a las piscinas. La posición es aproximada. El self-service tiene su propia entrada en la calle de los contenedores.')
-ap(37,'Recreativos y billar',186.3,190.2,[195.83,189.279],[186.28,189.279],[147,139],'En la foto 147 aparecen juntos las máquinas, los futbolines rojos y el billar. La sala abre ahora hacia el patio. Su ubicación en el ala de poniente es una interpretación.')
-ap(38,'Locutorio',191.8,174.77,[193.65,181.01],[190.05,176.27],[138,139],'El folleto de 2004 anuncia Internet. El teléfono figura junto a recepción en el plano mural. La ubicación del local, los puestos y la decoración se han recreado para jugar.')
+ap(37,'Recreativos y billar',191.8,174.77,[193.65,181.01],[191.8,176.27],[147,139],'El plano de 2001 numera el salón de juegos (6) y los billares (5) como dos locales seguidos, entre la discoteca y la farmacia. Un campista lo recuerda igual. La foto 147 muestra las motos, las máquinas y los futbolines rojos.')
+ap(38,'Locutorio',186.3,190.2,[195.83,189.279],[186.28,189.279],[138,139],'El folleto de 2004 anuncia Internet. El teléfono figura junto a recepción en el plano mural. La ubicación del local, los puestos y la decoración se han recreado para jugar.')
 ap(39,'Patio del supermercado',204.31,190.27,[212.869,194.932],[195.323,187.759],[139,147,148,149,191,1985],'Un porche rodea el jardín y comunica los locales con la puerta trasera del súper. La planta original orienta esta reconstrucción. No se conoce cada reforma hasta el verano de 2005.')
 ap(40,'Lavacoches',lavado.x+3.34,lavado.z,[lavado.x+5.88,lavado.z+.14],[lavado.x,lavado.z-.15],[70,69,138],'Desde N5 pasa por delante del súper y del portón de madera. Al fondo de la calle, gira a la derecha junto a los contenedores. Entra entre los dos coches para usar las mangueras.')
 ap(41,'Pizzería',mostradorPizza.x-.64,mostradorPizza.z,vistaPizza,[mostradorPizza.x,mostradorPizza.z],[138,1992,140],'Desde la fuente de N5, sigue por el paseo de entrada. Primero verás PIZZAS bajo la visera. Al lado está Animación y después viene la puerta de Recepción. Elige una pizza en la ventanilla.')
@@ -83,7 +83,7 @@ for(let [i,[x,z,r]] of forest.entries()){
  dot(x+.6,z+.9,k,'#0d2a1c66');dot(x,z,k,'#93a94c');dot(x-k*.26,z-k*.3,k*.56,'#b9c96c')
 }
 for(let f of cercado)poly(f,'#4d5a49',.8)
-for(let b of [...buildings,...cabins,[248.5,212.5,11,25],[259.1,210.4,10,21],[208.56,207,37.18,14.2,.04],[jonas[0],jonas[1],15.1,11.1,jonas[2]],nave,obra,cocheras,[186.3,190.2,14.2,14.97],[191.8,174.77,12.9,7.86],[215.624,177.655,11.938,7.55],[141,292,24,14,-.11],[241,363,18,7],[293,251,19,15,-.09],[413,324,14,24,.03],[468,174,19,29,-.03],[581,313.23,17,15,.991],[578,330,18,11,-.08],[265.47,388.54,19.1,12.58,-.04],[280.66,381.91,9.98,27.7,-.041],[245.05,389,18.86,7.48]]){
+for(let b of [...buildings,...cabins,[248.5,212.5,11,25],[259.1,210.4,10,21],[208.56,207,37.18,14.2,.04],[jonas[0],jonas[1],15.1,11.1,jonas[2]],nave,obra,cocheras,[186.3,190.2,14.2,14.97],[191.8,174.77,12.9,7.86],[203.55,174.77,10.1,7.86],[215.624,177.655,11.938,7.55],[141,292,24,14,-.11],[241,363,18,7],[293,251,19,15,-.09],[413,324,14,24,.03],[468,174,19,29,-.03],[581,313.23,17,15,.991],[578,330,18,11,-.08],[265.47,388.54,19.1,12.58,-.04],[280.66,381.91,9.98,27.7,-.041],[245.05,389,18.86,7.48]]){
  rect([b[0]+.9,b[1]+1.2,b[2]+.6,b[3]+.6,b[4]],'#3a24153d');rect([b[0],b[1],b[2]+1,b[3]+1,b[4]],tinte.alero);rect(b,tinte.teja)
  const largo=b[2]>=b[3];rect([b[0],b[1],largo?b[2]:.5,largo?.5:b[3],b[4]],'#e07450')
 }
@@ -94,7 +94,7 @@ rect([lavado.x+3.54,lavado.z-2.74,7.23,15.08],'#9fc4dc')
 rect([lavado.x,lavado.z-2.74,.58,15.08],'#fdf8e4')
 rect([204.1,190.37,21.34,18.3],tinte.alero)
 rect([204.31,190.27,10.68,9.52],tinte.cesped)
-rect([193.4,189.279,1,2.458],'#fdf8e4');rect([191.8,178.7,2.44,1],'#fdf8e4')
+rect([193.4,189.279,1,2.458],'#fdf8e4');rect([191.8,178.7,2.44,1],'#fdf8e4');rect([203.55,178.7,2.36,1],'#fdf8e4')
 rect([217.92,200.28,2.43,1],'#fdf8e4')
 rect([285.68,375.38,1.22,2.96,-.041],'#fdf8e4');rect([245.05,392.67,3.6,.96],'#fdf8e4')
 const campoVerde=courts[1];rect([campoVerde[0],campoVerde[1],campoVerde[2]+2,campoVerde[3]+2,campoVerde[4]],'#1f5c31');rect(campoVerde,tinte.cesped)

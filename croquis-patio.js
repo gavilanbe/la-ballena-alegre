@@ -11,7 +11,7 @@ export function planoPatio(id=39){
  <rect x="336" y="156" width="77" height="71" rx="7" fill="#a5cc7d" stroke="#5f9a56" stroke-width="3"/>
  <path d="M304 144h136M304 233h136M326 128v125M425 125v128" fill="none" stroke="#d29e63" stroke-width="2" stroke-dasharray="6 6"/>
  <g stroke="#a8261b" stroke-width="2" fill="#df5a3c">
- <rect x="225" y="41" width="113" height="68" rx="6"/>
+ <rect x="225" y="41" width="107" height="68" rx="6"/><rect x="337" y="41" width="66" height="68" rx="6"/>
  <rect x="186" y="140" width="113" height="103" rx="7"/>
  <rect x="378" y="258" width="154" height="90" rx="6"/>
  <rect x="406" y="72" width="98" height="56" rx="5" fill="#e8894f"/>
@@ -23,15 +23,15 @@ export function planoPatio(id=39){
  ${[[35,157,24],[49,228,27],[94,254,21],[127,180,24],[155,310,25],[192,283,15],[142,26,17],[182,81,18],[352,170,15],[392,167,18],[362,212,16],[399,212,20],[534,141,16],[73,322,21]].map(a=>pino(...a)).join('')}
  <g font-family="Rotulo,sans-serif" font-weight="900" text-anchor="middle" fill="#fffbea" font-size="21">
  <text x="91" y="72" font-size="28">Jonás</text>
- <text x="282" y="66">Locutorio</text>
- <text x="242" y="167" font-size="19">Recreativos</text><text x="241" y="189">y billar</text>
+ <text x="279" y="66" font-size="17">Recreativos</text><text x="370" y="66" font-size="18">Billar</text>
+ <text x="242" y="180" font-size="19">Locutorio</text>
  <text x="455" y="291">Supermercado</text><text x="455" y="107">Botiquín</text>
  <text x="321" y="309">Oficina</text>
  <g fill="#14171b" font-size="19">
  <text x="493" y="181">Ping-pong</text><text x="520" y="214">Recepción →</text>
  <text x="480" y="36">↑ Entrada</text><text x="336" y="380">↓ Playa</text></g>
  <text x="376" y="196" fill="#14171b" font-size="18">Patio</text>
- ${pin(90,103,27)}${pin(281,89,38)}${pin(241,218,37)}${pin(454,320,3)}${pin(401,215,39)}
+ ${pin(90,103,27)}${pin(281,89,37)}${pin(241,212,38)}${pin(454,320,3)}${pin(401,215,39)}
  </g></svg>`
 }
 
