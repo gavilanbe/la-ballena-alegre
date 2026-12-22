@@ -1481,7 +1481,7 @@ export function crearPersonaje() {
     hip.position.x+=.020*E.ladea;hip.rotation.z+=.045*E.ladea;upper.rotation.z-=.085*E.ladea;
     upper.rotation.x+=-.045*max(E.asaD,E.asaI)-.17*E.estira-.05*E.talones;upper.position.y+=.012*E.estira;
     hip.position.z+=.020*E.talones;
-    conReloj.arm.position.y+=.022*E.estira;pulsera.arm.position.y+=.022*E.estira;
+    conReloj.arm.position.y+=.022*E.estira+.030*glide;pulsera.arm.position.y+=.022*E.estira;
     upper.rotation.x+=.048*escucha-.063*(voz?.respirar||0);
     hip.position.z+=.027*alcance;
     upper.position.y+=.024*alcance;
@@ -1912,8 +1912,9 @@ export function crearPersonaje() {
         az=lerp(az,-1.602+.131*salute,hello);
         ex=lerp(ex,-.329,hello);ez=lerp(ez,-.774+.284*sin(oscila-.69),hello);
         wristZ=lerp(wristZ,-.18+.313*sin(oscila-1.144),hello);
-        ax=lerp(ax,0,glide);az=lerp(az,-1.837,glide);
-        ex=lerp(ex,-.142,glide);ez=lerp(ez,-.047,glide);
+        // Cuelga del mango: el brazo por encima del hombro y el cuerpo por debajo.
+        ax=lerp(ax,-.16,glide);az=lerp(az,-2.20+.05*sin(t*2.6),glide);
+        ex=lerp(ex,-.42,glide);ez=lerp(ez,-.10,glide);
       }else{
         ax+=sip*(.123+.076*sin(clock*2.83));
         az+=sip*.092;ex-=sip*.226;

@@ -135,14 +135,14 @@ for(const [a,b,fin,o,w,sale] of [[2.3,2.25,-.43,.036,.0135,.050],[3.6,3.66,-.50,
 // Casquete: el pelo pegado a la cabeza que cierra todo por debajo, hasta la nuca.
 const pielEn=(f,y)=>{let a=.02,b=.34;for(let i=0;i<22;i++){const m=(a+b)/2;if(craneo(sin(f)*m,y+CABEZA[1],C[2]+cos(f)*m)<0)a=m;else b=m}return (a+b)/2}
 const casquete=()=>{
- const v={p:[],n:[],d:[],g:[],w:[],i:[]},NF=44,NQ=16,NB=6
+ const v={p:[],n:[],d:[],g:[],w:[],i:[]},NF=44,NQ=16,NB=8
  const nuca=(f,r,e)=>[sin(f)*(r+e),0,C[2]+cos(f)*(r+e)]
  for(let k=0;k<=NQ+NB;k++)for(let j=0;j<=NF;j++){
   const f=-PI+2*PI*j/NF,a=abs(f),fin=a<1.05?mez(1.20,1.24,a/1.05):a<1.52?mez(1.24,1.46,(a-1.05)/.47):mez(1.46,2.10,paso(1.52,1.95,a))
   const q=fin*min(1,k/NQ),p=domo(f,q,.006)
   if(k>NQ){
    // Baja pegado a la piel y se afina en la línea del pelo.
-   const w=(k-NQ)/NB,y=mez(p[1],min(p[1],mez(-.050,-.176,paso(1.66,2.45,a))),w),r=pielEn(f,y),z=nuca(f,r,mez(.011,.0015,w**2)),m=1-paso(0,.55,w),P=[mez(z[0],p[0],m),y,mez(z[2],p[2],m)]
+   const w=(k-NQ)/NB,y=mez(p[1],min(p[1],mez(-.050,-.214,paso(1.62,2.62,a))),w),r=pielEn(f,y),z=nuca(f,r,mez(.011,.0015,w**2)),m=1-paso(0,.55,w),P=[mez(z[0],p[0],m),y,mez(z[2],p[2],m)]
    v.p.push(...P);v.n.push(...uni([sin(f),-.35*w,cos(f)]));v.d.push(j%2-.5,.13*fin+.05*w,0);v.g.push(0,-1,0);v.w.push([[B.cabeza,1]]);continue
   }
   const n=uni([(p[0]-C[0])/R[0]**2,(p[1]-C[1])/R[1]**2,(p[2]-C[2])/R[2]**2])
