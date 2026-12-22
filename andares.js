@@ -43,7 +43,7 @@ export function crearAndares(){
   const meta=lado*(1-.10*sin(cuenta*3.3));pesoV+=((meta-peso)*17-pesoV*7.6)*dt;peso=lim(peso+pesoV*dt,-1.15,1.15)
   const e=espera*libre
   c.espera=e;c.peso=peso
-  c.lado+=.030*peso*e;c.pz+=.082*peso*e;c.tz-=.128*peso*e;c.py-=.050*peso*e;c.ty+=.074*peso*e;c.hz+=.062*peso*e;c.px+=.020*e;c.tx-=.030*e
+  c.lado+=.044*peso*e;c.pz+=.120*peso*e;c.tz-=.186*peso*e;c.py-=.075*peso*e;c.ty+=.110*peso*e;c.hz+=.088*peso*e;c.px+=.024*e;c.tx-=.034*e
   return c
  }
  // Pose de la pierna en el aire. s: -1 derecha, 1 izquierda; lleva: carrera al saltar.

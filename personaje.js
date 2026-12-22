@@ -11,6 +11,7 @@ import {piel as skin} from './anahi.js';
 import {crearFigura,AGARRES} from './figura.js';
 import {crearRostro} from './rostro.js';
 import {crearAndares} from './andares.js';
+import {crearEsperas} from './esperas.js';
 import {crearTransiciones} from './transiciones.js';
 import {crearZancada,trayectoria} from './zancada.js';
 import {crearBici} from './bici.js';
@@ -870,7 +871,7 @@ export function crearPersonaje() {
   // hasta el despegue, también si el centro de la pelvis cambia de rumbo.
   const ease=x=>suave(clamp(x)), signed=x=>max(-1,min(1,x)),tau=2*pi;
   const delta=a=>Math.atan2(sin(a),cos(a));
-  const marcha=crearZancada(),pasos=crearTransiciones(limbs),andares=crearAndares();
+  const marcha=crearZancada(),pasos=crearTransiciones(limbs),andares=crearAndares(),esperas=crearEsperas();
   let brinca=0;
   const pieMundo=new T.Quaternion(),planoPie=new T.Euler();
   const weights=Object.create(null);
@@ -1083,7 +1084,7 @@ export function crearPersonaje() {
     phase=.21;landTime=2;lastAction='';impact=gait=run=lean=look=brake=speedBias=angular=lag=0;
     foreShift=feetBlend=upWind=flutter=glance=restTime=0;
     cabeceo=inclinacion=asentir=marcar=giroNudo=0;
-    nextLook=-1;marcha.reset();andares.reset();face.reset();figura.reset();carga.reset();
+    nextLook=-1;marcha.reset();andares.reset();esperas.reset();face.reset();figura.reset();carga.reset();
   }
   // La bicicleta y la ciclista se inclinan juntas desde el contacto con
   // el suelo. Resolver brazos y piernas en el espacio del torso y la pelvis.
@@ -1370,10 +1371,8 @@ export function crearPersonaje() {
     if(t>nextLook){glance=sin(t*6.2)*.299;nextLook=t+2.32+cos(t*3.1)*.86}
     const quieta=ease((restTime-1.42)/.73),mirando=state.focus||conversa||!!pose;
     const extraGaze=mirando?0:glance*quieta;
-    const retocar=state.reposo&&restTime>3.18&&!pose&&!conversa&&!state.focus&&action==='idle'&&
+    const retocar=state.reposo&&!pose&&!conversa&&!state.focus&&action==='idle'&&
        !(state.greeting>=0||state.cameraTime>=0)&&!swim&&grounded&&(!trajePuesto?state.tarde<.63:root.position.z>401);
-    const pausa=(restTime-3.18)%13.2;
-    reajuste=damp(reajuste,retocar?ease(pausa/.61)*ease((1.93-pausa)/.61):0,18);
     const mirarObjeto=!servicio&&accion&&Number.isFinite(accion.x)&&Number.isFinite(accion.z)&&clock<.69&&!conversa&&!pose?
       .47*mirarMundo(accion.x,accion.z)*ease((.69-clock)/.34):0;
     const aMar=baile?mirarMundo(state.miraAMar.x,state.miraAMar.z)*(.749*ease((1.12-clock)/.451)+.27*final):0;
@@ -1400,7 +1399,7 @@ export function crearPersonaje() {
       muelle:juego,tobogan:slope,choque:shock,subida:rise,bajada:dive,correr:run*active,baile:yay,vuelo:glide,
       nado:strokeMotion,frio,respirar:mar.aire,paso:brake,accion:action,trepa:climb,equilibrio:balance,quieta,foto:picture,bebe:sip,
       come:meal,gira:turn,orienta:giroOjo,cabeceo:cabezaY,pose,dialogo,mirando,fotoTiempo,
-      trago:sed,sed:bebe,lavado:lav,lava,bano:ban,moja,barco:bar,bota,voz,ceja:state.amiga?.ceja,comparte:state.amiga?.sonrisa,reconoce:state.reconoce,adelanto:cabezaY-cabeceo});
+      trago:sed,sed:bebe,lavado:lav,lava,bano:ban,moja,barco:bar,bota,voz,ceja:state.amiga?.ceja,comparte:state.amiga?.sonrisa,reconoce:state.reconoce,contenta:esperas.c.contenta,bosteza:esperas.c.suspira,adelanto:cabezaY-cabeceo});
     foreShift=damp(foreShift,speedBias*.041-.071*brake,12);
     const libre=(1-max(picture,meal,sip,bebe,lava,moja,climb,rest,water,yay,wash,glide));
     if(grounded)brinca=0;else if(vy>3)brinca=1;
@@ -1409,9 +1408,13 @@ export function crearPersonaje() {
     const A=andares.cuerpo(dt,{fase:swing,run,paso,activo:active,vuelo:flight,plan:glide,vy,brinca,choque:shock,rebote:spring,
       libre:libre*(1-bota),quieta:descansa,apoyo:trans.apoyo});
     state.estira=A.estira;
+    const E=esperas.avanzar(dt,{quieta:descansa&&!conversa&&!pose&&!state.focus&&A.espera>.55,libre:state.reposo&&!swim&&!(state.greeting>=0||state.cameraTime>=0),
+      mochila:pack.visible,retoca:retocar});
+    reajuste=damp(reajuste,E.flequillo,18);
     conReloj.arm.position.y+=A.hombro;pulsera.arm.position.y+=A.hombro;
     hip.position.y=lerp(.519+.002*breath-.004*A.espera,A.baja,active)-.108*shock-.026*spring-.049*brake-.144*collect+.124*bounce-.042*windup+.017*shoot;
     hip.position.y-=.1225-talon+(trajePuesto?.009*active:0);
+    hip.position.y+=E.hunde+.050*E.talones+.012*E.estira;
     hip.position.y+=-.059*flex-.031*active*(1-arranque)+(.046+(trajePuesto?.041:0))*alcance;
     // Preparar el descenso antes de cruzar el borde de una acera.
     let bajar=0;
@@ -1475,6 +1478,10 @@ export function crearPersonaje() {
     upper.rotation.y+=(torsion+trans.torso)*libre;
     upper.rotation.x+=.326*alzarse+.067*flex*impulso+(recibeCorriendo?.103:planeado?-.113:0)*shock;
     upper.rotation.z-=.081*trans.giro;
+    hip.position.x+=.020*E.ladea;hip.rotation.z+=.045*E.ladea;upper.rotation.z-=.085*E.ladea;
+    upper.rotation.x+=-.045*max(E.asaD,E.asaI)-.17*E.estira-.05*E.talones;upper.position.y+=.012*E.estira;
+    hip.position.z+=.020*E.talones;
+    conReloj.arm.position.y+=.022*E.estira;pulsera.arm.position.y+=.022*E.estira;
     upper.rotation.x+=.048*escucha-.063*(voz?.respirar||0);
     hip.position.z+=.027*alcance;
     upper.position.y+=.024*alcance;
@@ -1562,7 +1569,8 @@ export function crearPersonaje() {
     head.rotation.x+=.042*(state.soplo||0)+.119*frio-.193*mar.aire+.193*mar.flecha+.79*limpiar-.127*mar.recuperar
     head.rotation.z-=.215*mar.aire+.146*limpiar
     head.rotation.y-=.198*limpiar
-    head.rotation.x+=.279*reajuste-.087*secarse+.133*agarrar;
+    head.rotation.x+=.279*reajuste-.087*secarse+.133*agarrar+E.cabX;
+    head.rotation.y+=E.cabY*(E.atras>.001?-Math.sign(A.peso||1):1);head.rotation.z+=E.cabZ;
     head.rotation.z-=.222*reajuste+.297*pulsar;
     if(sed){
       // Mirar el agua que se junta, echar la cabeza atrás con cada sorbo
@@ -1710,7 +1718,9 @@ export function crearPersonaje() {
       // Rodar alrededor del punto de contacto después de colocar el pie.
       // La pierna que descansa levanta el talón y se queda sobre los dedos.
       const suelta=max(0,-s*A.peso)*A.espera;
-      pitch+=.30*suelta;
+      const libreta=-s*A.peso>0?1:0;
+      pitch+=.30*suelta*(1-E.atras)+.46*E.talones+libreta*E.atras*(.80+.10*E.toque);
+      zz-=.150*libreta*E.atras;xx+=s*.012*libreta*E.atras;alzaPie+=libreta*(.050*E.toque*E.atras+.045*sin(pi*E.atras));
       const cs=cos(pitch),sn=sin(pitch);
       // Al empujar gira sobre la raíz de los dedos, que siguen planos en el suelo.
       const rueda=sn>0?(trajePuesto?talon*sn+.041*(1-cs):.098*sn+.072*(1-cs)):talon*sn+(trajePuesto?-.006:-.086)*(1-cs);
@@ -1871,6 +1881,14 @@ export function crearPersonaje() {
       const B=andares.brazoPaso(s,u,run,paso,amplitud);
       let ax=.045+B.x+.021*breath+.02*s*float,ay=B.y,az=s*(.148+.018*float)+B.z+.069*lean,
           ex=-.205+B.codo,ez=-s*.061+B.dentro,wristX=.048+B.muneca,wristZ=s*.061;
+      if(A.espera>.001){
+        // Brazos sueltos: el del lado que carga cuelga; el otro queda algo doblado y por delante.
+        const q=max(0,-s*A.peso)*A.espera;
+        ax-=(.03+.13*q)*A.espera;az+=s*(.035+.030*q)*A.espera;ex-=(.10+.20*q)*A.espera;ez-=s*.06*q;wristX+=.05*A.espera;
+        ax+=.62*E.vaiven;az+=s*.16*max(0,E.vaiven);ex-=.34*max(0,-E.vaiven);ez-=s*.52*max(0,-E.vaiven);
+        // Al estirarse sube los puños en uve; primero los codos y luego los antebrazos.
+        const e=E.estira;if(e>.001){ax=lerp(ax,-.34-.55*sin(pi*e),e);az=lerp(az,s*(2.42+.05*sin(t*9)),e);ex=lerp(ex,-.30-1.25*(1-e),e);wristX=lerp(wristX,-.35,e)}
+      }
       if(jump>.001){
         const V=andares.brazoAire(s,impulso,t);
         ax=lerp(ax,V.x,jump);ay=lerp(ay,V.y,jump);az=lerp(az,V.z,jump);
@@ -2066,6 +2084,14 @@ export function crearPersonaje() {
         tocar(limb,peso,s*.047-.037,h,.271+s*.027,-1.23,-s*.145)
         if(peso>.4)limb.palma.geometry=limb.punos.barra
       }
+      const asa=s<0?E.asaD:E.asaI;
+      if(asa>.001){
+        // Las manos rodean los tirantes a la altura del pecho, con los codos caídos.
+        // La palma mira al pecho, el pulgar arriba y el antebrazo sube hacia dentro.
+        ayuda.set(s*.142,.190+.10*(1-asa),.158+.05*(1-asa)).applyQuaternion(upper.quaternion).add(upper.position).applyQuaternion(hip.quaternion).add(hip.position);
+        tocar(limb,asa,ayuda.x,ayuda.y,ayuda.z,-.74,-s*1.42,.80,-.62,-.12);
+        if(asa>.45)limb.palma.geometry=limb.punos.palo;
+      }
       if(s>0&&reajuste>.001){
         const a=trajePuesto?.216:pajaPuesta?.313:.244,h=trajePuesto?.142:pajaPuesta?.119:.039;
         ayuda.set(a,h,trajePuesto?.154:pajaPuesta?.228:.136).applyQuaternion(head.quaternion).add(head.position)
@@ -2126,5 +2152,5 @@ export function crearPersonaje() {
     return contact;
   }
   update(0,0,{});
-  return {root,update,limbs,head,reset,figura,ladoGiro:pasos.ladoGiro,sombrero,camiseta,get swimPhase(){return swimPhase}};
+  return {root,update,limbs,head,reset,figura,get espera(){return esperas.cual},ladoGiro:pasos.ladoGiro,sombrero,camiseta,get swimPhase(){return swimPhase}};
 }

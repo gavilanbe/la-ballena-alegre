@@ -123,11 +123,13 @@ for(const s of [-1,1]){
 }
 // Flequillo recto, de mechones que se montan unos sobre otros.
 const frente=(f,fin,o,k)=>{const p=[];for(const q of [.12,.36,.66,.96,1.20])p.push(domo(f*mez(1.12,1,paso(.1,1.1,q)),q,o*(.6+.4*paso(.1,.6,q))+.007*camp(q-.85,.4)));const z=domo(f,1.42,o-.002),e=domo(f*1.01,1.53,o-.010);p.push([z[0],mez(p[4][1],fin,.62),z[2]],[e[0]*1.003+k,fin,e[2]-.001]);return p}
-for(let i=0;i<10;i++){
- const u=i/9,f=mez(-.98,.98,u),r=azar(i*4.1+.7),m=2*abs(u-.5)
- mechon({camino:frente(f,.0840-.026*m*m-.012*r,.019+.0065*(i%2),.004*(r-.5)),ancho:q=>.0430*mez(.80,1,paso(.3,.9,q)),grueso:q=>.0140*mez(1,.66,q),anillos:18,giro:(i%2?.15:-.17),punta:.215,filo:2.05,romo:.07,peso:pesoFleco,color:.44+.24*r,raya:1.5,fase:i*1.3})
+// Cortado a tijera: casi recto, con cada punta a su aire y algún mechón que se cruza.
+const TIJERA=[.004,-.004,.007,-.001,.009,.001,-.005,.006,-.002,.008,-.003,.005,0]
+for(let i=0;i<13;i++){
+ const u=i/12,f=mez(-1.0,1.0,u),r=azar(i*4.1+.7),m=2*abs(u-.5),cae=(i%3-1)*.0075+.0030*(r-.5)
+ mechon({camino:frente(f,.0800-.024*m*m-TIJERA[i],.0185+.0060*(i%2)+.0020*r,cae),ancho:q=>mez(.0330,.0375,r)*mez(.84,1,paso(.3,.85,q)),grueso:q=>.0135*mez(1,.62,q),anillos:18,giro:(i%2?.13:-.15),punta:.150,filo:2.7,romo:.24,peso:pesoFleco,color:.42+.26*r,raya:1.7,fase:i*1.3})
 }
-for(const [f,fin,w,c] of [[-.80,.064,.0150,.78],[-.47,.074,.0170,.80],[-.13,.081,.0180,.74],[.20,.075,.0150,.70],[.44,.079,.0165,.86],[.78,.063,.0155,.76]])mechon({camino:frente(f,fin,.0315,.006),ancho:w,grueso:.0085,anillos:16,giro:.1,punta:.34,filo:1.5,peso:pesoFleco,color:c,raya:1.2,capa:2})
+for(const [f,fin,w,c,k] of [[-.84,.060,.0125,.78,.008],[-.60,.070,.0110,.86,-.010],[-.36,.069,.0135,.74,.009],[-.10,.075,.0120,.84,-.009],[.12,.070,.0125,.70,.011],[.34,.073,.0115,.88,-.008],[.58,.066,.0130,.76,.009],[.82,.061,.0120,.82,-.007]])mechon({camino:frente(f,fin,.0300,k),ancho:w,grueso:.0080,anillos:16,giro:.1,punta:.40,filo:1.45,peso:pesoFleco,color:c,raya:1.2,capa:2})
 // Puntas sueltas que se abren y rompen el contorno.
 for(const [a,b,fin,o,w,sale] of [[2.3,2.25,-.43,.036,.0135,.050],[3.6,3.66,-.50,.034,.0140,.042],[4.35,4.38,-.37,.038,.0125,.054],[1.62,1.84,-.41,.034,.0120,.044]])mechon({camino:caida({a,b,fin,o,ola:.022,fase:a*3,fuera:.012,sale}),ancho:w,grueso:.0070,anillos:18,punta:.5,filo:1.3,raiz:.5,peso:pesoAtras,color:.78,raya:.5,capa:3})
 // Casquete: el pelo pegado a la cabeza que cierra todo por debajo, hasta la nuca.

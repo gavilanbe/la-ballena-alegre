@@ -14,6 +14,9 @@ export function crearRostro(cabeza,datos,material){
  g.setIndex(I);for(const [k,a,t] of [['position',P,3],['normal',N,3],['dato',D,3],['sombra',S,1],['tipo',K,1]])g.setAttribute(k,new T.BufferAttribute(a,t).setUsage(T.DynamicDrawUsage))
  g.boundingSphere=new T.Sphere(new T.Vector3(0,-.04,.2),.26)
  const m=new T.Mesh(g,material);m.name='Expresión de Anahí';m.receiveShadow=true;cabeza.add(m)
+ // Lo que mide un píxel a la distancia de la cámara: de lejos la boca no puede ser más fina.
+ let pixel=0;const ojoCam=new T.Vector3(),sitio=new T.Vector3()
+ m.onBeforeRender=(r,_,c)=>{pixel=2*ojoCam.setFromMatrixPosition(c.matrixWorld).distanceTo(sitio.setFromMatrixPosition(m.matrixWorld))/(c.projectionMatrix.elements[5]*r.domElement.height)}
  const pon=(j,x,y,z,a=0,b=0,c=0,o=1)=>{const k=j*3;P[k]=x;P[k+1]=y;P[k+2]=z;D[k]=a;D[k+1]=b;D[k+2]=c;S[j]=o}
  // Normales a partir de los vecinos de la propia tira.
  function alisa(t,signo=1){
@@ -82,7 +85,7 @@ export function crearRostro(cabeza,datos,material){
  let hueco=0
  function sonrisa(apertura,redonda,risa,curva,lado,sesgo,habla){
   const gesto=lim(risa),amplia=gesto*(1-redonda)
-  const w=.0565+.0245*amplia-.035*redonda-.005*apertura,h=.0012+.0245*apertura+.0135*amplia*paso(.38,.81,gesto)*(1-habla)
+  const w=.0565+.0245*amplia-.035*redonda-.005*apertura,h=max(.0012,min(.0040,.80*pixel))+.0245*apertura+.0135*amplia*paso(.38,.81,gesto)*(1-habla)
   const dent=paso(.005,.016,h)*(1-paso(0,.676,redonda)),centro=-.1205+.007*risa-.003*apertura+.004*redonda
   const arco=u=>curva*1.12*(u*u-.43)+sesgo*u+.002*risa*u,X=u=>u*w+lado
   const alza=(u,f)=>centro+arco(u)+h*f*(.62-.09*amplia),cae=(u,f)=>centro+arco(u)-h*f*(1.16+.23*amplia)
