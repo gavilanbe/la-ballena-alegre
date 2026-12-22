@@ -17,17 +17,21 @@ const segundos={
  stamp:1.05,win:2.85,talk:.91,open:.71,close:.39,tap:.22,pic:.49,bell:2.43,
  arcade:1.24,ding:.58,atm:1.62,gate:1.39,door:1.06,wardrobe:.93,
  poste:1.72,slide:1.52,poolslide:3.52,splash:1.66,ladder:1.11,water:1.83,
- pizza:3.71,lavacoches:3.9,shower:3.52,wash:2.26,spa:4.19,laundry:3.76,drink:1.97,meal:1.65,
+ pizza:3.71,lavacoches:3.9,shower:3.52,spa:4.19,laundry:3.76,drink:1.97,meal:1.65,
  wave:.85,ice:1.32,seat:.93,ball:2.02,prize:1.14,shell:1.23,pinecone:1.11,
  pulsador:.31,brota:.66,junta:1.12,sorbo:.41,alivio:.78,sacudir:.62,cierre:.86,secar:.40,goteo:.52,
+ llave:.44,llaveCierra:.40,mana:.72,mojar:.84,vuelca:.36,perla:.21,pastilla:.27,posa:.27,frota:.38,aclara:.92,traga:1.72,
+ inspira:.42,soplo:1.0,suelta:.24,plop:.21,guapa:.58,
  placa:.17,chapa:.42,broche:.41,cremallera:.72,plegar:.64,cuerda:.88,llaves:.84,climb:.39,spring:.57,swing:.92
 }
 const materiales=['asfalto','placa','madera','tierra','pinaza','arena','agua','metal']
 const musica=new Set(['stamp','win','talk','open','close','tap','arcade','ding','wave','prize','shell','pinecone','jump'])
-const largos=new Set(['poste','pizza','lavacoches','shower','wash','poolslide','spa','laundry'])
+const largos=new Set(['poste','pizza','lavacoches','shower','poolslide','spa','laundry'])
 const pasos=new Set(['step','mojado','chancla','skid','land','climb'])
 const impacto={pizza:.203,mojado:.192,chancla:.177,cima:.121,aliento:.097,mochila:.073,carrete:.113,pandereta:.168,palmas:.152,
  pulsador:.112,brota:.150,junta:.128,sorbo:.166,alivio:.084,sacudir:.132,cierre:.146,secar:.086,goteo:.094,
+ llave:.100,llaveCierra:.104,mana:.146,mojar:.118,vuelca:.108,perla:.118,pastilla:.112,posa:.120,frota:.104,aclara:.120,traga:.132,
+ inspira:.080,soplo:.104,suelta:.122,plop:.128,guapa:.066,
  vozAnahi:.136,vozMar:.13,vozNoa:.164,vozJan:.141,vozVecino:.134,step:.16,land:.303,skid:.258,climb:.157,stroke:.266,spring:.257,swing:.257,placa:.085,chapa:.15,sail:.261,tap:.259,ding:.273,fold:.26,close:.26}
 export function sintetiza(ctx,id,variante,suelo,pie){
  const n=Math.ceil(segundos[id]*SR)
@@ -307,6 +311,64 @@ export function sintetiza(ctx,id,variante,suelo,pie){
   burbuja(.002,866*f,.92,0,.066);tono(.004,1583*f,1576*f,.231,.17,.05,.001,6.4);tono(.005,2467*f,2460*f,.143,.08,-.05,.001,7)
   aire(.001,2870,1210,.033,.24,0,1.3,.001,6);burbuja(.079,1390*f,.13,-.04,.041);break
  }
+ // Lavarse las manos. Como en la fuente, cada contacto por separado y al
+ // compás de lavado.js; el agua que corre es un bucle de paisaje.js.
+ case 'llave':
+  // La goma del mando se queja dos veces antes de ceder.
+  pestillo(.001,.20,.05)
+  for(const [h,f,k] of [[.030,742,.19],[.186,812,.21]]){tono(h,f,f*1.49,.126,k,.06,.024,3.3,1,.012,38);tono(h+.001,2*f,2.98*f,.117,k*.38,-.05,.024,3.6,1,.012,38)}
+  aire(.026,1710,2380,.291,.20,.03,3.1,.04,2.6,33);metal(.326,1730,.07,.10,.08);break
+ case 'llaveCierra':
+  for(const [h,f,k] of [[.004,1130,.19],[.136,1022,.17]]){tono(h,f,f*.67,.112,k,.05,.018,3.4,1,.012,39);tono(h+.001,2*f,1.34*f,.104,k*.36,-.05,.018,3.6,1,.012,39)}
+  aire(.002,2230,1380,.236,.19,.02,3,.03,2.8,31);golpe(.246,418,.33,.05,.6);metal(.249,1186,.08,.12,.07);break
+ case 'mana':
+  aire(.001,1380,760,.060,.42,.03,1.8,.005,5);aire(.082,1180,1890,.070,.43,-.04,1.6,.008,4.6)
+  aire(.150,1620,2380,.52,.34,.02,1,.028,2.4,17);aire(.170,3120,3880,.48,.13,-.07,.9,.05,2.4,13)
+  // El hueco de la loza resuena por debajo.
+  aire(.160,720,630,.49,.24,.04,1.9,.030,2.3,9)
+  gotas(.02,.15,7,980,.20,.22);gotas(.19,.46,17,1510,.13,.34);break
+ case 'mojar':case 'aclara':{
+  const n=id==='aclara'?4:3
+  for(let i=0;i<n;i++){
+   const h=.012+.205*i,p=i%2?.12:-.12
+   aire(h,960,2060,.172,.29,p,1.1,.052,3.1,23);gotas(h+.035,.165,8,1240,.17,.42)
+  }
+  aire(.004,2590,3240,.76,.10,0,.9,.07,1.9,15);aire(.02,610,540,.74,.14,.03,1.6,.08,2,8);break
+ }
+ case 'vuelca':
+  metal(.002,2140,.09,.09,.08);tono(.012,640,930,.094,.15,.05,.022,4,1,.010,33)
+  golpe(.122,612,.27,.06,.55);loza(.125,1180,.12,.05);tono(.172,930,640,.108,.06,-.04,.020,4,1,.010,29);break
+ case 'perla':
+  burbuja(.002,318,.60,0,.078);aire(.004,880,360,.070,.29,0,1.8,.003,5);burbuja(.066,476,.19,.04,.051);break
+ case 'pastilla':
+  tela(.001,.104,.27,.06);aire(.004,1320,620,.134,.33,.04,1.9,.021,4,37);burbuja(.022,402,.38,.05,.071);burbuja(.073,560,.21,-.04,.052);break
+ case 'posa':
+  golpe(.002,268,.42,.07,.7);aire(.003,980,420,.102,.25,.05,1.6,.003,5);burbuja(.020,344,.28,.06,.071);break
+ case 'frota':{
+  // Un vaivén: la espuma cruje al ir y al volver.
+  const f=[1,1.11,.92,1.05][variante%4],p=variante%2?.09:-.09
+  aire(.001,900*f,2240*f,.152,.33,p,1.5,.046,3,43);aire(.156,2140*f,930*f,.164,.29,-p,1.5,.046,3,39)
+  for(let i=0;i<9;i++)burbuja(r(.010,.300),r(520,1380)*f,r(.05,.13),r(-.2,.2),r(.028,.055))
+  granos(.02,.27,13,3260,.065,.5*p);break
+ }
+ case 'traga':
+  // El remolino baja de tono y el sifón da el último sorbo.
+  for(let i=0;i<11;i++){const u=i/10;burbuja(.04+.082*i+.03*u*u,(540-250*u)*r(.92,1.09),(.19+.20*u)*r(.74,1),r(-.1,.1),.070+.048*u)}
+  aire(.020,760,420,1.02,.16,0,1.6,.12,2.2,11)
+  for(let i=0;i<7;i++){const h=1.020+.056*i;aire(h,520+58*i,250,.071,.34-.031*i,0,3,.008,4);tono(h,212-9*i,141,.061,.26-.028*i,0,.008,5,1)}
+  burbuja(1.462,262,.31,.03,.121);break
+ case 'inspira':
+  aire(.001,920,1960,.348,.33,0,1.5,.165,2.1);aire(.010,2390,3540,.306,.09,0,1.1,.15,2.3);break
+ case 'soplo':
+  // Un hilo de aire; la película se tensa y baja medio tono al crecer.
+  aire(.001,1180,1430,.93,.25,0,2.2,.10,1.6,7);aire(.020,3280,3870,.89,.085,0,1,.12,1.8,9)
+  tono(.060,408,322,.87,.042,0,.16,2.1,1,.006,5);break
+ case 'suelta':
+  burbuja(.002,420,.32,0,.101);burbuja(.052,742,.15,.05,.071);aire(.001,1690,3080,.104,.13,0,1.4,.011,4);break
+ case 'plop':
+  aire(.001,4080,2190,.022,.52,0,1.1,.0008,6);burbuja(.002,1240,.40,0,.051);gotas(.022,.120,7,2560,.09,.4);break
+ case 'guapa':
+  cantar('vozAnahi',0,L,R,SR,[[.004,.148,4,4,-2,-1],[.206,.286,4,2,2,6]]);break
  case 'carrete':
   for(let i=0;i<7;i++){
    const t=i*.015+.00082*i*i
@@ -616,19 +678,6 @@ export function sintetiza(ctx,id,variante,suelo,pie){
   }
   golpe(2.93,362,.53,.092,.71);gotas(2.949,.412,9,942,.126)
   break
- case 'wash':
-  pestillo(.001,.57,0);metal(.019,1433,.21,.362,.27)
-  aire(.047,1790,1570,1.79,.179,.116,.84,.063,.87,12)
-  aire(.128,617,381,1.671,.232,-.219,1,.063,1.2,4.7)
-  gotas(.19,1.38,29,741,.16,.286)
-  for(let i=0;i<5;i++){
-   const p=i%2?.13:-.13
-   aire(.26+.263*i,1190,493,.282,.299,p,1,.092,2.91)
-   granos(.32+.263*i,.104,6,1377,.151,p)
-  }
-  golpe(1.72,454,.58,.11,.73)
-  gotas(1.799,.345,5,893,.224,.4)
-  break
  case 'spa':
   pestillo(.004,.51,0)
   aire(.046,323,472,3.98,.239,.047,.92,.297,.483,7.58)
@@ -841,7 +890,7 @@ export function crearEfectos(ctx,salida,enJuego=false,voces=salida){
   vueltas.set(id,rep+1)
   const voz=id.startsWith('voz')||id==='cima'||id==='aliento'
   const libre=!voz&&!musica.has(id)&&!largos.has(id)&&id!=='poolslide'&&id!=='slide'&&id!=='ball'
-  const variaciones=pasos.has(id)||id==='stroke'||id==='talk'||id==='goteo'||id.startsWith('voz')?4:id==='sorbo'?3:id==='spring'||id==='swing'?2:1
+  const variaciones=pasos.has(id)||id==='stroke'||id==='talk'||id==='goteo'||id==='frota'||id.startsWith('voz')?4:id==='sorbo'?3:id==='spring'||id==='swing'?2:1
   const variante=op.variante??rep%variaciones
   const veloc=tono*(libre&&rep?1+(Math.random()-.5)*(pasos.has(id)?.142:.084):1)
   const buffer=muestra(id,suelo,pie,variante),a=max(ctx.currentTime+.003,marca)

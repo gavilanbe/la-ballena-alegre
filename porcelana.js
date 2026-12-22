@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {forrar,geometria,unir,poner,torno,cajon,superelipse} from './formas.js'
+import {forrar,geometria,unir,poner,torno,tubo,cajon,superelipse} from './formas.js'
 const {sin,cos,PI,hypot,min,max,abs,pow,atan2}=Math,tau=2*PI
 const paso=(a,b,x)=>{const t=max(0,min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
 
@@ -131,8 +131,13 @@ export function loza(){
  return {
   lavabo:lavaboLoza(),rendija:unir(rendija()),pila:pilaLoza(),inodoro:inodoroLoza(),urinario:urinarioLoza(),
   cisterna:unir([cajon(.36,.205,.150,.022,2),poner(0,0,.078)],[cajon(.376,.030,.164,.012,1),poner(0,.112,.080),1.02]),
-  // La bola blanca que hay junto a cada lavabo: jabonera basculante de pared.
-  bola:unir([torno([[0,-.0405],[.012,-.0385],[.0245,-.032],[.034,-.021],[.0395,-.006],[.0395,.007],[.034,.0215],[.0245,.032],[.012,.0385],[0,.0405]],16),poner(0,0,.054)],[torno([[.021,0],[.021,.006],[.013,.009],[.012,.022]],12),poner(0,0,0,PI/2),.85]),
+  // La bola blanca que hay junto a cada lavabo: jabonera de pared. El globo cuelga
+  // de una horquilla y se vuelca hacia delante para que suelte el jabón.
+  globo:unir(torno([[0,-.0405],[.012,-.0385],[.0245,-.032],[.034,-.021],[.0395,-.006],[.0395,.007],[.034,.0215],[.0245,.032],[.0150,.0375]],20)),
+  boquilla:unir(torno([[.0165,.0345],[.0170,.0400],[.0150,.0425],[.0085,.0440],[.0062,.0500],[.0058,.0560],[.0030,.0566],[0,.0560]],16)),
+  horquilla:unir([torno([[.0235,0],[.0232,.0035],[.0150,.0060],[.0090,.0075],[.0085,.0120],[0,.0125]],18),poner(0,0,0,PI/2)],
+   ...[-1,1].map(s=>tubo([[0,-.001,.010],[s*.026,-.001,.0115],[s*.0425,-.0005,.024],[s*.0430,0,.054]],[.0042,.0040,.0036,.0034],{tramos:12,lados:8})),
+   ...[-1,1].map(s=>[torno([[0,-.0035],[.0062,-.0030],[.0066,.0025],[.0045,.0045],[0,.0048]],10),poner(s*.0425,0,.054,0,0,-s*PI/2)])),
   balda:perfilBalda()
  }
 }

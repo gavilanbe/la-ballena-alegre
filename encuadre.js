@@ -59,6 +59,30 @@ export function planoFuente(q,aspecto,lado){
  plano.fov=2*atan(marco/2/plano.largo)/rad
  return plano
 }
+// Lavarse las manos se ve de costado y a la altura del grifo: la cara, las manos,
+// el agua y el espejo. Mientras frota se acerca; al final se echa atrás para verla
+// mirarse. Cada toma es [ojo, foco, alto del marco, ancho del marco] en los ejes
+// del lavabo: a lo largo de la pared, altura y distancia al azulejo.
+const tramo=(t,a,b)=>{const x=clamp((t-a)/(b-a),0,1);return x*x*(3-2*x)}
+const tomas={
+ abre:[1.52,1.13,.40, 0,.965,.255, 1.06,1.02],
+ jabon:[1.40,1.45,.50, .13,.925,.240, 1.00,.98],
+ frota:[1.36,1.20,.27, 0,.925,.240, .90,.90],
+ pompa:[1.52,1.10,.34, 0,1.020,.265, 1.04,1.00],
+ mira:[1.30,1.27,1.16, 0,1.115,.150, 1.16,1.06]
+},toma=Array(8)
+export function planoLavado(q,aspecto,quieto){
+ const {o,h,t}=q,l=o.lado||1,s=sin(o.a),c=cos(o.a)
+ const cerca=quieto?.7:tramo(t,h.va,h.frota+.3),sube=quieto?+(q.p>0):q.sube
+ const espejo=q.pila?0:quieto?+(t>h.sacude+.2):tramo(t,h.sacude-.04,h.mira+.40)
+ const jabona=o.pila||quieto?0:tramo(t,h.va-.10,h.vuelca+.10)*(1-tramo(t,h.vuelve-.04,h.frota+.22))
+ for(let i=0;i<8;i++)toma[i]=mezcla(mezcla(mezcla(mezcla(tomas.abre[i],tomas.frota[i],cerca),tomas.jabon[i],jabona),tomas.pompa[i],sube),tomas.mira[i],espejo)
+ const alza=o.pila?.055:0,x=l*(toma[0]-toma[3]),y=toma[1]-toma[4],z=toma[2]-toma[5]
+ plano.x=o.pared.x+l*toma[3]*c-toma[5]*s;plano.y=o.base+toma[4]+alza;plano.z=o.pared.z+l*toma[3]*s+toma[5]*c
+ plano.rumbo=Math.atan2(-(x*c-z*s),-(x*s+z*c));plano.alto=Math.atan2(y,hypot(x,z));plano.largo=hypot(x,y,z)
+ plano.fov=2*atan(max(toma[6],toma[7]/aspecto)/2/plano.largo)/rad
+ return plano
+}
 // Se decide el lado una vez al abrir la conversación. Mantener el eje
 // entre turnos evita que los personajes se intercambien al contestar.
 export function planoDos(p,b,yaw,aspecto,historia,ladoAnterior){

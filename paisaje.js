@@ -504,6 +504,13 @@ export function crearPaisaje(ctx,salida){
   const corre=(estado.cano?.caudal||0)*caudal*fuente.frente,chapa=estado.cano?.rejilla||0,ladoCano=.94*lado(fuente.x-x,fuente.z-z,1.05)
   plano('murmullo','fuente',(.046+.030*chapa)*corre,ladoCano,.94+.25*chapa)
   plano('rejilla','chorro',.021*chapa*corre,ladoCano,1.31)
+  // El grifo de un lavabo (grifo.js): agudo sobre la loza, apagado en las manos.
+  const grifo=estado.grifo
+  if(grifo?.caudal){
+   const mana=grifo.caudal*cercania(distancia(grifo.x,grifo.z),1,8.5),en=.9*lado(grifo.x-x,grifo.z-z,1.05)
+   plano('grifo','fuente',(.036+.020*grifo.loza)*mana,en,1.16+.20*grifo.loza,true)
+   plano('grifoLoza','chorro',.0125*grifo.loza*mana,en,1.66,true)
+  }
   if(nada){
    plano('nadoI','vaso',.0174,-.511,.681)
    plano('nadoD','vaso',.0168,.545,.791)

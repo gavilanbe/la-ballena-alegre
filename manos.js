@@ -51,6 +51,13 @@ export function gesto({ball},tipo,s){
   b(0,-.002,.025,.044,.018,.038)
   for(let j=0;j<4;j++)b((j-1.5)*.02,.005,.072-.005*Math.abs(j-1),.012,.011,.031,-.23)
   b(-.037,.012,.04,.017,.016,.026,-.32,-.53)
+ }else if(tipo==='aro'){
+  // Media luna: los dedos por arriba y el pulgar por abajo. Con la otra mano
+  // cierran un aro de siete centímetros por el que se sopla la pompa.
+  b(0,0,.026,.034,.030,.032)
+  const arco=(x,g,r,u,v,w)=>{const a=g*Math.PI/180;b(x,r*Math.sin(a),.098-r*Math.cos(a),u,v,w,a-Math.PI/2)}
+  for(let j=0;j<4;j++)for(const g of [24,50,76,102,122])arco(.019-.0165*j,g-5*j,.0415+.0015*j,.0112,.0112-.0012*(g>100),.0145)
+  for(const g of [-26,-54,-82,-106])arco(.010,g,.0415,.0125,.0118-.0012*(g<-100),.0155)
  }else if(tipo==='cuenco'){
   // Palma hacia arriba. El meñique queda en el centro, más bajo, y el
   // pulgar por fuera: las dos manos juntas forman un cuenco.

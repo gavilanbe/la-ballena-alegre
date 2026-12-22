@@ -33,7 +33,7 @@ export function espejosDeAseo(escena){
     vec2 m=vV*medida,q=m;float luz=0.,agua=0.;
     // Canto biselado de un centímetro: la imagen se desplaza un poco.
     vec2 b=min(m,medida-m);float bisel=smoothstep(.0125,.0095,min(b.x,b.y));
-    q+=bisel*.016*(b.x<b.y?vec2(m.x<medida.x*.5?1.:-1.,0.):vec2(0.,m.y<medida.y*.5?1.:-1.));
+    q+=bisel*.006*(b.x<b.y?vec2(m.x<medida.x*.5?1.:-1.,0.):vec2(0.,m.y<medida.y*.5?1.:-1.));
     for(int i=0;i<${GOTAS};i++){
      vec4 g=gotas[i];if(g.z<=0.)continue;
      vec2 d=(m-g.xy)/g.z;d.y*=d.y>0.?.78:1.08;float r=length(d);
@@ -43,7 +43,7 @@ export function espejosDeAseo(escena){
     }
     vec3 c=mira(q)*vec3(.925,.972,.945);
     // Azogue viejo: motas y un velo pardo que entra desde los bordes.
-    float n=fract(sin(dot(floor(m*420.),vec2(12.9898,78.233)))*43758.5453),o=smoothstep(.055,.0,min(b.x,b.y)+.030*sin(m.x*23.)*sin(m.x*7.+m.y*31.));
+    float n=fract(sin(dot(floor(m*420.),vec2(12.9898,78.233)))*43758.5453),o=smoothstep(.085,.0,b.x+b.y+.026*sin(m.x*23.)*sin(m.x*7.+m.y*31.));
     c=mix(c,c*vec3(.70,.63,.50),o*(.18+.34*step(.80,n))*(1.-agua));
     c+=bisel*.045+luz;
     gl_FragColor=linearToOutputTexel(vec4(c,1.));

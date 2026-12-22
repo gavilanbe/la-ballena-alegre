@@ -54,7 +54,7 @@ require('./banco-prueba.cjs')(async({start,ev,key,click,assert})=>{
   const t=test,p=t.player.root.position,h=t.player,l=h.limbs[1]
   const dt=1/60,sim=n=>t.sim(n,dt),fx=t.audio.fx,registro=[]
   t.audio.fx=function(id,...args){
-   if(['bell','wash','pic','bicibell'].includes(id))registro.push([id,t.time(),t.accion()?.t])
+   if(['bell','llave','pic','bicibell'].includes(id))registro.push([id,t.time(),t.accion()?.t])
    return fx.call(this,id,...args)
   }
   window.pruebaContacto={registro,sim}
@@ -66,10 +66,12 @@ require('./banco-prueba.cjs')(async({start,ev,key,click,assert})=>{
    sim(38);registro.length=0;t.act(e)
    for(let i=0;i<220&&t.accion()?.type==='route';i++)sim(1)
    for(let j=0;j<60&&!registro.length;j++)sim(1)
-   const o=e.lavabo,punto=camp?p.clone().set(246.636,1.2105,215):p.clone().set(o.grifo.x,o.base+(o.pila?1.207:1.021)-.016,o.grifo.z)
+   // El timbre se pulsa con el índice izquierdo; el mando se gira con la pinza derecha.
+   const o=e.lavabo,mano=camp?l:h.limbs[0],m=o&&o.agarre
+   const punto=camp?p.clone().set(246.636,1.2105,215):p.clone().set(o.pared.x+m.x*Math.cos(o.a)-m.z*Math.sin(o.a),o.base+m.y,o.pared.z+m.z*Math.cos(o.a)+m.x*Math.sin(o.a))
    h.root.updateMatrixWorld(true)
-   const v=p.clone().set(-.025,-.015,.107).applyMatrix4(l.wrist.matrixWorld)
-   contactos.push([n,registro[0]?.[0],registro[0]?.[2],v.distanceTo(punto),l.palma.geometry===l.punos.indice])
+   const v=p.clone().set(...camp?[-.025,-.015,.107]:[.012,-.010,.088]).applyMatrix4(mano.wrist.matrixWorld)
+   contactos.push([n,registro[0]?.[0],registro[0]?.[2],v.distanceTo(punto),mano.palma.geometry===mano.punos[camp?'indice':'pinza']])
    sim(44)
    if(registro.length!==1)throw Error('Sonido duplicado '+n)
   }
@@ -77,9 +79,9 @@ require('./banco-prueba.cjs')(async({start,ev,key,click,assert})=>{
  })
  console.log('Contacto y sonido',toma)
  for(const [id,fx,t,d,indice] of toma){
-  const u=id==='bell'?.56:.536
-  assert.equal(fx,id==='bell'?'bell':'wash')
-  assert(t>=u&&t<=u+.017&&d<.002&&indice)
+  const u=id==='bell'?.56:.44
+  assert.equal(fx,id==='bell'?'bell':'llave')
+  assert(t>=u&&t<=u+.017&&d<{bell:.002,lavabo:.024,pila:.036}[id]&&indice)
  }
  await ev(()=>{
   document.querySelector('#fueraToma')?.click()

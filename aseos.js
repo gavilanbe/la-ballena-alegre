@@ -2,7 +2,7 @@ import {materiaAseos,salas,cenefa,cenefa2,hilada,AZULEJO,TERRAZO,ROTULO,LOZA,CRO
 import {pintarPlacas} from './ceramica.js'
 import {espejosDeAseo} from './espejos.js'
 import {loza,lavabo as L1,pila as P1} from './porcelana.js'
-import {griferia} from './griferia.js'
+import {griferia,bocas,agarres} from './griferia.js'
 import {torno,tubo,cajon,unir,poner,geometria} from './formas.js'
 import {tapaVista} from './entradas.js'
 import {escalonar} from './detalle.js'
@@ -142,8 +142,13 @@ export function crearAseos(scene) {
   const plata='#dfe5e6',tiposMando={
     uve:hornearMando([[grifos.pomo,plata,CROMO],[grifos.punto,'#2f74b5',PINTURA]]),
     mono:hornearMando([[grifos.palanca,plata,CROMO]]),
-    pared:hornearMando([[grifos.lenteja,plata,CROMO],[grifos.puntoPila,'#2f74b5',PINTURA]])
+    pared:hornearMando([[grifos.lenteja,plata,CROMO],[grifos.puntoPila,'#2f74b5',PINTURA]]),
+    bola:hornearMando([[piezas.globo,'#fffdf6',LOZA],[piezas.boquilla,plata,CROMO]]),
+    jabon:hornearMando([[pastilla(),'#a9bd72',LOZA]])
   }
+  // Pastilla gastada por el uso, con la marca hundida.
+  function pastilla(w=.078,h=.027,d=.047){return unir(cajon(w,h,d,.0115,3),[cajon(w*.56,.003,d*.42,.0012,1),poner(0,h/2-.0008,0),.84])}
+  const jabonPila=pastilla(.070,.024,.044)
   function mando(tipo,x,z,M){
     const u=ox+x*cos(angle)-z*sin(angle),v=oz+z*cos(angle)+x*sin(angle)
     const m=poner(u,0,v,0,-angle).multiply(M),l=mandos[tipo]??=[]
@@ -254,6 +259,7 @@ export function crearAseos(scene) {
       b(0,1.289,0,w,2.578,.147,mono?'#f8f6ee':'#f6f0e0',AZULEJO)
       wall(0,0,w,.147)
       const prev=near;near=true
+      const bolas=Array.from({length:count+1},(_,j)=>{const x=(j-count/2)*paso;pon(piezas.horquilla,x,L1.jabon.y,f,plata,CROMO);return mando('bola',x,f,poner(0,L1.jabon.y,L1.jabon.z))})
       // Espejo corrido, apenas separado del azulejo por sus grapas.
       const ancho=L-.14,H=4*hilada,alto=cenefa+2*hilada+H/2
       b(0,alto,f+.003,ancho,H,.006,'#dfe9e4',ESPEJO)
@@ -274,9 +280,8 @@ export function crearAseos(scene) {
         // Latiguillos y llaves de paso sobre la tubería vista.
         for(const k of [-1,1])pipe(sx+k*.026,.665,f+.052,.011,.14,'#9aa09c')
         b(sx+.085,.598,f+.046,.052,.030,.036,'#3c5c60',PINTURA)
-        lavabos.push({...punto(sx,.737),pared:punto(sx,f),grifo:punto(sx,f+L1.boca.z),lado:sx>0?-1:1,mando:mando(mono?'mono':'uve',sx,f,M),espejo:espejos.lista.length-1,n:lavabos.length})
+        lavabos.push({...punto(sx,.737),pared:punto(sx,f),grifo:punto(sx,f+L1.boca.z),lado:sx>0?-1:1,mando:mando(mono?'mono':'uve',sx,f,M),boca:bocas[mono?'mono':'uve'],agarre:agarres[mono?'mono':'uve'],jabonEn:{...L1.jabon,x:L1.jabon.x*(sx>0?-1:1)},bolas:[bolas[j],bolas[j+1]],espejo:espejos.lista.length-1,u:sx,n:lavabos.length})
       }
-      for(let j=0;j<=count;j++)pon(piezas.bola,(j-count/2)*paso,L1.jabon.y,f,'#fffdf6')
       // La tubería negra corre por debajo y sube por la esquina.
       const cabo=-L/2-.33
       add(tuberia(cabo,L/2-.30,.598,.046),0,0,f,1,1,1,'#33342f',LISO)
@@ -314,9 +319,9 @@ export function crearAseos(scene) {
         tub(u,P1.desague+.003,f+P1.centro,.056,.005,'#a8b0b0',.056,0,CROMO)
         for(const [dx,dz] of [[0,0],[.012,0],[-.012,0],[0,.012],[0,-.012]])tub(u+dx,P1.desague+.0062,f+P1.centro+dz,.007,.0015,'#25282a')
         pon(grifos.pared,u,0,f,plata,CROMO);pon(floron,u,0,f,plata,CROMO)
-        // Pastilla de jabón verde en la esquina del escurridor.
-        if(j%2===0)add(jabonPila,x+P1.jabon.x*esc,P1.jabon.y-.006,f+P1.jabon.z,1,1,1,'#9fb46a',PINTURA)
-        pilas.push({...punto(u,.737),pared:punto(u,f),grifo:punto(u,f+P1.boca.z),pila:true,lado:x>0?-1:1,esc,mando:mando('pared',u,f,grifos.mandos.pared),jabon:P1.jabon.x*esc-P1.x*esc,n:pilas.length})
+        pilas.push({...punto(u,.748),pared:punto(u,f),grifo:punto(u,f+P1.boca.z),pila:true,lado:x>0?-1:1,esc,mando:mando('pared',u,f,grifos.mandos.pared),boca:bocas.pared,agarre:agarres.pared,jabonEn:{x:(P1.jabon.x-P1.x)*esc+.012*sin(j*2.7),y:P1.jabon.y+.0045,z:P1.jabon.z+.020*sin(j*1.9)},
+          // Pastilla de jabón verde en el escurridor, cada una dejada a su manera.
+          jabon:mando('jabon',x+P1.jabon.x*esc,f,poner(.012*sin(j*2.7),P1.jabon.y+.0045,P1.jabon.z+.020*sin(j*1.9),0,.55*sin(j*3.3))),n:pilas.length})
         if(!island&&j%3===1)light(x,cenefa2+.087,f+.062,1.20)
       }
       if(!island){
@@ -328,7 +333,6 @@ export function crearAseos(scene) {
       near=prev
     })
   }
-  const jabonPila=cajon(.070,.026,.045,.010,2)
   function toilet(x,z){
     pon(piezas.inodoro.taza,x,0,z,'#fdfbf4');pon(piezas.inodoro.asiento,x,0,z,'#f3eee0')
     tub(x,.262,z+.348,.150,.004,'#a9c6c6',.19,0,LOZA)
@@ -566,7 +570,8 @@ export function crearAseos(scene) {
       partition(s*(p-.014),mid,.178,len)
       // Corredor de lavabos entre dos líneas de cabinas.
       const cabinD=id===1?2.579:Math.min(1.94,p*.284)
-      const zN=rear+1.239,zS=front-.397
+      // Entre el tabique de los lavabos y la primera pilastra cabe una persona.
+      const zN=rear+1.352,zS=front-.397
       const rincón=id===1&&s<0,zExterior=rincón?zS-2.034:zS
       frame(s*(p-.132),(zExterior+zN)/2,s*pi/2,()=>stalls(zExterior-zN,cabinD,0))
       const innerEnd=zS-(s<0?1.87:0)
@@ -1065,12 +1070,18 @@ export function crearAseos(scene) {
       p.needsUpdate=true
     }
   }
-  // Gira el mando frío de un lavabo o una pila; cero es cerrado.
+  // Las piezas sueltas: `colocar` pone una donde diga la matriz, en los ejes del
+  // bloque, y sin matriz la devuelve a su sitio.
   const giro=new T.Matrix4(),puesto=new T.Matrix4()
-  function girar(o,ang){
-    const {tipo,i,m,bloque}=o.mando
-    const malla=o.mando.malla??=bloque.children.find(q=>q.userData.tipo===tipo)
-    malla.setMatrixAt(i,puesto.multiplyMatrices(m,giro.makeRotationY(ang)));malla.instanceMatrix.needsUpdate=true
+  function colocar(o,M){
+    const malla=o.malla??=o.bloque.children.find(q=>q.userData.tipo===o.tipo)
+    malla.setMatrixAt(o.i,M||o.m);malla.instanceMatrix.needsUpdate=true
   }
-  return {walls,update,duchas,mojar,lavabos,maquinas,placas,espejos,cabinas,pilas,inodoros,girar,lluvia,streams,material}
+  // Abre el mando frío de un lavabo o una pila: 0 cerrado, 1 abierto.
+  function girar(o,k){
+    colocar(o.mando,puesto.multiplyMatrices(o.mando.m,o.mando.tipo==='mono'?giro.makeRotationX(-.44*k):giro.makeRotationY(-(o.pila?2.3:1.95)*k)))
+  }
+  // Vuelca la jabonera: a 2,3 radianes la boquilla mira a la mano.
+  const volcar=(bola,ang)=>colocar(bola,puesto.multiplyMatrices(bola.m,giro.makeRotationX(ang)))
+  return {walls,update,duchas,mojar,lavabos,maquinas,placas,espejos,cabinas,pilas,inodoros,girar,volcar,colocar,lluvia,streams,material}
 }

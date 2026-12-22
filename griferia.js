@@ -2,6 +2,11 @@ import {forrar,geometria,unir,poner,torno,tubo} from './formas.js'
 import {lavabo,pila} from './porcelana.js'
 const {sin,cos,PI}=Math,tau=2*PI
 
+// Dónde suelta el agua cada tipo de caño, sobre el suelo y desde el azulejo.
+export const bocas={uve:{...lavabo.boca},mono:{y:.8400,z:.181},pared:{...pila.boca}}
+// Y dónde lo coge la mano para abrirlo.
+export const agarres={uve:{...lavabo.mando},mono:{x:.004,y:.902,z:.122},pared:{...pila.mando}}
+
 // Los grifos. En el lavabo, un monobloque con los dos mandos en uve y el caño
 // corto (foto 76); en Levante, un monomando (122); en las pilas, uno de pared
 // con el mando redondo encima y otro florón al lado (77); en las duchas, la
