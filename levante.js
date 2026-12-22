@@ -4,7 +4,7 @@ import {vallasPlaya,vallasEste} from './perimetro.js'
 // Cruce de las fotos de julio con las dos hileras visibles en el vuelo de 2005.
 export const extraWalls=[]
 export function levante(api){
- const {box,post,obj,frame,slab,sign,agave,shrub,area,rail,palm,cabins,reserve,pine,clear,recycle,car}=api
+ const {box,post,obj,frame,slab,sign,agave,shrub,area,rail,palm,cabins,reserve,pine,arbol,clear,recycle,car}=api
  const {sin,cos,atan2,hypot,PI}=Math,tau=PI*2
  const white='#fffae8',terra='#b97759',green='#6a8742',iron='#3e5149',wood='#75452e',cane='#9c7348'
  let seed=6843
@@ -125,14 +125,9 @@ export function levante(api){
   reserve(x,z,1.45,1.45)
   wall(x,z,.23*s,.23*s,0,3.84*s)
   const h=(weeping?5.5:3.45+1.21*rand())*s
-  obj('stem',x,h*.36,z,.232*s,.742*h,.235*s,'#7e674e')
-  for(let j=0;j<5;j++){
-   let a=tau*j/5+rand()*.39,sz=1.96+rand()*1.04,c=cos(a),f=sin(a)
-   obj('stem',x+s*c*.46,h*.625,z+s*f*.46,.127*s,1.84*s,.127*s,'#7f684f',a,0,-.57)
-   obj('leaf',x+s*c*.965,h*(.78+rand()*.152),z+s*f*.965,sz*s,weeping?h*.81:sz*s*.846,sz*s*.792,['#668047','#809541','#5f813e','#69843a','#728c44'][j],a,.214,-.11)
-   if(weeping)for(let b of [-1,1])obj('leaf',x+s*c*1.65+b*.511,h*.592,z+s*f*1.65,1.214*s,h*.569,1.338*s,'#7a943f',a)
-  }
-  obj('leaf',x,h,z,2.79*s,h*.516,2.73*s,'#879d46')
+  // Un sorteo por rasgo del árbol antiguo: el resto de Levante no se mueve.
+  const v=rand();for(let i=0;i<14;i++)rand()
+  arbol(weeping?'llora':'hoja'+(v>.5?1:0),x,z,v*tau,weeping?h*1.12:h*1.28,(weeping?5.9:4.7)*s,'#7e674e',weeping?'#7a943f':['#668047','#809541','#5f813e','#69843a','#728c44'][v*5|0])
  }
  for(let x=398;x<521;x+=6.18){
   tree(x,373.61+.022*(x-398),1.202+rand()*.3)

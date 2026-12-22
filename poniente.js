@@ -1,6 +1,6 @@
 // Poniente. Las cubiertas se han situado con el vuelo del 3 de julio. El alzado
 // y el equipamiento de las pequeñas construcciones son interpretaciones.
-export function poniente({area,frame,obj,post,box,slab,sign,solid,agave,shrub,car,reserve}){
+export function poniente({area,frame,obj,post,box,slab,sign,solid,agave,shrub,car,reserve,arbol}){
   const pi=Math.PI,{cos,sin,hypot}=Math
   let seed=1477
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -167,25 +167,14 @@ export function poniente({area,frame,obj,post,box,slab,sign,solid,agave,shrub,ca
       obj('leaf',x+s*cos(a),y+.104,z+s*sin(a),.095,.141,.098,'#e1ba4b',a)
     }
   }
-  function branch(x,y,z,X,Y,Z,r,c){
-    let a=Math.atan2(Z-z,X-x),l=hypot(X-x,Z-z)
-    obj('stem',(x+X)/2,(y+Y)/2,(z+Z)/2,r,hypot(l,Y-y),r,c,a,0,-Math.atan2(l,Y-y))
-  }
   function tree(x,z,h,w,color,bare=0){
     reserve?.(x,z,1.48,1.48)
     const c=bare?'#79705e':'#836040',m=bare?1.32:1
-    frame(x,z,rand()*6.28,()=>{
-      let v=bare?1.09:.32
-      solid(v*.017,.115,0,.151*m,.231,.151*m,c)
-      branch(0,0,0,v,h*.63,0,.241*m,c)
-      branch(v,h*.63,0,v*.76,h*.87,.26,.159*m,c)
-      for(let i=0;i<6;i++){
-        let a=i*2.397,q=w*(.19+rand()*.13),u=v+q*cos(a),b=sin(a)*q,y=h*(.8+rand()*.21)
-        branch(v,h*.62,0,u,y,b,.096*m,c)
-        if(bare&&(i+1)%3)branch(u,y,b,u+cos(a)*.53,y+rand()*.98,b+sin(a)*.53,.051,c)
-        else obj('leaf',u,y,b,w*.64,w*(bare?.215:.364),w*.56,color[i%3],a,.041,rand()*.35-.2)
-      }
-    })
+    // Los sorteos de las ramas antiguas se conservan para no mover los vecinos.
+    const giro=rand()*6.28;for(let i=0;i<18;i++)rand()
+    solid(x,.115,z,.151*m,.231,.151*m,c)
+    const pino=h>6,i=Math.floor((.5+.499*Math.sin(x*7+z))*4)
+    arbol(pino?bare?'pino1':'pino'+[0,2,4,5][i]:'hoja'+i%2,x,z,giro,h*(pino?1.03:1.12),w*(pino?1.02:.98),c,color[i%3])
   }
   const fresh=['#809d45','#92ab54','#5e8844'],dark=['#4f783a','#547547','#436739'],pine=['#396547','#53804a','#597644']
   area('Poniente · moreras y pinos de la linde')

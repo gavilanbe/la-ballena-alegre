@@ -1,6 +1,7 @@
 import {filtroSolar} from './sol.js'
 import {tablaGrano} from './grano.js'
-import {trama,calado,dibujoCopa,hojas} from './pinar.js'
+import {trama} from './pinar.js'
+import {laminas,materialCopa,materialMadera,sombraCopa} from './arboles.js'
 import {crearLuzLocal} from './porches.js'
 import {vientoGLSL} from './brisa.js'
 import {vestirParcelas} from './parcelas.js'
@@ -140,18 +141,12 @@ export function* montarMundo(renderer,scene,camera,eco){
  shader.uniforms.trama=textura;shader.uniforms.ruido=ruido
  shader.uniforms.under={value:ao};shader.uniforms.pino={value:pin}
  shader.vertexShader=vientoGLSL+`uniform float viento; varying vec3 localPos;
- #ifdef COPA
- varying vec3 brote;
- #endif
  #ifdef RASANTE
  attribute float nivelLocal;
  varying float materialY;
  #endif
  `+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
  localPos=(instanceMatrix*vec4(transformed,1.0)).xyz;
- #ifdef COPA
- brote=position;
- #endif
  #ifdef RASANTE
  materialY=nivelLocal;
  #endif
@@ -163,10 +158,6 @@ export function* montarMundo(renderer,scene,camera,eco){
   gl_Position=projectionMatrix*modelViewMatrix*vec4(localPos,1.);
  }
  #endif`)
- if(this.defines?.COPA){
-  shader.fragmentShader=dibujoCopa+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+hojas)
-  return
- }
  shader.fragmentShader=declaraciones+huecos+`varying vec3 localPos;
  #ifdef RASANTE
  varying float materialY;
@@ -354,8 +345,10 @@ export function* montarMundo(renderer,scene,camera,eco){
  
  yield [59,'Trazando las calles…']
  const luzLocal=crearLuzLocal(scene,mat,parts)
- const airy=calado(textura,sol)
- const seleccionar=organizar(scene,mat,airy,renderer)
+ Object.assign(mat.userData,{sol:filtro.aplicar,pasos:scene.userData.pasos,declaraciones})
+ const lamina=laminas(),arboleda={copa:materialCopa(mat,lamina,viento,vientoGLSL),madera:materialMadera(mat,textura),sombra:sombraCopa(lamina,textura,sol)}
+ scene.userData.arboleda=arboleda
+ const seleccionar=organizar(scene,mat,arboleda,renderer)
  yield [67,'Abriendo los avances…']
  const visibilidadCoches=crearVehiculos(scene,cars,!!renderer.isWebGLRenderer)
  const parcelas=vestirParcelas(scene,renderer)

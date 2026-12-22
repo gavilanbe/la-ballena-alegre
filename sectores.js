@@ -2,7 +2,7 @@ import {dividirRasante} from './parcelar.js'
 import {recolector} from './lotes.js'
 import {modelarTerreno} from './modelar-terreno.js'
 import * as T from 'three'
-import {abanico} from './pinar.js'
+import {esArbol} from './arboles.js'
 import {parts} from './model.js'
 
 // Las posiciones y colores permanecen en bloques contiguos. El recorrido
@@ -10,6 +10,7 @@ import {parts} from './model.js'
 const skip=new Set(['Piscinas y terraza','Tobogán y pasarela','Rocas y palmeras antiguas','Mediterráneo','Torre de agua','Torre · celosía, palmeras y letras'])
 const {floor,max,min}=Math
 function limite(nombre,g,a,micro){
+ if(esArbol(g))return 189
  if(g==='gravaN5')return 13
  if(g==='brote')return 27
  if(g==='rock'&&micro)return 22
@@ -28,7 +29,7 @@ function limite(nombre,g,a,micro){
 // Cada celda conserva un solo búfer inmutable por forma. Los elementos
 // voluminosos van delante y el detalle fino al final. Para simplificar una
 // zona lejana basta con cambiar el número visible de instancias.
-export function organizar(scene,mat,airy,renderer){
+export function organizar(scene,mat,arboleda,renderer){
  modelarTerreno(parts)
  // Una llamada para la rasante multicolor y otra para los setos que proyectan sombra.
  const terreno=mat.clone()
@@ -40,15 +41,10 @@ export function organizar(scene,mat,airy,renderer){
  seto.onBeforeCompile=mat.onBeforeCompile
  seto.defines={...mat.defines,SETO:1}
  seto.customProgramCacheKey=()=>mat.customProgramCacheKey()+'-seto'
- const copa=mat.clone()
- copa.onBeforeCompile=mat.onBeforeCompile
- copa.defines={...mat.defines,COPA:1}
- copa.customProgramCacheKey=()=>mat.customProgramCacheKey()+'-copa'
  // Estas mallas ya contienen el color de la hoja o del guijarro. No necesitan
  // la función de la rasante, que incluye piscina, teselas, arena y pinaza.
  const briznas=new T.MeshLambertMaterial({color:0xf5f6ef})
  briznas.onBeforeCompile=scene.userData.filtroSol
- const alta=abanico(),lejos=abanico(5)
  const grupos=renderer.isWebGLRenderer?recolector(scene):null
  const groups=new Map()
  // Ramas, hojas sueltas y piedras se agrupan en celdas más pequeñas.
@@ -58,9 +54,9 @@ export function organizar(scene,mat,airy,renderer){
   if(skip.has(nombre))continue
   const micro=/Brotes y hojarasca de los setos|Flores silvestres|Vida en las parcelas|hojarasca|Raíces|Perfiles de las caravanas|Avances y cañizos/.test(nombre)
   for(const [g,l] of Object.entries(shapes)){
-   const big=g.startsWith('base'),pine=/^Pinar|Corteza/.test(nombre)&&g==='leaf'
-   const cast=!big&&!nombre.startsWith('Caminos')&&!micro
-   const cell=fino.has(g)?9:g==='leaf'||g==='horquilla'||g==='stem'?16:28
+   const big=g.startsWith('base'),tree=esArbol(g),pine=tree&&g[0]==='c'
+   const cast=tree||!big&&!nombre.startsWith('Caminos')&&!micro
+   const cell=fino.has(g)?9:tree||g==='leaf'||g==='horquilla'||g==='stem'?16:28
    const clave=g+(pine?' pinos':cast?'':' decorado')
    for(let i=0;i<l.m.length;i++){
     let a=l.m[i].elements
@@ -68,7 +64,7 @@ export function organizar(scene,mat,airy,renderer){
     const faldon=Math.abs(a[14]-400.50)<.13&&Math.abs(a[13]-3.06)<.15
     const key=clave+' '+ix+','+iz+(faldon?' faldón':'')
     let bucket=groups.get(key)
-    if(!bucket)groups.set(key,bucket={name:clave,cast:cast&&!faldon,shape:l.shape,pine,g,big,count:0,levels:new Map()})
+    if(!bucket)groups.set(key,bucket={name:clave,cast:cast&&!faldon,shape:l.shape,pine,tree,g,big,count:0,levels:new Map()})
     let dist=big?Infinity:limite(nombre,g,a,micro)
     let group=bucket.levels.get(dist)
     if(!group)bucket.levels.set(dist,group={m:[],c:[]})
@@ -81,12 +77,12 @@ export function organizar(scene,mat,airy,renderer){
     stem:new T.CylinderGeometry(.31,.5,1,5,1,true),cap:new T.CylinderGeometry(.16,.5,1,5,1,true),
     cyl:new T.CylinderGeometry(.5,.5,1,5),dome:new T.CylinderGeometry(.13,.5,1,12)}
  for(const v of groups.values()){
-  const m=new T.InstancedMesh(v.pine?alta:v.shape,v.pine?copa:v.shape.attributes.nivelLocal?terreno:v.g==='setoN5'?seto:fino.has(v.g)?briznas:mat,v.count)
+  const m=new T.InstancedMesh(v.shape,v.pine?arboleda.copa:v.tree?arboleda.madera:v.shape.attributes.nivelLocal?terreno:v.g==='setoN5'?seto:fino.has(v.g)?briznas:mat,v.count)
   // Las superficies opacas de mayor tamaño llenan antes el búfer de profundidad.
   m.renderOrder=v.pine?14:v.g==='broteN5'||v.g==='brote'?10:v.g==='leaf'?7:v.big?4:0
   m.castShadow=v.cast;m.receiveShadow=true;m.userData.campo=true
   m.name='Camping · '+v.name
-  if(v.pine)m.customDepthMaterial=airy
+  if(v.pine)m.customDepthMaterial=arboleda.sombra
   const limits=[],qty=[]
   let index=0
   for(const [cut,rows] of Array.from(v.levels).sort((a,b)=>b[0]-a[0])){
@@ -104,7 +100,7 @@ export function organizar(scene,mat,airy,renderer){
   const pad=min(24,m.boundingSphere.radius*.57),r=m.boundingSphere.radius
   for(let i=0;i<limits.length;i++)limits[i]=(limits[i]+pad)**2
   const celda={m,r,menor:fino.has(v.g),box:m.boundingBox.expandByScalar(.16),limits,qty,x:m.boundingSphere.center.x,y:m.boundingSphere.center.y,z:m.boundingSphere.center.z,
-   h:v.pine?alta:v.shape,l:v.pine?lejos:low[v.g]||v.shape,range:(183+r)**2,eco:(111+r)**2,normal:((v.pine||v.g==='horquilla'?37:v.g==='leaf'?38:57)+pad)**2,lite:((v.pine?22:30)+pad)**2}
+   h:v.shape,l:v.tree?v.shape.userData.lejos:low[v.g]||v.shape,range:(183+r)**2,eco:(111+r)**2,normal:((v.tree?31:v.g==='horquilla'?37:v.g==='leaf'?38:57)+pad)**2,lite:((v.pine?22:30)+pad)**2}
   grupos.registrar(celda)
  }
  // El exportador estático vuelve a leer las matrices originales en su propio proceso.

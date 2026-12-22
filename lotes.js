@@ -46,8 +46,10 @@ function enviar(q){
  }
  q.antes=n;m.count=total
  if(fin>inicio){
-  a.clearUpdateRanges();a.addUpdateRange(inicio*16,(fin-inicio)*16);a.needsUpdate=true
-  c.clearUpdateRanges();c.addUpdateRange(inicio*3,(fin-inicio)*3);c.needsUpdate=true
+  // Three vacía los tramos al subirlos. Borrarlos aquí perdería los de una
+  // selección que no llegó a pintarse y dejaría árboles sin tronco.
+  a.addUpdateRange(inicio*16,(fin-inicio)*16);a.needsUpdate=true
+  c.addUpdateRange(inicio*3,(fin-inicio)*3);c.needsUpdate=true
  }
 }
 export function recolector(scene){

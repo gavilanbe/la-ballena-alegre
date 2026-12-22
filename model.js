@@ -9,6 +9,7 @@ import {jardines} from './jardines.js'
 import {ponerFlecha} from './tablilla.js'
 import extra from './extra.json'
 import copas from './copas.json'
+import {plantarModelos,ALTO,VUELO} from './arboles.js'
 import {poniente,levante} from './zonas.js'
 import * as T from 'three'
 import data from './data.json'
@@ -60,6 +61,7 @@ function line(p,w,c,y=.06,dots=true){
 function sign(x,z,y,w,h,t,a=0,color='#144f50',ink='#fff2d6'){signs.push({x,z,y,w,h,t,a,color,ink})}
 const cream='#f9efd6',red='#b55333',roof='#c97854',chalk='#fffaf0',glass='#396465',wood='#754d34',light='#ead6af',iron='#425957',sand='#f3d9a8'
 const {adelfa,follaje,orilla}=jardines({obj,geo,frame})
+plantarModelos(geo)
 area('Terreno y playa')
 poly([[-65,-120],[700,-120],[700,530],...shoreline.slice().reverse(),[-65,530]],'#b2b77b',-.09)
 poly([[-65,418],[30,420],[63,449],[210,449],[344,445],[615,451],[700,421],[700,531],...shoreline.slice().reverse(),[-65,532]],sand,-.06)
@@ -630,7 +632,7 @@ for(let [x,z,a] of [[438,271,.09],[320,285,1.6],[486.8,293,.18],[277,263,1.58]])
 export const barriers=[],detailedWalls=[]
 // Las cubiertas, los pasos y el mobiliario medidos se reservan antes de poblar el pinar.
 const pinos=[],bark=['#765e46','#73523b','#83654d','#674e3d','#917150']
-const api={geo,box,post,obj,frame,slab,sign,agave,shrub,area,solid,rail,palm,cabins,reserve,van,pine,clear,recycle,car,plants}
+const api={geo,box,post,obj,frame,slab,sign,agave,shrub,area,solid,rail,palm,cabins,reserve,van,pine,arbol,clear,recycle,car,plants}
 for(let [x,z,h] of [[248.65,401.73,1.1],[259.78,398.07,1.06],[230.5,397,.92],[282.14,364.91,1.16]])pine(x,z,h)
 for(let sector of Object.values(extra))for(let q of sector.green||[]){
  // Retranquear una esquina interpolada en Levante, fuera del eje de T37.
@@ -660,9 +662,11 @@ for(let r of roads){
  }
 }
 area('Pinar · ambientación')
-function rama(x,y,z,u,v,w,r,c){
- const d=Math.hypot(u-x,w-z)
- obj('horquilla',(x+u)*.5,(y+v)*.5,(z+w)*.5,r,Math.hypot(d,v-y)+.054,r,c,atan(w-z,u-x),0,-atan(d,v-y))
+// Los sorteos que ya no hacen falta se consumen igual: el resto del camping
+// conserva su sitio exacto.
+function gastar(n){while(n--)rand()}
+function arbol(n,x,z,a,h,w,madera,hoja){
+ frame(x,z,a,()=>{obj('madera.'+n,0,0,0,w/VUELO,h/ALTO,w/VUELO,madera);obj('copa.'+n,0,0,0,w/VUELO,h/ALTO,w/VUELO,hoja)})
 }
 function pine(x,z,s=1){
  const h=rr(7.4,11.8)*s,w=rr(6.6,10.6)*s,c=pick(bark),a=rr(0,pi*2),lean=rr(-.138,.138)
@@ -682,27 +686,11 @@ function pine(x,z,s=1){
  pinos.push([x,z,a,H,W,s,l,c,fam])
  forest.push([+x.toFixed(1),+z.toFixed(1),+(w/2).toFixed(2)])
  altos.push(H*(fina?.72:.754))
- frame(x,z,a,()=>{
- const X=-l*H,tr=abierta?.546:.862
- obj('stem',X*tr*.5,H*tr*.5-.041,0,(ancha?.579:.508)*s,Math.hypot(X,H)*tr+.1,.51*s,c,0,0,Math.atan(l))
- const C=pick([['#42643b','#5b803e','#91a64c'],['#3c6446','#5b8141','#89a64e'],['#41633f','#538052','#87a64d'],['#356143','#537b48','#93a545'],['#476739','#60833b','#9ea94f']])
- const giro=rr(-.3,.3)
- if(!abierta)obj('leaf',X,H*.95,0,W*(ancha?.86:.723),H*(fina?.321:.209),W*.703,C[0],giro)
- for(let v of [-1,1]){
-  const R=W*(abierta?.32:.242)*v,K=Y+.049*v,xe=X+R
-  rama(X*K,H*K,0,xe,H*.94,0,s*(abierta?.389:.316),c)
-  obj('leaf',xe,H*.938,0,W*.499,H*(ancha?.226:.294),W*.56,C[0],giro*2)
- }
- for(let j=0;j<5;j++){
-  const b=j*2.3999,span=.311+.096*sin(j*77+a)
-  const dx=abierta?Math.sign(cos(b))*.287:cos(b)*span
-  obj('leaf',X+dx*W,H*(.968+.064*sin(j*31+a)),sin(b)*W*span,W*.482,H*(ancha?.163:.231),W*.479,C[j%3],b,.121*sin(b),.12*cos(b))
- }
- for(let i=0;i<3;i++){
-  const b=2.094*i,k=abierta?Math.sign(cos(b))*.292:.244*cos(b)
-  obj('leaf',X+W*k,H*1.025+rr(-.5,.5),W*.24*sin(b),W*(abierta?.453:.662),rr(.207,.328)*H*(ancha?.66:fina?1.14:.79),W*.594,C[i===2?2:1],b,0,rr(-.21,.21))
- }
- })
+ const C=pick(['#4f7a3c','#58803a','#4c7a45','#527c3f','#5f8238'])
+ gastar(10)
+ // Dos familias tienen un segundo pie para que no se repitan los vecinos.
+ const otro=sin(x*3.7-z*5.3)>0
+ arbol('pino'+(otro&&ancha?4:otro&&fam===2?5:fam),x,z,a,H,W,c,C)
 }
 // En el vuelo las copas se intercalan con los porches junto a la piscina.
 // Se deja libre el centro del camino de tierra y la entrada del seto.
@@ -891,17 +879,7 @@ area('Jardines · pies de los bungalós')
  seed=respaldo
 }
 area('Corteza y copas')
-for(let [x,z,a,h,w,s,l,c,fam] of pinos)if(s>.47&&x>12&&x<625)frame(x,z,a,()=>{
- const X=-l*h
- for(let j=0;j<6;j++){
-  const b=2.4*j+a,k=rr(.52,.75),r=w*rr(.112,.211)*2
-  const signo=Math.sign(cos(b)),f=fam===1?.32*w*signo:r*cos(b)
-  const ux=X+f,uz=sin(b)*r,uy=h*rr(.869,1.047)
-  const K=fam===1?k*.666:k
-  rama(X*K,h*K,0,ux,uy,uz,s*.229,c)
-  obj('leaf',ux,uy,uz,w*rr(.313,.504),h*rr(.166,.241),w*rr(.31,.52),pick(['#3f6639','#5a8140','#55793c','#375d43','#5d8247']),b,0,rr(-.21,.21))
- }
-})
+for(let [x,,,,,s] of pinos)if(s>.47&&x>12&&x<625)gastar(48)
 area('Raíces y piñas')
 for(let [x,z,a,h,w,s,l,c] of pinos)if(s>.49&&x>10&&x<624)frame(x,z,a,()=>{
  let X=-l*h
@@ -909,10 +887,7 @@ for(let [x,z,a,h,w,s,l,c] of pinos)if(s>.49&&x>10&&x<624)frame(x,z,a,()=>{
  let b=i*1.256+rr(-.42,.42),r=rr(.27,.53)*s
  obj('raiz',0,0,0,r*2.29,s,s,c,b)
  }
- for(let i=0;i<4;i++){
- let y=h*rr(.22,.62),b=rr(0,6.28),k=y/h
- obj('stem',X*k+.254*cos(b)*s,y,.254*sin(b)*s,.132*s,.363*s,.153*s,c,b,0,rr(-1.25,-.65))
- }
+ gastar(12)
  if(x>65&&z>149&&z<362)for(let i=0;i<3;i++){
  let b=rr(0,6.29),r=rr(.4,2.1)
  obj('rock',r*cos(b),.042,r*sin(b),.085,.102,.164,pick(['#7a502e','#674832','#946236']),b,.31)
@@ -945,8 +920,8 @@ for(let {bounds:[x,z,X,Z],side} of lots.filter(l=>!l.lev&&!l.cruce)){
  if(rand()<.27){
  let f=lat?xx+(side==='E'?-1:1):X-.81,t=lat?Z-.81:k+(side==='S'?-1:1)
  if(!clear(f,t,.22))continue
- post(f,t,.02,3.8,.22,'#815b40')
- for(let j=0;j<6;j++){let a=j*2.39;obj('leaf',f+cos(a)*1.01,3.51+sin(a*5)*.51,t+sin(a)*1.1,2.66,2.73,2.74,pick(['#799743','#96ac4c','#507a46','#568340']),a)}
+ const verde=pick(['#799743','#96ac4c','#507a46','#568340']);gastar(5)
+ arbol('hoja'+(sin(f*5+t)>0?1:0),f,t,f*3+t,5.6,5.1,'#815b40',verde)
  }
 }
 for(let [x,z] of [[169,418],[174,416],[156,301],[156,298],[137,302],[134,283],[134,298],[121,295],[93,269],[344,405],[357,405],[505,400],[514,401],[540,218],[567,250],[266,249],[260,258],[242,257],[254.2,242],[258,240],[187,224],[217,222]])for(let q=0;q<3;q++)agave(x+rr(-.61,.61),z+rr(-.55,.55),rr(.64,1.58))

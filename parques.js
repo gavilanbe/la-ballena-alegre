@@ -1,5 +1,6 @@
 import {escalonar} from './detalle.js'
 import * as T from 'three'
+import {plantarAparte} from './arboles.js'
 import {columpio,muelle,tobogan as deslizar,bola,murcielago} from './juegos-parque.js'
 
 // Plaza: huellas de los juegos en la ortofoto del 3 de julio de 2005,
@@ -1014,46 +1015,17 @@ export function crearParques(scene){
   register(tipo,a(.005,0,.647),'muelle','Montar en el '+{pato:'patito',elefante:'elefante',caballo:'caballo'}[tipo],
    muelle({a,mesh,osc:s,altura,w:duck?6.4:elefante?5.1:5.9,alto:elefante?.52:.6}),{radio:.961,camara:duck?-2.18:elefante?-2.45:-2.77})
  }
- // Fuste irregular: costillas que giran un poco, bultos y la corteza del sombreador.
- function tronco(puntos,radios,color,lados=13,anillos=17){
-  const curva=new T.CatmullRomCurve3(puntos.map(q=>new V(q.x,q.y,q.z)),false,'centripetal')
-  const q=new T.TubeGeometry(curva,anillos,1,lados,false),pos=q.attributes.position,n=q.attributes.normal,rgb=[],w=rand(0,9),c=new T.Color()
-  for(let i=0;i<=anillos;i++){
-   const t=i/anillos,k=t*(radios.length-1),j=min(radios.length-2,Math.floor(k)),r0=mix(radios[j],radios[j+1],k-j),o=curva.getPointAt(t)
-   for(let l=0;l<=lados;l++){
-    const m=i*(lados+1)+l,al=l/lados*tau,ruga=sin(5*al+w+2.3*t)*.055+sin(3*al-w+5.1*t)*.05+.035*sin(8*al+17*t+w)*sin(23*t+w)
-    const r=r0*(1+ruga)
-    pos.setXYZ(m,o.x+n.getX(m)*r,o.y+n.getY(m)*r,o.z+n.getZ(m)*r)
-    c.setScalar(.93+1.5*ruga);rgb.push(c.r,c.g,c.b)
-   }
-  }
-  q.setAttribute('color',new T.Float32BufferAttribute(rgb,3));q.computeVertexNormals()
-  g.object(q,color,local(),1,1,1,12);q.dispose()
- }
+ const pinos=[]
  function pino(p,h,lean){
-  const color=rand(0,1)<.45?0x9c7c62:0x8c6d56
-  const crown=move(p,lean,h,rand(-.84,.84))
-  const fork=move(p,lean*.43,h*.593,0)
-  tronco([move(p,0,-.05,0),move(p,lean*.05,h*.17,0),move(p,lean*.3-.05*lean,h*.38,.06*lean),fork],[.262,.216,.186,.156],color)
-  tronco([fork,local(mix(fork.x,crown.x,.5)+.12*cos(h*9),mix(fork.y,crown.y,.5),mix(fork.z,crown.z,.5)+.12*sin(h*9)),crown],[.156,.124,.088],color,9,9)
+  // La copa y el fuste son los del resto del camping. El vuelo se ajusta
+  // a la altura y la inclinación gira el árbol hacia el lado antiguo.
+  const n=pinos.length,q=move(p,lean,0,0)
+  pinos.push({modelo:'pino'+[2,5,0,4,3][n%5],x:p.x,z:p.z,a:-atan2(q.z-p.z,q.x-p.x)+(n%3-1)*.4,h:h*1.02,w:6.5+.5*(n%3),
+   madera:n%2?'#765e46':'#83654d',hoja:['#4f7a3c','#58803a','#527c3f'][n%3]})
   wall(p,.36,.359,6.22)
   huella(p,.884,.905)
-  for(let k=0;k<4;k++){
-   let a=tau*k/4+rand(-.29,.29)
-   const end=move(crown,2.14*cos(a),-.46,2.14*sin(a))
-   const origen=move(fork,0,rand(-.34,.66),0)
-   tronco([origen,local(mix(origen.x,end.x,.5),mix(origen.y,end.y,.5)-.16,mix(origen.z,end.z,.5)),end],[.116,.086,.054],color,7,7)
-   const horquilla=local(mix(origen.x,end.x,.511),mix(origen.y,end.y,.511),mix(origen.z,end.z,.511))
-   g.pole(0x604632,horquilla,move(end,-.89*sin(a),.44,1.012*cos(a)),.067,5,7,.027)
-   g.object(leaf,0x354e30,move(end,-.94*sin(a),-.25,.93*cos(a),a),1.58,.699,1.531,4)
-   tronco([move(p,0,.34,0),move(p,.23*cos(a),.09,.23*sin(a)),move(p,.62*cos(a),-.03,.62*sin(a))],[.13,.088,.03],color,7,6)
-   for(let j=0;j<4;j++){
-    const c=[0x24432e,0x375733,0x547038,0x627d41][j]
-    g.object(leaf,c,move(end,rand(-1.07,1.077),.29*j+rand(-.168,.168),rand(-1.021,1.021),rand(0,PI)),
-     rand(1.38,1.981),rand(.633,1.123),rand(1.39,1.91),4)
-   }
-  }
-  g.object(leaf,0x526a34,crown,3.126,1.19,3.136,4)
+  // Se conservan los sorteos para no mover lo que se coloca después.
+  for(let k=0;k<122;k++)rand(0,1)
   for(let i=0;i<62;i++){
    const a=rand(0,tau),r=rand(.239,2.71)
    const base=move(p,r*cos(a),.008,r*sin(a),a)
@@ -1081,6 +1053,7 @@ export function crearParques(scene){
   [3.434,-6.534,8.166,.366],[6.117,-5.12,9.17,.411]])pino(B(x,z),h,lean)
  cerrarArena()
  parent.add(east.mesh(mat,'Parque infantil de levante'))
+ plantarAparte(scene,pinos)
  function despejar(p,bici=false,palo=false){
   const q=mat.userData.paso.value
   if(palo)q.set(p.x,p.y+.74,p.z,.963)

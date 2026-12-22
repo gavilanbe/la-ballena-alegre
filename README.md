@@ -20,6 +20,16 @@ Hay cinco fuentes de hierro. Acércate a una y pulsa **E** o toca **Beber de la 
 
 La columna, la bandeja y el dado de N5 siguen la [foto 190](https://www.flickr.com/photos/oele/387190498/). Las losas y el giro de las demás parten de las fotos [108](https://www.flickr.com/photos/oele/387182681/), [84](https://www.flickr.com/photos/oele/387180455/) y [157](https://www.flickr.com/photos/oele/387187647/). Las medidas son aproximadas y el sitio exacto de las de Poniente, Levante y los bungalós es una estimación. Pruebas con `npm run fuente`.
 
+## El arbolado
+
+Los pinos piñoneros se han rehecho a partir de las fotos de 2005. Tienen el tronco torcido y abierto en ramas, muñones secos, corteza de placas y una copa en cúpula hecha de borlas de acículas. Hay seis modelos de pino, dos árboles de hoja ancha y un sauce.
+
+- **Dónde están**. Cada pie sigue en su sitio de la ortofoto, con la altura y el vuelo que ya tenía. El parque de Levante usa los mismos pinos.
+- **La sombra** repite el contorno de las agujas y deja pasar claros de sol. Las puntas se mueven con la brisa.
+- **Las especies** de hoja ancha y la forma de cada copa son una interpretación.
+
+Los modelos, sus texturas y sus materiales están en `arboles.js` y se generan al cargar. Lejos de la cámara cada árbol pasa a una versión más ligera.
+
 ## Los seis aseos
 
 [Lavabo](https://gavilanbe.github.io/la-ballena-alegre/#aseos=lavabo) · [Pila](https://gavilanbe.github.io/la-ballena-alegre/#aseos=pila) · [Ducha](https://gavilanbe.github.io/la-ballena-alegre/#aseos=ducha) · [Váter](https://gavilanbe.github.io/la-ballena-alegre/#aseos=vater) · [Fachada](https://gavilanbe.github.io/la-ballena-alegre/#aseos)
