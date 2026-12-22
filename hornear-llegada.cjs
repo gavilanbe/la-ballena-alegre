@@ -4,6 +4,8 @@ const {chromium}=require('playwright-core'),sharp=require('sharp')
  const b=await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--enable-gpu','--use-angle=metal','--enable-unsafe-swiftshader']})
  try{
   const p=await b.newPage()
+  // La figura de Anahí viaja en la página, como en el juego.
+  await p.setContent('<script type="application/octet-stream" id="anahi-malla">'+require('fs').readFileSync('anahi.bin','base64')+'</script>')
   p.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(-440))})
   const kit=require('esbuild').buildSync({entryPoints:['postal-llegada.js'],bundle:true,write:false})
   await p.addScriptTag({content:kit.outputFiles[0].text})

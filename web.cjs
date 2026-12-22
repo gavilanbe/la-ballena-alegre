@@ -18,7 +18,7 @@ function pistas(texto){
 const tarjeta=`<meta name="theme-color" content="#164458">
 <meta name="description" content="Un verano en el camping de Viladecans. Ayuda a Anahí a grabar los sonidos que quiere recordar en Navidad.">
 <meta property="og:title" content="La Ballena Alegre · Hasta Navidad">
-<meta property="og:image" content="${site}portada.jpg?v=614">
+<meta property="og:image" content="${site}portada.jpg?v=641">
 <meta property="og:url" content="${site}">`
 // La ortofoto solo se consulta desde el plano o la ficha de Jonás.
 // El HTML sin conexión conserva la copia completa en línea.
