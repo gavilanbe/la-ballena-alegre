@@ -25,6 +25,7 @@ const respuestas={
 }
 const tabla=new Float32Array(2048)
 for(let i=0;i<2048;i++)tabla[i]=sin(i*PI/1024)
+const ele=[350,1210,2620],suave=x=>(x=min(1,max(0,x)))*x*(3-2*x)
 export function cantar(id,modo,L,R,sr,notas=respuestas[id]?.[modo%4]??gestos[modo%4]){
  const [base,escala,nasal,aire]=perfiles[id]
  for(const [t,d,a,b,m,n] of notas){
@@ -52,6 +53,38 @@ export function cantar(id,modo,L,R,sr,notas=respuestas[id]?.[modo%4]??gestos[mod
     const y=x*env*env*(1-aire*i/dur)*(1-.14*v)
     L[inicio+i]+=y;R[inicio+i]+=y
    }
+  }
+ }
+}
+
+// Tararear una melodía de un tirón: cada sílaba nace de una ele, la altura resbala
+// de nota a nota y las largas acaban vibrando. `notas` trae t, d y la nota MIDI.
+export function tararear(id,notas,L,R,sr){
+ const [,escala,nasal,aire]=perfiles[id],ultima=notas.at(-1),ini=round(notas[0].t*sr),fin=min(L.length-24,round((ultima.t+ultima.d)*sr))
+ const amp=new Float32Array(27),previa=new Float32Array(27)
+ let fase=0,k=0,alt=notas[0].midi-1.4,ruido=.37
+ for(let j=ini;j<fin;j+=24){
+  const t=j/sr;while(k<notas.length-1&&t>=notas[k+1].t-.010)k++
+  const n=notas[k],x=t-n.t,resta=n.d-x,abre=suave((x+.006)/.080)
+  const vibra=.30*suave((x-.20)/.32)*sin(2*PI*5.4*x),f=440*2**(((alt+=(n.midi-alt)*.052)+vibra-69)/12)
+  const limite=min(26,Math.floor(5230/f)),nivel=min(1,(x+.012)/.030)*(.40+.60*abre)*(1-.20*suave((x-.10)/.5))*suave(resta/.055)
+  previa.set(amp)
+  for(let h=1;h<=26;h++){
+   let a=0
+   if(h<=limite){
+    a=(h===1?.40:h===2?nasal:.060)/h
+    // La «a» se redondea un poco al sostenerla.
+    for(let i=0;i<3;i++){const v=vocales[1][i]+(vocales[4][i]-vocales[1][i])*.30*suave((x-.18)/.5),c=(ele[i]+(v-ele[i])*abre)*escala;a+=[.86,.40,.17][i]*(i?.35+.65*abre:1)/(1+((h*f-c)/[150,205,280][i])**2)}
+   }
+   amp[h]=a*max(0,nivel)
+  }
+  const paso=2048*f/sr
+  for(let i=0;i<24;i++){
+   fase=(fase+paso)%2048;const u=i/24;let y=0
+   for(let h=1;h<=limite;h++)y+=tabla[(fase*h)&2047]*(previa[h]+(amp[h]-previa[h])*u)
+   ruido=(ruido*16807.13+.271)%1
+   y+=(ruido-.5)*.10*aire*max(0,nivel)
+   L[j+i]+=y;R[j+i]+=y
   }
  }
 }

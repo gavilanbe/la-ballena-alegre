@@ -6,6 +6,8 @@ const {sin,cos,PI}=Math,tau=2*PI
 export const bocas={uve:{...lavabo.boca},mono:{y:.8400,z:.181},pared:{...pila.boca}}
 // Y dónde lo coge la mano para abrirlo.
 export const agarres={uve:{...lavabo.mando},mono:{x:.004,y:.902,z:.122},pared:{...pila.mando}}
+// La ducha: de dónde sale el agua, hacia dónde mira la alcachofa y sus dos pomos.
+export const ducha={salida:{x:0,y:1.9586,z:.1166},eje:{y:-.9131,z:.4078},vel:2.6,pomos:[-.078,.078],altura:1.14,jabon:{x:.285,y:1.0395,z:.052}}
 
 // Los grifos. En el lavabo, un monobloque con los dos mandos en uve y el caño
 // corto (foto 76); en Levante, un monomando (122); en las pilas, uno de pared

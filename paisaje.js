@@ -511,6 +511,14 @@ export function crearPaisaje(ctx,salida){
    plano('grifo','fuente',(.036+.020*grifo.loza)*mana,en,1.16+.20*grifo.loza,true)
    plano('grifoLoza','chorro',.0125*grifo.loza*mana,en,1.66,true)
   }
+  // La lluvia de una cabina (ducha.js): clara sobre el plato, sorda sobre el pelo.
+  const lluvia=estado.ducha
+  if(lluvia?.caudal){
+   const cae=lluvia.caudal*cercania(distancia(lluvia.x,lluvia.z),1.1,10),en=.86*lado(lluvia.x-x,lluvia.z-z,1.1)
+   plano('ducha','fuente',(.026+.024*lluvia.plato)*cae,en,1.38,true)
+   plano('duchaPlato','chorro',(.010+.030*lluvia.plato)*cae,en,1.16,true)
+   plano('duchaPelo','vaso',.030*lluvia.cuerpo*cae,en,1.24,true)
+  }
   if(nada){
    plano('nadoI','vaso',.0174,-.511,.681)
    plano('nadoD','vaso',.0168,.545,.791)

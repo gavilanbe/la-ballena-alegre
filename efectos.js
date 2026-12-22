@@ -1,10 +1,12 @@
-import {cantar} from './vocales.js'
+import {cantar,tararear} from './vocales.js'
+import {cancion} from './remojo.js'
+import {escala} from './melodia.js'
 import {cota} from './relieve.js'
 // La Ballena Alegre · objetos, movimiento y pequeños motivos de Anahí.
 // Cada contacto combina resonancias, aire y granos en un búfer estéreo.
 // No hay muestras importadas, temporizadores de JS ni trabajo por muestra
 // en el hilo de audio. La caché conserva sólo las variaciones usadas.
-const {sin,PI,min,max,abs,exp,sqrt,tan}=Math
+const {sin,PI,min,max,abs,exp,sqrt,tan,round}=Math
 const SR=24000,TAB=8192,onda=new Float32Array(TAB+1)
 for(let i=0;i<=TAB;i++)onda[i]=sin(2*PI*i/TAB)
 const sat=x=>min(1,max(0,x)),nota=n=>440*2**((n-69)/12)
@@ -22,6 +24,7 @@ const segundos={
  pulsador:.31,brota:.66,junta:1.12,sorbo:.41,alivio:.78,sacudir:.62,cierre:.86,secar:.40,goteo:.52,
  llave:.44,llaveCierra:.40,mana:.72,mojar:.84,vuelca:.36,perla:.21,pastilla:.27,posa:.27,frota:.38,aclara:.92,traga:1.72,
  inspira:.42,soplo:1.0,suelta:.24,plop:.21,guapa:.58,
+ tuberia:.46,rocia:.92,fria:.46,gusto:.74,chapotea:.52,estira:.34,plas:.22,escurre:1.15,sacudon:1.06,canta:3.25,resbala:.40,toque:.36,caza:.62,
  placa:.17,chapa:.42,broche:.41,cremallera:.72,plegar:.64,cuerda:.88,llaves:.84,climb:.39,spring:.57,swing:.92
 }
 const materiales=['asfalto','placa','madera','tierra','pinaza','arena','agua','metal']
@@ -32,6 +35,7 @@ const impacto={pizza:.203,mojado:.192,chancla:.177,cima:.121,aliento:.097,mochil
  pulsador:.112,brota:.150,junta:.128,sorbo:.166,alivio:.084,sacudir:.132,cierre:.146,secar:.086,goteo:.094,
  llave:.100,llaveCierra:.104,mana:.146,mojar:.118,vuelca:.108,perla:.118,pastilla:.112,posa:.120,frota:.104,aclara:.120,traga:.132,
  inspira:.080,soplo:.104,suelta:.122,plop:.128,guapa:.066,
+ tuberia:.104,rocia:.150,fria:.094,gusto:.082,chapotea:.128,estira:.086,plas:.146,escurre:.122,sacudon:.142,canta:.128,resbala:.104,toque:.112,caza:.120,
  vozAnahi:.136,vozMar:.13,vozNoa:.164,vozJan:.141,vozVecino:.134,step:.16,land:.303,skid:.258,climb:.157,stroke:.266,spring:.257,swing:.257,placa:.085,chapa:.15,sail:.261,tap:.259,ding:.273,fold:.26,close:.26}
 export function sintetiza(ctx,id,variante,suelo,pie){
  const n=Math.ceil(segundos[id]*SR)
@@ -159,6 +163,11 @@ export function sintetiza(ctx,id,variante,suelo,pie){
   aire(t,1060,3620,d,v,p,.76,.19*d,3.3,18)
   aire(t+d*.27,2710,965,d*.72,.71*v,-p,1.13,d*.29,4)
   granos(t+.063*d,d*.92,14,2820,.57*v,p)
+ }
+ // La voz de Anahí metida en otro sonido, más floja; `trino` la hace temblar.
+ function deja(notas,g,trino=0){
+  const l=new Float32Array(n),d=new Float32Array(n);cantar('vozAnahi',0,l,d,SR,notas)
+  for(let i=0;i<n;i++){const v=l[i]*g*(trino?.5+.5*sin(2*PI*trino*i/SR):1);L[i]+=v;R[i]+=v}
  }
  function tela(t,d,v,p=0){
   aire(t,430,1680,d,v,p,.72,.26*d,3.7,12)
@@ -367,6 +376,54 @@ export function sintetiza(ctx,id,variante,suelo,pie){
   burbuja(.002,420,.32,0,.101);burbuja(.052,742,.15,.05,.071);aire(.001,1690,3080,.104,.13,0,1.4,.011,4);break
  case 'plop':
   aire(.001,4080,2190,.022,.52,0,1.1,.0008,6);burbuja(.002,1240,.40,0,.051);gotas(.022,.120,7,2560,.09,.4);break
+ // Ducharse. Los contactos van con remojo.js y la lluvia es un bucle de paisaje.js.
+ case 'tuberia':
+  // El agua sube por la pared: un golpe en el codo y el tubo que silba.
+  golpe(.001,214,.62,-.06,.8);metal(.004,612,.20,.21,.08);aire(.030,420,1890,.36,.34,.03,2.4,.10,1.7,21);aire(.05,240,610,.31,.29,-.04,2.1,.09,1.8,14);break
+ case 'rocia':
+  aire(.001,1290,700,.052,.44,.04,1.7,.004,5);aire(.070,1500,2300,.061,.40,-.05,1.5,.007,4.6)
+  aire(.128,1700,2720,.76,.40,.02,.9,.030,1.8,15);aire(.150,3300,4300,.72,.15,-.09,.8,.050,1.9,11);aire(.330,830,610,.56,.26,.05,1.2,.05,1.9,8)
+  gotas(.13,.70,26,1290,.10,.46);granos(.33,.5,22,2480,.11);break
+ case 'fria':
+  // Coge aire de golpe y se le escapa un «¡ay!».
+  aire(.001,1040,2980,.112,.52,0,1.5,.050,2.6);deja([[.106,.092,1,1,6,11],[.176,.196,1,3,11,5]],.62);break
+ case 'gusto':
+  cantar('vozAnahi',0,L,R,SR,[[.010,.225,0,1,-1,4],[.202,.430,1,4,4,-3]]);aire(.060,1530,720,.60,.24,0,1.3,.09,2.7);break
+ case 'chapotea':
+  for(const [h,g,p] of [[.002,.72,-.12],[.232,1,.10]]){aire(h,720,1910,.19,.60*g,p,.8,.009,4.8);tono(h,284,82,.13,.46*g,p,.006,6,4);gotas(h+.02,.15,9,820,.24*g,.4);granos(h+.02,.11,9,2600,.14*g,p)};break
+ case 'estira':
+  // La goma de las gafas roza el pelo mojado mientras se tensa.
+  tono(.004,196,342,.29,.34,.05,.05,1.6,1,.018,31);tono(.006,393,684,.27,.12,-.05,.05,1.7,1,.018,31);aire(.004,880,2060,.29,.25,.04,2.2,.09,1.7,44);break
+ case 'plas':
+  aire(.001,2850,900,.036,.95,.03,1.1,.0007,6);tono(.001,512,176,.085,.80,0,.0012,6,4);tono(.004,1240,760,.046,.24,-.06,.001,7);aire(.012,640,260,.09,.42,-.03,1.5,.003,5);gotas(.03,.10,6,1900,.10,.4);break
+ case 'escurre':
+  // Se cierra el paso: la lluvia se deshilacha y quedan las últimas gotas.
+  aire(.001,2700,980,.40,.36,.02,1,.004,2.9,16);gotas(.05,.46,15,1160,.20,.42)
+  for(const [h,f,g] of [[.52,980,.30],[.68,1260,.22],[.86,870,.24],[1.02,1180,.13]]){burbuja(h,f,g,r(-.2,.2),.060);aire(h,2900,1300,.026,.10*g,0,1.2,.001,6)}
+  break
+ case 'sacudon':
+  // Como un perro: la cabeza bate quince veces por segundo.
+  for(let i=0;i<14;i++){const u=i/13,h=.010+.0658*i,g=sin(PI*(.12+.80*u)),p=i%2?.26:-.26;aire(h,540+240*g,1500+700*g,.062,.62*g,p,.9,.018,3.6);tela(h+.006,.056,.20*g,-p)}
+  gotas(.06,.80,30,1720,.15,.62);granos(.12,.84,40,3080,.13)
+  deja([[.03,.40,0,0,-5,-2],[.38,.46,0,0,-2,-7]],.24,15.2);break
+ case 'canta':{
+  // La llamada de la torre a la-la-la; el azulejo la devuelve por todas partes.
+  const c=cancion({verso:variante+1}),seca=new Float32Array(n),nada=new Float32Array(n)
+  tararear('vozAnahi',c.notas.map(q=>({t:q.t-.40,d:q.d,midi:escala[q.g]})),seca,nada,SR)
+  for(const [ms,g,p] of [[29.7,.70,-.5],[37.1,.68,.5],[41.3,.66,-.2],[47.9,.64,.3]]){
+   const d=round(ms*SR/1000),y=new Float32Array(n);let bajo=0
+   for(let i=0;i<n;i++){bajo+=.42*((i>=d?y[i-d]:0)-bajo);y[i]=seca[i]+g*bajo;const v=.085*(y[i]-seca[i]);L[i]+=v*(1-p);R[i]+=v*(1+p)}
+  }
+  for(let i=0;i<n;i++){L[i]+=seca[i];R[i]+=seca[i]}
+  break
+ }
+ case 'resbala':
+  tono(.001,620,1720,.150,.30,.05,.010,3,1,.012,42);aire(.001,900,2900,.24,.34,.04,1.5,.045,3);deja([[.120,.196,4,0,5,11]],.34);break
+ case 'toque':
+  aire(.001,1500,520,.050,.70,.10,1.2,.0012,5);golpe(.001,322,.40,.10,.5);burbuja(.012,520,.30,.06,.06);aire(.05,1100,2500,.18,.18,-.05,1.6,.05,3);deja([[.050,.130,0,3,8,12]],.36);break
+ case 'caza':
+  aire(.001,1330,430,.085,.85,-.03,1.1,.0014,5);golpe(.002,248,.58,0,.8);burbuja(.018,382,.34,.05,.08);granos(.01,.12,12,2900,.14)
+  deja([[.170,.135,2,1,0,4],[.292,.260,1,2,5,0]],.42);break
  case 'guapa':
   cantar('vozAnahi',0,L,R,SR,[[.004,.148,4,4,-2,-1],[.206,.286,4,2,2,6]]);break
  case 'carrete':
@@ -959,7 +1016,8 @@ export function crearEfectos(ctx,salida,enJuego=false,voces=salida){
   const {step,speed=0,land=0,skid=0,grounded=true,action,swim,swimPhase=0,banador=false}=s
   const planeo=action==='glide'&&!swim
   if(antes.tipo&&antes.tipo!==s.tipo){
-   for(const v of activos)if(largos.has(v.id)&&(v.id===antes.tipo||v.id==='poolslide'&&antes.tipo==='slide'||v.id==='poste'&&antes.tipo==='ride'))fundir(v,ahora)
+   for(const v of activos)if(v.id==='canta')fundir(v,ahora)
+   else if(largos.has(v.id)&&(v.id===antes.tipo||v.id==='poolslide'&&antes.tipo==='slide'||v.id==='poste'&&antes.tipo==='ride'))fundir(v,ahora)
   }
   if(planeo!==vuelo){
    vuelo=planeo

@@ -83,6 +83,29 @@ export function planoLavado(q,aspecto,quieto){
  plano.fov=2*atan(max(toma[6],toma[7]/aspecto)/2/plano.largo)/rad
  return plano
 }
+// Ducharse: primero por encima del hombro, a la mano que prueba el agua; luego de
+// frente desde la puerta, un paso más cerca cuando canta y otra vez atrás.
+const duchas={
+ prueba:[.43,1.48,1.30, -.05,1.09,.27, 1.24,.96],
+ frente:[.38,1.17,1.52, .055,1.115,.42, 1.56,.96],
+ canta:[.36,1.02,1.45, .07,1.18,.46, 1.36,.92],
+ cierra:[.42,1.45,1.40, -.01,1.07,.28, 1.38,.96]
+}
+export function planoRemojo(q,aspecto,quieto){
+ const {o,h,t}=q,s=sin(o.a),c=cos(o.a)
+ const entra=quieto?+(t>h.entra):tramo(t,h.entra-.10,h.gozo+.15),vuelve=quieto?+(t>h.vuelve):tramo(t,h.vuelve-.05,h.deja)
+ const posa=quieto?+(t>h.corta+.3):tramo(t,h.corta+.04,h.sacude+.26),canta=quieto?+(q.canta>.5):q.canta
+ for(let i=0;i<8;i++)toma[i]=mezcla(mezcla(mezcla(mezcla(duchas.prueba[i],duchas.frente[i],entra),duchas.canta[i],canta),duchas.cierra[i],vuelve),duchas.frente[i],posa)
+ // En las cabinas estrechas la lente no pasa del azulejo.
+ const x=min(toma[0],o.ancho/2-.135)-toma[3],y=toma[1]-toma[4],z=toma[2]-toma[5]
+ plano.x=o.pared.x+toma[3]*c-toma[5]*s;plano.y=o.base+toma[4];plano.z=o.pared.z+toma[3]*s+toma[5]*c
+ plano.rumbo=Math.atan2(-(x*c-z*s),-(x*s+z*c));plano.alto=Math.atan2(y,hypot(x,z));plano.largo=hypot(x,y,z)
+ plano.fov=2*atan(max(toma[6],toma[7]/aspecto)/2/plano.largo)/rad
+ return plano
+}
+// Si una puerta deja la cámara más cerca de lo previsto, la lente se abre lo justo
+// para que quepa lo mismo.
+export const abrirLente=(v,largo)=>largo>v.largo-.02?v.fov:min(86,2*atan(Math.tan(v.fov*rad/2)*v.largo/max(.5,largo))/rad)
 // Se decide el lado una vez al abrir la conversación. Mantener el eje
 // entre turnos evita que los personajes se intercambien al contestar.
 export function planoDos(p,b,yaw,aspecto,historia,ladoAnterior){

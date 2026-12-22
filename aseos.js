@@ -2,7 +2,7 @@ import {materiaAseos,salas,cenefa,cenefa2,hilada,AZULEJO,TERRAZO,ROTULO,LOZA,CRO
 import {pintarPlacas} from './ceramica.js'
 import {espejosDeAseo} from './espejos.js'
 import {loza,lavabo as L1,pila as P1} from './porcelana.js'
-import {griferia,bocas,agarres} from './griferia.js'
+import {griferia,bocas,agarres,ducha as D} from './griferia.js'
 import {torno,tubo,cajon,unir,poner,geometria} from './formas.js'
 import {tapaVista} from './entradas.js'
 import {escalonar} from './detalle.js'
@@ -144,11 +144,14 @@ export function crearAseos(scene) {
     mono:hornearMando([[grifos.palanca,plata,CROMO]]),
     pared:hornearMando([[grifos.lenteja,plata,CROMO],[grifos.puntoPila,'#2f74b5',PINTURA]]),
     bola:hornearMando([[piezas.globo,'#fffdf6',LOZA],[piezas.boquilla,plata,CROMO]]),
-    jabon:hornearMando([[pastilla(),'#a9bd72',LOZA]])
+    jabon:hornearMando([[pastilla(),'#a9bd72',LOZA]]),
+    azul:hornearMando([[grifos.pomoDucha,plata,CROMO],[tapaPomo(),'#2f74b5',PINTURA]]),
+    rojo:hornearMando([[grifos.pomoDucha,plata,CROMO],[tapaPomo(),'#c23b2c',PINTURA]]),
+    rosa:hornearMando([[pastilla(.070,.024,.044),'#f0b9b4',PINTURA]])
   }
+  function tapaPomo(){return unir([torno([[.0145,0],[.013,.0014],[0,.0018]],14),poner(0,.0375,0)])}
   // Pastilla gastada por el uso, con la marca hundida.
   function pastilla(w=.078,h=.027,d=.047){return unir(cajon(w,h,d,.0115,3),[cajon(w*.56,.003,d*.42,.0012,1),poner(0,h/2-.0008,0),.84])}
-  const jabonPila=pastilla(.070,.024,.044)
   function mando(tipo,x,z,M){
     const u=ox+x*cos(angle)-z*sin(angle),v=oz+z*cos(angle)+x*sin(angle)
     const m=poner(u,0,v,0,-angle).multiply(M),l=mandos[tipo]??=[]
@@ -227,8 +230,7 @@ export function crearAseos(scene) {
   const bowl=new T.LatheGeometry([new T.Vector2(.208,-.5),new T.Vector2(.325,-.41),new T.Vector2(.428,-.22),new T.Vector2(.491,.26),new T.Vector2(.492,.5)],18)
   const pon=(g,x,y,z,c,mat=LOZA,sx=1)=>add(g,x,y,z,sx,1,1,c,mat)
   const caliente=unir([grifos.pomo,grifos.mandos.caliente]),rojo=unir([grifos.punto,grifos.mandos.caliente])
-  const floron=unir([grifos.lenteja,grifos.mandos.floron]),pomos=unir(...[-1,1].map(s=>[grifos.pomoDucha,poner(s*.078,1.14,.018,pi/2)]))
-  const colores=[-1,1].map(s=>unir([torno([[.0145,0],[.013,.0014],[0,.0018]],14),poner(s*.078,1.14,.0555,pi/2)]))
+  const floron=unir([grifos.lenteja,grifos.mandos.floron])
   // Sifón de botella con su codo, y el latiguillo con la llave de escuadra.
   const botella=unir(torno([[.0235,.605],[.0235,.578],[.0175,.576],[.0175,.470],[.0285,.466],[.0300,.455],[.0285,.448],[.0275,.362],[.0300,.356],[.0300,.340],[.0220,.330],[0,.329]].reverse(),14),
     tubo([[0,.418,.0],[0,.418,-.12],[0,.418,-.238]],[.0170,.0170],{tramos:2,lados:10}),[torno([[.034,0],[.033,.006],[.020,.013],[.018,.020]],14),poner(0,.418,-.247,pi/2)])
@@ -362,16 +364,15 @@ export function crearAseos(scene) {
   const gancho=unir([cajon(.052,.052,.007,.002,1),poner(0,0,.0035)],tubo([[0,-.008,.006],[0,-.012,.030],[0,-.002,.048],[0,.014,.052]],[.0055,.0055,.0045],{tramos:8,lados:8}))
   function shower(w,d){
     const f=.068,plato=Math.min(d-.30,.98),z1=f+plato
-    cabinas.push({...punto(0,.558),ancho:w,fondo:d,pared:punto(0,f),ducha:punto(0,.211),n:cabinas.length})
+    cabinas.push({...punto(0,.558),ancho:w,fondo:d,pared:punto(0,f),ducha:punto(0,.211),plato,
+      azul:mando('azul',0,f,poner(D.pomos[1],D.altura,.018,pi/2)),rojo:mando('rojo',0,f,poner(D.pomos[0],D.altura,.018,pi/2)),jabon:mando('rosa',0,f,poner(D.jabon.x,D.jabon.y,D.jabon.z)),n:cabinas.length})
     b(0,.019,f+plato/2,w-.087,.038,plato,'#8db4ab',AZULEJO)
     b(0,.046,z1+.028,w-.087,.092,.056,'#f1ecdd',AZULEJO)
     tub(0,.0395,f+.46,.105,.005,'#aab2b2',.105,0,CROMO)
     for(let i=0;i<8;i++){const a=i*pi/4;tub(.030*cos(a),.0428,f+.46+.030*sin(a),.012,.0016,'#23282a')}
-    pon(grifos.alcachofa,0,0,f,plata,CROMO);pon(grifos.florones,0,0,f,plata,CROMO);pon(pomos,0,0,f,plata,CROMO)
-    pon(colores[0],0,0,f,'#c23b2c',PINTURA);pon(colores[1],0,0,f,'#2f74b5',PINTURA)
+    pon(grifos.alcachofa,0,0,f,plata,CROMO);pon(grifos.florones,0,0,f,plata,CROMO)
     // Jabonera de rejilla con la pastilla.
     b(.29,1.02,f+.052,.115,.006,.085,plata,CROMO);for(const k of [-1,1])b(.29+k*.055,1.034,f+.052,.005,.030,.085,plata,CROMO);b(.29,1.034,f+.094,.115,.005,.004,plata,CROMO)
-    add(jabonPila,.285,1.038,f+.052,1,1,1,'#f0b9b4',PINTURA)
     if(d>2.2){
       add(biombo,-w/2+.043,.0,z1+.010,1,1,1,'#b9beae',TERRAZO)
       wall(-w/2+.043+.235,z1+.028,.47,.040,0,1.86)
@@ -1081,7 +1082,12 @@ export function crearAseos(scene) {
   function girar(o,k){
     colocar(o.mando,puesto.multiplyMatrices(o.mando.m,o.mando.tipo==='mono'?giro.makeRotationX(-.44*k):giro.makeRotationY(-(o.pila?2.3:1.95)*k)))
   }
+  // Los dos pomos de una ducha.
+  function abrir(o,azul,rojo){
+    colocar(o.azul,puesto.multiplyMatrices(o.azul.m,giro.makeRotationY(-2.1*azul)))
+    colocar(o.rojo,puesto.multiplyMatrices(o.rojo.m,giro.makeRotationY(-2.1*rojo)))
+  }
   // Vuelca la jabonera: a 2,3 radianes la boquilla mira a la mano.
   const volcar=(bola,ang)=>colocar(bola,puesto.multiplyMatrices(bola.m,giro.makeRotationX(ang)))
-  return {walls,update,duchas,mojar,lavabos,maquinas,placas,espejos,cabinas,pilas,inodoros,girar,volcar,colocar,lluvia,streams,material}
+  return {walls,update,duchas,mojar,lavabos,maquinas,placas,espejos,cabinas,pilas,inodoros,girar,abrir,volcar,colocar,lluvia,streams,material}
 }
