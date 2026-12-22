@@ -338,7 +338,43 @@ function bandeja(){servido(()=>{
  const v=grupo,g=new T.Group();v.add(g);grupo=g;g.position.set(.34,.1,.02);g.scale.setScalar(.58);llano();grupo=v
 },.9)}
 
-const modelos=[casete,'camiseta',chapa,bandera,album,mapa,'mochila','sombrero','blusa','gafas',camara,brujula,radio,pato,cometa,concha,timbre,discoSolar,sombrilla,bicicleta,pino,helado,()=>estrella(sol,0,0,0,.892),()=>{bola(mar,0,-.298,0,.64);forma(mar,0,0,0,[[-.502,.071],[.502,.071],[0,.915]])},barra,croissant,fruta,sandia,botella,zumo,galletas,bote,cubo,pelota,polo,helado,cesta,limon,()=>pizza(0),()=>pizza(1),()=>pizza(2),()=>estrella(rosa,0,0,0,.81),ensalada,gazpacho,paella,tortilla,flan,bandeja]
+function ensaimada(){servido(()=>{
+ const q=[];for(let i=0;i<=90;i++){const a=i*.215,r=.06+.0445*a;q.push([r*cos(a),.16+.2*(1-i/90),r*sin(a)])}
+ tubo(0xd98b38,.135,...q)
+ for(let i=0;i<150;i++){const a=i*.128,r=.06+.0445*a;if(r>.9)break;bola(i%5?blanco:0xf7e2bd,r*cos(a),.268+.2*(1-a/19.3),r*sin(a),.085,.035,.075).rotation.y=-a}
+})}
+function platanos(){
+ for(let i=-1;i<=1;i++){
+  const c=new T.CatmullRomCurve3(Array.from({length:7},(_,k)=>{const s=k/6;return new T.Vector3(-.42+.92*sin(s*PI*.8)*(1-.32*i)+.1*i,.76-1.5*s*(1+.05*i),.12*i+.16*sin(s*PI))}))
+  const g=new T.TubeGeometry(c,40,.215,6),q=g.attributes.position,e=new T.Vector3(),v=new T.Vector3()
+  for(let n=0;n<q.count;n++){const s=Math.floor(n/7)/40;c.getPointAt(Math.min(1,s),e);v.fromBufferAttribute(q,n).sub(e).multiplyScalar(Math.min(1,.34+s*3.2)*Math.min(1,.28+(1-s)*4.4)).add(e);q.setXYZ(n,v.x,v.y,v.z)}
+  g.computeVertexNormals();pieza(i?0xffc61c:sol,g,0,0,0);const f=c.getPointAt(1);bola(0x5a4a1c,f.x,f.y,f.z,.075,.06,.075)
+ }
+ caja(0x9a9a34,-.44,.84,.02,.22,.3,.24,.07,.1)
+}
+function limonada(){
+ torno(0xcfe85a,[[0,-.98],[.36,-.98],[.42,-.92],[.42,.05],[.37,.28],[.17,.6],[.15,.8],[0,.8]])
+ pieza(sol,new T.CylinderGeometry(.19,.19,.18,30),0,.88,0)
+ pieza(sol,new T.CylinderGeometry(.432,.432,.62,40),0,-.4,0);disco(blanco,0,-.4,.42,.24,.06);disco(0x9ac93b,0,-.4,.45,.21,.05);disco(0xf2f7b0,0,-.4,.47,.165,.05)
+ for(let i=0;i<4;i++)caja(0x9ac93b,0,-.4,.5,.33,.022,.02,.008,i*PI/4)
+}
+function patatas(){
+ const o=new T.PlaneGeometry(1.42,1.76,18,18),p=o.attributes.position
+ for(let i=0;i<p.count;i++){const x=p.getX(i)/.71,y=p.getY(i)/.88;p.setZ(i,.34*Math.pow(Math.max(0,(1-x**4)*(1-y**4)),.6));p.setX(i,p.getX(i)*(1-.06*(1-y*y)))}
+ o.computeVertexNormals();pieza(sol,o,0,0,0)
+ for(const s of [-1,1])caja(rojo,0,s*.89,0,1.4,.13,.05,.02)
+ forma(rojo,0,0,.3,[[-.6,-.74],[-.6,-.16],[0,.02],[.6,-.16],[.6,-.74]],.02,.03)
+ for(const [x,y,g] of [[-.27,-.3,.4],[.27,-.32,-.5],[0,-.52,.1]])bola(0xffd766,x,y,.4,.27,.17,.05,g)
+ caja(blanco,0,.4,.33,.9,.26,.06,.05,.07);caja(rojo,0,.4,.36,.7,.08,.05,.03,.07)
+}
+function rosco(){for(let i=0;i<8;i++)pieza(i%2?blanco:mar,new T.TorusGeometry(.65,.29,18,14,PI/4),0,0,0,i*PI/4);bola(oro,0,.94,.1,.07,.09,.07)}
+function tarrina(){
+ torno(0xff8fb0,[[0,-.62],[.55,-.62],[.72,.3],[0,.3]])
+ for(let i=0;i<9;i++){const a=(i-4)*.36,m=caja(blanco,.655*sin(a),-.16,.655*cos(a),.12,.8,.03,.012);m.rotation.y=a;m.rotation.x=0}
+ pieza(0xe0446f,new T.CylinderGeometry(.77,.77,.13,44),0,.33,0)
+ bola(rosa,-.2,.52,0,.42,.36,.4);bola(crema,.26,.52,.05,.38,.34,.38);bola(rojo,.02,.87,.05,.13);caja(oro,.5,.75,-.05,.13,.7,.05,.05,-.45)
+}
+const modelos=[casete,'camiseta',chapa,bandera,album,mapa,'mochila','sombrero','blusa','gafas',camara,brujula,radio,pato,cometa,concha,timbre,discoSolar,sombrilla,bicicleta,pino,helado,()=>estrella(sol,0,0,0,.892),()=>{bola(mar,0,-.298,0,.64);forma(mar,0,0,0,[[-.502,.071],[.502,.071],[0,.915]])},barra,croissant,fruta,sandia,botella,zumo,galletas,bote,cubo,pelota,polo,helado,cesta,limon,()=>pizza(0),()=>pizza(1),()=>pizza(2),()=>estrella(rosa,0,0,0,.81),ensalada,gazpacho,paella,tortilla,flan,bandeja,ensaimada,platanos,limonada,patatas,rosco,tarrina]
 window.hornear=i=>{
  if(typeof modelos[i]==='string')return prenda(modelos[i])
  grupo=new T.Group();escena.add(grupo);modelos[i]()

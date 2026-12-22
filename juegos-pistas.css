@@ -66,3 +66,24 @@
  #partido input{height:38px}
  #pulsoPista{height:26px}#pulsoPista i{height:36px}
 }
+
+/* Ping-pong: el marcador de cartones que se pasan, y un solo botón */
+#pong{position:fixed;inset:0;z-index:6;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:max(20px,env(safe-area-inset-top)) 24px max(26px,env(safe-area-inset-bottom));touch-action:none;user-select:none;-webkit-user-select:none}
+#pong[hidden]{display:none}
+.tanteoPong{position:relative;display:flex;align-items:center;gap:8px;height:66px;padding:0 20px;border:5px solid var(--amarillo);border-radius:12px;background:var(--marino) padding-box;color:#fff;font:900 21px/1 Rotulo,sans-serif;box-shadow:0 3px 0 var(--canto),0 9px 18px #0a1a2b57}
+.tanteoPong b{display:grid;place-items:center;width:54px;height:58px;margin:10px 0 -6px;border-radius:5px;background:linear-gradient(#fdfcf5 0 49%,#c9c4b1 49% 51%,#f1ecdb 51%);color:var(--rojo);font-size:42px;box-shadow:0 4px 0 #b8b39f,0 8px 10px #0005;font-variant-numeric:tabular-nums}
+.tanteoPong b.suyo{color:var(--azul)}
+.tanteoPong span{min-width:62px;text-align:center}
+.tanteoPong em{position:absolute;bottom:-17px;left:42px;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffa32b 45%);box-shadow:0 2px 3px #0006;transition:left .3s}
+.tanteoPong em.suyo{left:calc(100% - 57px)}
+#pongGrito{align-self:start;margin-top:5vh;font:900 clamp(34px,6.4vw,66px)/1 Rotulo,sans-serif;color:#fff;rotate:-3deg;text-align:center;-webkit-text-stroke:10px var(--marino);paint-order:stroke fill;pointer-events:none}
+#pongGrito.mio{color:var(--amarillo)}
+.mandoPong{justify-self:end;display:flex;align-items:center;gap:16px;min-height:66px}
+.apuntaPong{display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:9px;background:#0b1e47d9;color:#fff;font:700 16px/1 Letra,sans-serif}
+#golpePong{--chapa:var(--azul);display:flex;align-items:center;gap:12px;min-width:196px;min-height:66px;padding:0 18px 2px 14px;border-radius:9px;background:var(--azul);color:#fff;font:900 25px/1 Rotulo,sans-serif;box-shadow:inset 0 2px 0 #ffffff40,inset 0 -4px 0 #0f2f6b,0 0 0 4px var(--amarillo),0 7px 0 var(--canto)}
+#golpePong>i{width:34px;color:var(--amarillo)}#golpePong:active{translate:0 3px}#golpePong.espera{visibility:hidden}
+#pong.fin .apuntaPong{display:none}
+.mobile #pong kbd{display:none}
+.mobile .apuntaPong{display:none}
+@media(orientation:portrait){.mandoPong{justify-self:center}.tanteoPong{justify-self:end;margin-right:-10px;gap:5px;padding:0 10px;font-size:19px}.tanteoPong span{min-width:56px}.tanteoPong em{left:28px}.tanteoPong em.suyo{left:calc(100% - 43px)}}
+@media(max-height:520px){#pong{padding-block:10px 12px}.tanteoPong{height:48px;border-width:4px}.tanteoPong b{height:42px;font-size:30px;width:42px}#golpePong{min-height:52px}#pongGrito{margin-top:1vh}}

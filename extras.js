@@ -885,6 +885,13 @@ export function crearExtra(i=0,cocina=false){
       az=mix(az,-.091+.331*paddle,water);
       ex=mix(ex,-.123-1.383*recovery,water);
       ez=mix(ez,-.604*recovery,water);
+      const juega=state.pala;
+      if(juega){
+        // La pala en la derecha; la otra mano equilibra.
+        const {carga:k,gesto:q,rev}=juega,d=rev?-1:1;
+        if(s<0){ax=-.82-.08*k-.42*q;ay=d*(-.62*k+.72*q)-(rev?.5*(1-q):0);az=(rev?.02:.34)+(rev?.05:.5)*k;ex=-1.02+.25*k+.3*q;ez=0;wx=0;wz=0}
+        else{ax=-.62;az=.42+.2*k;ex=-1.05}
+      }
       arm.rotation.set(ax,ay,s*az,'YZX');
       elbow.rotation.set(ex,0,s*ez,'ZXY');
       hand.rotation.set(wx-.404*water,wy,s*wz);
@@ -911,5 +918,5 @@ export function crearExtra(i=0,cocina=false){
   }
   update(0,0);
   initialized=false;
-  return {root,update,tipo,altura:tall*(1.158+(perfil.pierna-1)*(A+B)+.377*(perfil.tronco-1))};
+  return {root,update,tipo,manos:limbs.map(l=>l.hand),altura:tall*(1.158+(perfil.pierna-1)*(A+B)+.377*(perfil.tronco-1))};
 }

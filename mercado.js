@@ -90,10 +90,10 @@ export function equiparMercado({box,cyl,obj,block,frame,hit,quad,beam,canvas,gla
       const n=(tipo===1?[7,8,6,5][(i+j)%4]:tipo===0?[0,1,4,10,2,15,12,13][(j+4*(i%2)+(s<0?2:0))%8]:[3,12,9,13,11,14][(i+j)%6])
       const cx=w*((j+.5)/m-.5),l=w/m
       for(let k=0;k<7;k++){
-       if(rand()<.052)continue
+       if(rand()<.052||tipo===0&&s>0&&i===2&&j===1)continue
        envase(cx+l*(k-3)/7.4,y+.031,r-s*(.136+rand()*.044),n,tipo===1&&n!==5||n===3,f,.327+rand()*.035,.197)
       }
-      placa(cx,y,r+s*.016,.169,.066,n===0?'1,20':n===1?'1,45':n===7?'0,50':n===8?'0,95':'1,10',f,'#fff5cd','#302e24')
+      if(!(tipo===0&&s>0&&i===2&&j===1))placa(cx,y,r+s*.016,.169,.066,n===0?'1,20':n===1?'1,45':n===7?'0,50':n===8?'0,95':'1,10',f,'#fff5cd','#302e24')
      }
     }
    }
@@ -214,13 +214,23 @@ export function equiparMercado({box,cyl,obj,block,frame,hit,quad,beam,canvas,gla
   box(x0,.92,z,7.18,.065,.096,blanco)
   for(let i=0;i<4;i++){
    const x=x0+(i-1.5)*1.78
-   placa(x,.685,z+s*.05,1.697,.384,['POLOS','HELADOS','GELATS','CORNETES'][i],s===1?0:p,i%2?'#ce4939':'#23648a')
+   placa(x,.685,z+s*.05,1.697,.384,(s>0?['AIGUA FRESCA','REFRESCOS','HELADOS','POLOS']:['AIGUA FRESCA','REFRESCOS','GELATS','CORNETES'])[i],s===1?0:p,i%2?'#ce4939':'#23648a')
   }
+ }
+ // La mitad de poniente va destapada y llena de botellas en hilera, como en la foto de la web.
+ box(x0-1.79,.70,z0,3.5,.04,1,0xeef6f7)
+ for(let i=0;i<27;i++)for(let k=0;k<7;k++){
+  const x=x0-3.44+i*.128,z=z0-.4+k*.128,m=Math.floor(i/5.5)
+  if(k===6&&Math.abs(x+2.72)<.86)continue
+  const [c,t]=[[0x4a1013,rojo],[0x2f8a4e,0xe8ede6],[0xbfe4ee,0xf4f7f2],[0x9fd3ea,0x2553b8],[0xf0a22e,0xf7f0d8]][m%5]
+  cyl(x,.80,z,.052,.19,c);obj('bulb',x,.895,z,.104,.09,.104,c);cyl(x,.95,z,.018,.06,c);cyl(x,.985,z,.023,.024,t)
  }
  for(let j=0;j<8;j++){
   const x=x0+(j-3.5)*.892
-  box(x,.963,z0,.848,.027,.978,0xace0e5,0,0,0,glass)
-  box(x,.997,z0+.383,.235,.039,.037,oscuro)
+  if(j<4){for(const s of [-1,1])box(x+.446,.848,z0+s*.5,.036,.2,.05,metal);precio(x,.918,z0+.582,[4,14,4,5][j]);continue}
+  // Tapas corridas hacia el lado de la despensa: el género queda a mano.
+  box(x,.985,z0-.29,.848,.02,.46,0xace0e5,0,0,0,glass)
+  box(x,1.004,z0-.10,.235,.03,.03,oscuro)
   for(let s of [-1,1]){
    box(x+s*.44,.848,z0,.036,.321,1.12,metal)
    for(let i=-2;i<=2;i++){
@@ -229,7 +239,7 @@ export function equiparMercado({box,cyl,obj,block,frame,hit,quad,beam,canvas,gla
     box(q,.864,z0+s*.224,.109,.009,.124,crema,0,0,0)
    }
   }
-  precio(x,.918,z0+.582,10+j%2)
+  precio(x,.918,z0+.582,[10,17,11,10][j-4])
  }
  hit(x0,z0,7.2,1.146,1.005)
  cartel(x0,2.38,z0,2.083,'HELADOS','Gelats i polos')

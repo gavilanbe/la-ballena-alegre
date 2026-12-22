@@ -1,6 +1,7 @@
 import {mando} from './panel.js'
 // Juegos de mesa. El rival persigue la pelota con un pequeño retraso.
-export function mesa(fut,sheet,audio,prefs,save){
+export function mesa(sheet,audio,prefs,save){
+ const fut=true
  const id=fut?'goles':'toques'
  sheet('mesa',`<h2 data-picto="${fut?'futbolin':'pingpong'}">${fut?'Futbolín':'Ping-pong'}</h2><small data-cab id="marcaMesa"></small>
  <div class="tanteo" id="tantos"></div>

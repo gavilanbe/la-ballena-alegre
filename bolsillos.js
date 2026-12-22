@@ -1,10 +1,10 @@
 import {$} from './ui.js'
 
-const objetos=['cinta','rayas','chapa','bandera','album','plano','bolsa','sombrero','blusa','gafas','camara','brujula','radio','flotador','cometa','caracola','timbre','sol','sombrilla','bici','pino','helado','estrella','gota','barra','luna','fruta','sandia','agua','zumo','galletas','cacao','cubo','pelota','polo','cono','cesta','limon','margarita','jamon','huerta','estrellaMar','ensalada','gazpacho','paella','tortilla','flan','bandeja']
+const objetos=['cinta','rayas','chapa','bandera','album','plano','bolsa','sombrero','blusa','gafas','camara','brujula','radio','flotador','cometa','caracola','timbre','sol','sombrilla','bici','pino','helado','estrella','gota','barra','luna','fruta','sandia','agua','zumo','galletas','cacao','cubo','pelota','polo','cono','cesta','limon','margarita','jamon','huerta','estrellaMar','ensalada','gazpacho','paella','tortilla','flan','bandeja','ensaimada','platanos','limonada','patatas','rosco','tarrina']
 export function figura(nombre,etiqueta='span'){
  const i=objetos.indexOf(nombre)
  if(i<0)return ''
- return `<${etiqueta} aria-hidden="true" class="recorte" style="background-position:${i%6*20}% ${Math.floor(i/6)*100/7}%"></${etiqueta}>`
+ return `<${etiqueta} aria-hidden="true" class="recorte" style="background-position:${i%6*20}% ${Math.floor(i/6)*100/8}%"></${etiqueta}>`
 }
 export function postal(n){
  if(!n||n<1||n>46)return ''

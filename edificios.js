@@ -687,7 +687,9 @@ export function crearEdificios(scene){
     windowRow(7.021,-7.1,8.258,6,pi,.45);
     label(salidaPatio,2.902,-7.353,2.897,.403,'SUPERMERCADO',lemon,0x382a1b,pi,undefined,418);
     box(4.203,2.925,7.281,3.825,.579,.133,alum);
-    label(4.203,2.925,7.356,3.748,.505,'SUPERMERCADO',blue,white,0,undefined,443);
+    label(4.203,2.925,7.356,3.748,.505,'SUPERMERCADO',0x24404c,lemon,0,undefined,443);
+    // Paño de azulejo azul a la derecha de la puerta, como en la foto de la web.
+    tiles(8.42,7.216,5.2,1.86);box(8.42,1.952,7.215,5.24,.045,.05,white);
     for(const s of [-1,1]){
       const x=4.203+s*1.976;
       box(x,2.922,7.251,.273,.614,.232,metal);
@@ -704,8 +706,8 @@ export function crearEdificios(scene){
         cyl(dx,2.353,8.314,.182,.047,c,pi/2)
       }
     }
-    label(8.343,1.865,7.236,2.834,.577,'PA DEL DIA   ·   PAN',cream,wood)
-    label(8.345,1.463,7.24,2.831,.231,'8.30 – 13.30    /    17 – 20',blue,white)
+    label(8.343,2.52,7.236,2.834,.5,'PA DEL DIA   ·   PAN',cream,wood)
+    label(8.345,2.13,7.24,2.831,.231,'8.30 – 13.30    /    17 – 20',blue,white)
     label(3.604,1.694,-7.315,.792,.937,'horario',ivoryColor,blue,pi,times,210);
     label(-.536,1.77,-7.239,.427,.498,'OPEN\nABIERTO',white,red,pi);
     for(let i=0;i<9;i++){
@@ -1217,14 +1219,22 @@ export function crearEdificios(scene){
   // Patio arbolado delante de los escaparates. Imágenes 139 y 191.
   function ping(x,z,a){
     frame(x,z,a,()=>{
-      box(0,.866,0,2.74,.073,1.526,0xd4e0ce);
+      box(0,.878,0,2.70,.05,1.486,0x55749a);
+      box(0,.904,0,2.70,.002,1.486,0x5f80a8);
       for(const s of [-1,1]){
-        box(0,.92,s*.731,2.712,.024,.052,white);
-        box(s*1.329,.92,0,.051,.021,1.52,white);
-        for(const k of [-1,1])box(s*.843,.459,k*.549,.065,1.017,.056,metal,0,0,k*.759);
+        box(0,.843,s*.755,2.76,.126,.028,white);box(s*1.366,.843,0,.028,.126,1.53,white);
+        box(0,.9055,s*.728,2.70,.002,.024,white);box(s*1.338,.9055,0,.024,.002,1.486,white);
+        for(const k of [-1,1])box(s*.80+k*.21,.46,0,.058,.86,.058,white,0,0,k*-.49);
+        for(const k of [-1,1])box(s*.80+k*.21,.46,k*.44,.058,.86,.058,white,0,0,k*-.49);
+        for(const k of [-1,1])box(s*.80+k*.395,.108,0,.07,.05,1.18,white);
+        box(s*.80,.80,0,.2,.05,1.2,white);
       }
-      box(0,.914,0,2.742,.015,.022,white);
-      box(0,1.003,0,.015,.152,1.656,teal);box(0,1.083,0,.037,.026,1.642,white);
+      box(0,.9058,0,2.70,.002,.014,white);
+      // Red de cuadros: hilos sueltos y la cinta blanca arriba.
+      for(let i=0;i<=34;i++)box(0,.99,-.80+i*1.6/34,.005,.17,.004,0x24483f);
+      for(let i=0;i<5;i++)box(0,.918+i*.035,0,.005,.004,1.6,0x24483f);
+      box(0,1.083,0,.014,.028,1.64,white);
+      for(const s of [-1,1])box(0,.985,s*.815,.03,.22,.03,0x24483f);
       hit(0,0,2.745,1.53,1.071);
     });
   }

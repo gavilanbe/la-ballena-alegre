@@ -1230,6 +1230,10 @@ export function crearPersonaje() {
       A.hy+look+(mirando?.013:.129)*hello-.24*shoot+.635*mar.aire+.239*mar.giro+.441*mar.vuelta+.141*yay*joy,
       -.025*sin(t*1.51)+.123*hello+inclinacion+A.hz+.103*yay*beat+.106*lean-.4*swimRoll-.095*sip);
     if(plancha>.001){upper.rotation.x-=.26*plancha;head.rotation.x-=1.12*plancha}
+    if(state.activa?.type==='pong'){
+      const {gesto:q=0,carga:c=0,reves:v=0}=state.activa
+      upper.rotation.y+=(1-2*v)*(-.30*c+.38*q);upper.rotation.x+=.14+.08*q
+    }
     if(bomba>.001){upper.rotation.x+=.42*bomba;head.rotation.x+=.22*bomba}
     if(colgada>.001){head.rotation.x+=(.16-head.rotation.x)*colgada;head.rotation.y*=1-.5*colgada}
     head.rotation.x+=.224*casita*(1-ventana)-.129*ventana+.151*poste+.151*llegadaBola
@@ -1669,7 +1673,13 @@ export function crearPersonaje() {
         ex=lerp(ex,-codo,objetivo);az=lerp(az,grip||poste?0:s*.041,objetivo);ez=lerp(ez,grip||poste?0:-s*.091,objetivo);
         wristZ*=1-objetivo;wristX=lerp(wristX,.12,objetivo);
       }
-      if(state.activa?.deporte){
+      if(state.activa?.type==='pong'){
+        const {gesto:q=0,carga:c=0,reves:v=0}=state.activa,d=1-2*v
+        if(s<0){
+          ax=-.80-.08*c-.46*q;ay=d*(-.60*c+.78*q)-.55*v*(1-q)
+          az=lerp(-.34-.50*c+.16*q,-.02,v);ex=-1.04+.24*c+.32*q;ez=0;wristX=0;wristZ=0
+        }else{ax=-.60;az=.40+.16*c;ex=-1.02}
+      }else if(state.activa?.deporte){
         const {gesto=0,carga=0,type}=state.activa,tenis=type==='tenis'
         if(s<0){
           ax=(tenis?-.48:-.32)+carga*.89-gesto*1.41

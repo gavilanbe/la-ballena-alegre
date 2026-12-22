@@ -72,6 +72,7 @@ import vistas from './vistas.json'
 import * as T from 'three'
 import {campo,desdeCampo,grava,calles,pista} from './pistas.js'
 import {crearPartidos} from './juegos-pistas.js'
+import {crearPong,mesasPong,sitioPong} from './pingpong.js'
 import {pesca} from './arcade.js'
 import {montarMundo,contact} from './mundo.js'
 import {vida} from './vida.js'
@@ -106,7 +107,7 @@ seguirSistema()
 movimientoSistema.addEventListener?.('change',seguirSistema)
 let guardadoLocal=true
 const save=()=>{try{localStorage.setItem(saved,JSON.stringify(prefs));guardadoLocal=true}catch{guardadoLocal=false}}
-let entrada,partidos,ponienteBar,pizzeria,lavar,manantial,caudal,grifo,ducha,remolino,camera,scene,renderer,updateWorld,life,extras,p,player,shadow,cart,audio,started=false,t=0,last=0,early=0,now=0,toastUntil=0,day=0,dusk=0,panel='',keys={},closest=here(19),selected=19,free=false,forceTarget=0,near,friend,active,auto,drag,mapUI
+let entrada,pong,partidos,ponienteBar,pizzeria,lavar,manantial,caudal,grifo,ducha,remolino,camera,scene,renderer,updateWorld,life,extras,p,player,shadow,cart,audio,started=false,t=0,last=0,early=0,now=0,toastUntil=0,day=0,dusk=0,panel='',keys={},closest=here(19),selected=19,free=false,forceTarget=0,near,friend,active,auto,drag,mapUI
 import {crearSeguimiento} from './camara.js'
 const seguimiento=crearSeguimiento()
 let pieBici=1,buscarPie=true,salidaParque=null
@@ -148,7 +149,8 @@ import {detallesVivos} from './detalles-vivos.js'
 let diario
 import {acampada,claveParcela,accesoParcela,caravanas,tiendas,accionesParcela,dentroParcela,puntoParcela} from './acampada.js'
 function gameItems(){
- for(let [x,z] of [[218.774,194.851],[219.132,190.772],[219.799,186.45],[215.571,196.581]])spot(x,z,2.9,'Ping-pong con Dani','ping',{pin:'star',prio:-.36})
+ // Se juega en las dos mesas despejadas. Desde las otras se va a la de al lado.
+ for(const [x,z,mesa] of [...mesasPong.map(m=>[m[0],m[1],m]),[219.799,186.45,mesasPong[1]],[215.571,196.581,mesasPong[0]]])spot(x,z,2.9,'Ping-pong con Dani','ping',{pin:'star',prio:-.36,mesa,pasos:()=>[sitioPong(mesa)]})
  accionesPatio(spot)
  spot(239.55,201.66,2.44,'Ver el plano de época','cotejo',{num:138,prio:-.5})
 
@@ -398,8 +400,10 @@ function volverAtras(){
  else if(vieneDelMenu&&panel!=='menu')abrirMenu(vieneDelMenu)
  else close()
 }
+// Quién lleva el juego de cada acción con cámara y mandos propios.
+const motorDe=a=>a.type==='pong'?pong:a.type==='lineal'||a.type==='cobro'?mercado.mostrador:partidos
 function resetActions(){
- if(active?.deporte)partidos.cerrar()
+ if(active?.deporte)motorDe(active).cerrar()
  fotoPendiente=false;photoAt=-10;pulsacionBici=null
  if(active?.type==='self'){
   servicio.terminar()
@@ -1895,11 +1899,11 @@ function elegir(){
 function rutaSuper(origen,meta){
  return camino(origen,[meta])||camino(origen,[mundoSuper(4.21,-.31),meta])
 }
-function irSuper(k,[x,z,a],pagar=false){
+function irSuper(k,[x,z,a]){
  if(!dentroSuper(p.x,p.z)||active||!ground)return
  const meta=mundoSuper(x,z),ruta=rutaSuper(p,meta)
  if(!ruta){toast('Acércate un poco más por el pasillo.',2.4);return}
- const e={type:pagar?'pagarSuper':'pasilloSuper',seccion:k,frente:a-.04,
+ const e={type:'pasilloSuper',seccion:k,frente:a-.04,
   label:k==='caja'?'Caja 2':secciones[k][0],zoom:3.15,cam:.237}
  if(!ruta.length)return ejecutar(e)
  let largo=0,prev=[p.x,p.z]
@@ -1929,7 +1933,7 @@ function act(fijado){
  if(visita&&e.historia!==visita)visita=null
  if(nuevasAcciones(e))return
  if(montada)montar(false)
- if(e.type==='super'){mercado.abrir(e.seccion);return}
+ if(e.type==='super'){irSuper(e.seccion,mercado.destino(e.seccion));return}
  if(e.type==='panelAgua'){
   sheet('panelAgua',`<h2>Antes de bañarte</h2><div class="normas">${[['ducha','Ducha'],['piscina','Bañador'],['nadar','Pequeña, a la derecha'],['tobogan','Tobogán, al fondo']].map(([p,n])=>`<span><i>${picto(p)}</i>${n}</span>`).join('')}</div><div class="row">${mando('cambiarPanel',banador?'ropa':'piscina',banador?'Ponerme la ropa':'Ponerme el bañador')}</div>`)
   $('cambiarPanel').onclick=()=>{close();vestir(!banador,true)}
@@ -1950,7 +1954,7 @@ function act(fijado){
  if(e.type==='pc'){salirMesa=dibujar(sheet,audio,prefs,save);return}
  if(e.type==='billar'){salirMesa=billar(sheet,audio,prefs,save);return}
  if(e.type==='arcade')return arcade()
- if(e.type==='fut'||e.type==='ping'){salirMesa=mesa(e.type==='fut',sheet,audio,prefs,save);return}
+ if(e.type==='fut'){salirMesa=mesa(sheet,audio,prefs,save);return}
  if(e.type==='info')return info(e.lugar??closest.id)
  if(e.type==='photo')return openCamera(1)
  if(e.type==='tower'){toast('');collect(19);openCamera(4);return}
@@ -1978,6 +1982,11 @@ function act(fijado){
  ejecutar(e)
 }
 function ejecutar(e){
+ if(e.type==='ping'){
+  keys={};drag=null;space=false;stick.x=stick.y=0;vel.set(0,0,0);orbitVel=jumpWindow=0
+  active={type:'pong',mesa:e.mesa,label:e.label,t:0,duration:Infinity,deporte:true}
+  pong.empezar(active);bearing=yaw=atan2(-cos(e.mesa[2]),-sin(e.mesa[2]));pitch=.2;now=0;toast('');return
+ }
  if(e.type==='tenis'||e.type==='petanca'){
   keys={};drag=null;space=false;stick.x=stick.y=0;vel.set(0,0,0);orbitVel=jumpWindow=0
   active={...e,t:0,duration:Infinity,deporte:true}
@@ -2003,11 +2012,8 @@ function ejecutar(e){
   return
  }
  if(e.type==='pasilloSuper'){
-  active=null;now=0;mercado.abrir(e.seccion);return
- }
- if(e.type==='pagarSuper'){
-  active={...e,t:0,pasados:0,importe:0,duration:1.824+.39*mercado.datos().cesta.length,lookAt:e.frente}
-  now=0;return
+  active=null;now=0;keys={};drag=null;space=false;stick.x=stick.y=0;vel.set(0,0,0)
+  active=mercado.llegar(e);return
  }
  if(e.type==='self'){
   active={...e};servicio.iniciar(active);now=0;return
@@ -2097,7 +2103,6 @@ function ejecutar(e){
 }
 function endAction(){
  let e=active
- if(e.type==='pagarSuper'){resetActions();mercado.terminar();return}
  if(e.type==='alManillar'){
   active=null;p.set(biciN5.x,floorAt(biciN5.x,biciN5.z),biciN5.z);yaw=bearing=rumboN5
   partida.bici=true
@@ -2163,7 +2168,7 @@ function avanzar(a,dt){
  motion.turn=atan2(sin(bearing-ob),cos(bearing-ob))/(dt||1)
  if(e.type==='bajarTrasera'&&a.resta<.49)bearing=angle(bearing,PI-ejeEscena,suave(1-a.resta/.49))
  if(!a.libre){
-  if(e.type==='pasilloSuper'||e.type==='pagarSuper'){
+  if(e.type==='pasilloSuper'){
    a.rumbo=a.resta<1.04?e.frente:bearing;a.cam=.259;a.zoom=3.04;orientar(a,dt)
   }
   else if(e.vuelveN5&&a.resta<3.8){a.rumbo=.224;a.cam=.209;a.zoom=4.25;orientar(a,dt*.63)}
@@ -2246,7 +2251,8 @@ function runAction(dt){
  if(!active)return
  let e=active
  e.t+=dt
- if(e.deporte){partidos.avanzar(dt,e);return 'idle'}
+ if(e.type==='pong'){pong.avanzar(dt,e,p,motion);return e.fiesta?'risa':'idle'}
+ if(e.deporte){motorDe(e).avanzar(dt,e);return 'idle'}
  if(e.type==='route')return avanzar(e,dt)
  if(e.type==='self'){
   const [pose,giro]=servicio.avanzar(e,dt,p,motion,bearing)
@@ -2277,7 +2283,6 @@ function runAction(dt){
   orientar(e,dt)
   return e.tComida?'ice':'idle'
  }
- if(e.type==='pagarSuper'){mercado.pasar(e);return 'idle'}
  const f=e.t/e.duration
  orientar(e,dt)
  if(e.type==='largo'){
@@ -2822,13 +2827,6 @@ function situar(dt){
  if(!started)return entrada.camara()
  extras.parks.despejar(null)
  if(mode)return photoCam(dt)
- if(active?.type==='pagarSuper'){
-  const u=prefs.quieto?0:suave(active.t/active.duration)
-  const [x,z]=mundoSuper(5.39+.22*u,.623+.433*u)
-  const [mx,mz]=mundoSuper(8.115,-.257)
-  camera.position.set(x,1.938+.146*u,z);camera.lookAt(mx,1.146,mz)
-  fov(camera.aspect<.86?Math.min(96,2*Math.atan(.52/camera.aspect)*180/PI):46);return
- }
  let ride=active?.type==='ride'||active?.type==='slide'
  const interior=dentroParcela(p.x,p.z)
  let first=(prefs.first||interior&&p.y<interior.y+2.15)&&!juntoAMar.auto&&active?.type!=='self'&&!active?.historia&&!ensayando()&&!montada&&!ride&&active?.type!=='ladder'&&active?.type!=='seat'&&active?.type!=='dance'&&!active?.trago&&!active?.lavado&&!active?.remojo&&!active?.barco
@@ -3179,7 +3177,7 @@ function inputs(){
  addEventListener('keydown',e=>{
  conTeclas=true
  if(e.ctrlKey||e.altKey||e.metaKey)return
- if(active?.deporte&&!panel){partidos.tecla(e);return}
+ if(active?.deporte&&!panel){motorDe(active).tecla(e);return}
  if(panel==='album'&&!e.repeat){
   if(e.code==='KeyM'){e.preventDefault();atlasPanel();return}
   if(/^(Digit|Numpad)[1-5]$/.test(e.code)){
@@ -3548,7 +3546,7 @@ function tick(delta,skip=false){
  if(baseMar)contactoMar.position.set(baseMar.x,baseMar.y+.017,baseMar.z)
  position(dt)
  mercado.colocar(t,dt,p,camera)
- if(active?.deporte)partidos.encuadrar(active,dt)
+ if(active?.deporte)motorDe(active).encuadrar(active,dt,player)
  if(!mode&&active?.publico){
   if(!prefs.quieto&&!skip)anticiparFila(renderer,scene,camera,active)
   verFila(camera,active,prefs.quieto,fov)
@@ -3696,6 +3694,12 @@ function entrarDesdePlano(){
   p.set(x,floorAt(x,z),z);cameraFloor.copy(p)
   yaw=bearing=tel?1.622:.036;pitch=tel?.077:.286;zoom=viewLen=3.092;now=0;proximity();return
  }
+ if(hash.has('pingpong')){
+  start(2);guide=0
+  const [x,z]=[219.9,192.93]
+  p.set(x,floorAt(x,z),z);cameraFloor.copy(p)
+  yaw=bearing=atan2(219.132-x,190.772-z);pitch=.2;zoom=viewLen=4.2;toast('');now=0;proximity();return
+ }
  if(hash.has('super')){
   start(3);guide=0
   const [x,z]=mundoSuper(4.203,camera.aspect<.82?9.116:8.52)
@@ -3803,9 +3807,11 @@ function* init(){
  yield [87,'Preparando la mochila…']
  cart=atlas();audio=crearSonido(prefs,save,refresh,false,equipo.caravanas);diario=detallesVivos(scene,audio);servicio=prepararServicio(scene,audio,()=>{resetActions();proximity()})
  partidos=crearPartidos(scene,player,camera,prefs,audio,save,()=>{resetActions();proximity()})
+ pong=crearPong({scene,player,camera,prefs,audio,save,salir:()=>{resetActions();proximity()}})
+ addEventListener('keyup',e=>pong.suelta(e))
  mercado=compras({scene,player,audio,partida,spot,sheet,close,save,toast,ir:irSuper,
   puedeAbrir:()=>!panel&&!active&&!mode&&ground&&!montada&&!carrera,
-  cobrar:punto=>irSuper('caja',punto,true),
+  camera,prefs,salir:()=>{resetActions();proximity()},
   comer:()=>ejecutar({type:'ice',pose:'ice',rumbo:bearing,label:'Tomar el polo'})})
  gameItems();prepararVerano()
  fondo=crearFondo(renderer)
@@ -3814,7 +3820,7 @@ function* init(){
  entrada.mostrar(true,DEBUG&&location.search.includes('still')?false:'espera');refresh()
  yield [94,'¡Ya se ve la torre!']
  inputs();tick(.001);entrarDesdePlano()
- if(DEBUG)window.test={agua:aguaPiscina,caudal,grifo,ducha,remolino,plano:()=>vistaFuente.peso?{largo:vistaFuente.largo,real:viewLen,peso:vistaFuente.peso}:null,abrir:{ayuda:help,ajustes:()=>opcionesBrisa.ajustar(),partida:copias,fuentes:credits,info,comparar,accionesCerca,pararRuta,torre:tocarCinta,extraJulio,julios:verJulios,final:()=>despedida(true),estudio:abrirMesaCinta,carta,vuelta:ubicacionMar,radio:abrirMusica,foto:openCamera,toma:(...a)=>equipoN5.toma(...a),ensayo:(...a)=>equipoN5.ensayo(...a),arcade,paseo:iniciarPaseo},get portada(){return entrada},encuadre:id=>encuadre(id,vistas,here(id),floorAt),bolsa,cuadro:tick,abrirMenu,cuadroMenu:(dt=1/30,n=1)=>{for(let i=0;i<n;i++)menu.fotograma(0,dt)},get menu(){return menu},mercado,rutaSuper,postalOrilla,apoyos,servicio,mar,amigas,juntoAMar,visitar,audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,runOtra:()=>usar(),opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=enAgua(p);bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
+ if(DEBUG)window.test={agua:aguaPiscina,pong,caudal,grifo,ducha,remolino,plano:()=>vistaFuente.peso?{largo:vistaFuente.largo,real:viewLen,peso:vistaFuente.peso}:null,abrir:{ayuda:help,ajustes:()=>opcionesBrisa.ajustar(),partida:copias,fuentes:credits,info,comparar,accionesCerca,pararRuta,torre:tocarCinta,extraJulio,julios:verJulios,final:()=>despedida(true),estudio:abrirMesaCinta,carta,vuelta:ubicacionMar,radio:abrirMusica,foto:openCamera,toma:(...a)=>equipoN5.toma(...a),ensayo:(...a)=>equipoN5.ensayo(...a),arcade,paseo:iniciarPaseo},get portada(){return entrada},encuadre:id=>encuadre(id,vistas,here(id),floorAt),bolsa,cuadro:tick,abrirMenu,cuadroMenu:(dt=1/30,n=1)=>{for(let i=0;i<n;i++)menu.fotograma(0,dt)},get menu(){return menu},mercado,rutaSuper,postalOrilla,apoyos,servicio,mar,amigas,juntoAMar,visitar,audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,runOtra:()=>usar(),opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=enAgua(p);bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
  if(!DEBUG||!location.search.includes('still'))requestAnimationFrame(frame)
 }
 // Dejar pintar entre lotes costosos sin añadir tiempo mínimo de espera.

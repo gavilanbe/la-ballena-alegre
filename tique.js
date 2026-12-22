@@ -12,7 +12,7 @@ async function lamina(){
  return (g,nombre,x,y,w)=>{
   e.innerHTML=figura(nombre)
   const [u,v]=e.firstChild.style.backgroundPosition.split(' ').map(parseFloat)
-  g.drawImage(im,Math.round(u/20)*lado,Math.round(v*7/100)*lado,lado,lado,x-w/2,y-w/2,w,w)
+  g.drawImage(im,Math.round(u/20)*lado,Math.round(v*8/100)*lado,lado,lado,x-w/2,y-w/2,w,w)
  }
 }
 // Se dibuja al guardar, a resolución de impresión, sin capturar la pantalla.

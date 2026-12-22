@@ -114,7 +114,7 @@ Pulsa **I** en el patio para ver el plano de los porches. La figura 60 del estud
 
 [**Hacer la compra con Anahí**](https://gavilanbe.github.io/la-ballena-alegre/#super) · [El supermercado antes y ahora](https://gavilanbe.github.io/la-ballena-alegre/supermercado.html)
 
-Usa **E** o toca el botón para entrar y comprar. **H** abre la cesta y permite ir a cada sección. Compra libremente o haz los tres recados, pasa por caja y guarda el tique ilustrado. Las fotos 148 y 149 orientan las cajas y el horario. Los precios, los recados y los pasillos sin documentar son una recreación.
+Usa **E** o toca el botón para entrar y comprar. En cada sección ves el género de verdad: tócalo (o **1**, **2**, **3**) y cae en la cesta; **E** lleva a lo siguiente de la lista. En la caja pasas cada cosa por el lector con **Espacio** y pagas con monedas, o con un billete. **H** abre la lista. El género está en `genero.js`, el estante y la caja en `compra3d.js` y se prueban con `node prueba-mercado.cjs`. Las fotos 148 y 149 orientan las cajas y el horario. Los precios, los recados y los pasillos sin documentar son una recreación.
 
 ![Anahí saluda junto a la torre del camping](portada.jpg)
 
@@ -125,6 +125,8 @@ Viladecans, julio de 2005. Anahí y Mar quieren guardar cinco sonidos del verano
 [**Jugar en el parque**](https://gavilanbe.github.io/la-ballena-alegre/#parque) · En los columpios y los muelles, mantén **Espacio** cuando el balanceo va hacia delante: la altura se gana. Con **E** saltas del columpio y un banderín guarda tu mejor marca. Los toboganes se bajan sentada, con las manos arriba o de cabeza (**E**), y también se suben por la rampa. En la bola se trepa, se mira la plaza desde arriba, se baja por el palo o te cuelgas boca abajo. **Esc** para bajar. La física vive en `juegos-parque.js` y se prueba con `node prueba-actividades.cjs`.
 
 [**Las piscinas**](https://gavilanbe.github.io/la-ballena-alegre/#piscina) · Los vasos tienen fondo y el agua es transparente. Desde el borde, mantén **Espacio** y suelta arriba para la bomba; en el aire, **Espacio** da volteretas (mal medidas, planchazo) y **E** es de cabeza. En la grande se bucea a por cinco aros antes de quedarse sin aire. El tobogán azul se baja sentada o de cabeza, la ballena hinchable se rema en la piscina de la isla y el jacuzzi burbujea. El agua está en `agua-piscina.js`, los juegos en `juegos-agua.js` y se prueban con `node prueba-piscina.cjs`.
+
+[**Ping-pong con Dani**](https://gavilanbe.github.io/la-ballena-alegre/#pingpong) · Anahí corre sola hacia la pelota: tú apuntas con **A** y **D**, o con el ratón o el dedo, y golpeas con **Espacio** cuando el aro se cierra. Clavarlo con la pelota alta es remate; pronto o tarde, se abre o se va. A cinco puntos, y Dani mejora cada vez que pierde. Está en `pingpong.js` y se prueba con `node prueba-pingpong.cjs`.
 
 [**Encontrar a Mar en el parque**](https://gavilanbe.github.io/la-ballena-alegre/#mar) · Habla con ella y elige una respuesta. Pulsa **P** para ir juntas a la plaza. Con **O** puedes parar o retomar el paso. Al volver, inicia vuestro saludo con **H**. Tras grabar el parque, podéis escuchar la toma juntas. En [la orilla](https://gavilanbe.github.io/la-ballena-alegre/#mar=orilla) podrás guardar una postal.
 
