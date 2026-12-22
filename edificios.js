@@ -5,6 +5,7 @@ import {crearLavacoches} from './lavacoches.js'
 import {salaJonas,muralJonas} from './jonas.js'
 import {sala,ciber,salidaPatio,futbolines,billares,pcs,porches,puertaJonas} from './patio.js'
 import {equiparMercado} from './mercado.js'
+import {jardin} from './aseos.js'
 import {aparcamiento} from './motos.js'
 import {tapaVista} from './entradas.js'
 import {escalonarInstancias,tamano} from './detalle.js'
@@ -149,7 +150,7 @@ export function crearEdificios(scene){
     quad(clay,x,baseY+h/2,z,w,h,a,0,0,w/1.76,h/1.24);
   }
   function tiles(x,z,w,h=1.91,a=0){quad(tile,x,.076+h/2,z,w,h,a,0,0,w/.76,h/.76)}
-  function metalRoof(x,z,w,d,h,color=0xc9bb9e,rib=true,disco=false){
+  function metalRoof(x,z,w,d,h,color=0xc9bb9e,rib=true,disco=false,luces=true){
     const roof=new T.Group();base.add(roof);
     roofs.push({roof,x:xx(x,z),z:zz(x,z),w,d,h,a:A});owner=roof;
     box(x,h,z,w+.52,.198,d+.54,color);
@@ -159,7 +160,7 @@ export function crearEdificios(scene){
       box(x,h-.082,z+s*(d/2+.244),w+.6,.295,.084,white);
       box(x+s*(w/2+.244),h-.082,z,.084,.295,d+.49,white);
     }
-    for(let j=-d/2+1.09;j<d/2;j+=3.14) {
+    if(luces)for(let j=-d/2+1.09;j<d/2;j+=3.14) {
       box(x,h-.247,z+j,w,.191,.117,disco?0x231e32:white);
       for(let k=-w/2+1.8;k<=w/2-.94;k+=4.2){
         if(disco){
@@ -176,7 +177,7 @@ export function crearEdificios(scene){
     box(x,h*.5+.076,z,.134,h,.142,white);
     box(x,.214,z,.16,.28,.16,alum);
   }
-  function windowRow(x,z,w,n,a=0,sill=.075,wall=true){
+  function windowRow(x,z,w,n,a=0,sill=.075,wall=true,adorno=true){
     frame(x,z,a,()=>{
       if(wall)hit(0,0,w,.114);
       if(sill>.08){
@@ -184,7 +185,7 @@ export function crearEdificios(scene){
         bricks(0,.093,w,sill-.075);box(0,sill,0,w+.028,.056,.234,cream);
       }
       const top=3.21;
-      if(w>10&&sill<1){
+      if(adorno&&w>10&&sill<1){
        for(let j=0;j<n;j++){
          const dx=w*((j+.5)/n-.5)
          if(j%3!==2){
@@ -244,8 +245,11 @@ export function crearEdificios(scene){
     cyl(x,.076+size*.497,z,size*.293,.018,wood);
     for(let j=0;j<12;j++){
       const a=j*2.39,b=.35+(j%5)*.212;
-      obj('leaf',x-.392*cos(a)*sin(b)*size,.08+(.49+.392*cos(b))*size,z-.392*sin(a)*sin(b)*size,.152*size,(.887+.25*rnd())*size,.207*size,pick([grass,0x91a638,0x2d764c,0x799142]),a,0,b);
+      rnd();pick(colors);
     }
+    // La misma pita que en los jardines, plantada en la maceta.
+    const k=Math.abs(sin(x*3.7+z*8.1));
+    jardin.push({g:'crasa.'+(k>.5?'azul':'jaspe')+Math.floor(k*2.99),x:xx(x,z),y:.076+size*.5,z:zz(x,z),w:size*.62,h:size*.72,a:k*20});
     hit(x,z,.49*size,.49*size,.73);
   }
   function ac(x,y,z){
@@ -265,13 +269,6 @@ export function crearEdificios(scene){
       }
       hit(0,0,w,.52,1);
     });
-  }
-  function waste(x,z){
-    cyl(x,.565,z,.218,.73,0x236142);
-    cyl(x,.939,z,.226,.06,dark);
-    cyl(x,.973,z,.175,.023,0x142522);
-    for(const s of [-1,1])box(x+s*.212,.535,z,.04,.913,.04,grass);
-    hit(x,z,.44,.44,1);
   }
   function railing(x,z,length,a=0){
     frame(x,z,a,()=>{
@@ -595,36 +592,6 @@ export function crearEdificios(scene){
       }
     });
   }
-  function checkout(x,z,i){
-    frame(x,z,0,()=>{
-      block(0,0,3.291,.769,.818,white);
-      hit(0,0,3.411,.87,1.074);
-      box(0,.938,0,3.411,.202,.87,teal);
-      box(0,1.051,0,3.428,.041,.877,metal);
-      box(-.627,1.076,0,2.081,.022,.768,iron);
-      for(let k of [-1,1])box(-.626,1.1,k*.39,2.102,.045,.02,alum)
-      for(let j=0;j<15;j++)box(-1.597+.138*j,1.089,0,.005,.006,.764,0x39464d)
-      box(-1.012,1.117,0,.041,.049,.56,lemon,.13*i)
-      box(.3,1.128,.311,.254,.024,.169,dark);beam(.32,1.145,.315,.026,.004,.119,red)
-      box(1.209,1.091,.119,.413,.041,.337,dark);box(1.209,1.114,.119,.378,.012,.296,0xa0acb2)
-      for(let k=0;k<3;k++)cyl(1.114+k*.083,1.126,.101+.068*Math.cos(k*2),.027,.007,k===1?lemon:alum)
-      box(.584,1.184,0,.505,.237,.41,cream);
-      box(.603,1.337,0,.385,.177,.419,cream,0,0,-.209);
-      box(.384,1.334,0,.025,.113,.304,dark,0,0,-.209);
-      for(let j=0;j<3;j++)box(.496,1.428,-.119+j*.098,.145,.024,.073,iron);
-      box(.799,1.517,-.129,.04,.45,.04,metal);
-      box(.799,1.703,-.129,.062,.157,.337,dark);
-      label(.911,2.672,-.025,.698,.223,'CAJA  '+i,white,red,pi);
-      label(.761,1.702,-.129,.321,.114,'0,00 €',dark,0x68ff89,pi/2);
-      cyl(.91,1.576,.357,.034,3.012,white);
-      box(.91,2.672,.357,.053,.255,.742,white);
-      for(const s of [-1,1])label(.91+s*.029,2.672,.357,.711,.218,'CAJA  '+i,white,red,-s*pi/2);
-      if(i===2)return;
-      obj('bulb',-.474,1.123,.067,.196,.1,.132,cream);
-      box(.055,1.256,-.093,.261,.356,.277,lemon);
-      box(.056,1.243,-.093,.267,.115,.281,white);
-    });
-  }
   function trolley(x,z){
     frame(x,z,0,()=>{
       for(let j=0;j<4;j++){
@@ -671,13 +638,13 @@ export function crearEdificios(scene){
     floor(0,8.603,w,3.005,0xdec8a1,1.21,.074);
     floor(0,-8.047,w,1.89,0xe5d1b3,1.21,.075);
     floor(12.375,0,2.45,d,0xdac6a6,1.08,.076);
-    metalRoof(0,0,w,d,3.545,0xb7604b);
+    metalRoof(0,0,w,d,3.545,0xb7604b,true,false,false);
     block(-11.15,0,.166,d,3.29,cream);
     // Frente de escaparates al paso transversal y lateral acristalado de la rampa.
-    windowRow(-4.068,7.1,14.163,9);
+    windowRow(-4.068,7.1,14.163,9,0,.075,true,false);
     door(4.203,7.1,2.341);
     block(8.296,7.1,5.69,.2,3.356,brick);bricks(8.296,7.205,5.69,3.356);
-    windowRow(11.15,-1.45,11.31,7,-pi/2,.654);
+    windowRow(11.15,-1.45,11.31,7,-pi/2,.654,true,false);
     block(11.15,5.66,.196,2.9,3.3,brick);bricks(11.253,5.66,2.9,3.29,-pi/2);
     // El segundo acceso daba al porche en la planta histórica (fig. 60).
     // Adaptación al perímetro de la nave roja de 2005.
@@ -686,15 +653,10 @@ export function crearEdificios(scene){
     door(salidaPatio,-7.1,2.427,pi);
     windowRow(7.021,-7.1,8.258,6,pi,.45);
     label(salidaPatio,2.902,-7.353,2.897,.403,'SUPERMERCADO',lemon,0x382a1b,pi,undefined,418);
-    box(4.203,2.925,7.281,3.825,.579,.133,alum);
-    label(4.203,2.925,7.356,3.748,.505,'SUPERMERCADO',0x24404c,lemon,0,undefined,443);
     // Paño de azulejo azul a la derecha de la puerta, como en la foto de la web.
     tiles(8.42,7.216,5.2,1.86);box(8.42,1.952,7.215,5.24,.045,.05,white);
-    for(const s of [-1,1]){
-      const x=4.203+s*1.976;
-      box(x,2.922,7.251,.273,.614,.232,metal);
-      beam(x,2.851,7.389,.217,.322,.058,0xfff3cf)
-    }
+    // Franja blanca sobre el ladrillo, como en la foto.
+    box(8.296,2.93,7.215,5.69,.60,.05,white);
     for(let j=0;j<3;j++){
       const x=-8.88+j*4.44
       const t=['PAN   ·   FLECA','FRUTA   ·   FRUITA','HELADOS   ·   GELATS'][j]
@@ -706,8 +668,7 @@ export function crearEdificios(scene){
         cyl(dx,2.353,8.314,.182,.047,c,pi/2)
       }
     }
-    label(8.343,2.52,7.236,2.834,.5,'PA DEL DIA   ·   PAN',cream,wood)
-    label(8.345,2.13,7.24,2.831,.231,'8.30 – 13.30    /    17 – 20',blue,white)
+    label(6.45,2.32,7.226,1.5,.17,'8.30 – 13.30    /    17 – 20',blue,white)
     label(3.604,1.694,-7.315,.792,.937,'horario',ivoryColor,blue,pi,times,210);
     label(-.536,1.77,-7.239,.427,.498,'OPEN\nABIERTO',white,red,pi);
     for(let i=0;i<9;i++){
@@ -721,61 +682,15 @@ export function crearEdificios(scene){
     railing(13.176,-.655,9.447,pi/2);
     plant(11.78,-7.463,.565);plant(-.647,-7.697,.72);plant(2.223,7.615,.94);plant(5.98,7.667,.96);
     // Panadería, bebidas, tres cajas turquesa, cestas, carros y lineales.
-    for(let j=0;j<3;j++)checkout(7.936,-2.613+j*2.176,3-j);
     trolley(10.467,-5.736);
-    for(let i=0;i<2;i++){
-      const x=6.441+i*.554;
-      box(x,.347,-4.795,.449,.489,.384,0x19604b);
-      for(let j=0;j<7;j++)box(x,.305+.055*j,-4.795,.476,.017,.406,0x308662);
-      box(x,.691,-4.795,.405,.016,.35,dark);hit(x,-4.795,.486,.417,.71);
-    }
-    equiparMercado({box,cyl,obj,block,frame,hit,quad,beam,canvas,glass});
-    // Carros, cajas y sección auxiliar al fondo de la foto 148.
-    frame(-1.551,0,0,()=>{
-      block(2.023,6.105,4.413,.716,.726,white);
-      box(2.023,.637,5.702,4.476,.515,.112,0xdc6235);
-      box(2.023,1.102,6.098,4.471,.465,.721,0x8bc4ce,0,0,0,glass);
-      box(2.023,1.338,6.106,4.541,.039,.81,alum);
-      for(let i=0;i<12;i++){
-        const u=.092+.341*i,c=pick(colors);
-        box(u,1.02,6.078,.244,.261,.243,c);
-        box(u,1.024,5.937,.137,.075,.016,white);
-        if(i%4===0)box(u,1.093,5.709,.042,.504,.046,white);
-      }
-      for(let j=0;j<5;j++){
-        const u=.399+.841*j,c=pick(colors);
-        box(u,1.988,6.947,.471,.604,.051,c);
-        for(const s of [-1,1])box(u+s*.281,2.169,6.941,.191,.25,.061,c,0,0,s*.532);
-        obj('bulb',u,2.283,6.946,.154,.096,.073,cream);
-      }
-    });
-    // Lectura compatible con 1994–96. Se conserva la tienda equipada de 2005.
-    for(const z of [-4.399,2.046]){
-      cyl(0,2.87,z,.136,21.817,0xe3e1d4,0,pi/2);
-      for(let j=-4;j<=4;j++){
-        cyl(j*2.302,2.87,z,.143,.032,metal,0,pi/2);
-        box(j*2.302,3.119,z,.033,.347,.041,metal);
-      }
-    }
-    for(const x of [-7.278,-.12,6.718])for(const z of [-3.519,2.331]){
-      mullion(x,z,3.248);
-      hit(x,z,.138,.152,3.239);
-    }
-    for(const z of [-2.313,-.529,1.135]){
-      box(-10.905,2.453,z,.078,.713,1.544,0xb7d2ca);
-      box(-10.866,2.797,z,.08,.066,1.615,white);
-      box(-10.866,2.089,z,.08,.059,1.615,white);
-    }
-
+    equiparMercado({hit});
+    // El sorteo de colores sigue igual para lo que viene detrás.
+    for(let i=0;i<17;i++)pick(colors);
   }
   frame(216,207.3,.04,shop);
   postbox(222.9,199);
-  // Pequeño armario de servicio y barandilla a la derecha del control.
-  block(229.342,215.57,1.041,.46,.962,0x1d5838);
-  box(229.342,1.08,215.57,1.171,.091,.54,0x226749);
-  box(229.342,.578,215.824,.743,.788,.067,alum);
-  label(229.342,.681,215.863,.201,.275,'⚡',alum,red);
-  waste(229.749,213.819);
+  // Armario de la luz y papelera: se ven en rincon.js.
+  hit(229.342,215.57,1.24,.62,1.16);hit(229.749,213.819,.50,.50,1.1);
   function pixelArt(which){
     return (g,w,h)=>{
       const grad=g.createLinearGradient(0,0,0,h);
@@ -1332,7 +1247,7 @@ export function crearEdificios(scene){
       }
       for(let j=0;j<w*d*2;j++){
         const u=(rnd()-.5)*(w-.28),v=(rnd()-.5)*(d-.21);
-        obj('leaf',u,.194,v,.307,.106,.284,pick([grass,0x788647,0x52733d]),0,0,.056);
+        pick(colors);if(j%5===0)jardin.push({g:'copa.mata'+j%2,x:xx(u,v),y:.13,z:zz(u,v),w:.52+.1*(j%3),h:.36+.06*(j%4),a:j,c:['#5f8a3c','#6f9a48','#527a38'][j%3]});
       }
       hit(0,0,w,d,.354);
     });
@@ -1396,7 +1311,14 @@ export function crearEdificios(scene){
   box(231.528,.773,215.228,.148,1.412,.183,0xd9a82a);
   box(231.514,.85,215.321,.037,1.041,.014,cream);
   hit(231.528,215.228,.166,.191,1.485);
-  arriate(225.374,216.746,4.691,1.173,.096);
+  // El arriate de la entrada está en rincon.js; el sorteo sigue igual.
+  for(let j=0;j<4.691*1.173*2;j++){rnd();rnd();pick(colors)}
+  for(let i=0;i<13;i++){
+    const q=i%3,k=(i*.618)%1,u=-2.05+i*.34+.08*(k-.5),v=(i%2?.17:-.17),x=225.374+u*Math.cos(.096)-v*Math.sin(.096),z=216.746+v*Math.cos(.096)+u*Math.sin(.096),r=[.44,.36,.50][q]*(.9+.2*k);
+    jardin.push({g:'copa.mata'+i%2,x,y:.15,z,w:r*1.15,h:r*.92,a:i*2.1,c:['#5f8a3c','#6f9a48','#527a38'][q]});
+    if(q!==2)for(let n=0;n<11;n++){const a=n*2.4,d=r*.5*Math.sqrt(n/11);jardin.push({g:'corola',x:x+Math.cos(a)*d,y:.15+r*(1.08-.50*(d/r)**1.4),z:z+Math.sin(a)*d,w:.12,h:.12,a,c:q?['#a78bd6','#c3abe8'][n%2]:['#e23a34','#f0665a','#ff8f80'][n%3]})}
+  }
+  hit(225.374,216.746,4.82,1.30,.42,.096);
   plant(227.132,214.683,.73);
   // Vallas de tres tubos junto al camino y soportes para aparcar motos.
   guard(237.116,206.281,9.556,pi/2,.699);
@@ -1407,8 +1329,6 @@ export function crearEdificios(scene){
   cyl(228.558,3.791,216.98,.066,7.409,0x385454);
   obj('cup',228.558,7.611,216.98,.774,.253,.774,0x445556,0,pi);
   obj('bulb',228.558,7.472,216.98,.655,.27,.665,white);
-  box(228.556,.898,217.217,.416,.581,.394,red);
-  box(228.556,1.209,217.208,.489,.098,.432,dark);
   hit(228.558,217.112,.41,.42,7.668);
   for(const [x,z,w,d] of [[239.755,218.288,2.114,4.172],[243.437,226.399,4.404,1.172]]){
     for(let j=0;j<3;j++)box(x,.161+.182*j,z,w,.16,d,0x684433);

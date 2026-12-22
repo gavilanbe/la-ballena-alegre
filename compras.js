@@ -155,5 +155,5 @@ export function compras({scene,player,audio,partida,spot,sheet,close,save,toast,
   if(datos().cesta.length)return mostrador.empezar({type:'cobro',label:'Caja 2'})
   abrir('lista');return null
  }
- return {registrar,actualizar,colocar,destino,abrir,abrirLista,tecla,terminar,datos,llegar,mostrador,get activa(){return activo}}
+ return {colmado:caja.colmado,registrar,actualizar,colocar,destino,abrir,abrirLista,tecla,terminar,datos,llegar,mostrador,get activa(){return activo}}
 }

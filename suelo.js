@@ -38,6 +38,8 @@ function trazar(){
   })
  }
  for(const b of [...buildings,...cabins,...tents])tapar(...b)
+ // Bajo techo no cae pinaza: el súper (los demás locales ya están en `buildings`).
+ tapar(216.05,207.3,24.9,14.6,.04,.3)
  for(const [x,z,w,d,a] of cars)tapar(x,z,w,d,a,-.2)
  for(const [x,z,a] of vans)tapar(x,z,5.4,5.2,a)
  // Ruido suave para que se amontone en unos sitios y claree en otros.

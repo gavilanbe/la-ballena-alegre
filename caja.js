@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {crearGenero} from './genero.js'
+import {crearColmado} from './colmado.js'
 import {crearExtra} from './extras.js'
 import {dinero,dentroSuper} from './surtido.js'
 
@@ -10,6 +11,8 @@ export function montarCaja(scene,player){
  const tienda=new T.Group()
  tienda.name='Mercado · caja 2'
  tienda.position.set(216,0,207.3);tienda.rotation.y=-.04;scene.add(tienda)
+ tienda.updateMatrixWorld(true)
+ const colmado=crearColmado(tienda,scene)
  const dependienta=crearExtra(11,'caja'),b=dependienta.root
  b.position.set(8.43,.101,-1.381);b.rotation.y=-.39;b.name='Cajera'
  tienda.add(b)
@@ -63,7 +66,7 @@ export function montarCaja(scene,player){
  const cestaEn=(j,q)=>cesta.localToWorld(hueco(j,q))
  function actualizar(t,dt,p,camera,lista,lleva,cobro,mostrador){
   const pos=camera.position,visible=max(Math.abs(pos.x-224)-3,Math.abs(pos.z-207))<26
-  tienda.visible=visible
+  tienda.visible=visible;colmado.actualizar(t,dt,p,camera)
   if(!visible&&!cerca)return
   cerca=visible;b.visible=visible
   const dentro=dentroSuper(p.x,p.z)
@@ -98,5 +101,5 @@ export function montarCaja(scene,player){
    q.visible=true;q.scale.setScalar(.92*q.userData.caben);hueco(j,q.position);q.rotation.set(0,j*1.3,(j%2-.5)*.16)
   })
  }
- return {actualizar,tienda,productos,cesta,cestaEn}
+ return {colmado,actualizar,tienda,productos,cesta,cestaEn}
 }

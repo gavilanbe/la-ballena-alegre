@@ -7,12 +7,12 @@ const {PI,sin,cos,min,max,abs,exp,atan,tan,random}=Math
 const sat=u=>max(0,min(1,u)),suave=u=>(u=sat(u))*u*(3-2*u)
 // Sitio de cada tabla en la tienda. n es el lado desde el que se mira.
 export const expositores={
- pan:{c:[-6.46,1.376,-4.72],n:1,ids:[0,1,12],dx:.56,lejos:1.72,alto:.72,tabla:[1.86,.38,'#c98d50']},
+ pan:{c:[-6.46,1.376,-4.72],n:1,ids:[0,1,12],dx:.56,lejos:1.72,alto:.72},
  fruta:{c:[-6.44,.985,1.76],n:-1,ids:[3,2,13],dx:.58,lejos:1.36,alto:.78},
- bebida:{c:[-2.72,.985,2.5],n:1,ids:[4,5,14],dx:.46,lejos:1.5,alto:.82,tabla:[1.62,.34,'#f7f4ea']},
+ bebida:{c:[-2.72,.872,2.56],n:1,ids:[4,5,14],dx:.46,lejos:1.5,alto:.82},
  desayuno:{c:[-1.776,1.137,-3.13],n:1,ids:[6,7,15],dx:.5,lejos:1.46,alto:.36},
- costa:{c:[8.29,.80,5.42],n:-1,ids:[8,9,16],dx:.54,lejos:1.5,alto:.62,mesa:true},
- helado:{c:[1.3,.985,2.5],n:1,ids:[10,11,17],dx:.42,lejos:1.42,alto:.76,tabla:[1.5,.34,'#f7f4ea']},
+ costa:{c:[8.29,.80,5.42],n:-1,ids:[8,9,16],dx:.54,lejos:1.5,alto:.62},
+ helado:{c:[1.3,.872,2.56],n:1,ids:[10,11,17],dx:.42,lejos:1.42,alto:.76},
 }
 const enCinta=[7.86,1.09,-.2],lector=[8.42,1.09,-.2],bolsa=[9.25,1.09,-.2]
 const monedas=[200,100,50,20,10,5]
@@ -36,12 +36,6 @@ export function crearMostrador({scene,camera,tienda,genero,cesta,cestaEn,prefs,a
   const m=genero[id],p=m.userData.pose,s=p.e*k
   if(m.parent!==tienda)tienda.add(m)
   m.position.set(x,y+p.y*k,z);m.scale.setScalar(s);m.rotation.set(p.rx,p.ry+giro,p.rz);m.visible=true
- }
- // Tablas y mesa de muestras: un mueble por sección, sin tocar la nave.
- for(const x of Object.values(expositores)){
-  const pieza=(c,px,py,pz,w,h,d)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshLambertMaterial({color:c}));m.position.set(px,py,pz);m.receiveShadow=m.castShadow=true;tienda.add(m)}
-  if(x.tabla){const [w,d,c]=x.tabla;pieza(c,x.c[0],x.c[1]-.013,x.c[2],w,.024,d);for(const s of [-1,1])pieza('#a86d38',x.c[0]+s*(w/2+.012),x.c[1]-.013,x.c[2],.024,.034,d)}
-  if(x.mesa){pieza('#fdfaf0',x.c[0],x.c[1]-.018,x.c[2],1.9,.034,.42);for(let i=0;i<12;i++)pieza(i%2?'#fdfaf0':'#1f6fc4',x.c[0]+(i-5.5)*.158,x.c[1]-.13,x.c[2]-.214,.158,.2,.012);for(const s of [-1,1])for(const q of [-1,1])pieza('#c98d50',x.c[0]+s*.86,x.c[1]/2,x.c[2]+q*.16,.05,x.c[1]-.05,.05)}
  }
  function crearUI(){
   const el=document.createElement('section');el.id='tienda3d';el.hidden=true
