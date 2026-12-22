@@ -1452,7 +1452,8 @@ export function crearPersonaje() {
       // Al final del balanceo, reservar flexión en la rodilla. La planta
       // mantiene su altura y el paso se recoge antes de bloquear la pierna.
       if(onGround&&active>.01&&height<.4&&trans.peso<1){
-        const limite=Math.sqrt(.402**2-height**2),margen=min(.033,limite*.16);
+        // Al correr empieza antes a recogerse: si no, la rodilla se estira de un tirón.
+        const limite=Math.sqrt(.402**2-height**2),margen=min(.033+.027*run,limite*(.16+.14*run));
         const exceso=Math.abs(forward)-limite+margen;
         if(exceso>0)forward-=Math.sign(forward)*active*(1-trans.peso)*(exceso-margen*Math.tanh(exceso/margen));
       }
