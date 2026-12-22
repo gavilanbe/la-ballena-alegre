@@ -68,7 +68,9 @@ require('./banco-prueba.cjs')(async({start,ev,p,key,assert})=>{
  await ev(()=>avanza(2.86));assert.equal(await ev(()=>disparos),0)
  await ev(()=>avanza(.28));assert.equal(await ev(()=>disparos),1)
  await ev(()=>avanza(1.58));assert.equal(await ev(()=>disparos),2)
- const revisar=()=>ev(()=>{
+ const revisar=()=>ev(async()=>{
+  // La copia entra con una animación: se mira cuando ya está posada.
+  await Promise.all(document.querySelector('.reveladas').getAnimations({subtree:true}).map(a=>a.finished))
   const c=document.querySelector('.copiaMar canvas')
   const botones=[...document.querySelectorAll('.reveladas button')].map(b=>b.getBoundingClientRect())
   return [c.width,c.height,c.toDataURL('image/jpeg',.4).slice(-2000),botones.every(r=>r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight),test.renderer.getRenderTarget()===null]
