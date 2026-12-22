@@ -25,6 +25,7 @@ const segundos={
  llave:.44,llaveCierra:.40,mana:.72,mojar:.84,vuelca:.36,perla:.21,pastilla:.27,posa:.27,frota:.38,aclara:.92,traga:1.72,
  inspira:.42,soplo:1.0,suelta:.24,plop:.21,guapa:.58,
  tuberia:.46,rocia:.92,fria:.46,gusto:.74,chapotea:.52,estira:.34,plas:.22,escurre:1.15,sacudon:1.06,canta:3.25,resbala:.40,toque:.36,caza:.62,
+ papel:.30,rasga:.34,pliega:.24,tachan:.78,plip:.26,cadena:.62,clonc:.60,descarga:4.6,pies:.30,glup:.62,firmes:.24,pito:.98,risa:.72,
  placa:.17,chapa:.42,broche:.41,cremallera:.72,plegar:.64,cuerda:.88,llaves:.84,climb:.39,spring:.57,swing:.92
 }
 const materiales=['asfalto','placa','madera','tierra','pinaza','arena','agua','metal']
@@ -36,6 +37,7 @@ const impacto={pizza:.203,mojado:.192,chancla:.177,cima:.121,aliento:.097,mochil
  llave:.100,llaveCierra:.104,mana:.146,mojar:.118,vuelca:.108,perla:.118,pastilla:.112,posa:.120,frota:.104,aclara:.120,traga:.132,
  inspira:.080,soplo:.104,suelta:.122,plop:.128,guapa:.066,
  tuberia:.104,rocia:.150,fria:.094,gusto:.082,chapotea:.128,estira:.086,plas:.146,escurre:.122,sacudon:.142,canta:.128,resbala:.104,toque:.112,caza:.120,
+ papel:.092,rasga:.104,pliega:.096,tachan:.100,plip:.112,cadena:.096,clonc:.150,descarga:.158,pies:.104,glup:.168,firmes:.112,pito:.082,risa:.110,
  vozAnahi:.136,vozMar:.13,vozNoa:.164,vozJan:.141,vozVecino:.134,step:.16,land:.303,skid:.258,climb:.157,stroke:.266,spring:.257,swing:.257,placa:.085,chapa:.15,sail:.261,tap:.259,ding:.273,fold:.26,close:.26}
 export function sintetiza(ctx,id,variante,suelo,pie){
  const n=Math.ceil(segundos[id]*SR)
@@ -424,6 +426,64 @@ export function sintetiza(ctx,id,variante,suelo,pie){
  case 'caza':
   aire(.001,1330,430,.085,.85,-.03,1.1,.0014,5);golpe(.002,248,.58,0,.8);burbuja(.018,382,.34,.05,.08);granos(.01,.12,12,2900,.14)
   deja([[.170,.135,2,1,0,4],[.292,.260,1,2,5,0]],.42);break
+ // Tirar de la cadena, con el reloj de barquito.js.
+ case 'papel':{
+  // El rollo gira en su barra y la tira se despega a golpecitos.
+  const f=variante%2?1.12:1
+  aire(.001,1310*f,2050*f,.150,.30,.12,1.4,.030,3.2,37)
+  for(let i=0;i<6;i++){const h=.004+.026*i+.0016*i*i;aire(h,2360*f,1180,.014,.30-.030*i,.16,1.5,.0006,6);tono(h,418*f-9*i,300,.030,.16-.018*i,.10,.0008,7)}
+  break
+ }
+ case 'rasga':
+  // Los puntos del troquel saltan uno detrás de otro, cada vez más deprisa.
+  for(let i=0;i<15;i++){const u=i/14,h=.004+.118*u**.86;aire(h,2100+1500*u,3000+900*u,.012,.34+.30*u,.10-.2*u,1.2,.0005,5)}
+  aire(.004,1420,2700,.128,.34,.03,1.3,.07,2.6,61);tela(.124,.110,.20,-.06);break
+ case 'pliega':{
+  const f=[1,1.16,.88][variante%3],p=[-.10,.10,0][variante%3]
+  papel(.001,.120,.62,p);aire(.002,1780*f,860*f,.052,.52,p,1.3,.004,5);golpe(.044,362*f,.15,p,.4);aire(.052,2900*f,1900,.060,.20,-p,1.1,.006,5);break
+ }
+ case 'tachan':
+  // «¡Ta-chán!»: dos notas a boca cerrada, la segunda abierta.
+  cantar('vozAnahi',0,L,R,SR,[[.004,.110,1,1,2,2],[.150,.430,1,0,7,6]]);papel(.02,.10,.22,.1);break
+ case 'plip':
+  burbuja(.002,742,.62,.03,.070);aire(.001,2380,980,.030,.30,0,1.3,.001,6);burbuja(.084,1090,.22,-.05,.046);gotas(.03,.13,5,1720,.11,.4);break
+ case 'cadena':
+  // Los eslabones se tensan uno a uno al coger el tirador.
+  golpe(.001,420,.26,.08,.5)
+  for(let i=0;i<9;i++){const h=.012+.030*i+.002*i*i,g=.40*(1-i/12);metal(h,r(1650,2350),.060,.30*g,r(-.18,.22));aire(h,3300,2200,.012,.22*g,.05,1.2,.0005,6)}
+  break
+ case 'clonc':
+  // El brazo hace tope y la válvula se levanta del asiento.
+  golpe(.001,176,1,.04,1.2);metal(.003,512,.34,.34,.05);metal(.006,1230,.16,.14,-.10);tono(.002,122,74,.23,.62,0,.003,5,3)
+  golpe(.074,240,.40,-.04,.8);aire(.060,330,820,.42,.42,0,1.6,.10,2.2,12);for(let i=0;i<4;i++)burbuja(.10+.070*i,250+38*i,.22,r(-.1,.1),.09);break
+ case 'descarga':{
+  // Baja por el tubo, rompe en la loza, gira cada vez más cerrado y la cisterna
+  // vuelve a llenarse con un hilo que se apaga.
+  aire(.001,310,760,.34,.62,0,1.3,.10,1.6,9);aire(.120,620,1480,.44,.80,.03,.8,.09,1.4,11)
+  aire(.300,1180,930,2.12,.90,-.04,.62,.20,1.6,7);aire(.34,2350,1700,1.96,.36,.08,.75,.22,1.9,9);aire(.30,430,300,2.20,.56,0,1.1,.20,1.5,6)
+  // El remolino: el agua pasa por delante, más rápido según se cierra.
+  for(let i=0,h=.62;i<13&&h<2.42;i++){const u=i/12;aire(h,820+560*u,1500+640*u,.150-.055*u,.34+.10*u,i%2?.24:-.24,1.7,.05,2.4);h+=.215-.125*u}
+  for(let i=0;i<16;i++){const u=i/15;burbuja(1.10+1.24*u,(470-190*u)*r(.9,1.1),.10+.17*u,r(-.14,.14),.07+.04*u)}
+  gotas(.30,1.7,34,1450,.10,.40)
+  aire(2.40,1900,2350,2.08,.17,.05,1.7,.42,1.5,13);aire(2.46,760,980,1.96,.11,-.05,2,.42,1.5,8);gotas(2.6,1.2,10,1320,.08,.30);break
+ }
+ case 'pies':
+  for(const [h,g,p] of [[.002,.80,-.10],[.044,1,.10]]){golpe(h,196,.52*g,p,.9);aire(h,980,360,.070,.50*g,p,1,.0015,5);granos(h+.004,.06,6,2200,.10*g,p)}break
+ case 'glup':
+  // Se lo traga: un sorbo que baja, el «glup» y la burbuja que sube a despedirse.
+  aire(.001,690,300,.10,.42,0,2,.03,3);tono(.030,318,118,.150,.90,0,.010,3.6,2.2);burbuja(.050,232,.70,0,.15)
+  for(let i=0;i<4;i++)aire(.150+.052*i,440-46*i,210,.046,.34-.05*i,0,2.4,.006,4)
+  burbuja(.372,384,.55,.04,.110);burbuja(.430,640,.26,-.06,.060);gotas(.44,.14,6,1500,.14,.4);break
+ case 'firmes':
+  aire(.001,2300,820,.030,.86,0,1,.0008,6);golpe(.002,284,.86,0,.6);tono(.002,560,240,.070,.42,0,.001,6,3);break
+ case 'pito':{
+  // El pito del contramaestre, silbado con los labios: sube, aguanta y baja.
+  const silba=(t,a,b,d,g,vib=0)=>{tono(t,a,b,d,.60*g,0,.030,1.1,1,vib,7.4);tono(t,2*a,2*b,d,.045*g,.04,.030,1.4,1,vib,7.4);aire(t,a*1.02,b*1.02,d,.16*g,0,9,.028,1.6)}
+  silba(.002,740,1108,.150,.72);silba(.140,1108,1108,.430,1,.010);silba(.566,1108,740,.330,.80,.006);break
+ }
+ case 'risa':
+  // Se le escapa por la nariz y luego del todo.
+  aire(.001,1500,900,.060,.42,0,1.7,.012,4);deja([[.070,.095,3,2,7,5],[.186,.095,3,2,5,3],[.298,.095,3,2,4,2],[.408,.170,2,0,2,-2]],.62);break
  case 'guapa':
   cantar('vozAnahi',0,L,R,SR,[[.004,.148,4,4,-2,-1],[.206,.286,4,2,2,6]]);break
  case 'carrete':
@@ -1016,7 +1076,7 @@ export function crearEfectos(ctx,salida,enJuego=false,voces=salida){
   const {step,speed=0,land=0,skid=0,grounded=true,action,swim,swimPhase=0,banador=false}=s
   const planeo=action==='glide'&&!swim
   if(antes.tipo&&antes.tipo!==s.tipo){
-   for(const v of activos)if(v.id==='canta')fundir(v,ahora)
+   for(const v of activos)if(v.id==='canta'||v.id==='pito'||v.id==='risa')fundir(v,ahora)
    else if(largos.has(v.id)&&(v.id===antes.tipo||v.id==='poolslide'&&antes.tipo==='slide'||v.id==='poste'&&antes.tipo==='ride'))fundir(v,ahora)
   }
   if(planeo!==vuelo){

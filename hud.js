@@ -12,7 +12,7 @@ export function girar(el,prefs,ms=340){
 }
 const porTipo={
  bici:'bici',sonarN5:'campana',bell:'campana',alManillar:'bici',rutaBici:'bandera',ladder:'nadar',largo:'nadar',spa:'piscina',buscarPiscina:'piscina',
- shower:'ducha',wash:'lavabo',water:'fuente',laundry:'lavadora',lavacoches:'lavacoches',wave:'saludar',
+ shower:'ducha',wash:'lavabo',cadena:'inodoro',water:'fuente',laundry:'lavadora',lavacoches:'lavacoches',wave:'saludar',
  ice:'helado',bar:'bar',meal:'restaurante',merienda:'comer',self:'restaurante',pizzeria:'pizza',pizza:'pizza',super:'cesta',atm:'euro',
  map:'plano',photo:'camara',cotejo:'fotos',tablon:'lista',info:'info',panelAgua:'info',mirador:'mirar',tower:'torre',nudillos:'puerta',
  talk:'hablar',llamada:'telefono',pc:'ordenador',arcade:'arcade',ping:'pingpong',billar:'billar',fut:'futbolin',goal:'balon',tenis:'tenis',petanca:'petanca',

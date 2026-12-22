@@ -77,6 +77,11 @@ export function planoLavado(q,aspecto,quieto){
  const espejo=q.pila?0:quieto?+(t>h.sacude+.2):tramo(t,h.sacude-.04,h.mira+.40)
  const jabona=o.pila||quieto?0:tramo(t,h.va-.10,h.vuelca+.10)*(1-tramo(t,h.vuelve-.04,h.frota+.22))
  for(let i=0;i<8;i++)toma[i]=mezcla(mezcla(mezcla(mezcla(tomas.abre[i],tomas.frota[i],cerca),tomas.jabon[i],jabona),tomas.pompa[i],sube),tomas.mira[i],espejo)
+ // En vertical el reflejo se queda dentro; en un móvil apaisado, un poco más de
+ // aire para que el botón no toque las manos. El punto de mira nunca baja de la
+ // loza: la cámara retrocede desde él y daría con el lavabo.
+ const estrecho=min(1,max(0,(.8-aspecto)/.34)),chato=min(1,max(0,(aspecto-1.75)/.35))
+ toma[5]-=.12*espejo*estrecho;toma[7]+=.10*espejo*estrecho;toma[6]+=.14*chato*(1-espejo)
  const alza=o.pila?.055:0,x=l*(toma[0]-toma[3]),y=toma[1]-toma[4],z=toma[2]-toma[5]
  plano.x=o.pared.x+l*toma[3]*c-toma[5]*s;plano.y=o.base+toma[4]+alza;plano.z=o.pared.z+l*toma[3]*s+toma[5]*c
  plano.rumbo=Math.atan2(-(x*c-z*s),-(x*s+z*c));plano.alto=Math.atan2(y,hypot(x,z));plano.largo=hypot(x,y,z)
@@ -98,6 +103,35 @@ export function planoRemojo(q,aspecto,quieto){
  for(let i=0;i<8;i++)toma[i]=mezcla(mezcla(mezcla(mezcla(duchas.prueba[i],duchas.frente[i],entra),duchas.canta[i],canta),duchas.cierra[i],vuelve),duchas.frente[i],posa)
  // En las cabinas estrechas la lente no pasa del azulejo.
  const x=min(toma[0],o.ancho/2-.135)-toma[3],y=toma[1]-toma[4],z=toma[2]-toma[5]
+ plano.x=o.pared.x+toma[3]*c-toma[5]*s;plano.y=o.base+toma[4];plano.z=o.pared.z+toma[3]*s+toma[5]*c
+ plano.rumbo=Math.atan2(-(x*c-z*s),-(x*s+z*c));plano.alto=Math.atan2(y,hypot(x,z));plano.largo=hypot(x,y,z)
+ plano.fov=2*atan(max(toma[6],toma[7]/aspecto)/2/plano.largo)/rad
+ return plano
+}
+// Tirar de la cadena se ve desde encima de la cisterna, mirando hacia ella: caben
+// la cara, las manos y el agua. Se acerca a los pliegues, baja al remolino y
+// termina a la altura de la tapa, un poco desde abajo, para el saludo.
+const cisternas={
+ papel:[-.40,1.36,.13, .13,.82,.60, 1.10,1.04],
+ dobla:[-.38,1.20,.13, 0,.97,.66, .88,.82],
+ ta:[-.36,1.16,.13, .03,1.04,.70, .96,.86],
+ bota:[-.40,1.42,.12, 0,.68,.54, 1.24,1.02],
+ tira:[-.42,.98,.11, .03,1.10,.62, 1.46,1.16],
+ remolino:[-.35,1.30,.11, 0,.68,.50, 1.28,.94],
+ glup:[-.42,1.26,.10, 0,.95,.60, 1.78,1.26],
+ saluda:[-.36,.93,.14, 0,1.02,.72, 1.08,.88]
+}
+export function planoBarco(q,aspecto,quieto){
+ const {o,h,t}=q,s=sin(o.a),c=cos(o.a)
+ const paso=(a,b)=>quieto?+(t>(a+b)/2):tramo(t,a,b)
+ const rumbo=[['dobla',h.corta-.06,h.dobla],['ta',h.dobla3-.04,h.ta+.14],['bota',h.ta+.44,h.bota-.12],['tira',h.sube-.06,h.agarra],['remolino',h.suelta-.12,h.mira+.50],['glup',h.traga-.34,h.traga+.06],['saluda',h.traga+.26,h.saluda+.14],...(q.otro&&!quieto?[['papel',h.rompe-.30,h.rompe+.12]]:[])]
+ for(let i=0;i<8;i++)toma[i]=cisternas.papel[i]
+ for(const [id,a,b] of rumbo){const k=paso(a,b);if(k)for(let i=0;i<8;i++)toma[i]=mezcla(toma[i],cisternas[id][i],k)}
+ // En vertical el plano de la esquina no le tapa la frente ni se queda fuera la mano
+ // del saludo; en un móvil apaisado el agua queda por encima del botón.
+ const estrecho=min(1,max(0,(.8-aspecto)/.34)),chato=min(1,max(0,(aspecto-1.75)/.35)),abajo=max(0,toma[1]-1.1)
+ toma[3]+=.05*estrecho*(1-min(1,abajo/.2));toma[4]+=.085*estrecho-.16*chato*abajo;toma[7]*=1+.13*estrecho;toma[6]*=1+.10*chato
+ const x=max(toma[0],.135-o.ancho/2)-toma[3],y=toma[1]-toma[4],z=toma[2]-toma[5]
  plano.x=o.pared.x+toma[3]*c-toma[5]*s;plano.y=o.base+toma[4];plano.z=o.pared.z+toma[3]*s+toma[5]*c
  plano.rumbo=Math.atan2(-(x*c-z*s),-(x*s+z*c));plano.alto=Math.atan2(y,hypot(x,z));plano.largo=hypot(x,y,z)
  plano.fov=2*atan(max(toma[6],toma[7]/aspecto)/2/plano.largo)/rad

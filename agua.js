@@ -28,7 +28,8 @@ export const sala=`
 const nombres='uniform float tiempo,pinosA,tosA,nivelA;uniform vec3 salidaA,frenteA,golpeA,hiloA;uniform vec2 rangoA,sujetaA;varying vec3 vAguaP;\n'
 // Transparente en el centro y clara en los bordes, como un hilo de vidrio. Sobre
 // la loza blanca es al revés: el borde se oscurece y el centro deja ver el fondo.
-export function agua(scene,clave,{vertice=s=>s,claro='',lado=T.FrontSide,uni,loza=false,extra=''}={}){
+// `tono` la apaga en los sitios con poca luz y `brillo` baja lo que refleja del techo.
+export function agua(scene,clave,{vertice=s=>s,claro='',lado=T.FrontSide,uni,loza=false,extra='',tono=1,brillo=1}={}){
  const m=new T.MeshLambertMaterial({color:'#ffffff',transparent:true,depthWrite:false,side:lado})
  m.customProgramCacheKey=()=>'agua-'+(loza?'loza-':'fuente-')+clave
  m.onBeforeCompile=s=>{
@@ -47,14 +48,15 @@ export function agua(scene,clave,{vertice=s=>s,claro='',lado=T.FrontSide,uni,loz
     float sol=pow(max(0.,dot(n,normalize(ojo+vec3(.38,.72,.44)))),48.);
     vec3 blanco=mix(vec3(.93,.98,1.),vec3(1.,.83,.68),tardeVidrio);
     ${loza?`
-    vec3 c=salaF(r);
+    vec3 c=salaF(r)${brillo===1?'':`*${mezcla(.5,1,brillo).toFixed(2)}`};
     outgoingLight=mix(tinte*vec3(.80,.94,.97)*(.60+.42*c.g),c*vec3(.60,.76,.84),.22+.55*borde);
-    outgoingLight=mix(outgoingLight,blanco*1.02,max(espuma,max(sol*.9,.62*smoothstep(.86,1.1,c.g)*(1.-borde))));
+    outgoingLight=mix(outgoingLight,blanco*1.02,max(espuma,max(sol*.9,${(.62*brillo).toFixed(2)}*smoothstep(.86,1.1,c.g)*(1.-borde))));
     diffuseColor.a*=max(fino*clamp(.26+.60*borde+.75*sol+.8*espuma-hueco,0.,1.),espuma*cubre);`:`
     vec3 c=cieloF(r,pinosA*.5);
     outgoingLight=mix(tinte*(.62+.5*c.g),c*.95+mix(vec3(.22,.27,.29),vec3(.26,.17,.12),tardeVidrio),.24+.66*borde);
     outgoingLight=mix(outgoingLight,blanco,max(espuma,sol*.85));
     diffuseColor.a*=clamp(.30+.58*borde+.75*sol+.8*espuma-hueco,0.,1.);`}
+    ${tono===1?'':`outgoingLight*=${tono.toFixed(2)};`}
    }
    #include <opaque_fragment>`)
  }

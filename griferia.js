@@ -70,3 +70,18 @@ export function griferia(){
   // El eje del mando frío de cada tipo, para poder girarlo cuando se abre.
   mandos:{uve:enUve(1),caliente:enUve(-1),mono:grande.clone().multiply(poner(0,.866,0)),pared:poner(0,y+.021,.1185,.86),floron:poner(.155,y,.018,PI/2)}}
 }
+// La cisterna alta: de dónde sale el brazo, dónde acaba y lo que cuelga la cadena.
+// Medidas desde la cara del azulejo, como la loza.
+export const cadena={pivote:{x:.100,y:2.022,z:.080},brazo:{x:.060,y:.004,z:.240},largo:.945,mango:.045,paso:.0262}
+// Un eslabón es un aro ovalado de alambre; los pares van girados un cuarto.
+export function eslabon(){
+ const a=.0072,b=.0165,r=.0021,filas=Array.from({length:4},(_,k)=>Array.from({length:8},(_,j)=>{
+  const g=j/8*2*Math.PI,u=k/4*2*Math.PI+Math.PI/4,R=r*Math.cos(u);return [(a+R)*Math.cos(g),(b+R)*Math.sin(g),r*Math.sin(u)]
+ }))
+ return forrar([...filas,filas[0]].reverse())
+}
+// Tirador de madera torneada con su casquillo; cuelga del cero.
+export const tirador=()=>({madera:torno([[0,-.092],[.0125,-.089],[.0190,-.076],[.0195,-.062],[.0150,-.042],[.0118,-.026],[.0125,-.018],[.0095,-.012],[0,-.011]],18),
+ metal:unir(torno([[.0105,-.014],[.0100,-.005],[.0045,-.002],[0,-.0018]],14),torno([[.0205,-.0705],[.0212,-.0690],[.0205,-.0675]],18))})
+export const brazoCisterna=()=>unir(tubo([[0,0,-.052],[0,.007,0],[.014,.012,.090],[.045,.010,.190],[cadena.brazo.x,cadena.brazo.y,cadena.brazo.z]],[.0085,.0085,.0070,.0055,.0050],{tramos:16,lados:8}),
+ [torno([[.016,-.014],[.018,-.010],[.018,.010],[.016,.014]],16),poner(0,.004,0,0,0,Math.PI/2)],[torno([[.0095,-.004],[.0115,0],[.0095,.004]],14),poner(cadena.brazo.x,cadena.brazo.y,cadena.brazo.z,0,0,Math.PI/2)])

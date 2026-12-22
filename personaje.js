@@ -4,6 +4,7 @@ import {gesto,moneda,casete,manoCinta,pulgarCinta} from './manos.js'
 import {tiempos,camaraLista,pulso,hundir,campana,trago} from './contactos.js'
 import {mano as manoLavado} from './lavado.js'
 import {mano as manoRemojo,pie as pieRemojo,vuelo} from './remojo.js'
+import {mano as manoBarco,pie as pieBarco,cadena as cadenaBarco} from './barquito.js'
 import {ducha as piezasDucha} from './griferia.js'
 import {crearArticulaciones,acabados,patron,pliegues,crearCarga} from './confeccion.js';
 import {caraAnahi,sien,melena,movimientoPelo,piel as skin} from './anahi.js';
@@ -1031,6 +1032,11 @@ export function crearPersonaje() {
     tocar(limb,k,o.x,o.y,o.z,o.rx,o.ry,o.fuera,o.alza,o.frente,o.rz);
     if(k>.42)limb.palma.geometry=limb.punos[o.forma];
   }
+  function manosAlBarco(limb,q,peso){
+    const k=peso*(limb.s<0?q.der:q.izq),o=manoBarco(q,limb.s,cisterna);
+    tocar(limb,k,o.x,o.y,o.z,o.rx,o.ry,o.fuera,o.alza,o.frente,o.rz);
+    if(k>.42)limb.palma.geometry=limb.punos[o.forma];
+  }
   function mirarMundo(x,z){
     const dx=x-root.position.x,dz=z-root.position.z,a=root.rotation.y;
     return atanLateral(dx*cos(a)-dz*sin(a),dx*sin(a)+dz*cos(a));
@@ -1067,6 +1073,9 @@ export function crearPersonaje() {
     cabeza:(x,y,z)=>baño.punto.set(x,y,z).applyQuaternion(head.quaternion).add(head.position).applyQuaternion(upper.quaternion).add(upper.position)
       .applyQuaternion(hip.quaternion).add(hip.position)}
   let remoja=null
+  // La tira de papel, el pulsador, la taza, el pecho y la boca, igual.
+  const cisterna={tira:new T.Vector3(),mango:new T.Vector3(),agua:new T.Vector3(),pecho:new T.Vector3(),boca:new T.Vector3(),rodilla:.30,cabeza:baño.cabeza}
+  let zarpa=null
   function guardarPostura(monta,state){
     transito=state.enlace<.11&&!state.swim&&state.grounded?(monta?.32:.741):0;
     primera=transito;
@@ -1405,6 +1414,8 @@ export function crearPersonaje() {
     const lava=weight('lavado',!!accion?.lavado,accion?.lavado?34:9),lav=friega&&lava>.0005?friega:null;
     if(accion?.remojo)remoja=accion.remojo;
     const moja=weight('remojo',!!accion?.remojo,accion?.remojo?34:9),ban=remoja&&moja>.0005?remoja:null;
+    if(accion?.barco)zarpa=accion.barco;
+    const bota=weight('barco',!!accion?.barco,accion?.barco?34:9),bar=zarpa&&bota>.0005?zarpa:null;
     // Si se marcha con el grifo abierto, la derecha lo cierra de camino.
     if(lav&&!accion?.lavado&&lav.giro>.2)lav.cierra=min(1,lav.cierra+dt*10);
     // El peldaño de apoyo baja respecto a la pelvis a la misma velocidad
@@ -1503,7 +1514,7 @@ export function crearPersonaje() {
       muelle:juego,tobogan:slope,choque:shock,subida:rise,bajada:dive,correr:run*active,baile:yay,vuelo:glide,
       nado:strokeMotion,frio,respirar:mar.aire,paso:brake,accion:action,trepa:climb,equilibrio:balance,quieta,foto:picture,bebe:sip,
       come:meal,gira:turn,orienta:giroOjo,cabeceo:cabezaY,pose,dialogo,mirando,fotoTiempo,
-      trago:sed,sed:bebe,lavado:lav,lava,bano:ban,moja,voz,ceja:state.amiga?.ceja,comparte:state.amiga?.sonrisa,reconoce:state.reconoce,adelanto:cabezaY-cabeceo});
+      trago:sed,sed:bebe,lavado:lav,lava,bano:ban,moja,barco:bar,bota,voz,ceja:state.amiga?.ceja,comparte:state.amiga?.sonrisa,reconoce:state.reconoce,adelanto:cabezaY-cabeceo});
     foreShift=damp(foreShift,speedBias*.023-.063*brake,12);
     hip.position.y=lerp(.511+.003*breath,hipY,active)-.086*shock-.045*brake-.144*collect+.124*bounce-.042*windup+.017*shoot;
     hip.position.y-=.1225-talon+(trajePuesto?.009*active:0);
@@ -1633,6 +1644,20 @@ export function crearPersonaje() {
       conReloj.arm.position.y+=alto+moja*.014*llega;pulsera.arm.position.y+=alto
       conReloj.arm.position.z+=moja*.030*llega
     }
+    if(bar){
+      // Se estira al rollo, se encoge en cada pliegue, se agacha sin meter la cabeza
+      // en la taza, se cuelga de la cadena y acaba más tiesa que un palo.
+      const q=bar,risa=q.rie*Math.abs(sin(q.t*17)),peso=q.sube*(1-q.cuelga);
+      hip.position.x+=bota*(-.092*q.alcanza*(1-.25*q.tiron)+.012*q.ondeaX*q.asoma-.030*q.sube);
+      hip.position.y+=bota*(-.092*q.echa+.046*peso-.020*q.cuelga-.072*q.asoma-.010*q.golpe+.014*q.firme+.016*q.ta+.030*q.susto-.006*risa);
+      hip.position.z+=bota*(-.058*q.echa+.060*peso+.034*q.cuelga-.095*q.asoma+.018*q.alcanza-.030*q.susto);
+      upper.rotation.x+=bota*(.10*q.alcanza+.075*q.dobla+.060*q.golpe-.065*q.ta+.42*q.echa+.12*peso-.13*q.cuelga+.37*q.asoma-.24*q.susto-.075*q.firme+.05*q.rie);
+      upper.rotation.y+=bota*(.30*q.alcanza-.16*q.tiron*(1-q.roto)+.34*q.sube*(1-.75*q.dos)-.10*q.ta);
+      upper.rotation.z+=bota*(.21*q.alcanza+.045*q.ondeaX*q.asoma-.05*q.ta+.05*q.cuelga);
+      upper.position.y+=bota*(.014*q.firme+.010*q.ta+.012*q.susto+.012*q.sube-.007*risa);
+      const alto=bota*(.030*q.saluda+.018*q.ta+.026*q.sube);conReloj.arm.position.y+=alto;pulsera.arm.position.y+=bota*.026*q.sube*q.dos;
+      conReloj.arm.position.z+=bota*(.030*q.sube+.022*q.alcanza);pulsera.arm.position.z+=bota*.030*q.sube*q.dos;
+    }
     head.rotation.set(-.024-.72*upper.rotation.x+.021*float+.012*active*sin(2*swing-.47)-.056*sip+.042*meal+.126*dive
       -.16*climb+.153*balance-.094*rise+.16*collect+.106*shock-.104*shower+.03*hello*sin(greetClock*7.2)+.051*water*cos(swimPhase*2)+cabeceo+asentir+marcar,
       (.051+.039*paso.paso+.033*run)*active*cos(balancePaso-.41)+look+(mirando?.013:.129)*hello-.24*shoot+.635*mar.aire+.239*mar.giro+.441*mar.vuelta+.141*yay*joy,
@@ -1671,6 +1696,13 @@ export function crearPersonaje() {
       // Los ojos siguen la pastilla mientras vuela.
       if(q.apuro){vuelo(q,ayuda);head.rotation.y+=moja*q.apuro*.55*ayuda.x/.17;head.rotation.x+=moja*q.apuro*(.40-1.1*(ayuda.y-.95))}
     }
+    if(bar){
+      // Mira lo que hacen las manos y luego sigue al barco en redondo.
+      const q=bar,cabeceo2=pulso(q.t,q.h.saluda+.16,q.h.saluda+.30,q.h.saluda+.36,q.h.saluda+.60);
+      head.rotation.x+=bota*(.14*q.alcanza+.30*q.dobla+.04*q.golpe-.02*q.ta-.10*q.echa-.27*q.sube*(1-q.cuelga)-.10*q.cuelga+(-.06+.080*q.ondeaZ)*q.asoma-.30*q.susto-.055*q.firme+.13*cabeceo2-.08*q.rie);
+      head.rotation.y+=bota*(-.56*q.alcanza-.22*q.sube-.13*q.ondeaX*q.asoma+.16*q.ta);
+      head.rotation.z+=bota*(.08*q.alcanza+.07*sin(q.t*13)*q.dobla-.13*q.ta-.075*q.ondeaX*q.asoma+.11*q.rie);
+    }
     // Las gafas de la frente a los ojos: giran sobre las sienes y la goma las clava.
     {
       const k=moja*(ban?ban.gafas:0),r=moja*(ban?ban.rebote:0)
@@ -1695,8 +1727,9 @@ export function crearPersonaje() {
     flor.rotation.set(.201*lag+.061*brusca,0,.228*flutter-.215*brusca+.024*sin(t*4.9));
     hat.rotation.x-=.072*reajuste;
     {
-      // Al agacharse a beber resbala hacia atrás sin despegarse del pelo.
-      const g=sed?.82*sed.nuca*bebe:0;
+      // Al agacharse a beber resbala hacia atrás sin despegarse del pelo, y ante
+      // el lavabo se lo echa a la nuca para no dar con el ala en el espejo.
+      const g=(sed?.82*sed.nuca*bebe:0)+(lav?.66*lava*(1-.72*lav.mira):0)+(bar?bota*(.52*bar.echa+.60*bar.asoma+.30*bar.sube+.20*bar.saluda+.14*bar.dobla):0);
       hat.rotation.x-=g;hat.position.y+=.16*(cos(g)-1)-.012*sin(g);hat.position.z=-.012*cos(g)-.16*sin(g);
     }
     pack.visible=!trajePuesto&&water<.77;
@@ -1739,6 +1772,15 @@ export function crearPersonaje() {
         v.set(dx*c-dz*d,o.base+y-pos.y,dx*d+dz*c);
       }
     }
+    if(bar){
+      const {o}=bar,u=cos(o.a),w=sin(o.a),R=o.rolloEn,K=cadenaBarco(bar);
+      for(const [x,y,z,v] of [[R.x-.0526,R.y-.100,R.z,cisterna.tira],[K.x,K.y-.045,K.z,cisterna.mango],[0,.262,.348,cisterna.agua]]){
+        const dx=o.pared.x+x*u-z*w-pos.x,dz=o.pared.z+x*w+z*u-pos.z;
+        v.set(dx*c-dz*d,o.base+y-pos.y,dx*d+dz*c);
+      }
+      cisterna.pecho.set(0,conReloj.arm.position.y-.012,.262).applyQuaternion(upper.quaternion).add(upper.position).applyQuaternion(hip.quaternion).add(hip.position);
+      cisterna.boca.set(0,-.106,.238).applyQuaternion(head.quaternion).add(head.position).applyQuaternion(upper.quaternion).add(upper.position).applyQuaternion(hip.quaternion).add(hip.position);
+    }
     for(const limb of limbs){
       let {s,thigh,knee,ankle,arm,fore,wrist,locks}=limb;
       locks.rotation.set(-.09-.47*lag-.135*brusca+.046*active*sin(swing+s),-.15*lean-.139*giroNudo,s*(.064+.052*active+.061*float+.092*flight));
@@ -1769,6 +1811,7 @@ export function crearPersonaje() {
         const f=cos(giroPie),g=sin(giroPie),x0=xx,z0=zz;
         xx=x0*f+z0*g;zz=z0*f-x0*g;pitch+=5.2*alzaPie;
       }
+      if(bar){const v=pieBarco(bar,s);xx+=v.x*bota;zz+=v.z*bota;pitch+=v.giro*bota;alzaPie+=v.alza*bota;}
       if(trans.peso>.5)limb.pin=null;
       // Rodar alrededor del punto de contacto después de colocar el pie.
       const cs=cos(pitch),sn=sin(pitch);
@@ -2118,6 +2161,7 @@ export function crearPersonaje() {
       }
       if(lav)manosAlGrifo(limb,lav,lava);
       if(ban)manosEnLaDucha(limb,ban,moja);
+      if(bar)manosAlBarco(limb,bar,bota);
       if(sed)manosAlAgua(limb,sed,bebe);
       if(accion?.coche){
         const peso=accion.agarre||0,h=.742+.067*sin(5.42*accion.t+.43)

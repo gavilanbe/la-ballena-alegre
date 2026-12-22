@@ -103,7 +103,16 @@ function pilaLoza(){
  const caja=forrar([[.96,.700],[1,.660],[.98,.588],[.86,.565],[.1,.563]].map(([k,y])=>vuelta(.088*k,.094*k,y,.262,.058,4)).map(a=>a.slice().reverse()),[.45,.68,.68,.55,.5])
  return {arriba,debajo:unir(cuerpo,caja)}
 }
-// Taza, asiento, tapa levantada y cisterna baja con pulsador.
+// Taza con el cuello del tubo de bajada, asiento y tapa levantada. La cisterna va
+// arriba, en la pared, y se tira de la cadena.
+// El hueco de la taza a cada altura: medio ancho, medio fondo y centro. Lo usan
+// el agua quieta, el remolino y la cortina que baja del borde.
+export const huecoTaza=[[.380,.128,.172,.370],[.320,.112,.150,.362],[.250,.082,.108,.345],[.215,.060,.072,.330],[.205,.020,.024,.325]]
+export function hueco(y,v=[0,0,0]){
+ const q=huecoTaza;let i=1;while(i<q.length-1&&y<q[i][0])i++
+ const [Y,...A]=q[i-1],[W,...B]=q[i],k=max(0,min(1,(Y-y)/(Y-W)));for(let j=0;j<3;j++)v[j]=A[j]+(B[j]-A[j])*k
+ return v
+}
 function inodoroLoza(){
  const N=32,anillo=(a,b,y,zc,p=2.15,cola=0)=>Array.from({length:N},(_,j)=>{const g=j/N*tau,[x,z]=superelipse(a,b,p,g);return [x*(1-cola*max(0,z)/b),y,zc+z]})
  const taza=forrar([
@@ -113,8 +122,8 @@ function inodoroLoza(){
  ],[.62,.7,.78,.82,.86,.92,.98,1,1.02,1,.9,.80,.7,.6,.5])
  const asiento=forrar([anillo(.183,.238,.398,.362),anillo(.187,.242,.406,.362),anillo(.180,.234,.417,.362),anillo(.146,.194,.419,.370),anillo(.128,.176,.411,.372),anillo(.126,.174,.400,.372)],[.7,.95,1.03,1.03,.95,.75])
  const tapa=unir([forrar([anillo(.01,.01,-.008,0),anillo(.178,.206,-.008,0),anillo(.183,.211,0,0),anillo(.176,.204,.008,0),anillo(.01,.01,.010,0)],[.8,.85,.95,1,1]),poner(0,.640,.196,-PI/2+.11)])
- const tanque=unir([cajon(.372,.330,.168,.026,3),poner(0,.592,.088)],[cajon(.388,.034,.184,.014,2),poner(0,.768,.090),1.02],[cajon(.150,.13,.14,.02),poner(0,.372,.10),.8])
- return {taza:unir(taza,tanque),asiento:unir(asiento,tapa),agua:[0,.262,.348]}
+ const cuello=unir([cajon(.150,.105,.110,.022,2),poner(0,.338,.150),.86],[torno([[.041,0],[.044,.006],[.044,.030],[.036,.036],[.030,.037]],20),poner(0,.342,.098,-PI/2),.96])
+ return {taza:unir(taza,cuello),asiento:unir(asiento,tapa)}
 }
 // Escudo de loza con el marco inclinado hacia delante y el hueco en forma de huevo.
 function urinarioLoza(){

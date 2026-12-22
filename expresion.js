@@ -266,7 +266,11 @@ export function crearExpresion(cabeza,anahi=false){
   const respingo=b?m*b.susto:0,apuro=b?m*b.apuro:0,canta=b?m*b.boca:0
   const aGusto=b?m*max(.55*b.alivio,.92*b.gozo,.52*b.frota,.80*b.canta*(1-b.apuro),.95*b.posa,b.cazada,.42*b.aclara,.38*b.juntas):0
   const cierra=b?m*max(.97*b.gozo,.97*b.aclara,.90*b.sacude,.84*b.final*b.sosten,.62*b.tirita*(1-.75*b.susto)):0
-  const gozo=limitar(.78*(trago?max(trago.alivio,.62*trago.oye)*sed:0)+(lav?k*(1-lav.sopla)*max(.62*lav.ojeada,.92*lav.sigue,.98*lav.mira,.16*lav.frota):0)+aGusto+.45*baile+.24*bote+.93*saluda+.88*muelle+.91*tobogan+.51*vuelo+.54*tiro+.39*ducha+
+  // El barquito: orgullo al enseñarlo, los ojos dando vueltas con él, el «glup» y
+  // la cara de circunstancias del saludo antes de que se le escape la risa.
+  const {barco:n}=estado,z=n?estado.bota:0
+  const pasmo=n?z*n.susto:0,solemne=n?z*n.saluda*(1-n.rie):0
+  const gozo=limitar((n?z*(1-solemne)*max(.90*n.ta,.62*n.asoma,.70*n.cuelga,.30*n.dobla,.98*n.rie):0)+.78*(trago?max(trago.alivio,.62*trago.oye)*sed:0)+(lav?k*(1-lav.sopla)*max(.62*lav.ojeada,.92*lav.sigue,.98*lav.mira,.16*lav.frota):0)+aGusto+.45*baile+.24*bote+.93*saluda+.88*muelle+.91*tobogan+.51*vuelo+.54*tiro+.39*ducha+
       .49*(estado.comparte||0)+.326*amistad+.163*curiosidad+.5*orgullo+.096*nostalgia+.261*(voz?.final||0)+
       (risita?1:guino?.81:pose==='sonrisa'?(anahi?.87:.56):0))
   const beber=trago?trago.boca*sed:accion==='drink'?pulso(reloj,.56,.783,1.44,1.714)*bebe:0
@@ -275,11 +279,11 @@ export function crearExpresion(cabeza,anahi=false){
   const masticar=come*pulso(reloj,1.37,1.49,2.01,2.24)
   const esfuerzo=limitar(.8*trepa+.58*equilibrio+.5*paso+.55*correr+.4*foto+.36*nado)
   const frio=estado.frio||0,aire=estado.respirar||0
-  const sorpresa=limitar(.95*respingo+.90*apuro+.88*frio+.806*aire+.85*subida+.64*bajada+.34*vuelo)
+  const sorpresa=limitar(.92*pasmo+.95*respingo+.90*apuro+.88*frio+.806*aire+.85*subida+.64*bajada+.34*vuelo)
   const circular=voz?max(voz.redondear,.41*asombro*+!habla):
     limitar(beber+.20*canta-.55*respingo*(b?b.tirita:0)+1.05*sopla+.61*helado+.7*bocado+.72*sorpresa+.32*esfuerzo+.51*asombro)
   const abrir=voz?max(voz.abrir,.19*asombro*+!habla):pose==='calma'?0:
-    limitar(.92*canta+.42*respingo+.52*apuro+.16*(b?m*b.posa:0)+.57*saluda+.24*saluda*sin(reloj*9.15)+.43*salto+.36*ducha+.6*tiro+.47*baile+.22*bote+
+    limitar((n?z*(.42*n.ta+.34*n.asoma+.46*n.cuelga+.82*n.rie)+.40*pasmo:0)+.92*canta+.42*respingo+.52*apuro+.16*(b?m*b.posa:0)+.57*saluda+.24*saluda*sin(reloj*9.15)+.43*salto+.36*ducha+.6*tiro+.47*baile+.22*bote+
      .78*muelle+.75*tobogan+.25*vuelo+.15*paso+.18*correr+.14*nado+.476*frio+.377*aire+.28*beber+.15*sopla+.58*helado+.85*bocado+
      .29*asombro+(risita?.925+.065*sin(t*9.4):guino?.22:0))
   // La partitura ya está interpolada. No arrastrar la última vocal al
@@ -287,7 +291,7 @@ export function crearExpresion(cabeza,anahi=false){
   apertura=voz?abrir:interp(apertura,abrir,23)
   redonda=interp(redonda,circular,voz?42:22)
   risa=interp(risa,gozo*(habla?.26:1),18)
-  const sonrisaBase=.0066+.0136*gozo-.008*esfuerzo-.007*atencion-.004*nostalgia
+  const sonrisaBase=.0066-.0105*solemne+.0136*gozo-.008*esfuerzo-.007*atencion-.004*nostalgia
   curva=interp(curva,sonrisaBase*(1-circular)*(habla?.32:pose==='calma'?.57:1),22)
   sesgo=interp(sesgo,(1-circular)*(.0009+.0011*mirada+.002*saluda+.0026*amistad+.0038*orgullo+(guino?.004:0)),16)
   const pintarBoca=anahi?sonrisa:dibujarBoca
@@ -299,8 +303,8 @@ export function crearExpresion(cabeza,anahi=false){
    mirada=.84*sin(t*4.79);miraY=.69*sin(t*3.1)
   }
   const deriva=quieta*(1-conversacion)*(retrato||mirando?0:1)
-  rapidoX=interp(rapidoX,.012*max(-1,min(1,.84*orienta+.148*gira+.75*mirada*deriva)),51)
-  rapidoY=interp(rapidoY,max(-.009,min(.009,.005*miraY*deriva-.02*cabeceo-.035*(estado.adelanto||0)-.003*nostalgia+.003*trepa-.0073*come-.004*bebe-.002*equilibrio-(trago?.009*trago.vista*sed:0)-(lav?k*(.008*lav.vista-.005*lav.sigue):0))),34)
+  rapidoX=interp(rapidoX,.012*max(-1,min(1,.84*orienta+.148*gira+.75*mirada*deriva-(n?z*n.asoma*.80*n.ondeaX:0))),51)
+  rapidoY=interp(rapidoY,max(-.009,min(.009,.005*miraY*deriva-.02*cabeceo-.035*(estado.adelanto||0)-.003*nostalgia+.003*trepa-.0073*come-.004*bebe-.002*equilibrio-(trago?.009*trago.vista*sed:0)-(lav?k*(.008*lav.vista-.005*lav.sigue):0)-(n?z*(.006*n.dobla+.0065*n.echa+n.asoma*(.0075+.0025*n.ondeaZ)-.007*n.sube):0))),34)
   if(tiempo>=siguiente){
    parpadeo=0
    if(!segundo&&sin(t*3.18)>.66){segundo=1;siguiente=tiempo+.256}
@@ -308,7 +312,7 @@ export function crearExpresion(cabeza,anahi=false){
   }
   const blink=retrato?0:pulso(parpadeo,0,.059,.081,.178)
   parpadeo+=dt
-  const cerrar=max(trago?sed*max(.97*trago.ojos,.55*trago.alivio,.8*trago.seca,.96*trago.oye):0,.30*sopla,cierra,.911*frio,.213*atencion+.164*orgullo,blink,.81*choque,.86*ducha,.135*gozo+.063*esfuerzo+.045*sin(t*1.38)*quieta,entreCierra)
+  const cerrar=max(n?z*n.firme*.97*pulso(n.t,n.h.saluda+.14,n.h.saluda+.30,n.h.saluda+.52,n.h.saluda+.70):0,trago?sed*max(.97*trago.ojos,.55*trago.alivio,.8*trago.seca,.96*trago.oye):0,.30*sopla,cierra,.911*frio,.213*atencion+.164*orgullo,blink,.81*choque,.86*ducha,.135*gozo+.063*esfuerzo+.045*sin(t*1.38)*quieta,entreCierra)
   for(const l of lados){
    const gui=max(l.s===1?guinando:0,guino&&l.s===1?suave(estado.fotoTiempo/.196):foto&&l.s===1?foto:0)
    const foco=max(cerrar,gui,risita?.99*suave(estado.fotoTiempo/.206):0)

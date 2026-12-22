@@ -1,9 +1,9 @@
 import {materiaAseos,salas,cenefa,cenefa2,hilada,AZULEJO,TERRAZO,ROTULO,LOZA,CROMO,PINTURA,LAMAS,CHAPA,LUZ,MADERA,ESPEJO,LISO,LADRILLO} from './luz-aseos.js'
 import {pintarPlacas} from './ceramica.js'
 import {espejosDeAseo} from './espejos.js'
-import {loza,lavabo as L1,pila as P1} from './porcelana.js'
-import {griferia,bocas,agarres,ducha as D} from './griferia.js'
-import {torno,tubo,cajon,unir,poner,geometria} from './formas.js'
+import {loza,hueco,lavabo as L1,pila as P1} from './porcelana.js'
+import {griferia,bocas,agarres,ducha as D,cadena as K,eslabon,tirador,brazoCisterna} from './griferia.js'
+import {torno,tubo,cajon,unir,poner,geometria,superelipse} from './formas.js'
 import {tapaVista} from './entradas.js'
 import {escalonar} from './detalle.js'
 import * as T from 'three'
@@ -36,6 +36,7 @@ export function sueloAseos(x,z) {
   return null
 }
 
+const PAPEL='#f6a9b4'
 const cream='#f7edce', white='#fffdf0', sun='#fff4c6', concrete='#d5c6ae', iron='#495758', chrome='#9ea9a4'
 const enamel='#fffef5', deep='#213e42', teak='#8a5234', blue='#6899a7', brown='#634531'
 function signs() {
@@ -147,9 +148,33 @@ export function crearAseos(scene) {
     jabon:hornearMando([[pastilla(),'#a9bd72',LOZA]]),
     azul:hornearMando([[grifos.pomoDucha,plata,CROMO],[tapaPomo(),'#2f74b5',PINTURA]]),
     rojo:hornearMando([[grifos.pomoDucha,plata,CROMO],[tapaPomo(),'#c23b2c',PINTURA]]),
-    rosa:hornearMando([[pastilla(.070,.024,.044),'#f0b9b4',PINTURA]])
+    rosa:hornearMando([[pastilla(.070,.024,.044),'#f0b9b4',PINTURA]]),
+    // El rollo rosa, con la marca de cada vuelta para que se le vea girar, y la tira que cuelga.
+    rollo:hornearMando([[unir([torno([[.019,-.047],[.0505,-.0475],[.0525,-.045],[.0525,.045],[.0505,.0475],[.019,.047]],26),poner(0,0,0,pi/2)]),PAPEL,LISO],
+      [unir([torno([[.0192,.047],[.0188,-.047]],14),poner(0,0,0,pi/2)]),'#b79a72',LISO],
+      [unir(...[.2,2.3,4.3].map(g=>[cajon(.0016,.0075,.0905,.0005,1),poner(.0522*cos(g),.0522*sin(g),0,0,0,g)])),'#d98a96',LISO]]),
+    tira:hornearMando([[unir([cajon(.0016,.114,.090,.0005,1),poner(-.0526,-.057,0)]),PAPEL,LISO]]),
+    // La tira que se estira con la mano: diecisiete filas, por las dos caras.
+    cinta:hornearMando([[cinta(),PAPEL,LISO]]),
+    // El brazo de la cisterna y la cadena con su tirador, colgando del cero.
+    palanca:hornearMando([[brazoCisterna(),plata,CROMO]]),
+    cadena:hornearMando([[unir(...Array.from({length:36},(_,i)=>[eslabon(),poner(0,-.014-i*K.paso,0,0,i%2*pi/2)])),'#b4bcbd',CROMO],...mango(-K.largo+.004)]),
+    eslabon:hornearMando([[eslabon(),'#b4bcbd',CROMO]]),mango:hornearMando(mango(0)),
+    charco:hornearMando([[charco(),'#c9e9f0',LOZA]])
   }
   function tapaPomo(){return unir([torno([[.0145,0],[.013,.0014],[0,.0018]],14),poner(0,.0375,0)])}
+  function cinta(){
+    const p=[],i=[],n=17
+    for(const c of [0,1])for(let k=0;k<n;k++){for(const s of [-1,1])p.push(0,-k*.01,s*.045);if(k){const a=c*n*2+k*2-2;i.push(...(c?[a,a+1,a+2,a+1,a+3,a+2]:[a,a+2,a+1,a+1,a+2,a+3]))}}
+    return geometria(p,i,Array(n*4).fill(1))
+  }
+  function mango(y){const {madera,metal}=tirador();return [[unir([madera,poner(0,y,0)]),'#a9652f',PINTURA],[unir([metal,poner(0,y,0)]),plata,CROMO]]}
+  // El agua quieta de un inodoro, a ras de la loza.
+  function charco(){
+    const N=32,[a,c,zc]=hueco(.262),p=[0,0,zc],i=[]
+    for(let j=0;j<N;j++){const [x,z]=superelipse(a+.003,c+.003,2.15,j/N*2*pi);p.push(x,0,zc+z);i.push(0,1+(j+1)%N,1+j)}
+    return geometria(p,i,Array(N+1).fill(1))
+  }
   // Pastilla gastada por el uso, con la marca hundida.
   function pastilla(w=.078,h=.027,d=.047){return unir(cajon(w,h,d,.0115,3),[cajon(w*.56,.003,d*.42,.0012,1),poner(0,h/2-.0008,0),.84])}
   function mando(tipo,x,z,M){
@@ -335,18 +360,34 @@ export function crearAseos(scene) {
       near=prev
     })
   }
-  function toilet(x,z){
+  function toilet(x,z,w,d){
     pon(piezas.inodoro.taza,x,0,z,'#fdfbf4');pon(piezas.inodoro.asiento,x,0,z,'#f3eee0')
-    tub(x,.262,z+.348,.150,.004,'#a9c6c6',.19,0,LOZA)
-    tub(x,.789,z+.090,.052,.012,plata,.052,0,CROMO)
-    add(latiguillo,x-.155,0,z,1,1,1,plata,CROMO)
-    // Rollo de papel en su barra y escobilla en el rincón.
-    pipe(x+.36,.70,z+.33,.012,.13,plata,.012,pi/2,CROMO);tub(x+.36,.70,z+.33,.105,.095,'#fdfaf0',.105,pi/2);tub(x+.36,.70,z+.33,.040,.098,'#b79a72',.040,pi/2)
-    b(x+.362,.615,z+.33,.092,.11,.002,'#fdfaf0')
+    // Cisterna alta en sus dos hierros, tubo de bajada y toma de agua con su llave.
+    add(piezas.cisterna,x,1.895,z+.004,1,1,1,'#fbf8ee',LOZA)
+    for(const k of [-1,1]){b(x+k*.115,1.783,z+.068,.020,.009,.136,iron,PINTURA);b(x+k*.115,1.728,z+.005,.020,.115,.010,iron,PINTURA)}
+    add(bajada,x,0,z,1,1,1,'#efe9da',PINTURA)
+    // El sifón, oscuro, que solo asoma cuando el remolino abre el ojo.
+    tub(x,.2085,z+.326,.062,.004,'#34444a',.072,0,LOZA)
+    for(const y of [.86,1.42]){tub(x,y,z+.0465,.046,.016,plata,.046,0,CROMO);b(x,y,z+.012,.012,.014,.030,plata,CROMO)}
+    add(latiguillo,x-.150,1.63,z,1,1,1,plata,CROMO)
+    b(x+K.pivote.x,K.pivote.y-.004,z+K.pivote.z,.024,.026,.030,plata,CROMO)
+    // Portarrollos atornillado al tabique, con su tapa, y escobilla en el rincón.
+    const u=x+w/2-.0435,en={x:w/2-.0435-.076,y:.725,z:.46},zr=z+en.z
+    b(u-.003,en.y+.012,zr,.006,.090,.138,plata,CROMO)
+    for(const k of [-1,1])b(u-.041,en.y,zr+k*.0585,.080,.015,.005,plata,CROMO)
+    pipe(x+en.x,en.y,zr,.011,.122,plata,.011,pi/2,CROMO)
+    add(visera,x+en.x,en.y,zr,1,1,1,plata,CROMO)
     tub(x-.34,.085,z+.12,.10,.17,'#f3f0e6',.10,0,PINTURA);pipe(x-.34,.29,z+.12,.014,.26,'#e9e6db')
-    inodoros.push({...punto(x,z+.30),pared:punto(x,z)})
-    wall(x,z+.32,.38,.55,0,.922)
+    inodoros.push({...punto(x,z+.30),pared:punto(x,z),ancho:w,fondo:d-z,rolloEn:en,n:inodoros.length,
+      rollo:mando('rollo',x,z,poner(en.x,en.y,en.z)),tira:mando('tira',x,z,poner(en.x,en.y,en.z)),
+      palanca:mando('palanca',x,z,poner(K.pivote.x,K.pivote.y,K.pivote.z)),cadena:mando('cadena',x,z,poner(K.pivote.x+K.brazo.x,K.pivote.y+K.brazo.y,K.pivote.z+K.brazo.z)),
+      charco:mando('charco',x,z,poner(0,.262,0))})
+    // El asiento sobresale: se puede llegar hasta rozarlo con las puntas de los pies.
+    wall(x,z+.24,.34,.42,0,.42)
   }
+  // Del fondo de la cisterna al cuello de la taza, con el codo abajo.
+  const bajada=tubo([[0,1.80,.0465],[0,1.20,.0465],[0,.60,.0465],[0,.42,.0465],[0,.362,.054],[0,.344,.082],[0,.342,.110]],[.0175,.0175,.0175,.0175,.0180,.0190,.0190],{tramos:26,lados:14})
+  const visera=unir(...Array.from({length:6},(_,i)=>{const g=.10+i*.40;return [cajon(.0275,.0024,.118,.0008,1),poner(.0665*cos(g),.0665*sin(g),0,0,0,g+pi/2)]}))
   const latiguillo=unir(tubo([[0,.17,.012],[0,.17,.05],[.012,.26,.075],[.03,.42,.085]],[.0065,.0065],{tramos:8,lados:8}),[torno([[.020,0],[.019,.004],[.011,.008],[.011,.030]],12),poner(0,.17,0,pi/2)])
   const cuello=tubo([[0,-.02,.004],[0,.055,.030],[.012,.095,.040],[.035,.090,.048],[.048,.050,.055]],[.0075,.0075,.0070],{tramos:12,lados:8})
   function urinal(x,z){
@@ -415,7 +456,7 @@ export function crearAseos(scene) {
         frame(x,.0,0,()=>{
           if((k+phase)%3===0||k===count-1)shower(step,depth-.06)
           else{
-            toilet(0,.068)
+            toilet(0,.068,step,depth)
             for(const q of [-1,1])frame(step/2-.043,depth*.62+q*.10,pi/2,()=>add(gancho,0,1.62,0,1,1,1,plata,CROMO))
           }
         })
@@ -1089,5 +1130,5 @@ export function crearAseos(scene) {
   }
   // Vuelca la jabonera: a 2,3 radianes la boquilla mira a la mano.
   const volcar=(bola,ang)=>colocar(bola,puesto.multiplyMatrices(bola.m,giro.makeRotationX(ang)))
-  return {walls,update,duchas,mojar,lavabos,maquinas,placas,espejos,cabinas,pilas,inodoros,girar,abrir,volcar,colocar,lluvia,streams,material}
+  return {walls,update,duchas,mojar,lavabos,maquinas,placas,espejos,cabinas,pilas,inodoros,girar,abrir,volcar,colocar,lluvia,streams,material,sueltos:tiposMando}
 }

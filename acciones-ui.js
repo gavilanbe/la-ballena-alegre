@@ -4,6 +4,7 @@ import {floorAt,boom} from './fisica.js'
 import {cabeOtro} from './trago.js'
 import {cabePompa} from './lavado.js'
 import {cabeCantar} from './remojo.js'
+import {cabeBarco} from './barquito.js'
 import {ilustrarAccion,huecosHUD} from './hud.js'
 const indicador=new Vector3(),desde=new Vector3()
 const botones=[]
@@ -60,6 +61,7 @@ export function titulo(a){
  case 'water':return a.trago&&cabeOtro(a.trago)?'Otro trago':''
  case 'wash':return a.lavado&&cabePompa(a.lavado)?a.lavado.p?'Otra pompa':'Hacer una pompa':''
  case 'shower':return a.remojo&&cabeCantar(a.remojo)?a.remojo.p?'Otra estrofa':'Cantar':''
+ case 'cadena':return a.barco&&cabeBarco(a.barco)?'Otro barquito':''
  default:return ''
  }
 }

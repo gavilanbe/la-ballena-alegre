@@ -17,6 +17,8 @@ import {crearChorro} from './chorro.js'
 import {nuevoTrago,avanzarTrago,pedirOtro,puesto,haciaFuente} from './trago.js'
 import {nuevoLavado,avanzarLavado,pedirPompa} from './lavado.js'
 import {nuevoRemojo,avanzarRemojo,pedirCancion} from './remojo.js'
+import {nuevoBarquito,avanzarBarquito,pedirBarco} from './barquito.js'
+import {crearRemolino} from './remolino.js'
 import {accionesPatio,enSala,enCiber,enPatio,jonas,puntoJonas} from './patio.js'
 import {iniciarVoces,leerVoces} from './entonacion.js'
 import {prepararServicio} from './servir.js'
@@ -46,7 +48,7 @@ import {crearMar} from './mar.js'
 import {mirarObjetivo,revelar} from './postal-mar.js'
 import {crearPulso,perspectiva} from './ritmo-corporal.js'
 import {crearApoyos} from './luz-personas.js'
-import {planoDos,planoPostal,planoFuente,costadoFuente,planoLavado,planoRemojo,abrirLente,marcoFoto,revelarCuadro} from './encuadre.js'
+import {planoDos,planoPostal,planoFuente,costadoFuente,planoLavado,planoRemojo,planoBarco,abrirLente,marcoFoto,revelarCuadro} from './encuadre.js'
 import {crearAmistad,paseoConMar,senalMar} from './amigas.js'
 const amigas=crearAmistad(),juntoAMar=paseoConMar()
 let controlPaseo,pausaPaseo,textoPaseo=''
@@ -102,7 +104,7 @@ seguirSistema()
 movimientoSistema.addEventListener?.('change',seguirSistema)
 let guardadoLocal=true
 const save=()=>{try{localStorage.setItem(saved,JSON.stringify(prefs));guardadoLocal=true}catch{guardadoLocal=false}}
-let entrada,partidos,ponienteBar,pizzeria,lavar,manantial,caudal,grifo,ducha,camera,scene,renderer,updateWorld,life,extras,p,player,shadow,cart,audio,started=false,t=0,last=0,early=0,now=0,toastUntil=0,day=0,dusk=0,panel='',keys={},closest=here(19),selected=19,free=false,forceTarget=0,near,friend,active,auto,drag,mapUI
+let entrada,partidos,ponienteBar,pizzeria,lavar,manantial,caudal,grifo,ducha,remolino,camera,scene,renderer,updateWorld,life,extras,p,player,shadow,cart,audio,started=false,t=0,last=0,early=0,now=0,toastUntil=0,day=0,dusk=0,panel='',keys={},closest=here(19),selected=19,free=false,forceTarget=0,near,friend,active,auto,drag,mapUI
 import {crearSeguimiento} from './camara.js'
 const seguimiento=crearSeguimiento()
 let pieBici=1,buscarPie=true,salidaParque=null
@@ -198,6 +200,13 @@ function gameItems(){
    cabina:o,rumbo:PI-o.a,pose:'aseo',pin:'drop',altura:1.34,
    permite:p=>Math.abs(p.y-o.base)<.15&&(p.z-o.z)*v-(p.x-o.x)*u>-.27&&Math.abs((p.x-o.x)*v+(p.z-o.z)*u)<o.ancho*.39,
    pasos:()=>[[x,z]]})
+ }
+ // De pie ante la taza, con las puntas de los pies casi debajo.
+ for(const o of extras.wc.inodoros){
+  const u=sin(o.a),v=cos(o.a),x=o.pared.x-.748*u,z=o.pared.z+.748*v
+  if(resolve({x,z},o.base,.291))continue
+  spot(x,z,1.42,'Tirar de la cadena','cadena',{inodoro:o,rumbo:PI-o.a,pose:'aseo',altura:.98,pasos:()=>[[x,z]],
+   permite:p=>Math.abs(p.y-o.base)<.15&&(p.z-z)*v-(p.x-x)*u>-.30&&Math.abs((p.x-x)*v+(p.z-z)*u)<o.ancho*.42})
  }
  for(const o of extras.wc.placas)if(o.foto){
   const u=sin(o.a),v=cos(o.a)
@@ -1878,6 +1887,7 @@ function act(fijado){
   if(active.trago){if(pedirOtro(active.trago)){audio.fx('tap');now=0}return}
   if(active.lavado){if(pedirPompa(active.lavado)){audio.fx('tap');now=0}return}
   if(active.remojo){if(pedirCancion(active.remojo)){audio.fx('tap');now=0}return}
+  if(active.barco){if(pedirBarco(active.barco)){audio.fx('tap');now=0}return}
   if(active.estreno)finMusica=true;resetActions();proximity();return
  }
  proximity()
@@ -1994,6 +2004,7 @@ function ejecutar(e){
  }
  if(e.type==='wash'){active.lavado=nuevoLavado(e.lavabo);active.duration=Infinity;active.lookAt=e.rumbo;now=0;return}
  if(e.cabina){active.remojo=nuevoRemojo(e.cabina);active.duration=Infinity;now=0;return}
+ if(e.type==='cadena'){active.barco=nuevoBarquito(e.inodoro);active.duration=Infinity;active.lookAt=e.rumbo;now=0;return}
  if(['seat','ride','slide','goal','ladder'].includes(e.type)){active.back=p.clone();active.back.yaw=bearing;if(e.type==='seat')active.duration=Infinity}
  if(e.type==='largo'){
   const c=cos(.062),s=sin(.062),u=(p.x-263.25)*c-(p.z-421.55)*s
@@ -2189,6 +2200,18 @@ function remojarse(e,dt){
  if(fin){endAction();return}
  return e.pose
 }
+// Y tirar de la cadena, con el de barquito.js.
+function botar(e,dt){
+ const q=e.barco,[x,z]=e.pasos()[0],k=1-exp(-dt*10)
+ p.x=mix(p.x,x,k);p.z=mix(p.z,z,k);p.y=floorAt(p.x,p.z)
+ const fin=avanzarBarquito(q,dt,id=>{
+  audio.fx(id.replace(/\d$/,''),{x:p.x,z:p.z,...(/\d$/.test(id)&&{variante:+id.at(-1)})})
+  if(id==='descarga')avisoSonoro('Agua de la cisterna')
+  else if(id==='pito')avisoSonoro('Anahí silba un saludo marinero')
+ })
+ if(fin){endAction();return}
+ return e.pose
+}
 function runAction(dt){
  if(!active)return
  let e=active
@@ -2204,6 +2227,7 @@ function runAction(dt){
  if(e.trago)return beber(e,dt)
  if(e.lavado)return lavarse(e,dt)
  if(e.remojo)return remojarse(e,dt)
+ if(e.barco)return botar(e,dt)
  if(e.t>=e.duration){endAction();return}
  if(e.coche){
   e.agarre=suave(e.t/.48)*suave((e.duration-e.t)/.47)
@@ -2472,7 +2496,7 @@ function proximity(){
  if(prefs.libre&&!active&&chosen?.type==='info')label=null
  $('acciones').hidden=!label
  $('act').hidden=!label||guiado
- const gesto=active?.trago||active?.lavado||active?.remojo
+ const gesto=active?.trago||active?.lavado||active?.remojo||active?.barco
  $('act').setAttribute('aria-pressed',!!(gesto?.otro||gesto?.otra))
  $('otra').hidden=!!active||posibles.length<2
  if(!$('otra').hidden){
@@ -2771,7 +2795,7 @@ function position(dt){
  }
  let ride=active?.type==='ride'||active?.type==='slide'
  const interior=dentroParcela(p.x,p.z)
- let first=(prefs.first||interior&&p.y<interior.y+2.15)&&!juntoAMar.auto&&active?.type!=='self'&&!active?.historia&&!ensayando()&&!montada&&!ride&&active?.type!=='ladder'&&active?.type!=='seat'&&active?.type!=='dance'&&!active?.trago&&!active?.lavado&&!active?.remojo
+ let first=(prefs.first||interior&&p.y<interior.y+2.15)&&!juntoAMar.auto&&active?.type!=='self'&&!active?.historia&&!ensayando()&&!montada&&!ride&&active?.type!=='ladder'&&active?.type!=='seat'&&active?.type!=='dance'&&!active?.trago&&!active?.lavado&&!active?.remojo&&!active?.barco
  const factor=1-exp(-8*dt),rushing=clamp((motion.speed-2.22)/3.53,0,1)
  const dirigir=montada&&!drag&&prefs.sigue&&!prefs.quieto&&t-ultimoArrastre>1.12&&!equipoN5.activa
  const retraso=seguimiento.girar(dt,motion.turn,motion.speed,!dirigir)
@@ -2879,14 +2903,16 @@ function position(dt){
   medioAlto=Math.tan(pos.fov*PI/360)*pos.largo;mezclaCharla=k
  }
  const v=vistaFuente
- const plano=active?.trago||active?.lavado||active?.remojo
+ const plano=active?.trago||active?.lavado||active?.remojo||active?.barco
  if(plano){
   if(drag||Math.abs(orbitVel)>.16)active.libre=true
-  Object.assign(v,active.trago?planoFuente(active.trago,camera.aspect,active.costado):active.remojo?planoRemojo(active.remojo,camera.aspect,prefs.quieto):planoLavado(active.lavado,camera.aspect,prefs.quieto))
+  Object.assign(v,active.trago?planoFuente(active.trago,camera.aspect,active.costado):active.remojo?planoRemojo(active.remojo,camera.aspect,prefs.quieto):active.barco?planoBarco(active.barco,camera.aspect,prefs.quieto):planoLavado(active.lavado,camera.aspect,prefs.quieto))
   // Con poco movimiento, o al venir de primera persona, se corta al plano.
-  const corte=prefs.quieto||prefs.first,k=corte?+(plano.foco>.02):plano.foco
-  v.libre=active.libre?mix(v.libre,0,1-exp(-dt*7)):1;v.peso=k*v.libre
- }else v.peso=prefs.quieto||v.peso<.004?0:v.peso*exp(-dt*6)
+  // La cadena se ve desde la pared, al otro lado de ella: ahí se corta siempre.
+  const corte=prefs.quieto||prefs.first||!!active.barco,k=corte?+(plano.foco>.02):plano.foco
+  v.corta=!!active.barco
+  v.libre=active.libre?v.corta?0:mix(v.libre,0,1-exp(-dt*7)):1;v.peso=k*v.libre
+ }else v.peso=prefs.quieto||v.corta||v.peso<.004?0:v.peso*exp(-dt*6)
  const bebiendo=first?0:v.peso
  if(bebiendo){
   heading=angle(heading,v.rumbo,bebiendo);up=mix(up,v.alto,bebiendo);largo=mix(largo,v.largo,bebiendo)
@@ -2931,7 +2957,8 @@ function position(dt){
  boomTarget.copy(eye).addScaledVector(direction,-largo)
  boomTarget.y=Math.max(boomTarget.y,.31+cota(boomTarget.x,boomTarget.z))
  const enTorre=p.x>=292&&p.x<298.24&&p.z>431.62&&p.z<437.69&&p.y>.31
- const sinBarrera=escalones&&cos(heading+ejeEscena)<.06&&sin(heading+ejeEscena)<.04||ride||active?.type==='self'&&active.fase==='guias'&&!active.libre||active?.type==='dance'||enTorre&&(boomTarget.x>p.x-.47&&boomTarget.z>p.z-.2||active?.type==='route')
+ // Al tirar de la cadena la lente no sale de la cabina: la hoja entreabierta no la frena.
+ const sinBarrera=!!active?.barco||escalones&&cos(heading+ejeEscena)<.06&&sin(heading+ejeEscena)<.04||ride||active?.type==='self'&&active.fase==='guias'&&!active.libre||active?.type==='dance'||enTorre&&(boomTarget.x>p.x-.47&&boomTarget.z>p.z-.2||active?.type==='route')
  let max=sinBarrera?eye.distanceTo(boomTarget):Math.min(boom(eye,boomTarget),limiteDintel(eye,boomTarget))
  const alcance=eye.distanceTo(boomTarget)
  viewLen=seguimiento.distancia(dt,viewLen,max,!fuera,max<alcance-.001,heading,eye,boomTarget,vel,fuera&&!sinBarrera)
@@ -3018,9 +3045,9 @@ function tomaVista(cv,ojo,mira,fov,luz){
  player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar()
  camera.position.set(x,y,z);camera.lookAt(...mira);camera.aspect=cv.width/cv.height;camera.fov=fov;camera.updateProjectionMatrix()
  extras.update(t,.016,camera,center);life(t,.016,camera,center,0,null,false);updateWorld(t,.016,luz,center,prefs.eco)
- manantial.ver(t,camera);caudal.raiz.visible=false;const corria=grifo.raiz.visible,llovia=ducha.raiz.visible;grifo.raiz.visible=ducha.raiz.visible=false
+ manantial.ver(t,camera);caudal.raiz.visible=false;const aguas=[grifo,ducha,remolino].map(q=>[q.raiz,q.raiz.visible]);for(const [q] of aguas)q.visible=false
  const estado=[...diario.escena,...life.tesoros,biciSuelo,...life.campers.map(c=>c.actor.root)].map(m=>{const v=m.visible;m.visible=false;return [m,v]});const ambientacion=capaJuego.visible,amiga=mar.actor.root.visible;mar.actor.root.visible=capaJuego.visible=false
- extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera);capaJuego.visible=ambientacion;mar.actor.root.visible=amiga;caudal.raiz.visible=true;grifo.raiz.visible=corria;ducha.raiz.visible=llovia;for(let [m,v] of estado)m.visible=v
+ extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera);capaJuego.visible=ambientacion;mar.actor.root.visible=amiga;caudal.raiz.visible=true;for(const [q,v] of aguas)q.visible=v;for(let [m,v] of estado)m.visible=v
  const c=cv.getContext('2d')
  c.imageSmoothingQuality='high';c.drawImage(renderer.domElement,0,0,cv.width,cv.height)
  camera.copy(saved);player.root.visible=seen;shadow.visible=sh
@@ -3463,6 +3490,7 @@ function tick(delta,skip=false){
  ducha.avanzar(dt,t,{remojo:active?.remojo,oir:(id,o)=>{
   if(started&&!mode){puntoAtencion.set(o.x,p.y,o.z);const s=perspectiva(p,puntoAtencion,yaw);audio.fx(id,{pan:s.pan,ambiente:.55*s.ambiente})}
  }})
+ remolino.avanzar(dt,t,{barco:active?.barco,camara:camera})
  pizzeria(t,dt,p,camera,active)
  ponienteBar(t,dt,p,camera,active)
  motion.swimPhase=player.swimPhase
@@ -3709,7 +3737,7 @@ function* init(){
  resize()
  updateWorld=yield* montarMundo(renderer,scene,camera,prefs.eco)
  yield [80,'Saludando a los vecinos…']
- extras=equipar(scene);fiesta=verbena(scene);life=vida(scene);life.campers.guardar=save;player=crearPersonaje();lavar=mangueras(scene,player);manantial=crearFuentes(scene);caudal=crearChorro(scene,manantial,player,floorAt);grifo=crearGrifo(scene,extras.wc,player,floorAt);ducha=crearDucha(scene,extras.wc,player,floorAt);pizzeria=atenderPizza(scene);ponienteBar=atenderBar(scene);vestirAnahi();p=player.root.position;scene.add(player.root)
+ extras=equipar(scene);fiesta=verbena(scene);life=vida(scene);life.campers.guardar=save;player=crearPersonaje();lavar=mangueras(scene,player);manantial=crearFuentes(scene);caudal=crearChorro(scene,manantial,player,floorAt);grifo=crearGrifo(scene,extras.wc,player,floorAt);ducha=crearDucha(scene,extras.wc,player,floorAt);remolino=crearRemolino(scene,extras.wc,player,floorAt);pizzeria=atenderPizza(scene);ponienteBar=atenderBar(scene);vestirAnahi();p=player.root.position;scene.add(player.root)
  player.root.traverse(m=>{m.castShadow=false});shadow=contact(scene,1.13)
  mar=crearMar(scene);contactoMar=contact(scene,.91);contactoMar.visible=false
  shade=crearSombras(renderer,scene,camera,player,{campers:[...life.campers,{actor:mar.actor}]})
@@ -3730,7 +3758,7 @@ function* init(){
  entrada.mostrar(true,DEBUG&&location.search.includes('still')?false:'espera');refresh()
  yield [94,'¡Ya se ve la torre!']
  inputs();tick(.001);entrarDesdePlano()
- if(DEBUG)window.test={caudal,grifo,ducha,abrir:{ayuda:help,ajustes:()=>opcionesBrisa.ajustar(),partida:copias,fuentes:credits,info,comparar,accionesCerca,pararRuta,torre:tocarCinta,extraJulio,julios:verJulios,final:()=>despedida(true),estudio:abrirMesaCinta,carta,vuelta:ubicacionMar,radio:abrirMusica,foto:openCamera,toma:(...a)=>equipoN5.toma(...a),ensayo:(...a)=>equipoN5.ensayo(...a),arcade,paseo:iniciarPaseo},get portada(){return entrada},encuadre:id=>encuadre(id,vistas,here(id),floorAt),bolsa,cuadro:tick,abrirMenu,cuadroMenu:(dt=1/30,n=1)=>{for(let i=0;i<n;i++)menu.fotograma(0,dt)},get menu(){return menu},mercado,rutaSuper,postalOrilla,apoyos,servicio,mar,amigas,juntoAMar,visitar,audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=enAgua(p);bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
+ if(DEBUG)window.test={caudal,grifo,ducha,remolino,plano:()=>vistaFuente.peso?{largo:vistaFuente.largo,real:viewLen,peso:vistaFuente.peso}:null,abrir:{ayuda:help,ajustes:()=>opcionesBrisa.ajustar(),partida:copias,fuentes:credits,info,comparar,accionesCerca,pararRuta,torre:tocarCinta,extraJulio,julios:verJulios,final:()=>despedida(true),estudio:abrirMesaCinta,carta,vuelta:ubicacionMar,radio:abrirMusica,foto:openCamera,toma:(...a)=>equipoN5.toma(...a),ensayo:(...a)=>equipoN5.ensayo(...a),arcade,paseo:iniciarPaseo},get portada(){return entrada},encuadre:id=>encuadre(id,vistas,here(id),floorAt),bolsa,cuadro:tick,abrirMenu,cuadroMenu:(dt=1/30,n=1)=>{for(let i=0;i<n;i++)menu.fotograma(0,dt)},get menu(){return menu},mercado,rutaSuper,postalOrilla,apoyos,servicio,mar,amigas,juntoAMar,visitar,audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=enAgua(p);bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
  if(!DEBUG||!location.search.includes('still'))requestAnimationFrame(frame)
 }
 // Dejar pintar entre lotes costosos sin añadir tiempo mínimo de espera.
