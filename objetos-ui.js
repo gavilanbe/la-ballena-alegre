@@ -27,51 +27,6 @@ function estrella(c,x,y,z,r){
  forma(c,x,y,z,Array.from({length:10},(_,i)=>[sin(i*PI/5)*r*(i%2?.54:1),cos(i*PI/5)*r*(i%2?.54:1)]),r*.12,r*.14)
 }
 function tubo(c,r,...p){return pieza(c,new T.TubeGeometry(new T.CatmullRomCurve3(p.map(a=>new T.Vector3(...a))),40,r,10),0,0,0)}
-function bolsa(grande=false){
- // Lona naranja, asa, costuras dobles, base de piel y esterilla.
- const f=grande?1.18:.93
- aro(cuero,0,f,0,.32,.073)
- caja(cuero,0,-.08,0,1.98,2*f,.94,.39)
- caja(0xfa5325,0,0,.04,1.94,2*f,.98,.39)
- caja(0xb22e13,0,.02,.28,1.79,1.91*f,.69,.32)
- caja(0xff641b,0,.01,.32,1.73,1.84*f,.7,.32)
- caja(0xf03d1e,0,-.46*f,.55,1.76,.94*f,.54,.22)
- caja(0xff7231,0,-.51*f,.66,1.69,.75*f,.45,.18)
- caja(cuero,0,-.25*f,.874,1.59,.061,.042)
- caja(oro,0,-.25*f,.89,1.57,.026,.034)
- caja(oro,.55,-.318*f,.92,.07,.18,.05,.024,-.3)
- for(let s of [-1,1]){
-  caja(verde,s*.982,-.24,.05,.27,1.28,.45,.1)
-  caja(menta,s*.982,.39,.05,.28,.13,.47)
-  caja(tinta,s*.982,.522,.05,.18,.14,.23)
-  caja(cuero,s*.97,-.492,.22,.35,.88,.48,.12)
-  caja(rojo,s*.97,-.46,.25,.35,.76,.49,.11)
-  caja(oro,s*.97,-.154,.27,.36,.069,.5)
- }
- caja(0x9a2c14,0,.48*f,.58,1.85,.94*f,.413,.18)
- caja(0xff6a24,0,.55*f,.589,1.85,.93*f,.43,.18)
- for(let s of [-1,1]){
-  const x=s*.631
-  caja(0xbc3916,x,.574*f,.8,.21,1.03*f,.08)
-  caja(0x813321,x,.511*f,.855,.166,1.13*f,.064)
-  caja(0xb44b1f,x,.534*f,.877,.135,1.055*f,.046)
-  caja(oro,x,.364*f,.934,.266,.246,.084)
-  caja(cuero,x,.364*f,.986,.165,.138,.04)
-  bola(oro,x,.389*f,1,.024,.094,.042)
-  bola(oro,x,.105*f,.92,.04)
- }
- for(let i=0;i<27;i++)for(let y of [.14,-.802])caja(0xffba70,(i-13)*.053,y*f,y>0?.804:.88,.034,.01,.012)
- if(!grande){disco(crema,0,.55,.845,.28);disco(verde,0,.55,.871,.233);estrella(sol,0,.55,.925,.143)}
- const y=-f-.18
- caja(0x006a67,0,y,.27,2.27,.45,.512,.21)
- caja(0x22bdb0,0,y+.021,.324,2.225,.4,.515,.181)
- for(let s of [-1,1]){
-  caja(0x994523,s*.691,y,.32,.18,.493,.58,.067)
-  caja(oro,s*.691,y-.014,.62,.186,.158,.039)
-  caja(cuero,s*.691,y-.014,.648,.117,.081,.017)
-  for(let i=0;i<2;i++)caja(menta,s*(.847+i*.072),y+.026,.55,.04,.281,.03)
- }
-}
 function casete(){
  caja(oro,0,0,0,1.94,1.28,.31,.098)
  caja(rojo,0,.076,.148,1.81,.928,.054)
@@ -85,19 +40,6 @@ function casete(){
   caja(rojo,0,.37+.046*s,.216,1.26,.031,.013)
  }
  caja(verde,0,0,.281,.37,.143,.05)
-}
-function camiseta(blusa=false){
- forma(blanco,0,0,0,[[-.5,-.79],[-.5,.1],[-.748,-.018],[-.956,.439],[-.309,.809],[0,.66],[.309,.809],[.956,.439],[.748,-.018],[.5,.1],[.5,-.79]],.056,.22)
- tubo(blusa?oro:rojo,.054,[-.3,.815,.26],[0,.606,.275],[.3,.815,.26])
- if(blusa)estrella(oro,.245,.313,.29,.132)
- else for(let i=0;i<4;i++)caja(rojo,0,.292-i*.3,.281,1.078,.139,.04)
-}
-function sombrero(){
- bola(oro,0,-.232,0,1.14,.135,1.054)
- bola(sol,0,.012,0,.732,.644,.736)
- for(let i=0;i<5;i++)pieza(rojo,new T.CylinderGeometry(.743,.746,.055,54),0,-.101+i*.038,0)
- for(let j=0;j<5;j++)bola(blanco,.487+.13*cos(j*1.257),.01+.13*sin(j*1.257),.607,.102)
- bola(oro,.487,.01,.718,.088)
 }
 function chapa(){
  disco(rojo,0,0,0,.86,.27);aro(oro,0,0,.123,.766,.112)
@@ -134,15 +76,6 @@ function camara(){
  caja(crema,-.609,.38,.38,.307,.236,.07)
  for(const [i,c] of [tinta,crema,tinta,mar].entries())disco(c,.128,-.04,.43+i*.108,.526-i*.087,.146)
  bola(blanco,.02,.065,.818,.081)
-}
-function gafas(){
- aro(rosa,0,0,-.16,.656,.092).scale.set(1.33,.79,.65)
- caja(oro,0,0,.014,.587,.192,.157)
- for(let s of [-1,1]){
-  disco(mar,s*.473,0,.07,.388,.36)
-  aro(menta,s*.473,0,.249,.372,.083)
-  bola(blanco,s*.473-.093,.075,.255,.087,.175,.038,-.62)
- }
 }
 function bandera(){
  caja(cuero,-.632,.016,0,.124,1.863,.136);bola(oro,-.632,.957,0,.136)
@@ -405,29 +338,51 @@ function bandeja(){servido(()=>{
  const v=grupo,g=new T.Group();v.add(g);grupo=g;g.position.set(.34,.1,.02);g.scale.setScalar(.58);llano();grupo=v
 },.9)}
 
-const modelos=[casete,camiseta,chapa,bandera,album,mapa,bolsa,sombrero,()=>camiseta(true),gafas,camara,brujula,radio,pato,cometa,concha,timbre,discoSolar,sombrilla,bicicleta,pino,helado,()=>estrella(sol,0,0,0,.892),()=>{bola(mar,0,-.298,0,.64);forma(mar,0,0,0,[[-.502,.071],[.502,.071],[0,.915]])},barra,croissant,fruta,sandia,botella,zumo,galletas,bote,cubo,pelota,polo,helado,cesta,limon,()=>pizza(0),()=>pizza(1),()=>pizza(2),()=>estrella(rosa,0,0,0,.81),ensalada,gazpacho,paella,tortilla,flan,bandeja]
+const modelos=[casete,'camiseta',chapa,bandera,album,mapa,'mochila','sombrero','blusa','gafas',camara,brujula,radio,pato,cometa,concha,timbre,discoSolar,sombrilla,bicicleta,pino,helado,()=>estrella(sol,0,0,0,.892),()=>{bola(mar,0,-.298,0,.64);forma(mar,0,0,0,[[-.502,.071],[.502,.071],[0,.915]])},barra,croissant,fruta,sandia,botella,zumo,galletas,bote,cubo,pelota,polo,helado,cesta,limon,()=>pizza(0),()=>pizza(1),()=>pizza(2),()=>estrella(rosa,0,0,0,.81),ensalada,gazpacho,paella,tortilla,flan,bandeja]
 window.hornear=i=>{
- const grande=i<0
- grupo=new T.Group();escena.add(grupo)
- if(grande)bolsa(true);else modelos[i]()
- grupo.rotation.set(grande?.055:i===7?.31:.177,grande?.055:i%2?-.279:.214,grande?0:i%3===0?.139:-.093)
- const r=grande?1.73:i===6?1.55:1.168
- const cam=new T.OrthographicCamera(-r,r,r,-r,.1,18)
+ if(typeof modelos[i]==='string')return prenda(modelos[i])
+ grupo=new T.Group();escena.add(grupo);modelos[i]()
+ grupo.rotation.set(.177,i%2?-.279:.214,i%3===0?.139:-.093)
+ const r=1.168,cam=new T.OrthographicCamera(-r,r,r,-r,.1,18)
  cam.position.z=8
- const tam=grande?1520:480
- motor.setSize(tam,tam)
- motor.render(escena,cam)
+ motor.setSize(480,480);motor.render(escena,cam)
  escena.remove(grupo)
  grupo.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
  return lienzo.toDataURL()
 }
 
 let actor
+const anahi=()=>{if(!actor){actor=crearPersonaje();escena.add(actor.root)}actor.root.visible=true;return actor}
+// La ropa y el equipaje se retratan de la propia Anahí, sin nadie dentro.
+const PRENDAS={camiseta:{ropa:'camiseta',giro:.30,alto:.12,brazos:.92},blusa:{ropa:'blusa',giro:.30,alto:.12,brazos:.92},sombrero:{sombrero:0,giro:-.55,alto:.26},gafas:{gafas:0,cristal:0,giro:.34,alto:.10},mochila:{equipaje:0,giro:PI-.42,alto:.20}}
+function prenda(n){
+ const {giro,alto,brazos=0,...que}=PRENDAS[n],{root,figura,limbs,head}=anahi(),{mallas}=figura
+ actor.sombrero(n==='sombrero');root.rotation.y=giro
+ for(let j=0;j<20;j++)actor.update(2+j*.036,.036,{grounded:true,portrait:'calma',portraitTime:9,action:'idle',speed:0,walked:0,banador:n==='gafas',nado:{},bano:null})
+ for(const l of limbs){l.arm.rotation.set(0,0,l.s*brazos);l.fore.rotation.set(0,0,0);l.wrist.rotation.set(0,0,0)}
+ if(brazos)figura.update(3,.02,{speed:0})
+ const antes=[],oculta=o=>{antes.push([o,o.visible]);o.visible=false}
+ for(const m of Object.values(mallas))oculta(m)
+ head.traverse(o=>{if(o.isMesh&&o.visible)oculta(o)})
+ const cam=new T.OrthographicCamera(-1,1,1,-1,.1,18),v=new T.Vector3(),c=[9,9,-9,-9]
+ cam.position.set(0,1+6*sin(alto),6*cos(alto));cam.lookAt(0,1,0);cam.updateMatrixWorld();root.updateMatrixWorld(true)
+ for(const [k,z] of Object.entries(que)){
+  const m=mallas[k],g=m.geometry,[o,t]=z?g.userData.zonas[z]:[0,g.index.count];m.visible=true;g.setDrawRange(o,t);m.material.side=T.DoubleSide;m.material.needsUpdate=true
+  for(let i=o;i<o+t;i+=3){m.getVertexPosition(g.index.getX(i),v).applyMatrix4(m.matrixWorld).applyMatrix4(cam.matrixWorldInverse);c[0]=Math.min(c[0],v.x);c[1]=Math.min(c[1],v.y);c[2]=Math.max(c[2],v.x);c[3]=Math.max(c[3],v.y)}
+ }
+ const r=.535*Math.max(c[2]-c[0],c[3]-c[1]),x=(c[0]+c[2])/2,y=(c[1]+c[3])/2
+ cam.left=x-r;cam.right=x+r;cam.bottom=y-r;cam.top=y+r;cam.updateProjectionMatrix()
+ motor.setSize(480,480);motor.render(escena,cam)
+ for(const [o,a] of antes)o.visible=a
+ for(const k in que)mallas[k].geometry.setDrawRange(0,Infinity)
+ figura.vestir('agua');figura.vestir('rayas');actor.sombrero(false);root.visible=false
+ return lienzo.toDataURL()
+}
 window.gestoUI=(pose,i)=>{
- if(!actor){actor=crearPersonaje();escena.add(actor.root)}
- actor.root.rotation.y=[-.12,.2,-.18,.18,0,.33,-.08,.18,-.21,.19][i]
+ anahi().root.rotation.y=[-.12,.2,-.18,.18,0,.33,-.08,.18,-.21,.19][i]
  for(let j=0;j<20;j++)actor.update(2+j*.036,.036,{grounded:true,portrait:pose,portraitTime:j*.036,action:'idle',speed:0,walked:0,focus:true})
- const r=.41,cam=new T.OrthographicCamera(-r,r,r,-r,.1,18)
- cam.position.set(0,1.27,6);motor.setSize(236,236);motor.render(escena,cam)
+ actor.root.updateMatrixWorld(true)
+ const r=.425,cam=new T.OrthographicCamera(-r,r,r,-r,.1,18),c=actor.head.getWorldPosition(new T.Vector3())
+ cam.position.set(c.x,c.y+.028,6);motor.setSize(236,236);motor.render(escena,cam)
  return lienzo.toDataURL()
 }

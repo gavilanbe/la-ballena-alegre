@@ -6,8 +6,7 @@ import {mano as manoLavado} from './lavado.js'
 import {mano as manoRemojo,pie as pieRemojo,vuelo} from './remojo.js'
 import {mano as manoBarco,pie as pieBarco,cadena as cadenaBarco} from './barquito.js'
 import {ducha as piezasDucha} from './griferia.js'
-import {acabados,crearCarga} from './confeccion.js';
-import {piel as skin} from './anahi.js';
+import {crearCarga} from './confeccion.js';
 import {crearFigura,AGARRES} from './figura.js';
 import {crearRostro} from './rostro.js';
 import {crearAndares} from './andares.js';
@@ -25,8 +24,7 @@ import {rebote} from './luz-personas.js'
 import {enFuente,medidas} from './fuente.js'
 mat.onBeforeCompile=rebote;
 const pi=Math.PI, {sin,cos,min,max}=Math;
-const ivory=0xfff1ce, gold=0xffbf3d, red=0xff553e, teal=0x16b8b2, sea=0x006777,
-      tan=0xe98964, hair=0x291b24, ink=0x271e27, leather=0x763a2d;
+const ivory=0xfff1ce, gold=0xffbf3d, red=0xff553e, teal=0x16b8b2, sea=0x006777, ink=0x271e27;
 const models = new Map();
 const joint=(parent,x=0,y=0,z=0)=>{
   const part=new T.Group();part.position.set(x,y,z);parent.add(part);return part;
@@ -82,307 +80,6 @@ function build(parent,draw,key=null,simple=false) {
   parent.add(mesh);return mesh;
 }
 
-function paja({ball,box,profile}){
-  // Ala de paja curvada, ribete, cinta y pequeño ramillete.
-  const hat=(color,rings)=>profile(color,0,.194,-.025,rings,.976,32,-.095);
-  hat(0xedac50,[[0,-.034],[.295,-.03],[.408,-.047],[.431,-.037],[.433,-.026],[.42,-.017],[.28,.001],[0,.001]]);
-  hat(0xffd982,[[.418,-.018],[.357,-.005],[.291,.008],[.264,.152],[.245,.181],[.212,.196],[.117,.202],[0,.198]]);
-  hat(0xe4a24d,[[.404,-.016],[.4,-.014],[.398,-.014]]);
-  hat(0xf4be69,[[.368,-.006],[.365,-.004],[.362,-.004]]);
-  hat(0xf4be69,[[.337,.001],[.334,.002],[.331,.002]]);
-  hat(red,[[.298,.005],[.296,.014],[.283,.078],[.277,.081]]);
-  hat(0xc0342a,[[.299,.004],[.296,.017]]);
-  hat(0xff9271,[[.287,.06],[.286,.066]]);
-  // Nudo con dos colas asimétricas.
-  ball(0xe34433,-.102,.231,-.289,.085,.037,.037,0,.27,-.23);
-  ball(red,.036,.235,-.309,.076,.037,.032,0,-.1,.2);
-  box(0xe84831,-.091,.202,-.313,.047,.08,.014,.006,.42,.13,-.65);
-  box(red,.006,.195,-.336,.044,.075,.013,.006,.42,0,.37);
-  box(0xff7252,-.038,.224,-.317,.049,.057,.032,.012,0,.04,-.2);
-}
-function margarita({ball}){
-  ball(sea,.281,.245,.068,.025,.073,.018,0,.15,-.43);
-  ball(teal,.286,.249,.121,.023,.052,.019,0,.15,-.92);
-  for(let i=0;i<6;i++)ball(ivory,.278+.014*cos(i*pi/3),.245+.033*sin(i*pi/3),.106-.03*cos(i*pi/3),.021,.021,.022);
-  ball(gold,.302,.25,.115,.023);
-}
-function equipaje({ball,cyl,box,wire,profile}){
-  // Mochila de lona con bolsillo, cantimplora y toalla.
-  box(0xb83a26,0,.212,-.172,.343,.35,.174,.057);
-  box(red,0,.224,-.215,.326,.334,.14,.054);
-  box(0xb53223,0,.162,-.287,.294,.168,.044,.031);
-  box(0xf8743c,0,.169,-.296,.28,.159,.05,.024);
-  box(leather,0,.209,-.321,.237,.009,.007,.002);
-  box(gold,.085,.194,-.325,.012,.03,.008,.003,0,0,.21);
-  box(0x912921,0,.296,-.274,.307,.096,.065,.028);
-  box(0xff814f,0,.308,-.28,.307,.101,.065,.028);
-  for(const s of [-1,1]){
-    const x=s*.112;
-
-    box(0x573230,x,.292,-.313,.032,.113,.014,.005);
-    box(gold,x,.27,-.322,.041,.034,.011,.004);
-    box(leather,x,.27,-.328,.022,.015,.008,.002);
-  }
-  // Bordado y tirador del bolsillo trasero.
-  for(let s of [-1,1]){
-    wire(0xff9861,.0026,[[s*.108,.11,-.321],[s*.117,.124,-.321],[s*.117,.179,-.321]]);
-    for(let i=0;i<3;i++)box(0xffbc69,s*(.064+.017*i),.161,-.322,.008,.003,.003);
-  }
-  wire(0xffcf56,.004,[[.085,.192,-.326],[.101,.175,-.329],[.092,.157,-.329],[.083,.174,-.328],[.085,.187,-.328]]);
-  // Insignia redonda con un pequeño sol en el horizonte.
-  cyl(ivory,0,.152,-.322,.042,.042,.008,1,pi/2,0,0,18);
-  cyl(sea,0,.152,-.327,.034,.034,.005,1,pi/2);
-  ball(gold,0,.158,-.331,.018,.018,.004);
-  for(let i=0;i<2;i++)box(ivory,0,.147-i*.012,-.334,.056-i*.012,.006,.005);
-  // Bolsillo lateral de lona, con dobladillo bajo la tapa.
-  cyl(0xd94227,.196,.16,-.219,.052,.05,.094,1,0,0,0,18);
-  cyl(0xfd8354,.196,.203,-.219,.053,.053,.014,1,0,0,0,18);
-  for(const s of [-1,1]){
-    for(let i=0;i<4;i++)box(0xffaf69,s*(.025+i*.02),.244,-.307,.012,.003,.004);
-    box(leather,s*.111,.079,-.26,.027,.063,.024,.004);
-  }
-}
-function rollo({cyl,wire,box}){
-  cyl(teal,0,.043,-.232,.057,.057,.414,1,0,0,pi/2,24);
-  for(const s of [-1,1]){
-    for(const [x,r,c,d] of [[.171,.058,0x93f1dc,.006],[.188,.058,0x93f1dc,.016],
-      [.112,.062,leather,.029],[.207,.054,sea,.005]]){
-      cyl(c,x*s,.043,-.232,r,r,d,1,0,0,pi/2,22);
-    }
-    const puntos=[];
-    for(let i=0;i<=26;i++){
-      const a=i*.45,r=.049-i*.00159;
-      puntos.push([s*.21,.043+cos(a)*r,-.232+sin(a)*r]);
-    }
-    wire(0x5bddcc,.0078,puntos,6);
-    box(0xe99938,s*.112,.04,-.294,.033,.019,.008,.003);
-    box(0x93492c,s*.112,.041,-.299,.022,.008,.003,.001);
-  }
-}
-function cuerpo({ball,cyl,box,wire,profile},blusa=false){
-  // Los bordes de cada franja comparten el radio de la prenda.
-  // Evita que dos cilindros concéntricos se corten al girar el tronco.
-  const aros=[[0,.021,sea],[.178,.026,ivory],[.194,.047,ivory],[.194,.056,ivory],[.193,.072,red],[.19,.105,ivory],
-    [.186,.145,red],[.183,.178,ivory],[.18,.218,red],[.176,.251,ivory],[.174,.29,red],[.174,.323,ivory],
-    [.171,.338,ivory],[.124,.384,red],[.099,.398,red],[.081,.406,skin],[.073,.407,skin],[.073,.467,skin],[0,.467,skin]];
-  for(let i=0;i<aros.length-1;i++){
-    const [r,y,h]=aros[i],[r2,y2]=aros[i+1];
-    profile(blusa&&i>0&&i<15?(i===2||i===13?0xf9dfc3:0xfffaeb):h,0,0,0,[[r,y],[r2,y2]],i<14?.758:i<16?.823:.98,24);
-  }
-  cyl(blusa?0xf9dfc3:red,0,.393,0,.088,.116,.024,.859,0,0,0,24);
-  if(blusa){
-    // Escote redondo y dos pespuntes de algodón.
-    for(const s of [-1,1]){
-      ball(0xfff9f1,s*.048,.368,.083,.045,.023,.039,.41,s*.31,s*.36,16)
-      wire(0xe9c9b0,.002,[[.012*s,.354,.112],[.027*s,.339,.129],[.029*s,.326,.131]],5)
-    }
-    for(let i=0;i<3;i++)ball(0xecac76,0,.35-i*.042,.128+i*.004,.0076,.0076,.004)
-  }
-  // Ballena de hilo azul marino en el pecho.
-  ball(blue,.047,.273,.129,.034,.017,.007,.08,.23,.106,12);
-  ball(foam,.047,.269,.13,.024,.01,.007,.06,.22,.02,12);
-  ball(blue,.043,.276,.132,.029,.012,.007,.08,.229,.08,12);
-  ball(blue,.075,.282,.119,.016,.006,.007,0,.32,.82);
-  ball(blue,.088,.291,.113,.012,.005,.006,0,.45,.37);
-  ball(blue,.074,.294,.119,.005,.009,.006,0,.22,.58);
-  ball(foam,.031,.275,.14,.0037);
-  ball(teal,0,-.013,0,.18,.104,.128,0,0,0,18);
-  cyl(sea,0,.015,0,.181,.18,.027,.725,0,0,0,20);
-}
-function correas({box,wire}){
-  for(const s of [-1,1]){
-    const x=s*.112;
-    wire(0x613128,.0215,[[x,.103,-.126],[s*.177,.114,-.044],[s*.175,.118,.049],[s*.137,.152,.104],[s*.116,.276,.112],[s*.124,.351,.089],[s*.131,.381,.021],[s*.134,.372,-.082],[x,.29,-.207]],8);
-    wire(0x924931,.009,[[s*.142,.151,.117],[s*.131,.211,.125],[s*.12,.288,.126],[s*.126,.338,.114],[s*.134,.373,.068]],6);
-    box(0x502822,s*.122,.248,.128,.048,.045,.016,.004,-.05,.52*s,.135*s);
-    box(0xffc25b,s*.125,.249,.136,.045,.031,.013,.004,-.05,.52*s,.135*s);
-    box(0x8e452a,s*.128,.249,.142,.028,.014,.009,.003,-.05,.52*s,.135*s);
-    box(0xdd7e44,s*.135,.17,.121,.043,.013,.02,.004,0,.56*s,.188*s);
-  }
-}
-function pierna({add,box},s){
-  patron(add,[
-    [.001,.026,teal],[.064,.022,teal],[.083,.011,teal],[.088,-.003,teal],
-    [.089,-.026,teal],[.089,-.036,teal],[.09,-.046,teal],[.091,-.056,teal],
-    [.091,-.067,teal],[.09,-.077,teal],[.089,-.087,teal],[.089,-.097,teal],
-    [.089,-.104,sea],[.093,-.108,sea],[.093,-.13,sea],[.09,-.136,0x07545d],[.049,-.134]
-  ])
-  box(0x5ed7bd,s*.09,-.069,0,.009,.078,.016,.003);
-}
-function media({ball,cyl,box},s){
-  cyl(ivory,0,-.137,0,.055,.051,.097,1,0,0,0,24);
-  cyl(red,0,-.103,0,.056,.056,.017,1,0,0,0,24);
-  ball(ivory,0,-.182,0,.052);
-}
-function bota({box,ball,wire,add},s){
-  // La suela respeta la altura de apoyo que usa el calzado en la marcha.
-  function capa(c,y,z,w,h,d,r){
-    add(new RoundedBoxGeometry(w,h,d,2,r),c,0,y,z)
-  }
-  capa(leather,-.293,.035,.15,.035,.25,.015)
-  capa(ivory,-.273,.035,.153,.045,.251,.019)
-  capa(red,-.218,.015,.146,.1,.2,.043)
-  capa(0xf34434,-.204,-.007,.139,.09,.132,.029)
-  capa(ivory,-.232,.119,.144,.059,.081,.027)
-  capa(gold,-.217,-.082,.107,.024,.013,.006)
-  box(0xcf392c,0,-.183,-.074,.034,.044,.017,.005,-.067)
-  box(0xffcd6e,0,-.17,-.084,.019,.007,.004,.002)
-  ball(ivory,.073*s,-.21,.004,.004,.026,.027,0,0,0,16)
-  ball(teal,.077*s,-.21,.004,.003,.018,.019,0,0,0,16)
-  for(let i=0;i<2;i++){
-    const y=-.157-.014*i,z=.057+.02*i
-    for(const signo of [-1,1])ball(0xcc3925,signo*.04,y-.009,z,.012,.008,.01)
-    wire(ivory,.0078,[[-.041,y-.008,z],[0,y,z+.003],[.041,y-.008,z]],7)
-  }
-}
-// Mono deportivo de baño. Las franjas siguen la misma superficie del tejido,
-// sin superponer capas en los costados ni separar el pantalón del cuerpo.
-const pool=0xe93485, blue=0x13516c, mint=0x8ff4d9, foam=0xfff4db, poppy=0xff6247;
-function traje({ball,cyl,box,wire,add}){
-  // Altura, radios lateral y frontal, amplitud del dibujo, color hasta la siguiente fila.
-  const rings=[
-    [-.105,.001,.001,0,blue],[-.086,.096,.083,0,blue],[-.056,.154,.118,0,blue],
-    [-.007,.184,.136,0,blue],[.025,.185,.141,.009,blue],[.07,.179,.139,.032,mint],
-    [.079,.178,.139,.032,foam],[.094,.177,.138,.032,poppy],[.119,.174,.137,.032,pool],
-    [.167,.171,.136,.006,pool],[.241,.171,.136,0,pool],[.309,.178,.139,0,pool],
-    [.339,.166,.133,0,pool],[.367,.14,.118,0,pool],[.388,.103,.091,0,foam],
-    [.395,.096,.086,0,poppy],[.403,.077,.068,0,poppy],[.403,0,0,0,poppy]
-  ];
-  const count=40,vertices=[],rgb=[],tint=new T.Color();
-  const point=(j,k)=>{
-    const [y,rx,rz,w]=rings[j],a=k*2*pi/count;
-    const theta=a+sin(2*a)*.09*sin((y-.06)*9);
-    return [sin(theta)*rx,y+w*(sin(theta)+.377*sin(theta*3+.6)),cos(theta)*rz];
-  };
-  for(let j=0;j<rings.length-1;j++){
-    for(let k=0;k<count;k++){
-      const side=Math.abs((k+.5)%20-10);
-      let color=rings[j][4];
-      if(j>=7&&j<14&&side<3)color=side<2?sea:foam;
-      if(j>=2&&j<7&&side<2)color=sea;
-      const a=point(j,k),b=point(j,k+1),c=point(j+1,k+1),d=point(j+1,k);
-      vertices.push(...a,...b,...c,...a,...c,...d);
-      tint.setHex(color);
-      for(let m=0;m<6;m++)rgb.push(tint.r,tint.g,tint.b);
-    }
-  }
-  const geo=new T.BufferGeometry();
-  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
-  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
-  geo.computeVertexNormals();
-  add(geo,foam,0,0,0);
-  cyl(skin,0,.423,0,.073,.07,.092);
-  // Sol bordado sobre dos olas, a juego con la insignia de la mochila.
-  cyl(foam,.065,.253,.129,.042,.042,.012,1,pi/2,0,-.34,18);
-  cyl(blue,.067,.253,.135,.035,.035,.01,1,pi/2,0,-.34,18);
-  ball(gold,.07,.258,.141,.02,.02,.006,0,.319);
-  for(let k=0;k<2;k++)box(foam,.071,.247-k*.012,.144,.059-k*.013,.006,.007,.002,0,.319);
-  // Pequeña ballena de espalda y su chorro.
-  ball(foam,.013,.224,-.137,.077,.042,.015);
-  ball(blue,.013,.231,-.139,.075,.037,.016);
-  ball(blue,-.054,.235,-.134,.034,.018,.013,0,0,-.352);
-  for(const s of [-1,1])ball(blue,-.075+s*.018,.256,-.127,.027,.014,.011,0,.127,s*.474);
-  ball(mint,.001,.214,-.155,.018,.009,.006,0,0,.467);
-  ball(foam,.054,.236,-.155,.009);
-  ball(ink,.052,.236,-.16,.005);
-  for(const s of [-1,1]){
-    wire(foam,.004,[[.026,.272,-.14],[.026+s*.011,.284,-.139],[.026+s*.023,.281,-.137]]);
-    ball(foam,.026+s*.033,.29,-.135,.006);
-  }
-  ball(foam,.025,.298,-.139,.006);
-}
-
-function mangaAgua({ball,cyl},s){
-  ball(pool,0,-.011,0,.073,.071,.073);
-  cyl(pool,0,-.038,0,.072,.077,.073);
-  cyl(foam,0,-.064,0,.077,.079,.014);
-  cyl(poppy,0,-.078,0,.078,.079,.015);
-}
-function musloAgua({ball,cyl,box},s){
-  cyl(blue,0,-.052,0,.088,.085,.134,1.055,0,0,0,14);
-  cyl(sea,0,-.111,0,.086,.086,.019,1.057,0,0,0,14);
-  cyl(mint,0,-.12,0,.086,.085,.01,1.057,0,0,0,14);
-  box(pool,s*.085,-.062,0,.008,.093,.027,.004);
-}
-function pantorrilla({ball,cyl},s){
-  if(s<0){
-    cyl(sea,0,-.148,0,.049,.049,.014);
-    cyl(poppy,0,-.163,0,.048,.048,.012);
-    for(let i=0;i<5;i++){
-      const a=i*.57;
-      ball(i%2?foam:gold,-.048*sin(a),-.153,.048*cos(a),.008);
-    }
-  }
-}
-const pieAlto=.082;
-function descalza({ball},s){
-  ball(skin,0,-.029,-.006,.052,.053,.057,0,0,0,12);
-  ball(skin,0,-.047,.041,.06,.035,.088,.014,0,0,14);
-  ball(skin,-.004*s,-.034,.044,.055,.034,.079,.24);
-  for(let i=0;i<4;i++){
-    const r=.021-.0018*i;
-    ball(skin,(i-1.5)*.026*s,-.055,.112-.004*i,r,r*.984,.027-.001*i);
-  }
-}
-
-function gafas({ball,box,cyl,wire,profile}){
-  // Cinta elástica y dos juntas de silicona con cristales azulados.
-  profile(blue,0,.137,-.033,[[.279,-.013],[.298,-.017],[.301,-.015],[.301,.015],[.298,.018],[.282,.014]],.928,36,-.087);
-  profile(gold,0,.137,-.033,[[.303,-.007],[.303,.007]],.928,36,-.087);
-  for(const s of [-1,1]){
-    const a=.334*s;
-    ball(blue,.105*s,.158,.24,.109,.081,.046,-.22,a,0,14);
-    ball(poppy,.106*s,.158,.252,.106,.077,.046,-.22,a,0,14);
-    ball(foam,.108*s,.157,.266,.087,.063,.041,-.22,a,0,14);
-    ball(0x0b465f,.109*s,.155,.275,.081,.058,.038,-.22,a,0,14);
-    ball(0x0485a5,.109*s,.153,.283,.071,.048,.034,-.22,a,0,14);
-    ball(0x49d5df,.11*s,.14,.294,.063,.025,.022,-.19,a,0,12);
-    ball(0xb1ffff,.11*s-.018,.17,.313,.033,.009,.005,-.218,a,.396);
-    ball(foam,.11*s+.026,.169,.313-.009*s,.009,.009,.006);
-    box(gold,.212*s,.151,.181,.044,.068,.041,.01,-.032,.747*s);
-    box(blue,.222*s,.152,.193,.026,.037,.037,.005,-.032,.747*s);
-  }
-  wire(poppy,.013,[[-.033,.159,.265],[0,.168,.261],[.033,.159,.265]],8);
-}
-// Recogido para el baño, con la misma margarita que en el sombrero.
-function recogido({ball}){
-  const cocoa=0x291822,shimmer=0x513039;
-  ball(poppy,0,.207,-.238,.139,.083,.086)
-  ball(cocoa,0,.256,-.286,.157,.13,.142,0,0,0,18)
-  for(let i=0;i<8;i++){
-    const a=i*pi/4
-    ball(i%3?hair:shimmer,.084*sin(a),.265+.074*cos(a),-.3,.073,.069,.118,.3*cos(a),-.32*sin(a),a)
-  }
-  for(let i=0;i<6;i++)ball(foam,.258+.033*cos(i*pi/3),.279+.033*sin(i*pi/3),-.076,.02,.021,.027);
-  ball(gold,.258,.279,-.061,.022);
-}
-
-function brazo({add},s,blusa=false){
-  const c=blusa?0xfffaeb:ivory,borde=blusa?0xf9dfc3:red
-  patron(add,[
-    [.002,.057,c],[.037,.051,c],[.059,.037,c],[.072,.018,c],
-    [.077,.003,c],[.079,-.01,c],[.079,-.024,c],[blusa?.082:.078,-.034,c],
-    [blusa?.085:.078,-.044,c],[blusa?.085:.079,-.054,c],[blusa?.086:.079,-.064,c],
-    [blusa?.085:.08,-.075,blusa?c:borde],[blusa?.082:.081,-.085,blusa?c:borde],
-    [blusa?.074:.082,-.099,borde],[blusa?.071:.082,-.103,blusa?borde:c],
-    [blusa?.07:.081,-.115,blusa?borde:c],[blusa?.067:.077,-.119,blusa?0xe1bca2:0xe9c69e],
-    [.048,-.116]
-  ],blusa?.0046:.0004)
-}
-function antebrazo({ball,cyl,box},s){
-  if(s<0){
-    cyl(sea,0,-.124,0,.045,.045,.031);
-    ball(gold,-.039,-.124,.002,.013,.03,.03);
-  } else {
-    cyl(red,0,-.126,0,.045,.045,.016);
-    cyl(gold,0,-.111,0,.047,.047,.011);
-  }
-}
-function mano({ball},s){
-  ball(skin,0,-.029,0,.049,.054,.052);
-  ball(skin,-s*.033,-.017,.037,.024,.036,.023,-.34);
-  for(let i=0;i<3;i++) ball(skin,.002,-.067+Math.abs(i-1)*.006,(i-1)*.026,.033,.023,.02);
-}
 function sombrilla({add,ball,cyl,wire}){
   const tone=[red,ivory,gold,ivory,teal,ivory,red,ivory,gold,ivory,teal,ivory];
   // Cada gajo baja ligeramente entre varillas.
@@ -516,46 +213,16 @@ function bocado({ball}){
 }
 // Posición de la muñeca en el sistema de cada objeto. El pulgar se
 // opone a los demás dedos; las posturas comparten la malla de la mano.
+const lerp=(a,b,f)=>a+(b-a)*f;
+const clamp=t=>max(0,min(1,t));
+const suave=t=>t*t*(3-2*t);
+// Posición de la muñeca en el sistema de cada objeto. El pulgar se
+// opone a los demás dedos; las posturas comparten la malla de la mano.
 const apoyos={
   foto:[.141,-.032,-.052], vaso:[.069,-.028,-.058], palo:[.033,-.027,-.03],
   plato:[.131,-.046,-.034], cuchara:[.021,-.034,-.04]
 };
-function agarre({ball},tipo,s){
-  const a=apoyos[tipo];
-  const dedo=(x,y,z,rx,ry,rz,giro=0,alfa=0)=>ball(skin,(x-a[0])*s,y-a[1],z-a[2],rx,ry,rz,alfa,0,giro*s);
-  if(tipo==='foto'){
-    dedo(.126,-.006,-.008,.035,.046,.043);
-    dedo(.102,.007,-.044,.031,.019,.016,-.68);
-    for(let i=0;i<3;i++){
-      if(s<0&&i===2){
-        dedo(.117,.038,.011,.026,.037,.02,.57);
-        dedo(.088,.073,0,.031,.013,.018,-.22);
-      }else{
-        dedo(.122,-.031+i*.025,.026,.021,.016,.026);
-        dedo(.101,-.032+i*.025,.04,.031,.014,.014,-.16);
-      }
-    }
-  }else if(tipo==='vaso'){
-    dedo(.059,0,-.012,.036,.047,.049);
-    dedo(.033,.02,-.042,.035,.021,.017,-.61);
-    for(let i=0;i<3;i++){
-      dedo(.057,-.023+i*.023,.025,.019,.015,.022);
-      dedo(.04,-.024+i*.023,.039,.027,.013,.014,-.12);
-    }
-  }else if(tipo==='plato'){
-    dedo(.117,-.033,-.006,.046,.033,.047);
-    dedo(.149,-.009,.001,.02,.033,.021,-.153);
-    dedo(.131,.021,.002,.031,.014,.018,-.362);
-    for(let i=0;i<3;i++)dedo(.081,-.034,(i-1)*.025,.036,.016,.018,.007);
-  }else{
-    dedo(.023,-.004,-.013,.04,.048,.032);
-    for(let i=0;i<3;i++)dedo(.002,-.027+i*.023,.012,.035,.016,.022,-.16);
-    dedo(-.012,.022,.001,.022,.019,.024,-.31);
-  }
-}
-const lerp=(a,b,f)=>a+(b-a)*f;
-const clamp=t=>max(0,min(1,t));
-const suave=t=>t*t*(3-2*t);
+const pieAlto=.082;
 export function crearPersonaje() {
   const root=new T.Group();
   root.name="Anahí";
@@ -564,7 +231,6 @@ export function crearPersonaje() {
   const hip=joint(balanceo,0,.528,0), upper=joint(hip), head=joint(upper,0,.706,0);
   // Las articulaciones llevan los gestos. La figura esculpida las sigue con su
   // propio esqueleto y reparte cada giro entre codos, rodillas, muñecas y dedos.
-  const tejido=acabados(mat,rebote);
   let pajaPuesta=false;
   const hat=joint(head,0,.18,-.012),pack=joint(upper,0,.32,-.14);
   const goggles=joint(head),flor=joint(hat,.270,.079,.113);goggles.name='Gafas';flor.name='Margarita del sombrero';
@@ -583,10 +249,10 @@ export function crearPersonaje() {
   const limbs=[-1,1].map(s=>{
     const thigh=joint(hip,s*.092,0,0),knee=joint(thigh,0,-.218,0),ankle=joint(knee,0,-.188,0),
           arm=joint(upper,s*.179,.336,0),fore=joint(arm,0,-.192,0),wrist=joint(fore,0,-.145,0),
-          locks=joint(head,.239*s,.013,.121),palma=joint(wrist);
+          palma=joint(wrist);
     // La palma recuerda la forma de la mano; los dedos la siguen en figura.js.
     palma.geometry='libre';
-    return {s,thigh,knee,ankle,arm,fore,wrist,locks,palma,punos:Object.fromEntries(Object.keys(AGARRES).map(k=>[k,k])),fuerza:0,abierta:0,punta:0,
+    return {s,thigh,knee,ankle,arm,fore,wrist,palma,punos:Object.fromEntries(Object.keys(AGARRES).map(k=>[k,k])),fuerza:0,abierta:0,punta:0,
       paso:{},pin:null,anchor:{x:0,z:0,a:0},lastFoot:{x:0,z:0,lift:0},sole:new T.Vector3()};
   });
   const figura=crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toalla,limbs,hat,flor,goggles,arnes}),{sonrojo:mejillas,mojada,pelo:peloMojado}=figura.telas.u;
@@ -607,7 +273,9 @@ export function crearPersonaje() {
     if(state.nado.limpiar>.5&&state.nado.pasada>.43)limpia=true
     gota.visible=trajePuesto&&empapada>.19&&!state.swim&&fase<.83&&!limpia;
     if(gota.visible){
-      gota.position.set(-.101+.011*sin(4*fase),.197-.179*fase*fase,.319-.016*fase*fase);
+      // Resbala por la curva del cristal, de arriba abajo.
+      const v=.036-.084*fase*fase;
+      gota.position.set(-.103+.011*sin(4*fase),v-.010,.264+.0096*max(0,1-(v/.06)**2));
       gota.scale.setScalar(empapada*min(1,fase*11,(.83-fase)*9));
     }
   }
@@ -950,7 +618,7 @@ export function crearPersonaje() {
   // El cambio entre caminar y pedalear se mezcla sobre el esqueleto
   // real. Se toma una única muestra, incluso si se vuelve a pulsar R.
   const uniones=[balanceo,hip,upper,head,pack,hat,...limbs.flatMap(
-    l=>[l.thigh,l.knee,l.ankle,l.arm,l.fore,l.wrist,l.locks]
+    l=>[l.thigh,l.knee,l.ankle,l.arm,l.fore,l.wrist]
   )].map(n=>({n,p:n.position.clone(),q:n.quaternion.clone()}));
   const natacion=crearNatacion()
   let enSillin=false,transito=0,primera=0,anterior=0;
@@ -1161,8 +829,7 @@ export function crearPersonaje() {
       cabeceo,pose:'',dialogo:-1,mirando:false,fotoTiempo:0});
     invHip.copy(hip.quaternion).invert();invUpper.copy(upper.quaternion).invert();
     for(const limb of limbs){
-      const {s,thigh,knee,ankle,arm,fore,wrist,locks}=limb;
-      locks.rotation.set(.035+.4*aire+.051*bache,-giro*.67,s*(.064+.052*aire+.061*inercia));
+      const {s,thigh,knee,ankle,arm,fore,wrist}=limb;
       const pitch=datos.contacto(s,puntoPie,puntoPuño);
       const pieAlSuelo=s===lado?parar:0;
       const ang=pitch*(1-pieAlSuelo);
@@ -1675,8 +1342,7 @@ export function crearPersonaje() {
       cisterna.boca.set(0,-.106,.238).applyQuaternion(head.quaternion).add(head.position).applyQuaternion(upper.quaternion).add(upper.position).applyQuaternion(hip.quaternion).add(hip.position);
     }
     for(const limb of limbs){
-      let {s,thigh,knee,ankle,arm,fore,wrist,locks}=limb;
-      locks.rotation.set(-.09-.47*lag-.135*brusca+.046*active*sin(swing+s),-.15*lean-.139*giroNudo,s*(.064+.052*active+.061*float+.092*flight));
+      let {s,thigh,knee,ankle,arm,fore,wrist}=limb;
       const u=(phase+(s>0?.5:0))%1,prev=(oldPhase+(s>0?.5:0))%1,
         planted=u<=stance,heelStrike=advancing&&u<prev,ratio=clamp(u/stance),v=clamp((u-stance)/(1-stance));
       const amplitud=.36+.64*pasoCorto;

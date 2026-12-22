@@ -5,7 +5,7 @@ import * as T from 'three'
 import {datosAnahi} from './figura-datos.js'
 import {telasAnahi} from './figura-tela.js'
 import {crearPeinado} from './peinado.js'
-const {sin,cos,min,max,abs,PI,exp,hypot,atan2,sqrt}=Math
+const {sin,cos,min,max,abs,PI,exp,hypot,atan2}=Math
 const lim=(v,a=0,b=1)=>max(a,min(b,v)),paso=(a,b,v)=>{const t=lim((v-a)/(b-a));return t*t*(3-2*t)}
 // Forma de cada agarre. d: flexión de las dos falanges, del índice al meñique.
 // p: oposición, cierre y flexión del pulgar. a: abanico. El giro lleva la mano que
@@ -146,6 +146,7 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
   mallas.gafas.visible=mallas.cristal.visible=goggles.visible
   // La cinta de las gafas reparte su giro: delante acompaña al cristal y en la nuca se queda.
   H.gafasM.quaternion.copy(nada).slerp(goggles.quaternion,.5);H.gafasM.position.copy(goggles.position).multiplyScalar(.5)
+  H.gafasM.scale.x=1-.022*min(1,abs(goggles.rotation.x)/.58)
   peinado.update(t,dt,state,mallas.pelo.visible,traje!=='agua')
   H.rodete.quaternion.copy(peinado.mono)
   primera=false

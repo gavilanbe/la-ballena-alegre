@@ -4,7 +4,6 @@ import {blanda,pelicula} from './espuma.js'
 import {ducha as D} from './griferia.js'
 import {cancion,vuelo} from './remojo.js'
 import {colores} from './melodia.js'
-import {superficie} from './anahi.js'
 
 // Lo que pasa en una ducha: los hilos de la alcachofa que rompen en la cabeza y
 // los hombros, el agua que chorrea del cuerpo, el plato, el vaho, el champú y las
@@ -150,7 +149,7 @@ export function crearDucha(scene,wc,player,piso){
  // ---- Cuentas de agua: en la piel y en el azulejo
  const PARED=46,cuentas=instancias(bola,perla,PARED+40,4)
  const enPiel=[
-  ...[[-.150,-.055],[.128,-.090],[-.085,-.140],[.168,-.020],[.052,-.165],[-.182,-.005],[.020,-.075]].map(([x,y])=>({n:cabezaS,p:[x,y,superficie(x,y)+.001],a:atan2(x,.24),r:dadoE(.0042,.0068)})),
+  ...[[-.150,-.055],[.128,-.090],[-.085,-.140],[.168,-.020],[.052,-.165],[-.182,-.005],[.020,-.075]].map(([x,y])=>({n:cabezaS,p:[x,y,player.figura.datos.cara(x,y)+.002],a:atan2(x,.24),r:dadoE(.0042,.0068)})),
   ...player.limbs.flatMap(l=>Array.from({length:9},(_,i)=>{const g=dadoE(-1.4,1.4),f=i%3;return {n:f?l.fore:l.arm,p:[(f?.044:.050)*sin(g),-.03-dadoE(0,.10),(f?.044:.050)*cos(g)],a:g,r:dadoE(.0032,.0058)}}))
  ]
  const azulejo=Array.from({length:PARED},()=>({r:0,x:0,y:0,z:0,giro:0,v:0,para:0,t:0}));let sigPared=0

@@ -244,12 +244,19 @@ ${tonoPiel} float t=floor(vTipo+.5);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.13,.075),vDato.z);
  }
 `
+// Nacimiento del pelo en la nuca: pelusa que sube desde la piel y se espesa hasta los mechones.
+const nacimiento=`
+ {vec3 c=vec3(vLocal.x,vLocal.y-${CARA_Y.toFixed(3)},vLocal.z+.022);float a=abs(atan(c.x,c.z));
+ if(a>1.6&&c.y<.02&&c.y>-.34){
+  float linea=mix(.004,-.209,smoothstep(1.52,2.86,a)),h=ruido(vec2(a*74.,c.y*13.))*.62+ruido(vec2(a*190.,c.y*22.))*.38;
+  float sube=smoothstep(-.026,.010,c.y-linea+(h-.5)*.026);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.017,.0085,.0095),sube*sube*(.55+.45*h));}}
+`
 function vistePiel(s,u,rostro){
  s.uniforms.sonrojo=u.sonrojo;s.uniforms.mojada=u.mojada
  s.vertexShader='uniform float sonrojo;\n'+vCab+cambia(s.vertexShader,[['#include <begin_vertex>',vCuerpo+mejilla.replace('ALTO',rostro?'0.':CARA_Y.toFixed(3))+(rostro?`vLocal=position+vec3(0.,${CARA_Y.toFixed(3)},0.);`:'')]])
  s.fragmentShader='uniform float sonrojo,mojada;\n'+cambia(s.fragmentShader,[
   ['void main() {',comun+'void main() {'],
-  ['#include <color_fragment>','#include <color_fragment>\n float piel=1.,propio=0.;vec3 destello=vec3(0.);'+(rostro?rasgosFrag:tonoPiel+' if(vTipo>6.5){piel=0.;diffuseColor.rgb=vec3(1.,.50,.045);rug=.24;propio=.35;}')],
+  ['#include <color_fragment>','#include <color_fragment>\n float piel=1.,propio=0.;vec3 destello=vec3(0.);'+(rostro?rasgosFrag:tonoPiel+nacimiento+' if(vTipo>6.5){piel=0.;diffuseColor.rgb=vec3(1.,.50,.045);rug=.24;propio=.35;}')],
   ['#include <roughnessmap_fragment>','float roughnessFactor=mix(rug,.30,mojada*.75*piel);'],
   ['#include <normal_fragment_maps>',rostro?'if(altura!=0.)normal=abulta(normal,altura);':''],
   ['#include <aomap_fragment>',oclusion+pasoCalido],
@@ -290,7 +297,7 @@ vec3 asienta(vec3 p){
 function vistePelo(s,u){
  for(const k of ['mojada','bultoA','bultoB','tronco','troncoV','saco','sacoV','conSaco'])s.uniforms[k]=u[k]
  s.vertexShader='attribute vec3 hebra;varying vec3 vHebra;\n'+asienta+vCab+cambia(s.vertexShader,[['#include <begin_vertex>',vCuerpo],
-  ['#include <skinning_vertex>',`#include <skinning_vertex>\n {float suelto=smoothstep(.02,-.12,position.y-${CARA_Y.toFixed(3)});if(suelto>0.)transformed=mix(transformed,asienta(transformed),suelto);}`],
+  ['#include <skinning_vertex>',`#include <skinning_vertex>\n {float suelto=smoothstep(.02,-.12,position.y-${CARA_Y.toFixed(3)})*smoothstep(.05,-.03,position.z);if(suelto>0.)transformed=mix(transformed,asienta(transformed),suelto);}`],
   ['#include <skinnormal_vertex>','#include <skinnormal_vertex>\n vec3 hb=hebra;\n#ifdef USE_SKINNING\n hb=(skinMatrix*vec4(hb,0.)).xyz;\n#endif\n vHebra=normalMatrix*hb;']])
  s.fragmentShader='uniform float mojada;varying vec3 vHebra;\n'+cambia(s.fragmentShader,[
   ['void main() {',comun+'void main() {'],
