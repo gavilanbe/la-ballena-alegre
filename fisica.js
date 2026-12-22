@@ -139,6 +139,16 @@ export function vaso(x,z){
  return inside(x,z,poolOutline)?5:0
 }
 export function pool(x,z){return vaso(x,z)!==0}
+// La piedra que corona las piscinas sobresale de la solera (rim, en piscina.js).
+export function coronacion(x,z){
+ if(x<238||x>335||z<412||z>443)return false
+ if(x<278){
+  const grande=x>248,ancho=grande?.271:.249,u=x-(grande?263.25:242),v=z-(grande?421.55:420.5)
+  return abs(u*.998-v*.062)<(grande?12.5:3.3)+ancho&&abs(v*.998+u*.062)<(grande?6.2:3.375)+ancho
+ }
+ if(hypot(x-296,z-421.6)<7.5)return true
+ return x>306&&poolOutline.some((a,i)=>dist(x,z,a,poolOutline[(i+1)%poolOutline.length])<.317)
+}
 import {firme,grounds,dist} from './model.js'
 const roadIndex=new Map()
 for(let f of firme){
@@ -168,6 +178,7 @@ export function nivelLocal(x,z){
  if(z>457){if(z<472&&[153,220,289,387,457,547].some(a=>abs(a-x)<1))return .04;return -.048-clamp((z-coast(x))*.32,0,.869)}
  const piscina=sueloPiscina(x,z);if(piscina!=null)return piscina
  if(pool(x,z))return -.675
+ if(coronacion(x,z))return .241
  if(x>214&&x<349&&z>379&&z<445)return .155
  if(x>209&&x<225&&z>366&&z<398)return .132
  if(x>241&&x<258&&z>236&&z<245)return .115

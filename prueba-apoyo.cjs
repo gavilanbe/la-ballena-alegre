@@ -108,6 +108,8 @@ require('./banco-prueba.cjs')(async({start,ev,assert,p,key})=>{
  await p.keyboard.down('w')
  const avance=await ev(()=>{const t=test,p=t.player.root.position,x=p.clone();t.sim(60,1/60);return p.distanceTo(x)})
  await p.keyboard.up('w');assert(avance>1.55)
+ // En la piscina se pisa la piedra que la corona, no la solera de debajo: agua, piedra y solera.
+ assert.deepEqual(await ev(()=>[427.5,428,428.8].map(z=>+test.floorAt(262,z).toFixed(3))),[-.675,.241,.155])
  // La sombra bajo los pies oscurece el suelo y deja el lienzo opaco: por un hueco asomaría la página.
  const sombra=await ev(()=>{
   const t=test,q=t.player.root.position,gl=t.renderer.getContext(),b=new Uint8Array(4)
