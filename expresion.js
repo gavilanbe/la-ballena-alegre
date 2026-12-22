@@ -203,7 +203,7 @@ export function crearExpresion(cabeza,rostro=null){
   apertura=voz?abrir:interp(apertura,abrir,23)
   redonda=interp(redonda,circular,voz?42:22)
   risa=interp(risa,gozo*(habla?.26:1),18)
-  const sonrisaBase=.0066-.0105*solemne+.0136*gozo-.008*esfuerzo-.007*atencion-.004*nostalgia
+  const sonrisaBase=(rostro?.0138:.0066)-.0105*solemne+.0136*gozo-.008*esfuerzo-.007*atencion-.004*nostalgia
   curva=interp(curva,sonrisaBase*(1-circular)*(habla?.32:pose==='calma'?.57:1),22)
   sesgo=interp(sesgo,(1-circular)*(.0009+.0011*mirada+.002*saluda+.0026*amistad+.0038*orgullo+(guino?.004:0)),16)
   const mastica=.0038*masticar*sin(reloj*18)

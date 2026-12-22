@@ -20,7 +20,7 @@ export function crearZancada(){
   const v=min(6.4,max(0,speed))
   const paso=rampa((v-.12)/1.92)
   // Una ley continua también para la palanca. No saltar de cadencia a mitad de una pisada.
-  const largo=(.304+.364*v+.24*(1-exp(-v*3))+.09*run)*
+  const largo=(.304+.325*v+.24*(1-exp(-v*3))+.315*run)*
     (1-.069*blando-.036*sube-.091*baja-(descalza?.039:0))
   const apoyo=min(largo*(.63-.108*paso+.018*blando),.683-.019*blando-.031*baja-.012*sube-.112*run-(descalza?.068+.008*run:0))
   const talon=(.144+.097*paso-.068*run-.05*blando-.036*sube+.033*baja)*(descalza?.74:1)
@@ -31,7 +31,7 @@ export function crearZancada(){
   estado.entrada=apoyo*(.441+.013*baja-.009*sube-.01*run)
   estado.talon=talon
   estado.punta=punta
-  estado.altura=(.056+.029*paso+.032*run+.013*arena+.02*sube)*(descalza?.92:1)
+  estado.altura=(.056+.029*paso+.072*run+.013*arena+.02*sube)*(descalza?.92:1)
   estado.paso=paso
   estado.sube=sube
   estado.baja=baja

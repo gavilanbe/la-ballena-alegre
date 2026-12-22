@@ -1,12 +1,12 @@
 // La melena: mechones en capas, cada uno barrido por su camino, con su raya, su dirección y su peso.
 import {sin,cos,min,max,abs,sqrt,hypot,atan2,PI,exp,floor,lim,mez,paso,camp,smin,smax,bola,tabla,curva} from './sdf.mjs'
 import {HUESOS,INDICE as B} from './huesos.mjs'
-import {CABEZA} from './cuerpo.mjs'
+import {CABEZA,cabeza as craneo} from './cuerpo.mjs'
 const azar=n=>{const s=sin(n*127.1+311.7)*43758.5453;return s-floor(s)}
 // ── Superficie sobre la que cae: primero el cráneo, después la espalda ─────
 const C=[0,.045,-.022],R=[.264,.250,.258]
-const RX=tabla([[-.60,.176],[-.50,.186],[-.40,.200],[-.30,.220],[-.20,.244],[-.12,.264],[-.04,.281],[.03,.286],[.10,.280]])
-const RZ=tabla([[-.60,.318],[-.50,.305],[-.42,.288],[-.34,.262],[-.26,.246],[-.18,.246],[-.10,.258],[-.02,.272],[.05,.280],[.10,.276]])
+const RX=tabla([[-.60,.205],[-.50,.214],[-.40,.226],[-.30,.240],[-.20,.257],[-.12,.271],[-.04,.283],[.03,.286],[.10,.280]])
+const RZ=tabla([[-.60,.338],[-.50,.334],[-.42,.327],[-.34,.317],[-.26,.307],[-.18,.299],[-.10,.292],[-.02,.286],[.05,.282],[.10,.276]])
 const lado=(f,y)=>{const s=sin(f),c=cos(f);return [RX(y)*s,y,C[2]+RZ(y)*c*(1-.10*s*s*paso(-.1,-.3,y))]}
 const domo=(f,q,o)=>{
  // El remolino queda algo atrás y el camino se endereza al bajar.
@@ -36,6 +36,8 @@ const pesoAtras=(x,y,z)=>{
  for(const [c,w] of [[i,1-v],[i+1,v]])for(const [b,q] of largo(s,NUDOS-1,c))if(w*q>.003)o.set(b,(o.get(b)||0)+w*q)
  return [...o]
 }
+// La capa de dentro apenas vuela: tapa la nuca cuando se levanta lo demás.
+const pesoDentro=(x,y,z)=>pesoAtras(x,Y0-(Y0-y)*.62,z)
 const pesoMecha=(x,y,z)=>largo((.012-y)/.064,3,x<0?7:8)
 const pesoFleco=(x,y,z)=>{
  const v=paso(.255,.085,y)*paso(.02,.12,z),[i,u]=entre(x,[-.17,0,.17])
@@ -98,7 +100,7 @@ const caida=({a,b,fin,o=.024,ola=.010,fase=0,fuera:F=.010,sale=0,nace=.14})=>{
 }
 const A=1.62,Z=2*PI-A
 // Capa de dentro: ancha y oscura, tapa los huecos y se ve por delante del cuello.
-for(let i=0;i<8;i++){const u=i/7,b=mez(1.86,2*PI-1.86,u),a=mez(1.55,2*PI-1.55,u);mechon({camino:caida({a,b,fin:-.440-.060*sin(PI*u)-.025*azar(i+2),o:.007,ola:.010,fase:i*2.1,nace:.22}),ancho:q=>.084*mez(1,.80,paso(.45,1,q)),grueso:.0085,anillos:14,punta:.17,filo:2.1,peso:pesoAtras,color:.12,capa:0,raya:1.5})}
+for(let i=0;i<8;i++){const u=i/7,b=mez(1.86,2*PI-1.86,u),a=mez(1.55,2*PI-1.55,u);mechon({camino:caida({a,b,fin:-.300-.045*sin(PI*u)-.020*azar(i+2),o:.007,ola:.010,fase:i*2.1,nace:.22}),ancho:q=>.084*mez(1,.80,paso(.45,1,q)),grueso:.0085,anillos:14,punta:.17,filo:2.1,peso:pesoDentro,color:.12,capa:0,raya:1.5})}
 // Capa principal: el largo de la melena, en curva suave de lado a lado.
 for(let i=0;i<11;i++){
  const u=i/10,b=mez(1.80,2*PI-1.80,u),a=mez(A-.16,Z+.16,u),r=azar(i*1.7+.4)
@@ -128,16 +130,27 @@ for(let i=0;i<10;i++){
 for(const [f,fin,w,c] of [[-.80,.064,.0150,.78],[-.47,.074,.0170,.80],[-.13,.081,.0180,.74],[.20,.075,.0150,.70],[.44,.079,.0165,.86],[.78,.063,.0155,.76]])mechon({camino:frente(f,fin,.0315,.006),ancho:w,grueso:.0085,anillos:16,giro:.1,punta:.34,filo:1.5,peso:pesoFleco,color:c,raya:1.2,capa:2})
 // Puntas sueltas que se abren y rompen el contorno.
 for(const [a,b,fin,o,w,sale] of [[2.3,2.25,-.43,.036,.0135,.050],[3.6,3.66,-.50,.034,.0140,.042],[4.35,4.38,-.37,.038,.0125,.054],[1.62,1.84,-.41,.034,.0120,.044]])mechon({camino:caida({a,b,fin,o,ola:.022,fase:a*3,fuera:.012,sale}),ancho:w,grueso:.0070,anillos:18,punta:.5,filo:1.3,raiz:.5,peso:pesoAtras,color:.78,raya:.5,capa:3})
-// Casquete: el pelo pegado a la cabeza que cierra todo por debajo.
+// Casquete: el pelo pegado a la cabeza que cierra todo por debajo, hasta la nuca.
+const pielEn=(f,y)=>{let a=.02,b=.34;for(let i=0;i<22;i++){const m=(a+b)/2;if(craneo(sin(f)*m,y+CABEZA[1],C[2]+cos(f)*m)<0)a=m;else b=m}return (a+b)/2}
 const casquete=()=>{
- const v={p:[],n:[],d:[],g:[],w:[],i:[]},NF=44,NQ=16
- for(let k=0;k<=NQ;k++)for(let j=0;j<=NF;j++){
+ const v={p:[],n:[],d:[],g:[],w:[],i:[]},NF=44,NQ=16,NB=6
+ const nuca=(f,r,e)=>[sin(f)*(r+e),0,C[2]+cos(f)*(r+e)]
+ for(let k=0;k<=NQ+NB;k++)for(let j=0;j<=NF;j++){
   const f=-PI+2*PI*j/NF,a=abs(f),fin=a<1.05?mez(1.20,1.24,a/1.05):a<1.52?mez(1.24,1.46,(a-1.05)/.47):mez(1.46,2.10,paso(1.52,1.95,a))
-  const q=fin*k/NQ,p=domo(f,q,.006),n=uni([(p[0]-C[0])/R[0]**2,(p[1]-C[1])/R[1]**2,(p[2]-C[2])/R[2]**2])
+  const q=fin*min(1,k/NQ),p=domo(f,q,.006)
+  if(k>NQ){
+   // Baja pegado a la piel y se afina en la línea del pelo.
+   const w=(k-NQ)/NB,y=mez(p[1],min(p[1],mez(-.050,-.176,paso(1.66,2.45,a))),w),r=pielEn(f,y),z=nuca(f,r,mez(.011,.0015,w**2)),m=1-paso(0,.55,w),P=[mez(z[0],p[0],m),y,mez(z[2],p[2],m)]
+   v.p.push(...P);v.n.push(...uni([sin(f),-.35*w,cos(f)]));v.d.push(j%2-.5,.13*fin+.05*w,0);v.g.push(0,-1,0);v.w.push([[B.cabeza,1]]);continue
+  }
+  const n=uni([(p[0]-C[0])/R[0]**2,(p[1]-C[1])/R[1]**2,(p[2]-C[2])/R[2]**2])
   const b=domo(f,q+.02,.006),T=uni(b.map((x,i)=>x-p[i]))
   v.p.push(...p);v.n.push(...n);v.d.push(j%2-.5,q*.13,0);v.g.push(...T);v.w.push([[B.cabeza,1]])
  }
- for(let k=0;k<NQ;k++)for(let j=0;j<NF;j++){const a=k*(NF+1)+j,b=a+1,c=a+NF+1,d=c+1;v.i.push(a,c,b,b,c,d)}
+ for(let k=0;k<NQ+NB;k++)for(let j=0;j<NF;j++){
+  const a=k*(NF+1)+j,b=a+1,c=a+NF+1,d=c+1,area=(x,y,z)=>{const P=i=>[v.p[i*3],v.p[i*3+1],v.p[i*3+2]],A=P(x),e=P(y).map((q,i)=>q-A[i]),g=P(z).map((q,i)=>q-A[i]);return hypot(...cruz(e,g))}
+  for(const t of [[a,c,b],[b,c,d]])if(area(...t)>1e-6)v.i.push(...t)
+ }
  v.c=v.p.map((_,i)=>i%3?0:.26);return v
 }
 todo.unshift(casquete())
