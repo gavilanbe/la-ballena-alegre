@@ -1,4 +1,5 @@
 import {filtroSolar} from './sol.js'
+import {materialCrasa} from './crasas.js'
 import {tablaGrano} from './grano.js'
 import {laminaPinaza,laminaArido,mapaPinaza,pinazaGLSL,campoGLSL} from './suelo.js'
 import {trama} from './pinar.js'
@@ -370,7 +371,7 @@ export function* montarMundo(renderer,scene,camera,eco){
  yield [59,'Trazando las calles…']
  const luzLocal=crearLuzLocal(scene,mat,parts)
  Object.assign(mat.userData,{sol:filtro.aplicar,pasos:scene.userData.pasos,declaraciones})
- const lamina=laminas(),arboleda={copa:materialCopa(mat,lamina,viento,vientoGLSL),madera:materialMadera(mat,textura),sombra:sombraCopa(lamina,textura,sol)}
+ const lamina=laminas(),arboleda={copa:materialCopa(mat,lamina,viento,vientoGLSL),madera:materialMadera(mat,textura),sombra:sombraCopa(lamina,textura,sol),crasa:materialCrasa(mat)}
  scene.userData.arboleda=arboleda
  const seleccionar=organizar(scene,mat,arboleda,renderer)
  yield [67,'Abriendo los avances…']

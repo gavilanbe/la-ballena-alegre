@@ -532,7 +532,8 @@ export function crearPersonaje() {
   const ease=x=>suave(clamp(x)), signed=x=>max(-1,min(1,x)),tau=2*pi;
   const delta=a=>Math.atan2(sin(a),cos(a));
   const marcha=crearZancada(),pasos=crearTransiciones(limbs),andares=crearAndares(),esperas=crearEsperas();
-  let brinca=0;
+  let brinca=0,faena=null,manosFaena=null;
+  const bocaFaena=new T.Vector3();
   const pieMundo=new T.Quaternion(),planoPie=new T.Euler();
   const weights=Object.create(null);
   let phase=.21,gait=0,run=0,landTime=2,impact=0,swimPhase=0,actionClock=0,lastAction='';
@@ -973,6 +974,9 @@ export function crearPersonaje() {
     // El peldaño de apoyo baja respecto a la pelvis a la misma velocidad
     // con que ésta asciende. En la otra media fase avanza el pie libre.
     if(climbing){lastStep=state.climbStep||.22;lastPhase=state.climbPhase??clock*.784}
+    // Coger una piña del suelo o partir piñones en cuclillas (pinones.js).
+    if(accion?.faena)faena=accion.faena;
+    const obra=weight('faena',!!accion?.faena,accion?.faena?26:11),tajo=faena&&obra>.0005?faena:null;
     const peldaño=lastStep,bola=peldaño>.26,escaleraAgua=peldaño>.251&&peldaño<=.26;
     const barra=bola||escaleraAgua||peldaño<.212;
     const fondo=bola||escaleraAgua?0:barra?.0165:.064,escalon=lastPhase;
@@ -1080,6 +1084,7 @@ export function crearPersonaje() {
     conReloj.arm.position.y+=A.hombro;pulsera.arm.position.y+=A.hombro;
     hip.position.y=lerp(.519+.002*breath-.004*A.espera,A.baja,active)-.108*shock-.026*spring-.049*brake-.144*collect+.124*bounce-.042*windup+.017*shoot;
     hip.position.y-=.1225-talon+(trajePuesto?.009*active:0);
+    if(tajo){hip.position.y-=.262*tajo.agacha*obra;hip.position.z-=.055*tajo.agacha*obra;}
     // Con la pierna estirada baja la cadera y carga el peso en la izquierda.
     const arr=state.arrastre?.peso||0;hip.position.y-=.075*arr;hip.position.x+=.030*arr;
     hip.position.y+=E.hunde+.050*E.talones+.012*E.estira;
@@ -1357,6 +1362,11 @@ export function crearPersonaje() {
       cisterna.pecho.set(0,conReloj.arm.position.y-.012,.262).applyQuaternion(upper.quaternion).add(upper.position).applyQuaternion(hip.quaternion).add(hip.position);
       cisterna.boca.set(0,-.106,.238).applyQuaternion(head.quaternion).add(head.position).applyQuaternion(upper.quaternion).add(upper.position).applyQuaternion(hip.quaternion).add(hip.position);
     }
+    if(tajo){
+      upper.rotation.x+=obra*(tajo.inclina+.10*(tajo.susto||0));upper.rotation.y+=.05*obra*tajo.agacha;
+      head.rotation.x+=obra*(tajo.nuca-.42*tajo.inclina-.25*(tajo.susto||0));
+      bocaFaena.set(.02,-.128,.268).applyQuaternion(head.quaternion).add(head.position).applyQuaternion(upper.quaternion).add(upper.position).applyQuaternion(hip.quaternion).add(hip.position);
+    }
     for(const limb of limbs){
       let {s,thigh,knee,ankle,arm,fore,wrist}=limb;
       const u=(phase+(s>0?.5:0))%1,prev=(oldPhase+(s>0?.5:0))%1,
@@ -1388,6 +1398,10 @@ export function crearPersonaje() {
       }
       if(bar){const v=pieBarco(bar,s);xx+=v.x*bota;zz+=v.z*bota;pitch+=v.giro*bota;alzaPie+=v.alza*bota;}
       if(trans.peso>.5)limb.pin=null;
+      if(tajo){
+        // En cuclillas, un pie delante y el otro apoyado en la punta.
+        const q=tajo.agacha*obra;xx+=s*.030*q;zz+=(s>0?.085:-.075)*q;pitch+=(s<0?.62:0)*q;giroPie+=s*.22*q;
+      }
       if(arr>0&&s<0){
         const o=state.arrastre;
         xx=lerp(xx,-.125,arr);zz=lerp(zz,o.z,arr);pitch=lerp(pitch,-.10,arr);pie.lift*=1-arr;alzaPie+=o.alza*arr;giroPie-=.62*arr;
@@ -1792,6 +1806,11 @@ export function crearPersonaje() {
       if(lav)manosAlGrifo(limb,lav,lava);
       if(ban)manosEnLaDucha(limb,ban,moja);
       if(bar)manosAlBarco(limb,bar,bota);
+      if(tajo&&manosFaena){
+        const o=manosFaena(tajo,s),k=obra*o.k,b=o.boca||0;
+        tocar(limb,k,lerp(o.x,bocaFaena.x+s*.03,b),lerp(o.y,bocaFaena.y-.045,b),lerp(o.z,bocaFaena.z+.035,b),lerp(o.rx,-2.5,b),o.ry||0,o.fuera,-.5,-.3,o.rz||0);
+        if(k>.4)limb.palma.geometry=limb.punos[o.forma];
+      }
       if(sed)manosAlAgua(limb,sed,bebe);
       if(accion?.coche){
         const peso=accion.agarre||0,h=.742+.067*sin(5.42*accion.t+.43)
@@ -1868,5 +1887,5 @@ export function crearPersonaje() {
     return contact;
   }
   update(0,0,{});
-  return {root,update,limbs,head,reset,figura,get espera(){return esperas.cual},ladoGiro:pasos.ladoGiro,sombrero,camiseta,get swimPhase(){return swimPhase}};
+  return {set manosFaena(f){manosFaena=f},root,update,limbs,head,reset,figura,get espera(){return esperas.cual},ladoGiro:pasos.ladoGiro,sombrero,camiseta,get swimPhase(){return swimPhase}};
 }

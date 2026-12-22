@@ -65,6 +65,10 @@ kbd{display:inline-grid;place-items:center;min-width:1.62em;height:1.62em;paddin
 #otra{padding:0 13px 1px 10px;gap:7px}
 #otra i{display:block;width:21px}
 #fase{position:relative;max-width:min(470px,90vw);padding:9px 17px 10px;border-radius:9px;background:var(--marino);color:#fff;font:800 18px/1.15 Rotulo,Arial,sans-serif;text-align:center;box-shadow:0 3px 0 #0b1e47,var(--alza);overflow:hidden}
+/* Altura del canto: el tramo verde parte el piñón sin chafarlo. */
+#fuerza{position:relative;width:196px;height:20px;border-radius:10px;border:4px solid #fdfcf5;background:linear-gradient(90deg,#8fa3c9 0 42%,#4fae5b 42% 86%,#df3327 86%);box-shadow:0 0 0 2.5px var(--marino),0 4px 0 #0b1e47,var(--alza)}
+#fuerza i{position:absolute;top:-9px;bottom:-9px;left:calc(var(--f,0)*100%);width:8px;margin-left:-4px;border-radius:4px;background:var(--negro);box-shadow:0 0 0 2.5px #fdfcf5}
+#fuerza.bien{animation:llama .3s ease-out}
 #fase[style*="--avance"]{padding-bottom:16px}
 #fase[style*="--avance"]:after{content:'';position:absolute;left:0;bottom:0;height:6px;width:var(--avance);background:var(--amarillo);transition:width .12s linear}
 #acciones.trayecto{flex-direction:row;justify-content:center}

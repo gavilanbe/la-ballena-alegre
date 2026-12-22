@@ -26,6 +26,7 @@ const segundos={
  inspira:.42,soplo:1.0,suelta:.24,plop:.21,guapa:.58,
  tuberia:.46,rocia:.92,fria:.46,gusto:.74,chapotea:.52,estira:.34,plas:.22,escurre:1.15,sacudon:1.06,canta:3.25,resbala:.40,toque:.36,caza:.62,
  papel:.30,rasga:.34,pliega:.24,tachan:.78,plip:.26,cadena:.62,clonc:.60,descarga:4.6,pies:.30,glup:.62,firmes:.24,pito:.98,risa:.72,
+ pinaCoge:.42,pinaSacude:.3,pinaCae:.36,pinonToc:.16,pinonCrac:.34,pinonChafa:.34,pinonAire:.16,pinonCome:.44,
  placa:.17,chapa:.42,broche:.41,cremallera:.72,plegar:.64,cuerda:.88,llaves:.84,climb:.39,spring:.57,swing:.92
 }
 const materiales=['asfalto','placa','madera','tierra','pinaza','arena','agua','metal']
@@ -885,6 +886,23 @@ export function sintetiza(ctx,id,variante,suelo,pie){
   tela(.394,.406,.284,.138)
   break
  case 'prize':
+ case 'pinaCoge':
+  tela(.02,.2,.2,.1);granos(.05,.2,14,1864,.26);for(let j=0;j<3;j++)golpe(.09+j*.04,r(482,771),.26,-.1,.44);break
+ case 'pinaSacude':
+  // Los piñones sueltos dentro de las escamas de madera.
+  for(let j=0;j<6;j++)golpe(.004+j*.021+r(0,.012),r(1150,1900),.17,r(-.1,.1),.22);granos(.01,.13,7,2700,.12);break
+ case 'pinaCae':
+  golpe(.001,r(300,380),.6,0,.62);golpe(.045,r(560,760),.2,.05,.4);granos(.006,.16,13,1500,.3);break
+ case 'pinonToc':
+  golpe(.001,r(980,1120),.42,0,.3);tono(.001,2140,2050,.03,.12,0,.001,7);break
+ case 'pinonCrac':
+  aire(.001,3600,1500,.02,.85,0,1.2,.0008,6);golpe(.002,760,.5,0,.36);golpe(.017,1320,.3,.05,.26);granos(.02,.24,9,2900,.2);break
+ case 'pinonChafa':
+  golpe(.001,240,.72,0,.7);aire(.002,1700,520,.07,.5,0,.9,.001,5);granos(.01,.26,16,1900,.24);break
+ case 'pinonAire':
+  aire(.001,520,1300,.1,.16,0,1,.03,5);break
+ case 'pinonCome':
+  for(let j=0;j<4;j++)granos(.02+j*.1,.05,5,r(1300,2100),.24-.03*j);break
  case 'shell':
  case 'pinecone':{
   const piña=id==='pinecone'

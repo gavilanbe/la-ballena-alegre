@@ -133,16 +133,10 @@ export function poniente({area,frame,obj,post,box,slab,sign,solid,agave,shrub,ca
   cover(127.6,304.02,-.181)
   area('Poniente · agaves, cañas y gramíneas')
   function scrub(x,z,size){
-    // Las hojas acaban en punta y las externas caen hacia el terreno.
-    for(let i=0;i<13;i++){
-      const a=i*2.399+sin(x*21+z*13),r=.085+i*.067,h=1.05-r*.91
-      const color=['#85a68b','#80a786','#709a88','#b1b568','#5d8870','#83a18b'][(i+Math.floor(x))%6]
-      const escala=size*hypot(r,h)*(x>129&&x<132&&z<308?.774:.93)
-      obj(i%4?'penca0':'penca1',x,.029,z,escala,escala,escala*.832,color,a,0,-Math.atan2(r,h))
-    }
+    agave(x,z,size*.86,false,true)
     for(let k=0;k<10;k++){
       let a=k*2.4,r=rand()*.6+.34
-      obj('cap',x+cos(a)*r,.191,z+sin(a)*r,.069,.29+rand()*.31,.11,k%3?'#9b9554':'#c6af71',a,0,-.469)
+      obj('hierba',x+cos(a)*r,0,z+sin(a)*r,.40,.29+rand()*.31,.40,k%3?'#b3a45c':'#cdb878',a)
     }
   }
   for(let [x,z,X,Z,count,s] of [[114.7,309.1,115.7,309.6,2,1.54],[119.54,309.5,120.94,309.5,2,1.47],[121.7,311.5,127.6,312.1,6,1.3],[128.4,312.2,135.8,316.7,8,1.71],[135.3,317.1,133.7,320,4,1.19],[135.2,319.4,133.8,323.5,4,1.43],[135.4,321,135,325.1,5,1.5],[139.7,324.3,138.8,332.7,8,1.1],[136.6,305.8,138.3,311.4,6,1.64],[138.7,312.4,141,318.5,6,1.41],[139.8,321.2,144.1,322.2,4,1.79],[130.1,306.2,131.4,307.4,2,1.52],[150,304,150.5,308,3,1.04],[140.2,303.7,143.5,304,4,1.14]]){
@@ -151,6 +145,8 @@ export function poniente({area,frame,obj,post,box,slab,sign,solid,agave,shrub,ca
       scrub(x+(X-x)*t+rand()*.81-.4,z+(Z-z)*t+rand()*.84-.42,s*(.78+rand()*.56))
     }
   }
+  // Dos ya han echado el tallo de la flor, como la del fondo de la foto 163.
+  for(const [x,z,e,g] of [[130.4,314.1,1.12,.4],[137.9,329.2,.98,2.6]]){agave(x,z,1.32,false,true);obj('crasa.quiote',x,.1,z,e,e,e,'#fffdf2',g)}
   for(let i=0;i<36;i++){
     let x=118.8+rand()*14.6,z=312.141+Math.max(0,x-126)*.52+rand()*.5
     let h=1.13+rand()*1.14

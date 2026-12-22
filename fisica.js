@@ -10,7 +10,7 @@ import {fuentes,enFuente,sueloFuente} from './fuente.js'
 import {cuerdaN5} from './lindes.js'
 import {callesN,esTierraN5} from './n5.js'
 import {sueloPiscina} from './piscina.js'
-import {shoreline,forest,buildings,cabins,cars,lots,poolOutline,courts} from './model.js'
+import {crasas,shoreline,forest,buildings,cabins,cars,lots,poolOutline,courts} from './model.js'
 import {Vector3} from 'three'
 const {cos,sin,abs,min,max,sqrt,hypot,floor}=Math
 export const clamp=(n,a,b)=>max(a,min(b,n))
@@ -29,6 +29,8 @@ export function quitar(body){for(const l of bins.values()){const i=l.indexOf(bod
 function tree(x,z,r,h=8){add(x,z,2*r,2*r,0,h,true)}
 function wall(x,z,X,Z,h,w=.075){add((X+x)/2,(Z+z)/2,hypot(X-x,Z-z),w,Math.atan2(Z-z,X-x),h)}
 for(let [x,z,r] of forest)tree(x,z,.11+.028*r)
+// Las pitas pinchan: se rodean.
+for(const [x,z,r,h] of crasas)tree(x,z,r,h)
 for(let b of [...buildings,...cabins])if(!b.bungalo&&![287,221.4].includes(b[0]))add(...b,b[0]===188.5?22:b[2]<8?2.8:4)
 cierresParcelas(add)
 for(let c of cars)add(...c,c.alto+c.base)

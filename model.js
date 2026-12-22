@@ -10,6 +10,7 @@ import {ponerFlecha} from './tablilla.js'
 import extra from './extra.json'
 import copas from './copas.json'
 import {plantarModelos,ALTO,VUELO,SETO,MATA} from './arboles.js'
+import {plantarCrasas} from './crasas.js'
 import {poniente,levante} from './zonas.js'
 import * as T from 'three'
 import data from './data.json'
@@ -21,7 +22,7 @@ export const poolOutline=[[307,435],[307.7,431],[311,424],[315,420],[321,417],[3
 import {pista,campo,desdeCampo} from './pistas.js'
 import {equiparPistas} from './equipamiento.js'
 export const courts=[pista,[555,43,43,66,-.16]]
-export const altos=[],buildings=[],cabins=[],vans=[],forest=[],signs=[]
+export const crasas=[],pinas=[],altos=[],buildings=[],cabins=[],vans=[],forest=[],signs=[]
 const pi=Math.PI,sin=Math.sin,cos=Math.cos,atan=Math.atan2
 import {cochesLavado} from './lavacoches.js'
 import {pinosPatio} from './patio.js'
@@ -61,7 +62,8 @@ function line(p,w,c,y=.06,dots=true){
 function sign(x,z,y,w,h,t,a=0,color='#144f50',ink='#fff2d6'){signs.push({x,z,y,w,h,t,a,color,ink})}
 const cream='#f9efd6',red='#b55333',roof='#c97854',chalk='#fffaf0',glass='#396465',wood='#754d34',light='#ead6af',iron='#425957',sand='#f3d9a8'
 const {adelfa,orilla}=jardines({obj,geo,frame})
-plantarModelos(geo)
+plantarModelos(geo);plantarCrasas(geo)
+export const formas=geo
 area('Terreno y playa')
 poly([[-65,-120],[700,-120],[700,530],...shoreline.slice().reverse(),[-65,530]],'#b2b77b',-.09)
 poly([[-65,418],[30,420],[63,449],[210,449],[344,445],[615,451],[700,421],[700,531],...shoreline.slice().reverse(),[-65,532]],sand,-.06)
@@ -887,17 +889,18 @@ for(let [x,z,a,h,w,s,l,c] of pinos)if(s>.49&&x>10&&x<624)frame(x,z,a,()=>{
  gastar(12)
  if(x>65&&z>149&&z<362)for(let i=0;i<3;i++){
  let b=rr(0,6.29),r=rr(.4,2.1)
- obj('rock',r*cos(b),.042,r*sin(b),.085,.102,.164,pick(['#7a502e','#674832','#946236']),b,.31)
+ // De vez en cuando una piña entera; se dibujan y se recogen en pinones.js.
+ pick([0]);if(!i&&Math.abs(sin(x*31.7+z*17.3)*91.7)%1<.17){const R=Math.max(1.15,r),q=pos.set(R*cos(b),0,R*sin(b)).applyMatrix4(root);pinas.push([q.x,q.z,b])}
  }
 })
 area('Lindes y entradas')
-function agave(x,z,s){
- for(let j=0;j<15;j++){
- let a=j*2.39+x+z,b=.197+(j%8)*.149+.148*sin(x*3.1+z*7.12+j)
- const escala=s*(.875+.14*sin(x+z*j))
- if(j===0&&s>.74)for(let k=0;k<5;k++)obj('penca0',x+.37*s*cos(a),.031,z+.37*s*sin(a),s*.32,s*.34,s*.4,'#98b35e',k*2.4,0,-.291-k*.152)
- obj(j%4?'penca0':'penca1',x,.031,z,escala,escala,escala,pick(['#75a385','#4f8573','#457967','#99ac78','#bac58b']),a,0,-b)
- }
+// La familia sale del sitio: en Poniente mandan las de canto amarillo.
+function agave(x,z,s,chumbo,fila){
+ if(!fila)gastar(15)
+ const k=Math.abs(sin(x*12.9+z*7.3)*437.5)%1,i=Math.floor(k*29)%3
+ const n=chumbo?'chumbera'+i%2:(k<(x<240?.62:.38)?'jaspe':'azul')+i,e=s*(chumbo?.98+.25*k:1.06+.16*k)
+ obj('crasa.'+n,x,-.01,z,e,e*(.94+.14*sin(k*50)),e,k>.5?'#fffdf2':'#eef6ee',k*40)
+ crasas.push([x,z,(chumbo?.26:.3)*e,e])
 }
 for(let [x,z,X,Z,partial] of franjas){
  let d=Math.hypot(X-x,Z-z),a=atan(Z-z,X-x)
@@ -920,7 +923,7 @@ for(let {bounds:[x,z,X,Z],side} of lots.filter(l=>!l.lev&&!l.cruce)){
  arbol('hoja'+(sin(f*5+t)>0?1:0),f,t,f*3+t,5.6,5.1,'#815b40',verde)
  }
 }
-for(let [x,z] of [[169,418],[174,416],[156,301],[156,298],[137,302],[134,283],[134,298],[121,295],[93,269],[344,405],[357,405],[505,400],[514,401],[540,218],[567,250],[266,249],[260,258],[242,257],[254.2,242],[258,240],[187,224],[217,222]])for(let q=0;q<3;q++)agave(x+rr(-.61,.61),z+rr(-.55,.55),rr(.64,1.58))
+for(let [x,z] of [[169,418],[174,416],[156,301],[156,298],[137,302],[134,283],[134,298],[121,295],[93,269],[344,405],[357,405],[505,400],[514,401],[540,218],[567,250],[266,249],[260,258],[242,257],[254.2,242],[258,240],[187,224],[217,222]])for(let q=0;q<3;q++)agave(x+rr(-.61,.61),z+rr(-.55,.55),rr(.64,1.58),Math.round(x+z)%3===0)
 // Avances textiles, mesas, sujeciones y las separaciones ligeras de las calles bajo pinos.
 area('Avances y cañizos')
 for(const q of equipo.caravanas){

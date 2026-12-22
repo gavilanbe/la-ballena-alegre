@@ -12,6 +12,7 @@
     "trasera": "npm run dev && node prueba-trasera.cjs && node prueba-trasera.cjs --tactil",
     "acampada": "npm run dev && node prueba-acampada.cjs && node prueba-acampada.cjs --tactil",
     "pinaza": "npm run dev && node prueba-pinaza.cjs && node prueba-pinaza.cjs --tactil",
+    "pinones": "npm run dev && node prueba-pinones.cjs && node prueba-pinones.cjs --tactil",
     "build": "node web.cjs",
     "dev": "node build.cjs --dev",
     "referencia": "npm run dev && node prueba-apoyo.cjs && node prueba-lectura.cjs && node prueba-lectura.cjs --tactil && node prueba-vestuario.cjs && node ruta-anahi.cjs && node prueba-presupuesto.cjs && node prueba-presupuesto.cjs --tactil",

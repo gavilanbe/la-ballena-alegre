@@ -59,6 +59,7 @@ export function titulo(a){
  case 'ride':return 'Bajar'
  case 'slide':case 'ladder':return 'Cancelar'
  case 'dance':return 'Dejar de bailar'
+ case 'partir':return a.faena&&!['come','sube'].includes(a.faena.fase)?'Golpear':''
  case 'water':return a.trago&&cabeOtro(a.trago)?'Otro trago':''
  case 'wash':return a.lavado&&cabePompa(a.lavado)?a.lavado.p||a.lavado.pompas?'Otra pompa':'Hacer una pompa':''
  case 'shower':return a.remojo&&cabeCantar(a.remojo)?a.remojo.p||a.remojo.cantadas?'Otra estrofa':'Cantar':''

@@ -3,7 +3,9 @@ import {crearTocon,tocon} from './tocon.js'
 import {crearPorteria} from './porteria.js'
 import {visibilidad} from './detalle.js'
 import {crearPiscina} from './piscina.js'
-import {crearAseos} from './aseos.js'
+import {plantarJardin} from './crasas.js'
+import {formas} from './model.js'
+import {crearAseos,jardin} from './aseos.js'
 import {crearParques} from './parques.js'
 import {add} from './fisica.js'
 import {crearCasita} from './casita.js';import {crearEdificios} from './edificios.js'
@@ -17,5 +19,6 @@ export function equipar(scene){
  const blocks=[self,crearPorteria(scene),wc,parks,crearEdificios(scene),crearCasita(scene),agua]
  for(let b of blocks)for(let w of b.walls)add(...w)
  const filtrar=visibilidad(scene,scene.children.slice(first))
+ if(scene.userData.arboleda)plantarJardin(scene,formas,jardin)
  return {wc,parks,agua,self,update(t,dt,camera,p){for(let b of blocks)b.update(t,dt,camera,p);filtrar(camera)}}
 }

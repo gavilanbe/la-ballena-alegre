@@ -7,6 +7,7 @@ import {torno,tubo,cajon,unir,poner,geometria,superelipse} from './formas.js'
 import {tapaVista} from './entradas.js'
 import {escalonar} from './detalle.js'
 import * as T from 'three'
+import {cota} from './relieve.js'
 
 // Los seis emplazamientos se basan en el croquis archivado y los vuelos.
 // La asignación de los detalles a cada edificio y el reparto de cabinas
@@ -36,6 +37,8 @@ export function sueloAseos(x,z) {
   return null
 }
 
+export const jardin=[]
+const sueloJardin=cota
 const PAPEL='#f6a9b4'
 const cream='#f7edce', white='#fffdf0', sun='#fff4c6', concrete='#d5c6ae', iron='#495758', chrome='#9ea9a4'
 const enamel='#fffef5', deep='#213e42', teak='#8a5234', blue='#6899a7', brown='#634531'
@@ -221,25 +224,19 @@ export function crearAseos(scene) {
       wall(0,0,w+.052,.158,0,h)
     })
   }
+  // Las plantas van con el resto del jardín, no con la obra.
   function bush(x,z,r,flowers=false){
-    for(let i=0;i<7;i++){
-      const a=i*2.35
-      add(stone,x+cos(a)*r*.4,r*(.38+.12*i/7),z+sin(a)*r*.42,r*.84,r*(.89+.15*sin(i)),r*.92,
-        ['#6c8735','#4a7436','#72963e','#8c9c4a'][i%4])
-      if(flowers)for(let k=0;k<3;k++){
-        const s=a+.34*k
-        add(stone,x+cos(s)*r*.58,r*(.78+.12*sin(s*4)),z+sin(s)*r*.57,.098,.079,.102,
-          ['#ef654a','#f7a382','#f5e4ad','#d6464a'][(k+i)%4])
-      }
+    const q=punto(x,z),k=Math.abs(sin(q.x*9.7+q.z*5.1))
+    jardin.push({g:'copa.mata'+(k>.5?1:0),x:q.x,y:sueloJardin(q.x,q.z),z:q.z,w:r*1.08,h:r*1.02,a:k*30,c:['#5a7a38','#4e6e33','#668a42'][floor(k*2.99)]})
+    if(flowers)for(let i=0;i<9;i++){
+      const a=i*2.4+k,d=r*(.3+.3*((i*.618)%1))
+      jardin.push({g:'corola',x:q.x+cos(a)*d,y:r*(1.12-.62*(d/r)**1.5)+(sueloJardin(q.x,q.z)),z:q.z+sin(a)*d,w:.085,h:.085,a,c:['#ef654a','#f7a382','#f5e4ad','#d6464a'][i%4]})
     }
   }
   function agave(x,z,r) {
-    for(let i=0;i<17;i++){
-      const a=i*2.4,tilt=.155+.067*i
-      frame(x,z,a,()=>add(newLeaf,0,.36*r*cos(tilt),.36*r*sin(tilt),.15*r,1.28*r,.066*r,['#658662','#9eaf72','#63856a'][i%3],0,0,tilt))
-    }
+    const q=punto(x,z),k=Math.abs(sin(q.x*3.7+q.z*8.1))
+    jardin.push({g:'crasa.'+(k>.5?'azul':'jaspe')+floor(k*2.99),x:q.x,y:sueloJardin(q.x,q.z),z:q.z,w:r*.92,h:r*.96,a:k*20})
   }
-  const newLeaf=new T.ConeGeometry(.5,1,4)
   function bin(x,z){
     if(id===6){
       tub(x,.41,z,.397,.821,enamel)

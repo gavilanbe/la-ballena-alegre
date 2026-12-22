@@ -28,6 +28,12 @@ La columna, la bandeja y el dado de N5 siguen la [foto 190](https://www.flickr.c
 
 `cabana.js` levanta hasta tres cabañas donde la capa es gruesa y caben los palos. Se cubren con la pinaza que se arrastra contra ellos, se puede entrar y quedan en la partida (`cabanas`). Prueba: `npm run pinaza`.
 
+## Pitas, piñas y piñones
+
+`crasas.js` modela las pitas de las fotos 77, 83, 163 y 164 (azuladas y de canto amarillo) y unas chumberas que son licencia nuestra; también las matas de los aseos, las piñas, los cantos y los piñones. Todas comparten un material que pinta cada pieza según el atributo `piel`.
+
+`pinones.js` reparte las piñas y las piedras planas, deja caer una piña de vez en cuando y lleva las dos faenas: sacudir la piña y partir los piñones. El golpe depende de la altura del canto (`BUENO`): bajo no parte, alto chafa. Se guardan los que se llevan y los comidos (`pinones`). Prueba: `npm run pinones`.
+
 ## El arbolado
 
 Los pinos piñoneros se han rehecho a partir de las fotos de 2005. Tienen el tronco torcido y abierto en ramas, muñones secos, corteza de placas y una copa en cúpula hecha de borlas de acículas. Hay seis modelos de pino, dos árboles de hoja ancha y un sauce.

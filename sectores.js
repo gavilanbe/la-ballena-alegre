@@ -3,6 +3,7 @@ import {recolector} from './lotes.js'
 import {modelarTerreno} from './modelar-terreno.js'
 import * as T from 'three'
 import {esArbol} from './arboles.js'
+import {esCrasa} from './crasas.js'
 import {parts} from './model.js'
 
 // Las posiciones y colores permanecen en bloques contiguos. El recorrido
@@ -11,6 +12,7 @@ const skip=new Set(['Piscinas y terraza','Tobogán y pasarela','Rocas y palmeras
 const {floor,max,min}=Math
 function limite(nombre,g,a,micro){
  if(esArbol(g))return /seto|mata/.test(g)?160:189
+ if(esCrasa(g))return 150
  if(g==='gravaN5')return 13
  if(g==='brote')return 27
  if(g==='rock'&&micro)return 22
@@ -52,8 +54,8 @@ export function organizar(scene,mat,arboleda,renderer){
   const micro=/Brotes y hojarasca de los setos|Flores silvestres|Vida en las parcelas|hojarasca|Raíces|Perfiles de las caravanas|Avances y cañizos/.test(nombre)
   for(const [g,l] of Object.entries(shapes)){
    const big=g.startsWith('base'),tree=esArbol(g),pine=tree&&g[0]==='c'
-   const cast=tree||!big&&!nombre.startsWith('Caminos')&&!micro
-   const cell=fino.has(g)?9:tree||g==='leaf'||g==='horquilla'||g==='stem'?16:28
+   const cast=tree||esCrasa(g)||!big&&!nombre.startsWith('Caminos')&&!micro
+   const cell=fino.has(g)?9:tree||esCrasa(g)||g==='leaf'||g==='horquilla'||g==='stem'?16:28
    const clave=g+(pine?' pinos':cast?'':' decorado')
    for(let i=0;i<l.m.length;i++){
     let a=l.m[i].elements
@@ -74,7 +76,7 @@ export function organizar(scene,mat,arboleda,renderer){
     stem:new T.CylinderGeometry(.31,.5,1,5,1,true),cap:new T.CylinderGeometry(.16,.5,1,5,1,true),
     cyl:new T.CylinderGeometry(.5,.5,1,5),dome:new T.CylinderGeometry(.13,.5,1,12)}
  for(const v of groups.values()){
-  const m=new T.InstancedMesh(v.shape,v.pine?arboleda.copa:v.tree?arboleda.madera:v.shape.attributes.nivelLocal?terreno:fino.has(v.g)?briznas:mat,v.count)
+  const m=new T.InstancedMesh(v.shape,v.pine?arboleda.copa:v.tree?arboleda.madera:esCrasa(v.g)?arboleda.crasa:v.shape.attributes.nivelLocal?terreno:fino.has(v.g)?briznas:mat,v.count)
   // Las superficies opacas de mayor tamaño llenan antes el búfer de profundidad.
   m.renderOrder=v.pine?14:v.g==='broteN5'||v.g==='brote'?10:v.g==='leaf'?7:v.big?4:0
   m.castShadow=v.cast;m.receiveShadow=true;m.userData.campo=true
@@ -97,7 +99,7 @@ export function organizar(scene,mat,arboleda,renderer){
   const pad=min(24,m.boundingSphere.radius*.57),r=m.boundingSphere.radius
   for(let i=0;i<limits.length;i++)limits[i]=(limits[i]+pad)**2
   const celda={m,r,menor:fino.has(v.g),box:m.boundingBox.expandByScalar(.16),limits,qty,x:m.boundingSphere.center.x,y:m.boundingSphere.center.y,z:m.boundingSphere.center.z,
-   h:v.shape,l:v.tree?v.shape.userData.lejos:low[v.g]||v.shape,range:(183+r)**2,eco:(111+r)**2,normal:((v.tree?31:v.g==='horquilla'?37:v.g==='leaf'?38:57)+pad)**2,lite:((v.pine?22:30)+pad)**2}
+   h:v.shape,l:v.shape.userData.lejos||low[v.g]||v.shape,range:(183+r)**2,eco:(111+r)**2,normal:((v.tree?31:esCrasa(v.g)?17:v.g==='horquilla'?37:v.g==='leaf'?38:57)+pad)**2,lite:((v.pine?22:30)+pad)**2}
   grupos.registrar(celda)
  }
  // El exportador estático vuelve a leer las matrices originales en su propio proceso.

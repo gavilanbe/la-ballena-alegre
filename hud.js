@@ -24,6 +24,8 @@ const juegos={tobogan:'tobogan',trepador:'trepar',muelle:'muelle',columpio:'colu
 // abajo, en la placa que cuelga del sitio y en la lista de «Aquí cerca».
 export function pictoAccion(e){
  if(e.historia)return 'hablar'
+ if(e.type==='pina')return 'pina'
+ if(e.type==='partir')return 'piedra'
  if(e.cabana||e.type==='cabana')return 'cabana'
  switch(e.type){
  case 'ride':return juegos[e.ride?.tipo]||'parque'
@@ -85,7 +87,7 @@ export function contar(partes,prefs,asomar){
  const el=$('contador'),clave=partes.map(p=>p.join(':')).join('|')
  if(clave===cuenta&&!asomar)return
  const antes=cuenta;cuenta=clave
- el.innerHTML=partes.map(([dibujo,n,de])=>`<span>${picto(dibujo)}<b>${n}</b><em>/${de}</em></span>`).join('')
+ el.innerHTML=partes.map(([dibujo,n,de])=>`<span>${picto(dibujo)}<b>${n}</b>${de?`<em>/${de}</em>`:''}</span>`).join('')
  if(!antes&&!asomar)return
  el.classList.add('asoma');clearTimeout(esconder)
  esconder=setTimeout(()=>el.classList.remove('asoma'),5200)
