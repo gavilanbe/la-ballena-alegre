@@ -226,7 +226,7 @@ export function pliegues(ropa,extremos){
 
 // El bolsillo de la botella es más rígido que las presillas de la toalla.
 // Las correas quedan ancladas detrás y solo ceden sobre el pecho.
-export function crearCarga(pack,bidon,toalla){
+export function crearCarga(pack,bidon,toalla,arnes){
  let fase=0,oculta=false
  function muelle(f,roce){
   let x=0,v=0
@@ -243,11 +243,12 @@ export function crearCarga(pack,bidon,toalla){
    }
   }
  }
- const agua=muelle(22,1.14),rollo=muelle(14.5,1.03)
+ const agua=muelle(22,1.14),rollo=muelle(14.5,1.03),tiro=muelle(30,1.10)
  const vaiven=muelle(13,1.34),balance=muelle(19,1.23)
  function reset(){
   fase=0
-  for(const z of [agua,rollo,vaiven,balance])z.reset()
+  for(const z of [agua,rollo,tiro,vaiven,balance])z.reset()
+  arnes.position.set(0,0,0)
  }
  function update(dt,state){
   if(!pack.visible){
@@ -263,6 +264,9 @@ export function crearCarga(pack,bidon,toalla){
   const ritmo=avance*(state.bike?.31:1),salto=firmar((state.vy||0)*.144)
   const alza=agua.mover(dt,.006*ritmo*sin(2*t-.43)+.004*salto,-.514*golpe)
   const cae=rollo.mover(dt,.009*ritmo*sin(2*t+.27)+.007*salto,-.452*golpe)
+  // Los tirantes son los primeros en notar el golpe: ceden y vuelven antes que el bidón.
+  arnes.position.y=max(-.012,min(.008,tiro.mover(dt,.0035*ritmo*sin(2*t-1.1)+.003*salto,-.560*golpe)))
+  arnes.position.z=.62*Math.abs(arnes.position.y)
   const frente=vaiven.mover(dt,-arranque-.22*ritmo*cos(t))
   const lado=balance.mover(dt,vuelta+.24*ritmo*sin(t))
   bidon.position.y=-.146+max(-.013,min(.012,alza))

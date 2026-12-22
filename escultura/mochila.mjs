@@ -58,9 +58,12 @@ const tirante=s=>{const {eje}=CI[s];return (x,y,z)=>{if(s*x<.04)return .05;const
 const pespunte=s=>{const {eje}=CI[s];return (x,y,z)=>{if(s*x<.04)return .05;const e=eje(x,y,z),m=M(x,y,z)-.0052,l=sqrt(max(0,e*e-m*m));return smax(smax(abs(m-.0040)-.0030,abs(l-ancho(y)*.70)-.0013,.001),max(-z-.06,.17-y),.002)}}
 const hebillaH=s=>{const {P,eje}=CI[s],c=P[5];return (x,y,z)=>{if(s*x<.04)return .05;const e=eje(x,y,z),m=M(x,y,z)-.0052,l=sqrt(max(0,e*e-m*m)),v=y-c[1]+.012;const q=max(l-.0265,abs(v)-.0155);return smax(max(q,-max(l-.0185,abs(v)-.0085)),abs(m-.0062)-.0036,.002)}}
 const pesoTirante=(x,yy,z)=>{
+ const y=yy-Y
  // Detrás tira de la mochila; delante acompaña al pecho.
  const c=paso(-.055,-.150,z),w=pesoTorso(x,yy,max(z,-.05))
- return N(...w.map(([n,v])=>[n,v*(1-c)]),['carga',c])
+ // Por delante cede con la carga; sobre el hombro va sujeto.
+ const e=.92*(1-c)*paso(.395,.300,y)
+ return N(...w.map(([n,v])=>[n,v*(1-c-e)]),['carga',c],['arnes',e])
 }
 const carga=()=>[[B.carga,1]],bidon=()=>[[B.bidon,1]],toalla=()=>[[B.toalla,1]]
 const CJ=[-.26,.53,-.36,.26,.96,-.06],g='equipaje',w=[-1,1]

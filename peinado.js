@@ -6,22 +6,24 @@ import {CARA_Y} from './figura-tela.js'
 const {sin,cos,min,max,abs,exp,hypot,atan2,ceil,sqrt}=Math
 const lim=(v,a=0,b=1)=>max(a,min(b,v)),paso=(a,b,v)=>{const t=lim((v-a)/(b-a));return t*t*(3-2*t)}
 // Cuánto obedece cada nudo a la cabeza y con cuánta fuerza vuelve a su caída.
-const SIGUE=[1,.80,.52,.32,.21,.15],TIRA=[0,560,250,150,104,82]
+const SIGUE=[1,.80,.52,.32,.21,.15],TIRA=[0,810,470,348,285,262]
 // Cuánto cede cada tramo al aire: la raíz apenas y la punta casi del todo.
 const CEDE=[0,.0200,.0430,.0550,.0600,.0610],CEDE_CARA=[0,.006,.011,.015],JUNTA=170
-export function crearPeinado(datos,{root,balanceo,hip,upper,head,pack,limbs}){
+export function crearPeinado(datos,{root,balanceo,hip,upper,head,pack,limbs,bultos}){
  const huesos=[],reposo=[]
  const cadenas=datos.pelo.cadenas.map((c,i)=>{
   const n=c.length,r=new Float32Array(n*3);c.forEach((p,k)=>r.set(p,k*3))
   const l=[];for(let k=1;k<n;k++)l.push(hypot(c[k][0]-c[k-1][0],c[k][1]-c[k-1][1],c[k][2]-c[k-1][2]))
   const b=[];for(let k=0;k<n-1;k++){const h=new T.Bone();h.name='pelo '+i+'·'+k;head.add(h);b.push(h);huesos.push(h);reposo.push(new T.Vector3(c[k][0],c[k][1]+CARA_Y,c[k][2]))}
-  return {n,r,l,b,arco:0,melena:i<7,lado:Math.sign(c[0][0])||1,p:new Float32Array(n*3),v:new Float32Array(n*3),m:new Float32Array(n*3),w:new Float32Array(n*3)}
+  return {n,r,l,b,arco:0,borde:i===0||i===6?.012:0,melena:i<7,lado:Math.sign(c[0][0])||1,p:new Float32Array(n*3),v:new Float32Array(n*3),m:new Float32Array(n*3),w:new Float32Array(n*3)}
  })
  const fleco=datos.pelo.fleco.map((c,i)=>{const h=new T.Bone();h.name='flequillo '+i;head.add(h);huesos.push(h);reposo.push(new T.Vector3(c[0],c[1]+CARA_Y,c[2]));h.position.set(...c);return {h,x:0,vx:0,z:0,vz:0}})
- const antes=new T.Matrix4(),rel=new T.Matrix4(),M=new T.Matrix4(),H=new T.Matrix4(),Hi=new T.Matrix4(),U=new T.Matrix4(),K=new T.Matrix4(),Ki=new T.Matrix4(),R=new T.Matrix4()
+ // Recogido solo quedan las patillas, el flequillo y un moño que cabecea con retraso.
+ const mono=new T.Quaternion(),rosca={x:0,vx:0,z:0,vz:0};let suelta=true,desde=0
+ const antes=new T.Matrix4(),rel=new T.Matrix4(),M=new T.Matrix4(),H=new T.Matrix4(),Hi=new T.Matrix4(),U=new T.Matrix4(),K=new T.Matrix4(),R=new T.Matrix4()
  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),q=new T.Quaternion(),uno=new T.Vector3(1,1,1)
  const local=(o,m)=>m.compose(o.position,o.quaternion,uno)
- const cap=new Float32Array(6*7);let nc=0
+ const cap=new Float32Array(7*7);let nc=0
  const capsula=(x,y,z,r)=>{const o=nc*7;cap[o]=a.x;cap[o+1]=a.y;cap[o+2]=a.z;cap[o+3]=x;cap[o+4]=y;cap[o+5]=z;cap[o+6]=r;nc++}
  let nuevo=true,cabX=0,cabY=0,cabZ=0,vX=0,vY=0,vZ=0,brisa=0,antesX=0,antesY=0,aireX=0,aireY=0,aireZ=0
  // El saco y todo lo que queda entre él y el cuello: ahí no cabe pelo. Distancia al borde.
@@ -34,7 +36,8 @@ export function crearPeinado(datos,{root,balanceo,hip,upper,head,pack,limbs}){
   const qx=abs(kx)-hx+r,qy=ky>0?ky-hy+r:-1,qz=kz<0?-kz-hz+r:kz-.16
   return hypot(max(qx,0),max(qy,0),max(qz,0))+min(max(qx,qy,qz),0)-r-m
  }
- function choca(P,o){
+ // «Holgura»: el borde de la melena lleva por delante mechones sin guía propia; ha de rodear el hombro.
+ function choca(P,o,holgura=0){
   let x=P[o],y=P[o+1],z=P[o+2]
   // Espalda y pecho, como un cilindro ovalado en los ejes del tronco.
   const u=U.elements;let dx=x-u[12],dy=y-u[13],dz=z-u[14]
@@ -42,7 +45,7 @@ export function crearPeinado(datos,{root,balanceo,hip,upper,head,pack,limbs}){
   if(ly>-.02&&ly<.40){const e=paso(.42,.33,ly),rx=.166*e+.02,rz=.140*e+.02,d=hypot(lx/rx,(lz-.002)/rz);if(d<1&&d>1e-4){const f=1/d;lx*=f;lz=.002+(lz-.002)*f;x=u[12]+lx*u[0]+ly*u[4]+lz*u[8];y=u[13]+lx*u[1]+ly*u[5]+lz*u[9];z=u[14]+lx*u[2]+ly*u[6]+lz*u[10]}}
   for(let i=0;i<nc;i++){
    const j=i*7,ax=cap[j],ay=cap[j+1],az=cap[j+2],bx=cap[j+3]-ax,by=cap[j+4]-ay,bz=cap[j+5]-az
-   const t=lim(((x-ax)*bx+(y-ay)*by+(z-az)*bz)/(bx*bx+by*by+bz*bz)),ex=x-ax-bx*t,ey=y-ay-by*t,ez=z-az-bz*t,d=hypot(ex,ey,ez),r=cap[j+6]
+   const t=lim(((x-ax)*bx+(y-ay)*by+(z-az)*bz)/(bx*bx+by*by+bz*bz)),ex=x-ax-bx*t,ey=y-ay-by*t,ez=z-az-bz*t,d=hypot(ex,ey,ez),r=cap[j+6]+holgura
    if(d<r&&d>1e-5){const f=(r-d)/d;x+=ex*f;y+=ey*f;z+=ez*f}
   }
   P[o]=x;P[o+1]=y;P[o+2]=z
@@ -64,8 +67,8 @@ export function crearPeinado(datos,{root,balanceo,hip,upper,head,pack,limbs}){
   const h=H.elements,giro=atan2(h[8],h[10]),cg=cos(giro),sg=sin(giro)
   // El aire de la marcha inclina la caída entera, no solo las puntas.
   const f=hypot(aireX,aireY,aireZ),wx=-aireX*f,wy=-aireY*f,wz=-aireZ*f
-  for(const k of cadenas){
-   let px=0,py=0,pz=0
+  for(let c=desde;c<cadenas.length;c++){
+   const k=cadenas[c];let px=0,py=0,pz=0
    for(let i=0;i<k.n;i++){
     const o=i*3,x=k.r[o],y=k.r[o+1];let z=k.r[o+2]
     // Sin mochila la melena cae pegada a la espalda.
@@ -87,11 +90,11 @@ export function crearPeinado(datos,{root,balanceo,hip,upper,head,pack,limbs}){
    }
   }
   // Por encima de la mochila: la caída entera se arquea lo justo para librarla.
-  for(let c=0;c<7;c++)arco[c]=conMochila?librar(cadenas[c]):0
-  for(let c=0;c<7;c++){
+  for(let c=desde;c<7;c++)arco[c]=conMochila?librar(cadenas[c]):0
+  for(let c=desde;c<7;c++){
    const k=cadenas[c],v=max(arco[c],.55*((arco[c-1]??arco[c])+(arco[c+1]??arco[c])));k.arco=nuevo?v:k.arco+(v-k.arco)*(1-exp(-dt*(v>k.arco?26:9)))
    if(k.arco>.002)arquear(k,k.arco,k.m)
-   for(let i=1;i<k.n;i++){choca(k.m,i*3);largo(k.m,i*3,k.l[i-1])}
+   for(let i=1;i<k.n;i++){choca(k.m,i*3,k.borde);largo(k.m,i*3,k.l[i-1])}
   }
  }
  // Cuánto se echa atrás cada tramo: sale de la nuca, salva la solapa y vuelve a colgar.
@@ -112,7 +115,8 @@ export function crearPeinado(datos,{root,balanceo,hip,upper,head,pack,limbs}){
  }
  const largo=(P,o,L)=>{const dx=P[o]-P[o-3],dy=P[o+1]-P[o-2],dz=P[o+2]-P[o-1],f=L/(hypot(dx,dy,dz)||1);P[o]=P[o-3]+dx*f;P[o+1]=P[o-2]+dy*f;P[o+2]=P[o-1]+dz*f}
  function reset(){nuevo=true}
- function update(t,dt,state,visible){
+ function update(t,dt,state,visible,libre=true){
+  if(libre!==suelta){suelta=libre;desde=libre?0:7;nuevo=true}
   local(balanceo,H);H.multiply(local(hip,M)).multiply(local(upper,M));U.copy(H);H.multiply(local(head,M));Hi.copy(H).invert()
   if(!visible){nuevo=true;return}
   const conMochila=pack.visible;K.copy(U).multiply(local(pack,M))
@@ -120,9 +124,13 @@ export function crearPeinado(datos,{root,balanceo,hip,upper,head,pack,limbs}){
   for(const l of limbs){
    R.copy(U).multiply(local(l.arm,M));a.setFromMatrixPosition(R);const s=l.s
    b.set(s*.055,.352,-.012).applyMatrix4(U);{const g=a.clone();a.copy(b);capsula(g.x,g.y,g.z,.082);a.copy(g)}
-   R.multiply(local(l.fore,M));b.setFromMatrixPosition(R);capsula(b.x,b.y,b.z,.074)
+   R.multiply(local(l.fore,M));b.setFromMatrixPosition(R);capsula(b.x,b.y,b.z,.081)
    a.copy(b);b.set(0,-.17,0).applyMatrix4(R);capsula(b.x,b.y,b.z,.052)
   }
+  // El bidón asoma por el costado de la mochila.
+  if(conMochila){a.set(.196,-.180,-.079).applyMatrix4(K);b.set(.196,-.050,-.079).applyMatrix4(K);capsula(b.x,b.y,b.z,.052)}
+  for(let i=0;i<7;i++){const o=i*7,v=bultos.bultoA.value[i];if(i>=nc){v.w=0;continue}v.set(cap[o],cap[o+1],cap[o+2],cap[o+6]-(i<6?0:.008));bultos.bultoB.value[i].set(cap[o+3]-cap[o],cap[o+4]-cap[o+1],cap[o+5]-cap[o+2],0)}
+  bultos.tronco.value.copy(U);bultos.troncoV.value.copy(U).invert();bultos.saco.value.copy(K);bultos.sacoV.value.copy(K).invert();bultos.conSaco.value=conMochila?1:0
   root.updateWorldMatrix(true,false)
   if(nuevo)antes.copy(root.matrixWorld)
   rel.copy(root.matrixWorld).invert().multiply(antes);antes.copy(root.matrixWorld)
@@ -135,13 +143,13 @@ export function crearPeinado(datos,{root,balanceo,hip,upper,head,pack,limbs}){
   }
   metas(conMochila,dt)
   if(nuevo||!(dt>0)){
-   if(nuevo){for(const k of cadenas){k.p.set(k.m);k.w.set(k.m);k.v.fill(0);for(let i=1;i<k.n;i++){if(k.melena)choca(k.p,i*3)}}for(const f of fleco)f.x=f.z=f.vx=f.vz=0;vX=vY=vZ=0;a.setFromMatrixPosition(H);cabX=antesX=a.x;cabY=antesY=a.y;cabZ=a.z}
+   if(nuevo){for(const k of cadenas){k.p.set(k.m);k.w.set(k.m);k.v.fill(0);for(let i=1;i<k.n;i++){if(k.melena)choca(k.p,i*3,k.borde)}}for(const f of [...fleco,rosca])f.x=f.z=f.vx=f.vz=0;vX=vY=vZ=0;a.setFromMatrixPosition(H);cabX=antesX=a.x;cabY=antesY=a.y;cabZ=a.z}
    nuevo=false
   }else{
    // La gravedad del salto es de juego. El pelo solo nota una parte, para flotar sin volcarse.
    e[13]*=.42
    // Lo mismo con el rebote de cada paso: la melena acompaña parte del vaivén de la cabeza.
-   a.setFromMatrixPosition(H);const sigueX=(a.x-antesX)*.45,sigueY=(a.y-antesY)*.68;antesX=a.x;antesY=a.y
+   a.setFromMatrixPosition(H);const sigueX=(a.x-antesX)*.45,sigueY=(a.y-antesY)*.90;antesX=a.x;antesY=a.y
    for(const k of cadenas)for(let o=0;o<k.n*3;o+=3){
     let x=k.p[o],y=k.p[o+1],z=k.p[o+2];k.p[o]=e[0]*x+e[4]*y+e[8]*z+e[12]+sigueX;k.p[o+1]=e[1]*x+e[5]*y+e[9]*z+e[13]+sigueY;k.p[o+2]=e[2]*x+e[6]*y+e[10]*z+e[14]
     x=k.v[o];y=k.v[o+1];z=k.v[o+2];k.v[o]=e[0]*x+e[4]*y+e[8]*z;k.v[o+1]=e[1]*x+e[5]*y+e[9]*z;k.v[o+2]=e[2]*x+e[6]*y+e[10]*z
@@ -151,7 +159,7 @@ export function crearPeinado(datos,{root,balanceo,hip,upper,head,pack,limbs}){
    const agua=state.swim?.4:1,ola=min(1,hypot(aireX,aireY,aireZ)/5.75)
    for(let r=1;r<=n;r++){
     const u=r/n
-    for(let j=0;j<cadenas.length;j++){
+    for(let j=desde;j<cadenas.length;j++){
      const k=cadenas[j],P=k.p,V=k.v,m=k.m,w=k.w,fase=k.r[0]*7,A=j&&j<7?cadenas[j-1]:null,Z=j<6?cadenas[j+1]:null
      for(let i=0;i<k.n;i++){
       const o=i*3,tx=w[o]+(m[o]-w[o])*u,ty=w[o+1]+(m[o+1]-w[o+1])*u,tz=w[o+2]+(m[o+2]-w[o+2])*u
@@ -167,7 +175,7 @@ export function crearPeinado(datos,{root,balanceo,hip,upper,head,pack,limbs}){
       if(i>1)for(const N of [A,Z])if(N)for(let e=0;e<3;e++)V[o+e]+=h*(JUNTA*(N.p[o+e]-P[o+e]-N.m[o+e]+m[o+e])+9*(N.v[o+e]-V[o+e]))
       const x=P[o],y=P[o+1],z=P[o+2];P[o]+=h*V[o];P[o+1]+=h*V[o+1];P[o+2]+=h*V[o+2]
       const L=k.l[i-1];largo(P,o,L)
-      if(k.melena){choca(P,o);if(conMochila&&i>1)alSitio(P,o,m)}
+      if(k.melena){choca(P,o,k.borde);if(conMochila&&i>1)alSitio(P,o,m)}
       cabezaFuera(P,o,k.melena?.016:.006);largo(P,o,L)
       V[o]=(P[o]-x)/h;V[o+1]=(P[o+1]-y)/h;V[o+2]=(P[o+2]-z)/h
      }
@@ -183,13 +191,19 @@ export function crearPeinado(datos,{root,balanceo,hip,upper,head,pack,limbs}){
     const w2=30-2*i;for(let r=0;r<n;r++){g.vx+=h*(w2*w2*(mx-g.x)-.62*w2*g.vx);g.x+=h*g.vx;g.vz+=h*(w2*w2*(mz-g.z)-.62*w2*g.vz);g.z+=h*g.vz}
     g.x=lim(g.x,-.20,.045);g.z=lim(g.z,-.13,.13)
    }
+   if(!suelta){
+    const g=rosca,mx=lim(-.0062*c.z+.0030*c.y,-.24,.24),mz=lim(.0062*c.x,-.22,.22)
+    for(let r=0;r<n;r++){g.vx+=h*(19*19*(mx-g.x)-.44*19*g.vx);g.x+=h*g.vx;g.vz+=h*(21*21*(mz-g.z)-.44*21*g.vz);g.z+=h*g.vz}
+    g.x=lim(g.x,-.26,.26);g.z=lim(g.z,-.24,.24)
+   }
   }
+  mono.set(sin(rosca.x/2),0,sin(rosca.z/2),1).normalize()
   for(const g of fleco)g.h.quaternion.set(sin(g.x/2),0,sin(g.z/2),1).normalize()
-  for(const k of cadenas)for(let i=0;i<k.n-1;i++){
+  for(let c0=desde;c0<cadenas.length;c0++)for(let k=cadenas[c0],i=0;i<k.n-1;i++){
    const o=i*3;a.set(k.p[o],k.p[o+1],k.p[o+2]).applyMatrix4(Hi);b.set(k.p[o+3],k.p[o+4],k.p[o+5]).applyMatrix4(Hi).sub(a).normalize()
    c.set(k.r[o+3]-k.r[o],k.r[o+4]-k.r[o+1],k.r[o+5]-k.r[o+2]).normalize()
    k.b[i].position.copy(a);k.b[i].quaternion.copy(q.setFromUnitVectors(c,b))
   }
  }
- return {huesos,reposo,update,reset,cadenas}
+ return {huesos,reposo,update,reset,cadenas,mono}
 }

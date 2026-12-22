@@ -195,7 +195,7 @@ export function crearExpresion(cabeza,rostro=null){
   const bosteza=estado.bosteza||0
   const circular=voz?max(voz.redondear,.41*asombro*+!habla):
     limitar(beber+.46*bosteza+.20*canta-.55*respingo*(b?b.tirita:0)+1.05*sopla+.61*helado+.7*bocado+.72*sorpresa+.32*esfuerzo+.51*asombro)
-  const abrir=voz?max(voz.abrir,.19*asombro*+!habla):pose==='calma'?0:
+  const abrir=voz?max(voz.abrir,.165*asombro*+!habla):pose==='calma'?0:
     limitar(.86*bosteza+(n?z*(.42*n.ta+.34*n.asoma+.46*n.cuelga+.82*n.rie)+.40*pasmo:0)+.92*canta+.42*respingo+.52*apuro+.16*(b?m*b.posa:0)+.57*saluda+.24*saluda*sin(reloj*9.15)+.43*salto+.36*ducha+.6*tiro+.47*baile+.22*bote+
      .78*muelle+.75*tobogan+.25*vuelo+.15*paso+.18*correr+.14*nado+.476*frio+.377*aire+.28*beber+.15*sopla+.58*helado+.85*bocado+
      .29*asombro+(risita?.925+.065*sin(t*9.4):guino?.22:0))

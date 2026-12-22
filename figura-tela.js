@@ -266,9 +266,31 @@ const peloFrag=`
  float entre=smoothstep(1.02,.60,abs(u));diffuseColor.rgb*=mix(.46,1.,entre);
  float altura=.0011*medio*(h1*.7+h2*.3);
 `
-function vistePelo(s,mojada){
- s.uniforms.mojada=mojada
- s.vertexShader='attribute vec3 hebra;varying vec3 vHebra;\n'+vCab+cambia(s.vertexShader,[['#include <begin_vertex>',vCuerpo],
+// Un mechón que caería dentro del brazo, de la espalda, del saco o del bidón se acomoda por
+// encima. La cuenta conserva el orden: lo que iba más hondo queda debajo.
+const asienta=`
+uniform vec4 bultoA[7],bultoB[7];uniform mat4 tronco,troncoV,saco,sacoV;uniform float conSaco;
+float posa(float d){return d<.02?.02*exp(d*50.-1.)-d:0.;}
+vec3 asienta(vec3 p){
+ vec3 q=(troncoV*vec4(p,1.)).xyz;
+ if(q.y>-.04&&q.y<.40){float e=smoothstep(.42,.33,q.y);vec2 r=vec2(.166,.140)*e+.008,c=vec2(q.x,q.z-.002);float k=length(c/r),l=length(c),d=l*(1.-1./max(k,.05));if(d<.02&&l>1e-3){c*=1.+posa(d)/l;q.x=c.x;q.z=c.y+.002;p=(tronco*vec4(q,1.)).xyz;}}
+ for(int i=0;i<7;i++){
+  float r=bultoA[i].w;if(r<=0.)continue;
+  vec3 a=p-bultoA[i].xyz,e=bultoB[i].xyz;a-=e*clamp(dot(a,e)/dot(e,e),0.,1.);float l=length(a);if(l>1e-4)p+=a/l*posa(l-r);
+ }
+ if(conSaco>.5){
+  q=(sacoV*vec4(p,1.)).xyz+vec3(0.,.098,.052);
+  vec3 h=vec3(.170-.040*smoothstep(.10,.17,q.y),.180,.104+.030*smoothstep(.0,-.05,q.y)),s=vec3(sign(q.x),1.,-1.);
+  vec3 w=vec3(abs(q.x)-h.x,q.y-h.y,-q.z-h.z)+.050,o=max(w,0.);float f=max(w.x,max(w.y,w.z)),d=length(o)+min(f,0.)-.050;
+  if(d<.02&&q.y>-.22&&q.z<.16){vec3 n=f>0.?normalize(o):vec3(step(f,w.x),step(f,w.y),step(f,w.z));p+=mat3(saco)*(n*s)*posa(d);}
+ }
+ return p;
+}
+`
+function vistePelo(s,u){
+ for(const k of ['mojada','bultoA','bultoB','tronco','troncoV','saco','sacoV','conSaco'])s.uniforms[k]=u[k]
+ s.vertexShader='attribute vec3 hebra;varying vec3 vHebra;\n'+asienta+vCab+cambia(s.vertexShader,[['#include <begin_vertex>',vCuerpo],
+  ['#include <skinning_vertex>',`#include <skinning_vertex>\n {float suelto=smoothstep(.02,-.12,position.y-${CARA_Y.toFixed(3)});if(suelto>0.)transformed=mix(transformed,asienta(transformed),suelto);}`],
   ['#include <skinnormal_vertex>','#include <skinnormal_vertex>\n vec3 hb=hebra;\n#ifdef USE_SKINNING\n hb=(skinMatrix*vec4(hb,0.)).xyz;\n#endif\n vHebra=normalMatrix*hb;']])
  s.fragmentShader='uniform float mojada;varying vec3 vHebra;\n'+cambia(s.fragmentShader,[
   ['void main() {',comun+'void main() {'],
@@ -304,12 +326,14 @@ function visteCristal(s){
 }
 const hecho=(m,clave,f)=>{m.onBeforeCompile=f;m.customProgramCacheKey=()=>'anahi-'+clave;return m}
 export function telasAnahi(){
- const u={sonrojo:{value:0},mojada:{value:0},pelo:{value:0}}
+ const u={sonrojo:{value:0},mojada:{value:0},pelo:{value:0}},matriz=()=>({value:new T.Matrix4()}),siete=()=>({value:Array.from({length:7},()=>new T.Vector4())})
+ // Los bultos que el pelo ha de rodear los escribe peinado.js en cada cuadro.
+ u.melena={mojada:u.pelo,bultoA:siete(),bultoB:siete(),tronco:matriz(),troncoV:matriz(),saco:matriz(),sacoV:matriz(),conSaco:{value:0}}
  const base={vertexColors:true,roughness:.9}
  return {u,
   piel:hecho(new T.MeshStandardMaterial({...base,color:0xf3a67a,name:'Piel de Anahí',vertexColors:false}),'piel',s=>vistePiel(s,u,false)),
   rostro:hecho(new T.MeshStandardMaterial({...base,color:0xf3a67a,name:'Rasgos de Anahí',vertexColors:false,side:T.DoubleSide}),'rostro',s=>vistePiel(s,u,true)),
   tela:hecho(new T.MeshStandardMaterial({...base,name:'Tela de Anahí'}),'tela',s=>visteTela(s,u.mojada)),
   cristal:hecho(new T.MeshStandardMaterial({color:0xffffff,roughness:.12,transparent:true,name:'Cristal de las gafas'}),'cristal',visteCristal),
-  pelo:hecho(new T.MeshStandardMaterial({...base,name:'Pelo de Anahí',side:T.DoubleSide}),'pelo',s=>vistePelo(s,u.pelo))}
+  pelo:hecho(new T.MeshStandardMaterial({...base,name:'Pelo de Anahí',side:T.DoubleSide}),'pelo',s=>vistePelo(s,u.melena))}
 }

@@ -9,6 +9,7 @@ export function crearRostro(cabeza,datos,material){
  const malla=(nx,ny,tipo,cerrada=false)=>{const i=n;for(let c=0;c<nx-(cerrada?0:1);c++)for(let f=0;f<ny-1;f++){const a=i+c*ny+f,b=i+((c+1)%nx)*ny+f;I.push(a,b,a+1,a+1,b,b+1)}n+=nx*ny;for(let k=0;k<nx*ny;k++)T0.push(tipo);return {i,nx,ny,cerrada}}
  const NA=40,FO=12,NB=48,FB=13
  const lados=[-1,1].map(s=>({s,globo:malla(23,9,1),aro:malla(NA,FO,0,true),pestana:malla(31,4,2),ceja:malla(17,5,3)}))
+ // Columnas alrededor de los labios y filas de fuera adentro.
  const boca={aro:malla(NB,FB,0,true),fondo:malla(31,8,5),arriba:malla(31,4,6),abajo:malla(23,4,6),lengua:malla(17,8,7)}
  const P=new Float32Array(n*3),N=new Float32Array(n*3),D=new Float32Array(n*3),S=new Float32Array(n),K=Float32Array.from(T0),g=new T.BufferGeometry()
  g.setIndex(I);for(const [k,a,t] of [['position',P,3],['normal',N,3],['dato',D,3],['sombra',S,1],['tipo',K,1]])g.setAttribute(k,new T.BufferAttribute(a,t).setUsage(T.DynamicDrawUsage))
@@ -82,14 +83,12 @@ export function crearRostro(cabeza,datos,material){
   }
   alisa(b)
  }
- let hueco=0
  function sonrisa(apertura,redonda,risa,curva,lado,sesgo,habla){
   const gesto=lim(risa),amplia=gesto*(1-redonda)
   const w=.0565+.0245*amplia-.035*redonda-.005*apertura,h=max(.0012,min(.0040,.80*pixel))+.0245*apertura+.0135*amplia*paso(.38,.81,gesto)*(1-habla)
   const dent=paso(.005,.016,h)*(1-paso(0,.676,redonda)),centro=-.1205+.007*risa-.003*apertura+.004*redonda
   const arco=u=>curva*1.12*(u*u-.43)+sesgo*u+.002*risa*u,X=u=>u*w+lado
   const alza=(u,f)=>centro+arco(u)+h*f*(.62-.09*amplia),cae=(u,f)=>centro+arco(u)-h*f*(1.16+.23*amplia)
-  hueco=h*(1.78+.14*amplia)
   const aro=boca.aro
   for(let c=0;c<NB;c++){
    const a=2*PI*c/NB,u=cos(a),f=abs(sin(a)),up=sin(a)>=0,x=X(u),y=up?alza(u,f):cae(u,f)
@@ -126,7 +125,7 @@ export function crearRostro(cabeza,datos,material){
    for(let r=0;r<8;r++){const v=r/7,y=yb-.002+alt*v;pon(boca.lengua.i+c*8+r,x,y,cara(x,y)-.0125-.004*(1-lq)+.0085*sin(PI*min(1,v*.80+.12))*f-.007*v*v,.25+.75*v*f,0,0,.86)}
   }
   alisa(boca.lengua)
-  m.userData.boca={alto:hueco,inversion:0}
  }
+ m.userData.boca={inicio:boca.aro.i,columnas:NB,filas:FB,labio:9}
  return {ojo,sonrisa,malla:m,lados,fin(){for(const a of Object.values(g.attributes))a.needsUpdate=true}}
 }

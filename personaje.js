@@ -573,7 +573,8 @@ export function crearPersonaje() {
   toalla.name='Toalla';
   const cantimplora=joint(pack,.196,-.146,-.079);
   cantimplora.name='Cantimplora';
-  const carga=crearCarga(pack,cantimplora,toalla);
+  const arnes=joint(upper);arnes.name='Tirantes';
+  const carga=crearCarga(pack,cantimplora,toalla,arnes);
   // Puntos de atado del carrete. Van sujetos al equipaje o al tirante
   // de la equipación de baño, incluso al inclinarse sobre el manillar.
   joint(pack,.112,-.046,-.183).name='Hebilla de la cometa';
@@ -588,7 +589,7 @@ export function crearPersonaje() {
     return {s,thigh,knee,ankle,arm,fore,wrist,locks,palma,punos:Object.fromEntries(Object.keys(AGARRES).map(k=>[k,k])),fuerza:0,abierta:0,punta:0,
       paso:{},pin:null,anchor:{x:0,z:0,a:0},lastFoot:{x:0,z:0,lift:0},sole:new T.Vector3()};
   });
-  const figura=crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toalla,limbs,hat,flor,goggles}),{sonrojo:mejillas,mojada,pelo:peloMojado}=figura.telas.u;
+  const figura=crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toalla,limbs,hat,flor,goggles,arnes}),{sonrojo:mejillas,mojada,pelo:peloMojado}=figura.telas.u;
   const face=crearExpresion(head,crearRostro(head,figura.datos,figura.telas.rostro));
   const gota=build(goggles,({ball})=>{
     ball(0x74e1f7,0,0,0,.009,.014,.006);ball(0xeaffff,-.003,.005,.004,.004);

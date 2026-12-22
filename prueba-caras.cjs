@@ -6,12 +6,23 @@ require('./banco-prueba.cjs')(async({p,ev,key,click,start,sim,assert})=>{
   const t=test,h=t.player
   window.medidas={}
   const boca=(m,anahi)=>{
-   const a=m.geometry.attributes.position,f=anahi?10:9,n=anahi?50:24
+   const a=m.geometry.attributes.position
+   if(anahi){
+    // Sus labios son un aro de columnas; en cada una, de la piel hacia dentro.
+    const {inicio,columnas,filas,labio}=m.userData.boca,en=(c,k)=>a.getY(inicio+c*filas+k)
+    let inversion=0
+    for(let c=0;c<columnas;c++){const s=Math.sin(2*Math.PI*c/columnas);if(Math.abs(s)<.05)continue
+     for(let k=5;k<labio;k++)inversion=Math.max(inversion,s>0?en(c,k+1)-en(c,k):en(c,k)-en(c,k+1))
+     inversion=Math.max(inversion,en(columnas-c,labio)-en(c,labio)>0&&s>0?en(columnas-c,labio)-en(c,labio):0)
+    }
+    return {alto:en(columnas/4,labio)-en(3*columnas/4,labio),inversion}
+   }
+   const f=9,n=24
    const y=f*n/2
    let inversion=0
    for(let j=0;j<=n;j++)for(let k=1;k<f;k++)
     inversion=Math.max(inversion,a.getY(j*f+k-1)-a.getY(j*f+k))
-   return {alto:a.getY(y+8)-a.getY(y+(anahi?2:0)),inversion}
+   return {alto:a.getY(y+8)-a.getY(y),inversion}
   }
   const piel=h.head.getObjectByName('Expresión de Anahí')
   let caras=0;h.head.traverse(o=>{if(o.name==='Expresión de Anahí')caras++})
@@ -140,7 +151,8 @@ require('./banco-prueba.cjs')(async({p,ev,key,click,start,sim,assert})=>{
   assert.deepEqual(await ev(()=>[...document.querySelectorAll('#gestos button[aria-pressed=true]:not([hidden])')].map(b=>b.dataset.gesto)),[nombre])
  }
  console.log('Retratos',JSON.stringify(gestos))
- assert(gestos.calma[0]<.006&&gestos.risa[0]>.04)
+ // Cerrada queda una línea que de lejos no baja de un píxel: como mucho, 7,6 mm.
+ assert(gestos.calma[0]<.0076&&gestos.risa[0]>.04)
  assert(new Set(Object.values(gestos).map(String)).size===8)
  console.log('OK · Turnos, escucha, cucharillas, labios, cancelación y retratos')
 },{width:1056,height:728})

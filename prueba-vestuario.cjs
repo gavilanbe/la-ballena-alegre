@@ -9,9 +9,10 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
   const t=test,h=t.player,r=h.root,p=r.position,s=t.scene,c=t.camera
   const tick=n=>t.sim(n,1/60)
   t.stop();t.audio.activar(false)
-  const pelo=r.getObjectByName('Melena de Anahí'),bolsa=r.getObjectByName('Mochila')
-  const gorro=h.head.children.find(o=>o.children.some(m=>m.material?.name==='paja'))
-  const lentes=h.head.children.find(o=>o.isMesh&&o.children.some(x=>x.isMesh)&&o.material?.onBeforeCompile===pelo.material.onBeforeCompile)
+  const malla=n=>r.getObjectByName(n),pelo=malla('Melena de Anahí'),ropa=malla('Ropa de Anahí'),bolsa=malla('Equipaje')
+  const gorro=malla('Sombrero de paja'),lentes=malla('Gafas de bucear')
+  // Cada prenda es un tramo de su malla: está puesta si se dibuja entera.
+  const puesta=(m,zona)=>{const d=m.geometry.drawRange,[o,n]=m.geometry.userData.zonas[zona];return m.visible&&d.start<=o&&d.start+d.count>=o+n}
   window.probar=([i,k])=>{
    const prenda=i>=2&&i<4,sombrero=i%2===1,agua=i===4
    const e=t.events.find(o=>k==='asiento'?o.tocon:o.ride?.id==='rojo')
@@ -31,7 +32,8 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
    }
    const a=t.accion()
    const estado={ok:k==='asiento'?!!a?.tocon:k==='casita'?a?.muestra?.agacharse>.97:a?.type==='wave',
-    lentes:lentes?.visible,melena:pelo.visible,sombrero:gorro.visible,mochila:bolsa.visible,banador:t.get().banador}
+    lentes:lentes.visible,melena:puesta(pelo,'melena'),recogido:puesta(pelo,'recogido'),
+     prendas:['banador','munecas','camiseta','bajo','blusa'].filter(z=>puesta(ropa,z)||z==='munecas'&&puesta(ropa,'munecas2')).join(),sombrero:gorro.visible,mochila:bolsa.visible,banador:t.get().banador}
    const mostrar=s.children.filter(o=>o!==r&&!o.isLight&&o.visible),color=s.background.clone()
    const fotos=[]
    try{
@@ -56,7 +58,7 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
   console.log(i,k,JSON.stringify(estado))
   fotos.forEach((foto,j)=>fs.writeFileSync(path.join(dir,i+'-'+k+'-'+j+'.jpg'),Buffer.from(foto.split(',')[1],'base64')))
   const agua=i===4
-  assert.deepEqual(estado,{ok:true,lentes:agua,melena:!agua,sombrero:i%2===1,mochila:!agua,banador:agua})
+  assert.deepEqual(estado,{ok:true,lentes:agua,melena:!agua,recogido:agua,prendas:agua?'banador,munecas':i>=2?'munecas,bajo,blusa':'munecas,camiseta,bajo',sombrero:i%2===1,mochila:!agua,banador:agua})
  }
  console.log('OK · 45 vistas de Anahí, cinco conjuntos y tres posturas')
 },{width:370,height:480,html:process.env.MOTOR||'test.html'})

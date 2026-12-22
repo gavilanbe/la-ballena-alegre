@@ -44,11 +44,11 @@ const nada=new T.Quaternion(),uno=new T.Vector3(1,1,1)
 const CONJUNTO={rayas:{piel:['cuerpo','calzada'],ropa:['munecas','bajo'],pelo:['melena','base']},
  blusa:{piel:['cuerpo','calzada'],ropa:['bajo','munecas2'],pelo:['melena','base']},
  agua:{piel:['descalza','cuerpo'],ropa:['banador','munecas'],pelo:['base','recogido']}}
-export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toalla,limbs,hat,flor,goggles}){
+export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toalla,limbs,hat,flor,goggles,arnes}){
  const datos=datosAnahi(),telas=telasAnahi(),H={},huesos=[],inversas=[]
  const atar=(n,padre,x=0,y=0,z=0)=>{const b=new T.Bone();b.name='H '+n;b.position.set(x,y,z);padre.add(b);H[n]=b;return b}
  atar('pelvis',hip);atar('cintura',hip);atar('pecho',upper);atar('cuello',upper,0,.40,0);atar('cabeza',head)
- atar('gorro',hat);atar('flor',flor);atar('gafas',goggles);atar('gafasM',head);atar('rodete',head,0,.255,-.207);atar('carga',pack);atar('bidon',cantimplora);atar('toalla',toalla)
+ atar('arnes',arnes);atar('gorro',hat);atar('flor',flor);atar('gafas',goggles);atar('gafasM',head);atar('rodete',head,0,.255,-.207);atar('carga',pack);atar('bidon',cantimplora);atar('toalla',toalla)
  for(const l of limbs){
   const k=l.s<0?'D':'I',s=l.s
   atar('clavicula'+k,upper,s*.045,.335,-.01);atar('hombro'+k,upper,s*.179,.336,0);atar('brazo'+k,l.arm);atar('codo'+k,l.arm,0,-.192,0)
@@ -58,7 +58,7 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
  }
  const M=new T.Matrix4(),eje=new T.Vector3(0,0,1),q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion(),v1=new T.Vector3(),v2=new T.Vector3()
  for(const [n,x,y,z,a] of datos.huesos){if(!H[n])throw Error('Hueso '+n);huesos.push(H[n]);inversas.push(new T.Matrix4().compose(v1.set(x,y,z),q1.setFromAxisAngle(eje,a),uno).invert())}
- const peinado=crearPeinado(datos,{root,balanceo,hip,upper,head,pack,limbs})
+ const peinado=crearPeinado(datos,{root,balanceo,hip,upper,head,pack,limbs,bultos:telas.u.melena})
  peinado.huesos.forEach((h,i)=>{huesos.push(h);inversas.push(new T.Matrix4().makeTranslation(-peinado.reposo[i].x,-peinado.reposo[i].y,-peinado.reposo[i].z))})
  const esqueleto=new T.Skeleton(huesos,inversas),mallas={}
  const NOMBRE={piel:'Piel de Anahí',ropa:'Ropa de Anahí',equipaje:'Equipaje',pelo:'Melena de Anahí',sombrero:'Sombrero de paja',gafas:'Gafas de bucear',cristal:'Cristales de las gafas'}
@@ -123,7 +123,7 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
   H.cintura.quaternion.copy(nada).slerp(upper.quaternion,.5);H.cintura.position.copy(upper.position).multiplyScalar(.5)
   H.cuello.quaternion.copy(nada).slerp(head.quaternion,.42)
   // El tronco se comprime al caer y se estira al despegar.
-  const e=state.estira||0;H.pecho.scale.set(1-.42*e,1+e,1-.42*e);H.cintura.scale.set(1-.55*e,1+e*.9,1-.55*e)
+  const e=state.estira||0;H.pecho.scale.set(1-.42*e,1+e,1-.42*e);H.cintura.scale.set(1-.55*e,1+e*.9,1-.55*e);H.arnes.scale.copy(H.pecho.scale)
   for(const m of manos){
    const {l,s,k}=m,q=l.arm.quaternion
    // El hombro acompaña la dirección del brazo, no su vuelta.
@@ -146,7 +146,8 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
   mallas.gafas.visible=mallas.cristal.visible=goggles.visible
   // La cinta de las gafas reparte su giro: delante acompaña al cristal y en la nuca se queda.
   H.gafasM.quaternion.copy(nada).slerp(goggles.quaternion,.5);H.gafasM.position.copy(goggles.position).multiplyScalar(.5)
-  peinado.update(t,dt,state,mallas.pelo.visible)
+  peinado.update(t,dt,state,mallas.pelo.visible,traje!=='agua')
+  H.rodete.quaternion.copy(peinado.mono)
   primera=false
  }
  // Un punto de la suela en el mundo: pasada la raíz de los dedos manda la puntera.
