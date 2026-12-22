@@ -140,7 +140,7 @@ Pulsa **I** en el patio para ver el plano de los porches. La figura 60 del estud
 
 [**Hacer la compra con Anahí**](https://gavilanbe.github.io/la-ballena-alegre/#super) · [El supermercado antes y ahora](https://gavilanbe.github.io/la-ballena-alegre/supermercado.html)
 
-Usa **E** o toca el botón para entrar y comprar. En cada sección ves el género de verdad: tócalo (o **1**, **2**, **3**) y cae en la cesta; **E** lleva a lo siguiente de la lista. En la caja pasas cada cosa por el lector con **Espacio** y pagas con monedas, o con un billete. **H** abre la lista. El género está en `genero.js`, el estante y la caja en `compra3d.js` y se prueban con `node prueba-mercado.cjs`. Las fotos 148 y 149 orientan las cajas y el horario. Los precios, los recados y los pasillos sin documentar son una recreación.
+Usa **E** o toca el botón para entrar y comprar. En cada sección ves el género de verdad: tócalo (o **1**, **2**, **3**) y cae en la cesta; **E** lleva a lo siguiente de la lista. En la caja pasas cada cosa por el lector con **Espacio** y pagas con monedas, o con un billete. **H** abre la lista. El género está en `genero.js`, el estante y la caja en `compra3d.js`, la tienda en `colmado.js`, los envases y sus etiquetas en `envases.js` y la esquina de fuera en `rincon.js`; se prueban con `node prueba-mercado.cjs`. Las fotos 148 y 149 orientan las cajas y el horario. Los precios, los recados y los pasillos sin documentar son una recreación.
 
 ![Anahí saluda junto a la torre del camping](portada.jpg)
 
