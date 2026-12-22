@@ -108,5 +108,19 @@ require('./banco-prueba.cjs')(async({start,ev,assert,p,key})=>{
  await p.keyboard.down('w')
  const avance=await ev(()=>{const t=test,p=t.player.root.position,x=p.clone();t.sim(60,1/60);return p.distanceTo(x)})
  await p.keyboard.up('w');assert(avance>1.55)
+ // La sombra bajo los pies oscurece el suelo y deja el lienzo opaco: por un hueco asomaría la página.
+ const sombra=await ev(()=>{
+  const t=test,q=t.player.root.position,gl=t.renderer.getContext(),b=new Uint8Array(4)
+  t.setKeys({});t.resetPose(314,532,Math.PI/2);t.sim(30,1/60)
+  const lee=visible=>{
+   t.shadow.visible=visible;t.shot([q.x-2.1,q.y+1.3,q.z],[q.x,q.y+.3,q.z],40)
+   const v=q.clone();v.z+=.21;v.project(t.camera)
+   gl.readPixels((v.x+1)/2*gl.drawingBufferWidth|0,(v.y+1)/2*gl.drawingBufferHeight|0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b)
+   return [b[0]+b[1]+b[2],b[3]]
+  }
+  return {con:lee(true),sin:lee(false)}
+ })
+ assert(sombra.con[1]===255&&sombra.con[0]<sombra.sin[0]-12,JSON.stringify(sombra))
+ console.log('Sombra de contacto:',JSON.stringify(sombra))
  console.log('OK · por pie, 30/60/120 Hz, giro, pausa de diez segundos y vuelta al control')
 },{width:960,height:540,html:process.env.MOTOR||'test.html'})

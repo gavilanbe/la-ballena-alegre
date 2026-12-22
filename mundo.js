@@ -457,12 +457,13 @@ function sombraContacto(){
  c.fillStyle=gradient;c.fillRect(0,0,96,96)
  return new T.CanvasTexture(canvas)
 }
-// «Antes»: se pinta sobre el suelo y por debajo de quien la da; no tiñe los pies descalzos.
+// «Antes»: se pinta cuando ya está todo el suelo (el último es el 14 de sectores.js) y justo
+// antes que Anahí (21, en figura.js): así no tiñe los pies descalzos.
 export function contact(scene,size=.95,antes=false){
  const sh=new T.Mesh(new T.PlaneGeometry(size*1.2,size),new T.MeshBasicMaterial({map:shadeMap??=sombraContacto(),depthWrite:false,transparent:true,polygonOffset:true,polygonOffsetFactor:-1}))
  if(antes){
   // Se mezcla el color, no la opacidad del lienzo: si bajara, asomaría el fondo de la página.
-  Object.assign(sh.material,{transparent:false,blending:T.CustomBlending,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor});sh.renderOrder=1
+  Object.assign(sh.material,{transparent:false,blending:T.CustomBlending,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor});sh.renderOrder=20
  }
  sh.rotation.x=-Math.PI*.5;scene.add(sh);return sh
 }

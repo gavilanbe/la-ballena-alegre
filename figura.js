@@ -70,7 +70,7 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
   // Cada Anahí elige su tramo; los datos de la malla los comparten todas.
   const g=new T.BufferGeometry();for(const k in o.attributes)g.setAttribute(k,o.attributes[k]);g.setIndex(o.index);g.boundingSphere=o.boundingSphere;g.userData=o.userData
   const m=new T.SkinnedMesh(g,telas[n]||telas.tela);m.name=NOMBRE[n]||n
-  m.bind(esqueleto,new T.Matrix4());m.castShadow=m.receiveShadow=n!=='cristal';m.renderOrder=2;m.boundingSphere=new T.Sphere(new T.Vector3(0,.75,0),1.5);root.add(m);mallas[n]=m
+  m.bind(esqueleto,new T.Matrix4());m.castShadow=m.receiveShadow=n!=='cristal';m.renderOrder=n==='cristal'?2:21;m.boundingSphere=new T.Sphere(new T.Vector3(0,.75,0),1.5);root.add(m);mallas[n]=m
  }
  // Datos fijos de cada dedo, en los ejes de la mano.
  const E={brazo:.66,ded:[[-.066,.0305,.20,.047],[-.069,.0100,.05,.052],[-.067,-.0105,-.10,.047],[-.062,-.0295,-.26,.038]],pulgar:{o:[-.004,-.020,.030],d:[-.20,-.66,.72],l:.030}}
