@@ -1,7 +1,9 @@
-import {luzDeAseos} from './luz-aseos.js'
+import {materiaAseos,salas,cenefa,cenefa2,hilada,AZULEJO,TERRAZO,ROTULO,LOZA,CROMO,PINTURA,LAMAS,CHAPA,LUZ,MADERA,ESPEJO,LISO,LADRILLO} from './luz-aseos.js'
 import {pintarPlacas} from './ceramica.js'
 import {espejosDeAseo} from './espejos.js'
-import {loza} from './porcelana.js'
+import {loza,lavabo as L1,pila as P1} from './porcelana.js'
+import {griferia} from './griferia.js'
+import {torno,tubo,cajon,unir,poner,geometria} from './formas.js'
 import {tapaVista} from './entradas.js'
 import {escalonar} from './detalle.js'
 import * as T from 'three'
@@ -36,45 +38,6 @@ export function sueloAseos(x,z) {
 
 const cream='#f7edce', white='#fffdf0', sun='#fff4c6', concrete='#d5c6ae', iron='#495758', chrome='#9ea9a4'
 const enamel='#fffef5', deep='#213e42', teak='#8a5234', blue='#6899a7', brown='#634531'
-function surface(kind){
-  const cv=document.createElement('canvas'), ctx=cv.getContext('2d')
-  cv.width=cv.height=512
-  const brick=kind===1, terrazzo=kind===3
-  const nx=brick?8:terrazzo?5:12, ny=brick?24:nx, w=512/nx, h=512/ny
-  ctx.fillStyle=brick?'#888888':terrazzo?'#c2bdad':'#c3c0ba';ctx.fillRect(0,0,512,512)
-  for(let j=0;j<ny;j++) for(let i=-1;i<nx;i++) {
-    const x=(i+(brick&&j%2?.5:0))*w,y=j*h
-    const l=brick?211+38*(sin(i*4.77+j*1.6+cos(j+i*2))+1)*.5:244+(terrazzo?5:3.5)*sin((i+12)*(j+5)*.995)
-    ctx.fillStyle='rgb('+l+','+l+','+l+')'
-    ctx.fillRect(x+.77,y+.77,w-1.54,h-1.54)
-    ctx.fillStyle='#fffa';ctx.fillRect(x+1,y+1,w-2,1.3)
-    ctx.fillStyle=brick?'#0004':'#0001';ctx.fillRect(x+1,y+h-2,w-2,1.4)
-  }
-  if(brick||terrazzo) {
-    const data=ctx.getImageData(0,0,512,512)
-    let seed=92
-    for(let i=0;i<data.data.length;i+=4){
-      seed=(Math.imul(seed,1664525)+1013904223)>>>0
-      const gr=seed/4294967296
-      const n=(gr-.57)*(brick?42:36)-(terrazzo&&gr<.067?64:0)
-      data.data[i]+=n;data.data[i+1]+=n;data.data[i+2]+=n
-    }
-    ctx.putImageData(data,0,0)
-  }
-  if(terrazzo){
-    for(let i=0;i<11800;i++){
-      const x=256+255.8*sin(i*3.13),y=256+255.8*sin(i*2.13)
-      ctx.fillStyle=i%3?'#5c45372e':'#fffee6b3'
-      ctx.fillRect((x+i*.913)%512,(y+i*1.526)%512,1.3+sin(i),1.35+.8*cos(i*6.37))
-    }
-  }
-  const tex=new T.CanvasTexture(cv)
-  tex.colorSpace=T.SRGBColorSpace
-  tex.wrapS=tex.wrapT=T.RepeatWrapping
-  tex.anisotropy=4
-  return tex
-}
-
 function signs() {
   const cv=document.createElement('canvas'), c=cv.getContext('2d')
   cv.width=1024;cv.height=1024
@@ -98,17 +61,14 @@ function signs() {
 }
 
 export function crearAseos(scene) {
-  const espejos=espejosDeAseo(),placas=[],piezas=loza(),cabinas=[],pilas=[]
+  const espejos=espejosDeAseo(scene),placas=[],piezas=loza(),grifos=griferia(),cabinas=[],pilas=[],inodoros=[]
   let bloque
   const walls=[], rooms=[], duchas=[], streams=[], drums=[], lavabos=[], maquinas=[]
-  const mats=[null,surface(1),surface(2),surface(3),signs()].map(map=>
-    new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,map}))
-  const cube=new T.BoxGeometry(1,1,1), disk=new T.CylinderGeometry(.5,.5,1,10)
-  const stone=new T.IcosahedronGeometry(.5,0), tube=new T.CylinderGeometry(.5,.5,1,5)
-  const mouth=new T.TorusGeometry(.416,.084,7,22).rotateX(-pi/2)
+  const {material,sombra,listo}=materiaAseos(scene,signs())
+  const cube=new T.BoxGeometry(1,1,1), disk=new T.CylinderGeometry(.5,.5,1,16)
+  const stone=new T.IcosahedronGeometry(.5,0), tube=new T.CylinderGeometry(.5,.5,1,8)
   const quad=new T.PlaneGeometry(1,1)
-  const sombra=luzDeAseos(mats)
-  let X,Z,Y,A,C,S,batches,ox,oz,angle,id,brick,frameColor,near,tejados,loteTejado
+  let X,Z,Y,A,C,S,batches,ox,oz,angle,id,brick,frameColor,near,tejados,loteTejado,mandos
   const palette=new Map()
   function frame(x,z,a,fn) {
     const bx=ox,bz=oz,b=angle
@@ -120,19 +80,22 @@ export function crearAseos(scene) {
     const u=ox+x*cos(angle)-z*sin(angle),v=oz+z*cos(angle)+x*sin(angle)
     return {x:X+u*C-v*S,z:Z+u*S+v*C,a:A+angle,base:Y,id}
   }
-  function wall(x,z,w,d,a=0,h=2.52) {
+  function wall(x,z,w,d,a=0,h=2.52,vuelo=0) {
     const u=ox+x*cos(angle)-z*sin(angle),v=oz+z*cos(angle)+x*sin(angle)
-    sombra(id,u,v,w,d,angle+a,h<1.14?.7:1)
+    sombra(id,u,v,w,d,angle+a,h<1.14?.7:1,vuelo)
     walls.push([X+u*C-v*S,Z+u*S+v*C,w,d,A+angle+a,Y+h])
   }
+  // Un vértice guarda posición, tinte, acabado y la medida dentro de la pieza.
+  // uv: cuatro números son un recorte del atlas de rótulos; dos, un valor fijo.
   function add(g,x,y,z,w,h,d,c,mat=0,a=0,tilt=0,roll=0,uv=null) {
-    const batch=batches[loteTejado||mat+(near?5:0)]??={p:[],c:[],i:[],uv:[],inicios:[]}
+    const batch=batches[loteTejado||(near?1:0)]??={p:[],c:[],i:[],uv:[],inicios:[]}
     batch.inicios.push(batch.i.length)
-    const n=batch.p.length/3, at=g.attributes.position
+    const n=batch.p.length/3, at=g.attributes.position,U=g.attributes.uv
     if(!palette.has(c))palette.set(c,new T.Color(c))
     const col=palette.get(c)
     const x0=ox+x*cos(angle)-z*sin(angle), z0=oz+z*cos(angle)+x*sin(angle)
     const ca=cos(a+angle),sa=sin(a+angle),ct=cos(tilt),st=sin(tilt),cr=cos(roll),sr=sin(roll)
+    const mate=mat===LISO||mat===LADRILLO
     for(let i=0;i<at.count;i++) {
       const px=at.getX(i)*w, py=at.getY(i)*h, pz=at.getZ(i)*d
       const xx=px*cr-py*sr, yy=px*sr+py*cr
@@ -140,31 +103,55 @@ export function crearAseos(scene) {
       batch.p.push(x0+xx*ca-zz*sa,y+yy*ct-pz*st,z0+zz*ca+xx*sa)
       // Sombra suave en la base de las piezas y remate más claro.
       const ground=y+yy*ct-pz*st
-      let light=mat===3?1:(.71+.28*Math.min(1,Math.max(0,ground/.88)))
-      if(loteTejado&&c==='#fff7cf')light*=2.02
+      let light=mate?(.71+.28*Math.min(1,Math.max(0,ground/.88))):1
       if(g===cube&&mat===0&&d<.25&&h<.2)light*=i>=12&&i<16?.71:i<8?.94:1
       if(g.attributes.luz)light*=g.attributes.luz.getX(i)
-      batch.c.push(col.r*light,col.g*light,col.b*light)
-      if(mat) {
-        const u=g.attributes.uv.getX(i),v=g.attributes.uv.getY(i)
-        if(uv) batch.uv.push((uv[0]+u*uv[2])/1024,1-(uv[1]+(1-v)*uv[3])/1024)
-        else {
-          const tile=mat===1?2:mat===2?1.8:1.75
-          if(g===cube&&mat===2){
-            const U=x0+xx*ca-zz*sa,V=z0+zz*ca+xx*sa
-            const horizontal=i>=8&&i<16
-            const ejeX=horizontal||(i<8?abs(sa)>abs(ca):abs(ca)>abs(sa))
-            batch.uv.push((ejeX?U:V)/tile,(horizontal?V:ground)/tile)
-          }else batch.uv.push(u*(i<8?d:w)/tile,v*(i>=8&&i<16?d:h)/tile)
-        }
-      }
+      const tinte=v=>Math.round(255*Math.sqrt(Math.min(1,Math.max(0,v*light))))
+      batch.c.push(tinte(col.r),tinte(col.g),tinte(col.b),mat*15)
+      if(uv?.length===4)batch.uv.push((uv[0]+U.getX(i)*uv[2])/1024,1-(uv[1]+(1-U.getY(i))*uv[3])/1024)
+      else if(uv)batch.uv.push(uv[0],uv[1])
+      else if(g===cube)batch.uv.push((U.getX(i)-.5)*(i<8?d:w),(U.getY(i)-.5)*(i>=8&&i<16?d:h))
+      else batch.uv.push(0,0)
     }
     if(g.index) for(const j of g.index.array)batch.i.push(n+j)
     else for(let j=0;j<at.count;j++)batch.i.push(n+j)
   }
+  function montar({p,c,uv,i,inicios}){
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(p,3))
+    g.setAttribute('tinte',new T.BufferAttribute(new Uint8Array(c),4,true))
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+    g.setIndex(i);g.computeVertexNormals()
+    if(inicios)escalonar(g,inicios)
+    return g
+  }
+  // Los mandos del agua fría van sueltos, para que gire el que se usa.
+  function hornearMando(partes){
+    const q={p:[],c:[],uv:[],i:[]}
+    for(const [g,c,mat] of partes){
+      const n=q.p.length/3,v=g.attributes.position,l=g.attributes.luz,col=new T.Color(c)
+      for(let j=0;j<v.count;j++){
+        q.p.push(v.getX(j),v.getY(j),v.getZ(j));q.uv.push(0,0)
+        const k=l?l.getX(j):1;for(const w of [col.r,col.g,col.b])q.c.push(Math.round(255*Math.sqrt(Math.min(1,w*k))))
+        q.c.push(mat*15)
+      }
+      for(const j of g.index.array)q.i.push(n+j)
+    }
+    return montar(q)
+  }
+  const plata='#dfe5e6',tiposMando={
+    uve:hornearMando([[grifos.pomo,plata,CROMO],[grifos.punto,'#2f74b5',PINTURA]]),
+    mono:hornearMando([[grifos.palanca,plata,CROMO]]),
+    pared:hornearMando([[grifos.lenteja,plata,CROMO],[grifos.puntoPila,'#2f74b5',PINTURA]])
+  }
+  function mando(tipo,x,z,M){
+    const u=ox+x*cos(angle)-z*sin(angle),v=oz+z*cos(angle)+x*sin(angle)
+    const m=poner(u,0,v,0,-angle).multiply(M),l=mandos[tipo]??=[]
+    l.push(m);return {tipo,i:l.length-1,m,bloque}
+  }
   const b=(...args)=>add(cube,...args)
-  const tub=(x,y,z,w,h,c,d=w,tilt=0)=>add(disk,x,y,z,w,h,d,c,0,0,tilt)
-  const pipe=(x,y,z,w,h,c,d=w,tilt=0)=>add(tube,x,y,z,w,h,d,c,0,0,tilt)
+  const tub=(x,y,z,w,h,c,d=w,tilt=0,mat=0)=>add(disk,x,y,z,w,h,d,c,mat,0,tilt)
+  const pipe=(x,y,z,w,h,c,d=w,tilt=0,mat=0)=>add(tube,x,y,z,w,h,d,c,mat,0,tilt)
   function plaque(x,y,z,w,h,uv,a=0){
     frame(x,z,a,()=>{
       b(0,y,0,w+.022,h+.022,.032,'#6c5342')
@@ -233,6 +220,15 @@ export function crearAseos(scene) {
   // Griferías, desagües, espejos, piletas y aparatos de las cabinas.
   // Los elementos se dibujan mirando al +z local.
   const bowl=new T.LatheGeometry([new T.Vector2(.208,-.5),new T.Vector2(.325,-.41),new T.Vector2(.428,-.22),new T.Vector2(.491,.26),new T.Vector2(.492,.5)],18)
+  const pon=(g,x,y,z,c,mat=LOZA,sx=1)=>add(g,x,y,z,sx,1,1,c,mat)
+  const caliente=unir([grifos.pomo,grifos.mandos.caliente]),rojo=unir([grifos.punto,grifos.mandos.caliente])
+  const floron=unir([grifos.lenteja,grifos.mandos.floron]),pomos=unir(...[-1,1].map(s=>[grifos.pomoDucha,poner(s*.078,1.14,.018,pi/2)]))
+  const colores=[-1,1].map(s=>unir([torno([[.0145,0],[.013,.0014],[0,.0018]],14),poner(s*.078,1.14,.0555,pi/2)]))
+  // Sifón de botella con su codo, y el latiguillo con la llave de escuadra.
+  const botella=unir(torno([[.0235,.605],[.0235,.578],[.0175,.576],[.0175,.470],[.0285,.466],[.0300,.455],[.0285,.448],[.0275,.362],[.0300,.356],[.0300,.340],[.0220,.330],[0,.329]].reverse(),14),
+    tubo([[0,.418,.0],[0,.418,-.12],[0,.418,-.238]],[.0170,.0170],{tramos:2,lados:10}),[torno([[.034,0],[.033,.006],[.020,.013],[.018,.020]],14),poner(0,.418,-.247,pi/2)])
+  const juntas=unir(torno([[.0215,.572],[.0215,.5795]],12),torno([[.0315,.4465],[.0315,.4535]],12))
+  const enchufe=unir([cajon(.068,.068,.012,.004,1),poner(0,0,.006)]),hoyoEnchufe=unir([torno([[.024,0],[.0235,.0012],[0,.0014]],16),poner(0,0,.0121,pi/2)])
   function tap(x,y,z,offset=.17) {
     pipe(x,y,z+.055,.07,.092,iron,.07,pi/2)
     pipe(x,y,z+offset*.55,.034,offset,chrome,.03,pi/2)
@@ -243,194 +239,194 @@ export function crearAseos(scene) {
       pipe(x+.137*s,y,z+.068,.032,.025,s<0?'#377ea2':'#cd6751',.032,pi/2)
     }
   }
+  // Regleta con el difusor estriado y las dos tapas.
   function light(x,y,z,w=1.6){
-    b(x,y,z,w,.101,.165,'#d0c9ac')
-    b(x,y-.062,z,w-.088,.088,.112,'#fffada')
-    for(const k of [-1,1]) b(x+k*(w*.5-.07),y-.041,z,.046,.128,.145,'#b3b395')
+    b(x,y+.030,z-.012,w,.058,.105,'#eceadd',PINTURA)
+    b(x,y-.030,z+.008,w-.07,.066,.108,'#fffbea',LUZ)
+    for(const k of [-1,1]) b(x+k*(w*.5-.018),y-.022,z+.004,.040,.094,.122,'#d8d6c6',PINTURA)
   }
   function metal(x,y,z,d=.034,h=.066,tilt=0) {
-    tub(x,y,z,d,h,'#727f7c',d,tilt)
-    pipe(x-.006,y+.001,z+(tilt===0?d*.47:0),d*.23,h,'#e8eee8',d*.23,tilt)
-  }
-  function sink(x,z) {
-    add(piezas.lavabo,x,0,z,1,1,1,'#fffef2')
-    b(x,.773,z+.077,.647,.153,.143,'#f9f8e9')
-    b(x,.851,z+.046,.632,.039,.079,enamel)
-    tub(x,.692,z+.32,.071,.011,chrome)
-    pipe(x,.7,z+.32,.04,.008,deep)
-    b(x,.804,z+.157,.054,.014,.014,iron)
-    // Sifón de botella, collarines, codo y salida horizontal.
-    pipe(x,.491,z+.32,.05,.22,'#efe7d4')
-    tub(x,.431,z+.32,.087,.148,'#dfd9c8')
-    for(let y of [.363,.501,.589])tub(x,y,z+.32,.095,.023,'#f6efdb')
-    pipe(x,.457,z+.174,.061,.282,'#e6ddc9',.061,pi/2)
-    tub(x,.457,z+.031,.108,.056,chrome,.108,pi/2)
-    for(const s of [-1,1]){
-      const u=x+.096*s
-      metal(u,.873,z+.082,.042,.076)
-      metal(u,.92,z+.082,.063,.036)
-      tub(u,.943,z+.082,.025,.011,s<0?'#ab4131':'#27759a')
-      b(u,.917,z+.082,.103,.015,.022,'#c2cac5')
-    }
-    metal(x,.892,z+.094,.057,.12)
-    metal(x,.961,z+.188,.035,.206,pi/2)
-    metal(x,.94,z+.28,.035,.058)
-    tub(x,.907,z+.28,.041,.016,'#566862')
-    b(x+.293,1.007,z+.013,.105,.098,.033,'#e3ddc6')
-    tub(x+.293,1.007,z+.033,.072,.022,'#d3c9b4',.072,pi/2)
-    for(const s of [-1,1])pipe(x+.293+s*.014,1.007,z+.048,.009,.012,iron,.01,pi/2)
+    tub(x,y,z,d,h,'#c9d0d0',d,tilt,CROMO)
   }
   function vanity(x,z,w,a=0,count=3){
     frame(x,z,a,()=>{
-      b(0,1.289,0,w,2.578,.147,cream,2)
+      const f=.0735,paso=.829,L=count*paso,mono=id===2||id===6
+      b(0,1.289,0,w,2.578,.147,mono?'#f8f6ee':'#f6f0e0',AZULEJO)
       wall(0,0,w,.147)
-      b(0,.057,.086,w,.116,.049,'#bbad96')
-      if(id===1)for(const y of [.977,2.273])b(0,y,.079,w,.159,.02,brown,2)
       const prev=near;near=true
-      const L=Math.min(w-.22,count*.829)
-      const H=.978,ancho=L+.126,alto=1.574
-      b(0,alto,.105,ancho+.035,H+.037,.057,'#707566')
-      b(0,alto,.139,ancho,H,.018,'#849994')
-      espejos.registrar(bloque,punto(0,.156),alto,ancho,H)
-      for(const s of [-1,1]){
-        b(s*(ancho/2+.011),alto,.148,.019,H+.036,.025,'#dedac8')
-        b(0,alto+s*(H/2+.012),.144,ancho+.052,.024,.021,'#cfcebc')
-        const u=(L/2+.178)*s
-        b(u,1.173,.158,.149,.257,.122,'#f2ebcf')
-        b(u,1.191,.221,.102,.127,.013,'#86a398')
-        b(u,1.304,.219,.146,.039,.049,enamel)
-        b(u,1.049,.182,.058,.048,.045,iron)
-      }
+      // Espejo corrido, apenas separado del azulejo por sus grapas.
+      const ancho=L-.14,H=4*hilada,alto=cenefa+2*hilada+H/2
+      b(0,alto,f+.003,ancho,H,.006,'#dfe9e4',ESPEJO)
+      espejos.registrar(bloque,punto(0,f+.0068),alto,ancho,H)
+      for(const s of [-1,1])for(const u of [-.31,.31])b(u*ancho,alto+s*(H/2-.001),f+.006,.030,.014,.012,plata,CROMO)
+      add(piezas.balda,0,cenefa+hilada+.030,f,ancho+.03,1,1,'#fbf8ec',LOZA)
       for(let j=0;j<count;j++){
-        const sx=((j+.5)/count-.5)*L
-        sink(sx,.093)
-        lavabos.push({...punto(sx,.947),grifo:punto(sx,.373),lado:sx>0?-1:1})
+        const sx=((j+.5)-count/2)*paso
+        const M=grifos.mandos[mono?'mono':'uve']
+        pon(piezas.lavabo,sx,0,f,'#fdfbf4');pon(piezas.rendija,sx,0,f,'#33302a',LISO)
+        pon(mono?grifos.mono:grifos.cuerpo,sx,0,f,plata,CROMO)
+        if(!mono){pon(caliente,sx,0,f,plata,CROMO);pon(rojo,sx,0,f,'#c23b2c',PINTURA)}
+        // Tapón levantado, con la rejilla alrededor.
+        tub(sx,L1.desague+.0035,f+L1.centro,.058,.005,'#aeb6b6',.058,0,CROMO);tub(sx,L1.desague+.009,f+L1.centro,.043,.005,plata,.043,0,CROMO)
+        pon(botella,sx,0,f+L1.centro,'#f2ecdd',PINTURA);pon(juntas,sx,0,f+L1.centro,'#34322c',LISO)
+        pon(enchufe,sx-.04,cenefa+2*hilada-.047,f,'#f6f2e6',PINTURA);pon(hoyoEnchufe,sx-.04,cenefa+2*hilada-.047,f,'#8b877a',LISO)
+        for(const k of [-1,1])pipe(sx-.04+k*.0095,cenefa+2*hilada-.047,f+.0135,.006,.002,'#2b2a26',.006,pi/2)
+        // Latiguillos y llaves de paso sobre la tubería vista.
+        for(const k of [-1,1])pipe(sx+k*.026,.665,f+.052,.011,.14,'#9aa09c')
+        b(sx+.085,.598,f+.046,.052,.030,.036,'#3c5c60',PINTURA)
+        lavabos.push({...punto(sx,.737),pared:punto(sx,f),grifo:punto(sx,f+L1.boca.z),lado:sx>0?-1:1,mando:mando(mono?'mono':'uve',sx,f,M),espejo:espejos.lista.length-1,n:lavabos.length})
       }
-      b(0,1.06,.145,ancho+.074,.036,.159,'#fffcef')
-      b(0,1.037,.219,ancho+.049,.017,.024,'#b8b9ab')
-      light(0,2.251,.202,Math.min(1.62,L*.73))
-      wall(0,.263,L,.674,0,.96)
+      for(let j=0;j<=count;j++)pon(piezas.bola,(j-count/2)*paso,L1.jabon.y,f,'#fffdf6')
+      // La tubería negra corre por debajo y sube por la esquina.
+      const cabo=-L/2-.33
+      add(tuberia(cabo,L/2-.30,.598,.046),0,0,f,1,1,1,'#33342f',LISO)
+      for(let j=0;j<=count;j++)b((j-count/2)*paso+(j?0:.05),.598,f+.022,.020,.030,.052,'#4a4a42')
+      light(0,cenefa2+.087,f+.062,Math.min(1.50,ancho*.62))
+      wall(0,f+.18,L-.10,.36,0,.96,1)
       near=prev
     })
+  }
+  const tuberias=new Map()
+  function tuberia(x0,x1,y,z){
+    const k=[x0,x1].join(),r=.05
+    if(!tuberias.has(k))tuberias.set(k,unir(
+      tubo([[x1,y,z],[x0+r,y,z]],[.0115,.0115],{tramos:1,lados:8}),
+      tubo([[x0+r,y,z],[x0+r*.3,y+r*.3,z],[x0,y+r,z]],[.0140,.0145,.0140],{tramos:5,lados:8}),
+      tubo([[x0,y+r,z],[x0,2.45,z]],[.0115,.0115],{tramos:1,lados:8})))
+    return tuberias.get(k)
   }
   function laundrySinks(x,z,w,a=0,island=false){
     frame(x,z,a,()=>{
-      const high=island?1.309:2.518
-      b(0,high*.5,0,w,high,.149,white,2)
-      b(0,.085,.075,w,.168,.026,'#b3b3a5',2)
-      for(const y of (island?[.97]:[.97,2.292]))b(0,y,.077,w,.153,.022,id===1?'#593f35':'#d6ded1',2)
-      const n=Math.max(2,floor((w-.16)/.916)), L=(w-.18)/n
-      b(0,.757,.108,w-.116,.198,.104,'#d7cbb0')
-      b(0,.817,.611,w-.106,.087,.044,'#f6f1db')
-      wall(0,.383,w,.618,0,.949)
+      const high=island?1.309:2.518,f=.0745
+      b(0,high*.5,0,w,high,.149,'#fbfaf3',AZULEJO)
+      if(island)b(0,high+.014,0,w+.02,.030,.175,'#fbf8ee',LOZA)
+      const n=Math.max(2,floor((w-.16)/.916)), U=(w-.18)/n,esc=U/P1.ancho
+      wall(0,f+.19,w,.38,0,.949,1)
       const prev=near;near=true
       for(let j=0;j<n;j++){
-        const x=(j-(n-1)*.5)*L
-        add(piezas.pila,x,0,0,L,1,1,'#fff8dd')
-        b(x+L/2,.848,.35,.049,.043,.55,'#fff7dd')
-        pipe(x,.281,.329,.065,.562,'#e2ddcb')
-        tub(x,.517,.329,.107,.056,'#dbd3bc')
-        tub(x,.078,.329,.076,.084,'#c7c6ae')
-        tub(x,.623,.329,.09,.013,chrome)
-        pipe(x,.633,.329,.044,.008,iron)
-        tap(x,1.147,.081,.292)
-        pilas.push({...punto(x,1.011),grifo:punto(x,.373),pila:true})
-        if(id!==6&&j%3===0)light(x,2.173,.167,1.354)
+        const x=(j-(n-1)*.5)*U,u=x+P1.x*esc,t=x+.058*esc
+        pon(piezas.pila.arriba,x,0,f,'#fdfcf6',LOZA,esc)
+        pon(piezas.pila.debajo,x,0,f,'#ead9b9',LISO,esc)
+        // Cada pila descarga por su bajante de PVC con el collarín.
+        pipe(t,.262,f+.262,.050,.524,'#f7f5ec',.050,0,PINTURA)
+        tub(t,.520,f+.262,.066,.075,'#fbf9f1',.066,0,PINTURA);tub(t,.561,f+.262,.056,.010,'#33322d')
+        tub(t,.010,f+.262,.082,.020,'#d8d3c2',.082)
+        tub(u,P1.desague+.003,f+P1.centro,.056,.005,'#a8b0b0',.056,0,CROMO)
+        for(const [dx,dz] of [[0,0],[.012,0],[-.012,0],[0,.012],[0,-.012]])tub(u+dx,P1.desague+.0062,f+P1.centro+dz,.007,.0015,'#25282a')
+        pon(grifos.pared,u,0,f,plata,CROMO);pon(floron,u,0,f,plata,CROMO)
+        // Pastilla de jabón verde en la esquina del escurridor.
+        if(j%2===0)add(jabonPila,x+P1.jabon.x*esc,P1.jabon.y-.006,f+P1.jabon.z,1,1,1,'#9fb46a',PINTURA)
+        pilas.push({...punto(u,.737),pared:punto(u,f),grifo:punto(u,f+P1.boca.z),pila:true,lado:x>0?-1:1,esc,mando:mando('pared',u,f,grifos.mandos.pared),jabon:P1.jabon.x*esc-P1.x*esc,n:pilas.length})
+        if(!island&&j%3===1)light(x,cenefa2+.087,f+.062,1.20)
       }
-      b(-n*L/2,.847,.347,.051,.041,.55,'#fff8e4')
+      if(!island){
+        // Bajante negra del rincón, extintor de agua no: solo el aviso amarillo.
+        add(tuberia(-w/2+.09,-w/2+.55,1.018,.03),0,0,f,1,1,1,'#2f302c',LISO)
+        b(w*.21,1.60,f+.003,.21,.30,.004,'#ecd04e',PINTURA)
+        for(let k=0;k<5;k++)b(w*.21,1.70-k*.045,f+.0056,.15-.03*(k%2),.011,.002,'#6a5a26')
+      }
       near=prev
     })
   }
+  const jabonPila=cajon(.070,.026,.045,.010,2)
   function toilet(x,z){
-    add(bowl,x,.223,z+.416,.416,.326,.527,enamel)
-    tub(x,.39,z+.451,.334,.027,'#8ba7a7',.395)
-    add(mouth,x,.424,z+.422,.44,.097,.54,white)
-    b(x,.677,z+.13,.387,.473,.226,enamel)
-    b(x,.917,z+.13,.402,.043,.245,'#e4e6d9')
-    pipe(x,.95,z+.136,.073,.032,chrome)
-    wall(x,z+.35,.427,.684,0,.922)
+    pon(piezas.inodoro.taza,x,0,z,'#fdfbf4');pon(piezas.inodoro.asiento,x,0,z,'#f3eee0')
+    tub(x,.262,z+.348,.150,.004,'#a9c6c6',.19,0,LOZA)
+    tub(x,.789,z+.090,.052,.012,plata,.052,0,CROMO)
+    add(latiguillo,x-.155,0,z,1,1,1,plata,CROMO)
+    // Rollo de papel en su barra y escobilla en el rincón.
+    pipe(x+.36,.70,z+.33,.012,.13,plata,.012,pi/2,CROMO);tub(x+.36,.70,z+.33,.105,.095,'#fdfaf0',.105,pi/2);tub(x+.36,.70,z+.33,.040,.098,'#b79a72',.040,pi/2)
+    b(x+.362,.615,z+.33,.092,.11,.002,'#fdfaf0')
+    tub(x-.34,.085,z+.12,.10,.17,'#f3f0e6',.10,0,PINTURA);pipe(x-.34,.29,z+.12,.014,.26,'#e9e6db')
+    inodoros.push({...punto(x,z+.30),pared:punto(x,z)})
+    wall(x,z+.32,.38,.55,0,.922)
   }
+  const latiguillo=unir(tubo([[0,.17,.012],[0,.17,.05],[.012,.26,.075],[.03,.42,.085]],[.0065,.0065],{tramos:8,lados:8}),[torno([[.020,0],[.019,.004],[.011,.008],[.011,.030]],12),poner(0,.17,0,pi/2)])
+  const cuello=tubo([[0,-.02,.004],[0,.055,.030],[.012,.095,.040],[.035,.090,.048],[.048,.050,.055]],[.0075,.0075,.0070],{tramos:12,lados:8})
   function urinal(x,z){
-    add(piezas.urinario,x,0,z,1,1,1,enamel)
-    pipe(x,.561,z+.109,.076,.127,white)
-    tub(x,.499,z+.109,.098,.025,chrome)
-    metal(x,1.257,z+.067,.032,.203)
-    metal(x,1.335,z+.047,.099,.098,pi/2)
-    pipe(x,.818,z+.074,.052,.014,chrome,.052,pi/2)
-    wall(x,z+.159,.34,.391,0,1.03)
+    pon(piezas.urinario,x,0,z,'#fdfbf4')
+    // Rejilla, desagüe por detrás y el tubo cromado que baja de la cisterna.
+    tub(x,.572,z+.085,.045,.006,'#a9b1b1',.045,0,CROMO)
+    pipe(x,.472,z+.075,.040,.115,'#f0eadb',.040,0,PINTURA)
+    tub(x,1.035,z+.006,.062,.012,plata,.062,pi/2,CROMO);pipe(x,1.035,z+.040,.022,.070,plata,.022,pi/2,CROMO)
+    metal(x,.992,z+.075,.024,.095);tub(x,.947,z+.075,.046,.022,plata,.046,0,CROMO)
+    wall(x,z+.13,.34,.30,0,1.03)
   }
+  // Mampara de terrazo negro con la esquina redonda, la de la foto 121.
+  const biombo=(()=>{const q=new T.Shape(),a=.47,h=1.86,r=.24;q.moveTo(0,0);q.lineTo(a,0);q.lineTo(a,h-r);q.absarc(a-r,h-r,r,0,pi/2);q.lineTo(0,h);q.closePath()
+    const g=new T.ExtrudeGeometry(q,{depth:.036,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:1,curveSegments:8});g.deleteAttribute('normal');return g})()
+  const gancho=unir([cajon(.052,.052,.007,.002,1),poner(0,0,.0035)],tubo([[0,-.008,.006],[0,-.012,.030],[0,-.002,.048],[0,.014,.052]],[.0055,.0055,.0045],{tramos:8,lados:8}))
   function shower(w,d){
-    const puesto=punto(0,.558)
-    cabinas.push({...puesto,ancho:w,fondo:d,ducha:punto(0,.211)})
-    const code=id===1?'#77a4a1':'#5b9294'
-    b(0,.028,d/2,w-.065,.044,d,code,2)
-    b(-.092,.052,.35,.148,.014,.144,iron)
-    for(let i=0;i<5;i++)b(-.092,.055,.35+(i-2)*.025,.136,.004,.009,chrome)
-    // Chapetones esmaltados, alcachofa inclinada y ganchos tras la hoja.
-    for(const s of [-1,1]){
-      tub(s*.138,1.17,.029,.127,.027,'#838d87',.127,pi/2)
-      b(-w*.5+.108,1.595,d*.578+s*.105,.104,.026,.031,chrome)
-      pipe(-w*.5+.151,1.63,d*.578+s*.105,.028,.072,iron)
+    const f=.068,plato=Math.min(d-.30,.98),z1=f+plato
+    cabinas.push({...punto(0,.558),ancho:w,fondo:d,pared:punto(0,f),ducha:punto(0,.211),n:cabinas.length})
+    b(0,.019,f+plato/2,w-.087,.038,plato,'#8db4ab',AZULEJO)
+    b(0,.046,z1+.028,w-.087,.092,.056,'#f1ecdd',AZULEJO)
+    tub(0,.0395,f+.46,.105,.005,'#aab2b2',.105,0,CROMO)
+    for(let i=0;i<8;i++){const a=i*pi/4;tub(.030*cos(a),.0428,f+.46+.030*sin(a),.012,.0016,'#23282a')}
+    pon(grifos.alcachofa,0,0,f,plata,CROMO);pon(grifos.florones,0,0,f,plata,CROMO);pon(pomos,0,0,f,plata,CROMO)
+    pon(colores[0],0,0,f,'#c23b2c',PINTURA);pon(colores[1],0,0,f,'#2f74b5',PINTURA)
+    // Jabonera de rejilla con la pastilla.
+    b(.29,1.02,f+.052,.115,.006,.085,plata,CROMO);for(const k of [-1,1])b(.29+k*.055,1.034,f+.052,.005,.030,.085,plata,CROMO);b(.29,1.034,f+.094,.115,.005,.004,plata,CROMO)
+    add(jabonPila,.285,1.038,f+.052,1,1,1,'#f0b9b4',PINTURA)
+    if(d>2.2){
+      add(biombo,-w/2+.043,.0,z1+.010,1,1,1,'#b9beae',TERRAZO)
+      wall(-w/2+.043+.235,z1+.028,.47,.040,0,1.86)
     }
-    tub(0,1.961,.239,.131,.026,'#616961',.131,-.62)
-    tub(0,1.943,.251,.112,.014,'#a4a899',.112,-.62)
-    for(const s of [-1,1]){
-      pipe(s*.138,1.17,.064,.084,.085,chrome,.084,pi/2)
-      pipe(s*.138,1.17,.122,.046,.045,s>0?'#c16b57':'#4677ad',.046,pi/2)
+    // Banco para la ropa y dos perchas en la pared.
+    const u=w*.5-.043
+    if(d>1.5){
+      b(u-.140,.46,d-.52,.28,.030,.50,'#f6efdc',LOZA);wall(u-.140,d-.52,.26,.50,0,.50)
+      for(const k of [-1,1])b(u-.110,.30,d-.52+k*.19,.20,.30,.030,'#cfc8b5',PINTURA)
     }
-    pipe(0,2.037,.117,.044,.182,iron,.044,pi/2)
-    pipe(0,1.987,.206,.11,.086,chrome,.11,-.62)
-    b(w*.5-.168,.49,d-.484,.282,.076,.53,enamel)
-    b(w*.5-.086,.27,d-.468,.053,.49,.409,concrete)
-    wall(w*.5-.168,d-.484,.249,.519,0,.53)
-    for(let i=0;i<3;i++)b(w*.5-.174,.531,d-.48+(i-1)*.122,.278,.011,.014,chrome)
-    pipe(-w*.5+.105,1.39,d*.639,.055,.139,iron,.055,pi/2)
+    for(const k of [-1,1])frame(u,d*.60+k*.11,pi/2,()=>add(gancho,0,1.62,0,1,1,1,plata,CROMO))
   }
-  function stalls(length,depth=1.64,phase=0){
+  const pomoPuerta=unir([torno([[.020,0],[.019,.004],[.010,.007],[.009,.020],[.017,.026],[.021,.034],[.018,.042],[0,.045]],14),poner(0,0,0,pi/2)])
+  // Una hilera de cabinas. El marco amarillo corre entero por arriba, con el
+  // montante abierto sobre cada puerta y una pilastra alicatada entre dos postes.
+  function stalls(length,depth=1.64,phase=0,azul=false){
     const count=Math.max(2,Math.round(length/1.26)),step=length/count
-    const paint=id===6?'#97bbc3':id===4?'#b8c5a5':'#e9d48c'
-    b(0,1.249,0,length,2.494,.136,white,2)
+    const hoja=azul?'#a9c5cd':id===4?'#c9d3ac':'#f0dd92',marco=azul?'#c3d3d6':id===4?'#dfe0b8':'#ecd987'
+    const media=.095,poste=.058,vano=step-2*(media+poste)
+    b(0,1.249,0,length,2.494,.136,'#f8f4e8',AZULEJO)
     wall(0,0,length,.145)
-    b(0,2.281,depth,length+.072,.093,.091,enamel)
+    b(0,2.192,depth,length+.30,.090,.080,marco,PINTURA)
     for(let k=0;k<=count;k++){
       const left=-length/2+step*k
-      b(left,1.157,depth*.5,.087,2.314,depth,white,2)
+      b(left,1.12,depth*.5-.03,.087,2.24,depth-.06,'#f8f4e8',AZULEJO)
       wall(left,depth*.5,.087,depth,0,2.32)
-      b(left,1.148,depth,.124,2.285,.121,white)
+      b(left,1.115,depth-.004,media*2,2.07,.106,'#f8f4e8',AZULEJO)
+      b(left,.040,depth-.004,media*2,.080,.100,'#aeb0a2')
+      for(const s of [-1,1]){
+        b(left+s*(media+poste/2),1.118,depth,poste,2.060,.076,marco,PINTURA)
+        b(left+s*(media+poste/2),.045,depth,poste+.008,.090,.084,'#a5a698')
+      }
+      wall(left,depth,2*(media+poste),.094,0,2.2)
       if(k===count)continue
       const x=left+step*.5
       const open=(k%3!==1)
       const prev=near;near=true
+      b(x,1.822,depth,vano,.050,.062,marco,PINTURA)
       if(open){
-        frame(x,.076,0,()=>{
-          for(const k of [-1,1]) b(k*(step/2-.051),.045,(depth-.134)/2,.023,.079,depth-.134,'#9c9b8c')
-          b(0,.053,.011,step-.11,.095,.023,'#a8a796')
-          if(depth>2.026&&(k+phase)%3!==0&&k!==count-1) {
-            b(step/2-.189,.435,depth-.502,.281,.066,.542,white)
-            wall(step/2-.191,depth-.502,.261,.532,0,.52)
-            b(step/2-.093,.228,depth-.502,.031,.437,.415,chrome)
-            b(-step/2+.116,1.631,depth-.474,.172,.051,.035,iron)
+        frame(x,.0,0,()=>{
+          if((k+phase)%3===0||k===count-1)shower(step,depth-.06)
+          else{
+            toilet(0,.068)
+            for(const q of [-1,1])frame(step/2-.043,depth*.62+q*.10,pi/2,()=>add(gancho,0,1.62,0,1,1,1,plata,CROMO))
           }
-          if((k+phase)%3===0||k===count-1)shower(step,depth-.104)
-          else toilet(0,.039)
         })
       }
       const a=open?(depth<1.6?-1.532:-1.484):0
-      const hinge=left+.071
-      frame(hinge,depth-.035,a,()=>{
-        const wd=step-.153
-        for(let v of [.363,1.518]){pipe(.008,v,.032,.029,.127,chrome);b(.035,v,.036,.067,.08,.009,iron)}
-        b(wd-.014,.977,0,.022,1.652,.057,'#c6c5a9')
-        b(wd-.115,.924,.049,.107,.038,.023,chrome)
-        b(wd-.06,1.051,.042,.03,.044,.014,open?'#65ae7a':'#d05743')
-        b(wd/2,.988,0,wd,1.674,.049,paint)
-        for(let j=1;j<7;j++)b(j*wd/7,1.005,.026,.008,1.56,.005,id===6?'#779fa6':'#c8af70')
-        for(const x of [.028,wd-.028])b(x,.989,0,.043,1.69,.062,id===6?'#cedecc':'#f9e9bf')
-        b(wd/2,.172,0,wd,.039,.068,id===6?'#89a5a9':'#dfce94')
-        b(wd/2,1.789,0,wd,.055,.073,cream)
-        b(wd-.13,1.05,.049,.077,.148,.041,iron)
-        b(wd-.17,1.083,.081,.154,.032,.03,chrome)
-        wall(wd*.5,0,wd,.052,0,1.835)
+      const hinge=left+media+poste+.004
+      frame(hinge,depth-.012,a,()=>{
+        const wd=vano-.010
+        for(const v of [.38,1.52]){pipe(-.002,v,.024,.018,.085,plata,.018,0,CROMO);b(.018,v,.0195,.030,.062,.004,plata,CROMO)}
+        b(wd/2,.968,0,wd,1.606,.034,hoja,LAMAS)
+        b(wd/2,1.778,0,wd,.030,.056,marco,PINTURA);b(wd/2,1.752,0,wd,.018,.044,marco,PINTURA)
+        b(wd/2,.166,0,wd,.022,.044,marco,PINTURA)
+        for(const q of [-1,1])frame(wd-.075,q*.017,q<0?pi:0,()=>add(pomoPuerta,0,.985,0,1,1,1,plata,CROMO))
+        tub(wd-.075,1.075,.018,.040,.006,plata,.040,pi/2,CROMO)
+        tub(wd-.075,1.075,.0215,.026,.003,open?'#4f9a63':'#cc4433',.026,pi/2,PINTURA)
+        wall(wd*.5,0,wd,.052,0,1.80)
       })
       near=prev
     }
@@ -457,52 +453,61 @@ export function crearAseos(scene) {
   }
   // El alero, las vigas y la cubierta se retiran como una unidad al cruzar
   // la cámara. Postes, pilares y divisiones conservan su colisión y su dibujo.
+  // Cada lote son dos mallas: la chapa con sus vigas, que da sombra, y los paños
+  // translúcidos, que dejan pasar el sol hasta el suelo.
   function abrirTejado(x,z,w,d,h){
     const u=ox+x*cos(angle)-z*sin(angle),v=oz+z*cos(angle)+x*sin(angle)
-    loteTejado=10+tejados.length
-    tejados.push({x:X+u*C-v*S,z:Z+u*S+v*C,a:A+angle,w,d,h:h+Y})
+    loteTejado=10+2*tejados.length
+    tejados.push({x:X+u*C-v*S,z:Z+u*S+v*C,a:A+angle,w,d,h:h+Y,mallas:[]})
+  }
+  // Plancha ondulada de verdad: el canto se ve en los aleros. Va de (x0,y0) a
+  // (x1,y1); `lomo` dice en qué eje se repite la onda.
+  function plancha(x0,x1,y0,y1,z0,z1,c,claro=0,lomo='z'){
+    const p=[],ix=[],paso=.177/6,l=lomo==='z'?z1-z0:x1-x0,n=Math.max(6,Math.round(l/paso))
+    for(let i=0;i<=n;i++){
+      const t=i/n,o=.024*cos(t*l/.177*2*pi)
+      if(lomo==='z'){const z=z0+(z1-z0)*t;p.push(x0,y0+o,z,x1,y1+o,z)}
+      else{const x=x0+(x1-x0)*t,y=y0+(y1-y0)*t+o;p.push(x,y,z1,x,y,z0)}
+      if(i){const k=i*2;ix.push(k-2,k,k-1,k-1,k,k+1)}
+    }
+    const lote=loteTejado;if(claro)loteTejado++
+    add(geometria(p,ix),0,0,0,1,1,1,c,CHAPA,0,0,0,[claro,0]);loteTejado=lote
+  }
+  const viga=(x0,y0,z0,x1,y1,z1,g=.05)=>{
+    const l=Math.hypot(x1-x0,y1-y0,z1-z0),h=Math.hypot(x1-x0,z1-z0)
+    frame((x0+x1)/2,(z0+z1)/2,Math.atan2(-(x1-x0),z1-z0),()=>add(tube,0,(y0+y1)/2,0,g,l,g,frameColor,PINTURA,0,Math.atan2(h,y1-y0)))
   }
   function gable(w,d){
+    const S=salas[id-1],ang=id===1?.108:.059, k=Math.tan(ang), ridge=2.79+k*w/2, techo=x=>ridge-Math.abs(x)*k
     abrirTejado(0,0,w+1.24,d+.61,2.79)
-    const ang=id===1?.108:.059, ridge=2.79+Math.tan(ang)*w/2
     for(const s of [-1,1]){
-      const L=w/2+.62, y=ridge-L/2*Math.tan(ang)
-      const roof=(x,h,z,l,q,t,c)=>b(x*s,ridge-x*Math.tan(ang)+h,z,l/cos(ang),q,t,c,0,0,0,-s*ang)
-      roof(L*.5,0,0,L,.125,d+.61,'#e6dcc0')
-      // Paños traslúcidos, limatesas y vigas bajo el alero.
-      const stripe=Math.min(2.07,L*.24)
-      for(const level of [-.077,.075])roof(L*.31,level,0,stripe,.045,d+.621,'#fffae5')
-      // Nervaduras vistas desde abajo, franjas de luz y correas.
-      if(id===1){
-        for(const frac of [.14,.224,.37,.45,.81]){
-          const ventana=frac>.2&&frac<.4
-          roof(L*frac,-.079,0,ventana?.861:.067,ventana?.048:.113,d+.41,ventana?'#fffbd9':'#dcc38b')
-        }
-        for(let j=0;j<d/.178;j++){
-          const z=-d/2+j*.178
-          roof(L*.5,-.076,z,L,.034,.052,'#cab995')
-        }
-        for(const x of [L*.31,L*.766])roof(x,-.1,0,1.68,.041,d+.583,'#fff7cf')
-        for(let k=0;k<6;k++){
-          const z=(k-2.5)*2.045
-          b(s*2.43,ridge-.526,z,.094,.069,2.658,'#e1c986',0,.159,0,s*.029)
-        }
-      }
-      for(let j=0;j<d/.272;j++){
-        roof(L*.5,.087,-d/2+j*.272,L,.061,.095,'#efe5cf')
-      }
+      const L=w/2+.62
+      const roof=(x,h,z,l,q,t,c,mat=0)=>b(x*s,ridge-x*k+h,z,l/cos(ang),q,t,c,mat,0,0,-s*ang)
+      const z0=-d/2-.22,z1=d/2+.22,hoja=(a,q,claro=0,y=.03)=>s>0?plancha(a,q,techo(a)+y,techo(q)+y,z0,z1,claro?'#f6f3e2':'#e9e4d2',claro):plancha(-q,-a,techo(q)+y,techo(a)+y,z0,z1,claro?'#f6f3e2':'#e9e4d2',claro)
+      hoja(0,S.xs-S.ws);hoja(S.xs-S.ws-.05,S.xs+S.ws+.05,1,.042);hoja(S.xs+S.ws,L)
+      // Correas a lo largo y cuchillos cada dos metros. En la cumbrera van dobles.
+      const N=Math.round(L/1.06)
+      for(let j=0;j<=N;j++){const x=j?j/N*(L-.12):.105;roof(x,-.048,0,.052,.100,d+.50,frameColor,PINTURA)}
       const n=Math.ceil(d/2.15)
       for(let j=0;j<=n;j++){
         const z=(j/n-.5)*(d+.39)
-        roof(L*.5,-.137,z,L,.149,.106,cream)
+        roof(L*.5,-.172,z,L,.142,.066,frameColor,PINTURA)
+        roof(L*.5,-.105,z,L,.012,.104,frameColor,PINTURA);roof(L*.5,-.245,z,L,.012,.104,frameColor,PINTURA)
         if(j===0||j===n) {
           roof(L*.5,-.032,z+(j===0?-.14:.14),L+.083,.233,.125,cream)
-          b(0,2.656,z,w-.3,.124,.139,frameColor)
-          b(L*.367*s,(ridge+2.628)*.5-.177,z,Math.hypot(L*.734,ridge-2.98),.096,.092,frameColor,0,0,0,-s*Math.atan2(ridge-2.98,L*.734))
-          b(0,(2.67+ridge)/2,z,.088,ridge-2.67,.099,frameColor)
+          b(0,2.656,z,w-.3,.124,.139,frameColor,PINTURA)
+          b(L*.367*s,(ridge+2.628)*.5-.177,z,Math.hypot(L*.734,ridge-2.98),.096,.092,frameColor,PINTURA,0,0,-s*Math.atan2(ridge-2.98,L*.734))
+          b(0,(2.67+ridge)/2,z,.088,ridge-2.67,.099,frameColor,PINTURA)
         }
       }
-      b((L-.114)*s,y-L/2*Math.tan(ang)-.108,0,.129,.143,d+.683,cream)
+      // Riostras de tubo que nacen de un nudo sobre el muro de los lavabos.
+      for(const q of id===4?[-1,1]:[1]){
+        const zn=q>0?S.z0:-.126,za=id===4?.126:S.z0+.10,x=s*S.xs
+        for(const u of [-1,1])viga(x,2.70,q*za,x+u*1.95,techo(S.xs+u*s*1.95)-.27,q*(za+2.15))
+        b(x,2.655,q*za,2*Math.min(S.p-S.xs,S.xs)-.05,.105,.085,frameColor,PINTURA)
+      }
+      for(let j=0;j<n;j+=2){const z=(j/n-.5)*(d+.39);viga(s*(w/2-.20),2.63,z,s*(S.p+.24),techo(S.p+.24)-.27,z+2*d/n*.96)}
+      b((L-.114)*s,ridge-L*k-.108,0,.129,.143,d+.683,cream)
       b((L-.823)*s,2.716,0,.139,.161,d+.58,frameColor)
       const lote=loteTejado;loteTejado=0
       for(const end of [-1,1]){
@@ -513,33 +518,39 @@ export function crearAseos(scene) {
       }
       loteTejado=lote
     }
-    b(0,ridge+.094,0,.262,.148,d+.763,white)
+    b(0,ridge+.072,0,.300,.052,d+.763,'#f3efe0')
     loteTejado=0
   }
-  function shed(x,z,w,d,y,col=cream){
+  // Cubierta plana. `claros` son los tramos [desde,hasta] de plancha translúcida.
+  function shed(x,z,w,d,y,col=cream,claros=[]){
     abrirTejado(x,z,w,d,y)
-    b(x,y,z,w,.135,d,col)
-    for(let j=0;j<=Math.ceil(w/.254);j++){
-      const u=x+w*(j/Math.ceil(w/.254)-.5)
-      b(u,y+.08,z,.095,.059,d+.042,'#f8f0db')
-      if(id===6||id===2)b(u,y-.077,z,.063,.029,d+.017,'#d7cdb5')
-    }
+    let u=x-w/2+.04
+    const z0=z-d/2+.03,z1=z+d/2-.03,yy=y+.035
+    for(const [a,q] of claros){plancha(u,a,yy,yy,z0,z1,'#ece7d6',0,'x');plancha(a-.05,q+.05,yy+.012,yy+.012,z0,z1,'#f6f3e2',1,'x');u=q}
+    plancha(u,x+w/2-.04,yy,yy,z0,z1,'#ece7d6',0,'x')
     for(const s of [-1,1]){
       b(x+s*(w/2-.09),y-.107,z,.116,.149,d+.11,white)
       b(x,y-.009,z+s*d/2,w+.014,.167,.105,col)
+      b(x+s*(w/2-.02),y-.009,z,.060,.150,d,col)
     }
-    const n=Math.ceil(d/2.2)
-    for(let k=0;k<=n;k++)b(x,y-.133,z+(k/n-.5)*(d-.414),w-.107,.143,.098,frameColor)
+    // Correas pegadas a la chapa y vigas por debajo.
+    const N=Math.max(1,Math.round(d/1.06)),n=Math.ceil(d/2.2)
+    for(let k=0;k<=N;k++)b(x,y-.030,z+(k/N-.5)*(d-.20),w-.10,.075,.050,frameColor,PINTURA)
+    for(let k=0;k<=n;k++){const q=z+(k/n-.5)*(d-.414);b(x,y-.133,q,w-.107,.130,.062,frameColor,PINTURA);for(const s of [-1,1])b(x,y-.133+s*.064,q,w-.107,.012,.100,frameColor,PINTURA)}
     loteTejado=0
   }
+  // Portarrollos industrial de la foto 75: tambor blanco con mirilla.
+  const tambor=unir([torno([[.148,0],[.148,.082],[.140,.098],[.120,.106],[.040,.109],[0,.110]],26),poner(0,0,0,pi/2)],[cajon(.20,.060,.085,.012,1),poner(0,-.135,.045)])
+  const mirilla=unir([cajon(.050,.070,.006,.002,1),poner(-.066,-.074,.105)])
   function dispensador(){
-    tub(0,1.281,0,.343,.142,'#e9dfc3',.343,pi/2)
-    tub(0,1.281,.073,.317,.039,'#fcf2d9',.317,pi/2)
-    tub(0,1.297,.095,.063,.013,'#beb6a1',.063,pi/2)
-    b(0,1.176,.094,.068,.064,.017,'#b2ad9e')
-    b(0,1.097,.045,.099,.063,.006,white,0,-.31)
-    for(const s of [-1,1])pipe(s*.046,1.38,.096,.018,.009,iron,.018,pi/2)
+    const lote=near;near=true
+    add(tambor,0,1.281,0,1,1,1,'#f4efe0',PINTURA);add(mirilla,0,1.281,0,1,1,1,'#b9b49f',LOZA)
+    tub(.058,1.330,.108,.026,.006,'#8f8c7e',.026,pi/2)
+    b(0,1.098,.046,.092,.070,.003,'#fffdf4',LISO,0,-.24)
+    near=lote
   }
+  const extintor=torno([[0,0],[.070,.004],[.083,.018],[.086,.040],[.086,.420],[.078,.462],[.050,.492],[.026,.502],[.024,.520]],20)
+  const valvula=unir(torno([[.024,.518],[.024,.560],[.012,.566],[0,.567]],12),[cajon(.030,.022,.150,.006,1),poner(0,.578,.030)],tubo([[.018,.545,.01],[.075,.520,.045],[.092,.380,.070],[.088,.200,.082]],[.010,.010,.013],{tramos:12,lados:8}))
   function moduleFront(w,d,double){
     const W=w/2,D=d/2, p=W-(id===1?3.5:2.41)
     const front=D-2.32,rear=double?.126:-D+1.31
@@ -565,26 +576,25 @@ export function crearAseos(scene) {
         // queda tras la hoja de la entrada, dejando paso por ambos lados.
         partition(-4.063,front-1.42,.147,2.79,brick,1,2.43)
         frame(-4.18,front-1.32,pi/2,()=>dispensador())
-        b(-7.431,1.226,front-.109,2.43,2.451,.088,enamel,2)
-        for(const y of [.797,2.158])b(-7.431,y,front-.158,2.431,.149,.018,brown,2)
-        b(-8.628,1.21,front-1.214,.074,2.42,2.23,cream,2)
+        b(-7.431,1.226,front-.109,2.43,2.451,.088,'#f8f4e8',AZULEJO)
+        b(-8.628,1.21,front-1.214,.074,2.42,2.23,'#f8f4e8',AZULEJO)
       }
       if(s<0) frame(rincón?-5.127:-.143,rincón?front-.158:zS-.837,rincón?pi:pi/2,()=>{
-        b(0,1.235,0,1.91,2.47,.156,enamel,2)
-        for(const y of [.797,2.158])b(0,y,.083,1.882,.151,.014,brown,2)
-        b(0,2.13,.182,.585,.045,.268,'#eee8d8')
-        pipe(0,1.707,.101,.046,.289,chrome)
-        for(const s of [-1,1])pipe(.387*s,1.463,.14,.036,.261,chrome)
-        for(const x of [-.387,.387])urinal(x,.084)
-        b(0,1.947,.19,.56,.342,.245,enamel)
-        b(0,1.689,.128,1.061,.038,.057,chrome)
+        b(0,1.235,0,1.91,2.47,.156,'#f8f4e8',AZULEJO)
+        const prev=near;near=true
+        for(const x of [-.387,.387])urinal(x,.078)
+        // Cisterna alta en la cenefa, con el tubo de rebosadero curvo.
+        add(piezas.cisterna,0,1.985,.078,1,1,1,'#fbf8ee',LOZA)
+        pipe(0,1.845,.135,.030,.070,plata,.030,0,CROMO);tub(0,1.803,.110,.052,.050,plata,.052,pi/2,CROMO)
+        add(cuello,-.235,1.985,.078,1,1,1,plata,CROMO)
+        near=prev
       })
       vanity(s*p*.5,rear+.164,p-.283,0,id===1?3:p>6?4:3)
       drain(s*p*.5,mid+.356,len-.808)
       // Piletas alineadas bajo los porches laterales. El acceso a ambos
       // extremos queda abierto detrás de la celosía.
       laundrySinks(s*(p+.151),mid,len,-s*pi/2)
-      const screenTint=id===3?'#fbf8e6':id===1?'#af5145':'#b96547'
+      const screenTint=id===3?'#fbf8e6':id===1?'#94382f':'#b96547'
       screen((W-.227)*s,mid,len+.016,2.47,screenTint,pi/2)
       // Aberturas a los dos extremos del porche.
       screen((W-.227)*s,front+.928,1.869,2.417,screenTint,pi/2)
@@ -595,28 +605,30 @@ export function crearAseos(scene) {
       // Marco, hojas recogidas, dispensador de papel y extintor.
       for(const k of [-1,1]){
         const x=s*(edge+.066)+s*(k>0?1.84:0)
-        b(x,1.211,front,.109,2.429,.204,teak)
-        b(x,1.17,front-.32,.097,2.189,.476,teak)
-        for(let l=0;l<4;l++)b(x,1.2,front-.191-l*.123,.124,2.096,.013,'#ad7546')
+        b(x,1.211,front,.109,2.429,.204,'#a5673b',MADERA)
+        b(x,1.17,front-.32,.052,2.189,.476,'#b0713f',MADERA)
+        for(let l=0;l<4;l++)b(x,1.17,front-.142-l*.119,.060,2.189,.007,'#6d4124')
+        for(const y of [.30,1.98])b(x,y,front-.32,.075,.10,.476,'#9a5c33',MADERA)
+        b(x,.150,front-.32,.060,.170,.470,'#c2beb0',PINTURA)
       }
-      b(s*(edge+.99),2.369,front,1.915,.154,.206,teak)
+      b(s*(edge+.99),2.369,front,1.915,.154,.206,'#a5673b',MADERA)
       frame(s*(left+.329),front-.179,pi,dispensador)
       if(id===1){
         // Postigos de lamas de madera barnizada y chapa en el zócalo.
         const u=s*(edge+.32)
         for(let j=0;j<4;j++){
           const x=u+s*(j-1.5)*.117
-          b(x,1.183,front,.115,2.329,.087,['#844728','#955631','#aa6938','#96582d'][j])
+          b(x,1.183,front,.115,2.329,.087,['#a35d33','#b06a3a','#bd7a44','#ad693a'][j],MADERA)
           for(let r=0;r<3;r++)add(stone,x+.022*sin(4*r+j),.68+r*.61+.21*sin(j),front+.044,.026,.056,.005,'#6e3c23')
         }
-        b(u,.13,front,.471,.249,.093,'#b8aea0')
+        b(u,.13,front,.471,.249,.093,'#c2beb0',PINTURA)
         wall(u,front,.471,.097,0,2.33)
         // La hoja está recogida en un lateral. La cámara y el paso usan el mismo ancho libre.
       }
       if(s===1) {
-        tub(s*(p-.286),1.43,front+.226,.173,.536,'#c43b2c')
-        pipe(s*(p-.286),1.742,front+.221,.066,.136,iron)
-        b(s*(p-.286),1.467,front+.313,.096,.125,.014,cream)
+        add(extintor,s*(p-.286),1.165,front+.196,1,1,1,'#d0321f',PINTURA)
+        add(valvula,s*(p-.286),1.165,front+.196,1,1,1,'#26282a',PINTURA)
+        b(s*(p-.286),1.40,front+.282,.090,.150,.006,'#f6efd8')
       }
       if(id===1) {
         screen(s*(left+1.065),D-.398,2.436,2.292,'#b36352')
@@ -631,8 +643,7 @@ export function crearAseos(scene) {
       } else {
         screen(s*(p+1.03),D-.622,1.954,2.526,screenTint)
       }
-      for(const shade of [-1,1]) light(s*p/2,2.584,mid+shade*len*.25)
-      b(s*p*.5,2.56,mid,.071,.084,len,frameColor)
+      if(id===3||id===5)for(const shade of [-1,1]) light(s*p/2,2.665,mid+shade*len*.25)
       bush(s*(left+1.573),D+.56,1.003,id!==1||s===1)
       if(id===1){
         bush(s*(left+2.638),D+.494,1.162,true)
@@ -675,7 +686,8 @@ export function crearAseos(scene) {
     if(id===1||id===4)gable(w,d)
     else {
       for(const s of [-1,1]){
-        shed(s*w*.255,0,w*.5+.312,d+.57,2.862)
+        const {xs,ws}=salas[id-1]
+        shed(s*w*.255,0,w*.5+.312,d+.57,2.862,cream,[[s*xs-ws,s*xs+ws]])
         for(const k of [-1,1]) {
           b(s*(w/2-.236),1.387,k*(d/2-.283),.135,2.78,.129,frameColor)
         }
@@ -729,15 +741,18 @@ export function crearAseos(scene) {
     for(const s of [-1,1]){
       const mid=s*5.188
       frame(mid,0,0,()=>{
-        b(0,.023,0,5.976,.037,12.38,'#d7ad82',3)
-        shed(0,-.191,6.41,12.981,2.77,'#f4eedf')
+        b(0,.023,0,5.976,.037,12.38,'#e39a55',3)
+        // El pasillo queda a cielo abierto entre los dos aleros, como en la 122.
+        const claro=salas[5].ws,ala=(6.41/2-claro),fondo=1.74
+        for(const k of [-1,1])shed(k*(claro+ala/2),-.191,ala,12.981,2.77,'#f4eedf')
+        shed(0,-.191-12.981/2+fondo/2,claro*2+.10,fondo,2.70,'#f4eedf')
         partition(0,-6.215,6.117,.217)
         for(const k of [-1,1]){
           const x=2.921*k
           // Las puertas gris azulado de un ala dan al pasillo de las piletas.
           if(s===-1 && k===1) {
             for(const r of [-1,1])partition(x,r*5.514-.05,.197,1.539)
-            frame(x-1.583,-.05,-pi/2,()=>stalls(9.48,1.558,0))
+            frame(x-1.583,-.05,-pi/2,()=>stalls(9.48,1.558,0,true))
             b(x,2.43,-.05,.198,.247,9.52,brick,1)
           }else{
             partition(x,0,.197,12.635)
@@ -753,7 +768,6 @@ export function crearAseos(scene) {
         wc(0,2.218,6.067)
         b(0,2.2,6.008,2.442,.389,.128,brick,1)
         bin(-1.388*s,6.461)
-        light(0,2.515,1.397)
       })
       // Columna central de agua y pasillos ventilados en torno a las pilas.
       laundrySinks(s*.111,0,10.083,-s*pi/2,true)
@@ -879,7 +893,8 @@ export function crearAseos(scene) {
     // Acceso doble a la zona de aseos junto al muro de ladrillo ocre.
     const C=-4.52,span=9.17
     frame(C,0,0,()=>{
-      shed(0,-.281,span+.338,d-.047,2.831,white)
+      const {xs,ws}=salas[1]
+      shed(0,-.281,span+.338,d-.047,2.831,white,[[-xs-ws,-xs+ws],[xs-ws,xs+ws]])
       partition(0,0,.155,d)
       partition(0,-q+.162,span,.208)
       for(const s of [-1,1]){
@@ -961,9 +976,9 @@ export function crearAseos(scene) {
   }
   for(const [i,x,z,a,w,d,h,n] of plots){
     id=i;X=x;Y=h;Z=z;A=a;C=cos(a);S=sin(a)
-    brick=['','#b34e3a','#cd9e65','#c7804d','#c46b48','#b87148','#b26c4d'][id]
+    brick=['','#a8443a','#ddb475','#c7804d','#c46b48','#b87148','#b26c4d'][id]
     frameColor=id===1?'#efdfad':'#ecebd7'
-    batches=[];ox=oz=angle=0;near=false;tejados=[];loteTejado=0
+    batches=[];ox=oz=angle=0;near=false;tejados=[];loteTejado=0;mandos={}
     const group=new T.Group()
     group.name=id===7?'Duchas curvas':id===2?'Lavandería y WC 2':'WC '+id
     bloque=group;group.position.set(x,h,z);group.rotation.y=-a
@@ -974,24 +989,24 @@ export function crearAseos(scene) {
     else if(i===7)coastShowers(group,w,d,h)
     else normalBlock(w,d,h,n)
     const details=[]
-    for(let j=0;j<batches.length;j++){
-      if(!batches[j])continue
-      const {p,c,uv,i}=batches[j],g=new T.BufferGeometry()
-      g.setAttribute('position',new T.Float32BufferAttribute(p,3))
-      g.setAttribute('color',new T.Float32BufferAttribute(c,3))
-      if(uv.length)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-      g.setIndex(i);g.computeVertexNormals()
-      escalonar(g,batches[j].inicios)
-      const m=new T.Mesh(g,mats[j>=10?0:j%5])
-      m.receiveShadow=true;m.castShadow=j<5||j>=10
+    batches.forEach((lote,j)=>{
+      const m=new T.Mesh(montar(lote),material)
+      m.receiveShadow=true;m.castShadow=j===0||j>=10&&j%2===0
       if(j>=10){
-        tejados[j-10].mesh=m
+        tejados[(j-10)>>1].mallas.push(m)
         m.name=group.name+' · cubierta '+(j-9)
-      }else if(j>=5)details.push(m)
+      }else if(j)details.push(m)
       group.add(m)
+    })
+    for(const tipo in mandos){
+      const m=new T.InstancedMesh(tiposMando[tipo],material,mandos[tipo].length)
+      mandos[tipo].forEach((q,i)=>m.setMatrixAt(i,q))
+      m.name=group.name+' · mandos '+tipo;m.receiveShadow=true;m.userData.tipo=tipo
+      details.push(m);group.add(m)
     }
     rooms.push({group,details,tejados})
   }
+  listo()
   const gotas=new T.BufferGeometry()
   gotas.setAttribute('position',new T.BufferAttribute(new Float32Array(84*6),3).setUsage(T.DynamicDrawUsage))
   const lluvia=new T.LineSegments(gotas,new T.LineBasicMaterial({color:0xbcecff,transparent:true,opacity:.87,depthWrite:false}))
@@ -1011,7 +1026,7 @@ export function crearAseos(scene) {
       const d=group.position.distanceToSquared(camera.position)
       group.visible=d<230*230
       for(const m of details)m.visible=d<48*48
-      for(const r of tejados)r.mesh.visible=!tapaVista(camera.position,pos,r.x,r.z,r.a,r.w,r.d,r.h)
+      for(const r of tejados){const v=!tapaVista(camera.position,pos,r.x,r.z,r.a,r.w,r.d,r.h);for(const m of r.mallas)m.visible=v}
     }
     for(const m of drums)if(m.userData.resta>0){
       m.userData.resta=Math.max(0,m.userData.resta-dt)
@@ -1050,5 +1065,12 @@ export function crearAseos(scene) {
       p.needsUpdate=true
     }
   }
-  return {walls,update,duchas,mojar,lavabos,maquinas,placas,espejos,cabinas,pilas,lluvia,streams}
+  // Gira el mando frío de un lavabo o una pila; cero es cerrado.
+  const giro=new T.Matrix4(),puesto=new T.Matrix4()
+  function girar(o,ang){
+    const {tipo,i,m,bloque}=o.mando
+    const malla=o.mando.malla??=bloque.children.find(q=>q.userData.tipo===tipo)
+    malla.setMatrixAt(i,puesto.multiplyMatrices(m,giro.makeRotationY(ang)));malla.instanceMatrix.needsUpdate=true
+  }
+  return {walls,update,duchas,mojar,lavabos,maquinas,placas,espejos,cabinas,pilas,inodoros,girar,lluvia,streams,material}
 }

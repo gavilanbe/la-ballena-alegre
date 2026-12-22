@@ -1,4 +1,4 @@
-import {tiempos,hundir,alturaGrifo,presionGrifo} from './contactos.js'
+import {tiempos,hundir} from './contactos.js'
 import * as T from 'three'
 const {cos,sin,PI,hypot}=Math
 export function detallesVivos(scene,audio){
@@ -13,17 +13,14 @@ export function detallesVivos(scene,audio){
   o.position.set(x,y,z);o.rotation.set(b,-a,r,'YXZ');o.scale.set(w,h,d);o.updateMatrix()
   m.setMatrixAt(n,o.matrix);m.setColorAt(n,col.setHex(c));m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true
  }
- const cine=inst(cube,39,luz),timbre=inst(cyl,3),chorro=inst(cyl,2),gotas=inst(bola,22,luz)
+ const cine=inst(cube,39,luz),timbre=inst(cyl,3)
  const spa=inst(new T.TorusGeometry(.44,.07,4,9),58,luz),vaso=inst(cyl,6)
  const cartel=inst(cube,9),altavoz=inst(cyl,9)
  const toalla=inst(cube,11)
  const huellas=inst(cyl,10,new T.MeshBasicMaterial({transparent:true,opacity:.38,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}))
  const punto=inst(bola,2,luz)
- const pulsadores=inst(cyl,96)
- pulsadores.name='Pulsadores de los grifos'
- let llaves
- const escena=[pulsadores,cine,timbre,chorro,gotas,spa,vaso,cartel,altavoz,toalla,huellas,punto]
- let arcos=[],timer=0,lavar=null,ultimo=null,proxima=0,estadoSpa=0,imp=0,salida=0,prevWet=false,marcas=[],rastro=0
+ const escena=[cine,timbre,spa,vaso,cartel,altavoz,toalla,huellas,punto]
+ let arcos=[],ultimo=null,proxima=0,estadoSpa=0,imp=0,salida=0,prevWet=false,marcas=[],rastro=0
  for(let j=0;j<6;j++)arcos.push([186.482+j*1.015,180.833,0])
  for(let j=0;j<4;j++)arcos.push([184.987,184.881+1.106*j,-PI/2])
  for(let j=0;j<3;j++)arcos.push([198.438,183.081+j*1.055,PI/2])
@@ -51,32 +48,6 @@ export function detallesVivos(scene,audio){
    for(let j=0;j<3;j++){
     const u=j===2?-.271+mod(f,9)*.065:(j-.5)*.49,v=j===2?.498:.564
     put(cine,i*3+j,[0xffd457,0x8cfff3,0xff8167,0xecfff1][mod(f+j*2,4)],x+px*u-pz*v,j===2?1.39+.114*sin(f*.42):1.899,z+pz*u+px*v,j===2?.051:.129,.017,.007,r)
-   }
-  }
-  llaves??=[...wc.lavabos,...wc.pilas]
-  let n=0
-  for(const l of llaves){
-   const {x,z}=l.grifo
-   if(!cerca(x,z,8)||n>=96)continue
-   const altura=alturaGrifo(l),h=modo==='wash'&&l===a.lavabo?presionGrifo(a.t):0
-   put(pulsadores,n++,0x85969a,x,altura-.039,z,.048,.036,.048)
-   put(pulsadores,n++,0xdce9eb,x,altura-.016-h,z,.056,.028,.056)
-   put(pulsadores,n++,0x2488ac,x,altura-.003-h,z,.037,.006,.037)
-  }
-  pulsadores.count=n;pulsadores.visible=n>0
-  if(modo==='wash'&&a.abierta&&a.t<1.835){lavar=a.lavabo;timer=.29}
-  else if(modo!=='wash'||a.lavabo!==lavar||!a.abierta)timer=0
-  else timer-=dt
-  chorro.visible=gotas.visible=!!lavar&&timer>0&&cerca(lavar.x,lavar.z,9)
-  if(chorro.visible){
-   const {grifo,base,a:r}=lavar,k=Math.min(1,Math.max(0,timer/.29)),x=grifo.x,z=grifo.z
-   const suelo=lavar.pila?.663:.751,tope=lavar.pila?1.083:.906
-   const altura=(tope-suelo)*k
-   put(chorro,0,0xb6eef4,x,base+tope-altura/2,z,.019*k,altura,.017*k)
-   put(chorro,1,0x90d5db,x-.035*sin(r),base+suelo,z+.035*cos(r),.155*k,.007,.16*k)
-   for(let i=0;i<22;i++){
-    const u=mod(t*3+i*.631,1),b=i*2.412,l=.118*u
-    put(gotas,i,0xd5fcff,x+sin(b)*l,base+suelo+.34*u*(1-u),z+cos(b)*l,.008*k,.011*k,.009*k)
    }
   }
   if(modo==='laundry')ultimo=a.maquina.tambor
