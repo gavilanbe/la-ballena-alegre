@@ -3721,14 +3721,22 @@ function entrarDesdePlano(){
   toast('');now=0;proximity();return
  }
  if(hash.has('aseos')){
-  const interior=hash.get('aseos')==='lavabo'
-  start(5);guide=0
-  const local=(u,v)=>[141+u*cos(-.11)-v*sin(-.11),292+u*sin(-.11)+v*cos(-.11)]
-  const [x,z]=interior?local(4.375,-4.41):local(-1.042,6.095)
-  p.set(x,floorAt(x,z),z);cameraFloor.copy(p)
-  yaw=bearing=interior?(-PI+.11):(PI-.193+.169*clamp((.9-camera.aspect)/.46,0,1))
-  pitch=interior?.146:.119
-  zoom=viewLen=interior?2.36:3.26
+  // La fachada del WC 1 o, por dentro, delante de cada cosa.
+  const dentro={
+   lavabo:[5,1,4,-.50,e=>e.lavabo&&!e.lavabo.pila],pila:[5,1,14,-.60,e=>e.lavabo?.pila],
+   ducha:[15,3,1,0,e=>e.cabina],vater:[15,3,1,0,e=>e.inodoro]
+  }[hash.get('aseos')]
+  if(Array.isArray(dentro)){
+   const [sitio,edificio,n,giro,es]=dentro
+   const e=events.filter(e=>es(e)&&(e.lavabo||e.cabina||e.inodoro).id===edificio)[n],[x,z]=e.pasos()[0]
+   start(sitio);guide=0;p.set(x,floorAt(x,z),z);cameraFloor.copy(p)
+   bearing=e.rumbo;yaw=bearing+giro;pitch=.12
+  }else{
+   start(5);guide=0
+   const u=-1.042,v=6.095,x=141+u*cos(-.11)-v*sin(-.11),z=292+u*sin(-.11)+v*cos(-.11)
+   p.set(x,floorAt(x,z),z);cameraFloor.copy(p)
+   yaw=bearing=PI-.193+.169*clamp((.9-camera.aspect)/.46,0,1);pitch=.119;zoom=viewLen=3.26
+  }
   toast('');now=0;proximity();return
  }
  if(hash.has('cuesta')){

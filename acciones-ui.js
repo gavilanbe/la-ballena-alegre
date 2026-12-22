@@ -59,8 +59,8 @@ export function titulo(a){
  case 'ride':case 'slide':case 'ladder':return 'Cancelar'
  case 'dance':return 'Dejar de bailar'
  case 'water':return a.trago&&cabeOtro(a.trago)?'Otro trago':''
- case 'wash':return a.lavado&&cabePompa(a.lavado)?a.lavado.p?'Otra pompa':'Hacer una pompa':''
- case 'shower':return a.remojo&&cabeCantar(a.remojo)?a.remojo.p?'Otra estrofa':'Cantar':''
+ case 'wash':return a.lavado&&cabePompa(a.lavado)?a.lavado.p||a.lavado.pompas?'Otra pompa':'Hacer una pompa':''
+ case 'shower':return a.remojo&&cabeCantar(a.remojo)?a.remojo.p||a.remojo.cantadas?'Otra estrofa':'Cantar':''
  case 'cadena':return a.barco&&cabeBarco(a.barco)?'Otro barquito':''
  default:return ''
  }

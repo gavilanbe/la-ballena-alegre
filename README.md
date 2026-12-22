@@ -20,6 +20,18 @@ Hay cinco fuentes de hierro. Acércate a una y pulsa **E** o toca **Beber de la 
 
 La columna, la bandeja y el dado de N5 siguen la [foto 190](https://www.flickr.com/photos/oele/387190498/). Las losas y el giro de las demás parten de las fotos [108](https://www.flickr.com/photos/oele/387182681/), [84](https://www.flickr.com/photos/oele/387180455/) y [157](https://www.flickr.com/photos/oele/387187647/). Las medidas son aproximadas y el sitio exacto de las de Poniente, Levante y los bungalós es una estimación. Pruebas con `npm run fuente`.
 
+## Los seis aseos
+
+[Lavabo](https://gavilanbe.github.io/la-ballena-alegre/#aseos=lavabo) · [Pila](https://gavilanbe.github.io/la-ballena-alegre/#aseos=pila) · [Ducha](https://gavilanbe.github.io/la-ballena-alegre/#aseos=ducha) · [Váter](https://gavilanbe.github.io/la-ballena-alegre/#aseos=vater) · [Fachada](https://gavilanbe.github.io/la-ballena-alegre/#aseos)
+
+Funcionan los 54 lavabos, las 154 pilas, las 84 duchas y los 51 váteres. Acércate a uno y pulsa **E** o toca el botón. Si echas a andar, el agua se cierra sola.
+
+- **Lavabos y pilas**. Anahí se lava las manos con jabón. Mientras se las frota puedes pulsar otra vez para **Hacer una pompa**.
+- **Duchas**. Se pone el bañador, prueba el agua y se enjabona el pelo. En ese momento puedes pedirle que se ponga a **Cantar**.
+- **Váteres**. Dobla un barquito de papel, lo bota y tira de la cadena. Pulsa otra vez para hacer **Otro barquito**.
+
+Los azulejos, las bandas marrones, los espejos y las pilas siguen las fotos [76](https://www.flickr.com/photos/oele/387179504/) y [77](https://www.flickr.com/photos/oele/387179588/). La ducha parte de la [121](https://www.flickr.com/photos/oele/387183919/) y el suelo naranja de Levante, de la [122](https://www.flickr.com/photos/oele/387184026/). El reparto de las cabinas, las jaboneras, los bancos y las cisternas altas con cadena son decisiones de la reconstrucción. Pruebas con `npm run lavabos`.
+
 ## Rumbo al camping · 6.38.0
 
 Anahí recibe a los viajeros junto a la torre y la tablilla de N5. La furgoneta avanza a medida que se prepara el juego. La postal se cierra al dibujarse la primera escena y respeta la opción de reducir movimiento.
