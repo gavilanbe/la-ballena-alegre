@@ -1,13 +1,15 @@
 import {porcion} from './pizzeria.js'
 import {crearNatacion} from './actividades.js'
-import {gesto,moneda,casete,manoCinta,pulgarCinta} from './manos.js'
+import {moneda,casete} from './manos.js'
 import {tiempos,camaraLista,pulso,hundir,campana,trago} from './contactos.js'
 import {mano as manoLavado} from './lavado.js'
 import {mano as manoRemojo,pie as pieRemojo,vuelo} from './remojo.js'
 import {mano as manoBarco,pie as pieBarco,cadena as cadenaBarco} from './barquito.js'
 import {ducha as piezasDucha} from './griferia.js'
-import {crearArticulaciones,acabados,patron,pliegues,crearCarga} from './confeccion.js';
-import {caraAnahi,sien,melena,movimientoPelo,piel as skin} from './anahi.js';
+import {acabados,crearCarga} from './confeccion.js';
+import {piel as skin} from './anahi.js';
+import {crearFigura,AGARRES} from './figura.js';
+import {crearRostro} from './rostro.js';
 import {crearTransiciones} from './transiciones.js';
 import {crearZancada,trayectoria} from './zancada.js';
 import {crearBici} from './bici.js';
@@ -558,66 +560,35 @@ export function crearPersonaje() {
   const balanceo=joint(root),bicicleta=crearBici();
   balanceo.add(bicicleta);bicicleta.visible=false;
   const hip=joint(balanceo,0,.528,0), upper=joint(hip), head=joint(upper,0,.706,0);
-  // Las dos equipaciones están completas antes de cambiar. Se mantienen los
-  // mismos nodos, huesos y capas de sombra al intercambiar las geometrías.
-  const wardrobe=[],tejido=acabados(mat,rebote);
-  let blusaPuesta=false;
-  function pieza(joint,normal,agua,key,s=1,y=0){
-    const mesh=build(joint,tools=>normal===cuerpo?cuerpo(tools):normal(tools,s),key);
-    mesh.position.y=y;
-    const verano=build(null,tools=>agua(tools,s),'playa'+key);
-    const blusa=normal===brazo||normal===cuerpo?build(null,tools=>normal===brazo?brazo(tools,s,true):cuerpo(tools,true),'algodon'+key):null;
-    const material=normal===bota?tejido.goma:tejido.algodón;
-    mesh.material=material;
-    wardrobe.push({mesh,paseo:mesh.geometry,verano,y,blusa,material});
-  }
-  pieza(upper,cuerpo,traje,'jersey');
-  const rostro=build(head,caraAnahi,'cara');
-  // Subir las mejillas en la propia piel. El color y la luz se funden
-  // con la cara también en escorzo, sin superponer otro óvalo.
-  const mejillas={value:0};
-  rostro.material=mat.clone();
-  rostro.material.onBeforeCompile=s=>{
-    rebote(s);
-    s.uniforms.sonrojo=mejillas;
-    s.vertexShader='uniform float sonrojo;\n'+s.vertexShader.replace('#include <begin_vertex>',`
-      #include <begin_vertex>
-      vec2 u=(vec2(abs(position.x),position.y)-vec2(.145,-.073))/vec2(.079,.042);
-      float gesto=(1.-smoothstep(.0,1.,dot(u,u)))*smoothstep(.125,.176,position.z)*sonrojo;
-      transformed.y+=.007*gesto;
-      transformed.z+=.0025*gesto;
-      vColor.rgb=mix(vColor.rgb,vec3(.96,.105,.068),.29*gesto);
-    `);
-  };
-  const pelo=build(head,melena,'melena');
-  pelo.name='Melena de Anahí';
+  // Las articulaciones llevan los gestos. La figura esculpida las sigue con su
+  // propio esqueleto y reparte cada giro entre codos, rodillas, muñecas y dedos.
+  const tejido=acabados(mat,rebote);
   let pajaPuesta=false;
   const hat=joint(head,0,.18,-.012),pack=joint(upper,0,.32,-.14);
   const copa=build(hat,paja,'gorra');
   copa.material=tejido.paja;copa.position.set(0,-.18,.012);
-  const lona=build(pack,equipaje,'mochila');
-  lona.material=tejido.lona;lona.position.set(0,-.32,.14);
   pack.name='Mochila';
   const toalla=joint(pack,0,-.277,-.092);
   toalla.name='Toalla';
-  const turquesa=build(toalla,rollo,'toalla');
-  turquesa.material=tejido.algodón;turquesa.position.set(0,-.043,.232);
-  const tirantes=build(upper,correas,'tirantes');
-  tirantes.name='Tirantes';tirantes.material=tejido.lona;
   const cantimplora=joint(pack,.196,-.146,-.079);
   cantimplora.name='Cantimplora';
-  build(cantimplora,({cyl,wire})=>{
-    cyl(0x89e2df,0,.024,0,.044,.037,.115,1,0,0,0,20);
-    cyl(0x218b95,0,.065,0,.046,.046,.006,1,0,0,0,20);
-    cyl(ivory,0,.092,0,.026,.045,.027,1,0,0,0,20);
-    cyl(sea,0,.114,0,.03,.03,.023,1,0,0,0,16);
-    wire(0xf9aa33,.005,[[.022,.114,0],[.045,.112,0],[.051,.095,0],[.041,.079,0]]);
-  },'cantimplora');
-  const carga=crearCarga(pack,cantimplora,toalla,tirantes);
+  const carga=crearCarga(pack,cantimplora,toalla);
   // Puntos de atado del carrete. Van sujetos al equipaje o al tirante
   // de la equipación de baño, incluso al inclinarse sobre el manillar.
   joint(pack,.112,-.046,-.183).name='Hebilla de la cometa';
   joint(upper,.127,.326,-.089).name='Tirante de la cometa';
+  head.name='cabeza';
+  const limbs=[-1,1].map(s=>{
+    const thigh=joint(hip,s*.092,0,0),knee=joint(thigh,0,-.218,0),ankle=joint(knee,0,-.188,0),
+          arm=joint(upper,s*.179,.336,0),fore=joint(arm,0,-.192,0),wrist=joint(fore,0,-.145,0),
+          locks=joint(head,.239*s,.013,.121),palma=joint(wrist);
+    // La palma recuerda la forma de la mano; los dedos la siguen en figura.js.
+    palma.geometry='libre';
+    return {s,thigh,knee,ankle,arm,fore,wrist,locks,palma,punos:Object.fromEntries(Object.keys(AGARRES).map(k=>[k,k])),fuerza:0,abierta:0,punta:0,
+      paso:{},pin:null,anchor:{x:0,z:0,a:0},lastFoot:{x:0,z:0,lift:0},sole:new T.Vector3()};
+  });
+  const figura=crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toalla,limbs}),{sonrojo:mejillas,mojada,pelo:peloMojado}=figura.telas.u;
+  const face=crearExpresion(head,crearRostro(head,figura.datos,figura.telas.rostro));
   const goggles=build(head,gafas,'gafas'),rodete=build(head,recogido,'recogido');
   const flor=joint(hat,.278,.065,.114);
   build(flor,margarita,'margarita').position.set(-.278,-.245,-.102);
@@ -625,19 +596,17 @@ export function crearPersonaje() {
     ball(0x74e1f7,0,0,0,.009,.014,.006);ball(0xeaffff,-.003,.005,.004,.004);
   },'gota de las gafas');
   gota.visible=false;
-  const brillo=mat.clone(),hilos=rostro.material,cristales=mat.clone();
-  for(const m of [brillo,cristales])m.onBeforeCompile=rebote;
+  const cristales=mat.clone();cristales.onBeforeCompile=rebote;
   goggles.material=rodete.material=cristales;
-  pelo.material=mat.clone();pelo.material.side=T.DoubleSide;pelo.material.roughness=.74;pelo.material.onBeforeCompile=rebote;
   let empapada=0,seca=10,antesAgua=false,limpia=false;
   function secar(t,dt,state){
     empapada=clamp(state.humedad??(state.swim?1:empapada-dt/18));
     if(antesAgua&&!state.swim)seca=0;
     antesAgua=!!state.swim;
     if(!state.swim&&state.grounded!==false&&!state.activa)seca+=dt;
-    hilos.color.setRGB(1-.081*empapada,1-.092*empapada,1-.067*empapada);
+    mojada.value=empapada;peloMojado.value=empapada;
     cristales.color.setRGB(1-.163*empapada,1-.146*empapada,1-.104*empapada);
-    brillo.roughness=.88-.47*empapada;cristales.roughness=.56-.3*empapada;
+    cristales.roughness=.56-.3*empapada;
 
     const fase=(t*.63)%1;
     if(state.swim||state.activa?.type==='shower')limpia=false
@@ -649,7 +618,7 @@ export function crearPersonaje() {
     }
   }
   goggles.visible=rodete.visible=false;
-  let trajePuesto=false;
+  let trajePuesto=false,blusaPuesta=false;
   function sombrero(activo){
     pajaPuesta=!!activo;
     hat.visible=pajaPuesta&&!trajePuesto;
@@ -657,59 +626,15 @@ export function crearPersonaje() {
   sombrero(false);
   function camiseta(blanca){
     blusaPuesta=!!blanca;
-    if(!trajePuesto)for(const {mesh,paseo,blusa} of wardrobe)if(blusa)mesh.geometry=blusaPuesta?blusa:paseo;
+    if(!trajePuesto)figura.vestir(blusaPuesta?'blusa':'rayas');
   }
   function vestir(nadar){
     if(nadar===trajePuesto)return;
-    for(const {mesh,paseo,verano,y,blusa,material} of wardrobe){
-      mesh.geometry=nadar?verano:blusaPuesta&&blusa?blusa:paseo;mesh.material=nadar?brillo:material;
-      mesh.position.y=nadar?0:y;
-    }
-    hat.visible=pajaPuesta&&!nadar;pelo.visible=!nadar;goggles.visible=rodete.visible=nadar;trajePuesto=nadar;
+    trajePuesto=nadar;figura.vestir(nadar?'agua':blusaPuesta?'blusa':'rayas');
+    hat.visible=pajaPuesta&&!nadar;goggles.visible=rodete.visible=nadar;
   }
-  head.name='cabeza';
-  const face=crearExpresion(head,true);
-  const limbs=[-1,1].map(s=>{
-    const thigh=joint(hip,s*.092,0,0),knee=joint(thigh,0,-.218,0),ankle=joint(knee,0,-.188,0),
-          arm=joint(upper,s*.179,.336,0),fore=joint(arm,0,-.192,0),wrist=joint(fore,0,-.145,0),
-          locks=joint(head,.239*s,.013,.121);
-    pieza(thigh,pierna,musloAgua,'pierna'+s,s);
-    pieza(knee,media,pantorrilla,'media'+s,s);
-    pieza(arm,brazo,mangaAgua,'brazo'+s,s);
-    pieza(ankle,bota,descalza,'calzado'+s,s,.188);
-    build(fore,tools=>antebrazo(tools,s),'antebrazo'+s);
-    build(wrist,tools=>mano(tools,s),'mano'+s);
-    build(locks,tools=>sien(tools,s),'mechon'+s);
-    return {s,thigh,knee,ankle,arm,fore,wrist,locks,paso:{},pin:null,anchor:{x:0,z:0,a:0},lastFoot:{x:0,z:0,lift:0},sole:new T.Vector3()};
-  });
-  const plegar=pliegues(wardrobe,limbs);
-  const pielArticulada=crearArticulaciones(hip,upper,limbs,mat,skin);
-  const airePelo=movimientoPelo(pelo,head,pack,cantimplora,limbs);
-  // La mano se abre gradualmente al saludar. Se conserva la topología
-  // de los dedos al separar la palma y volver al puño de marcha.
-  const manoAbierta=build(null,({ball})=>{
-    ball(skin,0,-.028,0,.029,.055,.05);
-    ball(skin,.003,-.04,.045,.02,.038,.019,-.814);
-    for(let i=0;i<3;i++){
-      const distancia=(i-1)*.031;
-      ball(skin,0,-.078+.006*Math.abs(i-1),distancia,.017,.038-.006*Math.abs(i-1),.015,-.18*(i-1));
-    }
-  },'saludo');
-  const dedos=limbs[0].wrist.children[0],cerrada=dedos.geometry,abierta=cerrada.clone();
-  const atributosMano=[['position',abierta.attributes.position],['normal',abierta.attributes.normal]];
-  let anteriorMano=-1;
-  function abrirMano(f){
-    if(f<.004){if(dedos.geometry===abierta)dedos.geometry=cerrada;return}
-    if(dedos.geometry!==cerrada&&dedos.geometry!==abierta)return;
-    dedos.geometry=abierta;
-    if(Math.abs(anteriorMano-f)<.003)return;
-    anteriorMano=f;
-    for(const [k,atrib] of atributosMano){
-      const a=cerrada.attributes[k].array,b=manoAbierta.attributes[k].array,z=atrib.array;
-      for(let j=0;j<a.length;j++)z[j]=a[j]+(b[j]-a[j])*f;
-      atrib.needsUpdate=true;
-    }
-  }
+  // Al saludar, la mano se abre poco a poco y se vuelve a cerrar.
+  function abrirMano(f){limbs[0].abierta=f}
   const hand=limbs[0].fore;
   const camera=build(upper,camara,'foto');
   const chispa=build(camera,({ball,box})=>{
@@ -739,18 +664,6 @@ export function crearPersonaje() {
   arroz.position.set(.154,.019,0);
   let bottle=drinks.drink,relojObjeto=0;
   for(const item of Object.values(drinks))item.visible=false;
-  for(const limb of limbs){
-    const palma=limb.wrist.children[0];
-    limb.palma=palma;
-    limb.punos={libre:palma.geometry};
-    for(const tipo of (limb.s<0?['foto','vaso','palo','cuchara','plato']:['foto','plato'])){
-      limb.punos[tipo]=build(null,tools=>agarre(tools,tipo,limb.s),'agarre'+tipo+limb.s);
-    }
-    for(const tipo of ['borde','indice','pinza','barra','agua','poste','cuenco','aro']){
-      limb.punos[tipo]=build(null,tools=>gesto(tools,tipo,limb.s),'gesto'+tipo+limb.s)
-    }
-    limb.fuerza=0;
-  }
   const conReloj=limbs[0],pulsera=limbs[1]
   const lector=build(conReloj.wrist,casete,'lectorAnahi')
   lector.name='Grabadora de Anahí';lector.position.set(.008,.045,.054);lector.visible=false
@@ -759,24 +672,20 @@ export function crearPersonaje() {
     ball(0xffcd83,0,.0073,0,.006,.001,.006)
   },'teclaAnahi')
   tecla.name='Tecla de la grabadora'
-  const pulgar=build(conReloj.wrist,pulgarCinta,'pulgarCinta')
-  pulgar.visible=false
-  conReloj.punos.cinta=build(null,manoCinta,'manoCinta')
   let escuchar=0
   function moverGrabadora(dt,state){
     const amiga=state.amiga
     const ocupada=state.activa&&state.activa.type!=='bell'&&!amiga?.cinta||state.cameraTime>=0||state.swim||state.greeting>=0
     escuchar=amiga?.cinta||(ocupada?0:clamp(escuchar+(state.grabadora?dt/.314:-dt/.254)))
-    lector.visible=pulgar.visible=escuchar>.04
+    lector.visible=escuchar>.04
     if(!lector.visible)return
     const f=ease(escuchar),presion=amiga?.boton||state.botonCinta||0
     tocar(conReloj,f,amiga?.cinta?-.148:-.229,state.bike?.969:amiga?.cinta?.943:.894,amiga?.cinta?.301:.263,-.246,.244)
     const k=ease((escuchar-.05)/.49)
-    lector.scale.setScalar(k);pulgar.scale.setScalar(k)
+    lector.scale.setScalar(k)
     if(escuchar>.15)conReloj.palma.geometry=conReloj.punos.cinta
     tecla.position.set(.03,.04-.009*presion,-.055)
-    pulgar.position.set(.006,.029-.015*presion,.009)
-    pulgar.rotation.x=-.235*(1-presion)
+    conReloj.pulsa=presion
   }
   // Todos los cálculos se hacen en el espacio del torso, antes de
   // actualizar las matrices de la escena. No se asignan vectores por fotograma.
@@ -1162,7 +1071,7 @@ export function crearPersonaje() {
   let borde=0,llegada='',salidaSilla=null,relojMano=0,retirada=1,agarreVaso=0;
   let lastX=0,lastZ=0,lastStep=.22,lastPhase=0;
   function reset(externo=true){
-    if(externo){natacion.reset();escuchar=0;lector.visible=pulgar.visible=pago.visible=camera.visible=spoon.visible=bottle.visible=plate.visible=false;transito=0;enSillin=false;bicicleta.visible=false;
+    if(externo){natacion.reset();escuchar=0;lector.visible=pago.visible=camera.visible=spoon.visible=bottle.visible=plate.visible=false;transito=0;enSillin=false;bicicleta.visible=false;
       for(const l of limbs)l.palma.geometry=l.punos.libre;
     }
     for(const k in weights)weights[k]=0;
@@ -1172,31 +1081,15 @@ export function crearPersonaje() {
     phase=.21;landTime=2;lastAction='';impact=gait=run=lean=look=brake=speedBias=angular=lag=0;
     foreShift=feetBlend=upWind=flutter=glance=restTime=0;
     cabeceo=inclinacion=asentir=marcar=giroNudo=0;
-    nextLook=-1;marcha.reset();face.reset();airePelo.reset();carga.reset();
+    nextLook=-1;marcha.reset();face.reset();figura.reset();carga.reset();
   }
   // La bicicleta y la ciclista se inclinan juntas desde el contacto con
   // el suelo. Resolver brazos y piernas en el espacio del torso y la pelvis.
   const puntoPie=new T.Vector3(),puntoPuño=new T.Vector3(),ayuda=new T.Vector3();
   const giroPie=new T.Quaternion(),giroPuño=new T.Quaternion(),invHip=new T.Quaternion(),invUpper=new T.Quaternion();
   const horizontal=new T.Vector3(1,0,0),vertical=new T.Vector3(0,1,0);
-  for(const limb of limbs){
-    const s=limb.s;
-    limb.punos.bici=build(null,({ball})=>{
-      ball(skin,0,-.003,.027,.05,.037,.046);
-      for(let j=0;j<4;j++){
-        const x=(j-1.5)*.021;
-        ball(skin,x,-.025,.058,.015,.029,.017,-.26);
-        ball(skin,x,-.049,.045,.014,.013,.024);
-      }
-      if(s<0)ball(skin,-s*.035,-.028,.013,.021,.027,.02,.08);
-    },'manillar'+s);
-  }
-  const timbre=build(pulsera.wrist,({ball})=>{
-    ball(skin,-.018,-.003,.009,.034,.02,.019,0,.477)
-    ball(skin,-.048,-.006,.025,.023,.016,.018,0,.37)
-  },'pulgarTimbre')
+  const timbre=joint(pulsera.wrist);
   timbre.name='Pulgar del timbre';timbre.visible=false
-  timbre.position.set(-.031,-.018,.021)
   function encajar(inicio,medio,fin,meta,orientacion,l1,l2,x,y,z){
     ejeBrazo.subVectors(meta,inicio.position);
     const d=max(Math.abs(l1-l2)+.0001,min(l1+l2-.0001,ejeBrazo.length()));
@@ -1222,8 +1115,7 @@ export function crearPersonaje() {
     const atras=((state.vx||0)*sin(rumbo)+(state.vz||0)*cos(rumbo))<-.012;
     datos.montar(dt,state,entrada,atras);
     const presion=state.pulsacion||0
-    timbre.position.set(-.031-.009*presion,-.018-.007*presion,.021)
-    timbre.rotation.y=-.693*(1-presion)+.087*presion
+    pulsera.pulsa=presion;
     montaje+=dt;
     const subir=1-ease(montaje/.336);
     const {avance,pedal,giro,fuerza,apoyo}=datos;
@@ -1308,10 +1200,8 @@ export function crearPersonaje() {
   }
 
   function vestuario(t,dt,state){
-    plegar();
-    pielArticulada();
     carga.update(dt,state);
-    airePelo.update(t,dt,state);
+    figura.update(t,dt,state);
   }
   function update(t,dt,state){
     let {speed=0,vy=0,grounded=true,swim=false,action='idle',actionTime,
@@ -2228,5 +2118,5 @@ export function crearPersonaje() {
     return contact;
   }
   update(0,0,{});
-  return {root,update,limbs,head,reset,ladoGiro:pasos.ladoGiro,sombrero,camiseta,get swimPhase(){return swimPhase}};
+  return {root,update,limbs,head,reset,figura,ladoGiro:pasos.ladoGiro,sombrero,camiseta,get swimPhase(){return swimPhase}};
 }

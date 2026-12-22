@@ -226,15 +226,7 @@ export function pliegues(ropa,extremos){
 
 // El bolsillo de la botella es más rígido que las presillas de la toalla.
 // Las correas quedan ancladas detrás y solo ceden sobre el pecho.
-export function crearCarga(pack,bidon,toalla,tirantes){
- const g=tirantes.geometry=tirantes.geometry.clone(),p=g.attributes.position
- const base=p.array.slice(),m=new T.Matrix4(),pesos=[]
- p.setUsage(T.DynamicDrawUsage)
- for(let i=0;i<p.count;i++){
-  const y=p.getY(i),z=p.getZ(i)
-  pesos.push({atras:paso((-z-.018)/.098),frente:paso((z+.024)/.107)*paso((.398-y)/.11),
-   signo:Math.sign(p.getX(i))})
- }
+export function crearCarga(pack,bidon,toalla){
  let fase=0,oculta=false
  function muelle(f,roce){
   let x=0,v=0
@@ -251,14 +243,13 @@ export function crearCarga(pack,bidon,toalla,tirantes){
    }
   }
  }
- const agua=muelle(22,1.14),rollo=muelle(14.5,1.03),cinta=muelle(29,1.44)
+ const agua=muelle(22,1.14),rollo=muelle(14.5,1.03)
  const vaiven=muelle(13,1.34),balance=muelle(19,1.23)
  function reset(){
   fase=0
-  for(const z of [agua,rollo,cinta,vaiven,balance])z.reset()
+  for(const z of [agua,rollo,vaiven,balance])z.reset()
  }
  function update(dt,state){
-  tirantes.visible=pack.visible
   if(!pack.visible){
    if(!oculta)reset()
    oculta=true
@@ -272,7 +263,6 @@ export function crearCarga(pack,bidon,toalla,tirantes){
   const ritmo=avance*(state.bike?.31:1),salto=firmar((state.vy||0)*.144)
   const alza=agua.mover(dt,.006*ritmo*sin(2*t-.43)+.004*salto,-.514*golpe)
   const cae=rollo.mover(dt,.009*ritmo*sin(2*t+.27)+.007*salto,-.452*golpe)
-  const tira=cinta.mover(dt,.004*ritmo*sin(2*t)+.002*salto,-.393*golpe)
   const frente=vaiven.mover(dt,-arranque-.22*ritmo*cos(t))
   const lado=balance.mover(dt,vuelta+.24*ritmo*sin(t))
   bidon.position.y=-.146+max(-.013,min(.012,alza))
@@ -280,15 +270,6 @@ export function crearCarga(pack,bidon,toalla,tirantes){
   toalla.position.y=-.277+max(-.018,min(.014,cae))
   toalla.position.z=-.092+.01*frente
   toalla.rotation.set(4.4*cae-.055*frente,.045*lado,.067*lado-.72*cae)
-  const a=m.makeRotationFromQuaternion(pack.quaternion).elements
-  for(let i=0;i<p.count;i++){
-   const j=i*3,x=base[j],y=base[j+1]-.32,z=base[j+2]+.14
-   const {atras,frente,signo}=pesos[i]
-   p.array[j]=x+atras*(a[0]*x+a[4]*y+a[8]*z-x)+frente*.004*lado
-   p.array[j+1]=base[j+1]+atras*(pack.position.y-.32+a[1]*x+a[5]*y+a[9]*z-y)+frente*(tira+.003*lado*signo)
-   p.array[j+2]=base[j+2]+atras*(a[2]*x+a[6]*y+a[10]*z-z)+frente*abs(tira)*.62
-  }
-  p.needsUpdate=true
  }
  return {reset,update}
 }

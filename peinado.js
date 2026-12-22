@@ -1,0 +1,164 @@
+// La melena de Anahí. Nueve guías con peso, aire y choques mueven los huesos del pelo;
+// la malla los sigue en la tarjeta gráfica. Se calcula en los ejes de sus pies, pero
+// conserva la inercia del mundo: al frenar, el pelo sigue; al girar, llega tarde.
+import * as T from 'three'
+import {CARA_Y} from './figura-tela.js'
+const {sin,cos,min,max,abs,exp,hypot,atan2,ceil,sqrt}=Math
+const lim=(v,a=0,b=1)=>max(a,min(b,v)),paso=(a,b,v)=>{const t=lim((v-a)/(b-a));return t*t*(3-2*t)}
+// Cuánto obedece cada nudo a la cabeza y con cuánta fuerza vuelve a su caída.
+const SIGUE=[1,.80,.52,.32,.21,.15],TIRA=[0,560,250,150,104,82]
+// Cuánto cede cada tramo al aire: la raíz apenas y la punta casi del todo.
+const CEDE=[0,.0200,.0430,.0550,.0600,.0610],CEDE_CARA=[0,.006,.011,.015],JUNTA=170
+export function crearPeinado(datos,{root,balanceo,hip,upper,head,pack,limbs}){
+ const huesos=[],reposo=[]
+ const cadenas=datos.pelo.cadenas.map((c,i)=>{
+  const n=c.length,r=new Float32Array(n*3);c.forEach((p,k)=>r.set(p,k*3))
+  const l=[];for(let k=1;k<n;k++)l.push(hypot(c[k][0]-c[k-1][0],c[k][1]-c[k-1][1],c[k][2]-c[k-1][2]))
+  const b=[];for(let k=0;k<n-1;k++){const h=new T.Bone();h.name='pelo '+i+'·'+k;head.add(h);b.push(h);huesos.push(h);reposo.push(new T.Vector3(c[k][0],c[k][1]+CARA_Y,c[k][2]))}
+  return {n,r,l,b,melena:i<7,lado:Math.sign(c[0][0])||1,p:new Float32Array(n*3),v:new Float32Array(n*3),m:new Float32Array(n*3),w:new Float32Array(n*3)}
+ })
+ const fleco=datos.pelo.fleco.map((c,i)=>{const h=new T.Bone();h.name='flequillo '+i;head.add(h);huesos.push(h);reposo.push(new T.Vector3(c[0],c[1]+CARA_Y,c[2]));h.position.set(...c);return {h,x:0,vx:0,z:0,vz:0}})
+ const antes=new T.Matrix4(),rel=new T.Matrix4(),M=new T.Matrix4(),H=new T.Matrix4(),Hi=new T.Matrix4(),U=new T.Matrix4(),K=new T.Matrix4(),Ki=new T.Matrix4(),R=new T.Matrix4()
+ const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),q=new T.Quaternion(),uno=new T.Vector3(1,1,1)
+ const local=(o,m)=>m.compose(o.position,o.quaternion,uno)
+ const cap=new Float32Array(6*7);let nc=0
+ const capsula=(x,y,z,r)=>{const o=nc*7;cap[o]=a.x;cap[o+1]=a.y;cap[o+2]=a.z;cap[o+3]=x;cap[o+4]=y;cap[o+5]=z;cap[o+6]=r;nc++}
+ let nuevo=true,cabX=0,cabY=0,cabZ=0,vX=0,vY=0,vZ=0,brisa=0,aireX=0,aireY=0,aireZ=0
+ function choca(P,o,conMochila){
+  let x=P[o],y=P[o+1],z=P[o+2]
+  // Espalda y pecho, como un cilindro ovalado en los ejes del tronco.
+  const u=U.elements;let dx=x-u[12],dy=y-u[13],dz=z-u[14]
+  let lx=dx*u[0]+dy*u[1]+dz*u[2],ly=dx*u[4]+dy*u[5]+dz*u[6],lz=dx*u[8]+dy*u[9]+dz*u[10]
+  if(ly>-.02&&ly<.40){const e=paso(.42,.33,ly),rx=.166*e+.02,rz=.140*e+.02,d=hypot(lx/rx,(lz-.002)/rz);if(d<1&&d>1e-4){const f=1/d;lx*=f;lz=.002+(lz-.002)*f;x=u[12]+lx*u[0]+ly*u[4]+lz*u[8];y=u[13]+lx*u[1]+ly*u[5]+lz*u[9];z=u[14]+lx*u[2]+ly*u[6]+lz*u[10]}}
+  if(conMochila){
+   const k=K.elements;dx=x-k[12];dy=y-k[13];dz=z-k[14]
+   lx=dx*k[0]+dy*k[1]+dz*k[2];ly=dx*k[4]+dy*k[5]+dz*k[6]+.098;lz=dx*k[8]+dy*k[9]+dz*k[10]+.052
+   // Caja redondeada: el saco, con el bolsillo sobresaliendo abajo.
+   const hz=.104+.030*paso(.0,-.05,ly),hx=.170-.040*paso(.10,.17,ly),hy=.180,r=.050,m=.027
+   const qx=abs(lx)-hx+r,qy=ly>0?ly-hy+r:-1,qz=lz<0?-lz-hz+r:lz-.02,d=hypot(max(qx,0),max(qy,0),max(qz,0))+min(max(qx,qy,qz),0)-r-m
+   if(d<0){
+    let nx,ny,nz;if(qx>0||qy>0||qz>0){nx=max(qx,0)*Math.sign(lx);ny=max(qy,0)*Math.sign(ly);nz=max(qz,0)*Math.sign(lz)}else{nx=0;ny=0;nz=-1}
+    // Por dentro siempre se sale hacia atrás: el pelo descansa sobre la solapa.
+    if(nz>0)nz=0;nz-=.55*max(0,ny);const s=hypot(nx,ny,nz)||1;lx-=nx/s*d;ly-=ny/s*d;lz-=nz/s*d;ly-=.098;lz-=.052
+    x=k[12]+lx*k[0]+ly*k[4]+lz*k[8];y=k[13]+lx*k[1]+ly*k[5]+lz*k[9];z=k[14]+lx*k[2]+ly*k[6]+lz*k[10]
+   }
+  }
+  for(let i=0;i<nc;i++){
+   const j=i*7,ax=cap[j],ay=cap[j+1],az=cap[j+2],bx=cap[j+3]-ax,by=cap[j+4]-ay,bz=cap[j+5]-az
+   const t=lim(((x-ax)*bx+(y-ay)*by+(z-az)*bz)/(bx*bx+by*by+bz*bz)),ex=x-ax-bx*t,ey=y-ay-by*t,ez=z-az-bz*t,d=hypot(ex,ey,ez),r=cap[j+6]
+   if(d<r&&d>1e-5){const f=(r-d)/d;x+=ex*f;y+=ey*f;z+=ez*f}
+  }
+  P[o]=x;P[o+1]=y;P[o+2]=z
+ }
+ function cabezaFuera(P,o,margen){
+  const e=Hi.elements,x=P[o],y=P[o+1],z=P[o+2]
+  const lx=e[0]*x+e[4]*y+e[8]*z+e[12],ly=e[1]*x+e[5]*y+e[9]*z+e[13],lz=e[2]*x+e[6]*y+e[10]*z+e[14]
+  const k=.80+.20*paso(-.26,-.05,ly),d=hypot(lx/((.264+margen)*k),(ly-.03)/(.262+margen),(lz+.012)/((.262+margen)*k))
+  if(d<1&&d>.2){const f=1/d,X=lx*f,Y=.03+(ly-.03)*f,Z=-.012+(lz+.012)*f,h=H.elements;P[o]=h[0]*X+h[4]*Y+h[8]*Z+h[12];P[o+1]=h[1]*X+h[5]*Y+h[9]*Z+h[13];P[o+2]=h[2]*X+h[6]*Y+h[10]*Z+h[14]}
+ }
+ function metas(conMochila){
+  const h=H.elements,giro=atan2(h[8],h[10]),cg=cos(giro),sg=sin(giro)
+  // El aire de la marcha inclina la caída entera, no solo las puntas.
+  const f=hypot(aireX,aireY,aireZ),wx=-aireX*f,wy=-aireY*f,wz=-aireZ*f
+  for(const k of cadenas){
+   let px=0,py=0,pz=0
+   for(let i=0;i<k.n;i++){
+    const o=i*3,x=k.r[o],y=k.r[o+1];let z=k.r[o+2]
+    // Sin mochila la melena cae pegada a la espalda.
+    if(k.melena&&!conMochila)z+=.115*(i/5)**1.4*paso(.10,-.10,z)
+    const s=SIGUE[i],X=h[0]*x+h[4]*y+h[8]*z+h[12],Y=h[1]*x+h[5]*y+h[9]*z+h[13],Z=h[2]*x+h[6]*y+h[10]*z+h[14]
+    const ox=h[0]*k.r[0]+h[4]*k.r[1]+h[8]*k.r[2]+h[12],oy=h[1]*k.r[0]+h[5]*k.r[1]+h[9]*k.r[2]+h[13],oz=h[2]*k.r[0]+h[6]*k.r[1]+h[10]*k.r[2]+h[14]
+    const rx=x-k.r[0],ry=y-k.r[1],rz=z-k.r[2]
+    const nx=X*s+(ox+rx*cg+rz*sg)*(1-s),ny=Y*s+(oy+ry)*(1-s),nz=Z*s+(oz-rx*sg+rz*cg)*(1-s)
+    if(!i){k.m[0]=nx;k.m[1]=ny;k.m[2]=nz}
+    else{
+     const L=k.l[i-1],q=(k.melena?CEDE:CEDE_CARA)[i],lat=k.melena?0:-.35*k.lado*min(1,-q*wz)
+     let dx=(nx-px)/L+q*wx+lat,dy=(ny-py)/L+min(1.35,q*wy),dz=(nz-pz)/L+q*wz
+     // Al caer se abre hacia fuera y hacia atrás, sin plegarse sobre la nuca.
+     if(wy>0){const a=min(1,q*wy);dx+=.55*a*k.r[0]/.29;dz-=.5*a}
+     const e=L/(hypot(dx,dy,dz)||1);k.m[o]=k.m[o-3]+dx*e;k.m[o+1]=k.m[o-2]+dy*e;k.m[o+2]=k.m[o-1]+dz*e
+     if(k.melena){choca(k.m,o,conMochila);largo(k.m,o,L);choca(k.m,o,conMochila)}else cabezaFuera(k.m,o,.006)
+    }
+    px=nx;py=ny;pz=nz
+   }
+  }
+ }
+ const largo=(P,o,L)=>{const dx=P[o]-P[o-3],dy=P[o+1]-P[o-2],dz=P[o+2]-P[o-1],f=L/(hypot(dx,dy,dz)||1);P[o]=P[o-3]+dx*f;P[o+1]=P[o-2]+dy*f;P[o+2]=P[o-1]+dz*f}
+ function reset(){nuevo=true}
+ function update(t,dt,state,visible){
+  local(balanceo,H);H.multiply(local(hip,M)).multiply(local(upper,M));U.copy(H);H.multiply(local(head,M));Hi.copy(H).invert()
+  if(!visible){nuevo=true;return}
+  const conMochila=pack.visible;K.copy(U).multiply(local(pack,M))
+  nc=0
+  for(const l of limbs){
+   R.copy(U).multiply(local(l.arm,M));a.setFromMatrixPosition(R);const s=l.s
+   b.set(s*.055,.352,-.012).applyMatrix4(U);{const g=a.clone();a.copy(b);capsula(g.x,g.y,g.z,.082);a.copy(g)}
+   R.multiply(local(l.fore,M));b.setFromMatrixPosition(R);capsula(b.x,b.y,b.z,.074)
+   a.copy(b);b.set(0,-.17,0).applyMatrix4(R);capsula(b.x,b.y,b.z,.052)
+  }
+  root.updateWorldMatrix(true,false)
+  if(nuevo)antes.copy(root.matrixWorld)
+  rel.copy(root.matrixWorld).invert().multiply(antes);antes.copy(root.matrixWorld)
+  const e=rel.elements
+  if(hypot(e[12],e[13],e[14])>1.1)nuevo=true
+  if(nuevo)aireX=aireY=aireZ=0
+  else if(dt>0){
+   const g=1-exp(-dt*9),n=(state.swim?.3:1)/dt
+   aireX+=(lim(-e[12]*n,-7,7)-aireX)*g;aireY+=(lim(-e[13]*n,-7,7)-aireY)*g;aireZ+=(lim(-e[14]*n,-7,7)-aireZ)*g
+  }
+  metas(conMochila)
+  if(nuevo||!(dt>0)){
+   if(nuevo){for(const k of cadenas){k.p.set(k.m);k.w.set(k.m);k.v.fill(0);for(let i=1;i<k.n;i++){if(k.melena)choca(k.p,i*3,conMochila)}}for(const f of fleco)f.x=f.z=f.vx=f.vz=0;vX=vY=vZ=0;a.setFromMatrixPosition(H);cabX=a.x;cabY=a.y;cabZ=a.z}
+   nuevo=false
+  }else{
+   for(const k of cadenas)for(let o=0;o<k.n*3;o+=3){
+    let x=k.p[o],y=k.p[o+1],z=k.p[o+2];k.p[o]=e[0]*x+e[4]*y+e[8]*z+e[12];k.p[o+1]=e[1]*x+e[5]*y+e[9]*z+e[13];k.p[o+2]=e[2]*x+e[6]*y+e[10]*z+e[14]
+    x=k.v[o];y=k.v[o+1];z=k.v[o+2];k.v[o]=e[0]*x+e[4]*y+e[8]*z;k.v[o+1]=e[1]*x+e[5]*y+e[9]*z;k.v[o+2]=e[2]*x+e[6]*y+e[10]*z
+    x=k.w[o];y=k.w[o+1];z=k.w[o+2];k.w[o]=e[0]*x+e[4]*y+e[8]*z+e[12];k.w[o+1]=e[1]*x+e[5]*y+e[9]*z+e[13];k.w[o+2]=e[2]*x+e[6]*y+e[10]*z+e[14]
+   }
+   const n=max(1,ceil(dt*110)),h=dt/n;brisa+=dt
+   const agua=state.swim?.4:1,ola=min(1,hypot(aireX,aireY,aireZ)/5.75)
+   for(let r=1;r<=n;r++){
+    const u=r/n
+    for(let j=0;j<cadenas.length;j++){
+     const k=cadenas[j],P=k.p,V=k.v,m=k.m,w=k.w,fase=k.r[0]*7,A=j&&j<7?cadenas[j-1]:null,Z=j<6?cadenas[j+1]:null
+     for(let i=0;i<k.n;i++){
+      const o=i*3,tx=w[o]+(m[o]-w[o])*u,ty=w[o+1]+(m[o+1]-w[o+1])*u,tz=w[o+2]+(m[o+2]-w[o+2])*u
+      if(!i){P[0]=tx;P[1]=ty;P[2]=tz;continue}
+      const mvx=(m[o]-w[o])/dt,mvy=(m[o+1]-w[o+1])/dt,mvz=(m[o+2]-w[o+2])/dt
+      const S=k.melena?TIRA[i]:TIRA[i]*2.6,C=2*sqrt(S)*(k.melena?.36:.42),aire=.78*agua,s=(.10+.85*ola)*i,B=i>1?(k.melena?480:420):0
+      const bx=i>1?2*P[o-3]-P[o-6]-P[o]:0,by=i>1?2*P[o-2]-P[o-5]-P[o+1]:0,bz=i>1?2*P[o-1]-P[o-4]-P[o+2]:0
+      V[o]+=h*(B*bx+S*(tx-P[o])+C*(mvx-V[o])-aire*V[o]+s*sin(brisa*1.7+fase+i*.7))
+      V[o+1]+=h*(B*by+S*(ty-P[o+1])+C*(mvy-V[o+1])-aire*V[o+1]+s*ola*1.6*sin(brisa*9.1+fase-i*.95))
+      V[o+2]+=h*(B*bz+S*(tz-P[o+2])+C*(mvz-V[o+2])-aire*V[o+2]+s*.7*sin(brisa*1.3+fase*1.6+i))
+      if(i>1&&k.melena)for(let e=0;e<3;e++)V[o+e]+=h*11*(V[o+e-3]-V[o+e])
+      // Los mechones vecinos se arrastran entre sí: vuela la melena, no cada punta.
+      if(i>1)for(const N of [A,Z])if(N)for(let e=0;e<3;e++)V[o+e]+=h*(JUNTA*(N.p[o+e]-P[o+e]-N.m[o+e]+m[o+e])+9*(N.v[o+e]-V[o+e]))
+      const x=P[o],y=P[o+1],z=P[o+2];P[o]+=h*V[o];P[o+1]+=h*V[o+1];P[o+2]+=h*V[o+2]
+      const L=k.l[i-1];largo(P,o,L)
+      if(k.melena)choca(P,o,conMochila);cabezaFuera(P,o,k.melena?.016:.006)
+      largo(P,o,L)
+      V[o]=(P[o]-x)/h;V[o+1]=(P[o+1]-y)/h;V[o+2]=(P[o+2]-z)/h
+     }
+    }
+   }
+   for(const k of cadenas)k.w.set(k.m)
+   // El flequillo oscila con los tirones de la cabeza.
+   a.setFromMatrixPosition(H);b.set(cabX,cabY,cabZ).applyMatrix4(rel)
+   const vx=(a.x-b.x)/dt,vy=(a.y-b.y)/dt,vz=(a.z-b.z)/dt,f=1-exp(-dt*30)
+   c.set(vx-(e[0]*vX+e[4]*vY+e[8]*vZ),vy-(e[1]*vX+e[5]*vY+e[9]*vZ),vz-(e[2]*vX+e[6]*vY+e[10]*vZ)).divideScalar(dt);vX=vx;vY=vy;vZ=vz;cabX=a.x;cabY=a.y;cabZ=a.z
+   for(let i=0;i<3;i++){
+    const g=fleco[i],mx=lim(.0052*c.z+.0040*c.y-.010*hypot(vx,vz)*(i-1)*(i-1),-.16,.035),mz=lim(-.0050*c.x,-.10,.10)
+    const w2=30-2*i;for(let r=0;r<n;r++){g.vx+=h*(w2*w2*(mx-g.x)-.62*w2*g.vx);g.x+=h*g.vx;g.vz+=h*(w2*w2*(mz-g.z)-.62*w2*g.vz);g.z+=h*g.vz}
+    g.x=lim(g.x,-.20,.045);g.z=lim(g.z,-.13,.13)
+   }
+  }
+  for(const g of fleco)g.h.quaternion.set(sin(g.x/2),0,sin(g.z/2),1).normalize()
+  for(const k of cadenas)for(let i=0;i<k.n-1;i++){
+   const o=i*3;a.set(k.p[o],k.p[o+1],k.p[o+2]).applyMatrix4(Hi);b.set(k.p[o+3],k.p[o+4],k.p[o+5]).applyMatrix4(Hi).sub(a).normalize()
+   c.set(k.r[o+3]-k.r[o],k.r[o+4]-k.r[o+1],k.r[o+5]-k.r[o+2]).normalize()
+   k.b[i].position.copy(a);k.b[i].quaternion.copy(q.setFromUnitVectors(c,b))
+  }
+ }
+ return {huesos,reposo,update,reset,cadenas}
+}

@@ -1,0 +1,129 @@
+// Los rasgos de Anahí, con bulto. Párpados que resbalan sobre un globo ocular, pestañas,
+// cejas peinadas y una boca con labios, dientes y lengua. Se apoyan en el relieve de la
+// cara esculpida y comparten con ella tono, sombra y rubor: no se ve dónde empieza cada uno.
+import * as T from 'three'
+const {sin,cos,min,max,abs,sqrt,hypot,PI,exp,sign}=Math
+const lim=v=>max(0,min(1,v)),paso=(a,b,v)=>{const t=lim((v-a)/(b-a));return t*t*(3-2*t)},mez=(a,b,t)=>a+(b-a)*t,camp=(x,w)=>exp(-x*x/(w*w))
+export function crearRostro(cabeza,datos,material){
+ const {cara,oscuro}=datos,I=[],T0=[];let n=0
+ const malla=(nx,ny,tipo,cerrada=false)=>{const i=n;for(let c=0;c<nx-(cerrada?0:1);c++)for(let f=0;f<ny-1;f++){const a=i+c*ny+f,b=i+((c+1)%nx)*ny+f;I.push(a,b,a+1,a+1,b,b+1)}n+=nx*ny;for(let k=0;k<nx*ny;k++)T0.push(tipo);return {i,nx,ny,cerrada}}
+ const NA=40,FO=12,NB=48,FB=13
+ const lados=[-1,1].map(s=>({s,globo:malla(23,9,1),aro:malla(NA,FO,0,true),pestana:malla(31,4,2),ceja:malla(17,5,3)}))
+ const boca={aro:malla(NB,FB,0,true),fondo:malla(31,8,5),arriba:malla(31,4,6),abajo:malla(23,4,6),lengua:malla(17,8,7)}
+ const P=new Float32Array(n*3),N=new Float32Array(n*3),D=new Float32Array(n*3),S=new Float32Array(n),K=Float32Array.from(T0),g=new T.BufferGeometry()
+ g.setIndex(I);for(const [k,a,t] of [['position',P,3],['normal',N,3],['dato',D,3],['sombra',S,1],['tipo',K,1]])g.setAttribute(k,new T.BufferAttribute(a,t).setUsage(T.DynamicDrawUsage))
+ g.boundingSphere=new T.Sphere(new T.Vector3(0,-.04,.2),.26)
+ const m=new T.Mesh(g,material);m.name='Expresión de Anahí';m.receiveShadow=true;cabeza.add(m)
+ const pon=(j,x,y,z,a=0,b=0,c=0,o=1)=>{const k=j*3;P[k]=x;P[k+1]=y;P[k+2]=z;D[k]=a;D[k+1]=b;D[k+2]=c;S[j]=o}
+ // Normales a partir de los vecinos de la propia tira.
+ function alisa(t,signo=1){
+  const {i,nx,ny,cerrada}=t
+  for(let c=0;c<nx;c++)for(let f=0;f<ny;f++){
+   const a=(i+(cerrada?(c+nx-1)%nx:max(0,c-1))*ny+f)*3,b=(i+(cerrada?(c+1)%nx:min(nx-1,c+1))*ny+f)*3,d=(i+c*ny+max(0,f-1))*3,e=(i+c*ny+min(ny-1,f+1))*3,o=(i+c*ny+f)*3
+   const x=P[b]-P[a],y=P[b+1]-P[a+1],z=P[b+2]-P[a+2],u=P[e]-P[d],v=P[e+1]-P[d+1],w=P[e+2]-P[d+2]
+   let p=(y*w-z*v)*signo,q=(z*u-x*w)*signo,r=(x*v-y*u)*signo;const l=hypot(p,q,r);if(l>1e-12){N[o]=p/l;N[o+1]=q/l;N[o+2]=r/l}else{N[o]=0;N[o+1]=0;N[o+2]=1}
+  }
+ }
+ const normalCara=(j,x,y,peso)=>{const e=.004,a=(cara(x-e,y)-cara(x+e,y))/(2*e),b=(cara(x,y-e)-cara(x,y+e))/(2*e),l=hypot(a,b,1),k=j*3,X=mez(N[k],a/l,peso),Y=mez(N[k+1],b/l,peso),Z=mez(N[k+2],1/l,peso),q=hypot(X,Y,Z)||1;N[k]=X/q;N[k+1]=Y/q;N[k+2]=Z/q}
+ // Globo: una esfera ancha, metida medio centímetro bajo la piel y orientada con la cara.
+ const CX=.104,CY=-.013,RG=.125
+ for(const l of lados){const x=l.s*CX,e=.02,a=(cara(x-e,CY)-cara(x+e,CY))/(2*e)*.72,b=(cara(x,CY-e)-cara(x,CY+e))/(2*e)*.5,q=hypot(a,b,1),h=RG+.0042;l.gx=x-a/q*h;l.gy=CY-b/q*h;l.gz=cara(x,CY)-h/q}
+ const globoZ=(l,x,y)=>l.gz+sqrt(max(.0004,RG*RG-(x-l.gx)**2-(y-l.gy)**2))
+ const SEP=[1,.90,.0215,.0168,.0136,.0108,.0078,.0040,0]
+ function ojo(l,abre,dx,dy,alegria,ceja,inclina,curiosa){
+  const {s,globo,aro,pestana,ceja:b}=l
+  const cx=s*CX,cy=CY+.003*alegria+.0011*dy,w=.0555+.0015*alegria,alto=.0318*abre
+  const arco=(1-min(1,abre))*(.0085+.010*alegria),abr=min(1,abre)
+  const linea=u=>cy+.0042*s*u+arco*(.31-u*u)-.0045*u*u*abre-.0045*(1-abr)
+  const sube=u=>1.13+.06*u*s-.05*u*u,baja=u=>.88-.05*u*s-.34*alegria*abr*(1-u*u)*.55
+  const ix=cx+dx-s*.0035,iy=cy+.0025+.93*dy,fig=paso(.38,.72,abre)
+  // Globo, de abajo arriba.
+  for(let c=0;c<23;c++){
+   const a=PI*(c/22-.5),u=sin(a),f=cos(a),x=cx+u*(w+.001),y=linea(u),y0=y-alto*f*baja(u)-.0022,y1=y+alto*f*sube(u)+.0022
+   for(let r=0;r<9;r++){const v=r/8,Y=mez(y0,y1,v),z=globoZ(l,x,Y),j=globo.i+c*9+r;pon(j,x,Y,z,x-ix,Y-iy,v,.96);K[j]=1+.4*fig;const k=j*3,h=RG;N[k]=(x-l.gx)/h;N[k+1]=(Y-l.gy)/h;N[k+2]=(z-l.gz)/h}
+  }
+  // Párpados: del borde del ojo a la piel, con su grosor y su pliegue.
+  for(let c=0;c<NA;c++){
+   const a=2*PI*c/NA,u=cos(a),f=abs(sin(a)),arriba=sin(a)>=0,y=linea(u)
+   const X=cx+u*w,Y=arriba?y+alto*f*sube(u):y-alto*f*baja(u),OX=cx+u*.0800,OY=CY+.0660*sin(a)
+   const vx=OX-X,vy=OY-Y,largo=hypot(vx,vy),pliegue=arriba?.80*f*paso(.25,.8,abr)+.35*f*(1-abr):.34*alegria*f
+   for(let q0=0;q0<FO;q0++){
+    // La fila del borde va repetida: a cada lado, su material.
+    const j=aro.i+c*FO+q0,r=q0>8?q0-1:q0
+    if(q0<9){
+     const d=r<2?largo*SEP[r]:min(SEP[r],largo*(1-.10*r)),k=d/largo,x=X+vx*k,yy=Y+vy*k
+     const piel=cara(x,yy)+(r===0?-.0014:r===1?.0001:.0004),tapa=globoZ(l,x,yy)+.0050,e=tapa-piel,q=.0035
+     let z=e>q?tapa:e<-q?piel:piel+(e+q)**2/(4*q)
+     const surco=camp(d-(arriba?.0114:.0068),.0026)*pliegue*(r?1:0)
+     z-=.0016*surco-(arriba?.0009*f*camp(d-.0055,.0035):0)
+     pon(j,x,yy,z,0,0,r===8&&!arriba?.30:surco*(arriba?.50:.34),oscuro(x,yy));K[j]=0
+    }else{
+     const q=[0,.0012,.0021][q0-9],x=X-vx/largo*q,yy=Y-vy/largo*q,z=q0===9?P[(j-1)*3+2]:globoZ(l,x,yy)+(q0===10?.0018:-.0012);pon(j,x,yy,z,arriba?1:.60,0,0,.85);K[j]=8
+    }
+   }
+  }
+  alisa(aro);for(let c=0;c<NA;c++)for(let r=0;r<3;r++){const j=aro.i+c*FO+r;normalCara(j,P[j*3],P[j*3+1],[1,1,.5][r])}
+  // Pestañas: una banda que nace en el borde y se abre en tres puntas por fuera.
+  for(let c=0;c<31;c++){
+   const a=PI*(c/30-.5),u=sin(a),f=cos(a),us=u*s,y=linea(u)+alto*f*sube(u)
+   const fuera=paso(.45,1,us),punta=fuera*(.35+.65*abs(sin(us*9.6+.2))),g=mez(.0074,.0070,abr)*f**.55*(1+.34*us)+.0094*punta
+   const vx=s*(.18*f+.95*fuera),vy=(1-.30*fuera)*mez(-.35,1,paso(.0,.5,abre)),h=hypot(vx,vy)||1,x=cx+u*w
+   for(let r=0;r<4;r++){const k=[-.16,.12,.60,1][r]*g/h,X=x+vx*k,Y=y+vy*k,z=max(globoZ(l,X,Y)+.0056,cara(X,Y)+.0012)+[.0004,.0022,.0044,.0050][r]*(.5+.5*abr);pon(pestana.i+c*4+r,X,Y,z,0,0,0,1)}
+  }
+  alisa(pestana)
+  // Cejas gruesas por dentro y afiladas por fuera.
+  for(let c=0;c<17;c++){
+   const u=-1+c/8,us=u*s,x=cx+s*.001+u*.0530+.18*dx,y=.0545+ceja+s*curiosa+.0125*(.50-(us+.12)**2)+inclina*us-.0012*us
+   const r=.0066*mez(.62,1,paso(-1,-.35,us))*(1-.86*paso(-.25,1,us))*paso(1.04,.94,abs(u))+.0004
+   for(let f=0;f<5;f++){const v=f/2-1,Y=y+v*r;pon(b.i+c*5+f,x-s*v*.0016,Y,cara(x,Y)+.0008+.0040*sqrt(max(0,1-v*v)),x,v,0,oscuro(x,Y))}
+  }
+  alisa(b)
+ }
+ let hueco=0
+ function sonrisa(apertura,redonda,risa,curva,lado,sesgo,habla){
+  const gesto=lim(risa),amplia=gesto*(1-redonda)
+  const w=.0565+.0245*amplia-.035*redonda-.005*apertura,h=.0012+.0245*apertura+.0135*amplia*paso(.38,.81,gesto)*(1-habla)
+  const dent=paso(.005,.016,h)*(1-paso(0,.676,redonda)),centro=-.1205+.007*risa-.003*apertura+.004*redonda
+  const arco=u=>curva*1.12*(u*u-.43)+sesgo*u+.002*risa*u,X=u=>u*w+lado
+  const alza=(u,f)=>centro+arco(u)+h*f*(.62-.09*amplia),cae=(u,f)=>centro+arco(u)-h*f*(1.16+.23*amplia)
+  hueco=h*(1.78+.14*amplia)
+  const aro=boca.aro
+  for(let c=0;c<NB;c++){
+   const a=2*PI*c/NB,u=cos(a),f=abs(sin(a)),up=sin(a)>=0,x=X(u),y=up?alza(u,f):cae(u,f)
+   // Arco de Cupido arriba; el labio de abajo, más lleno.
+   const t=up?.0062*f**.8*(1-.22*camp(u,.13)+.10*camp(abs(u)-.26,.16))*(1-.25*amplia):.0088*f**.75*(1-.30*amplia)
+   const L=t*(1+.35*redonda),ex=.0010*u,OX=.1200*u,OY=-.120+(up?.0460:.0780)*sin(a),yl=up?y+L:y-L,xl=x+ex+.0018*sign(u)*(1-f)
+   for(let q0=0;q0<FB;q0++){
+    const j=aro.i+c*FB+q0,r=q0<5?q0:q0<10?q0-1:q0-2
+    if(q0<5&&r===4){const e=j*3;pon(j,xl,yl,cara(xl,yl)+.0004,0,0,0,oscuro(xl,yl));K[j]=0;continue}
+    if(r<4){const k=[1,.90,.45,.15][r],px=mez(xl,OX,k),py=mez(yl,OY,k),comi=(1-f)*camp(k-.10,.16);pon(j,px,py,cara(px,py)+(r===0?-.0014:r===1?.0001:.0004)-.0026*comi*(.35+gesto)*(r?1:0),0,0,.50*comi*(.30+.70*gesto),oscuro(px,py));K[j]=0}
+    else if(q0<10){const v=(r-4)/4,py=mez(yl,y,v),px=mez(xl,x,v),lomo=sin(PI*min(1,v*.86+.10));pon(j,px,py,cara(px,py)+.0004+(up?.0028:.0040)*f**.6*lomo-.0010*v,v<.05?.10:min(1,.25+v*1.2)*f**.35,up?-1.2:1.0,0,oscuro(px,py)*(up?.92:1));K[j]=4}
+    else{const v=q0-10;pon(j,x,y+(up?.0008:-.0006)*v,cara(x,y)-[.0004,.0042,.0125][v],[.55,.3,0][v],0,0,.7);K[j]=5}
+   }
+  }
+  alisa(aro);for(let c=0;c<NB;c++)for(let r=0;r<3;r++){const j=aro.i+c*FB+r;normalCara(j,P[j*3],P[j*3+1],[1,1,.5][r])}
+  const hondo=min(.030,.006+h*.75)
+  for(let c=0;c<31;c++){
+   const a=PI*(c/30-.5),u=sin(a),f=cos(a),x=X(u*.985),y1=alza(u,f)+.0016,y0=cae(u,f)-.0014
+   for(let r=0;r<8;r++){const v=r/7,y=mez(y0,y1,v);pon(boca.fondo.i+c*8+r,x,y,cara(x,y)-.0042-hondo*sin(PI*v)**.55*f**.5,(1-v)*f*.8,0,0,.8)}
+   // Dientes de arriba, en arco y algo por detrás del labio.
+   const q=dent*paso(1,.80,abs(u)),d=min(.0165,(y1-y0)*.60)*q*(1-.24*u*u)+.0002,yb=y1-.0016-d
+   for(let r=0;r<4;r++){const v=[1,1,.35,0][r],y=mez(y1,yb,v);pon(boca.arriba.i+c*4+r,x,y+(r?0:.001),cara(x,y)-[.0110,.0056,.0048,.0062][r]-.0035*u*u,r===3?.25:1,0,0,1)}
+  }
+  alisa(boca.fondo);alisa(boca.arriba)
+  const dq=paso(.020,.034,h)*(1-paso(.2,.6,redonda))
+  for(let c=0;c<23;c++){
+   const a=PI*(c/22-.5),u=sin(a)*.70,f=sqrt(1-u*u),x=X(u),y=cae(u,f),d=.0062*dq*cos(a)**.5+.0001
+   for(let r=0;r<4;r++){const v=[-.3,.55,1,1][r];pon(boca.abajo.i+c*4+r,x,y+d*v,cara(x,y)-[.0085,.0072,.0080,.0130][r]-.004*u*u,[.2,.9,1,.5][r],0,0,.92)}
+  }
+  alisa(boca.abajo)
+  const lq=paso(.006,.020,h),aw=w*.60*(1-.2*redonda)
+  for(let c=0;c<17;c++){
+   const a=PI*(c/16-.5),u=sin(a),f=cos(a),x=lado+u*aw,yb=cae(u*.60,sqrt(1-.36*u*u)),alt=h*(.92+.35*apertura)*f**.6*lq
+   for(let r=0;r<8;r++){const v=r/7,y=yb-.002+alt*v;pon(boca.lengua.i+c*8+r,x,y,cara(x,y)-.0125-.004*(1-lq)+.0085*sin(PI*min(1,v*.80+.12))*f-.007*v*v,.25+.75*v*f,0,0,.86)}
+  }
+  alisa(boca.lengua)
+  m.userData.boca={alto:hueco,inversion:0}
+ }
+ return {ojo,sonrisa,malla:m,lados,fin(){for(const a of Object.values(g.attributes))a.needsUpdate=true}}
+}

@@ -11,6 +11,8 @@ const canciones=[...require('./temas.json').map(t=>t.id),'pasos'].map(id=>{
  if(!/^[a-z0-9]+$/.test(id))throw Error('Identificador de música')
  return '<script type="application/octet-stream" id="bso-'+id+'">'+fs.readFileSync('banco/'+id+'.mp3','base64')+'</script>'
 }).join('')
+// La figura de Anahí, esculpida con node escultura/esculpir.mjs.
+const figura='<script type="application/octet-stream" id="anahi-malla">'+fs.readFileSync('anahi.bin','base64')+'</script>'
 const taller=fs.readFileSync('bolsillos.css','utf8').replace(/%%(postales|objetos|gestos)%%/g,(_,n)=>embed(n+'.webp','image/webp'))
 const baseHTML=conPictos(leer('index.html'))
 const llegada=conPictos(leer('llegada.html'))
@@ -21,7 +23,7 @@ const html=baseHTML
  .replace('/*CARGA*/',()=>llegadaLetra+'\n'+leer('llegada.css'))
  .replace('<!--LLEGADA-->',()=>llegada)
  .replace('/*STYLE*/',()=>tipos+'\n'+style+'</style>'+hito(17,'Haciendo las maletas…')+'<style>'+taller)
- .replace('<script>/*CODE*/',()=>hito(26,'Guardando las fotos…')+photos+hito(32,'Rebobinando la cinta…')+canciones+hito(38,'De camino a Viladecans…')+'<script>/*CODE*/')
+ .replace('<script>/*CODE*/',()=>hito(26,'Guardando las fotos…')+photos+hito(32,'Rebobinando la cinta…')+canciones+figura+hito(38,'De camino a Viladecans…')+'<script>/*CODE*/')
  .replace('</body>',()=>'<script type="text/plain" id="licenses">'+notices+'</script></body>')
 const js=esbuild.buildSync({entryPoints:['main.js'],bundle:true,minify:true,write:false,target:'es2020',define:{DEBUG:process.argv.includes('--dev')?'true':'false'}}).outputFiles[0].text
 const data=js.replace(/<\/script/gi,'<\\/script').replace('%%AEREA%%',()=>embed('vuelo.jpg','image/jpeg'))
