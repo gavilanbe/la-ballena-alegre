@@ -8,9 +8,9 @@ const c=cos(BRAZO),q=sin(BRAZO)
 // Cruz de la manga: distancia al eje del brazo y ángulo alrededor.
 const radio=(x,y,z)=>hypot((abs(x)-HOMBRO[0])*c+(y-HOMBRO[1])*q,z),vuelta=(x,y,z)=>atan2(z,(abs(x)-HOMBRO[0])*c+(y-HOMBRO[1])*q)
 const farol=tabla([[-.045,.058],[-.015,.071],[.015,.0845],[.045,.0925],[.072,.0925],[.095,.0830],[.110,.0700],[.119,.0632],[.135,.0630]])
-const puff=(x,y,z)=>{const s=largoManga(x,y);return (radio(x,y,z)-farol(s))*.90}
+export const puff=(x,y,z)=>{const s=largoManga(x,y);return (radio(x,y,z)-farol(s))*.90}
 const mangaMaciza=(x,y,z)=>smax(puff(x,y,z),max(-.052-largoManga(x,y),largoManga(x,y)-.1235),.006)
-const cuerpo0=(x,y,z)=>talle(x,y,z)-.0085*paso(.62,.505,y)
+export const cuerpo0=(x,y,z)=>talle(x,y,z)-.0085*paso(.62,.505,y)
 const caida=[
  [[.126,.800,.060],[.058,.735,.116],.0110,.0044],[[-.126,.803,.060],[-.050,.745,.114],.0110,.0042],[[.146,.745,.030],[.122,.600,.092],.0125,.0040],[[-.146,.745,.030],[-.116,.610,.094],.0125,.0042],
  [[.126,.800,-.055],[.064,.710,-.112],.0120,.0044],[[-.126,.800,-.055],[-.060,.700,-.114],.0120,.0046]].map(t=>lomo(...t))

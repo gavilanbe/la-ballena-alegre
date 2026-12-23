@@ -8,21 +8,42 @@ import {crearRostro} from './rostro.js'
 import {crearExpresion} from './expresion.js'
 import {molde,liso,moldeaCon} from './molde.js'
 const {sin,cos,max,min,abs,PI,hypot,atan2}=Math,lim=(v,a=0,b=1)=>max(a,min(b,v))
-const COMPLEMENTOS=['mochila','rinonera','toalla','delantal'],TAPAN=['gorra','pescador','paja']
+const COMPLEMENTOS=['mochila','rinonera','toalla','delantal'],TAPAN=['gorra','gorraR','pescador','paja'],PELOS_CARA=['barba','barbaM','perilla','perillaM','bigote','manillar']
+// Bajo una gorra no hay pelo que valga: se quita lo que asomaría por la copa, menos lo que
+// se ve por la media luna de atrás, y lo que queda en el borde se aplasta por dentro.
+const TAPADO={
+ gorra:(x,y,z)=>y>.086+.120*z&&!(z<-.17&&abs(x)<.072&&y<.150+.120*z),
+ gorraR:(x,y,z)=>y>.094+.150*z&&!(z>.10&&abs(x)<.16&&y<.172+.150*z),
+ pescador:(x,y,z)=>y>.092+.150*z,paja:(x,y,z)=>y>.112+.10*z}
+const HUECO={gorra:[.052,.2865,.250,(x,z)=>.074+.120*z],gorraR:[.052,.2865,.250,(x,z)=>.082+.150*z],pescador:[.050,.2840,.236,(x,z)=>.080+.150*z],paja:[.050,.2800,.240,(x,z)=>.085+.10*z],visera:[.052,.2900,.268,(x,z)=>.074+.120*z,.062]}
+function aplasta(tipo,p,v){
+ const [cy,a,b,F,alto=1]=HUECO[tipo],x=p[v*3],y=p[v*3+1]-CARA_Y,z=p[v*3+2],h=y-F(x,z),k=Math.min(1,Math.max(0,(h+.022)/.016))*Math.min(1,Math.max(0,(alto-h)/.018));if(k<=0)return
+ const l=Math.hypot(x/a,(y-cy)/b,(z+.024)/a);if(l<=1)return
+ const s=1+(1/l-1)*k;p[v*3]=x*s;p[v*3+1]=cy+(y-cy)*s+CARA_Y;p[v*3+2]=(z+.024)*s-.024
+}
 export const LARGO={brazo:.192,antebrazo:.145,muslo:.218,pierna:.188,tobillo:.1225,cadera:.528}
-
-// ── Qué zonas se pone cada cual ─────────────────────────────────────────────
 export function zonasDe(l){
  const p=['cuerpo'],r=[],q=[],arriba=l.arriba?.tipo,abajo=l.abajo?.tipo,pies=l.pies?.tipo||'descalzo',e=l.pelo?.estilo
  if(!arriba||['tirantes','vestido','entero'].includes(arriba))p.push('tronco')
- if(arriba==='entero'||abajo==='braga')p.push('cadera')
+ if(arriba==='entero'||abajo==='braga'){p.push('cadera');if(pies!=='bambas')p.push('ingle')}
  p.push(pies==='bambas'?'canillas':'piernas')
- if(!e||e==='canas'||e==='calvo')p.push('calva')
+ if(!e||['canas','calvo','melena'].includes(e))p.push('calva');if(arriba==='camisa')p.push('escote')
  if(arriba)r.push(arriba);if(abajo&&!['vestido','entero'].includes(arriba))r.push(abajo);if(pies!=='descalzo')r.push(pies)
  if(l.cabeza?.tipo)r.push(l.cabeza.tipo);if(l.gafas)r.push(l.gafas);for(const c of l.mas||[])r.push(c.tipo)
  if(e&&e!=='calvo'&&e!=='melena'){q.push(e);if(['coleta','monyo','trenzas','monyitos'].includes(e))r.push(e)}
- if(l.barba)q.push('barba');if(l.bigote||l.barba)q.push('bigote')
+ if(l.barba===2)q.push('perilla','perillaM');else if(l.barba)q.push('barba','barbaM');if(l.bigote||l.barba===1)q.push(l.bigote===2?'manillar':'bigote')
  return {piel:p,ropa:r,pelo:q}
+}
+// Con el pelo por encima, las orejas se recogen para no asomar entre los mechones.
+const CUBRE_OREJAS=['melenita','ondas','lisa','greña'],formaDe=l=>CUBRE_OREJAS.includes(l.pelo?.estilo)?{...l.forma,orejas:-.55}:l.forma
+// La barriga empuja a la vez piel, camiseta y delantal, así que nada se atraviesa.
+const empuje=(B,x,y,z,o)=>{const q=(y-.590)/(y<.590?.125:.105),f=Math.max(0,Math.min(1,(z+.06)/.16)),c=Math.max(0,Math.min(1,(.195-Math.abs(x))/.045)),w=B*Math.exp(-q*q)*f*f*(3-2*f)*c*c*(3-2*c),l=Math.hypot(x*1.1,.10+Math.max(0,z));o[0]=x+w*x*1.1/l;o[1]=y-w*.10;o[2]=z+w*(.10+Math.max(0,z))/l;return o}
+const e0=[0,0,0],e1=[0,0,0],e2=[0,0,0]
+function abomba(B,p,n){
+ const [x,y,z]=p,[a,b,c]=n,h=.002,u=Math.abs(b)<.9?[-c,0,a]:[0,c,-b],l=Math.hypot(...u)||1;u[0]/=l;u[1]/=l;u[2]/=l;const v=[b*u[2]-c*u[1],c*u[0]-a*u[2],a*u[1]-b*u[0]]
+ empuje(B,x,y,z,e0);empuje(B,x+u[0]*h,y+u[1]*h,z+u[2]*h,e1);empuje(B,x+v[0]*h,y+v[1]*h,z+v[2]*h,e2)
+ const A=[e1[0]-e0[0],e1[1]-e0[1],e1[2]-e0[2]],Z=[e2[0]-e0[0],e2[1]-e0[1],e2[2]-e0[2]],m=[A[1]*Z[2]-A[2]*Z[1],A[2]*Z[0]-A[0]*Z[2],A[0]*Z[1]-A[1]*Z[0]],k=(Math.hypot(...m)||1)*Math.sign(m[0]*a+m[1]*b+m[2]*c||1)
+ for(let i=0;i<3;i++){p[i]=e0[i];n[i]=m[i]/k}
 }
 // ── Junta las zonas en una sola malla ───────────────────────────────────────
 const armarios=new Map()
@@ -34,14 +55,13 @@ function ranuras(){
  return porVertice
 }
 export function componer(look,reparto=null){
- const zonas=zonasDe(look),M=molde(look.forma),mio=!liso(M),clave=JSON.stringify(zonas)+(reparto?reparto.clave:'')+(mio?M.map(v=>v.toFixed(4)).join():'')
+ const zonas=zonasDe(look),M=molde(formaDe(look)),mio=!liso(M),panza=look.barriga||0,clave=JSON.stringify(zonas)+(reparto?reparto.clave:'')+panza+(mio?M.map(v=>v.toFixed(4)).join():'')
  if(armarios.has(clave))return armarios.get(clave)
- const d=datosGente(),R=ranuras(),tapa=zonas.ropa.find(z=>TAPAN.includes(z)),partes=[]
+ const d=datosGente(),R=ranuras(),tapa=zonas.ropa.find(z=>TAPAN.includes(z)),aprieta=tapa||zonas.ropa.find(z=>z==='visera'),partes=[]
  let nv=0
  for(const n of ['piel','ropa','pelo']){
   const g=d.mallas[n],I=g.index.array,P=g.attributes.position.array,z=g.userData.zonas
-  // Bajo una gorra no hay pelo que valga: se quita lo que asomaría por la copa.
-  const asoma=tapa?a=>P[a*3+1]-CARA_Y>(tapa==='pescador'?.085:tapa==='paja'?.150+.10*P[a*3+2]:.075+.10*P[a*3+2]):null
+  const asoma=tapa?a=>TAPADO[tapa](P[a*3],P[a*3+1]-CARA_Y,P[a*3+2]):null
   for(const zona of zonas[n]){
    const fuera=n==='pelo'||['coleta','monyo'].includes(zona)?asoma:null
    if(!z[zona])throw Error('Zona '+n+'/'+zona)
@@ -53,15 +73,17 @@ export function componer(look,reparto=null){
  const p=new Float32Array(nv*3),nn=new Int8Array(nv*4),da=new Float32Array(nv*3),b=new Uint8Array(nv*4),w=new Uint8Array(nv*4),fi=new Uint8Array(nv*4),ex=new Int8Array(nv*4)
  const suma=new Map(),dp=[0,0,0],dn=[0,0,0]
  for(const {n,zona,g,mapa} of partes){
-  const A=g.attributes,{t,c}=R[n],pelo=n==='pelo',des=COMPLEMENTOS.includes(zona)?5:0,carnal=['cuerpo','calva'].includes(zona),cede=mio&&(carnal||['barba','bigote','perilla','gafas','gafasol'].includes(zona))
+  const A=g.attributes,{t,c}=R[n],pelo=n==='pelo',des=COMPLEMENTOS.includes(zona)?5:0,carnal=['cuerpo','calva'].includes(zona),cede=mio&&(carnal||PELOS_CARA.includes(zona)||['gafas','gafasol'].includes(zona))
   for(const [a,v] of mapa){
    for(let e=0;e<3;e++){p[v*3+e]=A.position.array[a*3+e];nn[v*4+e]=Math.round(A.normal.array[a*3+e]*127);da[v*3+e]=A.dato.array[a*3+e]}
    // La cara de cada cual: el sitio original se guarda para el rubor, las pecas y lo pintado.
    if(carnal&&p[v*3+1]>.90){fi[v*4+3]=1;for(let e=0;e<3;e++)da[v*3+e]=p[v*3+e]}
    if(cede&&p[v*3+1]>.90){const N=A.normal.array;moldeaCon(M,p[v*3],p[v*3+1]-CARA_Y,p[v*3+2],N[a*3],N[a*3+1],N[a*3+2],dp,dn);p[v*3]=dp[0];p[v*3+1]=dp[1]+CARA_Y;p[v*3+2]=dp[2];for(let e=0;e<3;e++)nn[v*4+e]=Math.round(dn[e]*127)}
+   if(aprieta&&pelo&&!PELOS_CARA.includes(zona))aplasta(aprieta,p,v)
+   if(panza&&zona!=='cuerpo'&&p[v*3+1]<.84&&p[v*3+1]>.36){const q=[p[v*3],p[v*3+1],p[v*3+2]],m=[A.normal.array[a*3],A.normal.array[a*3+1],A.normal.array[a*3+2]];abomba(panza,q,m);for(let e=0;e<3;e++){p[v*3+e]=q[e];nn[v*4+e]=Math.round(m[e]*127)}}
    suma.clear();for(let e=0;e<4;e++){const x=A.skinWeight.array[a*4+e];if(!x)continue;let h=A.skinIndex.array[a*4+e];if(reparto)h=reparto.a[h];suma.set(h,(suma.get(h)||0)+x)}
    let k=0,tot=0;for(const [h,x] of suma){const y=Math.round(x*255);b[v*4+k]=h;w[v*4+k]=y;tot+=y;k++}w[v*4]+=255-tot
-   fi[v*4]=Math.round(A.sombra.array[a]*63);fi[v*4+1]=pelo?40:n==='piel'?30:t[a];fi[v*4+2]=c[a]>6&&c[a]<9?c[a]+des:c[a]===12?14:c[a]
+   fi[v*4]=Math.round(A.sombra.array[a]*63);fi[v*4+1]=pelo?(zona==='barba'||zona==='perilla'?41:40):n==='piel'?30:t[a];fi[v*4+2]=c[a]>6&&c[a]<9?c[a]+des:c[a]===12?14:c[a]
    if(pelo){for(let e=0;e<3;e++)ex[v*4+e]=Math.round(A.hebra.array[a*3+e]*127);ex[v*4+3]=Math.round(A.color.array[a*3]*127)}
   }
  }
@@ -72,6 +94,8 @@ export function componer(look,reparto=null){
  armarios.set(clave,r);if(armarios.size>90){const [k,v]=armarios.entries().next().value;if(k!==clave&&!v.usos){v.cerca.dispose();v.lejos.dispose();armarios.delete(k)}}
  return r
 }
+// Cómo se pinta el borde del pelo en la piel: corto, recogido o solo alrededor.
+const NACE={revuelto:1,raya:1,tupe:1,rizos:1,afro:1,coleta:2,monyo:2,monyitos:2,trenzas:2,canas:3}
 // ── Paleta y rasgos ─────────────────────────────────────────────────────────
 export function pintar(u,l){
  const P=u.paleta.value,par=(i,c,a=0xffffff,b=a)=>{P[i].set(c?.[0]??a);P[i+1].set(c?.[1]??c?.[0]??b)}
@@ -79,7 +103,7 @@ export function pintar(u,l){
  P[9].set(0x8a4b2c);P[10].set(l.montura??0x2b2f3e);P[11].set(0xfff6e4);par(12,l.mas?.[0]?.colores);P[14].set(l.lente??0x12222e);P[15].set(0xffffff)
  u.dibujo.value.set(l.arriba?.dibujo||0,l.abajo?.dibujo||0,l.cabeza?.dibujo||0,['vestido','tirantes','entero','camisa'].includes(l.arriba?.tipo)?1:0)
  u.pielC.value.set(l.piel);u.irisC.value.set(l.ojos??0x6a3d1e);u.peloC.value.set(l.pelo?.color??0x3a2622)
- const c=l.cara||{};u.molde.value=molde(l.forma);u.mella.value=c.mella||0;u.pecas.value=l.pecas||0;u.edad.value=l.edad||0;u.rapado.value=l.pelo?.estilo&&!['calvo','melenita','ondas','melena'].includes(l.pelo.estilo)?['coleta','monyo','trenzas','monyitos'].includes(l.pelo.estilo)?2:1:0
+ const c=l.cara||{};u.molde.value=molde(formaDe(l));u.mella.value=c.mella||0;u.pecas.value=l.pecas||0;u.edad.value=l.edad||0;u.rapado.value=NACE[l.pelo?.estilo]??0;u.barbaP.value=l.barba||0
  u.ojoAlto.value=c.alto??1;u.cejaG.value=c.ceja??1;u.cejaY.value=c.cejaY??0
 }
 // ── Esqueleto: las articulaciones que ya anima cada módulo, con sus ayudas ──

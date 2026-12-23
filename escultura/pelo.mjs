@@ -90,12 +90,12 @@ function mechon({nor=fuera,camino,ancho,grueso,anillos=16,giro=0,raya=2.5,fase=0
  v.c=v.p.map((_,i)=>i%3?0:color);v.capa=capa;v.zona=zona;todo.push(v);return v
 }
 // Camino de un mechón que nace en el remolino y cae por detrás.
-const caida=({a,b,fin,o=.024,ola=.010,fase=0,fuera:F=.010,sale=0,nace=.14})=>{
+const caida=({a,b,fin,o=.024,ola=.010,fase=0,fuera:F=.010,sale=0,nace=.14,frec=5.2,tramo=.075})=>{
  const p=[]
  for(const q of [nace,.42,.78,1.12,1.42]){const f=mez(a,b,paso(.35,1.75,q));p.push(domo(f,q,o*(.55+.45*paso(.1,.7,q))+.012*camp(q-.7,.5)))}
- const n=max(4,Math.round((-.02-fin)/.075))
+ const n=max(4,Math.round((-.02-fin)/tramo))
  for(let i=1;i<=n;i++){
-  const t=i/n,y=mez(.015,fin,t),w=paso(.05,.6,t),f=b+(ola*sin(5.2*t+fase)*w)/.24,q=lado(f,y),u=[sin(f),0,cos(f)],k=o-.022+F*w*sin(4.1*t+fase*1.7)+sale*t**3
+  const t=i/n,y=mez(.015,fin,t),w=paso(.05,.6,t),f=b+(ola*sin(frec*t+fase)*w)/.24,q=lado(f,y),u=[sin(f),0,cos(f)],k=o-.022+F*w*sin(4.1*t+fase*1.7)+sale*t**3
   p.push([q[0]+u[0]*k,y,q[2]+u[2]*k])
  }
  return p
@@ -137,7 +137,7 @@ zona='melena'
 // Puntas sueltas que se abren y rompen el contorno.
 for(const [a,b,fin,o,w,sale] of [[2.3,2.25,-.37,.036,.0135,.046],[3.6,3.66,-.43,.034,.0140,.038],[4.35,4.38,-.32,.038,.0125,.050],[1.62,1.84,-.35,.034,.0120,.040]])mechon({camino:caida({a,b,fin,o,ola:.022,fase:a*3,fuera:.012,sale}),ancho:w,grueso:.0070,anillos:18,punta:.5,filo:1.3,raiz:.5,peso:pesoAtras,color:.78,raya:.5,capa:3})
 // Casquete: el pelo pegado a la cabeza que cierra todo por debajo, hasta la nuca.
-const pielEn=(f,y)=>{let a=.02,b=.34;for(let i=0;i<22;i++){const m=(a+b)/2;if(craneo(sin(f)*m,y+CABEZA[1],C[2]+cos(f)*m)<0)a=m;else b=m}return (a+b)/2}
+const pielEn=(f,y)=>{let a=.02,b=.34;for(let i=0;i<22;i++){const m=(a+b)/2;if(craneo(sin(f)*m,y,C[2]+cos(f)*m)<0)a=m;else b=m}return (a+b)/2}
 const casquete=()=>{
  const v={p:[],n:[],d:[],g:[],w:[],i:[]},NF=44,NQ=16,NB=8
  const nuca=(f,r,e)=>[sin(f)*(r+e),0,C[2]+cos(f)*(r+e)]

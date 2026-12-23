@@ -38,7 +38,7 @@ function rig(medidas,p){
     const arm=joint(body,s*m.hombroX,m.hombroY+p.hombros,0,'hombro'),elbow=joint(arm,0,-LARGO.brazo*m.brazo,0,'codo'),hand=joint(elbow,0,-LARGO.antebrazo*m.brazo,0,'muñeca')
     return {s,leg,knee,foot,arm,elbow,hand,punta:0,
       // La huella: sitio, rumbo, desvío respecto al paso ideal y el paso de recolocación.
-      x:.098*s,z:0,a:0,dx:0,dz:0,da:0,planta:true,k:-1,T:.3,ox:0,oz:0,oa:0,oh:0,h:0,giro:0,tr:{giro:0,z:0,h:0}}
+      x:.098*s,z:0,a:0,dx:0,dz:0,da:0,planta:true,k:-1,T:.3,ox:0,oz:0,oa:0,oh:0,h:0,giro:0,cede:1,tr:{giro:0,z:0,h:0}}
   })
   return {m,hip,body,neck,head,limbs}
 }
@@ -53,7 +53,7 @@ export function crearExtra(i=0,cocina=false){
   const cuerpo=vestirPersona(root,g,quien,medidas),mesh=cuerpo.malla;mesh.add(hip);mesh.scale.setScalar(tall)
   const L=(LARGO.brazo+LARGO.antebrazo)*m.brazo,La=LARGO.brazo*m.brazo,Lb=LARGO.antebrazo*m.brazo,kL=m.pierna,pecho={...g,medidas:m,grueso:medidas.grueso||1,caraX:medidas.caraX||1,L,malla:mesh}
   const c=crearPartitura(pecho),lleva=n=>(quien.mas||[]).some(o=>o.tipo===n),pies=quien.pies?.tipo||'descalzo',tocado=quien.cabeza?.tipo
-  const director=crearDirector(p,{i:id+(cocina?31:0),nino,ala:!!tocado,mochila:lleva('mochila'),barba:!!quien.barba,gafas:!!quien.gafas,melena:['melenita','ondas','trenzas','monyitos','melena','afro'].includes(quien.pelo?.estilo),sandalia:['sandalias','chanclas'].includes(pies),bolsillos:['bermuda','corto','largo'].includes(quien.abajo?.tipo)})
+  const director=crearDirector(p,{i:id+(cocina?31:0),nino,ala:tocado||'',mochila:lleva('mochila'),barba:!!quien.barba,gafas:!!quien.gafas,melena:['melenita','ondas','trenzas','monyitos','melena','afro'].includes(quien.pelo?.estilo),sandalia:['sandalias','chanclas'].includes(pies),bolsillos:['bermuda','corto','largo'].includes(quien.abajo?.tipo)})
   const andar=crearAndares(),zancada=crearZancada(),semilla=id*2.39996+.35,pase=1/sqrt(tall*kL)
   const cara={reloj:0,t:0,bote:0,saludo:0,salto:0,ducha:0,tiro:0,muelle:0,tobogan:0,choque:0,subida:0,bajada:0,correr:0,baile:0,vuelo:0,nado:0,paso:0,
     accion:'idle',trepa:0,equilibrio:0,quieta:1,foto:0,bebe:0,come:0,gira:0,orienta:0,cabeceo:0,pose:'',mirando:false,contenta:.25+.5*((i*.618)%1)}
@@ -220,10 +220,13 @@ export function crearExtra(i=0,cocina=false){
       const w=suave(M.w)
       if(w>.0005&&agua<.5){
         if(M.k)M.P.addScaledVector(v3.set(s,0,.6),M.k*sin(PI*w))
-        alcanzar(qa,qb,arm.position,M.P,M.polo,La,Lb,1);palma(qh,s,M.F,M.N);qh.premultiply(qR.copy(qa).multiply(qb).invert());muneca(qh)
+        // Brazo corto para tanta cabeza: si no llega, cede como la goma.
+        const cede=1+(M.estira?w*min(M.estira,max(0,arm.position.distanceTo(M.P)/L-.985)):0);if(cede!==f.cede)estirar(f,cede)
+        alcanzar(qa,qb,arm.position,M.P,M.polo,La*cede,Lb*cede,1);palma(qh,s,M.F,M.N);qh.premultiply(qR.copy(qa).multiply(qb).invert());muneca(qh)
         // El hombro llega antes que el codo y el codo antes que la muñeca.
         arm.quaternion.slerp(qa,suave(w*1.10));elbow.quaternion.slerp(qb,suave(w*1.03));hand.quaternion.slerp(qh,suave(w*w))
       }
+      else if(f.cede!==1)estirar(f,1)
       const juega=state.pala
       if(juega){
         const {carga:k,gesto:z,rev}=juega,d=rev?-1:1
@@ -252,6 +255,7 @@ export function crearExtra(i=0,cocina=false){
     if(state.antes)state.antes()
     asienta(listo?1-exp(-dt*14):1);cuerpo.opacidad();listo=true
   }
+  function estirar(f,k){f.cede=k;f.elbow.position.y=-La*k;f.hand.position.y=-Lb*k;const n=f.s<0?'D':'I';cuerpo.H['codo'+n].position.y=-La*k;cuerpo.H['giroA'+n].position.y=-Lb*k}
   // Reparte las articulaciones entre sus ayudas. Quien cambie un brazo después de update, que la llame.
   function asienta(k=0){cuerpo.repartir(agarres,abiertas,k,dedos)}
   // ── Sentarse: los pies buscan el suelo; si no llegan, cuelgan ──

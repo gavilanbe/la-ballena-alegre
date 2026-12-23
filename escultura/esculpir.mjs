@@ -1,7 +1,9 @@
 // node escultura/esculpir.mjs → anahi.bin. Cada pieza se malla en un hilo.
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads'
 import {deflateSync} from 'node:zlib'
-import {writeFileSync} from 'node:fs'
+import {writeFileSync,readFileSync,existsSync} from 'node:fs'
+import {serialize,deserialize} from 'node:v8'
+import {tmpdir} from 'node:os'
 import {cpus} from 'node:os'
 import {fileURLToPath} from 'node:url'
 import {join,dirname} from 'node:path'
@@ -28,8 +30,10 @@ const solo=process.env.SOLO&&new RegExp(process.env.SOLO)
 // Sombra propia: todo lo que se lleva puesto a la vez, y la mata de pelo como un volumen.
 const fuentes=piezas.filter(p=>p.f&&p.sombra!==false&&p.g!=='cristal').map(p=>({f:p.f,c:p.caja,de:p.viste||'paseo'}))
 const lejos=(c,x,y,z)=>Math.max(c[0]-x,x-c[3],c[1]-y,y-c[4],c[2]-z,z-c[5])
+// La sombra del pelo de los vecinos no mancha la oreja.
+const mataGente=(x,y,z)=>Math.max(pelo.bultoAgua(x,y,z)+.010,.080-Math.hypot(Math.abs(x)-.272,y-cuerpo.CABEZA[1]+.050,z+.008))
 const JUNTAS={rayas:['siempre','paseo','rayas'],blusa:['siempre','paseo','blusa'],agua:['siempre','agua'],gorro:['gorro'],gafas:['gafas']}
-const escena=traje=>{const l=fuentes.filter(q=>(JUNTAS[traje]||['siempre',traje]).includes(q.de)),mata=GENTE?traje==='siempre'?pelo.bultoAgua:null:traje==='rayas'||traje==='blusa'?pelo.bulto:traje==='agua'?pelo.bultoAgua:null;return (x,y,z)=>{
+const escena=traje=>{const l=fuentes.filter(q=>(JUNTAS[traje]||['siempre',traje]).includes(q.de)),mata=GENTE?traje==='siempre'?mataGente:null:traje==='rayas'||traje==='blusa'?pelo.bulto:traje==='agua'?pelo.bultoAgua:null;return (x,y,z)=>{
  let d=mata?mata(x,y,z):.3
  for(const {f,c} of l){const e=lejos(c,x,y,z);if(e>=d)continue;const v=f(x,y,z);if(v<d)d=v}
  return d
@@ -47,8 +51,8 @@ async function trabaja(p){
  const lista=[...usados].slice(0,24),nd=p.dato&&p.pd!==0?3:0,k=3+lista.length+nd,A=new Float32Array(n*k)
  for(let i=0;i<n;i++){for(let e=0;e<3;e++)A[i*k+e]=m.n[i*3+e];for(const [b,w] of W[i]){const j=lista.indexOf(b);if(j>=0)A[i*k+3+j]=w}if(nd){const d=p.dato(m.p[i*3],m.p[i*3+1],m.p[i*3+2]);for(let e=0;e<3;e++)A[i*k+3+lista.length+e]=d[e]||0}}
  let I=Uint32Array.from(m.i)
- if(p.error)I=S.simplifyWithAttributes(I,Float32Array.from(m.p),3,A,k,[...Array(3).fill(p.pn??.006),...lista.map(()=>p.pw??.03),...Array(nd).fill(p.pd??.01)],null,0,p.error,['ErrorAbsolute','Prune'])[0]
- let F=null;if(p.lejos)F=S.simplifyWithAttributes(I,Float32Array.from(m.p),3,A,k,[...Array(3).fill(.004),...lista.map(()=>.01),...Array(nd).fill(.004)],null,0,p.lejos,['ErrorAbsolute','Prune'])[0]
+ if(p.error)I=S.simplifyWithAttributes(I,Float32Array.from(m.p),3,A,k,[...Array(3).fill(p.pn??.006),...lista.map(()=>p.pw??.03),...Array(nd).fill(p.pd??.01)],null,0,p.error,['ErrorAbsolute',p.cerrado?'LockBorder':'Prune'])[0]
+ let F=null;if(p.lejos)F=S.simplifyWithAttributes(I,Float32Array.from(m.p),3,A,k,[...Array(3).fill(.004),...lista.map(()=>.01),...Array(nd).fill(.004)],null,0,p.lejos,['ErrorAbsolute',p.cerrado?'LockBorder':'Prune'])[0]
  // Reordena para la caché de la tarjeta y devuelve cada índice a su vértice.
  const [orden]=E.reorderMesh(I,true,true),vuelta=[];orden.forEach((v,a)=>{if(v!==0xffffffff)vuelta[v]=a})
  m={...m,i:Array.from(I,v=>vuelta[v])};
@@ -63,7 +67,7 @@ async function trabaja(p){
    const w=W[a].slice().sort((u,v)=>v[1]-u[1]).slice(0,4),s=w.reduce((t,v)=>t+v[1],0)
    for(let e=0;e<4;e++){o.b.push(w[e]?w[e][0]:0);o.w.push(w[e]?w[e][1]/s:0)}
    if(X){o.c.push(X.c[a*3],0,0);o.d.push(...X.d.slice(a*3,a*3+3));o.g.push(...X.g.slice(a*3,a*3+3))}else{
-   const c=color(x,y,z,q);o.c.push(...(typeof c==='number'?tinte(c):c));const d=p.dato?p.dato(x,y,z):[0,0,0,0];o.d.push(d[0]||0,d[1]||0,d[2]||0)}
+   const c=p.hebra?[p.hebra(x,y,z)[3],0,0]:color(x,y,z,q);if(p.hebra)o.g.push(...p.hebra(x,y,z).slice(0,3));o.c.push(...(typeof c==='number'?tinte(c):c));const d=m.d?m.d.slice(a*3,a*3+3):p.dato?p.dato(x,y,z):[0,0,0,0];o.d.push(d[0]||0,d[1]||0,d[2]||0)}
   }
   o.i.push(r.get(a))
  }
@@ -72,13 +76,18 @@ async function trabaja(p){
  return {...o,antes}
 }
 if(!isMainThread){
- parentPort.on('message',async j=>{try{parentPort.postMessage([j,await trabaja(piezas[j])])}catch(e){parentPort.postMessage([j,null,e.stack])}})
+ parentPort.on('message',async j=>{try{const t=Date.now(),r=await trabaja(piezas[j]);r.ms=Date.now()-t;parentPort.postMessage([j,r])}catch(e){parentPort.postMessage([j,null,e.stack])}})
 }else{
- const t0=Date.now(),cola=piezas.map((_,i)=>i).filter(i=>!solo||solo.test(piezas[i].n)).sort((a,b)=>(piezas[b].costo||1)-(piezas[a].costo||1)),hechas=[]
+ // CAMBIA=regex: solo se rehacen esas piezas; las demás salen de la última pasada (para probar deprisa).
+ const guardado=join(tmpdir(),'esculpir-'+(GENTE?'gente':'anahi')+'.bin'),clave=p=>[p.g,p.zona,p.n].join('|'),previo=process.env.CAMBIA&&existsSync(guardado)?new Map(deserialize(readFileSync(guardado))):null,cambia=previo&&new RegExp(process.env.CAMBIA),sirve=i=>previo?.has(clave(piezas[i]))&&!cambia.test(piezas[i].n)
+ const t0=Date.now(),cola=piezas.map((_,i)=>i).filter(i=>(!solo||solo.test(piezas[i].n))&&!sirve(i)).sort((a,b)=>(piezas[b].costo||1)-(piezas[a].costo||1)),hechas=[]
  await Promise.all(Array.from({length:Math.min(cola.length,Math.max(2,cpus().length-4))},()=>new Promise((ok,mal)=>{
   const w=new Worker(fileURLToPath(import.meta.url)),sig=()=>{const j=cola.shift();if(j===undefined){w.terminate();ok()}else w.postMessage(j)}
   w.on('message',([j,r,e])=>{if(e){console.log('FALLO',piezas[j].n,e);process.exit(1)}hechas[j]=r;sig()});w.on('error',mal);sig()
  })))
+ if(previo)piezas.forEach((p,i)=>{if(!hechas[i]&&sirve(i))hechas[i]=previo.get(clave(p))})
+ if(!solo)writeFileSync(guardado,serialize(piezas.map((p,i)=>[clave(p),hechas[i]])))
+ if(process.env.TIEMPOS)console.log(hechas.map((h,j)=>h&&[h.ms,piezas[j].n]).filter(Boolean).sort((a,b)=>b[0]-a[0]).slice(0,14).map(q=>q[1]+' '+(q[0]/1000).toFixed(1)).join(' · '))
  // Por grupos: cada uno es una malla y un material.
  const grupos={}
  piezas.forEach((p,j)=>{const r=hechas[j];if(!r)return

@@ -13,11 +13,11 @@ const V=()=>new T.Vector3(),v1=V(),v2=V(),v3=V(),v4=V(),q1=new T.Quaternion()
 const CERO=['tx','ty','tz','hx','hy','hz','baja','lado','fondo','cadera','sube','subeD','subeI','talones','salto','vuelta','trota','contenta','bosteza','ceja','cierra','saca','aprieta','hincha','risa','tararea','miraX','miraY','miraW','quietos']
 export function crearPartitura(rig){
  const {limbs,hip,body,neck,head,medidas:m,grueso,caraX,L,malla}=rig
- const mano=()=>({w:0,P:V(),F:V(),N:V(),polo:V(),agarre:0,abre:0,indice:0,pulgar:0,k:0})
+ const mano=()=>({w:0,P:V(),F:V(),N:V(),polo:V(),agarre:0,abre:0,indice:0,pulgar:0,k:0,estira:0})
  const pie=()=>({w:0,x:0,y:0,z:0,gira:0,punta:0,dedos:0})
  const c={manos:[mano(),mano()],pies:[pie(),pie()],suceso:'',peso:1}
  const lado=s=>s<0?0:1
- function limpia(){for(const k of CERO)c[k]=0;c.suceso='';for(const o of c.manos){o.w=0;o.k=0;o.agarre=o.abre=o.indice=o.pulgar=0}for(const o of c.pies)o.w=0}
+ function limpia(){for(const k of CERO)c[k]=0;c.suceso='';for(const o of c.manos){o.w=0;o.k=0;o.estira=0;o.agarre=o.abre=o.indice=o.pulgar=0}for(const o of c.pies)o.w=0}
  limpia()
  // La superficie del cuerpo, con la ropa puesta, a una altura y en un rumbo: se mide una vez.
  const pieles=new Map(),TRONCO=new Set(['pelvis','tórax','H cintura','H caderaD','H caderaI','muslo'])
@@ -32,7 +32,7 @@ export function crearPartitura(rig){
   if(w<=.0005)return;const t=c.manos[lado(s)],k=t.w>0?w/(w+t.w):1
   if(k===1){t.P.copy(P);t.F.copy(F);t.N.copy(N);t.polo.copy(polo)}else{t.P.lerp(P,k);t.F.lerp(F,k);t.N.lerp(N,k);t.polo.lerp(polo,k)}
   for(const n of ['agarre','abre','indice','pulgar'])t[n]=mez(t[n],o[n]||0,k)
-  t.w=min(1,t.w+w);t.k=max(t.k,o.arco||0)
+  t.w=min(1,t.w+w);t.k=max(t.k,o.arco||0);t.estira=max(t.estira,o.estira||0)
  }
  const POLO=[.55,-.75,-.45]
  const arr=(q,s,a)=>q.set(s*a[0],a[1],a[2])
@@ -214,7 +214,11 @@ export const SALUDOS={
  dedos(c,t,w,q){const s=q.s,k=tramo(t,.25,.4,1.4,1.7);c.libre(s,w,[.40,.13,.55],[-.05,.98,.05],[0,.05,1],[.7,-1,0],{agarre:.24+.30*k*sin(t*15),abre:.1});c.hz-=s*.13*w;c.ty-=s*.05*w;c.sube+=.008*w},
  doble(c,t,w,q){const o=t*12.5,f=(t/.42)%1,aire=t<1.6?max(0,sin(PI*lim((f-.28)/.72))):0,ap=f<.28?sin(PI*f/.28):0
   for(const s of q.libres)c.libre(s,w,[.58+.12*sin(o+s),.74,.22],[.15+.42*sin(o+s-.8),.95,0],[0,.1,1],[1,-.3,-.3],{agarre:.02,abre:.5});c.salto+=.055*w*aire;c.baja+=.030*w*ap;c.talones+=.6*w*aire;c.sube+=.02*w},
- sombrero(c,t,w,q){const s=q.s,k=tramo(t,.36,.50,.86,1.1);c.cabeza(s,w,q.ala?[.150,.075,.315]:[.185,.035,.205],[-.50,.78,-.10],[-.2,-.1,-1],[.9,-.6,.25],{agarre:q.ala?.62:.12});c.hx+=.15*k;c.tx+=.07*k;c[s<0?'subeD':'subeI']+=.020*w},
+ // La cabeza baja hacia la mano, pellizca el ala, la levanta un poco y la suelta.
+ sombrero(c,t,w,q){const s=q.s,va=tramo(t,.10,.42,1.22,1.62),toca=tramo(t,.40,.52,1.10,1.24),alza=tramo(t,.52,.70,.92,1.10)
+  if(q.ala==='paja'||q.ala==='pescador')c.cabeza(s,w,[.395,.108,.105],[-.24,.90,-.12],[-.92,-.10,-.38],[1,-.55,-.10],{agarre:.20+.58*toca,pulgar:.25,estira:.34})
+  else c.cabeza(s,w,[.262,.058,.312],[-.42,.80,-.10],[-.80,-.15,-.55],[1,-.62,.05],{agarre:.22+.56*toca,pulgar:.25,estira:.34})
+  c.hx+=(.20*va-.13*alza)*w;c.hz-=s*(.30*va-.12*alza)*w;c.tx+=.09*va*w;c.tz-=s*.05*va*w;c.ty-=s*.10*va*w;c[s<0?'subeD':'subeI']+=.030*w;c.contenta+=.5*va*w},
  cabeza(c,t,w){const k=tramo(t,.10,.30,.45,.85);c.hx+=.18*k-.05*tramo(t,0,.10,.12,.24);c.tx+=.05*k}
 }
 // ── Hablar ──────────────────────────────────────────────────────────────────
