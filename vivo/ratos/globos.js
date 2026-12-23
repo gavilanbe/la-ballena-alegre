@@ -39,9 +39,15 @@ export default {
   M.luego(.5,()=>{if(M.ratos.va===s)M.sonar('risita',{x:s.tr.x,z:s.tr.z,tono:1.12})})},
  tick(dt,M,s){
   s.lanza.x=M.p.x;s.lanza.z=M.p.z;if(!M.K.activo)miCuerpo(dt,M,s);bambolea(dt,M,s);porElAire(dt,M,s)
-  if(s.fin)return (s.fin+=dt)<6.4;if(s.t>95){s.fin=.01;s.b.orden.conduce=null;M.pose(s.b.i,null);M.dice(s.b,'¡Me quedo sin globos!',{dur:1.8});s.vive()}},
- acaba(M,s){s.coge.quitar();s.lanza.quitar();for(const o of [s.balde,s.suyo,s.mio,s.marca,...s.vuelan.map(o=>o.m)])M.quitar(o);if(s.acto||s.mio||s.llevaba)M.cuerpo(null);M.calla(s.b)}
+  if(s.fin)return (s.fin+=dt)<6.4;if(s.t>95){termina(M,s);M.dice(s.b,'¡Me quedo sin globos!',{dur:1.8});s.vive()}},
+ // A quien se tumba en una hamaca o se pone con otra cosa no se le tiran globos: el suyo se le cae de la mano y se acabó.
+ aparte(M,s){
+  if(s.mio){const m=s.mio,{K}=M;s.mio=null;K.scene.attach(m);s.vuelan.push({yo:true,m,t:0,T:.4,x:m.position.x,z:m.position.z,w:2,v:new T.Vector3()})}
+  s.acto=null;s.debe='';if(!s.fin){termina(M,s);M.dice(s.b,M.elige(['¡Así no vale!','¡Eh, que no he acabado!']),{dur:1.8})}},
+ acaba(M,s){s.coge.quitar();s.lanza.quitar();for(const o of [s.suyo,s.mio,s.marca,...s.vuelan.map(o=>o.m)])M.quitar(o);M.seQueda(s.balde,0);if(s.acto||s.mio||s.llevaba)M.cuerpo(null);M.calla(s.b)}
 }
+
+const termina=(M,s)=>{s.fin=.01;s.b.orden.conduce=null;M.pose(s.b.i,null);s.suyo.visible=false}
 
 // ── Quien juega ──
 // Un par de pasitos hasta el cubo, y luego la mano dentro.
@@ -74,7 +80,7 @@ function suelta(M,s,yo){
 function porElAire(dt,M,s){
  const {K}=M,b=s.b;for(const o of [...s.vuelan]){
   o.t+=dt;o.v.y-=G*dt;o.m.position.addScaledVector(o.v,dt);o.m.rotation.x+=o.w*dt;const k=.10*sin(o.t*26),p=o.m.position;o.m.scale.set(1-k,1+k,1-k);let da=null
-  if(o.yo){if(hypot(p.x-b.p.x,p.z-b.p.z)<.40&&p.y<b.p.y+1.32*s.e&&p.y>b.p.y)da='b'}else if(hypot(p.x-K.p.x,p.z-K.p.z)<.40&&p.y<K.p.y+1.30&&!K.modo)da='yo'
+  if(o.yo){if(hypot(p.x-b.p.x,p.z-b.p.z)<.40&&p.y<b.p.y+1.32*s.e&&p.y>b.p.y)da='b'}else if(hypot(p.x-K.p.x,p.z-K.p.z)<.40&&p.y<K.p.y+1.30&&!K.modo&&!K.activo)da='yo'
   if(!da){v1.set(p.x,0,p.z);if(o.t>.10&&M.choca(v1,p.y,.05))da='pared';else if(p.y<M.suelo(p.x,p.z)+.05)da='suelo'}
   // La sombra se cierra donde va a caer: da tiempo a apartarse.
   if(!o.yo){const u=min(1,o.t/o.T),q=.62*(1.5-.5*u)*sv(o.t/.12);s.marca.visible=!da;s.marca.position.set(o.x,M.suelo(o.x,o.z)+.014,o.z);s.marca.scale.set(q*2*u,1,q*2*u)}
@@ -90,7 +96,7 @@ function acierta(M,s){
  const b=s.b,n=++s.dado;M.golpe(.05);if(!M.quieto)M.camaraLenta(.2,.09);M.sonar('chispita',{tono:.9+.14*n});b.pose.humedad=1;M.luego(.2,()=>{b.pose.humedad=undefined});s.vive()
  if(n<3){s.est='mojado';s.te=0;M.dice(b,['','¡¡Aaah!!','¡Está fríaaa!'][n],{dur:1.2});return}
  // A la tercera se rinde y sale con las manos en alto.
- s.fin=.01;b.orden.conduce=null;M.pose(b.i,null);s.suyo.visible=false;M.gesto('yo','viva');M.gesto(b.i,'susto',1.1);M.dice(b,'¡Vale, vale! ¡Me rindo!',{dur:2})
+ termina(M,s);M.gesto('yo','viva');M.gesto(b.i,'susto',1.1);M.dice(b,'¡Vale, vale! ¡Me rindo!',{dur:2})
  const g=atan2(M.p.x-b.p.x,M.p.z-b.p.z),d=max(0,M.dist(b.p)-1.6);M.luego(.7,()=>{if(M.ratos.va!==s)return;M.ir(b.i,b.p.x+sin(g)*d,b.p.z+cos(g)*d,{v:1.7,manosLibres:true,espera:true,al:()=>{b.orden.mira=M.p;M.gesto(b.i,'risa',2.4);M.gesto('yo','risa',2);M.dice(b,M.elige(['¡La próxima gano yo!','¡Empate! Bueno, casi.']),{dur:1.9});if(!s.veces)M.premio(1)}})})}
 
 // ── Quien ataca: siempre detrás del tronco visto desde ti ──

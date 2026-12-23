@@ -43,6 +43,8 @@ export function crearRatos(K,M,{V,ocupado,reserva}){
   if(va){
    // Si empieza algo de más peso, el rato se deshace sin ruido.
    if(M.celebrando||M.nocheEn||ocupado()&&!va.f.discreto)return acaba()
+   // Quien juega se pone con otra cosa (una hamaca, un perro, un recuerdo): el rato se entera.
+   if(!!K.activo!==!!va.aparte){va.aparte=!!K.activo;if(va.aparte)va.f.aparte?.(M,va)}
    va.t+=dt;if(va.f.tick(dt,M,va)===false||va.donde&&M.dist(va.donde)>(va.f.lejos||42))acaba();return}
   if((mira-=dt)>0)return;mira=.45;espera-=.45;const seco=K.enSuelo&&!K.enAgua;if(espera>0&&!busca||!seco&&!K.enAgua||!cabe())return
   // El que se ha pedido desde el cuaderno, primero, y durante un minuto, solo; luego, los que no se han vivido.
@@ -51,6 +53,8 @@ export function crearRatos(K,M,{V,ocupado,reserva}){
   if(espera<=0)espera=3}
  // Lo que alguien se lleva puesto al acabar: sigue ahí mientras se le vea.
  const llevan=[];M.seLoLleva=(b,o)=>llevan.push({b,o});const deja=q=>{M.quitar(q.o);llevan.splice(llevan.indexOf(q),1)}
+ // Lo que se queda tirado: cae al suelo donde esté y ahí sigue mientras alguien lo mire.
+ M.seQueda=(o,alto=.02,suena)=>{const p=o.position,y0=p.y,y1=M.suelo(p.x,p.z)+alto,cae=Math.sqrt(max(0,y0-y1)/4.9);if(cae>.06)M.anima(cae,u=>{p.y=y0+(y1-y0)*u*u},()=>{if(suena)M.sonar(suena,{x:p.x,z:p.z,fuerza:.5})});else p.y=y1;llevan.push({b:{p:{x:p.x,z:p.z}},o})}
  // Al pararse, la cámara se aparta a un lado para que se vea lo que pasa detrás de quien juega.
  const ojo={k:0,t:0,l:1,d:3.4,p:new T.Vector3(),m:new T.Vector3(),q:new T.Quaternion(),a:new T.Matrix4()}
  function encuadra(dt){

@@ -66,18 +66,34 @@ export default {
   const {K}=M,b=s.b,C=s.C,e=s.e,t=s.t;s.tf+=dt;s.H.tick(dt);s.toma.x=s.lleva.x=b.p.x;s.toma.z=s.lleva.z=b.p.z;s.solta.x=K.p.x;s.solta.z=K.p.z;const ra=s.racha=racha(t)
   // Rachas: arena que corre y rayas de viento
   if(s.fase==='lista'||s.fase==='vuela'&&s.t<60){if(ra>.3&&(s.ar=(s.ar||0)-dt)<0){s.ar=.05;const x=s.sitio.x+(random()-.5)*9,z=s.sitio.z+(random()-.2)*7;M.motas({x,y:M.suelo(x,z)+.03,z},{n:2,color:['#ecd6a4','#e2c48a'],vel:.4,sube:.35,cae:.5,roza:.4,dur:.8,tam:.020,suave:.6,alfa:.7,dir:[0,-7]})}if(ra>.5&&!s.sopla){s.sopla=true;M.sonar('racha',{fuerza:.9})}else if(ra<.1)s.sopla=false}
-  if(s.fase==='llega'||s.fase==='pide'){// bajo el brazo
-   const w=b.speed||0;s.bajo=(s.bajo||0)+w*dt*5;M.pose(b.i,{mano:q=>q<0?{k:.95,x:-.19*e,y:.70*e,z:.17*e,rx:-.2,rz:-.3,forma:'barra',fuera:.9}:{k:.9,x:.18*e,y:.84*e,z:.26*e,rx:-.5,forma:'pinza'}});const g=b.yaw;C.g.position.set(b.p.x-cos(g)*.30*e+sin(g)*.06,b.p.y+(.74+.012*sin(s.bajo*2))*e,b.p.z+sin(g)*.30*e+cos(g)*.06);C.g.rotation.set(1.25,g-PI/2,.10,'YXZ');C.g.updateMatrixWorld(true);C.cola(dt,.25,t);C.ata(null)
-   if(s.fase==='pide'&&s.tf>40)return false
+  if(s.fase==='llega'||s.fase==='pide'||s.fase==='marcha'){alBrazo(M,s,dt)
+   if(s.fase==='pide'&&s.tf>40)marcha(M,s,'Bueno, ya probaré luego.')
+   // Se va con ella hasta que nadie mira.
+   if(s.fase==='marcha')return !(M.dist(b.p)>60||s.tf>2&&!M.enPantalla(b.p.x,b.p.z,.8)||s.tf>90)
    if(s.fase==='pide'&&M.dist(b.p)>5&&(s.sig=(s.sig||0)-dt)<0){s.sig=1.4;const h=atan2(b.p.x-K.p.x,b.p.z-K.p.z);M.ir(b.i,K.p.x+sin(h)*2.2,K.p.z+cos(h)*2.2,{v:2.5,manosLibres:true,espera:true})}}
   else if(s.fase==='toma'||s.fase==='lista'){sosten(M,s,dt);M.mano(b.i,1).getWorldPosition(s.pal);C.ata(s.pal,1.3)
    if(s.fase==='lista'){M.pose(b.i,{inclina:-.06,cara:{ceja:.5,contenta:.5},mano:q=>({k:1,x:q*.10*e,y:(.86+.03*sin(t*3+q))*e,z:.30*e,rx:-.5,forma:'pinza'})});b.orden.mira={x:C.g.position.x,y:C.g.position.y,z:C.g.position.z};if(s.tf>5&&!s.dijo){s.dijo=true;M.dice(b,'¡Espera a que sople!',{dur:2})}if(M.dist(s.sitio)>3.2&&s.tf>1)K.frenar()}}
   else if(s.fase==='cae'){caida(M,s,dt)}
   else if(s.fase==='vuela'&&!K.activo){// la lleva su dueño, tan tranquilo
    s.F.ma=.42*sin(t*.55);s.F.me=.92+.16*sin(t*.9);s.F.avanza(dt,t,ra);posa(M,s,dt,b,1);s.interes=null
-   if(s.tf>9&&M.dist(b.p)>24||s.tf>75)return false}},
+   if(s.tf>9&&M.dist(b.p)>24&&!M.enPantalla(C.g.position.x,C.g.position.z,C.g.position.y-M.suelo(b.p.x,b.p.z)))return false
+   if(s.tf>75){s.fase='recoge';s.tf=0;s.L1=s.F.L;M.dice(b,'Por hoy ya está.',{dur:1.8})}}
+  else if(s.fase==='recoge'){// Se la va trayendo, mano sobre mano, y a la bolsa del brazo.
+   const u=min(1,s.tf/2.9),v=sv(u);Object.assign(s.F,{L:mez(s.L1,.62,v),ma:.22*sin(t*1.3)*(1-v),me:mez(.98,.50,v)});s.F.avanza(dt,t,.2);posa(M,s,dt,b,1)
+   const k=1-sv((s.tf-2.7)/.2);M.pose(b.i,{inclina:-.06,nuca:-.20+.16*v,cara:{contenta:.9,ceja:.3},pies:[{z:-.06},{z:.07}],mano:q=>{const w=sin(t*8.5+(q>0?0:PI));return {k:1,x:q*.06*e,y:(.92+.10*w)*e,z:(.31+.07*w*k)*e,rx:-1.0,forma:'pinza',fuera:.8}}});if((s.jala=(s.jala||0)-dt)<0){s.jala=.37;M.sonar('zas',{x:b.p.x,z:b.p.z,fuerza:.22,tono:1.5})}
+   if(u>=1)marcha(M,s)}},
  acaba(M,s){s.H.limpia();for(const e of [s.toma,s.solta,s.lleva])e.quitar();if(s.motor)M.K.soltar();s.C.quita();M.quitar(s.carrete);if(['toma','lista'].includes(s.fase))M.cuerpo(null);M.calla(s.b)}
 }
+// Bajo el brazo, con la cola a rastras. Si venía por el aire, llega hasta ahí sin saltos.
+function alBrazo(M,s,dt){
+ const b=s.b,e=s.e,C=s.C;s.bajo=(s.bajo||0)+(b.speed||0)*dt*5;M.pose(b.i,{mano:q=>q<0?{k:.95,x:-.19*e,y:.70*e,z:.17*e,rx:-.2,rz:-.3,forma:'barra',fuera:.9}:{k:.9,x:.18*e,y:.84*e,z:.26*e,rx:-.5,forma:'pinza'}})
+ const g=b.yaw,o=C.g,u=s.de?sv(s.tf/.55):1;v1.set(b.p.x-cos(g)*.30*e+sin(g)*.06,b.p.y+(.74+.012*sin(s.bajo*2))*e,b.p.z+sin(g)*.30*e+cos(g)*.06);o.rotation.set(1.25,g-PI/2,.10,'YXZ');if(u<1){o.quaternion.slerp(s.de.q,1-u);v1.lerp(s.de.p,1-u)}else s.de=null
+ o.position.copy(v1);o.updateMatrixWorld(true);C.cola(dt,.25,s.t);C.ata(null)}
+// Y se la lleva playa adelante, lejos de quien mira.
+function marcha(M,s,dice){
+ const {K}=M,b=s.b,g0=atan2(b.p.x-K.p.x,b.p.z-K.p.z);s.de=s.fase==='recoge'?{p:s.C.g.position.clone(),q:s.C.g.quaternion.clone()}:null;s.fase='marcha';s.tf=0;s.interes=null;if(dice)M.dice(b,dice,{dur:2});b.orden&&(b.orden.fijo=false)
+ for(const d of [30,22,14])for(const a of [0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1]){const x=b.p.x+sin(g0+a)*d,z=b.p.z+cos(g0+a)*d;if(z<480||z>532||!M.claro(x,z,.6)||!M.recto(b.p.x,b.p.z,x,z))continue;M.ir(b.i,x,z,{v:1.6,manosLibres:true,espera:true});return}
+ s.tf=60}
 // La sujeta en alto, de cara al hilo; con la racha tira y tiembla.
 function sosten(M,s,dt){const K=M.K,C=s.C,g=K.rumbo,ra=s.fase==='lista'?s.racha:0,w=ra*(.020*sin(s.t*31)+.012*sin(s.t*47)),y=1.16+.03*ra;if(!s.H.ocupadas)M.cuerpo({agacha:.03*ra,inclina:-.05-.10*ra+w,cara:{ceja:.4+.4*ra,aprieta:.4*ra,contenta:.6},nuca:-.10,pies:[{z:-.06*ra},{z:.08*ra}],mano:q=>({k:1,x:q*.115+w,y:y-.07,z:.25,rx:-2.1,forma:'pinza',fuera:1,alza:.2})})
  C.g.position.set(K.p.x-sin(g)*.05+cos(g)*w,K.p.y+y+.34+w,K.p.z-cos(g)*.05-sin(g)*w);C.g.rotation.set(-.68-.16*ra+w*2,g,w*1.5,'YXZ');C.g.updateMatrixWorld(true);C.cola(dt,.25+.85*ra,s.t)}

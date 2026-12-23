@@ -55,7 +55,7 @@ export default {
   else if(s.fase==='roe'){G.postura='tumba';C.boca=.25+.35*abs(sin(s.tf*7));C.ladea=.25*sin(s.tf*3.1);C.menea=.4;C.cola=.2;C.parpa=.35;if((s.ro=(s.ro||0)-dt)<0){s.ro=.42;M.sonar('roe',{x:G.p.x,z:G.p.z,fuerza:.6})}if(s.tf>5.5)return false}
   if(s.tiro)lanza(M,s,dt)
   mueve(M,s,dt);const aqui=s.fase==='espera'&&!s.tiro,mio=s.tiro||s.fase==='corre'||s.fase==='trae',S=s.sitio;S.icono=aqui||s.tiro?'palo':'perro';S.prio=aqui||s.tiro?-3:-.4;S.x=aqui?s.p.x:mio?K.p.x:0;S.z=aqui?s.p.z:mio?K.p.z:-999},
- acaba(M,s){if(s.tiro){M.cuerpo(null);s.tiro=null}s.sitio.quitar();const p=s.palo;if(s.enBoca&&s.d.e==='palo'){M.luego(.1,()=>M.quitar(p))}else M.quitar(p);if(s.d.e==='palo'){s.d.va=false;s.d.visto=M.K.t;M.perros.pasa(s.d,s.d.d<2.2?'pide':'vuelve')}}
+ acaba(M,s){if(s.tiro){M.cuerpo(null);s.tiro=null}s.sitio.quitar();M.seQueda(s.palo,.022,'paloSuelo');if(s.d.e==='palo'){s.d.va=false;s.d.visto=M.K.t;M.perros.pasa(s.d,s.d.d<2.2?'pide':'vuelve')}}
 }
 const fase=(s,f)=>{s.fase=f;s.tf=0;s.re=0;if(f==='espera')s.prisa=false}
 function coge(M,s){const {G}=s.d;s.enBoca=true;s.h=0;delete G.C.huele;M.sonar('mordida',{x:G.p.x,z:G.p.z,fuerza:.7});fase(s,'trae')}

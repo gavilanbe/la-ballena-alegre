@@ -75,12 +75,15 @@ export default {
   return null},
  empieza(M,s){…},                      // s es suyo: guarda ahí lo que quieras
  tick(dt,M,s){…; s.vive(); …},         // s.vive() cuando de verdad se ha participado; devolver false lo acaba
+ aparte(M,s){…},                       // opcional: quien juega se ha puesto con otra cosa (una hamaca, un perro)
  acaba(M,s){…},                        // recoger. También se llama si te vas o empieza un plan
  ensayo(M){…}                          // solo para las pruebas: lo que tiene que haber pasado antes (conocer a un perro…)
 }
 ```
 
 Los ratos no se cruzan con nada importante, no se repiten seguidos y salen antes los que aún no se han vivido. Para probar uno: `test.vivo.ratos.pide('chist')`.
+
+**Que nada se esfume al acabar.** Lo que alguien se lleva puesto, `M.seLoLleva(vecino,objeto)`; lo que se queda tirado, `M.seQueda(objeto,altura,sonido)`: cae al suelo y ahí sigue mientras se mire. Y si lo que se lleva es grande, que se vaya andando con ello antes de devolver `false` (`cometa.js`, fase `marcha`).
 
 **Que «Buscar» no falle.** Quien pulsa «Buscar» llega andando hasta el sitio, así que tiene que poder empezar también de cerca:
 
