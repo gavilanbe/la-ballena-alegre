@@ -79,7 +79,7 @@ function pasa(M,dt){
 const suelta=M=>{if(!cartera)return;M.quitar(cartera);posa(M,null);if(pase){pase=null;M.cuerpo(null)}}
 // Con ella al hombro solo se anda repartiendo; si no, la tiene Mireia, si está en su puesto.
 function guardia(M,dt,e,r){
- const b=M.vecino(MIREIA),suya=e.estado<2&&!r.activa&&M.dueno(MIREIA)==='correo'&&b.orden?.espera&&!r.ocupa
+ const b=M.vecino(MIREIA),suya=e.estado<2&&!r.activa&&M.dueno(MIREIA)==='correo'&&(b.orden?.espera||b.orden?.vuelve)&&!r.ocupa
  if(suya)espera(M,dt);else if(!r.activa&&cartera?.parent)suelta(M)}
 const repinta=e=>cartera?.papeles.forEach((m,k)=>{if(m.parent===cartera)m.visible=!(e.datos.d||[]).includes(CARTAS[k].i)})
 function guardarPostal(k){const m=cartera.papeles[k];m.scale.setScalar(1);m.rotation.set(0,PI/2,.05*(k-2));m.position.set(-.214+.009*k,.030+.006*(k%3),.012+.006*(k%2));cartera.add(m);enMano=lee=null}

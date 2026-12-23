@@ -31,7 +31,7 @@ import {crearAgua} from './agua.js'
 import {crearBanos} from './mar/index.js'
 import {crearFerry} from './mar/ferry.js'
 import {crearRecuerdos} from './recuerdos/index.js'
-const {hypot,exp,sin,min,max}=Math
+const {hypot,exp,sin,cos,atan2,min,max}=Math
 const mez=(a,b,f)=>a+(b-a)*f,hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt))
 for(const p of PLANES)if(p.musica)musica(p.id,p.musica)
 // Un fallo en una ficha no puede parar el juego: se avisa por consola y esa cosa se retira.
@@ -163,6 +163,15 @@ export function crearVivo(K){
 
  // ── Cada cual en su puesto ──
  const posa=(r,b)=>{const q=r.plan.puesto;Object.assign(b.orden||(b.orden={i:0,t:0,vel:0,v:1.4}),{ruta:null,rumbo:q.rumbo,espera:true,accion:q.accion||'idle',salta:false})}
+ // Por dónde asoma quien viene de lejos cuando su puesto está a la vista: a unos pasos, fuera de la pantalla y con el camino libre.
+ function asoma(q,b){
+  const a0=atan2(b.p.x-q.x,b.p.z-q.z)
+  for(const d of [12,15,19,24,30])for(const s of [0,.4,-.4,.8,-.8,1.2,-1.2,1.7,-1.7,2.3,-2.3,3.1]){
+   const x=q.x+d*sin(a0+s),z=q.z+d*cos(a0+s)
+   if(M.dist({x,z})>9&&M.claro(x,z,.35)&&M.recto(x,z,q.x,q.z)&&(!M.enPantalla(x,z)||!M.seVe(x,z,1.2)))return [x,z,a0+s+Math.PI]
+  }
+  return null
+ }
  function puestos(yaMismo){
   for(const r of lista){
    const {plan}=r,i=plan.de;if(i==null||!plan.puesto)continue
@@ -178,7 +187,7 @@ export function crearVivo(K){
     // Aparece en su puesto si no se le ve ni a él ni al puesto; si no, va andando.
     const lejos=M.dist(q)>34&&hypot(q.x-K.camera.position.x,q.z-K.camera.position.z)>34
     if(yaMismo||!K.empezada||!M.visto(b)&&(lejos||M.dist(q)>5&&!M.enPantalla(q.x,q.z))){M.plantar(i,q.x,q.z,{rumbo:q.rumbo});posa(r,b)}
-    else M.ir(i,q.x,q.z,{v:1.7,vuelve:true,mira:null,al:b=>posa(r,b)})}
+    else{const c=!M.visto(b)&&asoma(q,b);if(c)M.plantar(i,c[0],c[1],{rumbo:c[2]});M.ir(i,q.x,q.z,{v:1.7,vuelve:true,mira:null,al:b=>posa(r,b)})}}
    else if(!b.orden?.espera&&!b.orden?.ruta)posa(r,b)
   }
  }

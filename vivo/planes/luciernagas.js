@@ -177,7 +177,7 @@ export default {
   if(e.n>=8&&!r.lleno){r.lleno=true;M.dice(14,'¡Ven, que las soltamos!',{tarda:.6})}
   if(K.dia<.4&&!K.ocupada){K.anochecer(true);M.cierraNoche({x:X,z:Z})}},
  fondo(dt,M,e,r){if(!j)return;volar(dt,false);
-  if(e.estado<2&&!r.ocupa&&M.dueno(ADA)==='luciernagas'&&M.vecino(ADA).orden?.espera){laTiene(M,dt);pintarTarro(dt)}else if(j.suya){sueltaAda(M);M.quitar(j.tarro)}
+  const o=M.vecino(ADA).orden;if(e.estado<2&&!r.ocupa&&M.dueno(ADA)==='luciernagas'&&(o?.espera||o?.vuelve)){laTiene(M,dt);pintarTarro(dt)}else if(j.suya){sueltaAda(M);M.quitar(j.tarro)}
   if(j.ballena&&!j.ballena.quita){j.ballena.quita=true;const b=j.ballena;M.luego(.1,()=>{M.quitar(b.halos);M.quitar(b.focos)})}},
  objetivo(M,e){if(e.n>=8)return M.dist({x:X,z:Z})>3?{x:X,z:Z,nombre:'Ada'}:null;const o=cerca();return o&&M.dist(o.p)>14?{x:o.p.x,z:o.p.z,nombre:'Luciérnagas'}:null},
  acabar(M,e,r){r.caza?.quitar();r.caza=null;r.lleno=false;coger(M,false);j.l.forEach(o=>{o.presa=false;o.k=1});j.presas=[];j.alAsustar=null},
