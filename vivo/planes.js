@@ -12,4 +12,5 @@ import naturalista from './planes/naturalista.js'
 import gato from './planes/gato.js'
 import petanca from './planes/petanca.js'
 import pong from './planes/pong.js'
-export const PLANES=[latas,correo,farolillos,luciernagas,rayuela,escondite,castillo,naturalista,hielo,gato,petanca,pong]
+import noche from './planes/noche.js'
+export const PLANES=[latas,correo,farolillos,luciernagas,rayuela,escondite,castillo,naturalista,hielo,gato,petanca,pong,noche]

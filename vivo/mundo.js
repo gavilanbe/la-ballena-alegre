@@ -50,7 +50,10 @@ export function crearMundo(K){
   ir(i,x,z,o={}){const b=K.gente[i];return mandar(b,{ruta:ruta(b.p,[x,z]),...o})},
   mandar:(i,o)=>mandar(K.gente[i],o),
   plantar(i,x,z,o={}){const b=K.gente[i];b.p.set(x,floorAt(x,z),z);b.pending=0;if(o.rumbo!=null){b.yaw=o.rumbo;b.actor.root.rotation.y=o.rumbo}return mandar(b,{ruta:null,...o})},
-  soltar:i=>soltar(K.gente[i],[K.p,K.camera.position]),
+  // Vuelve a su paseo; con `ya`, de golpe (al cargar otra partida).
+  soltar:(i,ya)=>soltar(K.gente[i],ya?[]:[K.p,K.camera.position]),
+  // ¿Cae dentro de lo que se ve en pantalla? (aunque algo lo tape)
+  enPantalla(x,z,alto=.9){punto.set(x,floorAt(x,z)+alto,z).project(K.camera);return punto.z<1&&abs(punto.x)<1.12&&abs(punto.y)<1.2},
   visto:(b,r=46)=>hypot(b.p.x-K.p.x,b.p.z-K.p.z)<r||hypot(b.p.x-K.camera.position.x,b.p.z-K.camera.position.z)<r,
   gesto(i,n,dur){if(!GESTOS[n])return DEBUG&&console.warn('No existe el gesto '+n);const a=i==='yo'?K.player.atril:K.gente[i].actor;a.director.forzar(n,dur)},
   humor(i,o){const a=i==='yo'?K.player.atril:K.gente[i].actor;a.director.animo?.(o)},
@@ -89,7 +92,7 @@ export function crearMundo(K){
   // Un objeto que va por el aire hasta donde esté `meta()` en ese momento.
   vuela(o,meta,{dur=.4,alto=.35,giro=0,al}={}){K.scene.attach(o);const a=o.position.clone(),q=o.quaternion.clone(),b=new T.Vector3();return M.anima(dur,u=>{meta(b);o.position.lerpVectors(a,b,u);o.position.y+=alto*4*u*(1-u);o.quaternion.copy(q).slerp(punto4,u);if(giro)o.rotateY(giro*u)},al)},
   // Papel con luz dentro: material.luz.value va de 0 a 1.
-  papelLuz(){const luz={value:0},m=new T.MeshStandardMaterial({vertexColors:true,roughness:.92,side:T.DoubleSide});m.luz=luz;m.customProgramCacheKey=()=>'papelLuz'
+  papelLuz(){const luz={value:0},m=new T.MeshStandardMaterial({transparent:true,vertexColors:true,roughness:.92,side:T.DoubleSide});m.luz=luz;m.customProgramCacheKey=()=>'papelLuz'
    m.onBeforeCompile=s=>{s.uniforms.luzPapel=luz;s.fragmentShader='uniform float luzPapel;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float borde=abs(dot(normalize(vViewPosition),normalize(vNormal)));totalEmissiveRadiance+=(vColor.rgb*(.62+.75*borde)+vec3(.34,.20,.06)*borde*borde)*luzPapel;}')};return m},
   // Resplandor redondo que solo suma luz: para halos (sprite) y charcos en el suelo.
   halo(color,r=1){const s=new T.Sprite(new T.SpriteMaterial({map:M.brillo,color,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false}));s.scale.setScalar(2*r);return s},
@@ -108,10 +111,12 @@ export function crearMundo(K){
    const o=s.orb,u=1-exp(-k*dt);o.a+=vuelta(ang-o.a)*u;{let d=.9;for(;d<dist+.2;d+=.2){punto.set(a+sin(o.a)*d,0,c+cos(o.a)*d);if(resolve(punto,K.p.y+.5,.36)||floorAt(punto.x,punto.z)>K.p.y+1)break}if(d<dist+.2){dist=max(1,d-.25);alto+=.95*max(0,1.7-dist);if(o.d>dist)o.d+=(dist-o.d)*min(1,dt*14)}}
    o.d+=(dist-o.d)*u;o.y+=(b+alto-o.y)*u;o.f.lerp(punto.set(a,b,c),1-exp(-k*1.5*dt));C.position.set(a+sin(o.a)*o.d,o.y,c+cos(o.a)*o.d);C.lookAt(o.f);M.ojo.copy(C.position);M.foco.copy(o.f);lente(C,fov,u)},
   // Luz de ambiente de lo que brilla cerca: M.alumbra(k de 0 a 1, color, [dirección de la que viene]). Hay que pedirla en cada fotograma.
-  alumbra(k,color,de){const l=K.scene.userData.luzCerca;if(!l)return;M.brilla=max(M.brilla||0,k);if(k>=M.brilla){if(color)l.color.set(color);if(de)l.de.set(...de)}},brilla:0,
+  alumbra(k,color,de,fuerza=2.1){const l=K.scene.userData.luzCerca;if(!l)return;M.brilla=max(M.brilla||0,k);if(k>=M.brilla){l.f=fuerza;if(color)l.color.set(color);if(de)l.de.set(...de)}},brilla:0,
   // De noche cerrada alrededor de {x,z}: vuelve la tarde cuando se marcha de allí.
   cierraNoche(q){M.nocheEn=q?{x:q.x,z:q.z}:null;K.noche(!!q)},nocheEn:null,
   mate,lustre,cristal,Bote,
+  // Lo que se cruza entre la cámara y quien juega se vuelve de humo. `L`: objetos con un `cuerpo` de material propio.
+  transparenta(L,{x,y,z},dt,r=.62){const C=K.camera.position,dx=x-C.x,dy=y-C.y,dz=z-C.z,n=dx*dx+dy*dy+dz*dz;for(const o of L){const q=(o.cuerpo||o).getWorldPosition(punto);q.y-=.35;const u=((q.x-C.x)*dx+(q.y-C.y)*dy+(q.z-C.z)*dz)/n,a=u>.04&&u<.97&&hypot(C.x+dx*u-q.x,C.y+dy*u-q.y,C.z+dz*u-q.z)<r*(.55+.45*u)?.20:1,m=(o.cuerpo||o).material;m.opacity=o.humo=abs(m.opacity-a)<.01?a:hacia(m.opacity,a,11,dt)}},
   ojo:new T.Vector3(),foco:new T.Vector3(),ojoNuevo:true,
   desdeAqui(){M.zoom=K.camera.fov;M.ojo.copy(K.camera.position);K.camera.getWorldDirection(M.foco).multiplyScalar(3).add(M.ojo);M.ojoNuevo=false},
   // Rumbo de cámara con el camino más despejado entre el ojo y la cara.

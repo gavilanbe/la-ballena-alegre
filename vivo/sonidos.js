@@ -1,6 +1,6 @@
 // Sonidos y musiquillas del camping vivo. Cada uno es una ficha: cuánto dura, a qué volumen
 // y cómo se hace con las herramientas del sintetizador (efectos.js). Añadir uno es añadir una línea.
-const {sin,cos,PI,pow,abs,min,max}=Math,hz=n=>440*2**((n-69)/12)
+const {sin,cos,PI,pow,abs,min,max,exp}=Math,hz=n=>440*2**((n-69)/12)
 const NOTA={C:0,D:2,E:4,F:5,G:7,A:9,B:11},midi=s=>{const m=/^([A-G])([#b]?)(\d)$/.exec(s);return NOTA[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12*(+m[3]+1)}
 
 // ── Instrumentos: (k, segundo, nota midi, duración, volumen, lado) ──
@@ -42,9 +42,34 @@ export function musica(id,{aire='rumba',ritmo=112,acordes,melodia,timbre='guitar
  return 'musica-'+id
 }
 
+// La conga se toca por capas de dos compases que dan la vuelta sin costura: se añade una según crece la fila.
+export const CONGA={ritmo:124,tiempo:60/124,vuelta:480/124,capas:['congaRitmo','congaBajo','congaAire','congaCoro']}
+const B=CONGA.tiempo,enTiempos=(k,quien,frase,v,p=0,t0=0)=>{let b=t0;for(const q of frase.split(',')){const [n,d]=q.trim().split(/\s+/);if(n!=='-')INSTRUMENTOS[quien](k,.004+b*B,midi(n),+d*B,v,p);b+=+d}}
+// Un «¡eh!» de grupo: cinco gargantas con la misma vocal.
+const eh=(k,t,v=1)=>{for(const [f,p,q] of [[185,-.3,1],[233,.25,.9],[294,-.1,.8],[349,.35,.6],[415,-.4,.45]]){const a=f*k.r(.985,1.015),t0=t+k.r(0,.016);for(let h=1;h<8;h++){const F=a*h,g=exp(-(((F-520)/210)**2))+.42*exp(-(((F-1850)/330)**2))+.10/h;if(g>.05)k.tono(t0,F*1.07,F*.93,.19,.26*g*q*v,p,.013,2.3,1,.006,7)}k.aire(t0,1700,1200,.09,.10*q*v,p,1.6,.008,4)}}
+
 // ── Las fichas ──
 const S=(dura,vol,hace)=>({dura,vol,hace})
 export const SONIDOS={
+ // La conga de la última noche, por capas (ver CONGA)
+ congaRitmo:S(CONGA.vuelta+.22,.25,k=>{for(let c=0;c<2;c++){const T=.004+c*4*B
+  for(const [q,v] of [[0,.62],[1,.46],[2,.52],[3,1]])INSTRUMENTOS.cajon(k,T+q*B,0,0,.62*v)
+  for(const [q,f,v] of [[0,205,.34],[.5,262,.20],[1,205,.30],[1.5,262,.22],[2,205,.34],[2.5,262,.28],[2.75,262,.18],[3,176,.62],[3.5,262,.16]]){k.tono(T+q*B,f*1.12,f,.13,.75*v,f>230?.22:-.18,.0016,5.4,3);k.aire(T+q*B,1300,620,.03,.45*v,f>230?.22:-.18,1.2,.0009,6)}
+  for(let i=0;i<8;i++)k.aire(T+i*.5*B,k.r(4300,4900),k.r(3500,3900),i===6?.12:.034,(i===6?.34:i%2?.24:.15),.34,1.5,i===6?.03:.007,3)}}),
+ congaBajo:S(CONGA.vuelta+.30,.22,k=>{[['C',48],['F',41],['G7',43],['C',48]].forEach(([a,n],i)=>{const T=.004+i*2*B,ac=ACORDE[a],par=i%2,ras=(t,v,u)=>ac.forEach((m,j)=>INSTRUMENTOS.ukelele(k,t+(u?ac.length-1-j:j)*.008,m+12,.2,v*.20,-.2))
+  INSTRUMENTOS.bajo(k,T,n,.4,.52);if(par)INSTRUMENTOS.bajo(k,T+B,n,.5,.72);else INSTRUMENTOS.bajo(k,T+1.5*B,n+7,.25,.40)
+  ras(T+.5*B,.7,1);ras(T+B,par?1.25:.6);if(!par)ras(T+1.5*B,.7,1)})}),
+ congaAire:S(CONGA.vuelta+.30,.20,k=>{enTiempos(k,'marimba','G4 .5, C5 .5, E5 .5, C5 .5, F5 .5, A5 .5, G5 1, F5 .5, D5 .5, B4 .5, D5 .5, E5 .5, D5 .5, C5 1',.62,.12);enTiempos(k,'acordeon','G4 .5, C5 .5, E5 .5, C5 .5, F5 .5, A5 .5, G5 .9, F5 .5, D5 .5, B4 .5, D5 .5, E5 .5, D5 .5, C5 .8',.40,-.10)}),
+ congaAire2:S(CONGA.vuelta+.30,.20,k=>{enTiempos(k,'marimba','E5 .5, E5 .5, G5 .5, E5 .5, F5 .5, C5 .5, A5 1, G5 .5, F5 .5, D5 .5, F5 .5, E5 .5, G5 .5, C5 1',.62,.12);enTiempos(k,'acordeon','E5 .5, E5 .5, G5 .5, E5 .5, F5 .5, C5 .5, A5 .9, G5 .5, F5 .5, D5 .5, F5 .5, E5 .5, G5 .5, C5 .8',.40,-.10)}),
+ congaCoro:S(CONGA.vuelta+.30,.20,k=>{for(let c=0;c<2;c++){const T=.004+c*4*B;for(const q of [0,1,2])INSTRUMENTOS.palmada(k,T+q*B,0,0,.42,q%2?.3:-.3);eh(k,T+3*B)}}),
+ maraca:S(.10,.10,k=>{k.aire(.001,k.r(4300,4900),3500,.045,.8,0,1.4,.008,3);k.aire(.03,3700,3000,.03,.3,0,1.4,.006,4)}),
+ // La megafonía: alguien habla muy lejos del micro.
+ megavoz:S(1.05,.17,k=>{let t=.01;for(let i=0;i<5;i++){const d=k.r(.11,.20),f=k.r(205,250)*(i===4?.86:1),q=k.r(.75,1.25);for(let h=1;h<9;h++){const F=f*h,g=exp(-(((F-640*q)/230)**2))+.6*exp(-(((F-1250*q)/260)**2));if(g>.06)k.tono(t,F*.95,F*1.03,d,.34*g,0,.02,1.2,1,.012,9)}k.aire(t,1500,1100,d,.09,0,2.2,.01,2);t+=d+k.r(.015,.05)}}),
+ micro:S(.30,.16,k=>{k.pestillo(0,.5);k.golpe(.012,190,.7,0,.7);k.aire(.01,900,420,.09,.5,0,1.1,.003,4)}),
+ tropel:S(2.7,.20,k=>{for(let i=0;i<44;i++){const t=.02+i*.055+k.r(-.02,.02),v=sin(PI*min(1,(i+2)/46));k.golpe(t,k.r(95,150),.42*v,k.r(-.5,.5),.7);k.aire(t,k.r(800,1300),500,.035,.30*v,k.r(-.5,.5),1.1,.002,5)}}),
+ pitido:S(.12,.09,k=>{k.tono(.001,1568,1568,.09,.7,0,.003,2.6);k.tono(.001,3136,3136,.05,.12,0,.003,4)}),
+ flash:S(.75,.20,k=>{k.pestillo(0,.9);k.golpe(.004,300,.5,0,.6);k.aire(.0,5200,2400,.10,.55,0,.9,.001,5);k.tono(.05,2400,5200,.62,.05,0,.2,1.2,1)}),
+ pasaPagina:S(.72,.17,k=>{k.papel(.002,.34,.9);k.aire(.0,420,2300,.30,.62,-.3,.8,.12,2.2);k.aire(.24,1500,480,.26,.5,.3,.9,.03,3);k.papel(.36,.18,.5)}),
  // La petanca: acero, arena y madera
  bolaArena:S(.26,.34,k=>{k.tono(.002,168,74,.12,.75,0,.002,6,4);k.aire(.001,900,330,.09,.62,0,1.0,.0014,5);for(let i=0;i<7;i++)k.aire(.012+i*.017+.006*k.r(-1,1),k.r(2600,4600),k.r(1700,2600),.016,.20*(1-i/9),.4*k.r(-1,1),2.2,.001,6)}),
  bolicheArena:S(.16,.20,k=>{k.tono(.001,540,360,.045,.5,0,.001,7,3);k.aire(.001,1500,700,.05,.5,0,1.2,.001,6);for(let i=0;i<3;i++)k.aire(.012+i*.02,k.r(3000,4600),2400,.014,.14,.3*k.r(-1,1),2.4,.001,6)}),

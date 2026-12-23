@@ -12,7 +12,7 @@ export function crearNoche(renderer,scene){
  // `luces` se llama cada vez que se ponen las del día o la tarde, justo después.
  // Una luz de ambiente alrededor de quien juega (farolillos, luciérnagas): color, fuerza y de dónde viene.
  const cerca=scene.userData.luzCerca={k:0,color:new T.Color('#ffd9a0'),de:new T.Vector3(0,1,.4)}
- const cercana=rim=>{const k=cerca.k;if(k>.002){rim.color.lerp(cerca.color,min(1,k*1.5));rim.intensity+=(2.1-rim.intensity)*k;rim.position.lerpVectors(lado,cerca.de,min(1,k*1.5))}else rim.position.copy(lado)}
+ const cercana=rim=>{const k=cerca.k;if(k>.002){rim.color.lerp(cerca.color,min(1,k*1.5));rim.intensity+=((cerca.f||2.1)-rim.intensity)*k;rim.position.lerpVectors(lado,cerca.de,min(1,k*1.5))}else rim.position.copy(lado)}
  return {valor,luces({sun,hemi,rim}){const n=valor.value;renderer.toneMappingExposure=1-n;if(!n)return cercana(rim)
   sun.color.lerp(luna,n);sun.intensity+=(1.28-sun.intensity)*n;hemi.color.lerp(cenit,n);hemi.groundColor.lerp(suelo,n);hemi.intensity+=(1.02-hemi.intensity)*n
   rim.color.lerp(canto,n);rim.intensity+=(.50-rim.intensity)*n;scene.fog.color.lerp(bruma,n);cercana(rim)}}

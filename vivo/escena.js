@@ -20,7 +20,7 @@ export function crearEscena(K,{clase='',salir}){
  const arriba=e=>{if(teclas[e.code]){delete teclas[e.code];acaba();al.levanta?.(e.code)}},fuera=()=>{for(const k in teclas)delete teclas[k];suelta()}
  // Lo que se espera ahora mismo. Si pasa un rato y no se hace nada, sale dibujado; al hacerlo, se va.
  let espera=null,ocio=0
- function ensenaSi(q,dt,tras=1.3){if(q!==espera){espera=q;ocio=0;pista(null)}if(!q)return;if(raton.abajo||Object.keys(teclas).length){ocio=0;return}if((ocio+=dt)>tras)pista(q)}
+ function ensenaSi(q,dt,tras=1.3,op){if(q!==espera){espera=q;ocio=0;pista(null)}if(!q)return;if(raton.abajo||Object.keys(teclas).length){ocio=0;return}if((ocio+=dt)>tras)pista(q,op)}
  return {el,raton,teclas,pista,ensenaSi,get abierta(){return !el.hidden},
   abrir(oyentes={}){al=oyentes;el.hidden=false;document.body.classList.add('enJuego');addEventListener('keyup',arriba);addEventListener('blur',fuera)},
   cerrar(){el.hidden=true;fuera();al={};pista(null);espera=null;ensena.hidden=true;document.body.classList.remove('enJuego');removeEventListener('keyup',arriba);removeEventListener('blur',fuera)},

@@ -38,13 +38,14 @@ export function crearPaginas(K,M,vivo){
    const [a,pieza]=String(cual||'').split('/');if(cual&&(hallazgos.por[a]&&(pieza||cual===a)?a:'planes')!==ver){ver=hallazgos.por[a]?a:'planes';return K.cargarPagina(5,cual)}
    for(const b of document.querySelectorAll('[data-ver]'))b.onclick=()=>{ver=b.dataset.ver;K.audio.fx('tap');K.cargarPagina(5)}
    if(hallazgos.por[ver])return abrirFamilia(hallazgos.por[ver],{ficha,mando,pieza})
-   for(const b of document.querySelectorAll('[data-plan]')){const r=todo[b.dataset.plan];pinta(b.firstChild,arte(r,1));if(r.e.oro){const o=document.createElement('canvas');o.className='oroMini';pinta(o,troquel(estrella,2));b.append(o)}
+   for(const b of document.querySelectorAll('.hojitas [data-plan]')){const r=todo[b.dataset.plan];pinta(b.firstChild,arte(r,1));if(r.e.oro){const o=document.createElement('canvas');o.className='oroMini';pinta(o,troquel(estrella,2));b.append(o)}
     b.onclick=()=>{K.audio.fx('tap');elige(r.plan.id)}}
-   const elige=id=>{elegido=id;const r=todo[id],{plan,e}=r;for(const b of document.querySelectorAll('[data-plan]'))b.setAttribute('aria-pressed',String(b.dataset.plan===id))
+   const elige=id=>{elegido=id;const r=todo[id],{plan,e}=r;for(const b of document.querySelectorAll('.hojitas [data-plan]'))b.setAttribute('aria-pressed',String(b.dataset.plan===id))
     const conoce=e.estado||plan.de==null,puede=vivo.ofrece(r)||r.activa,marca=e.marca!=null&&plan.escribe?plan.escribe(e.marca):r.f?r.tengo()+' de '+r.f.piezas.length:''
-    ficha({arte:'<canvas id="arteFicha"></canvas>',nombre:conoce?plan.titulo:K.nombres[plan.de],lugar:plan.donde,mas:marca?`<p class="marcaPlan">${marca}</p>`:'',
+    const retrato=e.estado===2&&plan.foto?.()
+    ficha({arte:retrato?`<img id="arteFicha" class="fotoFicha apaisada" alt="" src="${retrato}">`:'<canvas id="arteFicha"></canvas>',nombre:conoce?plan.titulo:K.nombres[plan.de],lugar:plan.donde,mas:marca?`<p class="marcaPlan">${marca}</p>`:'',
      botones:r.f?mando('verFamilia',r.f.picto,'Ver'):puede?mando('irPlan',r.activa?'caminar':'buscar',r.activa?'Seguir':e.estado===2?'Repetir':'Ir a ver'):plan.hora==='tarde'&&K.dia<.5&&(!plan.tras||[].concat(plan.tras).every(vivo.cumplido))?mando('esperaTarde','atardecer','Esperar a la tarde'):''})
-    $('ficha').querySelector('.arte').classList.add('fichaHoja');pinta($('arteFicha'),arte(r,2))
+    $('ficha').querySelector('.arte').classList.add('fichaHoja');if(!retrato)pinta($('arteFicha'),arte(r,2))
     if($('verFamilia'))$('verFamilia').onclick=()=>{ver=r.f.id;K.cargarPagina(5)}
     if($('irPlan'))$('irPlan').onclick=()=>vivo.ir(r);if($('esperaTarde'))$('esperaTarde').onclick=()=>{K.anochecer(true);vivo.ir(r)}}
    elige(todo[cual]?cual:(todo[elegido]&&elegido)||(lista.find(r=>r.activa)||lista.find(r=>r.e.estado===0)||lista[0]).plan.id)

@@ -74,8 +74,8 @@
 
 /* Las páginas del panel */
 .deCuaderno{background:#fffaf0 repeating-linear-gradient(0deg,#9fc3de4d 0 1px,#0000 1px 17px)!important;background-image:repeating-linear-gradient(0deg,#9fc3de4d 0 1px,#0000 1px 17px),repeating-linear-gradient(90deg,#9fc3de4d 0 1px,#0000 1px 17px)!important}
-.hojitas{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:19px 17px;padding:14px 12px 20px}
-.hojitas button{position:relative;display:grid;gap:2px;padding:7px 7px 5px;border:0;border-radius:2px;background:#fffdf6;color:#34365a;rotate:var(--g,0deg);box-shadow:0 0 0 1px #34365a1c,0 4px 9px #0a1a2b30;font:400 21px/1.02 Mano,cursive;text-align:center;transition:rotate .14s,translate .14s}
+.hojitas{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:19px 17px;padding:14px 12px 20px;align-items:start}
+.hojitas button{position:relative;display:grid;gap:2px;padding:7px 7px 5px;border:0;border-radius:2px;background:#fffdf6;color:#34365a;rotate:var(--g,0deg);box-shadow:0 0 0 1px #34365a1c,0 4px 9px #0a1a2b30;font:400 20px/1.04 Mano,cursive;text-align:center;text-wrap:balance;min-width:0;white-space:normal;transition:rotate .14s,translate .14s}
 .hojitas button canvas{display:block;width:100%;aspect-ratio:4/3}
 .hojitas button:before{content:'';position:absolute;left:50%;top:-7px;width:44px;height:14px;translate:-50%;rotate:calc(var(--g,0deg)*-1.4);background:#f3e3a5c4}
 .hojitas button[aria-pressed=true]{box-shadow:0 0 0 3.5px var(--azul),0 7px 13px #0a1a2b40;rotate:0deg}
@@ -157,3 +157,24 @@
  .cab:has([data-ver]) .pestanas{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
  .cab:has([data-ver]) .pestanas button{flex:1 0 auto}
 }
+
+/* La megafonía: mayúsculas de cartel y un temblor de lata */
+.dicho.mega p{padding:9px 17px 11px;border-radius:9px;background:#fff6cf;color:#1c4fa0;font:900 20px/1.1 Rotulo,Arial,sans-serif;letter-spacing:.2px;box-shadow:0 0 0 3px #1c4fa0,0 6px 13px #0a1a2b3d;animation:lataVoz .13s infinite alternate}
+.dicho.mega p:after{background:#1c4fa0}.dicho.mega p:before{background:#fff6cf}
+@keyframes lataVoz{to{transform:translate(.8px,-.6px) rotate(.25deg)}}
+.b-quieto .dicho.mega p{animation:none}
+/* Pasar página */
+#pasar{position:fixed;inset:0;z-index:30;overflow:hidden}
+#pasar[hidden]{display:none}
+#pasar>div{position:absolute;inset:-7vh -9vw;display:grid;place-content:center;justify-items:center;gap:2vh;background:#fffaf0 repeating-linear-gradient(0deg,#0000 0 27px,#8fb4d836 27px 28px);box-shadow:0 0 60px #0a1a2b80;color:#2a2d58}
+#pasar>div:before{content:'';position:absolute;inset:0 auto 0 7.5vw;width:26px;background:radial-gradient(circle at 50% 50%,#2a2d5840 0 7px,#0000 7.6px) 0 0/26px 52px repeat-y}
+#pasar canvas{width:min(62vw,430px);aspect-ratio:200/130}
+#pasar b{font:400 min(13vw,74px)/1 Mano,cursive}
+/* La foto del verano */
+#fogonazo{position:fixed;inset:0;z-index:28;background:#fff;pointer-events:none}#fogonazo[hidden]{display:none}
+.copiaGrupo{--a:min(86vw,640px,104vh);position:fixed;z-index:9;left:50%;top:48%;width:var(--a);padding:calc(var(--a)*.030) calc(var(--a)*.030) calc(var(--a)*.018);background:linear-gradient(172deg,#fffefa,#f5f1e4);border-radius:3px;box-shadow:0 18px 42px #0a1a2b80;color:#2f3260;text-align:center;translate:-50% -50%;rotate:-2.2deg;pointer-events:none}
+.copiaGrupo.mal{--a:min(66vw,440px,74vh);rotate:4deg}
+.copiaGrupo div canvas{display:block;width:100%;aspect-ratio:3/2}
+.copiaGrupo b{display:block;height:1.34em;font:400 calc(var(--a)*.080)/1.34 Mano,cursive}
+.copiaGrupo>canvas{position:absolute;right:3.4%;bottom:1.4%;width:12%;rotate:-9deg}
+#ficha .fotoFicha.apaisada{aspect-ratio:3/2.24;height:auto;width:84%;max-width:84%;border-width:8px;border-bottom-width:24px}

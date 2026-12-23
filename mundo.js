@@ -110,6 +110,13 @@ export function* montarMundo(renderer,scene,camera,eco){
  scene.fog=new T.Fog('#c4e6df',68,185);scene.background=col('#9bddeb')
  scene.add(sun,sun.target,hemi,rim)
  const noche=crearNoche(renderer,scene)
+ // Un fogonazo: durante un solo dibujo la luz sale de la cámara y el fondo se pierde en lo oscuro.
+ scene.userData.flash=(ojo,mira,pinta)=>{
+  const f=scene.fog,u=scene.userData.pasos?.uLocalSun,a=[sun.position.clone(),sun.target.position.clone(),sun.color.clone(),sun.intensity,hemi.intensity,hemi.color.clone(),hemi.groundColor.clone(),rim.intensity,renderer.toneMappingExposure,f.color.clone(),f.near,f.far,u?.value]
+  const dx=mira.x-ojo.x,dz=mira.z-ojo.z,d=Math.hypot(dx,dz)||1
+  sun.position.set(ojo.x-dz/d*.34,ojo.y+.46,ojo.z+dx/d*.34);sun.target.position.copy(mira);sun.color.set('#fff3e0');sun.intensity=3.3;hemi.intensity=.95;hemi.color.set('#dfe6ff');hemi.groundColor.set('#b9a08a');rim.intensity=0
+  renderer.toneMappingExposure=.93;f.color.set('#10162f');f.near=d*1.12;f.far=d*4.6;if(u)u.value=0;sun.updateMatrixWorld();sun.target.updateMatrixWorld();renderer.shadowMap.needsUpdate=true
+  try{pinta()}finally{sun.position.copy(a[0]);sun.target.position.copy(a[1]);sun.color.copy(a[2]);sun.intensity=a[3];hemi.intensity=a[4];hemi.color.copy(a[5]);hemi.groundColor.copy(a[6]);rim.intensity=a[7];renderer.toneMappingExposure=a[8];f.color.copy(a[9]);f.near=a[10];f.far=a[11];if(u)u.value=a[12];sun.updateMatrixWorld();sun.target.updateMatrixWorld();renderer.shadowMap.needsUpdate=true}}
  const mat=new T.MeshLambertMaterial(),ao=ambientMap(),pin=laminaPinaza(),arido={value:laminaArido()}
  const textura=scene.userData.granoJulio=trama(),ruido={value:tablaGrano()},sol={value:new T.Vector2()}
  const hora=scene.userData.tardeJulio={value:0}

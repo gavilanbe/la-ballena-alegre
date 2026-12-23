@@ -92,7 +92,7 @@ function mecer(dt,todo){
 function alumbrar(dt){
  const {K,faroles,luz,enciende,y0}=j,noche=suave((K.dia-.25)/.5),D=j.M.dist({x:225.6,z:386},K.camera.position);let suma=0
  faroles.forEach((f,k)=>{const si=f.parent===j.raiz&&(enciende?K.t-enciende>.62+.36*k:j.hechos===6&&!j.apagado)?1:0,antes=luz[k];luz[k]+=(si*noche-luz[k])*(1-exp(-dt*(si?9:4)));if(si&&enciende&&antes<.02&&!f.sono){f.sono=true;j.M.sonar('farol',{tono:2**((GANCHOS[k][2]-76)/12)});f.a.vx+=.8}
-  const l=luz[k]*(1+.05*sin(K.t*7+k*2)*sin(K.t*3.1+k)),pop=f.sono&&enciende?1+.9*exp(-7*max(0,K.t-enciende-.62-.36*k)):1;f.luz.value=l*pop*1.45;f.halo.material.opacity=.62*l*pop;f.halo.visible=l>.01;f.charco.material.opacity=(.30+.26*K.oscuro)*l;f.charco.visible=l>.01;suma+=l/6})
+  const l=luz[k]*(1+.05*sin(K.t*7+k*2)*sin(K.t*3.1+k)),pop=f.sono&&enciende?1+.9*exp(-7*max(0,K.t-enciende-.62-.36*k)):1;f.luz.value=l*pop*1.45;f.halo.material.opacity=.62*l*pop*(f.humo??1);f.halo.visible=l>.01;f.charco.material.opacity=(.30+.26*K.oscuro)*l;f.charco.visible=l>.01;suma+=l/6})
  if(suma>.02&&D<30)j.M.alumbra(.85*suma*(1-suave((D-13)/16)),'#ffb066',[.15,1,.35])
 }
 
@@ -200,7 +200,7 @@ export default {
   d.linea('M150 214L146 222M170 214L175 222',{g:2})},
  musica:{aire:'vals',ritmo:168,acordes:'C G Am F C G C',timbre:'acordeon',melodia:'E5 2, G5 1, D5 2, G4 1, C5 2, E5 1, A4 2, C5 1, G4 1, C5 1, E5 1, D5 2, B4 1, C5 3'},
  preparar(M){j=montar(M);mecer(1/60,true)},
- restaurar(M){j.faroles.forEach(f=>{j.raiz.add(f);f.visible=true;f.cuerpo.scale.setScalar(1)});j.hechos=6;mecer(1/60,true)},
+ restaurar(M){M.farolillos=j.faroles;j.faroles.forEach(f=>{j.raiz.add(f);f.visible=true;f.cuerpo.scale.setScalar(1)});j.hechos=6;mecer(1/60,true)},
  empezar(M,e,r,vuelve){j.r=r;j.hechos=0;r.gancho=M.sitio({x:0,z:-999,r:1.9,prio:-3,altura:2.3,texto:'Colgar el farolillo',icono:'farol',
    permite:()=>r.activa&&e.n<6&&j.r.lleva&&M.dist(M.vecino(22).p)<4.6,usa:()=>{const m=j.motor=crearMotor(M,r);M.K.motor(m,'');m.abrir(e.n)}})
   for(let k=0;k<e.n;k++){const f=j.faroles[k];j.raiz.add(f);f.visible=true;f.cuerpo.scale.setScalar(1)}
