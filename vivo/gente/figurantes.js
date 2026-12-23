@@ -109,7 +109,7 @@ export function figurante(id,semilla=0,puesto='calle'){
  for(const k of ['playa','calle','socorro','gimnasia','tintes'])delete q[k]
  q.edad=f.arrugas||0;q.porte=f.porte;q.mas=ropa.mas||[];q.gafas=ropa.gafas??f.gafas??''
  // El peto es un complemento sobre la camiseta.
- if(q.arriba?.tipo==='peto'){q.mas=[{tipo:'peto'}];q.arriba={...q.arriba,tipo:'camiseta',colores:[H,q.arriba.colores[0]],dibujo:1}}
+ if(q.arriba?.tipo==='peto'){q.mas=[{tipo:'peto'}];q.arriba={...q.arriba,tipo:'camisetaP',colores:[H,q.arriba.colores[0]],dibujo:1}}
  if(t){const [piel,pelo,a,b]=t;q.piel=piel;q.pelo={...f.pelo,color:pelo}
   const tinta=(o,c)=>o&&{...o,colores:c}
   // Una pieza entera o un bañador cambia de color como una sola cosa.

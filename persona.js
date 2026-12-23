@@ -30,6 +30,7 @@ export function zonasDe(l){
  p.push(pies==='bambas'?'canillas':'piernas')
  if(!e||['canas','calvo','melena','rapado'].includes(e))p.push('calva');if(arriba==='camisa')p.push('escote')
  if(arriba)r.push(arriba);if(abajo&&!['vestido','entero'].includes(arriba))r.push(abajo);if(pies!=='descalzo')r.push(pies)
+ if(r.includes('bermuda')&&!l.mas?.some(c=>c.tipo==='peto'))r.push('cordonB')
  if(l.cabeza?.tipo)r.push(l.cabeza.tipo);if(l.gafas)r.push(l.gafas);for(const c of l.mas||[])r.push(c.tipo)
  if(e&&!['calvo','melena','rapado'].includes(e)){q.push(e);if(['coleta','monyo','trenzas','monyitos','coletas'].includes(e))r.push(e)}
  if(l.barba===2)q.push('perilla','perillaM');else if(l.barba)q.push('barba','barbaM');if(l.bigote||l.barba===1)q.push(l.bigote===2?'manillar':'bigote')
@@ -46,6 +47,41 @@ function abomba(B,p,n){
  empuje(B,x,y,z,e0);empuje(B,x+u[0]*h,y+u[1]*h,z+u[2]*h,e1);empuje(B,x+v[0]*h,y+v[1]*h,z+v[2]*h,e2)
  const A=[e1[0]-e0[0],e1[1]-e0[1],e1[2]-e0[2]],Z=[e2[0]-e0[0],e2[1]-e0[1],e2[2]-e0[2]],m=[A[1]*Z[2]-A[2]*Z[1],A[2]*Z[0]-A[0]*Z[2],A[0]*Z[1]-A[1]*Z[0]],k=(Math.hypot(...m)||1)*Math.sign(m[0]*a+m[1]*b+m[2]*c||1)
  for(let i=0;i<3;i++){p[i]=e0[i];n[i]=m[i]/k}
+}
+// ── Lo que abulta la ropa ───────────────────────────────────────────────────
+// Medio ancho y medio fondo de cada prenda por alturas, desde la cadera. Con esto un brazo que
+// cuelga o se balancea rodea la ropa: los dedos no se meten por el bajo de la camiseta.
+const BULTO={
+ cuerpo:[[.30,.140,.105],[.10,.140,.118],[0,.150,.124],[-.10,.150,.095],[-.30,.140,.06]],
+ camiseta:[[.30,.150,.112],[.10,.158,.134],[0,.172,.147],[-.032,.181,.155]],blusa:[[.30,.150,.112],[.10,.162,.138],[0,.180,.155],[-.032,.190,.163]],
+ camisa:[[.30,.158,.120],[.10,.178,.156],[0,.200,.180],[-.056,.214,.200]],tirantes:[[.30,.148,.110],[.10,.156,.132],[0,.170,.145],[-.034,.178,.152]],
+ vestido:[[.30,.148,.110],[.11,.160,.136],[.09,.176,.152],[.04,.176,.152],[-.03,.182,.156],[-.10,.210,.186],[-.195,.242,.216]],entero:[[.30,.146,.110],[-.09,.160,.135]],camisetaP:[[.30,.152,.114],[.10,.156,.134],[-.02,.168,.142]],
+ corto:[[.03,.156,.130],[-.04,.174,.128],[-.143,.204,.110]],bermuda:[[.03,.156,.130],[-.04,.176,.130],[-.214,.204,.112]],largo:[[.03,.156,.130],[-.05,.174,.126],[-.20,.180,.095]],falda:[[.03,.152,.126],[-.04,.170,.146],[-.10,.200,.176],[-.160,.226,.200]],braga:[[.02,.150,.126],[-.09,.158,.120]]}
+const mide=(l,y)=>{const n=l.length;if(y>l[0][0]||y<l[n-1][0])return null;let i=0;while(i<n-2&&y<l[i+1][0])i++;const a=l[i],b=l[i+1],t=(y-a[0])/(b[0]-a[0]);return [a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+export const contorno=(l,{ancho=1,grueso=1,tronco=1}={})=>{const c=[BULTO.cuerpo];for(const n of [l?.arriba?.tipo,l?.arriba?.tipo==='vestido'||l?.arriba?.tipo==='entero'?'':l?.abajo?.tipo])if(BULTO[n])c.push(BULTO[n]);return {c,ancho,grueso,tronco,barriga:l?.barriga||0}}
+const cS=new T.Vector3(),cQ=new T.Quaternion(),cQ2=new T.Quaternion(),cP=[0,1,2,3,4,5].map(()=>new T.Vector3()),cH=new T.Vector3(),cN=new T.Vector3(),cE=new T.Vector3(),HOLGURA=[.030,.027,.019,.017,.036,.033]
+// Gira el brazo lo justo, desde el hombro, para que muñeca, palma y dedos queden por fuera.
+export function apartaBrazo(l,arm,fore,hand,upper,k,cuanto=1){
+ if(cuanto<.01)return
+ const s=l.s,total=.62;let gastado=0
+ for(let v=0;v<4;v++){
+  // De la muñeca a la yema, en los ejes del tronco
+  cS.copy(arm.position);cQ.copy(arm.quaternion);cP[0].copy(fore.position).applyQuaternion(cQ).add(cS);cQ.multiply(fore.quaternion);cP[4].copy(cP[0]);cP[0].add(cE.copy(hand.position).applyQuaternion(cQ));cQ.multiply(hand.quaternion)
+  cP[1].set(0,-.045,0).applyQuaternion(cQ).add(cP[0]);cP[2].set(-s*.022,-.094,.012).applyQuaternion(cQ).add(cP[0]);cP[3].set(-s*.012,-.060,.046).applyQuaternion(cQ).add(cP[0])
+  cP[5].lerpVectors(cP[4],cP[0],.5);let peor=.0006,cual=-1
+  for(let i=0;i<6;i++){
+   cH.copy(cP[i]).applyQuaternion(upper.quaternion).add(upper.position);const y=cH.y>.10?(cH.y-.10)/k.tronco+.10:cH.y;let rx=0,rz=0
+   for(const c of k.c){const m=mide(c,y);if(m){rx=max(rx,m[0]);rz=max(rz,m[1])}}
+   if(!rx)continue;rx=rx*k.ancho+HOLGURA[i];rz=(rz+k.barriga*.8*(cH.z>0?1:0))*k.grueso+HOLGURA[i]
+   const f=hypot(cH.x/rx,cH.z/rz);if(f>=1||f<.35)continue
+   const d=(1/f-1)*hypot(cH.x,cH.z);if(d>peor){peor=d;cual=i;cN.set(cH.x/(rx*rx),0,cH.z/(rz*rz)).normalize()}
+  }
+  if(cual<0)return
+  // Hacia fuera, y del lado del brazo: nunca por dentro del cuerpo
+  if(cN.x*s<.25){cN.x=s*max(.25,cN.x*s);cN.normalize()}
+  cN.applyQuaternion(cQ2.copy(upper.quaternion).invert());cE.copy(cP[cual]).sub(cS);const r=cE.length();cE.cross(cN);const h=cE.length();if(h<1e-5)return
+  const a=min(total-gastado,peor/max(.12,h)*1.02*cuanto);gastado+=a;arm.quaternion.premultiply(cQ2.setFromAxisAngle(cE.multiplyScalar(1/h),a));if(gastado>=total)return
+ }
 }
 // ── Junta las zonas en una sola malla ───────────────────────────────────────
 const armarios=new Map()
@@ -67,7 +103,7 @@ export function componer(look,reparto=null){
   for(const zona of zonas[n]){
    // La cortinilla no asoma por debajo del ala.
    const cortinilla=tapa&&zona==='canas'?a=>P[a*3+2]>-.02&&(abs(P[a*3])<.205||abs(g.attributes.color.array[a*3]-.60)<.006):null
-   const fuera=n==='pelo'||['coleta','monyo','coletas'].includes(zona)?asoma:null
+   const tope=n==='piel'&&['piernas','canillas'].includes(zona)?{bermuda:.372,largo:.215}[zonas.ropa.find(z=>z==='bermuda'||z==='largo')]:0,fuera=tope?a=>P[a*3+1]>tope:n==='pelo'||['coleta','monyo','coletas'].includes(zona)?asoma:null
    if(!z[zona])throw Error('Zona '+n+'/'+zona)
    const cerca=[],lejos=[],mapa=new Map(),q=a=>{let v=mapa.get(a);if(v===undefined){v=nv++;mapa.set(a,v)}return v}
    for(const [k,l] of [[zona,cerca],[zona+'~',lejos]]){if(!z[k])continue;const [o,c]=z[k];for(let i=o;i<o+c;i+=3){const a=I[i],b=I[i+1],e=I[i+2];if(fuera&&fuera(a)&&fuera(b)&&fuera(e)||cortinilla&&cortinilla(a)&&cortinilla(b)&&cortinilla(e))continue;l.push(q(a),q(b),q(e))}}
@@ -169,7 +205,8 @@ export function vestirPersona(padre,j,look,medidas={}){
  malla.boundingSphere=new T.Sphere(V(0,.75,0),1.5)
  const cara=new T.Group();cara.name='Cara';cara.scale.set(...k3);j.head.add(cara)
  let rostro=null,gesto=null,ropa=null,cerca=null
- function poner(l){look=l;if(ropa)ropa.usos--;ropa=componer(l,r);ropa.usos=(ropa.usos||0)+1;pintar(t.u,l);const c=cerca;cerca=null;detalle(c??true)}
+ let bulto=null
+ function poner(l){look=l;bulto=contorno(l,{ancho:m.ancho,grueso,tronco:m.tronco});if(ropa)ropa.usos--;ropa=componer(l,r);ropa.usos=(ropa.usos||0)+1;pintar(t.u,l);const c=cerca;cerca=null;detalle(c??true)}
  function detalle(si){
   if(si===cerca)return;cerca=si;malla.geometry=si?ropa.cerca:ropa.lejos;t.u.pintada.value=si?0:1
   if(si&&!rostro){rostro=crearRostro(cara,datosAnahi(),t.rostro,{...look.cara,nombre:'Rasgos'});rostro.malla.renderOrder=-29;mideLente(rostro.malla,j.head,t.u.uLejos);const g=crearExpresion(cara,rostro);gesto={reset:g.reset,update(dt,e){t.u.sonrojo.value=.8*g.update(dt,e);t.u.carne.value.fromArray(rostro.carne)}}}
@@ -182,6 +219,7 @@ export function vestirPersona(padre,j,look,medidas={}){
   H.cintura.quaternion.copy(q0).slerp(j.body.quaternion,.5);H.cintura.position.copy(j.body.position).multiplyScalar(.5)
   if(!j.neck)H.cuello.quaternion.copy(q0).slerp(j.head.quaternion,.42)
   for(const [i,l] of j.limbs.entries()){
+   if(bulto)apartaBrazo(l,l.arm,l.elbow,l.hand,j.body,bulto,1-lim((agarre[i]||0)*1.4))
    const {s}=l,k=s<0?'D':'I',q=l.arm.quaternion,tw=vuelta(q)
    q2.copy(q).multiply(q1.setFromAxisAngle(Y,-tw*.72));v2.set(0,-1,0).applyQuaternion(q)
    const alza=lim((v2.y+.72)*.62)+.18*lim(v2.x*s),frente=lim(v2.z,-1,1),c=H['clavicula'+k],h=H['hombro'+k]

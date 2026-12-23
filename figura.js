@@ -5,7 +5,7 @@ import * as T from 'three'
 import {datosAnahi} from './figura-datos.js'
 import {telasAnahi} from './figura-tela.js'
 import {crearPeinado} from './peinado.js'
-import {componer,pintar} from './persona.js'
+import {componer,pintar,contorno,apartaBrazo} from './persona.js'
 import {telasPersona} from './persona-tela.js'
 import {mideLente} from './luz-personas.js'
 const {sin,cos,min,max,abs,PI,exp,hypot,atan2}=Math
@@ -76,7 +76,7 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
   m.bind(esqueleto,new T.Matrix4());m.castShadow=m.receiveShadow=n!=='cristal';m.renderOrder=n==='cristal'?2:21;m.boundingSphere=new T.Sphere(new T.Vector3(0,.75,0),1.5);mideLente(m,head,telas.u.lejos);root.add(m);mallas[n]=m
  }
  // Personaje propio: otra malla sobre los mismos huesos. La melena larga es la de Anahí, teñida.
- let propia=null
+ let propia=null,bulto=contorno({arriba:{tipo:'camiseta'},abajo:{tipo:'corto'}})
  function persona(look,talla={ancho:1,grueso:1}){
   const mia=!!look
   if(mia&&!propia){
@@ -97,6 +97,7 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
   telas.u.melena.conTinte.value=mia?1:0
   mallas.piel.visible=mallas.ropa.visible=!mia;mallas.pelo.visible=!mia||look.pelo.estilo==='melena'
   mallas.equipaje.skeleton=mia?propia.esq:esqueleto
+  bulto=mia?contorno(look,talla):suyo(traje)
   return mia?propia:null
  }
  // Datos fijos de cada dedo, en los ejes de la mano.
@@ -110,10 +111,11 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
  const gira=(h,q,o)=>{h.quaternion.copy(q);h.position.copy(o).sub(v2.copy(o).applyQuaternion(q))}
  // Parte de un giro que es vuelta sobre el eje del miembro.
  const vuelta=q=>2*atan2(q.y,q.w),cerca=(a,b)=>a+2*PI*Math.round((b-a)/(2*PI))
+ const suyo=t=>contorno(t==='agua'?{arriba:{tipo:'entero'}}:{arriba:{tipo:t==='blusa'?'blusa':'camiseta'},abajo:{tipo:'corto'}})
  let traje='',primera=true,reloj=0,bota=0,botaV=0,ladeo=0
  function vestir(que){
   if(que===traje)return
-  traje=que;telas.u.banador.value=que==='agua'?1:0
+  traje=que;telas.u.banador.value=que==='agua'?1:0;if(!propia?.malla.visible)bulto=suyo(que)
   for(const [n,[a,b]] of Object.entries(CONJUNTO[que])){const g=mallas[n].geometry,z=g.userData.zonas;g.setDrawRange(z[a][0],z[b][0]+z[b][1]-z[a][0])}
  }
  vestir('rayas')
@@ -157,6 +159,8 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
   const e=state.estira||0;H.pecho.scale.set(1-.42*e,1+e,1-.42*e);H.cintura.scale.set(1-.55*e,1+e*.9,1-.55*e);H.arnes.scale.copy(H.pecho.scale)
   for(const m of manos){
    const {l,s,k}=m,q=l.arm.quaternion,cede=l.cede||1
+   // Con la mano libre, el brazo rodea lo que abulta la ropa
+   if(!state.swim)apartaBrazo(l,l.arm,l.fore,l.wrist,upper,bulto,l.palma.geometry==='libre'?1:0)
    H['codo'+k].position.y=-.192*cede;H['giroA'+k].position.y=H['giroB'+k].position.y=-.145*cede
    // El hombro acompaña la dirección del brazo, no su vuelta.
    const tw=vuelta(q);q1.setFromAxisAngle(v1.set(0,1,0),-tw*.72);q2.copy(q).multiply(q1)

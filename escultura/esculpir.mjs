@@ -49,7 +49,7 @@ async function trabaja(p){
  const n=m.p.length/3,W=[],usados=new Set(),X=m.x
  for(let i=0;i<n;i++){const w=X?X.w[i]:p.pesos(m.p[i*3],m.p[i*3+1],m.p[i*3+2]);W.push(w);for(const [b] of w)usados.add(b)}
  const lista=[...usados].slice(0,24),nd=p.dato&&p.pd!==0?3:0,k=3+lista.length+nd,A=new Float32Array(n*k)
- for(let i=0;i<n;i++){for(let e=0;e<3;e++)A[i*k+e]=m.n[i*3+e];for(const [b,w] of W[i]){const j=lista.indexOf(b);if(j>=0)A[i*k+3+j]=w}if(nd){const d=p.dato(m.p[i*3],m.p[i*3+1],m.p[i*3+2]);for(let e=0;e<3;e++)A[i*k+3+lista.length+e]=d[e]||0}}
+ for(let i=0;i<n;i++){for(let e=0;e<3;e++)A[i*k+e]=m.n[i*3+e];for(const [b,w] of W[i]){const j=lista.indexOf(b);if(j>=0)A[i*k+3+j]=w}if(nd){const d=p.datoMalla?m.d.slice(i*3,i*3+3):p.dato(m.p[i*3],m.p[i*3+1],m.p[i*3+2]);for(let e=0;e<3;e++)A[i*k+3+lista.length+e]=d[e]||0}}
  let I=Uint32Array.from(m.i)
  if(p.error)I=S.simplifyWithAttributes(I,Float32Array.from(m.p),3,A,k,[...Array(3).fill(p.pn??.006),...lista.map(()=>p.pw??.03),...Array(nd).fill(p.pd??.01)],null,0,p.error,['ErrorAbsolute',p.cerrado?'LockBorder':'Prune'])[0]
  let F=null;if(p.lejos)F=S.simplifyWithAttributes(I,Float32Array.from(m.p),3,A,k,[...Array(3).fill(.004),...lista.map(()=>.01),...Array(nd).fill(.004)],null,0,p.lejos,['ErrorAbsolute',p.cerrado?'LockBorder':'Prune'])[0]
@@ -73,6 +73,7 @@ async function trabaja(p){
  }
  if(F)o.f=Array.from(F,a=>r.get(a))
  o.s=p.luz===false?o.p.filter((_,i)=>i%3===0).map(()=>1):sombra(o,escena(GENTE||JUNTAS[p.viste]?p.viste:'rayas'),{largo:p.alcance||.16,fuerza:p.fuerza??1})
+ if(p.iguala)for(let i=0;i<o.s.length;i++){const [k,v]=p.iguala(o.p[i*3],o.p[i*3+1],o.p[i*3+2]);if(k>0)o.s[i]+=(v-o.s[i])*k}
  return {...o,antes}
 }
 if(!isMainThread){

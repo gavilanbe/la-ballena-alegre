@@ -92,15 +92,15 @@ export function crearCreador({scene,camera,renderer,floorAt,audio,quieto,sombras
  let taller=null
  function estudio(){
   if(taller)return taller
-  const s=new T.Scene(),c=new T.OrthographicCamera(-1,1,1,-1,.1,12),p=crearPersonaje(),sol=new T.DirectionalLight('#fff0dd',2.35),filo=new T.DirectionalLight('#ffe3a2',1.9)
-  sol.position.set(-2.4,3.4,4.6);filo.position.set(1.4,3,-4);s.add(sol,filo,new T.HemisphereLight('#fffaff','#ffe3cc',2.05),p.root);p.root.traverse(m=>{m.castShadow=m.receiveShadow=false})
+  const s=new T.Scene(),c=new T.OrthographicCamera(-1,1,1,-1,.1,12),p=crearPersonaje(),sol=new T.DirectionalLight('#fff0dd',2.0),filo=new T.DirectionalLight('#ffe3a2',1.5)
+  sol.position.set(-2.4,3.4,4.6);filo.position.set(1.4,3,-4);s.add(sol,filo,new T.HemisphereLight('#f4f4ff','#e8c8b0',1.25),p.root);p.root.traverse(m=>{m.castShadow=m.receiveShadow=false})
   return taller={s,c,p}
  }
- function retratar(l,[alto,tam],lienzo,{giro=-.42,fondo='#cfe3ee',pose='sonrisa',posar=2,paso=.02,gesto='',cuando=.8}={}){
+ function retratar(l,[alto,tam],lienzo,{giro=-.42,fondo='#cfe3ee',pose='sonrisa',posar=2,paso=.02,gesto='',cuando=.8,mueve}={}){
   const {s,c,p}=estudio(),n=lienzo.width,pr=renderer.getPixelRatio();if(gesto)p.reset();p.sombrero(!!l?.cabeza);p.aspectar(l);p.root.rotation.y=giro
   // Un retrato en movimiento: se le deja empezar el gesto y se dispara en lo mejor.
   if(gesto){p.atril.director.forzar(gesto,6);posar=Math.round(cuando*30);paso=1/30}
-  for(let i=0;i<posar;i++)p.update(1+i*paso,paso,{speed:0,vy:0,grounded:true,portrait:pose,portraitTime:.8,action:'idle',walked:0,focus:true,probador:true,gaze:0})
+  for(let i=0;i<posar;i++)p.update(1+i*paso,paso,{speed:0,vy:0,grounded:true,portrait:pose,portraitTime:.8,action:'idle',walked:0,focus:true,probador:!!gesto,gaze:0,...mueve?.(i,paso)})
   p.root.traverse(m=>{if(m.isMesh&&m.castShadow)m.castShadow=false})
   p.root.getObjectByName('Mochila').visible=false;p.figura.mallas.equipaje.visible=false
   // En los primeros planos manda la cara, no el cuerpo: se gira lo que haga falta para verla como toca y el encuadre va con ella.
@@ -264,6 +264,6 @@ export function crearCreador({scene,camera,renderer,floorAt,audio,quieto,sombras
    if(['ArrowLeft','ArrowRight'].includes(e.code)&&!raiz.contains(document.activeElement)){giro+=e.code==='ArrowLeft'?-.4:.4;return true}
    return false
   },
-  retratar,saltar,elegir,poner,abrirTapa(id){tapa=id;pintarFicha()},revelar,terminar
+  get taller(){return taller},retratar,saltar,elegir,poner,abrirTapa(id){tapa=id;pintarFicha()},revelar,terminar
  }
 }

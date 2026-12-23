@@ -38,21 +38,21 @@ const cab=`uniform vec3 pielC,irisC,peloC,marcaC;uniform vec4 marca;uniform floa
 const rasgos=rasgosFrag.replace(tonoPiel,piel)
  .replace('/*MELLA*/','if(mella!=0.&&vDato.x>.24){float m=abs(C.x-mella*.00825);diffuseColor.rgb=mix(vec3(.16,.018,.018),diffuseColor.rgb,smoothstep(.0068,.0076,m));}')
  .replace('mix(vec3(.050,.016,.012),vec3(.40,.155,.055)','mix(irisC*.14,irisC').replace('vec3(.62,.27,.09)','(irisC*1.5+.03)')
- .replace('mix(vec3(.030,.012,.014),vec3(.105,.044,.040),h)','mix(peloC*.42,peloC*1.05,h)')
+ .replace('mix(vec3(.030,.012,.014),vec3(.105,.044,.040),h)','mix(peloC*.42,peloC*mix(1.05,.60,smoothstep(.05,.35,dot(peloC,vec3(.3,.5,.2)))),.5+.7*(h-.5))')
  .replace('mix(vec3(.72,.150,.105),vec3(.86,.235,.180),','mix(pielC*vec3(.80,.36,.32),pielC*vec3(.95,.52,.46),')
  .replace('vec3(.55,.13,.075)','pielC*vec3(.60,.34,.28)').replace('vec3(.46,.105,.080)','pielC*vec3(.50,.28,.25)')
 const tela=`
  vec3 A=paleta[int(vRanura+.5)],Bb=paleta[int(vRanura+1.5)],L=vLocal;float t=floor(vTipo+.5),px=length(fwidth(vLocal)),cerca=1.-smoothstep(.0004,.0014,px),medio=1.-smoothstep(.0022,.0075,px);
  float altura=0.,rug=.92,metal=0.,pelusa=0.,brilla=0.;vec3 c=A;
  if(t<.5){altura=.00016*cerca*sin((L.x+L.z)*1500.)*sin(L.y*1500.);pelusa=.6;}
- else if(t<2.5||t>8.5&&t<9.5||t>19.5&&t<20.5||t>24.5&&t<25.5){
+ else if(t<2.5||t>8.5&&t<9.5||t>19.5&&t<20.5||t>24.5&&t<25.5||t>27.5){
   // Prendas con dibujo: arriba (1 y 9), abajo (2) y complementos (20).
   float arriba=t<1.5||t>8.5&&t<9.5||t>24.5&&vRanura<2.5?1.:0.,v=vDato.x,m=vDato.y,k=arriba*smoothstep(-.0012,.0012,vDato.z);if(t>24.5)k=0.;
   float d=floor((arriba>.5?dibujo.x:t<2.5||t>24.5?dibujo.y:dibujo.z)+.5),an=atan(L.x,L.z);
   vec2 p=mix(vec2(an*.150,L.y),vec2(.058*atan(L.z,(abs(L.x)-.179)*.79+(L.y-.864)*.613),m),step(.5,k));if(t>1.5&&t<2.5)p=vec2(.092*atan(abs(L.x)-.080,L.z)*sign(L.x),L.y);if(t>19.5&&t<21.)p=vec2(an*.29,L.y);if(t>24.5)p=vec2(an*mix(.215,.150,smoothstep(.32,.60,L.y)),L.y);
-  float w=max(fwidth(p.y),.0004),wx=min(max(fwidth(L.x)+fwidth(L.z),.0004),.02);
+  float w=max(mix(fwidth(L.y),fwidth(m),t<1.5||t>8.5&&t<9.5?step(.5,k):0.),.0004),wx=min(max(fwidth(L.x)+fwidth(L.z),.0004),.02);
   if(d<.5){}
-  else if(d<1.5){float q=mod(p.y+.012,.050);c=mix(A,Bb,franja(q,.012,.033,w));} // rayas
+  else if(d<1.5){float q=mod((t<1.5&&k<.5?min(p.y,.897):p.y)+.012,.050);c=mix(A,Bb,franja(q,.012,.033,w));} // rayas
   else if(d<2.5){float q=L.y-.760;float f=franja(q,-.045,.045,w)+franja(q,-.066,-.057,w)+franja(q,.057,.066,w);if(k>.5)f=franja(m,.055,.075,w);if(arriba<.5)f=franja(abs(vDato.y),-.012,.012,w)*step(.045,vDato.z);c=mix(A,Bb,min(f,1.));} // franja
   else if(d<3.5){vec2 q=abs(fract(p/.030)-.5);float a=smoothstep(.25-wx*16.,.25+wx*16.,q.x),b=smoothstep(.25-w*16.,.25+w*16.,q.y);c=mix(A,Bb,(a+b)*.5);} // vichy
   else if(d<4.5){ // flores
@@ -60,12 +60,14 @@ const tela=`
    float hoj=length(vec2(f.x*.8+f.y*.6,(f.y*.8-f.x*.6)*2.8)-vec2(.10,.0))-.36;c=mix(c,mix(A,vec3(.02,.20,.12),.62),1.-smoothstep(-e,e,hoj));
    float s=1.-smoothstep(-e,e,r-.29*(.70+.30*cos(a*5.)));c=mix(c,Bb,s);c=mix(c,vec3(1.,.62,.10),1.-smoothstep(-e,e,r-.062));}
   else if(d<5.5){vec2 q=p/.040;q.x+=.5*mod(floor(q.y),2.);float e=max(w/.040,.03);c=mix(A,Bb,1.-smoothstep(-e,e,length(fract(q)-.5)-.22));} // lunares
-  else if(d<6.5){float g=length(vec2(p.x,p.y-.72))*34.+1.1*sin(an*3.+p.y*30.)+3.*(ruido(p*26.)-.5);c=mix(A,Bb,smoothstep(-.35,.35,sin(g)));c=mix(c,A*.5+Bb*.5+.10,.30*ruido(p*60.));} // teñida
+  else if(d<6.5){vec2 q=p-vec2(k>.5?0.:.028,k>.5?.055:arriba>.5?.735:.40);float r=length(q),n=ruido(q*34.)-.5,n2=ruido(q*92.+7.)-.5,g=atan(q.y,q.x)*3.+r*74.+2.2*n+.8*n2,o=sin(g);c=mix(A,Bb,smoothstep(-.18-.20*n2,.42+.20*n,o));c=mix(c,mix(A,Bb,.5)*1.04,.42*campanada(o-.12,.30));c*=1.-.05*n2;} // teñida
   else if(d<7.5){float a=franja(abs(fract(p.x/.062)-.5),.0,.17,wx*8.),b=franja(abs(fract(p.y/.062)-.5),.0,.17,w*8.);c=mix(A,Bb,.5*(a+b));float li=max(1.-smoothstep(.02,.02+wx*16.,abs(fract(p.x/.062)-.02)),1.-smoothstep(.02,.02+w*16.,abs(fract(p.y/.062)-.02)));c=mix(c,vec3(.95,.86,.62),.45*li);} // cuadros
   else if(d<8.5){c=A*(.80+.34*ruido(vec2(L.x+L.z,L.y)*210.)*medio+.10);c=mix(c,A*1.5+.03,.35*campanada(L.z-.06,.05)*step(.0,L.z));altura-=.0010*medio*campanada(abs(vDato.y)-.008,.0011);} // vaquero
   else if(d<9.5){c=mix(A,Bb,smoothstep(.62,.88,L.y));} // degradado
   else{c=mix(A,Bb,smoothstep(-w,w,(L.y-.70)+.28*L.x));}
   if(arriba>.5&&t<1.5){altura-=.0011*campanada(vDato.z,.0021)*medio*step(vRanura,2.5);float dob=mix(v+.0150,m-.1060,k);if(vRanura<1.5&&dibujo.w<.5)altura-=medio*.0007*(campanada(dob,.0010)+campanada(dob-.0042,.0010));altura+=.00015*cerca*sin(L.x*1750.+sin(L.y*1750.)*.8)*sin(L.y*1750.);pelusa=1.;}
+  else if(t>27.5){float bd=vDato.y>1.5?abs(vDato.x)-.0142:vDato.x;altura+=.00016*cerca*sin((L.x+L.y*1.6+L.z)*1900.);float hilo=max(campanada(bd+.0046,.00085),vDato.y>1.5?0.:campanada(bd+.0086,.00085)),punto=smoothstep(-.62,-.30,sin(vDato.z*980.));
+   float luzA=dot(A,vec3(.3,.55,.15));altura-=.0010*medio*max(campanada(bd+.0046,.0016),vDato.y>1.5?0.:campanada(bd+.0086,.0016));c=mix(c,luzA>.45?A*.62:mix(A,vec3(1.,.74,.36),.72),hilo*punto*medio*.9);pelusa=.7;}
   else if(t<2.5){altura-=.0012*medio*campanada(L.x,.0014)*step(L.y,.56)*step(.42,L.y)*(1.-dibujo.w*0.);altura+=.00013*cerca*sin((L.x+L.y*1.5+L.z)*1900.);pelusa=.7;}
   else{altura+=.00013*cerca*sin((L.x+L.y*1.4+L.z)*1700.);pelusa=.6;}
  }
@@ -83,7 +85,7 @@ const tela=`
  else if(t>25.5&&t<26.5){vec3 h=L-vec3(0.,${CARA_Y.toFixed(3)},-.024);float g=atan(h.x,h.z)-vDato.x,r=length(h.xz),k=abs(fract(g/1.0472+.5)-.5)*1.0472*r;altura+=medio*(-.0016*campanada(k,.0016)+.0007*campanada(k-.0085,.0011)*smoothstep(-.3,.3,sin(h.y*820.)));
   float o=length(vec2((abs(fract(g/1.0472)-.5))*1.0472*r,(h.y-.232)));c=mix(c,A*.45,(1.-smoothstep(.0042,.0052,o))*step(.12,r));altura+=.0008*medio*campanada(o-.0068,.0018)*step(.12,r)+.00013*cerca*sin((L.x+L.y*1.4+L.z)*1700.);pelusa=.6;}
  else if(t>26.5&&t<27.5){float k=vDato.x*(vDato.y>1.5?0.:1.);if(vDato.y<1.5){float s=fract(k*9.)-.5;altura+=medio*(.0007*campanada(s*.012,.0012)*smoothstep(-.4,.4,sin(atan(L.x,L.z)*170.))-.0006*campanada(s*.012,.0030))*step(.12,k);}altura+=.00013*cerca*sin((L.x+L.y*1.4+L.z)*1700.);pelusa=.6;}
- else if(t>22.5){rug=.08;brilla=1.;c=mix(A,A*2.6+.02,smoothstep(-.05,.05,L.y-${CARA_Y.toFixed(3)}));}
+ else if(t>22.5&&t<27.5){rug=.08;brilla=1.;c=mix(A,A*2.6+.02,smoothstep(-.05,.05,L.y-${CARA_Y.toFixed(3)}));}
  diffuseColor.rgb=c;
 `
 const pelo=`
@@ -94,8 +96,8 @@ const pelo=`
  if(vTipo<40.5&&vDato.x>2.){float a=atan(vLocal.x,vLocal.z+.022);u=0.;id=.5;h1=ruido(vec2(a*30.,largo*5.));h2=ruido(vec2(a*88.,largo*9.));}
  if(vTipo<40.5)hebras=mix(.5,h1*.58+h2*.42,.35+.65*medio);
  float claro=dot(peloC,vec3(.3,.5,.2));vec3 raiz=peloC*mix(.20,.46,smoothstep(.02,.30,claro));
- float mezcla=clamp(capa*.62+.42*(hebras-.5)+.18*smoothstep(.15,.55,largo),0.,1.);diffuseColor.rgb=mix(raiz,peloC*(1.+.35*id*(1.-smoothstep(.1,.5,claro))),mezcla);
- entre=smoothstep(1.02,.60,abs(u));diffuseColor.rgb*=mix(mix(.46,.66,smoothstep(.05,.4,claro)),1.,entre);altura=.0011*medio*(h1*.7+h2*.3);rug=1.;
+ float nace=vTipo<40.5&&vDato.x<2.?smoothstep(.0,.055,largo):1.;float mezcla=clamp(mix(.24,capa,nace)*.62+mix(.30,.42,smoothstep(.45,.10,claro))*(hebras-.5)+.18*smoothstep(.15,.55,largo),0.,1.);diffuseColor.rgb=mix(raiz,peloC*(1.+.35*id*(1.-smoothstep(.1,.5,claro))),mezcla);
+ entre=max(smoothstep(1.02,.60,abs(u)),1.-nace);diffuseColor.rgb*=mix(mix(.46,.66,smoothstep(.05,.4,claro)),1.,entre);altura=.0011*medio*(h1*.7+h2*.3);rug=1.;
 `
 // De lejos no hay malla de rasgos: ojos, cejas y boca van pintados en la piel.
 const pintar=`
@@ -109,7 +111,7 @@ const pintar=`
 const nuca=`
  {vec3 c=vec3(vLocal.x,vLocal.y-${CARA_Y.toFixed(3)},vLocal.z+.022);float a=abs(atan(c.x,c.z));
  if(rapado>.5&&(c.y<.20||rapado>3.5)&&c.y>-.30&&(rapado<2.5||rapado>3.5||a>1.06)){float l=mix(.137,.150,smoothstep(.10,.62,a));l=mix(l,-.026,smoothstep(1.04,1.20,a));l=mix(l,.024,smoothstep(1.33,1.42,a));l=mix(l,-.055,smoothstep(1.66,1.84,a));l=mix(l,-.190,smoothstep(1.82,2.75,a));
-  float h=ruido(vec2(a*74.,c.y*13.))*.62+ruido(vec2(a*190.,c.y*22.))*.38,d=c.y-l,s=smoothstep(-.021,.012,d+(h-.5)*.024);if(rapado>2.5&&rapado<3.5)s*=smoothstep(.150,.085,c.y)*smoothstep(1.06,1.42,a);if(rapado>3.5){float g=atan(c.x,c.z),e=acos(clamp(c.y/length(c),-1.,1.)),m=ruido(vec2(g*sin(e)*62.,e*62.))*.55+ruido(vec2(g*sin(e)*130.+9.,e*130.))*.45;s*=mix(.97,.80+.20*m,1.-smoothstep(.0012,.0045,length(fwidth(vLocal))));}
+  float h=ruido(vec2(a*74.,c.y*13.))*.62+ruido(vec2(a*190.,c.y*22.))*.38,d=c.y-l,s=smoothstep(-.016,.010,d+(h-.5)*mix(.015,.024,step(2.5,rapado)));if(rapado>2.5&&rapado<3.5)s*=smoothstep(.150,.085,c.y)*smoothstep(1.06,1.42,a);if(rapado>3.5){float g=atan(c.x,c.z),e=acos(clamp(c.y/length(c),-1.,1.)),m=ruido(vec2(g*sin(e)*62.,e*62.))*.55+ruido(vec2(g*sin(e)*130.+9.,e*130.))*.45;s*=mix(.97,.80+.20*m,1.-smoothstep(.0012,.0045,length(fwidth(vLocal))));}
   diffuseColor.rgb=mix(diffuseColor.rgb,peloC*mix(.30,.60,smoothstep(.05,.35,dot(peloC,vec3(.3,.5,.2)))),s*s*mix(.45+.45*h,.97,smoothstep(.0,.030,d)));}
  }
 `
@@ -120,7 +122,7 @@ function vistePersona(s,u,suelto){
  if(suelto)for(const k of ['bultoA','bultoB','tronco','troncoV','saco','sacoV','conSaco'])s.uniforms[k]=suelto[k]
  s.vertexShader='uniform float sonrojo;uniform vec2 carne;\n'+(suelto?asienta:'')+vertice+cambia(s.vertexShader,[
   ['#include <begin_vertex>',`#include <begin_vertex>
-   vSombra=ficha.x/63.;vTipo=ficha.y;vRanura=ficha.z;vDato=dato;vLocal=ficha.w>.5?dato:position;vHebra=vec4(0.);
+   vSombra=ficha.x/63.;vTipo=ficha.y;vRanura=ficha.z;vDato=ficha.w>.5?vec3(0.):dato;vLocal=ficha.w>.5?dato:position;vHebra=vec4(0.);
    // La barba se mueve con la quijada, como la piel.
    if(vTipo>29.5&&vTipo<30.5||vTipo>39.5&&position.y>.9&&position.z>.04){${mejilla.replace('ALTO',CARA_Y.toFixed(3))}}`],
   ...(suelto?[['#include <skinning_vertex>',`#include <skinning_vertex>\n if(vTipo>39.5){float suelto=smoothstep(.02,-.12,position.y-${CARA_Y.toFixed(3)})*smoothstep(.05,-.03,position.z);if(suelto>0.)transformed=mix(transformed,asienta(transformed),suelto);}`]]:[]),

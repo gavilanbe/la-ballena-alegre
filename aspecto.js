@@ -14,12 +14,12 @@ export const CABEZA=['','gorra','gorraR','visera','felpa','pescador','paja','flo
 export const DIBUJOS=[0,1,2,3,4,5,6,7,9,10]
 // La cara se hace por partes. Cada opción es una ficha: `c` son los rasgos que dibuja
 // rostro.js y `f` cuánto se deforma la cara esculpida (molde.js). Añadir una es otra línea.
-export const FORMAS=[{},{f:{moflete:.030,barbilla:-.020,mandibula:.03,papada:.006}},{f:{barbilla:.036,mandibula:-.21,moflete:-.016}},{f:{mandibula:.20,barbilla:.018,moflete:-.006,frente:.004}},{f:{mandibula:-.27,barbilla:.018,moflete:.012}},{f:{moflete:.036,mandibula:.15,papada:.022,barbilla:-.004}}]
-export const MIRADAS=[{c:{alto:1.04,pestana:1}},{c:{alto:1.20,pestana:1.3},f:{ojoEsc:.16,ojoY:-.002}},{c:{alto:.90,pestana:.30},f:{ojoEsc:-.17}},{c:{alto:1.02,parpado:.52,pestana:.7},f:{ojoGiro:-.05}},{c:{alto:.84,pestana:1.5},f:{ojoGiro:.24,ojoEsc:.05}},{c:{alto:1.0,pestana:.6},f:{ojoGiro:-.25,ojoX:.004}},{c:{alto:1.22,pestana:.12},f:{ojoEsc:-.03,ojoX:-.015}},{c:{alto:.66,ancho:1.10,pestana:.9},f:{ojoX:.010,ojoGiro:.07}}]
-export const CEJAS=[{c:{ceja:.95}},{c:{ceja:.55,cejaArco:1.5,cejaY:.004}},{c:{ceja:1.7}},{c:{ceja:1.35,cejaArco:.10,cejaGiro:.012,cejaY:-.003}},{c:{ceja:.95,cejaArco:2.2,cejaY:.012}},{c:{ceja:1.1,cejaGiro:-.018,cejaY:.004}},{c:{ceja:2.5,cejaArco:.55,cejaY:.001}},{c:{ceja:.30}}]
-export const NARICES=[{},{f:{nariz:-.42,narizZ:-.011,narizY:.006}},{f:{narizY:.017,narizZ:.012,nariz:-.10,puente:-.005}},{f:{nariz:.85,narizZ:.004,narizY:-.002}},{f:{nariz:.08,narizZ:.031,puente:.021,narizY:-.009}},{f:{nariz:1.45,narizZ:.026,narizY:-.004}}]
-export const BOCAS=[{},{c:{boca:.66,labio:1.1}},{c:{boca:1.36,labio:.9,comisura:.002}},{c:{boca:1.04,labio:2.1}},{c:{boca:.94,labio:.40}},{c:{boca:1.10,labio:.95,comisura:.010}}]
-export const OREJAS=[{},{f:{orejas:.42}},{f:{orejas:.85}}]
+export const FORMAS=[{},{f:{moflete:.016,barbilla:-.008,mandibula:.015}},{f:{barbilla:.014,mandibula:-.085,moflete:-.004}},{f:{mandibula:.075,barbilla:.010,moflete:-.002}},{f:{mandibula:-.120,barbilla:.006,moflete:.008}},{f:{moflete:.020,mandibula:.060,papada:.010}}]
+export const MIRADAS=[{c:{alto:1.04,pestana:1}},{c:{alto:1.20,pestana:1.25},f:{ojoEsc:.11,ojoY:-.001}},{c:{alto:1.14,ancho:.86,pestana:.30}},{c:{alto:1.10,parpado:.30,pestana:.8},f:{ojoGiro:-.03}},{c:{alto:.98,pestana:1.45},f:{ojoGiro:.12,ojoEsc:.03}},{c:{alto:1.10,pestana:.6},f:{ojoGiro:-.13}},{c:{alto:1.26,ancho:.92,pestana:.10},f:{ojoX:-.006}},{c:{alto:.82,ancho:1.05,pestana:.9},f:{ojoX:.004,ojoGiro:.05}}]
+export const CEJAS=[{c:{ceja:.95}},{c:{ceja:.60,cejaArco:1.25,cejaY:.003}},{c:{ceja:1.45}},{c:{ceja:1.20,cejaArco:.45,cejaGiro:.003}},{c:{ceja:.90,cejaArco:1.75,cejaY:.007}},{c:{ceja:1.05,cejaGiro:-.010,cejaY:.003}},{c:{ceja:1.90,cejaArco:.70}},{c:{ceja:.34}}]
+export const NARICES=[{},{f:{nariz:-.30,narizZ:-.006,narizY:.003}},{f:{narizY:.010,narizZ:.007,nariz:-.06,puente:-.003}},{f:{nariz:.45,narizZ:.002,narizY:-.001}},{f:{nariz:.05,narizZ:.012,puente:.008,narizY:-.004}},{f:{nariz:.80,narizZ:.012,narizY:-.002}}]
+export const BOCAS=[{},{c:{boca:.76,labio:1.1}},{c:{boca:1.20,labio:.9,comisura:.001}},{c:{labio:1.45}},{c:{boca:.94,labio:.60}},{c:{boca:1.08,labio:.95,comisura:.0055}}]
+export const OREJAS=[{},{f:{orejas:.22}},{f:{orejas:.45}}]
 export const VOCES=4
 const PARTES={forma:FORMAS,mirada:MIRADAS,cejas:CEJAS,nariz:NARICES,boca:BOCAS,orejas:OREJAS}
 export function rasgosDe(l){
@@ -44,7 +44,7 @@ export function alAzar(azar=Math.random){
 // Lo que el juego se pone encima: bañador al agua, blusa y sombrero del armario.
 export function vestuario(l,{agua=false,blusa=false,sombrero=true}={}){
  const r={...l,...rasgosDe(l),goma:l.arriba.colores.slice().reverse(),mas:[]}
- if(l.arriba.tipo==='peto'){r.arriba={...l.arriba,tipo:'camiseta'};r.mas=[{tipo:'peto'}]}
+ if(l.arriba.tipo==='peto'){r.arriba={...l.arriba,tipo:'camisetaP'};r.mas=[{tipo:'peto'}]}
  if(agua){
   const largo=['blusa','vestido','tirantes'].includes(l.arriba.tipo)
   r.arriba={...l.arriba,tipo:largo?'entero':'tirantes'};r.abajo=largo?null:{tipo:'corto',colores:l.abajo.colores,dibujo:l.abajo.dibujo||4};r.pies=null;r.cabeza=null;r.mas=[];r.gafas='';r.crema=l.crema||0

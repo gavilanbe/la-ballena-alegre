@@ -227,7 +227,7 @@ ${tonoPiel} float t=floor(vTipo+.5);
    vec3 col=mix(iris,blanco,smoothstep(R-w,R+w,r));
    // Sombra del párpado sobre el globo.
    col*=mix(vec3(1.),vec3(.50,.40,.42),smoothstep(.56,1.,v)*.92);
-   diffuseColor.rgb=col;rug=.16;propio=.46;
+   diffuseColor.rgb=col;rug=1.;propio=.46;
    float fig=clamp((vTipo-1.)/.4,0.,1.);
    vec2 b=q0-vec2(-.0112,.0118);float g1=1.-smoothstep(.0078,.0078+w*1.6,length(b*vec2(1.,.90)));
    vec2 c=q0-vec2(.0118,-.0118);float g2=1.-smoothstep(.0036,.0036+w*1.6,length(c));

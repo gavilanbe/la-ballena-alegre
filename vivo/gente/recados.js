@@ -1,3 +1,33 @@
+// ── El paraguas del abuelo ── En seco va de bastón, y con las primeras gotas se abre para los dos, sin prisa ninguna.
+const VEUS={ca:'Veus? I tu te’n reies.',de:'Siehst du? Und du hast gelacht.',es:'¿Ves? Y tú riéndote.'},X1=new T.Vector3(),Y1=new T.Vector3(),Z1=new T.Vector3(),B1=new T.Matrix4()
+function conBaston(o,G){o.par=G.cuelga(o,X.paraguas('#31506f','#f0e4c8'),'raiz');o.pt=1.36*o.actor.altura/1.35;o.abierto=o.quiere=o.aviso=0;o.cierra=0;o.pa=[0,0,0];o.eje=[0,-1,0];o.punta=[-.25,0,.18];o.clava=null;o.vuela=-1;o.medio=.5;o.tp=0;bastonea(o,0,G)}
+function bastonea(o,dt,G){
+ const H=o.actor.altura/1.35,k=o.abierto,P=o.punta,q=o.p,g=o.actor.root.rotation.y,cg=cos(g),sg=sin(g),v=o.vel||0,s=o.pose.pisada,Z=.06+.5*v*o.medio
+ // La punta se queda clavada mientras el cuerpo pasa, y vuela a la vez que el pie contrario.
+ const clava=()=>{o.clava=[q.x+P[0]*cg+P[2]*sg,q.z-P[0]*sg+P[2]*cg];o.vuela=-1;P[1]=0},vuela=()=>{o.vuela=0;o.de=[P[0],P[2]]}
+ o.tp+=dt;if(s){o.medio=max(.34,min(.7,mez(o.medio,o.tp,.5)));o.tp=0}
+ if(k>0){o.clava=null;o.vuela=-1;P[0]=-.25*H;P[1]=0;P[2]=.18}
+ else{
+  if(!o.clava&&o.vuela<0){clava();if(dt)G.suena(o,'paloSuelo',{hasta:7,fuerza:.35,tono:1.25})}
+  if(o.vuela<0){const x=o.clava[0]-q.x,z=o.clava[1]-q.z;P[0]=x*cg-z*sg;P[2]=x*sg+z*cg;const lejos=Math.hypot(P[0]+.25*H,P[2]-.12);if(lejos>.8){P[0]=-.25*H;P[2]=.16;clava()}else if(v>.12?s===-1||P[2]<-.26:lejos>.17)vuela()}
+  else{o.vuela+=dt/(o.medio*.94);const u=sv(o.vuela);P[0]=mez(o.de[0],-.25*H,u);P[2]=mez(o.de[1],v>.12?Z:.16,u);P[1]=.055*sin(PI*min(1,o.vuela));if(o.vuela>=1||s===1&&o.vuela>.5){clava();if(o.d<7)G.suena(o,'paloSuelo',{hasta:7,fuerza:.28,tono:1.2+.1*random()})}}}
+ // Del suelo al cielo por delante, y arriba se abre.
+ const e=sv(k),arriba=sv(k/.64),hx=-.215*H+.25*(P[0]+.25*H),hy=.585*H+.35*P[1],hz=.095+.36*P[2],dx=P[0]-hx,dy=P[1]-hy,dz=P[2]-hz,l=Math.hypot(dx,dy,dz),a=mez(atan2(dy,dz),1.52,arriba),f=o.pose.fase||0
+ o.pa[0]=mez(hx,.13,e);o.pa[1]=mez(hy,.80*H+.010*sin(2*f),e);o.pa[2]=mez(hz,.18,e)+.10*sin(PI*e)
+ Y1.set(mez(dx/l,.07+.03*sin(o.t*1.2),arriba),sin(a),cos(a)).normalize();X1.set(1,0,0).addScaledVector(Y1,-Y1.x).normalize();Z1.crossVectors(X1,Y1);o.par.quaternion.setFromRotationMatrix(B1.makeBasis(X1,Y1,Z1));o.eje[0]=Y1.x;o.eje[1]=Y1.y;o.eje[2]=Y1.z
+ o.par.position.set(o.pa[0],o.pa[1],o.pa[2]);o.par.scale.setScalar(mez(l/.885,o.pt,sv((k-.30)/.70)));const t=sv((k-.52)/.48);o.par.abre(t*(1+.12*sin(PI*t)))}
+// La mano: encima del puño en el bastón, y cerrada alrededor del palo cuando se levanta.
+function llevaBaston(c,o){
+ const e=sv(o.abierto),u=mez(-.045*o.par.scale.x,.07*o.pt,e);Z1.set(0,e,1-e).normalize();X1.set(e-1,0,e);X1.addScaledVector(Z1,-X1.dot(Z1)).normalize();Y1.crossVectors(Z1,X1)
+ const [x,y,z]=o.pa,E=o.eje;c.enRaiz(-1,1,[x+E[0]*u-X1.x*.066-Y1.x*.030,y+E[1]*u-X1.y*.066-Y1.y*.030,z+E[2]*u-X1.z*.066-Y1.z*.030],[X1.x,X1.y,X1.z],[Y1.x,Y1.y,Y1.z],[1,mez(-.25,-.75,e),mez(-.85,-.35,e)],{agarre:mez(.62,.95,e),estira:.14})}
+function cuidaBaston(o,dt,G){
+ const L=G.M.tiempo.llueve,k=o.abierto;if(L>.05){o.aviso+=dt;o.cierra=2.4+2*o.az(5)}else if(L<.02)o.cierra-=dt
+ const quiere=L>.05?(o.aviso>1.5||L>.3?1:o.quiere):o.cierra<0?0:o.quiere;if(quiere!==o.quiere){o.quiere=quiere;o.espera=1.1;o.aviso=0}
+ o.abierto=max(0,min(1,k+(quiere?dt/.80:-dt/.95)))
+ if(k<.55&&o.abierto>=.55)G.suena(o,'aleteo',{hasta:14,tono:.62,fuerza:.7})
+ if(k<1&&o.abierto===1){const p=o.pareja,l=idioma(o.ficha.id);if(o.d<10&&o.seve&&p&&G.M.hablan()<2){G.dice(o,VEUS[l]||VEUS.es,{dur:2.2});G.M.luego(1.5,()=>{if(!p.fuera)G.gesto(p,'risa',1.5)})}}
+ bastonea(o,dt,G)}
+
 // Del cuello a lo más alto del pelo, o del gorro: se mide una vez, al salir de casa.
 const v1=new T.Vector3()
 function cima(o){const {geometry:g,scale}=o.actor.cuerpo.malla,P=g.attributes.position,I=g.index,{start:a,count:n}=g.drawRange;let y=0;for(let j=I?a:0,f=I?min(I.count,a+n):P.count;j<f;j++)y=max(y,P.getY(I?I.getX(j):j));return y*scale.y-o.actor.altura}
@@ -20,6 +50,7 @@ function cima(o){const {geometry:g,scale}=o.actor.cuerpo.malla,P=g.attributes.po
 import * as T from 'three'
 import * as X from './ajuar.js'
 import {palo,agarra} from './oficios/util.js'
+import {idioma} from './holas.js'
 const {sin,cos,PI,max,min,abs,random,atan2}=Math
 const sv=u=>(u=max(0,min(1,u)),u*u*(3-2*u)),mez=(a,b,f)=>a+(b-a)*f,pulso=(u,a,b,c,d)=>sv((u-a)/(b-a))*(1-sv((u-c)/(d-c)))
 const TODOS=['joven','mayor','abuelo'],CRIOS=['nino'],MAYORES=['joven','mayor']
@@ -83,9 +114,15 @@ export const RECADOS=[
   lleva(o,G){G.cuelga(o,X.toallaHombro(o.i+o.k*3),'pecho',(o.k?-1:1)*.145,.385,0);if(o.k){o.cap=G.cuelga(o,X.capazo(o.i),1,0,-.07,0)}},
   hace(c,t,dt,J,o){if(o.k)c.libre(1,.9,[.20,-.95,.04+.06*sin((o.pose.fase||0))],[0,-1,.06],[-1,0,.1],[1,0,-.6],{agarre:.95});c.contenta+=.35},
   tick(o,dt){if(o.k)pendulo(o,o.cap,dt,7.4)}},
- // Los abuelos, del brazo y sin prisa.
- {id:'brazo',peso:1,lugar:'ambos',hora:['dia','tarde'],gente:[['avi','opa'],['avia','oma']],junto:'lado',sep:.50,v:.74,carril:.6,charla:true,apura:1.05,cubierto:true,
-  lleva(){},hace(c,t,dt,J,o){if(o.k)c.libre(-1,1,[.40,-.52,.36],[.50,-.10,.85],[-.2,-1,.1],[1,-.5,-.6],{agarre:.35});else c.libre(1,1,[.12,-.56,.40],[-.75,.05,.62],[-.2,-.9,-.3],[1,-.4,-.7],{agarre:.5});c.tx+=.05;c.contenta+=.3}},
+ // Los abuelos, del brazo y sin prisa. A quien se reía del paraguas en agosto, que llueva se le hace corto.
+ {id:'brazo',peso:1,lugar:'ambos',hora:['dia','tarde'],gente:[['avi','opa'],['avia','oma']],junto:'lado',sep:.50,v:.74,carril:.6,charla:true,apura:.90,cubierto:true,
+  lleva(o,G){if(!o.k)conBaston(o,G);o.pose.ocupada=o.k?[1,0]:[1,1]},
+  hace(c,t,dt,J,o){
+   if(o.k){const G=o.guia,k=sv(G?.abierto??0),m=o.asoma=o.asoma||0;c.libre(-1,1,[.40,-.52,.36],[.50,-.10,.85],[-.2,-1,.1],[1,-.5,-.6],{agarre:.35});c.sube+=.03*k;c.hz+=.07*k;if(m>.01){c.libre(1,m,[.42,-.30,.62],[.10,-.05,.98],[0,1,.1],[1,-.8,-.2],{agarre:.04,abre:.5});c.hx-=.24*m;c.ceja+=.5*m}}
+   else{c.libre(1,1,[.12,-.56,.40],[-.75,.05,.62],[-.2,-.9,-.3],[1,-.4,-.7],{agarre:.5});llevaBaston(c,o)}
+   c.tx+=.05;c.contenta+=.3},
+  // Al escampar, una mano fuera a ver si todavía cae; y el paraguas, otra vez de bastón.
+  tick(o,dt,G){if(!o.k)return cuidaBaston(o,dt,G);const g=o.guia;o.asoma=G.hacia(o.asoma||0,g&&!g.fuera&&g.quiere&&g.cierra>0&&g.cierra<1.9&&G.M.tiempo.llueve<.02?1:0,8,dt);o.mirada=o.asoma>.4?[0,-.5]:null}},
  // Una pareja que habla sin parar.
  {id:'paseo',peso:1.4,lugar:'ambos',hora:['dia','tarde','noche'],gente:[TODOS,TODOS],junto:'lado',v:1.12,carril:.8,charla:true,lleva(){},hace(c){c.contenta+=.3}},
  // El perro saca a pasear a su gente. Quién va con quién lo saben ellos (perros/).
