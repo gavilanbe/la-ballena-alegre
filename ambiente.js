@@ -586,6 +586,8 @@ export const sombrillas=[
  [401,515,4],[423,505,0],[432,521,1],[444,482,3],[450,500,2],[468,528,4],[481,497,3],[497,512,0],
  [512,520,4],[520,484,0],[538,518,1],[557,495,3],[571,516,0],[594,479,4]
 ]
+// Dónde queda cada toalla, para quien quiera tumbarse: se apunta al montar la playa.
+export const toallas=[]
 const parasolColors=[0xf34a32,0x138eaf,0xffac20,0x0fa889,0xee6f5c]
 function parasol(rand,index){
  const f=figuras(),{box,quad,tri}=f
@@ -640,7 +642,7 @@ function parasol(rand,index){
   }
  }
  towel(-.646,.71,parasolColors[(index+rand(1,4.99)|0)%5],true)
- if(rand()>.16)towel(.573,.838,accent,false)
+ f.dos=rand()>.16;if(f.dos)towel(.573,.838,accent,false)
  const cx=rand(-1.3,-.48)
  if(rand()>.24){
   const cooler=rand()>.42?0x1678af:0xe54632
@@ -695,7 +697,8 @@ function playa(scene,uniforms){
   const f=figuras(),sand=figuras(),recogida=[]
   for(let [x,z,id] of sombrillas){
    if(x<tx||x>=tx+67)continue
-   const parts=parasol(rand,id),a=rand(-.85,.85)
+   const parts=parasol(rand,id),a=rand(-.85,.85),va=(u,v)=>[x+u*cos(a)-v*sin(a),z+u*sin(a)+v*cos(a)]
+   toallas.push({x,z,a,cierra:id!==4&&(x%4===0||x%7===1),sitios:[va(-.646,.71),parts.dos?va(.573,.838):null]})
    for(let i=0;i<parts.p.length;i+=3){
     const u=parts.p[i],v=parts.p[i+2]
     const y=parts.p[i+1],h=parts.h

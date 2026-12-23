@@ -53,7 +53,7 @@ export function crearSombras(renderer,scene,camera,player,life){
   renderer.shadowMap.needsUpdate=pending
   shadow.uLocalSun.value=.388-.072*day
  }
- return {update,ocultar,sumar:mark}
+ return {update,ocultar,sumar:mark,restar(obj){const i=casters.children.indexOf(obj);if(i>=0)casters.children.splice(i,1)}}
 }
 
 export const declaraciones=`

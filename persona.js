@@ -100,7 +100,7 @@ export function componer(look,reparto=null){
  const r={cerca:arma(partes.flatMap(q=>q.cerca)),lejos:arma(partes.flatMap(q=>q.lejos.length?q.lejos:[])),nv}
  armarios.set(clave,r)
  // En el probador se montan cientos: se tira lo más viejo que nadie lleve puesto.
- if(armarios.size>56)for(const [k,v] of armarios)if(k!==clave&&!v.usos){v.cerca.dispose();v.lejos.dispose();armarios.delete(k);break}
+ if(armarios.size>88)for(const [k,v] of armarios)if(k!==clave&&!v.usos){v.cerca.dispose();v.lejos.dispose();armarios.delete(k);break}
  return r
 }
 // Cómo se pinta el borde del pelo en la piel: corto, recogido o solo alrededor.

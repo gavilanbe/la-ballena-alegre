@@ -1,0 +1,4 @@
+// Las estampas del camping: dónde hay gente de fondo y qué está haciendo. Cada una da una lista de
+// sitios {x,z,a,oficio,quien|edad,grupo,hora}. Añadir una es escribir su ficha y ponerla aquí.
+import playa from './estampas/playa.js'
+export const ESTAMPAS=[playa]

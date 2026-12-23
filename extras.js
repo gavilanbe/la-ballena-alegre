@@ -23,8 +23,8 @@ const lim=(v,a=-1,b=1)=>max(a,min(v,b)),mez=(a,b,t)=>a+(b-a)*t
 const suave=x=>(x=lim(x,0,1),x*x*(3-2*x)),fract=x=>x-Math.floor(x),rampa=(a,b,t)=>suave((t-a)/(b-a))
 const vuelta=a=>atan2(sin(a),cos(a))
 const persona=(id,puesto)=>{
-  const i=((id%24)+24)%24,quien=puesto?PERSONAL[puesto===true?'servir':puesto]:VECINOS[i],m={pierna:1,tronco:1,brazo:1,ancho:1,cabeza:1,grueso:1,...quien.medidas}
-  return {i,quien,m,nino:!puesto&&[0,4,7,9,13,17,22].includes(i),mayor:!puesto&&[15,16,21].includes(i),tall:escala({...quien,medidas:m})}
+  const i=((id%24)+24)%24,ficha=typeof puesto==='object'&&puesto,quien=ficha||(puesto?PERSONAL[puesto===true?'servir':puesto]:VECINOS[i]),m={pierna:1,tronco:1,brazo:1,ancho:1,cabeza:1,grueso:1,...quien.medidas}
+  return {i,quien,m,nino:ficha?!!ficha.nino:!puesto&&[0,4,7,9,13,17,22].includes(i),mayor:ficha?!!ficha.mayor:!puesto&&[15,16,21].includes(i),tall:escala({...quien,medidas:m})}
 }
 const A=LARGO.muslo,B=LARGO.pierna,H=LARGO.tobillo
 // El reposo se construye sin giros, con el frente hacia +Z.
@@ -49,7 +49,7 @@ const giro=(q,x,y,z,o='YXZ')=>q.setFromEuler(eu.set(x,y,z,o))
 
 // Lo que pide un plan del camping (vivo/), con los mismos nombres que para quien juega: agacharse,
 // inclinarse, llevar las manos a un sitio (en metros desde los pies) y poner una cara.
-const TX={inclina:'tx',giro:'ty',ladea:'tz',lado:'lado',nuca:'hx',vuelve:'hy',tuerce:'hz',cadera:'cadera',salto:'salto',fondo:'fondo'},abajo=new T.Vector3(0,-1,0),atras=new T.Vector3(0,0,-1),de=[0,0,0],nm=[0,0,0],po=[0,0,0],pm=[0,0,0]
+const TX={inclina:'tx',giro:'ty',ladea:'tz',lado:'lado',nuca:'hx',vuelve:'hy',tuerce:'hz',cadera:'cadera',salto:'salto',fondo:'fondo'},abajo=new T.Vector3(0,-1,0),atras=new T.Vector3(0,0,-1),de=[0,0,0],nm=[0,0,0],po=[0,0,0],pf=[0,0,0],pn=[0,0,0],pp=[0,0,0],pm=[0,0,0]
 function encargar(c,o){
   const a=o.agacha||0;for(const k in TX)if(o[k])c[TX[k]]+=o[k]
   if(a){c.baja+=.262*a;c.fondo-=.055*a;for(const s of [-1,1])c.pie(s,min(1,a*1.6),{x:.030*a,z:(s>0?.085:-.075)*a,punta:s<0?.62*a:0,gira:.22*a})}
@@ -59,14 +59,16 @@ function encargar(c,o){
     c.enRaiz(s,q.k,pm,de,nm,po,{agarre:({abierta:.05,pinza:.75,barra:1,borde:.6,vaso:.7,palo:1})[q.forma]??.2,estira:.12})}
   if(o.cara)for(const k in o.cara)if(typeof c[k]==='number')c[k]+=o.cara[k]
 }
+// `cocina`: el puesto de quien atiende, o la ficha entera de alguien que no es de los 24 (con su `porte`).
 export function crearExtra(i=0,cocina=false){
-  const {i:id,quien,m:medidas,nino,mayor,tall}=persona(i,cocina),p=porte(i,cocina),g=rig(medidas,p),{m,hip,body,neck,head,limbs}=g
+  const {i:id,quien,m:medidas,nino,mayor,tall}=persona(i,cocina),suelto=typeof cocina==='object'&&cocina,p=suelto?suelto.porte:porte(i,cocina),g=rig(medidas,p),{m,hip,body,neck,head,limbs}=g
+  if(suelto)cocina=false
   const root=new Veraneante();root.name='Veraneante '+(i+1)
   const cuerpo=vestirPersona(root,g,quien,medidas),mesh=cuerpo.malla;mesh.add(hip);mesh.scale.setScalar(tall)
   const L=(LARGO.brazo+LARGO.antebrazo)*m.brazo,La=LARGO.brazo*m.brazo,Lb=LARGO.antebrazo*m.brazo,kL=m.pierna,pecho={...g,medidas:m,grueso:medidas.grueso||1,caraX:medidas.caraX||1,L,malla:mesh}
   const c=crearPartitura(pecho),lleva=n=>(quien.mas||[]).some(o=>o.tipo===n),pies=quien.pies?.tipo||'descalzo',tocado=quien.cabeza?.tipo
-  const director=crearDirector(p,{i:id+(cocina?31:0),nino,ala:tocado||'',mochila:lleva('mochila'),barba:!!quien.barba,gafas:!!quien.gafas,melena:['melenita','ondas','trenzas','monyitos','melena','afro'].includes(quien.pelo?.estilo),sandalia:['sandalias','chanclas'].includes(pies),bolsillos:['bermuda','corto','largo'].includes(quien.abajo?.tipo)})
-  const andar=crearAndares(),zancada=crearZancada(),semilla=id*2.39996+.35,pase=1/sqrt(tall*kL)
+  const director=crearDirector(p,{i:(suelto?i:id)+(cocina?31:0),nino,ala:tocado||'',mochila:lleva('mochila'),barba:!!quien.barba,gafas:!!quien.gafas,melena:['melenita','ondas','trenzas','monyitos','melena','afro'].includes(quien.pelo?.estilo),sandalia:['sandalias','chanclas'].includes(pies),bolsillos:['bermuda','corto','largo'].includes(quien.abajo?.tipo)})
+  const andar=crearAndares(),zancada=crearZancada(),semilla=(suelto?i%97:id)*2.39996+.35,pase=1/sqrt(tall*kL)
   const cara={reloj:0,t:0,bote:0,saludo:0,salto:0,ducha:0,tiro:0,muelle:0,tobogan:0,choque:0,subida:0,bajada:0,correr:0,baile:0,vuelo:0,nado:0,paso:0,
     accion:'idle',trepa:0,equilibrio:0,quieta:1,foto:0,bebe:0,come:0,gira:0,orienta:0,cabeceo:0,pose:'',mirando:false,contenta:.25+.5*((i*.618)%1)}
   const agarres=[0,0],abiertas=[0,0],dedos={indice:[0,0],pulgar:[0,0]},propia={habla:false,abrir:0,redondear:0,acento:0,pausa:0,tono:0,escucha:0,mano:0,pensar:0,respirar:0,asentir:0,reaccion:0,gesto:'',intensidad:0,final:0}
@@ -89,6 +91,7 @@ export function crearExtra(i=0,cocina=false){
     const dx=(ddx*cos(cy)-ddz*sin(cy))/tall;let dz=(ddz*cos(cy)+ddx*sin(cy))/tall
     const andado=max(0,state.walked??speed*dt)/tall;if(abs(dx)+abs(dz)<1e-6&&andado>0)dz=andado
     const seguido=listo&&abs(dx)+abs(dz)<.45&&abs(dyaw)<.7;px=cx;pz=cz;py=cy
+    cambia(state)
     if(ultima!==action){ultima=action;reloj=0}else reloj+=dt
     const tiempo=state.actionTime??reloj,silla=!!state.silla
     // ── Zancada ──
@@ -109,9 +112,10 @@ export function crearExtra(i=0,cocina=false){
     if(!voz&&action==='talk'&&!nada){parla(t+semilla,propia);voz=propia}
     const mano0=state.ocupada||state.agarre,bandeja=state.vasos!==undefined&&id===23
     const enc=state.encargo?.mano,coge=s=>!!enc&&(enc(s)?.k||0)>.3
-    const actua=director.avanza(dt,c,{t,quieto:quieto&&!silla,anda:mueve>.5,sentado:silla,ocupadas:state.pala||bandeja?[1,1]:[coge(-1)||mano0?.[0]>.3||cocina&&cocina!==true&&state.pasar>.04,coge(1)||mano0?.[1]>.3],accion:nada?'swim':action,reloj:tiempo,voz,ladoMira:lookYaw>=0?1:-1,libre:!silla&&detalle>.02&&!state.sereno,ocupado:!!state.pala||state.bus>.1})
+    const actua=director.avanza(dt,c,{t,quieto:quieto&&!silla,anda:mueve>.5,sentado:silla,ocupadas:state.pala||bandeja?[1,1]:[coge(-1)||mano0?.[0]>.3||cocina&&cocina!==true&&state.pasar>.04,coge(1)||mano0?.[1]>.3],accion:nada?'swim':action,reloj:tiempo,voz,ladoMira:lookYaw>=0?1:-1,libre:!silla&&detalle>.02&&!state.sereno&&!state.postura,ocupado:!!state.pala||state.bus>.1})
     if(state.gesto)c.contenta+=state.gesto.contenta||0
     if(state.encargo)encargar(c,state.encargo)
+    if(state.hace)state.hace(c,t+semilla,dt,J)
     state.suceso=c.suceso||''
     const saluda=actua.wave||0,habla=actua.habla
     // ── Mirada: los ojos llegan primero, luego la cabeza y al final el pecho ──
@@ -211,7 +215,8 @@ export function crearExtra(i=0,cocina=false){
     if(hip.position.y>techo)hip.position.y=techo
     invH.copy(hip.quaternion).invert()
     if(silla)sentar(t,dt,state,n1,resp)
-    else if(agua<.5)for(const f of limbs){
+    if(state.postura)posar(t,dt,state,resp)
+    else if(!silla&&agua<.5)for(const f of limbs){
       v1.set(f.tx,f.ty,f.tz).sub(hip.position).applyQuaternion(invH)
       v2.set(sin(f.ta)*.55+f.s*(.10+.12*p.ancho*8),.10,1).applyQuaternion(invH)
       alcanzar(qa,qb,f.leg.position,v1,v2,A*kL,B*kL,-1);f.leg.quaternion.copy(qa);f.knee.quaternion.copy(qb)
@@ -250,13 +255,15 @@ export function crearExtra(i=0,cocina=false){
       const flota=.05*soplo(t*1.3,semilla+s*3)
       agarres[o]=state.agarre?.[o]??(juega&&s<0?1:mez(.02+flota+.10*mueve*(1-p.energia*.3)+.45*corre+.5*tr,M.agarre,w));abiertas[o]=M.abre*w;dedos.indice[o]=M.indice*w;dedos.pulgar[o]=M.pulgar*w
     }
-    if(agua>=.5)nadar(t,dt,state,v,resp)
+    if(agua>=.5&&!state.postura)nadar(t,dt,state,v,resp)
+    if(postura||cambio<1)fundir(dt)
     // ── El pelo va detrás ──
     const cimaV=dt>0?(hip.position.y-hipA)/dt:0,latN=dt>0?(hip.position.x+.6*(sin(hip.rotation.z)+sin(body.rotation.z))*-1-latA)/dt:0;hipA=hip.position.y;latA=hip.position.x-.6*(sin(hip.rotation.z)+sin(body.rotation.z))
     if(listo&&dt>.002){const gy2=lim(cimaV-velA,-1.2,1.2),gl=lim(latN-latV,-1.2,1.2),ga=lim(v-vA,-.6,.6);pelo[0].v+=-1.5*gy2*0+1.35*ga+.9*abs(gy2)*(gy2<0?-1:1)*-1;pelo[1].v+=1.7*gl-.55*turn*dt*6;pelo[2].v+=1.1*ga-1.2*gy2;pelo[3].v+=1.4*gl-.7*turn*dt*6}
     velA=cimaV;latV=latN;vA=v
     const cabP=desHx,caeX=lim(pelo[0].va(-.62*cabP,dt),-.7,.7),caeZ=lim(pelo[1].va(-.60*desHz,dt),-.6,.6),punX=lim(pelo[2].va(-.30*cabP,dt),-.8,.8),punZ=lim(pelo[3].va(-.25*desHz,dt),-.7,.7)
     cuerpo.H.melena1.rotation.set(caeX-.55*agua,.10*(hy-mira),caeZ);cuerpo.H.melena2.rotation.set(punX,0,punZ);cuerpo.H.pelo.rotation.set(.8*(punX+.30*cabP)+.03*resp,0,1.15*(punZ+.25*desHz))
+    if(postura)caer(dt)
     // ── La cara: el mismo motor de gestos que Anahí. Quien no habla se refresca uno de cada tres cuadros ──
     debeCara+=dt;turnoCara++;if(saltoMirada)paloma=1
     if(cuerpo.cerca&&cuerpo.gesto&&(voz||saluda||turnoCara%3===0||!listo)){
@@ -291,6 +298,39 @@ export function crearExtra(i=0,cocina=false){
       const M=c.manos[s<0?0:1]
       if(M.w<.98&&!state.manosFuera){const w=(1-M.w)*k;if(cocina==='conduce')c.libre(s,w,[-.10,-.18+.02*sin(t*3+s),.88],[-.55,.62,.45],[-.6,-.2,-.6],[.7,-1,0],{agarre:.9});else c.frente(s,w,.095,.030,.115,[-.30,-.25,.90],[-.1,-1,0],[.9,-.5,-.3],{agarre:.25})}
     }
+  }
+  // ── Posturas enteras: tumbarse, sentarse en la arena, pedalear (vivo/gente/posturas.js) ──
+  // Medidas del patrón, desde el suelo bajo la raíz: la pierna mide .528·kL y el brazo, L.
+  const J={c,m,kL,L,tall,semilla,nino,mayor,grueso:medidas.grueso||1,muslo:A*kL,pierna:B*kL,tobillo:H,hip,body,head,limbs,t:0,dt:0,resp:0,miraY:0,miraP:0,e:null,lado:1,
+    cadera(x,y,z,rx=0,ry=0,rz=0){hip.position.set(x,y,z);hip.rotation.set(rx,ry,rz,'YXZ');invH.copy(hip.quaternion).invert()},
+    pecho(rx,ry=0,rz=0){body.rotation.set(rx,ry,rz,'YXZ');body.position.y=0},
+    // La cabeza respecto al pecho. Con `w` mira de verdad hacia donde le toca, hasta donde da el cuello.
+    nuca(rx,ry=0,rz=0,w=0,tope=1.1){giro(qR,rx,ry,rz)
+      if(w>.001){qT.copy(hip.quaternion).multiply(body.quaternion).invert();giro(qD,J.miraP,J.miraY,0);qD.premultiply(qT);if(qD.w<0)qD.set(-qD.x,-qD.y,-qD.z,-qD.w);const a=2*Math.acos(min(1,qD.w));if(a>tope)qD.slerp(q0,1-tope/a);qR.slerp(qD,w)}
+      neck.quaternion.copy(q0).slerp(qR,.42);head.quaternion.copy(neck.quaternion).invert().multiply(qR);neck.position.y=m.cuello+.25*c.sube},
+    // El tobillo en su sitio, con la rodilla hacia `polo` (x crece hacia fuera) y el pie como se pida.
+    pie(s,x,y,z,polo=[.1,1,.3],cabeceo=0,gira=0,ladea=0,dedos=0){const f=limbs[s<0?0:1];v1.set(s*x,y,z).sub(hip.position).applyQuaternion(invH);v2.set(s*polo[0],polo[1],polo[2]).applyQuaternion(invH)
+      alcanzar(qa,qb,f.leg.position,v1,v2,A*kL,B*kL,-1);f.leg.quaternion.copy(qa);f.knee.quaternion.copy(qb);giro(qD,cabeceo,s*gira,s*ladea);f.foot.quaternion.copy(hip.quaternion).multiply(qa).multiply(qb).invert().multiply(qD);f.punta=dedos},
+    // Lo mismo por ángulos: muslo, rodilla y tobillo.
+    zanca(s,rx,ry,rz,rodilla,tx=0,ty=0,tz=0,dedos=0){const f=limbs[s<0?0:1];giro(f.leg.quaternion,rx,s*ry,s*rz);giro(f.knee.quaternion,rodilla,0,0);giro(f.foot.quaternion,tx,s*ty,s*tz);f.punta=dedos},
+    // Una mano en un punto del suelo o del aire, en medidas del patrón; x crece hacia fuera. Boca abajo los lados se cambian: `lado` -1.
+    mano(s,w,x,y,z,dedos,palma,polo,o){const e=s*J.lado;po[0]=e*x*tall;po[1]=y*tall;po[2]=z*tall;pf[0]=e*dedos[0];pf[1]=dedos[1];pf[2]=dedos[2];pn[0]=e*palma[0];pn[1]=palma[1];pn[2]=palma[2];pp[0]=J.lado*polo[0];pp[1]=polo[1];pp[2]=polo[2];c.enRaiz(s,w,po,pf,pn,pp,o)},
+    sueltaManos(){for(const o of c.manos)o.w=0},cede(s,w){c.manos[s<0?0:1].w*=1-w},ruido:(k,v=1)=>soplo(J.t*v,semilla+k)}
+  let postura=null,cambio=1,tarda=1,bote=0;const nudos=[hip,body,neck,head,...limbs.flatMap(f=>[f.leg,f.knee,f.foot,f.arm,f.elbow,f.hand])],foto=nudos.map(()=>new T.Quaternion()),fotoP=new T.Vector3(),caida=new T.Vector3(),colgante=[0,0]
+  function posar(t,dt,state,resp){
+    J.t=t;J.dt=dt;J.resp=resp;J.miraY=state.lookYaw||0;J.miraP=state.lookPitch||0;J.e=state;J.lado=1;J.estrena=!postura
+    state.postura.hace(J,state.postura)
+  }
+  // De una postura a otra se pasa fundiendo todas las articulaciones; `salto` despega el cuerpo a medio camino.
+  function fundir(dt){
+    if(cambio<1){cambio=min(1,cambio+dt/tarda);const k=suave(cambio);for(let i=0;i<nudos.length;i++)nudos[i].quaternion.copy(qa.copy(foto[i]).slerp(nudos[i].quaternion,k));hip.position.lerpVectors(fotoP,v1.copy(hip.position),k);hip.position.y+=bote*sin(PI*k)}
+  }
+  function cambia(state){const q=state.postura||null,n=q?.clave;if(n===postura?.clave)return;if(listo&&detalle>-1){for(let i=0;i<nudos.length;i++)foto[i].copy(nudos[i].quaternion);fotoP.copy(hip.position);cambio=q?.ya?1:0;tarda=q?.tarda??state.tardaPostura??.9;bote=q?.bote??0}postura=q&&{clave:n}}
+  // Tumbado, el pelo cae hacia el suelo de verdad y no hacia los pies.
+  function caer(dt){
+    qT.copy(hip.quaternion).multiply(body.quaternion).multiply(neck.quaternion).multiply(head.quaternion);caida.set(0,-1,0).applyQuaternion(qT.invert());const k=1-exp(-dt*7)
+    const x=lim(atan2(-caida.z,max(.35,-caida.y)),-1.1,1.1),z=lim(atan2(caida.x,max(.35,-caida.y)),-.9,.9);colgante[0]=mez(colgante[0],x,k);colgante[1]=mez(colgante[1],z,k)
+    cuerpo.H.melena1.rotation.set(.5*colgante[0],0,.5*colgante[1]);cuerpo.H.melena2.rotation.set(.35*colgante[0],0,.35*colgante[1]);cuerpo.H.pelo.rotation.set(.45*colgante[0],0,.6*colgante[1])
   }
   // ── Braza: abrir, recoger bajo el pecho y deslizar ──
   function nadar(t,dt,state,v,resp){
