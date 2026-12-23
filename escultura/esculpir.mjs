@@ -16,17 +16,20 @@ import * as blusa from './blusa.mjs'
 import * as bano from './bano.mjs'
 import * as sombrero from './sombrero.mjs'
 import * as gafas from './gafas.mjs'
+// COLECCION=gente esculpe el vestuario de los vecinos → gente.bin
+const GENTE=process.env.COLECCION==='gente',gente=GENTE?await import('./gente.mjs'):null
 // Cada malla guarda sus prendas en este orden: así, cada conjunto es un tramo seguido y un solo dibujado.
 const ORDEN={piel:['descalza','cuerpo','calzada'],ropa:['banador','munecas','camiseta','bajo','blusa'],pelo:['melena','base','recogido']}
 const puesto=p=>{const o=ORDEN[p.g];return o?o.indexOf(p.zona||'bajo'):0}
-const piezas=[cuerpo,ropa,blusa,bano,mochila,pelo,sombrero,gafas].flatMap(m=>m.piezas).sort((a,b)=>puesto(a)-puesto(b))
+const piezas=GENTE?gente.piezas:[cuerpo,ropa,blusa,bano,mochila,pelo,sombrero,gafas].flatMap(m=>m.piezas).sort((a,b)=>puesto(a)-puesto(b))
+if(GENTE){const o=[...new Set(piezas.map(p=>p.g+p.zona))];piezas.sort((a,b)=>o.indexOf(a.g+a.zona)-o.indexOf(b.g+b.zona))}
 const solo=process.env.SOLO&&new RegExp(process.env.SOLO)
 
 // Sombra propia: todo lo que se lleva puesto a la vez, y la mata de pelo como un volumen.
 const fuentes=piezas.filter(p=>p.f&&p.sombra!==false&&p.g!=='cristal').map(p=>({f:p.f,c:p.caja,de:p.viste||'paseo'}))
 const lejos=(c,x,y,z)=>Math.max(c[0]-x,x-c[3],c[1]-y,y-c[4],c[2]-z,z-c[5])
 const JUNTAS={rayas:['siempre','paseo','rayas'],blusa:['siempre','paseo','blusa'],agua:['siempre','agua'],gorro:['gorro'],gafas:['gafas']}
-const escena=traje=>{const l=fuentes.filter(q=>JUNTAS[traje].includes(q.de)),mata=traje==='rayas'||traje==='blusa'?pelo.bulto:traje==='agua'?pelo.bultoAgua:null;return (x,y,z)=>{
+const escena=traje=>{const l=fuentes.filter(q=>(JUNTAS[traje]||['siempre',traje]).includes(q.de)),mata=GENTE?traje==='siempre'?pelo.bultoAgua:null:traje==='rayas'||traje==='blusa'?pelo.bulto:traje==='agua'?pelo.bultoAgua:null;return (x,y,z)=>{
  let d=mata?mata(x,y,z):.3
  for(const {f,c} of l){const e=lejos(c,x,y,z);if(e>=d)continue;const v=f(x,y,z);if(v<d)d=v}
  return d
@@ -45,6 +48,7 @@ async function trabaja(p){
  for(let i=0;i<n;i++){for(let e=0;e<3;e++)A[i*k+e]=m.n[i*3+e];for(const [b,w] of W[i]){const j=lista.indexOf(b);if(j>=0)A[i*k+3+j]=w}if(nd){const d=p.dato(m.p[i*3],m.p[i*3+1],m.p[i*3+2]);for(let e=0;e<3;e++)A[i*k+3+lista.length+e]=d[e]||0}}
  let I=Uint32Array.from(m.i)
  if(p.error)I=S.simplifyWithAttributes(I,Float32Array.from(m.p),3,A,k,[...Array(3).fill(p.pn??.006),...lista.map(()=>p.pw??.03),...Array(nd).fill(p.pd??.01)],null,0,p.error,['ErrorAbsolute','Prune'])[0]
+ let F=null;if(p.lejos)F=S.simplifyWithAttributes(I,Float32Array.from(m.p),3,A,k,[...Array(3).fill(.004),...lista.map(()=>.01),...Array(nd).fill(.004)],null,0,p.lejos,['ErrorAbsolute','Prune'])[0]
  // Reordena para la caché de la tarjeta y devuelve cada índice a su vértice.
  const [orden]=E.reorderMesh(I,true,true),vuelta=[];orden.forEach((v,a)=>{if(v!==0xffffffff)vuelta[v]=a})
  m={...m,i:Array.from(I,v=>vuelta[v])};
@@ -63,7 +67,8 @@ async function trabaja(p){
   }
   o.i.push(r.get(a))
  }
- o.s=p.luz===false?o.p.filter((_,i)=>i%3===0).map(()=>1):sombra(o,escena(JUNTAS[p.viste]?p.viste:'rayas'),{largo:p.alcance||.16,fuerza:p.fuerza??1})
+ if(F)o.f=Array.from(F,a=>r.get(a))
+ o.s=p.luz===false?o.p.filter((_,i)=>i%3===0).map(()=>1):sombra(o,escena(GENTE||JUNTAS[p.viste]?p.viste:'rayas'),{largo:p.alcance||.16,fuerza:p.fuerza??1})
  return {...o,antes}
 }
 if(!isMainThread){
@@ -80,13 +85,15 @@ if(!isMainThread){
   const g=grupos[p.g]??={p:[],n:[],i:[],w:[],b:[],c:[],d:[],s:[],z:[],g:[],r:{},piezas:[]},base=g.p.length/3,q=g.r[p.zona||'bajo']??=[g.i.length,0];q[1]+=r.i.length
   for(const k of ['p','n','w','b','c','d','s','g'])for(const v of r[k])g[k].push(v)
   for(const v of r.i)g.i.push(v+base);g.z.push([r.p.length/3,p.tipo||0,p.color??0xffffff])
-  g.piezas.push(p.n+' '+r.i.length/3)
+  g.piezas.push(p.n+' '+r.i.length/3+(r.f?'/'+r.f.length/3:''));if(r.f){const z=g.lejos??={};(z[p.zona]??=[]).push(...r.f.map(v=>v+base))}
  })
  const trozos=[],mapa={}
  let pos=0
  const mete=a=>{const b=Buffer.from(a.buffer,a.byteOffset,a.byteLength);trozos.push(b);const q=[pos,a.length];pos+=b.length;while(pos%4){trozos.push(Buffer.from([0]));pos++}return q}
  let total=0,vt=0
  for(const [nombre,g] of Object.entries(grupos)){
+  // Los índices de lejos van detrás de todos los de cerca
+  if(g.lejos)for(const [z,l] of Object.entries(g.lejos)){g.r[z+'~']=[g.i.length,l.length];for(const v of l)g.i.push(v)}
   const nv=g.p.length/3,ESC=4000
   const octa=v=>{const O=[];for(let i=0;i<v.length;i+=3){let x=v[i],y=v[i+1],z=v[i+2];const l=Math.abs(x)+Math.abs(y)+Math.abs(z)||1;x/=l;y/=l;if(z<0){const a=(1-Math.abs(y))*(x<0?-1:1),b=(1-Math.abs(x))*(y<0?-1:1);x=a;y=b}O.push(Math.round(x*127),Math.round(y*127))}return O}
   // Cada componente en su propia fila: así se comprime mucho mejor.
@@ -103,16 +110,16 @@ if(!isMainThread){
   console.log(nombre.padEnd(10),nv+' v',g.i.length/3+' t',(process.env.LISTA?'· '+g.piezas.join(', '):''))
  }
  // Relieve y sombra de la cara: sobre él se dibujan párpados y labios.
- {
+ if(!GENTE){
   const x0=-.21,y0=-.25,h=.005,nx=85,ny=71,Z=[],pt=[],nn=[]
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=x0+i*h,y=y0+j*h,z=cuerpo.zCara(x,y);Z.push(z);const g=gradiente(cuerpo.rostro,x,y,z);pt.push(x,y+cuerpo.CABEZA[1],z);nn.push(g[0],g[1],g[2])}
   const e=escena('rayas'),S=sombra({p:pt,n:nn},(x,y,z)=>e(x,y,z),{largo:.16,fuerza:1})
   const a=new Int16Array(Z.length);for(let i=0,q=0;i<Z.length;i++){const v=Math.round(Z[i]*16000);a[i]=v-q;q=v}
   mapa.cara={x0,y0,h,nx,ny,z:mete(a),s:mete(Uint8Array.from(S.map(v=>Math.round(v*255))))}
  }
- const cab=Buffer.from(JSON.stringify({huesos:HUESOS.map(h=>[h.n,...h.p.map(v=>+v.toFixed(5)),+h.z.toFixed(5)]),mapa,...(pelo.cabecera||{})}))
+ const cab=Buffer.from(JSON.stringify({huesos:HUESOS.map(h=>[h.n,...h.p.map(v=>+v.toFixed(5)),+h.z.toFixed(5)]),mapa,...(GENTE?{}:pelo.cabecera||{})}))
  const largo=Buffer.alloc(4);largo.writeUInt32LE(cab.length)
  const crudo=Buffer.concat([largo,cab,Buffer.alloc((4-cab.length%4)%4),...trozos]),z=deflateSync(crudo,{level:9})
- writeFileSync(join(dirname(fileURLToPath(import.meta.url)),'..',process.env.SALE||'anahi.bin'),z)
+ writeFileSync(join(dirname(fileURLToPath(import.meta.url)),'..',process.env.SALE||(GENTE?'gente.bin':'anahi.bin')),z)
  console.log('total',vt+' v',total+' t',(crudo.length/1024|0)+' KB →',(z.length/1024|0)+' KB',((Date.now()-t0)/1000).toFixed(1)+' s')
 }

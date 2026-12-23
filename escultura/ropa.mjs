@@ -52,15 +52,15 @@ export const pesoCamiseta=(x,y,z)=>{
  const k=x<0?'D':'I',h=paso(-.034,.036,talle(x,y,z)-mangaS(x,y,z))*paso(-.02,.03,abs(x)-.09)
  return N(...pesoTorso(x,y,z).map(([n,w])=>[n,w*(1-h)]),['hombro'+k,h])
 }
-const datoCamiseta=(x,y,z)=>[y-Y+.8*arrugas(x,y,z),largoManga(x,y),talle(x,y,z)-mangaS(x,y,z)]
+export const datoCamiseta=(x,y,z)=>[y-Y+.8*arrugas(x,y,z),largoManga(x,y),talle(x,y,z)-mangaS(x,y,z)]
 const aro=(rx,rz,cz,yy,r,n=30)=>tubo(Array.from({length:14},(_,i)=>{const g=i*PI/7,x=rx*sin(g),z=cz+rz*cos(g);return [x,yy(x,z),z]}),r,{n:n*2,cerrado:true})
 const cuelloTela=aro(.0725,.0680,-.018,(x,z)=>.9155-.17*z,.0098)
 
 // ── Pantalón corto ──────────────────────────────────────────────────────────
-const cinturilla=torneado([[.440,.122,.106,0,-.004],[.456,.144,.124,0,-.004],[.484,.156,.133,0,-.003],[.520,.154,.127,0,0],[.560,.147,.119,0,.002],[.592,.142,.114,0,.002]],{tapa:.01,cuadra:2.2})
-const G=[sin(PIERNA),-cos(PIERNA)],baja=(x,y)=>(abs(x)-MUSLO[0])*G[0]+(y-MUSLO[1])*G[1]
+export const cinturilla=torneado([[.440,.122,.106,0,-.004],[.456,.144,.124,0,-.004],[.484,.156,.133,0,-.003],[.520,.154,.127,0,0],[.560,.147,.119,0,.002],[.592,.142,.114,0,.002]],{tapa:.01,cuadra:2.2})
+const G=[sin(PIERNA),-cos(PIERNA)];export const baja=(x,y)=>(abs(x)-MUSLO[0])*G[0]+(y-MUSLO[1])*G[1]
 const pernera=hueso([.0880,.488,-.002],[.1050,.385,0],.0805,.0905)
-const arrugaPantalon=(x,y,z)=>{const g=atan2(z,abs(x)-.095),t=baja(x,y)
+export const arrugaPantalon=(x,y,z)=>{const g=atan2(z,abs(x)-.095),t=baja(x,y)
  return paso(.05,.13,t)*(.0040*sin(4*g+(x>0?.4:2.2))+.0026*sin(7*g+(x>0?1.8:.3)))+lomo([.012,.452,.118],[.128,.474,.088],.011,.0040)(x,y,z)+lomo([-.012,.455,.118],[-.130,.468,.086],.011,.0042)(x,y,z)+lomo([.040,.424,.108],[.150,.440,.050],.011,.0036)(x,y,z)+lomo([-.040,.428,.108],[-.150,.436,.052],.011,.0036)(x,y,z)
   +lomo([.03,.430,-.112],[.13,.452,-.080],.012,.0040)(x,y,z)+lomo([-.03,.428,-.112],[-.13,.455,-.080],.012,.0040)(x,y,z)}
 const calzon=(x,y,z)=>{let d=smin(cinturilla(x,y,z),smin(pernera(x,y,z),pernera(-x,y,z),.012),.028);return d-arrugaPantalon(x,y,z)}
@@ -68,7 +68,7 @@ const FIN=.1235
 const huecoP=(x,y,z)=>max(pernera(abs(x),y,z)-arrugaPantalon(x,y,z)+.0100,.088-baja(x,y))
 export const pantalon=(x,y,z)=>{let d=smax(calzon(x,y,z),baja(x,y)-FIN,.006);return smax(d,-huecoP(x,y,z),.004)}
 const vuelta=(x,y,z)=>{const t=baja(x,y),p=pernera(abs(x),y,z)-arrugaPantalon(x,y,z);return smax(smax(smax(p-.0062,abs(t-(FIN-.0135))-.0155,.007),-(p+.0065),.004),.004-abs(x),.004)}
-const pesoPantalon=(x,y,z)=>{
+export const pesoPantalon=(x,y,z)=>{
  const k=x<0?'D':'I',h=paso(.545,.425,y),l=max(paso(-.016,.046,abs(x)),paso(.458,.428,y)),o=x<0?'I':'D'
  return N(['pelvis',1-h],['cadera'+k,h*(.5+.5*l)],['cadera'+o,h*(.5-.5*l)])
 }
@@ -78,7 +78,7 @@ const cana=torneado([[-.402,.0385,.0425,0,-.002],[-.372,.0405,.0445,0,-.003],[-.
 const calcetin=(x,y,z)=>{const r=.0022*sin((y+.33+.05*z)*300)*paso(-.322,-.335,y)*paso(-.395,-.37,y);return smax(cana(x,y,z)-r,-max(cana(x,y,z)+.0075,-.312-y),.003)}
 
 // ── Bambas, en ejes del tobillo ─────────────────────────────────────────────
-const planta=(x,z)=>{const c=(a,b,r)=>hypot(x-a,z-b)-r;let d=smin(c(0,-.0445,.0415),c(.0035,.080,.0535),.075);d=smin(d,c(.0010,.016,.0400),.05);return smin(d,c(-.0030,.1060,.0490),.03)}
+export const planta=(x,z)=>{const c=(a,b,r)=>hypot(x-a,z-b)-r;let d=smin(c(0,-.0445,.0415),c(.0035,.080,.0535),.075);d=smin(d,c(.0010,.016,.0400),.05);return smin(d,c(-.0030,.1060,.0490),.03)}
 const puntera=z=>.0085*paso(.095,.156,z)**2
 const losa=(a,b,g,r)=>(x,y,z)=>{const v=y-puntera(z);return smax(planta(x,z)-g,max(a-v,v-b),r)}
 const huella=losa(-.1225,-.1130,-.0010,.004),media=losa(-.1160,-.0880,.0022,.009),filete=(x,y,z)=>{const v=y-puntera(z);return smax(abs(planta(x,z)-.0024)-.0022,abs(v+.0975)-.0026,.002)}
@@ -110,9 +110,9 @@ const lazo=(()=>{
 })()
 const talonera=(x,y,z)=>smax(smax(empeine(x,y,z)-.0034,abs(x)-.0125,.004),max(-.088-y,y+.026,z+.050),.004)
 const chapa=(r,h)=>(x,y,z)=>smax(smax(empeine(x,y,z)-h,hypot(y+.0625,z+.0040)-r,.0025),-x,.002)
-const enPie=(s,f)=>{const o=HUESOS[B['pie'+(s<0?'D':'I')]].p;return (x,y,z)=>f(s*(x-o[0]),y-o[1],z-o[2])}
-const cajaPie=s=>{const o=HUESOS[B['pie'+(s<0?'D':'I')]].p;return [o[0]-.075,-.012,-.105,o[0]+.075,.150,.175]}
-const pesoPie=s=>{const k=s<0?'D':'I';return enPie(s,(x,y,z)=>{const p=paso(.046,.088,z)*paso(-.045,-.075,y),t=.30*paso(-.040,-.010,y);return N(['pie'+k,(1-p)*(1-t)],['punta'+k,p*(1-t)],['tobillo'+k,t])})}
+export const enPie=(s,f)=>{const o=HUESOS[B['pie'+(s<0?'D':'I')]].p;return (x,y,z)=>f(s*(x-o[0]),y-o[1],z-o[2])}
+export const cajaPie=s=>{const o=HUESOS[B['pie'+(s<0?'D':'I')]].p;return [o[0]-.075,-.012,-.105,o[0]+.075,.150,.175]}
+export const pesoPie=s=>{const k=s<0?'D':'I';return enPie(s,(x,y,z)=>{const p=paso(.046,.088,z)*paso(-.045,-.075,y),t=.30*paso(-.040,-.010,y);return N(['pie'+k,(1-p)*(1-t)],['punta'+k,p*(1-t)],['tobillo'+k,t])})}
 
 // ── Muñecas ─────────────────────────────────────────────────────────────────
 const muneca=y0=>(x,y,z)=>{const o=brazoLocal(x,y0,z);return o}

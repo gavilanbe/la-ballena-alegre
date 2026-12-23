@@ -224,3 +224,6 @@ const cajaM=[-.13,CABEZA[1]+.14,-.34,.15,CABEZA[1]+.38,-.07],tela=(n,f,tipo,colo
 const hebra=(n,o)=>({n,g:'pelo',zona:n,tipo:0,hecha:reune(n),alcance:.075,fuerza:1.15,desde:.003,viste:'pelo',...o})
 export const piezas=[hebra('melena'),hebra('base'),hebra('recogido',{viste:'agua',error:.0006}),
  {...tela('coletero',coletero,0,0xff6247),costo:3},{...tela('florMono',flor(margarita(9,.0360,.0098)),6,0xfffbf0),h:.0024},{...tela('botonMono',flor(huevo(0,0,.0085,.0120,.0120,.0080)),0,0xffbb3a),h:.0024}]
+// Las mismas tijeras peinan a los vecinos y al personaje que se crea al llegar.
+export const enZona=(z,f)=>{const antes=zona;zona=z;f();zona=antes}
+export {azar,C,R,E1,E2,EJE,lado,domo,caida,frente,estira,mechon,casquete,pielEn,rueda,desdeMono,pesoAtras,pesoFleco,pesoMecha,fijo,bota,reune,todo,uni,sobre,arco,coletero,cajaM}
