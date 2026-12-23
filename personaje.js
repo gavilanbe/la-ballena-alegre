@@ -1016,12 +1016,15 @@ export function crearPersonaje() {
     const llegadaBola=aparato?.amortigua||0,ritmoCadena=aparato?.bombeo||0
     const pendiente=aparato?.inclina||0,empuje=aparato?.empuje||0,volar=accion?.alzar||0;
     const bomba=weight('bomba',action==='bomba',30)*(aparato?.bomba??1)
-    if(aparato?.ladeo)root.rotation.z=aparato.ladeo;else if(root.rotation.z)root.rotation.z=0;
+    if(aparato?.ladeo)root.rotation.z=aparato.ladeo;else if(state.encargo?.bascula)root.rotation.z=state.encargo.bascula;else if(root.rotation.z)root.rotation.z=0;
     const colgada=weight('murcielago',action==='murcielago',30)*(aparato?.cuelga??1),plancha=weight('plancha',action==='plancha',30)*(aparato?.plancha??1)
     if(aparato?.vuelco!=null){
       // Volteretas y tumbadas: todo el cuerpo gira alrededor de una altura propia.
       const v=aparato.vuelco,h=aparato.eje;
       balanceo.rotation.x=v;balanceo.position.set(0,h-h*cos(v),-h*sin(v));
+    }else if(state.encargo?.vuelco!=null){
+      // Lo mismo por encargo: `eje` es la altura sobre la que gira y `sube`, lo que se levanta del suelo.
+      const v=state.encargo.vuelco,h=state.encargo.eje||.5;balanceo.rotation.x=v;balanceo.position.set(0,(state.encargo.sube||0)+h-h*cos(v),-h*sin(v));
     }else if(pendiente){
       // Girar sobre el punto de contacto del asiento, no sobre los pies.
       balanceo.rotation.x=pendiente;
@@ -1349,7 +1352,9 @@ export function crearPersonaje() {
       const g=(sed?.82*sed.nuca*bebe:0)+(lav?.66*lava*(1-.72*lav.mira):0)+(bar?bota*(.52*bar.echa+.60*bar.asoma+.30*bar.sube+.20*bar.saluda+.14*bar.dobla):0);
       hat.rotation.x-=g;hat.position.y+=.16*(cos(g)-1)-.012*sin(g);hat.position.z=-.012*cos(g)-.16*sin(g);
     }
-    pack.visible=!trajePuesto&&water<.77;
+    pack.visible=!trajePuesto&&water<.77&&!state.encargo?.sinMochila;
+    // Al mirar con sus propios ojos, la cabeza no puede estar en medio.
+    head.scale.setScalar(state.encargo?.sinCabeza?.0001:1);
     {
       plate.visible=false;plate=accion?.lista?.[1]===3?tortilla:platoArroz
     }
@@ -1469,7 +1474,7 @@ export function crearPersonaje() {
       let level=floor&&grounded&&!swim&&!climbing?floor(targetX,targetZ)-pos.y:0;
       if(Math.abs(level)>.224)level=0;
       if(ban)level*=1-moja;
-      if(aparato&&(aparato.vuelco!=null||pos.y>.3))level=0;
+      if(aparato&&(aparato.vuelco!=null||pos.y>.3)||state.encargo?.vuelco)level=0;
       if(floor&&advancing&&!planted&&v>.25){
         const edge=floor(targetX+d*.103,targetZ+c*.103)-pos.y;
         if(edge>.024&&edge<.224)level=max(level,edge*ease((v-.25)/.38));

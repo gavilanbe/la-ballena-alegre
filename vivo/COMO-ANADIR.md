@@ -9,6 +9,10 @@ Todo lo que se puede hacer en el camping vive en **fichas**: un archivo por cosa
 | Una **colección** (cosas que se van encontrando) | `familias/mi-coleccion.js` | `familias.js` |
 | Un **bicho** | su cuerpo en `bichos/especies.js`, su dibujo en `dibujos.js` | `SITIOS` en `bichos/fauna.js` |
 | Un **cromo** | una línea en `cromos.js` | ahí mismo |
+| Un **rincón con gente** (toallas, partidas, siestas…) | `estampas/mi-rincon.js` | `estampas.js` |
+| Un **oficio**: lo que hace esa gente | `gente/oficios/mi-oficio.js` | `gente/oficios.js` |
+| Un **recado**: gente que pasa por la calle | una línea en `gente/recados.js` | ahí mismo |
+| Una **hamaca** | el punto medio entre dos pinos | `SITIOS` en `hamacas/index.js` |
 | Un **sonido** o una **música** | una línea en `sonidos.js`, o `musica:` en la ficha | ahí mismo |
 | Un **gesto** de los vecinos | una línea en `gestos-vivos.js` | ahí mismo |
 
@@ -57,7 +61,7 @@ Todo lo que se puede hacer en el camping vive en **fichas**: un archivo por cosa
 
 ```js
 export default {
- id:'siesta', nombre:'Chist', pista:'A la hora de comer', peso:1.4, cada:200, lejos:36, hora:'dia',
+ id:'chist', nombre:'Chist', pista:'A la hora de comer', peso:1.4, cada:200, lejos:36, hora:'dia',
  icono(d){…},                          // sale solo en «Los buenos ratos» del cuaderno
  donde:M=>M.ratos.quien([1,6,8]),      // a dónde lleva «Buscar»: el que esté más a mano de esa lista
  busca(M,{gente}){                     // ¿puede empezar aquí y ahora? Con quién y dónde, o null
@@ -65,11 +69,12 @@ export default {
   return null},
  empieza(M,s){…},                      // s es suyo: guarda ahí lo que quieras
  tick(dt,M,s){…; s.vive(); …},         // s.vive() cuando de verdad se ha participado; devolver false lo acaba
- acaba(M,s){…}                         // recoger. También se llama si te vas o empieza un plan
+ acaba(M,s){…},                        // recoger. También se llama si te vas o empieza un plan
+ ensayo(M){…}                          // solo para las pruebas: lo que tiene que haber pasado antes (conocer a un perro…)
 }
 ```
 
-Los ratos no se cruzan con nada importante, no se repiten seguidos y salen antes los que aún no se han vivido. Para probar uno: `test.vivo.ratos.pide('siesta')`.
+Los ratos no se cruzan con nada importante, no se repiten seguidos y salen antes los que aún no se han vivido. Para probar uno: `test.vivo.ratos.pide('chist')`.
 
 ## Una colección
 
@@ -78,6 +83,34 @@ La ficha dice qué piezas tiene, cómo se llaman, su pista y su dibujo (`familia
 - **Del suelo**: con `sueltas` (cuántas, dónde, cómo se crea y cómo se mira cada una) se reparten y se cogen solas.
 - **Con la cámara**: como los bichos.
 - **Como quieras**: `M.halla('mi-coleccion','pieza')` desde cualquier plan o rato. La tarjeta, el cuaderno y la celebración al completarla salen solos.
+
+## Gente de fondo
+
+Los 24 vecinos tienen nombre y planes; la gente de fondo está de vacaciones y ya está. Solo existe cerca de quien juega, y de lejos son siluetas. Hacen falta dos fichas:
+
+**El rincón** (`estampas/`) dice dónde hay alguien, quién y con qué oficio. `azar(n,k)` da siempre lo mismo para el mismo sitio, así que cada cual está donde estaba ayer.
+
+```js
+export default {
+ id:'ajedrez', lugar:'parcela', hora:'dia',           // dia, tarde o noche; cada sitio puede llevar la suya
+ sitios:(M,azar)=>[{x:240,z:300,a:0,quien:'dieter',oficio:'ajedrez',grupo:'partida',jefe:true},
+                   {x:240,z:301.2,a:Math.PI,edad:['mayor'],oficio:'ajedrez',grupo:'partida'}],
+ decorado(K,M){…}                                     // lo que está siempre, haya gente o no
+}
+```
+
+**El oficio** (`gente/oficios/`) es lo que hace: `prepara(o,G)` lo coloca y le da sus cosas, `tick(o,dt,G)` lleva el juego y `hace(c,t,dt,J,o)` mueve el cuerpo encima de la postura.
+
+| Para… | |
+|---|---|
+| **Postura** | `G.postura(o,'silla',{…},segundos)`. Están en `gente/posturas.js`: tumbarse, sentarse en la arena, de rodillas, en bici, en una hamaca… |
+| **Sus cosas** | `G.cuelga(o,libro(2),'pecho',x,y,z)`: `mano0`, `mano1`, `cabeza`, `pecho`, `raiz` o `mundo`. Las hechas están en `gente/ajuar.js`. |
+| **Llegar tú** | `o.cerca` va de 0 a 1. Que levante la vista, baje el periódico o esconda la carta. |
+| **Hablar** | `G.dice(o,texto)` y `replica(o)` para contestar a un saludo. Cada cual habla su idioma: `idioma(o.ficha.id)`. |
+| **De lejos** | `silueta:'arena'`, una de las de `gente/lejanos.js`. |
+| **Moverse con algo** | `mueve(o,dt,G)` coloca el cuerpo en cada fotograma (una hamaca, una colchoneta). |
+
+`G.vivos` son los que hay ahora mismo. Con `test.vivo.gentio.G.todos=true` se dibujan aunque no los mire la cámara del juego.
 
 ## Dibujar
 
@@ -96,6 +129,7 @@ Un dibujo es una función que recibe la mano: `d=>d.forma(trazo,color).linea(tra
 | **Cámara** | `M.encuadre({x,z,y,giro,dist,fov,dt})` · `M.camara([ojo],[mira],{fov,dt})` · `M.despejado(x,z,rumbo,dist)` busca un lado sin nada delante |
 | **Gusto** | `M.sonar(id,{x,z,tono,fuerza})` · `M.motas(q,{n,color,vel…})` · `M.golpe(k)` · `M.camaraLenta(f,s)` · `new M.Bote()` (muelle) |
 | **Cielo** | `M.tiempo.pon({nublo,lluvia,arco},segundos)` · `K.anochecer(true)` · `M.cierraNoche({x,z})` · `M.alumbra(k,color)` |
+| **Amigos** | `M.perros.amigo(20)` da el perro conocido más cercano · `M.hamacas.libre(20)`, una hamaca vacía |
 | **Sitio** | `M.choca` · `M.suelo(x,z)` · `M.seVe(x,z,alto)` · `M.enPantalla(x,z)` · `M.dist(p)` |
 | **Premios** | `M.premio(n)` da sobres de cromos · `M.halla(coleccion,pieza)` |
 

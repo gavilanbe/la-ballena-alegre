@@ -4,7 +4,7 @@
 //   node prueba-vivo.cjs --parte=planes:0/3 [--tactil] una
 const {spawn}=require('node:child_process'),fs=require('node:fs')
 const movil=process.argv.includes('--tactil'),pide=process.argv.find(a=>a.startsWith('--parte='))?.slice(8)
-const PARTES=['fichas','planes:0/3','planes:1/3','planes:2/3','ratos:0/3','ratos:1/3','ratos:2/3','tiempo','cuaderno','colecciones','ejemplo']
+const PARTES=['fichas','planes:0/3','planes:1/3','planes:2/3','ratos:0/3','ratos:1/3','ratos:2/3','tiempo','hamacas','cuaderno','colecciones','ejemplo']
 if(!pide){
  const cola=[...PARTES];let mal=0
  const sigue=()=>new Promise(fin=>{const q=cola.shift();if(!q)return fin();const h=spawn(process.execPath,[__filename,'--parte='+q,...(movil?['--tactil']:[])],{stdio:['ignore','pipe','pipe']});let o='';h.stdout.on('data',d=>o+=d);h.stderr.on('data',d=>o+=d);h.on('close',c=>{console.log((c?'✗ ':'✓ ')+q+'\n'+o.trimEnd().split('\n').map(l=>'   '+l).join('\n'));if(c)mal++;fin(sigue())})})
@@ -102,6 +102,25 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
   // Entera, con su arcoíris, y dos veces seguidas.
   for(let i=0;i<2;i++){assert(await ev(()=>{limpio();test.resetPose(383,478,.8,0);tormenta();return hasta(4600,()=>V.tiempo.va.arco>.6)})>=0,'sin arcoíris');if(!i){await ev(()=>{K.guinada=V.tiempo.haciaArco;anda(30);test.step(1,1/30)});await foto('arcoiris')}assert(await ev(()=>hasta(3600,()=>!V.ratos.va))>=0,'la tormenta no acaba')}
   console.log('Aguacero, charcos, un plan a mitad, volver a entrar y arcoíris dos veces')
+ }
+
+ if(parte==='hamacas'){
+  const H=await ev(()=>{limpio();window.H=V.hamacas;return [H.lista.length,H.sitios]});assert.equal(H[0],H[1],'hay hamacas sin sus dos pinos: '+H)
+  // Ninguna estorba: por los dos lados se pasa.
+  const topes=await ev(()=>H.lista.map(h=>[-1,1].map(s=>{const q={x:h.x+Math.cos(h.g)*s*1.25,z:h.z-Math.sin(h.g)*s*1.25,y:0};return !M.choca(q,M.suelo(q.x,q.z)+.05,.27)}).some(Boolean)?0:h.n).filter(Boolean));assert.deepEqual(topes,[],'no se puede llegar a la hamaca '+topes)
+  // Tumbarse, mecerse, dormirse y despertar de cada manera, con los pies en el suelo y sin dejar nada.
+  await ev(()=>{V.V.hallado={perros:Object.fromEntries(V.perros.lista.map(d=>[d.id,1]))};window.va=(q,lado=1)=>{const h=window.h=H.lista.find(h=>h.n===0);for(const a of V.gentio.vivos)if(a.q?.hamaca===h)a.q.hora='x';test.resetPose(h.x+Math.cos(h.g)*1.3*lado,h.z-Math.sin(h.g)*1.3*lado,h.g-Math.PI/2*lado,0);test.step(3,1/30);anda(40);H.tumba(h,{que:q})}})
+  for(const [q,lado] of [['pina',1],['mariposa',-1],['perro',1]]){
+   await ev(([q,l])=>va(q,l),[q,lado]);assert(await ev(()=>hasta(200,()=>K.activo?.motor?.s?.fase==='mece'))>=0,q+': no se tumba')
+   assert(await ev(()=>{for(let i=0;i<5;i++){tecla('Space');K.activo.motor.tecla({code:'Space',preventDefault(){}});anda(37)}return Math.abs(h.fi)<1.2&&hasta(60,()=>Math.abs(h.fi)>.2)>=0}),q+': no se mece')
+   assert(await ev(()=>hasta(900,()=>K.activo?.motor?.s?.fase==='sueno'))>=0,q+': no se duerme');await ev(()=>{anda(50);test.step(1,1/30)});if(lado>0)await foto('siesta-ojos-'+q)
+   assert(await ev(()=>hasta(600,()=>K.activo?.motor?.s?.fase==='despierta'))>=0,q+': no se despierta');assert.equal(await ev(()=>K.activo.motor.s.que),q);await ev(()=>{anda(52);test.step(1,1/30)});await foto('siesta-'+q)
+   assert(await ev(()=>hasta(400,()=>!K.activo))>=0,q+': no se baja');const r=await ev(()=>{anda(90);return [restos(),K.enSuelo,Math.abs(K.p.y-M.suelo(K.p.x,K.p.z))<.05,K.player.figura.mallas.equipaje.visible,K.player.head.scale.x,V.V.hallado.ratos?.siesta||0,K.scene.children.filter(o=>/^(Mochila|Piña|Mariposa) (en el suelo|de la siesta)$/.test(o.name)).length]});assert(!r[0].motor&&!r[0].encargo&&r[1]&&r[2]&&r[3]&&r[4]===1&&r[5]>0&&!r[6],q+': queda colgando '+JSON.stringify(r))}
+  // Salir a medias en cada momento.
+  for(const f of ['va','salta','mece','cae','sueno','despierta','baja'])assert.deepEqual(await ev(f=>{va('perro');if(hasta(1600,()=>K.activo?.motor?.s?.fase===f)<0)return 'no llega a '+f;K.soltar();anda(60);return [!!K.activo,!!K.motion.encargo,K.player.figura.mallas.equipaje.visible,K.player.head.scale.x,h.mia]},f),[false,false,true,1,false],'al salir en '+f)
+  // Mecer a quien está dentro: se le habla y no se cae nadie.
+  const m=await ev(()=>{const G=V.gentio;G.G.todos=true;for(const h of H.lista){if(!G.plazas.some(q=>q.hamaca===h&&q.hora==='dia'))continue;test.resetPose(h.x+Math.cos(h.g)*22,h.z-Math.sin(h.g)*22,0,0);anda(90);if(!h.o)continue;test.resetPose(h.x+Math.cos(h.g)*1.25,h.z-Math.sin(h.g)*1.25,h.g-Math.PI/2,0);anda(20);const e=test.proxima();if(e?.label!=='Mecer')return 'sin aviso: '+e?.label;for(let i=0;i<6;i++){e.usa();anda(24)}test.step(1,1/30);return [!!h.o,Math.abs(h.fi)<1.3]}return 'nadie'})
+  await foto('mecer');assert.deepEqual(m,[true,true],'al mecer '+m);await ev(()=>{V.gentio.G.todos=false});console.log('Hamacas:',H[0],'· siesta entera de tres maneras, a medias en siete momentos, y mecer a otra persona')
  }
 
  if(parte==='colecciones'){

@@ -2,4 +2,5 @@
 // sitios {x,z,a,oficio,quien|edad,grupo,hora}. Añadir una es escribir su ficha y ponerla aquí.
 import playa from './estampas/playa.js'
 import parcelas from './estampas/parcelas.js'
-export const ESTAMPAS=[playa,parcelas]
+import hamacas from './estampas/hamacas.js'
+export const ESTAMPAS=[playa,parcelas,hamacas]

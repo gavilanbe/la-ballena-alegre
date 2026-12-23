@@ -9,7 +9,7 @@ if(reducir)await p.emulateMedia({reducedMotion:'reduce'})
 if(semilla!=null)await p.addInitScript(s=>{
  Math.random=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296)
 },semilla)
-p.setDefaultTimeout(7500)
+p.setDefaultTimeout(7500);p.setDefaultNavigationTimeout(40000) // Cargar el mundo tarda lo que tarde la máquina; lo demás, no.
 p.on('console',m=>{if(m.type()==='error'){console.error(m.text().slice(-1100));errs.push(m.text().slice(-140))}})
 p.on('pageerror',e=>{console.log('Error',e.message.slice(0,200),e.stack?.slice(0,270));errs.push(e.message)})
 const click=k=>p.locator(k).click(),key=k=>p.keyboard.press(k),ev=(fn,arg)=>p.evaluate(fn,arg),sim=async(n=5)=>ev(n=>{if(n>1)test.sim(n-1,1/30);test.step(1,1/30)},n),wait=t=>p.waitForTimeout(t)

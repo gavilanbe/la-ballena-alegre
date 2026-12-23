@@ -10,11 +10,12 @@ const PRISA={parpa:16,boca:15,orejas:12,rasca:12,sacude:14,zarpa:9,mk:14,menea:5
 export function crearCuerpo(K,M,id){
  const h=perro(id),r=h.raza,malla=h.carne.malla,root=new T.Group(),sm=sombraBlanda(r.R*1.9),p=new T.Vector3(),e=sqrt(r.h/.22),C={},s={t:random()*9,paso:0,v:0,galope:0,tumba:1},migas=[],n1=[0,0,0],n2=[0,0,0],v1=new T.Vector3()
  root.add(malla);root.name='Perro · '+r.nombre;root.visible=sm.visible=false;const escala=sm.scale.clone();let puesto=false,pasos=0
+ // `piso`: la altura de lo que pisa, si no es el suelo (una hamaca, una mesa); `rodar`: cuánto se vence de lado.
  // C: lo que se le pide ahora mismo. Lo que no se pide, vuelve solo a su reposo.
- const G={id,h,r,e,root,s,C,p,migas,g:0,y:0,postura:'tumba',ojo:null,ruta:null,vel:0,v:1,al:null,va:false,lado:1,calor:0,pon,anda,para,sigue,brinca,di,lomo,boca,enganche,nariz,tick,calma,pasea,
+ const G={id,h,r,e,root,s,C,p,migas,g:0,y:0,postura:'tumba',ojo:null,ruta:null,vel:0,v:1,al:null,va:false,lado:1,calor:0,piso:null,rodar:0,pon,anda,para,sigue,brinca,di,lomo,boca,enganche,nariz,tick,calma,pasea,
   dist:(q=K.p)=>hypot(q.x-p.x,q.z-p.z),get quieto(){return !G.ruta&&!G.va&&G.vel<.12&&!G.hop},get visible(){return root.visible},
   ve(si){if(si&&!puesto){puesto=true;K.scene.add(root,sm);K.sombrea?.(root,true)}root.visible=sm.visible=si}}
- function calma(){for(const k in C)delete C[k];G.ojo=null}
+ function calma(){for(const k in C)delete C[k];G.ojo=G.piso=null;G.rodar=G.incMas=0}
  function pon(x,z,g,postura='tumba'){p.set(x,M.suelo(x,z),z);G.g=g;G.y=0;G.ruta=G.al=G.hop=null;G.va=false;G.vel=0;G.postura=postura;migas.length=0;for(const n of POST)s[n]=n===postura?1:0;s.v=s.galope=0;coloca()}
  function di(q='guau',o={}){M.sonar(q,{x:p.x,z:p.z,tono:r.voz*entre(.95,1.06),...o});if(q==='guau')G.habla=.20;else if(q==='gemido')G.gime=.5}
  // `ruta`: por dónde ir. Sin ella, busca camino.
@@ -39,12 +40,12 @@ export function crearCuerpo(K,M,id){
  function nariz(out=v1){return deRoot(h.hocico,out)}
  function coloca(){
   const k=s.panza||0;malla.rotation.z=G.lado*sv(k)*PI*.94;malla.position.y=sv(k)*r.R*1.98
-  root.position.set(p.x,p.y+G.y,p.z);root.rotation.set(G.inc||0,G.g,0,'YXZ');const f=1+G.y*.5;sm.position.set(p.x,p.y+.012,p.z);sm.rotation.y=G.g;sm.scale.set(escala.x*.80*f,1,escala.z*(1+r.L/r.R*.16)*f)}
+  root.position.set(p.x,p.y+G.y,p.z);root.rotation.set(G.inc||0,G.g,G.rodar,'YXZ');const f=1+G.y*.5;sm.position.set(p.x,(G.piso?M.suelo(p.x,p.z):p.y)+.012,p.z);sm.rotation.y=G.g;sm.scale.set(escala.x*.80*f,1,escala.z*(1+r.L/r.R*.16)*f)}
  function tick(dt){
   if(!root.visible)return;s.t+=dt;const g0=G.g,y0=G.y;let post=G.postura
   if(G.ruta){const q=G.ruta[0],u=G.ruta.length===1,d=pasea(dt,q[0],q[1],G.v,u);if(d<(u?.06+G.vel*dt:.24+.03*G.vel)){G.ruta.shift();if(u){G.ruta=null;const al=G.al;G.al=null;al?.()}}}
   else if(!G.va){G.vel=hacia(G.vel,0,9,dt);if(G.vel>.03){p.x+=sin(G.g)*G.vel*dt;p.z+=cos(G.g)*G.vel*dt}else G.vel=0}
-  p.y=hacia(p.y,M.suelo(p.x,p.z),18,dt)
+  p.y=G.piso?G.piso():hacia(p.y,M.suelo(p.x,p.z),18,dt)
   // El paso: anda y trota en diagonal; a partir de cierta prisa, galopa.
   const v=G.vel,anda=v>.10;if(anda)post='pie'
   s.galope=hacia(s.galope,sv((v-2.3*e)/(.9*e)),7,dt);s.v=hacia(s.v,anda?min(1.2,.35+v/(1.25*e)):0,anda?12:9,dt)

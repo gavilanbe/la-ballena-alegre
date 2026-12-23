@@ -34,6 +34,28 @@ export const POSTURAS={
   saluda(J,-1,o.saluda||0,[.40,.62,-.16])
   c.cierra+=(1-m)*(o.duerme?1:.86);c.contenta+=.35+.4*m;c.ceja+=.35*m
  },
+ // En una hamaca: la cadera hundida, la espalda y las piernas siguiendo la comba de la tela. `y`: a qué altura
+ // queda la tela bajo la cadera; `cuelga`: qué pierna saca por el borde (-1, 1 o 0); `que`: mece, lee o duerme.
+ hamaca(J,o){
+  const {c,kL,grueso:g}=J,r=J.resp,m=o.mira||0,q=o.que||'mece',al=(o.alza||0)+.24*m,h=(o.y||.40)+.112*(.5+.5*g),n1=J.ruido(1),duerme=q==='duerme'
+  J.cadera(0,h,.20,-PI/2+.27,.02*n1,0);J.pecho((duerme?.16:.24)+al+.014*r,.05*n1*(1-m),0);J.body.scale.y=1+.006*r;J.body.position.y=.002*r
+  J.nuca(q==='lee'?.34:duerme?.06:.20,(duerme?.42:.14)*(duerme?1:J.ruido(3,.4))*(1-m),(duerme?.12:.08*J.ruido(4,.35))*(1-m),m*.9,1.05)
+  for(const s of [-1,1]){
+   if(o.cuelga===s){const e=o.empuja||0,v=.10*sin(J.t*1.7+J.semilla)*(1-e);J.zanca(s,-.44+.10*e,.24,.92,1.34+v-.55*e,.30-.55*e,.10,0,-.2);continue}
+   const cr=o.cruza&&s>0;J.zanca(s,cr?-.98:-.88,.16+.05*J.ruido(5+s,.5),cr?-.19:.06,cr?.10:.13+.03*J.ruido(8+s,.6),.30+.10*J.ruido(8+s,.8)+(cr?.12*sin(J.t*2.4):0),.10,0)
+  }
+  J.sueltaManos()
+  for(const s of [-1,1]){
+   if(o.cosa&&o.cosa(J,s,1))continue
+   if(q==='lee'){c.frente(s,1-.5*m*(s<0?0:1),.128,.235,.205,[-.34,.60,.72],[-.80,-.20,-.35],[1,-.55,-.30],{agarre:.62});continue}
+   if(duerme)c.frente(s,1,s<0?-.005:.015,s<0?.125:.088,.022+(s<0?.018:0),[-.96,.10,.02],[0,0,-1],[1,-.5,-.3],{agarre:.12})
+   else if(s<0)c.cabeza(s,1-m*.6,[.105,-.05,-.262],[-.80,.42,-.10],[-.25,-.05,1],[1,.35,.05],{agarre:.12})
+   // El otro brazo cuelga por fuera y roza la pinaza.
+   else c.libre(s,1-.4*m,[.62,-.10+.05*J.ruido(9,.5),-.62],[.18,-.12,-.98],[-.95,.05,-.2],[.5,.2,-.9],{agarre:.24})
+  }
+  saluda(J,-1,o.saluda||0,[.42,h+.66,-.10])
+  c.cierra+=(1-m)*(duerme?1:q==='lee'?0:.72);c.contenta+=.45+.4*m;c.ceja+=.35*m
+ },
  // Boca abajo, la cabeza hacia -z y los pies al aire. `que`: lee (libro delante), barbilla (cara entre las manos) o duerme.
  bocabajo(J,o){
   const {c,kL,grueso:g}=J,r=J.resp,m=o.mira||0,q=o.que||'lee',alza=q==='duerme'?.05:q==='plancha'?.22:q==='barbilla'?.60:.47,t=J.t

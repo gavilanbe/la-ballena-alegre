@@ -81,6 +81,8 @@ export function crearMundo(K){
    P.worldToLocal(a.getWorldPosition(ma));P.worldToLocal(b.getWorldPosition(mb));o.position.lerpVectors(ma,mb,.5);o.position.y+=alto;o.position.z+=lejos;o.rotation.set(-tumba,atan2(ma.z-mb.z,mb.x-ma.x),gira);return o},
   // Lo que hace el cuerpo de quien juega, encima de andar o estar de pie: {agacha,inclina,giro,mano(s)…}
   cuerpo(o){K.motion.encargo=o||null},
+  // Su mochila, dejada en el suelo (`M.cuerpo({sinMochila:true})` se la quita de la espalda). null si no la lleva.
+  mochila(){const e=K.player.figura.mallas.equipaje;if(!e.visible)return null;const g=new T.Group(),o=new T.Mesh(e.geometry,e.material);o.position.set(0,-.505,.10);o.castShadow=o.receiveShadow=true;g.add(o);g.name='Mochila en el suelo';K.scene.add(g);return g},
   // Lo mismo para un vecino. Se le quita al soltarlo.
   pose(i,o){K.gente[i].pose.encargo=o||null},
   // Un punto del mundo visto desde los pies de quien juega: [a su izquierda, arriba, delante].

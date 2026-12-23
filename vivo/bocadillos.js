@@ -43,7 +43,9 @@ export function crearBocadillos(K){
    if(o.b!=='yo'&&o.b.orden&&o.b.orden.accion!==(habla?'talk':o.previa)&&(habla||o.b.orden.accion==='talk'))o.b.orden.accion=habla?'talk':o.previa
    if(o.t>=o.dur){quita(o);o.al?.();continue}
    const q=o.b==='yo'?K.p:o.b.p,alto=(o.b==='yo'?1.22:(o.b.eyes||1)+.30)
-   v.set(q.x,q.y+alto,q.z).project(K.camera);const fuera=v.z>1||abs(v.x)>1.25||v.y<-1.3
+   // Quien juega puede estar tumbado, agachado o por los aires: por encima de donde tenga la cabeza.
+   if(o.b==='yo'&&!K.prefs.first&&!o.en){K.player.head.getWorldPosition(v);v.y+=.43}else v.set(q.x,q.y+alto,q.z)
+   v.project(K.camera);const fuera=v.z>1||abs(v.x)>1.25||v.y<-1.3
    let x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;if(v.z>1){x=innerWidth-x;y=innerHeight*.6}if(o.en){x=o.en[0]*innerWidth;y=o.en[1]*innerHeight}
    const mx=o.w/2+12,X=max(mx,min(innerWidth-mx,x)),Y=max(o.h+K.techoHUD(),min(innerHeight*(o.en?1:.72),y))
    // Se corre con un poco de inercia; al nacer ya sale en su sitio.

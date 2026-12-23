@@ -17,6 +17,7 @@ const P={
  pie:[[-3,103,-1],[-5,132,-1],[-6,132,20],[-22,95,-1],[-25,73,-1],[-23,52,6],[-10,59,1],[-8,34,3],[-6,12,-1],[-6,3,7],[16,97,0],[21,76,4],[20,55,11],[9,57,-1],[14,36,10],[14,14,5],[15,3,9]],
  manos:[[-3,103,-1],[-5,132,-1],[-6,132,20],[-22,97,-1],[-37,111,-3],[-36,135,6],[-10,59,1],[-8,34,3],[-6,12,-1],[-6,3,7],[16,100,0],[29,116,0],[34,139,8],[9,57,-1],[14,36,10],[14,14,5],[15,3,9]]
 }
+P.hamaca=P.siesta.map(([x,y,z])=>[x,y+30+Math.max(0,-z-20)*.28+Math.max(0,z)*.12,z+18])
 const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3()
 function silueta(nombre){
  const J=P[nombre].map(p=>new T.Vector3(...p).multiplyScalar(.01)),pos=[],nor=[],zona=[],m=new T.Matrix4(),q=new T.Quaternion(),arriba=new T.Vector3(0,1,0)
@@ -27,7 +28,7 @@ function silueta(nombre){
  for(const k of [3,10]){tubo(J[k],J[k+1],.052,.042,0);tubo(J[k+1],J[k+2],.042,.034,0);bola(J[k+2],.045,0,[1,1,1],0)
   const muslo=med(J[k+3],J[k+4],.55);tubo(J[k+3],muslo,.098,.080,3,6);tubo(muslo,J[k+4],.076,.060,0);tubo(J[k+4],J[k+5],.060,.042,0);tubo(J[k+5],J[k+6],.046,.034,0)}
  const cadera=med(J[6],J[13],.5),pecho=med(J[3],J[10],.5);bola(cadera,.150,3,[1,.86,.86]);tubo(cadera,pecho,.146,.168,2,8);bola(pecho,.166,2,[1.08,.80,.80]);tubo(pecho,cuello,.07,.055,0)
- const frente=new T.Vector3().subVectors(cara,cabeza).normalize();bola(cabeza,.205,0,[.98,1.04,.98]);bola(cabeza.clone().addScaledVector(frente,-.050).add(new T.Vector3(0,nombre==='tumbado'||nombre==='siesta'?0:.040,0)),.214,1,[1.03,1.02,1.03])
+ const frente=new T.Vector3().subVectors(cara,cabeza).normalize();bola(cabeza,.205,0,[.98,1.04,.98]);bola(cabeza.clone().addScaledVector(frente,-.050).add(new T.Vector3(0,nombre==='tumbado'||nombre==='siesta'||nombre==='hamaca'?0:.040,0)),.214,1,[1.03,1.02,1.03])
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('zona',new T.Float32BufferAttribute(zona,1));return g}
 // Un material para muchas cosas iguales con cuatro colores cada una: `zona` dice cuál toca en cada vértice.
 export function materialZonas(){

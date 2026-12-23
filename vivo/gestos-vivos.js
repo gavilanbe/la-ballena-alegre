@@ -6,6 +6,10 @@ const lim=(v,a=0,b=1)=>max(a,min(b,v)),suave=v=>{const t=lim(v);return t*t*(3-2*
 const sube=(t,a,b)=>suave((t-a)/(b-a)),tramo=(t,a,b,c,d)=>sube(t,a,b)*(1-sube(t,c,d))
 Object.assign(GESTOS,{
  // Aplauso rápido, con los codos sueltos y los talones acompañando.
+ // Un empujón suave con las dos manos: a una hamaca, a un columpio.
+ empuja:{dura:[.95,1.05],manos:2,entra:.10,sale:.26,hace(c,t,D,q){
+  const w=c.peso,e=t<.24?-.55*suave(t/.24):t<.46?mez(-.55,1,suave((t-.24)/.22)):1-suave((t-.62)/.3);c.tx+=.17*e*w;c.fondo+=.030*e*w;c.baja+=.030*w;c.contenta+=.6;c.aprieta+=.3*max(0,e)
+  for(const s of [-1,1])c.libre(s,w,[-.10,-.34+.08*e,mez(.56,.98,.5+.5*e)],[-.06,.93,.30],[-.10,-.15,1],[1,-.75,-.25],{agarre:.06,abre:.22})}},
  aplaude:{dura:[2.2,3],manos:2,entra:.16,sale:.24,hace(c,t,D,q){
   const w=c.peso,f=(t*4.4+q.k)%1,ab=abs(cos(PI*f))
   for(const s of [-1,1])c.frente(s,w,.020+.110*ab,.205+.012*ab,.165,[-.26,.60,.74],[-.96,.10,.12],[.9,-.6,-.2],{agarre:.02})
