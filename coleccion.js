@@ -272,8 +272,10 @@ function moldeChapa(){
  const tapa=new T.BufferGeometry()
  tapa.setAttribute('position',new T.Float32BufferAttribute(pos,3));tapa.setAttribute('uv',new T.Float32BufferAttribute(tex,2))
  tapa.setIndex(idx);tapa.computeVertexNormals()
+ const pintadas=new Map()
  return h=>{
-  const root=grupo.clone();root.add(new T.Mesh(tapa,esmalte(new T.CanvasTexture(lamina(h)))));for(const q of root.children){q.castShadow=true;q.receiveShadow=true}
+  if(!pintadas.has(h))pintadas.set(h,esmalte(new T.CanvasTexture(lamina(h))))
+  const root=grupo.clone();root.add(new T.Mesh(tapa,pintadas.get(h)));for(const q of root.children){q.castShadow=true;q.receiveShadow=true}
   return root
  }
 }
@@ -294,7 +296,8 @@ export function chapasJuntas(n,sitio,radio){
   quita(i){aros.setMatrixAt(i,nada);aros.instanceMatrix.needsUpdate=true;pos.fill(0,i*(J+1)*3,(i+1)*(J+1)*3);g.attributes.position.needsUpdate=true},
   pon(i,h,{z=0,ax=0,ay=0,az=0,x=1}={}){const [X,Y]=sitio(i);m.compose(p.set(X,Y,z+.012*k),q.setFromEuler(e.set(ax,ay,az)),s.setScalar(k*x));aros.setMatrixAt(i,m);aros.instanceMatrix.needsUpdate=true
    const f=L.indexOf(h),u0=(f%G+.5)/G,v0=1-((f/G|0)+.5)*Q/cv.height,a=i*(J+1);for(let j=0;j<=J;j++){const t=tau*(j-1)/J,w=j?1:0,cx=w*cos(t),cy=w*sin(t);v.set(.172*cx,.172*cy,.031+(j?0:.003)).applyMatrix4(m).toArray(pos,(a+j)*3);v.set(.10*cx,.10*cy,1).normalize().applyQuaternion(q).toArray(nor,(a+j)*3);uv[(a+j)*2]=u0+.414*cx/G;uv[(a+j)*2+1]=v0+.414*cy*Q/cv.height}
-   for(const n of ['position','normal','uv'])g.attributes[n].needsUpdate=true}}
+   for(const n of ['position','normal','uv'])g.attributes[n].needsUpdate=true},
+  suelta(){const m=tapas.material;r.parent?.remove(r);aros.geometry.dispose();aros.dispose();g.dispose();m.map.dispose();m.dispose();esmaltes.splice(esmaltes.indexOf(m),1)}}
 }
 
 // Pequeños objetos de veraneo. El montaje se hornea en una malla por tesoro.

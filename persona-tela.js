@@ -2,7 +2,7 @@
 // dice qué es (tipo) y de qué ranura de la paleta toma el color; el dibujo de la tela se
 // calcula en reposo, como el de ella.
 import * as T from 'three'
-import {rebote,reboteCuerpo} from './luz-personas.js'
+import {reboteGente} from './luz-personas.js'
 import {CARA_Y,comun,cambia,oclusion,tonoPiel,pasoCalido,mejilla,mira,rasgosFrag,asienta} from './figura-tela.js'
 import {moldeGLSL} from './molde.js'
 export const RANURAS=16
@@ -156,7 +156,7 @@ function vistePersona(s,u,suelto){
    }}
    outgoingLight=mix(outgoingLight,diffuseColor.rgb*1.02,propio)+destello;vec3 sinRebote=outgoingLight;
    #include <opaque_fragment>`]])
- reboteCuerpo(s);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','if(vTipo>39.5)outgoingLight=sinRebote;\n#include <opaque_fragment>')
+ reboteGente(s,u.persona.uLejos);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','if(vTipo>39.5)outgoingLight=sinRebote;\n#include <opaque_fragment>')
 }
 function visteRostro(s,u){
  Object.assign(s.uniforms,u.persona)
@@ -168,11 +168,11 @@ function visteRostro(s,u){
   ['#include <normal_fragment_maps>','if(altura!=0.)normal=abulta(normal,altura);'],
   ['#include <aomap_fragment>',oclusion+pasoCalido],
   ['#include <opaque_fragment>','outgoingLight=mix(outgoingLight,diffuseColor.rgb*1.02,propio)+destello;\n#include <opaque_fragment>']])
- rebote(s)
+ reboteGente(s,u.persona.uLejos)
 }
 const color=h=>new T.Color(h)
 export function telasPersona(suelto=null){
- const v=x=>({value:x}),persona={marca:v(new T.Vector4()),marcaC:v(color(0xffffff)),pielC:v(color(0xf3a67a)),irisC:v(color(0x6b4a2c)),peloC:v(color(0x3a2a26)),pecas:v(0),edad:v(0),mella:v(0),sonrojo:v(0),carne:v(new T.Vector2()),molde:v(new Array(16).fill(0)),mojada:v(0),pintada:v(0),rapado:v(0),barbaP:v(0),ojoAlto:v(1),cejaG:v(1),cejaY:v(0),
+ const v=x=>({value:x}),persona={marca:v(new T.Vector4()),marcaC:v(color(0xffffff)),pielC:v(color(0xf3a67a)),irisC:v(color(0x6b4a2c)),peloC:v(color(0x3a2a26)),pecas:v(0),edad:v(0),mella:v(0),sonrojo:v(0),carne:v(new T.Vector2()),molde:v(new Array(16).fill(0)),mojada:v(0),pintada:v(0),rapado:v(0),barbaP:v(0),ojoAlto:v(1),cejaG:v(1),cejaY:v(0),uLejos:v(99),
   paleta:v(Array.from({length:RANURAS},()=>color(0xffffff))),dibujo:v(new T.Vector4())},u={persona}
  const cuerpo=new T.MeshStandardMaterial({roughness:.9,side:T.DoubleSide,name:'Persona'}),rostro=new T.MeshStandardMaterial({roughness:.9,side:T.DoubleSide,name:'Rasgos'})
  cuerpo.onBeforeCompile=s=>vistePersona(s,u,suelto);cuerpo.customProgramCacheKey=()=>'persona-'+(suelto?'sim':'')

@@ -194,6 +194,11 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
   // Quien se arrima a la lente se borra entero: ninguna pieza suya se queda flotando.
   {const L=await ev(()=>{test.step(2,1/30);const R=test.renderer,gl=R.getContext(),L=new Set(),mira=(q,root)=>root.traverse(o=>{if(!o.isMesh||!o.visible)return;for(const m of [].concat(o.material)){const c=R.properties.get(m).currentProgram;if(c&&!gl.getAttachedShaders(c.program).some(s=>gl.getShaderSource(s).includes('uLente')))L.add(q+' · '+(o.name||m.name||m.type))}})
     mira('yo',test.player.root);for(const b of test.life.campers.slice(0,24))mira('vecino',b.actor.root);for(const o of V.gentio.vivos)mira('de paso',o.actor.root);return [...L]});assert.deepEqual(L,[],'piezas que no se borran de cerca')}
+  // Quien se va del todo no deja nada en la tarjeta gráfica.
+  {const q=await ev(()=>{limpio();const R=test.renderer.info.memory,cuenta=()=>[R.geometries,R.textures],G=V.gentio;for(let i=0;i<2;i++){test.resetPose(240,262,0,0);anda(30);test.step(1,1/30)}
+    const ids=['mari','bruno','anke','john','rosa','nico'],pasa=k=>{const o=test.crearExtra(700+k,test.figurante(ids[k%ids.length],k,'calle'));K.scene.add(o.root);o.root.position.set(K.p.x,K.p.y,K.p.z+3);test.step(1,1/30);K.scene.remove(o.root);o.cuerpo.retirar();test.step(1,1/30)}
+    for(let k=0;k<6;k++)pasa(k);const a=cuenta();for(let j=0;j<3;j++)for(let k=0;k<6;k++)pasa(k);return [a,cuenta()]})
+   assert(q[1][0]-q[0][0]<=2&&q[1][1]-q[0][1]<=1,'se queda memoria de la gente que se va: '+JSON.stringify(q));console.log('Memoria · 18 personas que vienen y se van:',q.join(' → '))}
   // Lo que se coge del suelo, pieza a pieza.
   for(const i of await ev(()=>V.hallazgos.sueltas.F.map((_,i)=>i))){
    const hay=await ev(i=>{limpio();V.V.hallado={};V.cargar();const s=V.hallazgos.sueltas.F[i],z=s.q.zona;test.resetPose(z.x,z.z-3,0,0);anda(30);window.S=s;return s.hay.map(o=>o.k)},i);assert(hay.length>5&&new Set(hay).size===hay.length,'pocas piezas a la vista: '+hay)

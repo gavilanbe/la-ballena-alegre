@@ -16,6 +16,6 @@ export const codo=(a,b,k,dx,dy,dz)=>[(a[0]+b[0])/2+dx*k,(a[1]+b[1])/2+dy*k,(a[2]
 // El pie de quien anda: apoyado medio ciclo y en el aire el otro medio.
 export const pisa=(f,largo,alto,apoyo=.6)=>{f=fr(f);if(f<apoyo){const u=f/apoyo;return [mz(largo/2,-largo/2,u),0]}const u=(f-apoyo)/(1-apoyo);return [mz(-largo/2,largo/2,sv(u)),alto*sin(PI*u)]}
 // La mancha que hace en el suelo lo que está apoyado.
-let sombraMat=null
+let sombraMat=null,sombraGeo=null
 export function sombraBlanda(r){if(!sombraMat){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'#0000008c');g.addColorStop(.45,'#00000054');g.addColorStop(1,'#00000000');x.fillStyle=g;x.fillRect(0,0,64,64);const t=new T.CanvasTexture(c);sombraMat=new T.MeshBasicMaterial({map:t,color:0x000000,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4})}
-  const m=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),sombraMat);m.renderOrder=2;m.scale.set(r*2.0,1,r*2.0);m.name='Sombra de bicho';return m}
+  const m=new T.Mesh(sombraGeo||=new T.PlaneGeometry(1,1).rotateX(-PI/2),sombraMat);m.renderOrder=2;m.scale.set(r*2.0,1,r*2.0);m.name='Sombra de bicho';return m}

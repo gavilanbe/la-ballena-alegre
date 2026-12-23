@@ -7,6 +7,7 @@ import {CARA_Y} from './figura-tela.js'
 import {crearRostro} from './rostro.js'
 import {crearExpresion} from './expresion.js'
 import {molde,liso,moldeaCon} from './molde.js'
+import {mideLente} from './luz-personas.js'
 const {sin,cos,max,min,abs,PI,hypot,atan2}=Math,lim=(v,a=0,b=1)=>max(a,min(b,v))
 const COMPLEMENTOS=['mochila','rinonera','toalla','delantal'],TAPAN=['gorra','gorraR','pescador','paja'],PELOS_CARA=['barba','barbaM','perilla','perillaM','bigote','manillar']
 // Bajo una gorra no hay pelo que valga: se quita lo que asomaría por la copa, menos lo que
@@ -171,10 +172,10 @@ export function vestirPersona(padre,j,look,medidas={}){
  function poner(l){look=l;if(ropa)ropa.usos--;ropa=componer(l,r);ropa.usos=(ropa.usos||0)+1;pintar(t.u,l);const c=cerca;cerca=null;detalle(c??true)}
  function detalle(si){
   if(si===cerca)return;cerca=si;malla.geometry=si?ropa.cerca:ropa.lejos;t.u.pintada.value=si?0:1
-  if(si&&!rostro){rostro=crearRostro(cara,datosAnahi(),t.rostro,{...look.cara,nombre:'Rasgos'});rostro.malla.renderOrder=-29;const g=crearExpresion(cara,rostro);gesto={reset:g.reset,update(dt,e){t.u.sonrojo.value=.8*g.update(dt,e);t.u.carne.value.fromArray(rostro.carne)}}}
+  if(si&&!rostro){rostro=crearRostro(cara,datosAnahi(),t.rostro,{...look.cara,nombre:'Rasgos'});rostro.malla.renderOrder=-29;mideLente(rostro.malla,j.head,t.u.uLejos);const g=crearExpresion(cara,rostro);gesto={reset:g.reset,update(dt,e){t.u.sonrojo.value=.8*g.update(dt,e);t.u.carne.value.fromArray(rostro.carne)}}}
   if(rostro)rostro.malla.visible=si
  }
- poner(look);padre.add(malla);malla.bind(new T.Skeleton(huesos,inversas),new T.Matrix4())
+ poner(look);padre.add(malla);malla.bind(new T.Skeleton(huesos,inversas),new T.Matrix4());mideLente(malla,j.head,t.u.uLejos)
  const q0=new T.Quaternion(),q1=new T.Quaternion(),q2=new T.Quaternion(),v1=V(),v2=V(),vuelta=q=>2*atan2(q.y,q.w),cerrar={D:.36,I:.36},X=V(1,0,0),Y=V(0,1,0)
  // Reparte cada articulación entre sus ayudas, como en figura.js.
  function repartir(agarre=[0,0],abre=[0,0],k0=1,dedos=null){
@@ -196,5 +197,5 @@ export function vestirPersona(padre,j,look,medidas={}){
  repartir()
  return {malla,cara,H,u:t.u,materiales:t,repartir,detalle,poner,medidas:m,get look(){return look},get gesto(){return gesto},get cerca(){return cerca},
   opacidad(){t.rostro.transparent=t.cuerpo.transparent;t.rostro.opacity=t.cuerpo.opacity;t.rostro.alphaTest=t.cuerpo.alphaTest;if(rostro)rostro.malla.visible=cerca&&malla.visible},
-  retirar(){if(ropa)ropa.usos--;padre.remove(malla);j.head.remove(cara);t.cuerpo.dispose();t.rostro.dispose()}}
+  retirar(){if(ropa)ropa.usos--;padre.remove(malla);j.head.remove(cara);malla.skeleton.dispose();rostro?.malla.geometry.dispose();t.cuerpo.dispose();t.rostro.dispose()}}
 }

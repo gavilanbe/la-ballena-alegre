@@ -1,7 +1,7 @@
 // Materiales de Anahí. El dibujo de la tela, las costuras y el brillo del pelo se
 // calculan sobre la postura de reposo: no se deslizan aunque la prenda se doble.
 import * as T from 'three'
-import {rebote,reboteCuerpo,deshaceCuerpo} from './luz-personas.js'
+import {reboteGente,deshaceGente} from './luz-personas.js'
 export const CARA_Y=1.234
 export const comun=`
 varying float vSombra,vTipo;varying vec3 vDato,vLocal;
@@ -158,8 +158,8 @@ const tejidos=`
  }
  }
 `
-function visteTela(s,mojada){
- s.uniforms.mojada=mojada
+function visteTela(s,u){
+ s.uniforms.mojada=u.mojada
  s.vertexShader=vCab+cambia(s.vertexShader,[['#include <begin_vertex>',vCuerpo]])
  s.fragmentShader='uniform float mojada;\n'+cambia(s.fragmentShader,[
   ['#include <common>','#include <common>\n'],
@@ -175,7 +175,7 @@ function visteTela(s,mojada){
    if(metal>.5){vec3 R=reflect(-V,normal);vec3 up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;float e=dot(R,up);
     outgoingLight=diffuseColor.rgb*(.34+.95*smoothstep(-.35,.75,e)-.40*smoothstep(-.10,-.45,e))*mix(.45,1.,hueco)+reflectedLight.directSpecular*1.6+vec3(1.,.92,.74)*.55*smoothstep(.80,.97,e)*hueco;}
    #include <opaque_fragment>`]])
- reboteCuerpo(s)
+ reboteGente(s,u.lejos)
 }
 // ── Piel: rubor, orejas y nudillos más vivos y un paso cálido hacia la sombra ─
 export const tonoPiel=`
@@ -267,7 +267,7 @@ function vistePiel(s,u,rostro){
   ['#include <normal_fragment_maps>',rostro?'if(altura!=0.)normal=abulta(normal,altura);':''],
   ['#include <aomap_fragment>',oclusion+pasoCalido],
   ['#include <opaque_fragment>','outgoingLight=mix(outgoingLight,diffuseColor.rgb*1.02,propio)+destello;\n#include <opaque_fragment>']])
- ;(rostro?rebote:reboteCuerpo)(s)
+ reboteGente(s,u.lejos)
 }
 // ── Pelo: hebras, borde oscuro entre mechones y dos brillos que siguen la caída ─
 const peloFrag=`
@@ -300,7 +300,8 @@ vec3 asienta(vec3 p){
  return p;
 }
 `
-function vistePelo(s,u){
+function vistePelo(s,U){
+ const u=U.melena
  for(const k of ['mojada','bultoA','bultoB','tronco','troncoV','saco','sacoV','conSaco'])s.uniforms[k]=u[k]
  Object.assign(s.uniforms,{tinte:u.tinte,conTinte:u.conTinte});s.vertexShader='attribute vec3 hebra;varying vec3 vHebra;\n'+asienta+vCab+cambia(s.vertexShader,[['#include <begin_vertex>',vCuerpo],
   ['#include <skinning_vertex>',`#include <skinning_vertex>\n {float suelto=smoothstep(.02,-.12,position.y-${CARA_Y.toFixed(3)})*smoothstep(.05,-.03,position.z);if(suelto>0.)transformed=mix(transformed,asienta(transformed),suelto);}`],
@@ -323,10 +324,10 @@ function vistePelo(s,u){
    {float k=(hebras-.5)*.30;vec3 cielo=normalize(up+V*.35);float a=BRILLO(cielo,.06+k,52.)*smoothstep(-.05,.55,dot(normal,up)*.6+.4);outgoingLight+=sv*vec3(.50,.56,.74)*.042*a*(.4+1.2*h1);}
    float canto=pow(1.-clamp(dot(V,normal),0.,1.),3.);outgoingLight+=vec3(.30,.17,.13)*.115*canto*hueco;
    #include <opaque_fragment>`]])
- deshaceCuerpo(s)
+ deshaceGente(s,U.lejos)
 }
 // ── Cristal de las gafas: deja ver los ojos, con reflejo de cielo y agua ─────
-function visteCristal(s){
+function visteCristal(s,u){
  s.vertexShader=vCab+cambia(s.vertexShader,[['#include <begin_vertex>',vCuerpo]])
  s.fragmentShader=cambia(s.fragmentShader,[
   ['void main() {',comun+'void main() {'],
@@ -337,18 +338,18 @@ function visteCristal(s){
    outgoingLight=mix(vec3(.030,.330,.430),vec3(.42,.86,.92),smoothstep(-.4,.8,e))*(.55+.6*max(dot(reflectedLight.directDiffuse,vec3(.4)),.25))+reflectedLight.directSpecular*2.+vec3(.95,1.,1.)*franjaL*.55;
    diffuseColor.a=clamp(.34+.50*f+.34*franjaL+max(reflectedLight.directSpecular.r,0.)*.8,0.,.92);
    #include <opaque_fragment>`.replace('CARA',CARA_Y.toFixed(3))]])
- deshaceCuerpo(s)
+ deshaceGente(s,u.lejos)
 }
 const hecho=(m,clave,f)=>{m.onBeforeCompile=f;m.customProgramCacheKey=()=>'anahi-'+clave;return m}
 export function telasAnahi(){
- const u={sonrojo:{value:0},carne:{value:new T.Vector2()},mojada:{value:0},pelo:{value:0}},matriz=()=>({value:new T.Matrix4()}),siete=()=>({value:Array.from({length:7},()=>new T.Vector4())})
+ const u={sonrojo:{value:0},carne:{value:new T.Vector2()},mojada:{value:0},pelo:{value:0},lejos:{value:99}},matriz=()=>({value:new T.Matrix4()}),siete=()=>({value:Array.from({length:7},()=>new T.Vector4())})
  // Los bultos que el pelo ha de rodear los escribe peinado.js en cada cuadro.
  u.melena={tinte:{value:new T.Color(0x3a2622)},conTinte:{value:0},mojada:u.pelo,bultoA:siete(),bultoB:siete(),tronco:matriz(),troncoV:matriz(),saco:matriz(),sacoV:matriz(),conSaco:{value:0}}
  const base={vertexColors:true,roughness:.9}
  return {u,
   piel:hecho(new T.MeshStandardMaterial({...base,color:0xf3a67a,name:'Piel de Anahí',vertexColors:false}),'piel',s=>vistePiel(s,u,false)),
   rostro:hecho(new T.MeshStandardMaterial({...base,color:0xf3a67a,name:'Rasgos de Anahí',vertexColors:false,side:T.DoubleSide}),'rostro',s=>vistePiel(s,u,true)),
-  tela:hecho(new T.MeshStandardMaterial({...base,name:'Tela de Anahí'}),'tela',s=>visteTela(s,u.mojada)),
-  cristal:hecho(new T.MeshStandardMaterial({color:0xffffff,roughness:.12,transparent:true,name:'Cristal de las gafas'}),'cristal',visteCristal),
-  pelo:hecho(new T.MeshStandardMaterial({...base,name:'Pelo de Anahí',side:T.DoubleSide}),'pelo',s=>vistePelo(s,u.melena))}
+  tela:hecho(new T.MeshStandardMaterial({...base,name:'Tela de Anahí'}),'tela',s=>visteTela(s,u)),
+  cristal:hecho(new T.MeshStandardMaterial({color:0xffffff,roughness:.12,transparent:true,name:'Cristal de las gafas'}),'cristal',s=>visteCristal(s,u)),
+  pelo:hecho(new T.MeshStandardMaterial({...base,name:'Pelo de Anahí',side:T.DoubleSide}),'pelo',s=>vistePelo(s,u))}
 }

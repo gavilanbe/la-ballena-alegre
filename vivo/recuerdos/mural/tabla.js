@@ -49,5 +49,5 @@ export function crearTabla(K,M,A){
   tick(dt){u.luzMural.value=.32*(1-.6*K.dia)*(1-.9*K.oscuro);if(u.avance.value<meta)u.avance.value=min(meta,u.avance.value+dt*max(1.7,(meta-u.avance.value)*2.6))
    const w=11,a=-w*w*(angulo-.030*cuelga)-2*.13*w*vel;vel+=a*dt;angulo+=vel*dt;vb+=(-260*(baja+.018*cuelga)-13*vb)*dt;baja+=vb*dt;if(abs(vel)+abs(angulo)*9+abs(vb)+abs(baja)*9>.0006){tabla.rotation.x=angulo;tabla.position.y=baja;tabla.updateMatrixWorld(true)}
    for(let j=ondas.length-1;j>=0;j--){const o=ondas[j];o.t+=dt;const f=exp(-o.t*4.5)*sin(o.t*21)*o.k;if(caps[o.i])J.pon(o.i,caps[o.i],{ax:-.42*f,ay:.34*f,az:this.gira(o.i),z:SALE+.010*abs(f),x:1+.10*exp(-o.t*9)*o.k});if(o.t>1.1){if(caps[o.i])J.pon(o.i,caps[o.i],{az:this.gira(o.i),z:SALE});ondas.splice(j,1)}}},
-  quita(){raiz.parent?.remove(raiz);frente.geometry.dispose();mat.map?.dispose();u.pintada.value?.dispose();u.orden.value?.dispose();mat.dispose()}}
+  quita(){raiz.parent?.remove(raiz);J.suelta();frente.geometry.dispose();mat.map?.dispose();u.pintada.value?.dispose();u.orden.value?.dispose();mat.dispose()}}
 }

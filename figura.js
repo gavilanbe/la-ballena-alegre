@@ -7,6 +7,7 @@ import {telasAnahi} from './figura-tela.js'
 import {crearPeinado} from './peinado.js'
 import {componer,pintar} from './persona.js'
 import {telasPersona} from './persona-tela.js'
+import {mideLente} from './luz-personas.js'
 const {sin,cos,min,max,abs,PI,exp,hypot,atan2}=Math
 const lim=(v,a=0,b=1)=>max(a,min(b,v)),paso=(a,b,v)=>{const t=lim((v-a)/(b-a));return t*t*(3-2*t)}
 // Forma de cada agarre. d: flexión de las dos falanges, del índice al meñique.
@@ -72,17 +73,17 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
   // Cada Anahí elige su tramo; los datos de la malla los comparten todas.
   const g=new T.BufferGeometry();for(const k in o.attributes)g.setAttribute(k,o.attributes[k]);g.setIndex(o.index);g.boundingSphere=o.boundingSphere;g.userData=o.userData
   const m=new T.SkinnedMesh(g,telas[n]||telas.tela);m.name=NOMBRE[n]||n
-  m.bind(esqueleto,new T.Matrix4());m.castShadow=m.receiveShadow=n!=='cristal';m.renderOrder=n==='cristal'?2:21;m.boundingSphere=new T.Sphere(new T.Vector3(0,.75,0),1.5);root.add(m);mallas[n]=m
+  m.bind(esqueleto,new T.Matrix4());m.castShadow=m.receiveShadow=n!=='cristal';m.renderOrder=n==='cristal'?2:21;m.boundingSphere=new T.Sphere(new T.Vector3(0,.75,0),1.5);mideLente(m,head,telas.u.lejos);root.add(m);mallas[n]=m
  }
  // Personaje propio: otra malla sobre los mismos huesos. La melena larga es la de Anahí, teñida.
  let propia=null
  function persona(look,talla={ancho:1,grueso:1}){
   const mia=!!look
   if(mia&&!propia){
-   const t=telasPersona(telas.u.melena);t.u.mojada=telas.u.mojada;t.u.sonrojo=telas.u.sonrojo;t.u.carne=telas.u.carne
+   const t=telasPersona(telas.u.melena);t.u.mojada=telas.u.mojada;t.u.sonrojo=telas.u.sonrojo;t.u.carne=telas.u.carne;t.u.uLejos=telas.u.lejos
    const esq=new T.Skeleton(huesos,inversas.map(m=>m.clone())),m=new T.SkinnedMesh(undefined,t.cuerpo)
    m.name='Personaje propio';m.bind(esq,new T.Matrix4());m.castShadow=m.receiveShadow=true;m.renderOrder=21;m.boundingSphere=new T.Sphere(new T.Vector3(0,.75,0),1.5)
-   m.layers.mask=mallas.piel.layers.mask;root.add(m);propia={t,esq,malla:m}
+   m.layers.mask=mallas.piel.layers.mask;mideLente(m,head,telas.u.lejos);root.add(m);propia={t,esq,malla:m}
   }
   if(propia){
    propia.malla.visible=mia

@@ -153,7 +153,7 @@ Si no vive en un sitio sino por todas partes, como él, `bichos/saltamontes.js` 
 
 ## Un perro
 
-`perros/fichas.js` dice de quién es, en qué caravana vive, dónde le gusta que le rasquen, hasta dónde te sigue y cómo duerme. Su cuerpo (raza, manto, collar) está en `bichos/perro.js`. El saludo, las caricias, el paseo con correa y la colección salen solos.
+`perros/fichas.js` dice de quién es, en qué caravana vive, dónde le gusta que le rasquen, hasta dónde te sigue y cómo duerme. Su cuerpo (raza, manto, collar) está en `bichos/perro.js`. El saludo, las caricias, el paseo con correa y la colección salen solos. Para contar con alguno desde un juego: `M.perros.amigo(8)` da el que esté suelto cerca y `M.perros.presta()` pide a quien lo pasea que le quite la correa.
 
 ## Los recuerdos
 
@@ -234,6 +234,8 @@ jardin.plantar(scene,formas,'Mi jardín')                // una sola vez, al fin
 
 Lo que se ve por primera vez obliga a la tarjeta gráfica a compilar su material, y eso cuesta hasta 70 ms. `../precalentar.js` lo hace antes, poco a poco: basta con que el objeto esté en la escena, aunque sea invisible. Si algo se dibuja fuera de pantalla (una miniatura, un reflejo), que sea en el mismo formato que el lienzo; si no, se compila todo otra vez.
 
+Y lo que se quita de la escena sigue ocupando sitio en la tarjeta gráfica hasta que se suelta. Lo que se repite (una sombra, una huella, un pliego de periódico) comparte siempre la misma geometría y el mismo material, y con `M.prop` ya es así. Lo que se hace a propósito para un rato y no va a volver se suelta con `dispose()` al quitarlo.
+
 ## Dibujar
 
 Un dibujo es una función que recibe la mano: `d=>d.forma(trazo,color).linea(trazo).ovalo(x,y,a,b,color).punto(x,y,r)`. Sale a lápiz y se colorea a ceras sin hacer nada más. Los trazos van **en un solo texto y con órdenes absolutas en mayúscula** (`M L H V Q C Z`). Hay piezas hechas en `fondos.js` (pinos, mar, tienda, caravana…), `dibujos.js` (bichos, conchas, trastos y sitios) y `monigotes.js`: `monigote(d, vecino o 'yo', {x,y,h,mi,md,cara})` dibuja a cualquiera con su ropa y su pelo. Para escribir dentro del dibujo, `rotulo(d,texto,{x,y,k})` (`letras.js`), que es letra de cuaderno, trazo a trazo.
@@ -264,6 +266,7 @@ Si hace falta un juego con mandos propios (tirar, tocar palmas, jugar al ping-po
 - **Poco texto.** Frases de hasta 64 letras y nada que explique lo que ya se ve.
 - **Con teclado y con el dedo**, y en vertical: `K.tactil`, `K.camera.aspect<1`.
 - **Los paseos, libres.** Un sólido en el camino de un vecino lo deja ahí parado; `npm run vivo` dice a quién y dónde.
+- **De cerca, se transparenta.** Lo que lleve una persona o un animal pasa por `deshace` (`../luz-personas.js`), para que no tape la cámara cuando se le echa encima. `M.prop` ya lo trae; un material propio, con `material.onBeforeCompile=deshace`.
 - **Sin sorteos en `model.js`.** El mundo sale siempre igual porque sus sorteos van en orden: lo nuevo se construye en `preparar`.
 
 ## Comprobarlo

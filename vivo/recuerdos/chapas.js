@@ -101,7 +101,8 @@ export function crearChapas(K,M){
   for(let j=0;j<7;j++){const a=j*TAU/7+o.i;v3.set(cos(a)*.80,sin(a)*.80,.60).applyQuaternion(q1);k=max(k,v3.dot(v2)**64)}
   k*=(1-.55*o.som)*(1-.45*K.dia);s.visible=k>.02;if(!s.visible)return;s.material.opacity=min(1,k*1.25);s.scale.setScalar(.10+.0085*d+.05*k);v3.set(0,R*.5,0);s.position.set(0,o.pieza.position.y+R*.6,0)}
  // Unas hormigas que van y vienen: ellas también la han encontrado.
- function fila(g){const n=11,m=new T.InstancedMesh(new T.SphereGeometry(1,6,5),new T.MeshLambertMaterial({color:'#2a1712'}),n*3);m.frustumCulled=false;m.name='Hormigas';g.add(m);return m}
+ let hormiga=null
+ function fila(g){hormiga||=[new T.SphereGeometry(1,6,5),new T.MeshLambertMaterial({color:'#2a1712'})];const n=11,m=new T.InstancedMesh(...hormiga,n*3);m.frustumCulled=false;m.name='Hormigas';g.add(m);return m}
  function hormiguea(o,t){const m=o.fila,n=11,yr=(x,z)=>M.suelo(o.x+x,o.z+z)-o.y+.009;for(let i=0;i<n;i++){const u=((i/n+t*.030*(i%2?1:-1))%1+1)%1,a0=o.g+PI+.5,d=u<.16?0:(u-.16)*1.15,w=u<.16?u/.16*TAU:0,r=.122;let x,z,g;if(u<.16){x=sin(w+o.g)*r;z=cos(w+o.g)*r;g=w+o.g+PI/2}else{x=sin(a0)*(r+d)+.045*sin(d*9+o.i)*cos(a0);z=cos(a0)*(r+d)-.045*sin(d*9+o.i)*sin(a0);g=a0}if(i%2===0)g+=PI;x+=.008*(i%2?1:-1);const y=yr(x,z);for(let k=0;k<3;k++){const q=(k-1)*.0088;m1.makeRotationY(g).scale(v1.set(.0034+.0016*(k===0?1:0),.0036,.0050));m1.setPosition(x+sin(g)*q,y,z+cos(g)*q);m.setMatrixAt(i*3+k,m1)}}m.instanceMatrix.needsUpdate=true}
 
  // ── De qué manera salta ──

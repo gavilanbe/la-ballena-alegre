@@ -32,7 +32,7 @@ export function crearCometa(M,{cuerpo,talle=[0,-A/2,0],brida=[0,A*(.5-CORTE),.03
   const cam=M.K.camera.position;for(let i=0;i<N;i++){const a=p[max(0,i-1)],b=p[min(N-1,i+1)];v2.subVectors(b,a);v3.subVectors(cam,p[i]).cross(v2).normalize().multiplyScalar(.030*(1-.35*i/N));for(const k of [0,1]){const q=k?1:-1;pos.set([p[i].x+v3.x*q,p[i].y+v3.y*q,p[i].z+v3.z*q],(i*2+k)*3)}}cg.attributes.position.needsUpdate=true
   for(let i=0;i<5;i++){const j=2+i*3,a=p[j-1],b=p[min(N-1,j+1)];ey.subVectors(a,b).normalize();ez.subVectors(cam,p[j]).normalize();ex.crossVectors(ey,ez).normalize();ez.crossVectors(ex,ey);m1.makeBasis(ex,ey,ez).setPosition(p[j]);lazos.setMatrixAt(i,m1)}lazos.instanceMatrix.needsUpdate=true}
  return {g,hilo,cola,ata(de,k=1){hilo.visible=!!de;if(!de)return;v2.set(...brida).applyMatrix4(g.matrixWorld);const a=hg.attributes.position,L=de.distanceTo(v2);for(let i=0;i<19;i++){const u=i/18;a.setXYZ(i,mez(de.x,v2.x,u),mez(de.y,v2.y,u)-.055*L*k*4*u*(1-u)*(1-.35*u),mez(de.z,v2.z,u))}a.needsUpdate=true},
-  quita(){for(const x of [g,cinta,lazos,hilo])M.quitar(x);cg.dispose();hg.dispose()},suelta(){puesta=false}}}
+  quita(){for(const x of [g,cinta,lazos,hilo])M.quitar(x);for(const x of [cinta,lazos,hilo]){x.geometry.dispose();x.material.dispose()}lazos.dispose()},suelta(){puesta=false}}}
 
 // ── El vuelo: acimut y altura sobre quien la lleva; acelera hacia donde se apunta ──
 export function crearVuelo(M){const F={a:0,e:.35,va:0,ve:0,ma:0,me:.86,giro:0,L:3,suma:0,rizos:0,vel:0,g0:0}

@@ -21,7 +21,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 
 // Anahí. Cada volumen conserva sus colores locales al moverse con el esqueleto.
 const mat = new T.MeshStandardMaterial({vertexColors:true, roughness:.88});
-import {rebote} from './luz-personas.js'
+import {rebote,mideLente} from './luz-personas.js'
 import {enFuente,medidas} from './fuente.js'
 mat.onBeforeCompile=rebote;
 const pi=Math.PI, {sin,cos,min,max}=Math;
@@ -258,6 +258,7 @@ export function crearPersonaje() {
   });
   const figura=crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toalla,limbs,hat,flor,goggles,arnes}),{sonrojo:mejillas,mojada,pelo:peloMojado}=figura.telas.u;
   const rostroSuyo=crearRostro(head,figura.datos,figura.telas.rostro),faceSuya=crearExpresion(head,rostroSuyo),caras=new Map();
+  mideLente(rostroSuyo.malla,head,figura.telas.u.lejos);
   // Los gestos sueltos, el saludo y las manos al hablar salen de la misma biblioteca que los vecinos.
   const atril=crearAtril({limbs,hip,upper,head,root:balanceo,mallas:()=>figura.tronco});
   let face=faceSuya,porte=null,vista=0,fijo=false,rostroAhora=rostroSuyo;
@@ -273,7 +274,7 @@ export function crearPersonaje() {
     const k=JSON.stringify(l.cara);
     // Las caras probadas se guardan unas cuantas, y la más vieja se tira.
     if(!caras.has(k)&&caras.size>7){const [v,o]=caras.entries().next().value;o.rostro.malla.removeFromParent();o.rostro.malla.geometry.dispose();caras.delete(v)}
-    if(!caras.has(k)){const rostro=crearRostro(head,figura.datos,p.t.rostro,{...l.cara,nombre:'Rasgos propios'});rostro.malla.layers.mask=rostroSuyo.malla.layers.mask;caras.set(k,{rostro,gesto:crearExpresion(head,rostro)})}
+    if(!caras.has(k)){const rostro=crearRostro(head,figura.datos,p.t.rostro,{...l.cara,nombre:'Rasgos propios'});rostro.malla.layers.mask=rostroSuyo.malla.layers.mask;mideLente(rostro.malla,head,figura.telas.u.lejos);caras.set(k,{rostro,gesto:crearExpresion(head,rostro)})}
     const c=caras.get(k);c.rostro.malla.visible=true;face=c.gesto;rostroAhora=c.rostro;
   }
   // Qué gestos le valen con lo que lleva puesto.

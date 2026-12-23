@@ -9,21 +9,21 @@ const {exp,PI,max,min,abs,sin,cos}=Math
 // Se evalúa en espacio lineal antes de la conversión a sRGB.
 // Quien queda pegado a la lente se deshace en puntitos en vez de tapar la pantalla.
 // x, a cuántos metros ya no se ve; y, a cuántos se ve entero. A cero, no hace nada.
-// Cuenta la distancia a la persona, no a cada punto: se borra por igual y se ve el camping, no el interior de la cabeza.
 export const lente={value:new Vector2()}
-function deshacer(shader,alto){
+function deshacer(shader,distancia,cabecera){
  shader.uniforms.uLente=lente
- shader.fragmentShader='uniform vec2 uLente;uniform mat4 modelViewMatrix;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-  if(uLente.y>0.){float cerca=length((modelViewMatrix*vec4(0.,${alto},0.,1.)).xyz);
-   if(cerca<uLente.y&&smoothstep(uLente.x,uLente.y,cerca)<=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}`)
+ shader.fragmentShader='uniform vec2 uLente;'+cabecera+'\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+  if(uLente.y>0.){float dLente=${distancia};
+   if(dLente<uLente.y&&smoothstep(uLente.x,uLente.y,dLente)<=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}`)
 }
-// Se mide a la cabeza. Los cuerpos tienen el origen en los pies; la cara y lo que va en la mano, en sí mismos.
-// Lo llevan la piel, la ropa, el pelo y los objetos: lo que se quede sin él se verá flotando.
-// (Funciones declaradas, no constantes: hay módulos que las piden antes de que este acabe de cargar.)
-export function deshace(shader){deshacer(shader,'0.')}
-export function deshaceCuerpo(shader){deshacer(shader,'1.2')}
+// Se borra por igual todo lo de una persona, según lo cerca que tenga la cabeza: así se ve el camping y no el interior
+// del cuerpo. Piel, pelo, ropa y cara comparten `lejos`, que se mide al ir a dibujarla. Los objetos cuentan por sí mismos.
+// Lo que se quede sin esto se verá flotando. (Funciones declaradas: hay módulos que las piden antes de que este acabe de cargar.)
+export function deshace(shader){deshacer(shader,'length(modelViewMatrix[3].xyz)','uniform mat4 modelViewMatrix;')}
+export function deshaceGente(shader,lejos){shader.uniforms.uLejos=lejos;deshacer(shader,'uLejos','uniform float uLejos;')}
 export function rebote(shader){deshace(shader);rellena(shader)}
-export function reboteCuerpo(shader){deshaceCuerpo(shader);rellena(shader)}
+export function reboteGente(shader,lejos){deshaceGente(shader,lejos);rellena(shader)}
+export function mideLente(malla,cabeza,lejos){const antes=malla.onBeforeRender;malla.onBeforeRender=function(r,s,camara,...mas){antes.call(this,r,s,camara,...mas);const a=cabeza.matrixWorld.elements,b=camara.matrixWorld.elements;lejos.value=Math.hypot(a[12]-b[12],a[13]-b[13],a[14]-b[14])}}
 function rellena(shader){
  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
   float caraFrente=clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.);

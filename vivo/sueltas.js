@@ -5,10 +5,10 @@ const {sin,cos,atan2,hypot,min,max,PI,random,exp}=Math
 export function crearSueltas(K,M,{lista,halla}){
  const F=lista.filter(r=>r.f.sueltas).map(r=>{const q=r.f.sueltas,s={r,q,hay:[],cerca:null,luego:0}
   s.e=M.sitio({x:0,z:-999,r:1.5,prio:-.4,altura:.34,texto:q.texto,icono:q.icono,permite:()=>!!s.cerca,usa:()=>coge(s,s.cerca)});return s})
- let huella=null,reloj=0
+ let huella=null,lecho=null,reloj=0
  // El agua que se retira deja una uve detrás de cada concha.
  function uve(){if(!huella){const c=document.createElement('canvas');c.width=128;c.height=192;const x=c.getContext('2d');for(let i=0;i<26;i++){const a=i/26;x.strokeStyle=`rgba(78,50,26,${.34*(1-a)})`;x.lineWidth=3.6-2.2*a;x.beginPath();x.moveTo(64-7-a*3,30);x.quadraticCurveTo(64-18-20*a,96,64-22-34*a,184-30*a);x.moveTo(64+7+a*3,30);x.quadraticCurveTo(64+18+20*a,96,64+22+34*a,184-30*a);x.stroke()}const g=x.createRadialGradient(64,30,4,64,30,30);g.addColorStop(0,'rgba(48,29,14,.82)');g.addColorStop(.5,'rgba(56,35,18,.50)');g.addColorStop(1,'rgba(70,45,24,0)');x.fillStyle=g;x.fillRect(0,0,128,80);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;huella=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3})}
-  const m=new T.Mesh(new T.PlaneGeometry(.44,.66).rotateX(-PI/2).translate(0,0,.227),huella);m.renderOrder=2;m.name='Huella';return m}
+  const m=new T.Mesh(lecho||=new T.PlaneGeometry(.44,.66).rotateX(-PI/2).translate(0,0,.227),huella);m.renderOrder=2;m.name='Huella';return m}
  function pon(s){
   const {q,r}=s,f=r.f;for(let i=0;i<20;i++){const p=q.sitio(M);if(!p||hypot(p.x-K.p.x,p.z-K.p.z)<9||s.hay.some(o=>hypot(o.x-p.x,o.z-p.z)<q.separa))continue
    const y=M.suelo(p.x,p.z);if(M.choca(new T.Vector3(p.x,0,p.z),y+.1,.35))continue
