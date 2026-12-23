@@ -90,6 +90,7 @@ const claro={x:-99,z:-99,r:3.2,label:'Hacer una cabaña',type:'cabana',nueva:tru
 import {crearSonido} from './sonido.js'
 import {ponerHierba} from './efectos.js'
 import {hierbaEn} from './prado.js'
+import {enCesped} from './recinto.js'
 import {crearPersonaje} from './personaje.js'
 import {crearCreador} from './creador.js'
 import {aspecto,ponerAspecto} from './aspecto.js'
@@ -105,7 +106,7 @@ import {$,format,tasks,isTouch,link} from './ui.js'
 import catalog from './catalog.json'
 const V=T.Vector3,{cos,sin,hypot,PI,atan2,exp}=Math
 const horas=[0,.045,.12,.25,.39,.61]
-ponerHierba(hierbaEn)
+ponerHierba(hierbaEn,enCesped)
 const saved='laBallena.verano.5'
 let ritmo,fiesta,mar,charla,visita=null,zonaMar=null
 let prefs={adaptive:true,stats:false,stamps:[],sound:true,eco:isTouch,last:19,first:false,been:false}
@@ -3357,6 +3358,8 @@ function inputs(){
    return
   }
  }
+ // El cuaderno, a una tecla. Dentro de los paneles, el tabulador sigue siendo el de siempre.
+ if(e.code==='Tab'&&!e.shiftKey&&started&&!panel&&!mode&&!active&&!carrera&&tour<0&&!creador.visible&&!charla?.activa&&!equipoN5.activa&&!vivo.K.activo&&!vivo.dialogo){e.preventDefault();if(!e.repeat)vivo.cuaderno();return}
  if(['Space','Enter'].includes(e.code)&&e.target.closest?.('button,summary,input')&&e.target.matches(':focus-visible')&&!charla?.activa&&!equipoN5.activa )return
  if(charla?.activa){
   e.preventDefault()

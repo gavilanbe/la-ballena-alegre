@@ -1,6 +1,6 @@
 import {instalarTerraza} from './terraza-poniente.js'
 import {trasera as traseraEscenario} from './escenario.js'
-import {bordeAgua} from './recinto.js'
+import {bordeAgua,palmeraAgua} from './recinto.js'
 import {plantarCruce,acamparCruce} from './setos.js'
 import {parcelasActuales} from './lindes.js'
 import {vallasPlaya} from './perimetro.js'
@@ -108,7 +108,8 @@ for(let kind of ['dudoso','tierra','placa','asfalto']){
    seg.push([a,b,w/2]);firme.push([a,b,w/2+.24,h])
    line([a,b],w+.53,f==='asfalto'?'#ad9e88':'#c6af87',h-.015)
    line([a,b],w,c,h)
-   for(let q of [a,b])disc(...q,w,c,h)
+   // La cenefa de tierra apisonada también dobla en los codos.
+   for(let q of [a,b]){disc(...q,w+.53,f==='asfalto'?'#ad9e88':'#c6af87',h-.015);disc(...q,w,c,h)}
    if(kind==='tierra'||kind==='asfalto'){
     frame(a[0],a[1],alpha,()=>{
     if(kind==='tierra'){
@@ -128,6 +129,9 @@ for(let kind of ['dudoso','tierra','placa','asfalto']){
 area('Ensanche de acceso · asfalto')
 export const curving=[[238,236],[244,237],[246,242],[248,244],[251,244],[254,243],[257,244],[257,248],[256.6,251.2],[255.8,253.4],[254,255.7],[251,257.4],[249,259],[249,263],[242.6,263],[241.4,254],[240.2,246]]
 poly(curving,asphalt,.079)
+// Delante de la piscina el asfalto llega hasta la valla y dobla con ella: es donde se aparca (vuelo de 2005).
+export const explanadaAgua=[[292.5,397.35],[338.4,397.6],[341.9,399.2],[344.5,402.6],[347.6,406.4],[351,409.9],[354.5,413],[356.5,414.6],[356.3,416.4],[350.4,416.2],[347.9,415.8],[346.5,412.2],[343.85,409.1],[339.25,407.4],[325,406.45],[310,405.42],[292.5,405.2]]
+poly(explanadaAgua,asphalt,.079)
 line(curving.slice(8,12),.21,'#c7bfad',.087)
 poly([[240,234],[246,231],[255.95,238.22],[254,242.69],[252,244],[251,244],[249,244.3],[246.5,244.1],[244,243.2]],'#c4aa80',.084)
 line([[241.2,236],[244,243.2],[246.5,244.1],[249,244.3],[251,244],[252,244],[254,242.69]],.17,'#e1d7bc',.105)
@@ -223,11 +227,12 @@ function parasol(x,z,c){
 }
 // Washingtonias en la torre, el bar y las avenidas de levante; datileras alrededor del restaurante y la piscina.
 let palmas=0
-function palm(x,z,h){
- const n=palmas++,clase=x>330||z<240?'washingtonia':'datilera'
- for(const e of palmera({x,z,alto:h-.15,clase,s:clase==='datilera'?.94+.12*sin(x*3.1+z):1+.10*sin(x*2.3+z),a:x*7.3+z*3.1,n,faldas:h>5.4&&n%3?2:1,frutos:n%2===0}))obj(e.g,e.x,e.y,e.z,e.w,e.h,e.w,e.c,-e.a)
+function palm(x,z,h,clase=x>330||z<240?'washingtonia':'datilera',k=1){
+ const n=palmas++
+ for(const e of palmera({x,z,alto:h-.15,clase,s:k*(clase==='datilera'?.94+.12*sin(x*3.1+z):1+.10*sin(x*2.3+z)),a:x*7.3+z*3.1,n,faldas:h>5.4&&n%3?2:1,frutos:n%2===0}))obj(e.g,e.x,e.y,e.z,e.w,e.h,e.w,e.c,-e.a)
 }
-for(let [x,z] of [[302,408],[339,424],[284,441],[235,440],[227.9,379],[269,373],[230.2,403.2],[547,301],[567.7,331.4],[223,186],[216.2,188.7]])palm(x,z,rr(4,8))
+// Las cuatro primeras son las de la piscina en el vuelo; la grande está en la calle, donde acaba el seto.
+for(let [x,z] of [[297.4,406.05],palmeraAgua,[325.9,443.6],[231.05,444.35],[227.9,379],[269,373],[230.2,403.2],[547,301],[567.7,331.4],[223,186],[216.2,188.7]]){const h=rr(4,8);x===palmeraAgua[0]?palm(x,z,4.1,'datilera',1.62):palm(x,z,h)}
 area('Instalaciones deportivas')
 reserve(pista[0],pista[1],36,34,pista[4])
 equiparPistas({area,frame,obj,slab,box,sign})
@@ -455,11 +460,13 @@ for(let [x,z,a] of [[288,127,-1.9],[292,125,-1.9],[295.2,124.4,-1.9],[298.6,123.
  if(lavado){
    const {cx,cz,angulo,color,tipo}=lavado
    registrarCoche(cars,cx,cz,angulo,color,false,tipo)
- }else car(x===167.7&&z===216.8?171.39:x,z,a,pintura)
+ }else if(x===294.8)car(297.86,402.8,1.044,'#f2efe6')
+ else if(x===303.8)car(307.15,403.3,1.044,'#8f989d')
+ else car(x===167.7&&z===216.8?171.39:x,z,a,pintura)
  reserve(x,z,4.31,1.93,a)
 }
-// La tercera raya acaba bajo la losa de la fuente, sin asomar por el otro lado.
-for(let j=0;j<15;j++)if(j<3||j>=8)j===2?slab(300.82,398.5,.088,2.9,'#e5e0d9',.092,-.54):slab(294+j*3.23,397.89,.088,4.32,'#e5e0d9',.092,-.54)
+// Las doce rayas del vuelo, en batería contra la valla de la piscina.
+for(let j=0;j<12;j++)slab(300.12+j*3.182,403.7+j*.123,.088,3.3,'#e5e0d9',.092,-.527)
 area('Explanada · plazas y polvo del arcén')
 frame(295.1,124.47,-.317,()=>{
  for(let j=0;j<6;j++){
@@ -792,7 +799,7 @@ function bushes(x,z,w,d,n,pink=false){
  }
 }
 for(let [x,z,r] of forest)if(z>135&&x<603&&r>2&&clearMark(x,z)&&rand()<.49)flower(x+.25,z-.22,rr(.4,1.3))
-for(let [x,z,w,d,n] of [[251.88,242.12,.8,.39,7],[246,242,.5,.5,4],[242.3,231.7,1.4,.48,6],[228.3,190.6,.6,1.05,9],[249,196,3,.44,11],[258,196.62,4,.32,9],[224,185,3,1,7],[222,198,.65,2.2,9],[153.5,300,2,.77,11],[134,300,3,.62,14],[178,429,1.39,1.27,8],[287,389,.35,3.3,8],[231,392,.31,3,10],[305,402,1,1,5],[233,439,1,.4,4],[312,439,.7,.5,4],[191,154.6,1,.55,7],[184,154.4,1,.41,7]])bushes(x,z,w,d,n,true)
+for(let [x,z,w,d,n] of [[251.88,242.12,.8,.39,7],[246,242,.5,.5,4],[242.3,231.7,1.4,.48,6],[228.3,190.6,.6,1.05,9],[249,196,3,.44,11],[258,196.62,4,.32,9],[224,185,3,1,7],[222,198,.65,2.2,9],[153.5,300,2,.77,11],[134,300,3,.62,14],[178,429,1.39,1.27,8],[287,389,.35,3.3,8],[231,392,.31,3,10],[351.7,407.3,1,1,5],[226.2,443.1,1,.4,4],[312,439,.7,.5,4],[191,154.6,1,.55,7],[184,154.4,1,.41,7]])bushes(x,z,w,d,n,true)
 // Las macetas están ahora sobre las tarimas. Conservar la secuencia
 // de color de los avances y de la vegetación del resto del recinto.
 for(let i=0;i<102;i++)rand()
@@ -880,7 +887,7 @@ for(let {bounds:[x,z,X,Z],side} of lots.filter(l=>!l.lev&&!l.cruce)){
  arbol('hoja'+(sin(f*5+t)>0?1:0),f,t,f*3+t,5.6,5.1,'#815b40',verde)
  }
 }
-for(let [x,z] of [[169,418],[174,416],[156,301],[156,298],[137,302],[134,283],[134,298],[121,295],[93,269],[344,405],[357,405],[505,400],[514,401],[540,218],[567,250],[266,249],[260,258],[242,257],[254.2,242],[258,240],[187,224],[217,222]])for(let q=0;q<3;q++)agave(x+rr(-.61,.61),z+rr(-.55,.55),rr(.64,1.58),Math.round(x+z)%3===0)
+for(let [x,z] of [[169,418],[174,416],[156,301],[156,298],[137,302],[134,283],[134,298],[121,295],[93,269],[348.1,403.3],[357,405],[505,400],[514,401],[540,218],[567,250],[266,249],[260,258],[242,257],[254.2,242],[258,240],[187,224],[217,222]])for(let q=0;q<3;q++)agave(x+rr(-.61,.61),z+rr(-.55,.55),rr(.64,1.58),Math.round(x+z)%3===0)
 // Avances textiles, mesas, sujeciones y las separaciones ligeras de las calles bajo pinos.
 area('Avances y cañizos')
 for(const q of equipo.caravanas){

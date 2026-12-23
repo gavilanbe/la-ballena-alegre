@@ -2,6 +2,35 @@
 
 [**Jugar en el navegador**](https://gavilanbe.github.io/la-ballena-alegre/) · [Cartucho de gavilanbe 64](https://gavilanbe.github.io/#la-ballena-alegre) · [Plano del camping](https://gavilanbe.github.io/la-ballena-alegre/plano.html) · [Radio Ballena](https://gavilanbe.github.io/la-ballena-alegre/radio.html)
 
+## Un verano con cosas que hacer
+
+El **cuaderno** está en el menú (**Esc**, o el cartel de arriba en el móvil). Cada plan es un dibujo a lápiz que se colorea a ceras cuando lo cumples.
+
+- **Trece planes** que piden los vecinos: tirar latas a piñazos, repartir el correo, colgar farolillos, la rayuela, el escondite, un castillo en la orilla, llevar hielo por la sombra, ganarse al gato Percebe, la petanca, la liga de ping-pong… El último es la despedida, con conga y foto de grupo.
+- **Catorce ratos** que pasan solos si andas cerca: una pelota que llega a tus pies, una gaviota ladrona, una emboscada de globos de agua, la cometa que se vuela, la siesta en la hamaca o una tormenta con su arcoíris.
+- **Cinco colecciones**: bichos en foto, conchas, perros, saludos en nueve idiomas y los buenos ratos. Y sobres de cromos.
+- **Las chapas y los cinco tesoros** están puestos en su sitio y cada uno se coge a su manera. Las 28 chapas se clavan en la ballena de N5.
+
+El ping-pong es de verdad: la pala va donde la llevas y pega como la mueves, con el ratón, el dedo o el teclado. Los botes, el efecto y la red los calcula `vivo/pong/`.
+
+Todo son fichas sueltas en `vivo/`. Para añadir un plan, un rato, un bicho, un perro o un idioma, sigue [vivo/COMO-ANADIR.md](vivo/COMO-ANADIR.md): hay una plantilla y las pruebas la recorren sin escribir nada. Pruebas con `npm run vivo`.
+
+## La gente
+
+Al empezar llegas en coche y te haces el personaje: cara por partes, cuerpo, pelo, ropa, voz y seis caracteres con andares propios. También puedes jugar con Anahí.
+
+Los 24 vecinos, Mar y el personal tienen el cuerpo, la cara y la ropa del mismo nivel que ella. Cargan el peso al andar, se entretienen a su manera y cambian de humor. Alrededor hay gente de vacaciones en la playa, el mar, la piscina, las parcelas y las hamacas, que saluda en su idioma. Solo existe cerca de quien juega; de lejos son siluetas (`vivo/gente/`).
+
+Los seis perros viven en su parcela, salen a saludar, se dejan acariciar y pasean con correa (`vivo/perros/`).
+
+Los vecinos, sus planes y sus perros son ficción de juego.
+
+## El prado y la piscina, leídos del vuelo
+
+Entre las piscinas y las casetas de levante había un prado seco con sus caravanas. `trazado/prado.mjs` y `trazado/arbolado.mjs` sacan de la fotografía de julio de 2005 dónde había hierba y el pie de cada árbol. `prado.js` la planta alrededor de la cámara: se aplasta al pisarla y deja senda.
+
+La piscina sigue la misma foto: la solera curva, el césped regado con sus toallas, las tres islas con palmeras, el seto del sur y de levante, la caseta y el aparcamiento de fuera. El contorno está en `recinto.js`; el césped, en `cesped.js`; las plantas, en `jardines-piscina.js`. Las especies, las alturas y el uso de la caseta como puesto de socorro son una interpretación.
+
 ## Las pistas del pinar · 6.40.0
 
 [Petanca](https://gavilanbe.github.io/la-ballena-alegre/#petanca) · [Tenis](https://gavilanbe.github.io/la-ballena-alegre/#tenis) · [Plano de la zona](https://gavilanbe.github.io/la-ballena-alegre/plano.html#petanca)
@@ -152,7 +181,7 @@ Viladecans, julio de 2005. Anahí y Mar quieren guardar cinco sonidos del verano
 
 [**Las piscinas**](https://gavilanbe.github.io/la-ballena-alegre/#piscina) · Los vasos tienen fondo y el agua es transparente. Desde el borde, mantén **Espacio** y suelta arriba para la bomba; en el aire, **Espacio** da volteretas (mal medidas, planchazo) y **E** es de cabeza. En la grande se bucea a por cinco aros antes de quedarse sin aire. El tobogán azul se baja sentada o de cabeza, la ballena hinchable se rema en la piscina de la isla y el jacuzzi burbujea. El agua está en `agua-piscina.js`, los juegos en `juegos-agua.js` y se prueban con `node prueba-piscina.cjs`.
 
-[**Ping-pong con Dani**](https://gavilanbe.github.io/la-ballena-alegre/#pingpong) · Anahí corre sola hacia la pelota: tú apuntas con **A** y **D**, o con el ratón o el dedo, y golpeas con **Espacio** cuando el aro se cierra. Clavarlo con la pelota alta es remate; pronto o tarde, se abre o se va. A cinco puntos, y Dani mejora cada vez que pierde. Está en `pingpong.js` y se prueba con `node prueba-pingpong.cjs`.
+[**Ping-pong en el patio**](https://gavilanbe.github.io/la-ballena-alegre/#pingpong) · Lleva la pala con el ratón o el dedo y golpea moviéndola. Con teclado, **A** y **D** la mueven y **Espacio** pega. Hay cinco rivales, de menos a más, y Núria apunta la liga. Está en `vivo/pong/` y se prueba con `node prueba-pingpong.cjs`.
 
 [**Encontrar a Mar en el parque**](https://gavilanbe.github.io/la-ballena-alegre/#mar) · Habla con ella y elige una respuesta. Pulsa **P** para ir juntas a la plaza. Con **O** puedes parar o retomar el paso. Al volver, inicia vuestro saludo con **H**. Tras grabar el parque, podéis escuchar la toma juntas. En [la orilla](https://gavilanbe.github.io/la-ballena-alegre/#mar=orilla) podrás guardar una postal.
 

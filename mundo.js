@@ -249,6 +249,13 @@ export function* montarMundo(renderer,scene,camera,eco){
    suelta=mix(suelta,vec3(.345,.33,.15),.5*seca);
    diffuseColor.rgb=mix(diffuseColor.rgb,suelta,.8*parda);
    lum+=nearDetail*(1.25*(piedra.g-.502)*(.5+t2)+.24*(piedra.b-.5))+.4*(lejana.g-.502);
+   // Por el sur la playa se mete a lenguas en la tierra; en el borde ya es toda arena.
+   if(punto.z>440.&&punto.x>58.&&punto.x<608.){
+    float dentro=452.+.00545*(punto.x-58.)-punto.z;
+    float arena=1.-smoothstep(.10,1.,dentro/(1.6+4.6*clamp(t1+.5,0.,1.)+2.4*(t2+.35)+1.1*t3));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.896,.694,.392),arena);
+    lum=mix(lum,.12+.88*occlusion+.093*t1+.072*t2+nearDetail*(.072*t3+.27*(grain(pos2*33.)-.27)),arena);
+   }
   }
   if(punto.y>.041&&punto.y<.0665){
    #ifdef RASANTE

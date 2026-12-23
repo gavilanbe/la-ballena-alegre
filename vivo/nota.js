@@ -3,7 +3,7 @@
 import {dibujar,crearColoreado,contornear} from './lapices.js'
 const E=2,{min,max}=Math
 export function crearNota(K,M,alTocar){
- const el=document.createElement('button');el.id='nota';el.hidden=true;el.innerHTML='<b></b><span class="pasos"></span><span class="tira" hidden><i></i></span>'
+ const el=document.createElement('button');el.id='nota';el.hidden=true;el.innerHTML='<b></b><span class="pasos"></span><span class="tira" hidden><i></i></span><kbd>Tab</kbd>'
  document.getElementById('controls').append(el);el.onclick=()=>{el.blur();alTocar(r)}
  const [titulo,pasos,tira]=el.children;let r=null,celdas=[],medida=-1,saca=0
  // Lo normal es ir por orden; un plan puede decir cuáles lleva con `hecho(e,i)`.

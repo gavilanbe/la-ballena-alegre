@@ -1,5 +1,5 @@
 import {mesasAzules,haySilla,pilaresToldo,palmaBar} from './terraza-poniente.js'
-import {cierreAgua,hamacasAgua,brezos,quitasoles,arcosAgua,aparcabicis,bancosDeAgua} from './recinto.js'
+import {dentroAgua,enCesped,cierreAgua,hamacasAgua,brezos,quitasoles,arcosAgua,aparcabicis,bancosDeAgua} from './recinto.js'
 import {lavado} from './lavacoches.js'
 import {sobreAcera} from './almacenes.js'
 import {sueloAcampada,cierresParcelas} from './acampada.js'
@@ -155,7 +155,7 @@ export function coronacion(x,z){
  if(hypot(x-296,z-421.6)<7.5)return true
  return x>306&&poolOutline.some((a,i)=>dist(x,z,a,poolOutline[(i+1)%poolOutline.length])<.317)
 }
-import {firme,grounds,dist} from './model.js'
+import {firme,grounds,dist,explanadaAgua} from './model.js'
 const roadIndex=new Map()
 for(let f of firme){
  let [a,b,r]=f
@@ -185,7 +185,12 @@ export function nivelLocal(x,z){
  const piscina=sueloPiscina(x,z);if(piscina!=null)return piscina
  if(pool(x,z))return -.675
  if(coronacion(x,z))return .241
- if(x>214&&x<349&&z>379&&z<445)return .155
+ if(x>214&&x<349&&z>379&&z<445.5){
+  if(dentroAgua(x,z))return enCesped(x,z)?.126:.155
+  // Fuera de la valla: el aparcamiento de asfalto y, detrás, la tierra de los bungalós.
+  if(x>292.4&&z<416)return inside(x,z,explanadaAgua)?.086:max(-.02,terrain(x,z))
+  if(z<445)return .155
+ }
  if(x>209&&x<225&&z>366&&z<398)return .132
  if(x>241&&x<258&&z>236&&z<245)return .115
  if(esTierraN5(x,z))return .06

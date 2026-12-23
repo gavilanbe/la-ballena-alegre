@@ -268,13 +268,14 @@ const piedra=(x,z,l,w,a,baja=0)=>{
   obj(cy,x,alto,z,.111,.202,.111,palo)
  }
  finish('brezo y parasoles de gajos')
- // Otras toallas en la hierba del fondo, dejando limpia la plataforma deportiva.
- for(let i=0;i<16;i++){
-  const x=i<6?220+(i%2)*2.68:289+(i-6)*4.77,z=i<6?426+3.625*Math.floor(i/2):406.72+.043*(x-289)+rnd()*.641
-  if(i>=6&&[300,314,333].some(k=>Math.abs(k-x)<2.06))continue
-  const a=rnd()*1.36-.61,m=marco(x,z,a),tono=pick(['#f09a5a','#db684d','#4c8cb4','#ffc962','#ac5668']);toallasAgua.push([x,z,a])
+ // Las toallas de aquel 3 de julio, una por una, con el color que se les ve en el vuelo.
+ for(const [x,z,a,tono,raya] of [[220,426.1,.25,'#db684d'],[222.6,425.9,-.3,'#ffc962'],[219.8,436.2,.5,'#4c8cb4'],[222.4,437.1,-.1,'#ac5668'],
+  [293.5,407.7,.12,'#3f6fb5','#f2e2c4'],[295.7,410.3,-.35,'#e9b04a'],[297.9,408.6,.10,'#e8743b','#5b86c9'],[303.7,408.4,-.25,'#8c76b8','#f3d9c0'],[305.6,408.7,-.2,'#e98a4e'],[308.2,409.7,.05,'#e7a05c'],[306.4,411.7,.3,'#b9a3cf'],[309.4,412.2,.2,'#5d8cc9'],[312.0,411.9,-.4,'#7a9fd6','#f2ead8'],[317.6,407.9,.15,'#e6533c','#ffd65a'],[318.9,410.4,.45,'#3f78c4','#f08a6a'],[321.8,410.9,-.1,'#a7c0dd'],[323.9,411.0,.2,'#f1e8d4','#8c76b8'],
+  [336.9,415.1,-.7,'#d9785a'],[336.2,418.4,.1,'#ffd34f','#8c76b8'],[337.9,418.2,.05,'#f2c9c2','#6a7fc4'],[340.0,418.1,.12,'#8fb4e8','#f3efe2'],[338.3,422.4,-.22,'#ee6a3c','#4a78c0'],[340.2,434.3,.2,'#3a86c8','#7fc3a4'],[341.3,437.3,-.35,'#f08a2c']]){
+  const m=marco(x,z,a);toallasAgua.push([x,z,a])
   m(0,.124,0,.996,.016,1.798,tono)
-  for(const k of [-1,1])for(let j=0;j<3;j++)m(0,.136,k*(.61+j*.062),.987,.009,.041,blanco)
+  for(const k of [-1,1])for(let j=0;j<3;j++)m(0,.136,k*(.61+j*.062),.987,.009,.041,raya||blanco)
+  if(raya)for(let j=-3;j<=3;j++)m(0,.135,j*.155,.987,.008,.066,raya)
  }
  // El pequeño círculo al sur es una interpretación del jacuzzi del panel.
  for(let i=0;i<36;i++){

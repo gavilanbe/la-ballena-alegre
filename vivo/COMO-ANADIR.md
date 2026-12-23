@@ -7,7 +7,11 @@ Todo lo que se puede hacer en el camping vive en **fichas**: un archivo por cosa
 | Un **plan** (lo pide un vecino y se cumple) | `planes/mi-plan.js` | `planes.js` |
 | Un **rato** (pasa solo y te puedes sumar) | `ratos/mi-rato.js` | `ratos.js` |
 | Una **colección** (cosas que se van encontrando) | `familias/mi-coleccion.js` | `familias.js` |
-| Un **bicho** | su cuerpo en `bichos/especies.js`, su dibujo en `dibujos.js` | `SITIOS` en `bichos/fauna.js` |
+| Un **bicho** | su cuerpo en `bichos/especies.js`, su dibujo en `dibujos.js` ([los cinco pasos](#un-bicho)) | `SITIOS` en `bichos/fauna.js` |
+| Un **perro** | su raza en `bichos/perro.js`, su vida en `perros/fichas.js` | su retrato, en `familias/perros.js` |
+| Un **idioma**, y su saludo en la colección | una línea en `gente/holas.js` | ahí mismo |
+| Algo que **llevar en la mano** | su dibujo en `gente/ajuar.js` | ahí mismo |
+| **Plantas**, un jardín, un seto | `macizo()` (`../macizos.js`) | donde se planten |
 | Un **cromo** | una línea en `cromos.js` | ahí mismo |
 | Un **rincón con gente** (toallas, partidas, siestas…) | `estampas/mi-rincon.js` | `estampas.js` |
 | Un **oficio**: lo que hace esa gente | `gente/oficios/mi-oficio.js` | `gente/oficios.js` |
@@ -114,7 +118,33 @@ export default {
 
 `G.vivos` son los que hay ahora mismo. Con `test.vivo.gentio.G.todos=true` se dibujan aunque no los mire la cámara del juego.
 
+Lo que hay que saber al escribir un oficio:
+
+- **La vista es obligatoria.** `prepara` deja puesto `o.vista=[giro,cabeceo]`: hacia dónde mira cuando no pasa nada.
+- **Manos ocupadas.** Si el oficio mueve las manos, `o.pose.ocupada=[1,1]` (derecha, izquierda). Si no, los gestos de estar quieto se mezclan con los suyos.
+- **Hay nombres que no se tocan**: `f p q n actor ficha cosas pose az boca`. En las pruebas, pisarlos da error.
+- **La sombra** va a los pies. Si el cuerpo está en alto, `o.manchaY` dice a qué altura cae y `o.tinta`, cuánto se nota.
+- **De compras o en bañador**: `lugar:'playa'` los viste de playa; `viste:'socorro'`, de uniforme.
+- **Cada cual en su idioma**: `HOLAS[idioma(o.ficha.id)]` trae cómo saluda de día y de tarde, de qué charla y cómo presenta a su perro.
+- **Quien camina** no es un rincón, es un recado: `gente/recados.js` explica cada campo en la cabecera.
+
 Si con esa gente se puede jugar, dale `prefiere:8` a su oficio: son los metros de ventaja que lleva al decidir quién aparece. Y pon `oficio:'…'` en la ficha del rato: al pulsar «Buscar» en el cuaderno, seguro que está.
+
+## Un bicho
+
+El saltamontes es el último que ha entrado y sirve de guía. Son cinco sitios:
+
+1. **El cuerpo**, en `bichos/especies.js`: `crearCarne(nombre,{tubos,bolas,laminas,puas,mechones})` lo modela y `HACER` lo apunta. `carne.js` cuenta qué admite cada pieza.
+2. **Dónde vive**: una línea en `SITIOS`, y en `TARDE`, `DIA` o `GRUPO` si solo sale a unas horas o va en compañía (`bichos/fauna.js`).
+3. **Qué hace**: una función con su nombre en ese mismo archivo. `b.s` son sus articulaciones y `e.d`, a cuántos metros estás.
+4. **El dibujo** del cuaderno en `BICHOS` y su nombre en `NOMBRES_BICHOS` (`dibujos.js`).
+5. **La pista** en `PISTAS` y su hueco en la lámina (`familias/bichos.js`). Si canta, su sonido en `sonidos.js`.
+
+Si no vive en un sitio sino por todas partes, como él, `bichos/saltamontes.js` enseña a repartirlo.
+
+## Un perro
+
+`perros/fichas.js` dice de quién es, en qué caravana vive, dónde le gusta que le rasquen, hasta dónde te sigue y cómo duerme. Su cuerpo (raza, manto, collar) está en `bichos/perro.js`. El saludo, las caricias, el paseo con correa y la colección salen solos.
 
 ## Los recuerdos
 
@@ -171,9 +201,33 @@ Los juegos dentro del agua están en `mar/`: `guerra.js` y `colchoneta.js`, cada
 - `M.cuerpo({hacePie:true,…})` deja a quien juega de pie en el agua, en vez de nadando.
 - Mientras hay un motor abierto, la gente de fondo se calla. Quien participa va en `dos:[…]` y sí habla.
 
+En la piscina es lo mismo: `M.mar` sabe si hay vaso debajo (`M.mar.vaso(x,z)`) y responde con el agua de esa piscina. Las tumbonas, las toallas, el césped, la solera y el seto están en `../recinto.js`, sacados del vuelo de 2005; la gente se tumba en las que ya hay.
+
+## Plantas y suelo
+
+Todo lo verde comparte hoja, viento y sombra. Se planta con un macizo, en metros:
+
+```js
+const jardin=macizo()                                   // ../macizos.js
+jardin.seto(x,z,u,v,1.4,.9,{y})                         // tramo recortado de un punto a otro: alto y grueso
+jardin.arbusto(x,z,2,1.3)                               // grande y redondo
+jardin.mata(x,z,.7,.4,VERDES.claro[0],{flores:15,petalos:LANTANA})
+jardin.palma({x,y,z,clase:'datilera',alto:4,s:1})       // washingtonia, datilera, palmito, abanico
+jardin.yuca(x,y,z,.4,{lirio:true}); jardin.hierba(x,z,.25)
+jardin.plantar(scene,formas,'Mi jardín')                // una sola vez, al final
+```
+
+- **La hierba que se pisa** es una alfombra que va con la cámara: `../prado.js` (alta y seca, la de levante) y `../cesped.js` (corta y regada, la de la piscina). Las dos comparten la huella. Para sembrar otra, se apunta su trozo en `userData.prado.zonas`.
+- **El trazado sale de la foto.** `node trazado/prado.mjs` saca del vuelo dónde había hierba seca y `node trazado/arbolado.mjs`, el pie de cada árbol. `trazado/pinar.mjs` hace lo mismo con el pinar.
+- **Lo que suena al pisar** lo decide `material()`, en `../efectos.js`.
+
+## Que nada dé un tirón
+
+Lo que se ve por primera vez obliga a la tarjeta gráfica a compilar su material, y eso cuesta hasta 70 ms. `../precalentar.js` lo hace antes, poco a poco: basta con que el objeto esté en la escena, aunque sea invisible. Si algo se dibuja fuera de pantalla (una miniatura, un reflejo), que sea en el mismo formato que el lienzo; si no, se compila todo otra vez.
+
 ## Dibujar
 
-Un dibujo es una función que recibe la mano: `d=>d.forma(trazo,color).linea(trazo).ovalo(x,y,a,b,color).punto(x,y,r)`. Sale a lápiz y se colorea a ceras sin hacer nada más. Los trazos van **en un solo texto y con órdenes absolutas en mayúscula** (`M L H V Q C Z`). Hay piezas hechas en `fondos.js` (pinos, mar, tienda, caravana…), `dibujos.js` (bichos, conchas, trastos y sitios) y `monigotes.js`: `monigote(d, vecino o 'yo', {x,y,h,mi,md,cara})` dibuja a cualquiera con su ropa y su pelo.
+Un dibujo es una función que recibe la mano: `d=>d.forma(trazo,color).linea(trazo).ovalo(x,y,a,b,color).punto(x,y,r)`. Sale a lápiz y se colorea a ceras sin hacer nada más. Los trazos van **en un solo texto y con órdenes absolutas en mayúscula** (`M L H V Q C Z`). Hay piezas hechas en `fondos.js` (pinos, mar, tienda, caravana…), `dibujos.js` (bichos, conchas, trastos y sitios) y `monigotes.js`: `monigote(d, vecino o 'yo', {x,y,h,mi,md,cara})` dibuja a cualquiera con su ropa y su pelo. Para escribir dentro del dibujo, `rotulo(d,texto,{x,y,k})` (`letras.js`), que es letra de cuaderno, trazo a trazo.
 
 ## La caja de herramientas (`M`)
 

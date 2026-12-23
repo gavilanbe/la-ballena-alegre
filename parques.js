@@ -1,6 +1,8 @@
 import {escalonar} from './detalle.js'
 import * as T from 'three'
 import {plantarAparte} from './arboles.js'
+import {macizo} from './macizos.js'
+import {formas} from './model.js'
 import {columpio,muelle,tobogan as deslizar,bola,murcielago} from './juegos-parque.js'
 
 // Plaza: huellas de los juegos en la ortofoto del 3 de julio de 2005,
@@ -177,9 +179,6 @@ function grupo(){
  return {box,orb,rod,pole,pipe,object,polygon,mesh}
 }
 const lamina=new T.TorusGeometry(1,.26,4,8)
-// Hoja doblada por el nervio, mirando a +x.
-const hojita=new T.BufferGeometry().setIndex([0,1,2,0,2,3])
-hojita.setAttribute('position',new T.Float32BufferAttribute([0,-.5,0,.1,0,.36,0,.5,0,.1,0,-.36],3));hojita.computeVertexNormals()
 const plaza=local(213.83,.133,370.9,.082),levante=local(587,.082,347,.25)
 // Dos bocas de albero desgastadas al pie del seto. La misma sección se
 // utiliza para la malla, los pies y cada uno de los ejes de la bicicleta.
@@ -237,7 +236,7 @@ function progresion(u){
 }
 const alturaArena=q=>{const y=sueloParques(q.x,q.z);return y==null?0:y-(q.x<300?plaza.y:levante.y)}
 export function crearParques(scene){
- const mat=pintura(),walls=[],bancos=[],juegos=[],swings=[]
+ const mat=pintura(),walls=[],bancos=[],juegos=[],swings=[],jardin=macizo()
  const oeste=grupo(),east=grupo()
  // Las dos mallas detalladas dejan de dibujarse tras la distancia de niebla.
  function recinto(p){
@@ -784,26 +783,12 @@ export function crearParques(scene){
   for(let i=0;i<n;i++)g.box(0xcd845a,move(p,0,.436,(i+.5-n*.5)*l/n),.376,.057,l/n-.006,2)
  }
  function seto(p,len){
-  const base=0x51672d
   wall(p,.607,len,1.215)
   g.box(0xc4b49e,move(p,0,.066,0),.816,.132,len,2)
-  g.box(base,move(p,0,.623,0),.671,1.095,len,4)
-  for(let z=-len/2+.11;z<len/2;z+=.129){
-   const c=[0x48642f,0x536e31,0x5f782d,0x637b34,0x5b6730][Math.floor(rand(0,5))]
-   for(let side of [-1,1]){
-    let yo=rand(.31,.98)
-    g.object(leaf,c,move(p,side*.3,yo,z,rand(0,PI)),rand(.115,.171),.322,.162,4)
-   }
-   g.object(leaf,c,move(p,0,1.079,z,rand(-.17,.17)),.485,rand(.134,.229),.224,4)
-  }
-  // Hojas sueltas en las caras y en el canto: brillan las que miran al sol.
-  const verdes=[0x4d6b2d,0x5f8036,0x7b9a42,0x91ab4e,0x6b8a3a,0xa3b45a]
-  for(let i=0,n=Math.floor(len*112);i<n;i++){
-   const cara=i%5,z=rand(-len/2,len/2),y=rand(.2,1.17),lado=cara%2?1:-1
-   const q=cara===4?move(p,rand(-.34,.34),rand(1.15,1.3),z,rand(0,tau)):move(p,lado*rand(.335,.415),y,z,rand(-.6,.6)+(lado>0?0:PI))
-   const t=rand(.042,.075),v=verdes[min(5,Math.floor(rand(0,2.4)+(cara===4?3:y*2.6)))]
-   g.object(hojita,v,q,t,t*1.5,t,4,cara===4?rand(-1.7,-1.1):rand(-.5,.5),rand(-.7,.7))
-  }
+  // El mismo seto de hoja que cierra las parcelas. Los sorteos del antiguo se gastan para no mover la arena.
+  const a=move(p,0,0,.02-len/2),b=move(p,0,0,len/2-.02);jardin.seto(a.x,a.z,b.x,b.z,1.25,.84,{y:p.y+.05})
+  for(let z=-len/2+.11;z<len/2;z+=.129)for(let i=0;i<9;i++)rand(0,1)
+  for(let i=0,n=Math.floor(len*112);i<n;i++)for(let k=i%5===4?9:8;k--;)rand(0,1)
  }
  function farola(p){
   const c=0x8c9398,base=0x677175
@@ -894,7 +879,7 @@ export function crearParques(scene){
  tobogan(A(-.729,21.97,PI/2-.078),'lila','Tobogán de la casita',malva,1.652,2.953,'caseta')
  tobogan(A(-.837,28.281,2.325),'naranja','Tobogán naranja',naranja,1.597,2.78,'naranja')
  cerrarArena()
- parent.add(oeste.mesh(mat,'Parque infantil de la plaza'))
+ parent.add(oeste.mesh(mat,'Parque infantil de la plaza'));jardin.plantar(scene,formas,'Seto del parque infantil')
  function empalizada(p,len){
   const n=Math.floor(len/.157)
   wall(p,len,.106,.875)

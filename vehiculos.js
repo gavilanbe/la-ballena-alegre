@@ -55,7 +55,9 @@ export function registrarCoche(cars,x,z,a,color,camion,lavado){
  // lados de los cambios de pavimento. Las cotas del modelo están en mm.
  // Los dos utilitarios descansan sobre la nueva solera, sin el desnivel del aparcamiento.
  if(lavado!=null){c.base=.076;c.ruedas=0}
- const medidas=lavado==null&&cotas.ruedas[i]
+ // Los dos de la piscina se miden desde su asfalto.
+ if(i===15||i===16)c.base=.079
+ const medidas=lavado==null&&i!==15&&i!==16&&cotas.ruedas[i]
  if(medidas){
    const h=[...medidas].sort((a,b)=>a-b),k=h.length/2
    c.base=(h[k-1]+h[k])*.0005

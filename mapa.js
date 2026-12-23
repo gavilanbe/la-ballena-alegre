@@ -1,7 +1,7 @@
 import {obra,nave,cocheras} from './almacenes.js'
 import {lavado} from './lavacoches.js'
 import {jonas} from './patio.js'
-import {bordeAgua,cierreAgua,puertaAgua,pasoAgua,hamacasAgua} from './recinto.js'
+import {bordeAgua,cierreAgua,puertaAgua,pasoAgua,hamacasAgua,soleraAgua,setoAgua,jardinerasAgua,hojaAgua} from './recinto.js'
 import {rotularCalles,tablillaEn} from './n5.js'
 import {pista,campo,grava,calles,inicioTenis,inicioPetanca} from './pistas.js'
 import {animacion,mostradorPizza,vistaPizza,recepcion} from './fachada.js'
@@ -10,7 +10,7 @@ import {cercado} from './perimetro.js'
 import {pintarPicto} from './pictos.js'
 import {pictoSitio} from './sitios.js'
 import {autovia,caminoNorte,caminoOeste} from './alrededores.js'
-import {forest,vans,cars,buildings,grounds,shoreline,poolOutline,cabins,lots,roads,places,curving,courts} from './model.js'
+import {forest,vans,cars,buildings,grounds,shoreline,poolOutline,cabins,lots,roads,places,curving,courts,explanadaAgua} from './model.js'
 import {clamp} from './fisica.js'
 function ap(id,title,x,z,eye,target,pics,info){
  places.push({id,title,x,z,eye,target,pics,info,level:2})
@@ -71,14 +71,14 @@ g.save();g.beginPath();for(const [x,z] of grounds)g.lineTo(x,z);g.closePath();g.
 for(let k=-10;k<650;k+=10.4){poly([[k,60],[k,470]],'#24523c',.5);poly([[-5,k],[645,k]],'#24523c',.5)}
 g.restore()
 for(const r of roads)poly(r.p,tinte.recinto,r.w+(r.surface==='asfalto'?3.4:2.2))
-poly(curving,tinte.recinto,2.4)
+poly(curving,tinte.recinto,2.4);poly(explanadaAgua,tinte.recinto,2.4)
 for(let {bounds:[x,z,X,Z],contorno} of lots){
  if(contorno)poly(contorno,tinte.parcela)
  else{rect([(x+X)/2,(z+Z)/2,X-x-.5,Z-z-.5],'#17402c');rect([(x+X)/2,(z+Z)/2,X-x-1.3,Z-z-1.3],tinte.parcela)}
 }
 for(let {a,b,w} of setosEnPlano)poly([a,b],'#17402c',w)
 for(let r of roads)poly(r.p,r.surface==='asfalto'?tinte.asfalto:tinte.recinto,r.w)
-poly(curving,tinte.asfalto)
+poly(curving,tinte.asfalto);poly(explanadaAgua,tinte.asfalto)
 for(let [x,z,a] of vans){rect([x+.5,z+.7,5.4,3.3,a],'#0d2a1c66');rect([x,z,5.4,3.3,a],'#f6f1df');rect([x,z,3.1,1.1,a],'#9db6c6')}
 for(let [i,[x,z,r]] of forest.entries()){
  if(i%6)continue
@@ -111,8 +111,9 @@ for(const u of calles){
  rect([...campo(u,grava.v),grava.w+.33,grava.d+.33,pista[4]],'#8a6236')
  rect([...campo(u,grava.v),grava.w-.48,grava.d-.48,pista[4]],'#f2d99a')
 }
-poly(bordeAgua,'#f3ddae')
+poly(bordeAgua,tinte.cesped);poly(soleraAgua,'#f3ddae')
 for(const q of cierreAgua)poly(q,'#4d5a49',.8)
+poly(setoAgua,'#17402c',2);for(const j of jardinerasAgua)poly(hojaAgua(j),tinte.cesped)
 for(const [x,z,a] of hamacasAgua)rect([x,z,.88,2,a],'#fdf8e4')
 poly(pasoAgua,'#fdf8e4',1.8)
 dot(puertaAgua.x,puertaAgua.z,2.1,'#fdf8e4')

@@ -47,7 +47,8 @@ export function visibilidad(scene,roots){
   for(const root of roots){
     root.updateWorldMatrix(true,true)
     root.traverse(m=>{
-      if(!m.isMesh)return
+      // Las alfombras de hierba van con la cámara: su caja no dice dónde están.
+      if(!m.isMesh||m.userData.alfombra)return
       const geom=m.isInstancedMesh?m:m.geometry
       if(!geom.boundingBox)geom.computeBoundingBox()
       if(m.isInstancedMesh&&!m.boundingSphere)m.computeBoundingSphere()

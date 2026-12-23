@@ -316,8 +316,9 @@ function florecer(scene,geo,matas){
  for(const e of matas){const p=geo[e.g].attributes.position,cand=[];let alto=0;for(let i=0;i<p.count;i++)alto=Math.max(alto,p.getY(i))
   // El punto más salido de cada sector: la cáscara de la mata.
   const cel={};for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=Math.hypot(x,z,y-alto*.4);if(y<alto*.3)continue;const id=Math.round(Math.atan2(z,x)*6)+','+Math.round(y/alto*11);if(!cel[id]||cel[id][3]<r)cel[id]=[x,y,z,r]}
-  cand.push(...Object.values(cel));const co=Math.cos(e.a||0),se=Math.sin(e.a||0)
-  for(let i=0;i<e.flores;i++){const q=cand[Math.floor(i/3)*7%cand.length],j=i%3,X=q[0]*e.w*.9,Y=q[1]*e.h*.93,Z=q[2]*e.w*.9,l=Math.hypot(X,Y-alto*e.h*.4,Z)||1,nx=X/l,ny=(Y-alto*e.h*.4)/l,nz=Z/l,u=[0,.09,-.08][j],v=[.02,-.06,.08][j]
+  // En las matas pequeñas la flor se mete más: el pico de la lámina ya es aire.
+  cand.push(...Object.values(cel));const co=Math.cos(e.a||0),se=Math.sin(e.a||0),g=Math.max(0,Math.min(1,(e.w-.35)/.5)),ancho=.79+.11*g,arriba=.89+.04*g,junto=.45+.55*g
+  for(let i=0;i<e.flores;i++){const q=cand[e.w<.85?Math.floor((Math.floor(i/3)*.618+.13)%1*cand.length):Math.floor(i/3)*7%cand.length],j=i%3,X=q[0]*e.w*ancho,Y=q[1]*e.h*arriba,Z=q[2]*e.w*ancho,l=Math.hypot(X,Y-alto*e.h*.4,Z)||1,nx=X/l,ny=(Y-alto*e.h*.4)/l,nz=Z/l,u=[0,.09,-.08][j]*junto,v=[.02,-.06,.08][j]*junto
    const wx=X+nx*.03-nz*u,wy=Y+ny*.03+v,wz=Z+nz*.03+nx*u
    d.position.set(e.x+wx*co+wz*se,e.y+wy,e.z-wx*se+wz*co);d.lookAt(d.position.x+nx*co+nz*se,d.position.y+ny+.3,d.position.z-nx*se+nz*co);d.rotateZ(i*2.4);d.scale.setScalar((e.flor||1)*(.075+.025*(i%4)/3));d.updateMatrix();o.setMatrixAt(k,d.matrix);const pt=e.petalos||ROSAS;o.setColorAt(k++,c.set(pt[(i+j)%pt.length]))}
  }

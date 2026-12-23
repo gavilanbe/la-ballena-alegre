@@ -1,5 +1,7 @@
-import {solana} from './solana.js'
-import {duchasAgua} from './recinto.js'
+import {solana,toallasAgua} from './solana.js'
+import {crearCesped} from './cesped.js'
+import {duchasAgua,soleraAgua,enSolera} from './recinto.js'
+import {jardinesPiscina} from './jardines-piscina.js'
 import {solarium} from './acabados.js'
 import {escalonar} from './detalle.js'
 import * as T from 'three'
@@ -111,25 +113,17 @@ export function crearPiscina(scene){
 
   // Solera continua ocre y praderas recortadas. El chorro del jacuzzi queda
   // a la cota del módulo original y las otras cuatro láminas las dibuja el agua.
-  poly(border.slice(0,-1),'#97a95d',.111)
-  poly([[225,420],[227,417],[234,415],[252,413],[278,410.46],[281,406],[289,406],
-    [292,409],[307,410],[319,412.5],[328,413.1],[330,416.1],[335,418.14],
-    [337.4,423.88],[338.08,430.2],[336.1,437],[331.1,440.59],[317.2,441.6],
-    [312.52,442],[307.2,442.01],[299,440],[292,440.45],[282,437.1],[277,438.1],
-    [272,438.76],[243,439.03],[234,437.6],[227,433.75],[225,430]],'#e4c799',.131)
-  ellipse(296,421.6,11.72,11.31,.134,'#e7cc9f')
-  ellipse(320,428,15.46,12.584,.134,'#e7cc9f')
+  poly(border.slice(0,-1),'#7f9d49',.111)
+  poly(soleraAgua,'#e4c799',.131)
   // Juntas de la solera y bordes cerámicos rojizos.
-  function walkway(x,z,w,d,a){
-    const nx=Math.ceil(w/2.5),nz=Math.ceil(d/2.59)
-    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
-      const u=((i+.5)/nx-.5)*w,k=((j+.5)/nz-.5)*d
-      const x0=x+u*cos(a)-k*sin(a),z0=z+u*sin(a)+k*cos(a)
-      if(z0<415.28-(x0-232)*.092)continue
-      b(x0,.134,z0,w/nx-.017,.028,d/nz-.017,pick(['#e4c99d','#e4c89d','#e7cda1','#e6cc9e']),a)
-    }
+  // Losas de hormigón hasta la valla. Van con sus propios sorteos; los de antes se gastan para no mover lo demás.
+  for(let i=0;i<21;i++)for(let j=0;j<9;j++){const u=((i+.5)/21-.5)*51.15,k=((j+.5)/9-.5)*21.13;if(424.45+u*sin(-.062)+k*cos(-.062)>=415.28-(254.57+u*cos(-.062)-k*sin(-.062)-232)*.092)rnd()}
+  let losa=61;const tonoLosa=()=>{losa=(losa*1103515245+12345)>>>0;return ['#e4c99d','#e4c89d','#e7cda1','#e6cc9e','#e0c496'][(losa>>>16)%5]}
+  for(let i=-13;i<13;i++)for(let j=-8;j<10;j++){
+    const w=2.44,d=2.36,a=-.062,u=(i+.5)*w,k=(j+.5)*d,x=254.57+u*cos(a)-k*sin(a),z=424.45+u*sin(a)+k*cos(a)
+    if(x>280.6||![[-1,-1],[1,-1],[1,1],[-1,1]].every(([p,q])=>enSolera(x+p*w*.5*cos(a)-q*d*.5*sin(a),z+p*w*.5*sin(a)+q*d*.5*cos(a))))continue
+    b(x,.134,z,w-.017,.028,d-.017,tonoLosa(),a)
   }
-  walkway(254.57,424.45,51.15,21.13,-.062)
   function rim(p,thick=.311,tone=0){
     const edge=(x,z,X,Z)=>{
       const L=hypot(X-x,Z-z)
@@ -445,42 +439,22 @@ export function crearPiscina(scene){
     const m=Math.max(1,Math.round(n/6))
     for(let j=0;j<m;j++){const u=(j+.5)/m-.5;jardin.mata(x+u*.95,z+.16*sin(j*2.7+x),.86,.62+.10*sin(j*3+z),['#6f8f3f','#64853a','#7b9a45'][j%3],{y:y-.05,flores:20,petalos:LANTANA,flor:.72})}
   }
-  poly([[316.364,410.84],[325.813,409.16],[326.003,413.481],[323.06,414.37],[317.011,413.19]],'#e4c799',.14)
-  const bank=[[325.528,409.16],[343.191,410.73],[342.07,415.1],[339.97,417.17],[335.8,417.257],[331.04,416.813],[328.61,416.145],[326.813,415.236],[325.169,414.082],[324.66,412.113],[324.731,410.273]]
-  poly(bank,'#96a656',.154)
-  for(let i=2;i<bank.length;i++)line(v(bank[i-1][0],.159,bank[i-1][1]),v(bank[i][0],.159,bank[i][1]),.081,.067,'#d7c39e')
-  for(let j=0;j<226;j++){
-    const x=325.89+rnd()*14.1,z=410.032+rnd()*4.32
-    const l=.053+.071*rnd()
-    face(pick(green),v(x,.153,z),v(x+.05,.153,z+.04),v(x+.026,.157+l,z+.025))
-  }
-  for(let i=0;i<35;i++){
-    const x=313.38+i*.915,z=443.88-Math.max(0,x-337)*.94
-    pick(green)
-    // Pitosporos de la foto 101: un frente espeso, más alto por unos sitios que por otros.
-    const tono=['#4f7034','#5a7a3a','#476831','#53743a'][(i*5)%4],u=i+1<35?x+.915:x+.8,w=443.88-Math.max(0,u-337)*.94
-    if(i%2===0)jardin.seto(x-.3,z,u+.9,w,1.16+.20*sin(i*.83),1.30,{y:.02,tonos:[tono]})
-    if(i%3===1)jardin.mata(x,z+.16*sin(i*2.3),1.75+.35*sin(i*1.7),1.42+.22*sin(i*1.31),tono,{y:.02,a:i*1.9})
-  }
+  gasta(226*4+35)
   // Rodal de hierba con el borde irregular que deja la solera.
   function cesped(x,z,rx,rz){
     const borde=(q,k)=>k*(1+.055*sin(q*3+x)+.04*sin(q*7+z)),aro=(k,n=40)=>Array.from({length:n},(_,i)=>{const q=i*TAU/n;return [x+cos(q)*rx*borde(q,k),z+sin(q)*rz*borde(q,k)]})
     poly(aro(1),'#93a75a',.153)
     for(let i=0,n=Math.round((rx+rz)*21);i<n;i++){const q=i*TAU/n+.03*sin(i*7),k=.965+.05*sin(i*3.7);jardin.hierba(x+cos(q)*rx*borde(q,k),z+sin(q)*rz*borde(q,k),.062+.045*((i*5)%7)/6,{y:.146,c:['#a3bf62','#b1cb6e','#98b459'][i%3]})}
   }
-  // Palmeras bajas del jardín de la foto 101.
-  for(let [x,z,r,d] of [[321.702,415.022,2.423,1.244],[332.4,437.073,1.86,1.326],[337.68,425.35,1.524,3.208],[308.3,417,1.91,1.713],[278.63,412.505,1.362,1.524],[284.04,432.44,2.769,1.77]]){
-    cesped(x,z,r,d)
+  // Palmeras bajas del jardín de la foto 101, en las islas y en los sitios donde se ven en el vuelo.
+  // Las tres altas y la grande de la calle las planta model.js; aquí, sus sorteos.
+  for(const params of [[335.22,.17,425.75,1.02,1.52],[335.3,.17,428.1,.69,1.28,'abanico'],0,[315.0,.12,443.0,.889,1.317,'abanico'],
+    [284.35,.17,433.05,1.382,1.95],[284.9,.116,411.1,.977,1.237,'abanico'],
+    [308.55,.17,421.5,1.088,1.514,'abanico'],[307.75,.17,424.25,.642,.96,'palmito'],0,[305.1,.12,443.75,1.683,1.967],
+    0,[335.05,.17,430.25,.62,.98,'palmito'],[320.6,.12,443.0,1.12,1.72],[320.87,.824,426.666,.651,1.293,'palmito']]){
+    if(params)palm(...params);else gasta(53)
   }
-  for(const params of [[320.941,.152,415.02,1.02,1.83],[322.141,.152,415.144,.69,1.39,'abanico'],
-    [332.32,.137,437.058,1.644,2.145],[333.127,.137,436.62,.889,1.317,'abanico'],
-    [336.97,.116,424.741,1.382,2.177],[337.67,.116,426.698,.977,1.237,'abanico'],
-    [307.85,.165,416.703,1.088,1.514,'abanico'],[308.826,.165,417.3,.642,.96,'palmito'],
-    [278.3,.156,412.393,1.317,1.691],[308.44,.124,442.876,1.683,1.967],
-    [221.245,.124,432.71,1.726,2.511],[245.82,.124,440.429,.991,1.665,'abanico'],
-    [341.14,.122,435.974,1.482,1.952],[320.87,.824,426.666,.651,1.293,'palmito']]){
-    palm(...params)
-  }
+  for(const [x,z] of [[297.4,406.05],[325.9,443.6],[231.05,444.35]])wall(x,z,.42,.42,0,4)
   for(const [x,y,z,s] of [[318.169,.59,427.535,.924],[319.259,.596,426.476,.863],[321.757,.668,429.697,.763],[321.896,.632,427.658,.7],[317.938,.49,428.35,.719],
     [288.843,.137,430.483,1.652],[292.828,.16,430.059,1.243],[295.113,.163,430.153,.8],[287.881,.173,433.039,1.65],
     [286.767,.156,424.032,1.092],[287.421,.156,423.943,.943],[288.109,.156,423.681,.867],[283.336,.146,427.475,1.558],[284.958,.157,431.859,1.183]])yucca(x,y,z,s)
@@ -495,19 +469,7 @@ export function crearPiscina(scene){
   }
   flowers(298.54,.199,431.183,8)
   flowers(295.317,.173,435.251,12)
-  // Volumen bajo con franja horizontal y plantas en cubierta, visible
-  // detrás del tobogán en el folleto. No se le asigna un uso concreto.
-  b(284.79,1.217,436.205,3.226,2.248,2.893,'#e1cfb5')
-  b(284.79,2.385,436.205,3.597,.195,3.081,'#e5d7c1')
-  b(284.79,2.476,436.205,3.231,.081,2.685,'#8e7554')
-  b(284.72,1.033,434.736,1.111,1.927,.091,'#765d4a')
-  b(284.72,1.346,434.663,1.288,.237,.128,ivory)
-  for(const s of [-1,1]) {
-    b(284.723+s*.624,1.052,434.719,.096,2.011,.124,ivory)
-    b(284.79,1.866,436.21+s*1.442,3.219,.27,.078,'#c8af97')
-  }
-  for(let j=0;j<4;j++)yucca(283.614+j*.78,2.481,435.461,.551+.561*rnd())
-  wall(284.79,436.205,3.25,2.94,0,2.57)
+  gasta(4)
   // Los dos paneles de madera clara del rellano.
   b(298.302,1.494,432.963,.127,.502,.698,teak)
   for(const k of [-1,1]) b(298.369,1.52,432.966+k*.124,.029,.333,.077,ivory,0,k*.73)
@@ -520,7 +482,7 @@ export function crearPiscina(scene){
     const u=buoyA.clone().lerp(buoyB,j/18)
     obj(globo,u.x,.224,u.z,.158,.172,.158,j%3===1?'#e2574a':ivory)
   }
-  for(const [x,z] of [[340,439.51],[331.54,442.27],[321.75,442.67],[312.427,443.343],[304.68,442.762],[290.448,443.107],[273.331,442.02],[253.233,441.961],[229.35,442.673],[345.489,422.784],[330.917,410.778],[263.43,411.653]]){
+  for(const [x,z] of [[340.2,439.3],[331.54,442.05],[322.6,442.1],[312.427,442.6],[302.4,442.5],[292.6,442.3],[273.331,442.02],[253.233,441.961],[229.35,442.673],[345.2,422.784],[331.6,408.7],[263.43,411.653]]){
     post(x,z,.111,3.047,.069,iron)
     obj(disc,x,3.175,z,.177,.184,.174,steel)
     obj(globo,x,3.383,z,.42,.42,.42,'#f3f2e2')
@@ -553,8 +515,10 @@ export function crearPiscina(scene){
     wall(x,z,.109,.109,0,2.597)
   }
   finish('duchas de pie, papeleras y luminarias')
+  jardinesPiscina({v,b,bar,obj,face,poly,post,disc,finish,palm,jardin,wall})
   const recinto=solana(scene,{v,b,cy,disc,post,bar,obj,face,finish,palm,flowers,cesped,jardin,wall})
   jardin.plantar(scene,formas,'Jardines de la piscina')
+  crearCesped(scene,toallasAgua)
   // Sólo las gotas de la salida y el agua que desciende por el canal.
   // El agua de los vasos se renderiza una única vez, en ambiente.js.
   const strokes=new T.BufferGeometry(),nTraces=35,nFoam=64

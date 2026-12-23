@@ -33,7 +33,7 @@ export function hierbaEn(x,z){const i=floor((x-X0)*F),j=floor((z-Z0)*F);return i
 
 // ── Una mata ── En metros de ancho y de 0 a 1 de alto; `w` es el tono propio de cada brizna, y de 2 a 3 la pelusa
 // de las colas de liebre, la gramínea de borla blanca de estas dunas.
-function mata(n,semilla,{radio,ancho,cae,cortes,colas=0}){
+export function mata(n,semilla,{radio,ancho,cae,cortes,colas=0}){
  const r=sorteo(semilla),pos=[],ix=[]
  for(let i=0;i<n;i++){
   const a=i*2.4+r(-.5,.5),q=radio*sqrt(r()),b=r(0,TAU),l=r(.55,1),w=r(.7,1.2)*ancho,v=cae*r(.3,1),t=r(),u=-sin(b),y=cos(b);let ant=null
@@ -54,7 +54,7 @@ function mata(n,semilla,{radio,ancho,cae,cortes,colas=0}){
  }
  const g=new T.InstancedBufferGeometry();g.setAttribute('brizna',new T.Float32BufferAttribute(pos,4));g.setAttribute('position',new T.Float32BufferAttribute(pos.filter((_,i)=>i%4<3),3));g.setIndex(ix);return g
 }
-function alfombra(g,n,semilla){
+export function alfombra(g,n,semilla){
  const r=sorteo(semilla),k=ceil(sqrt(n)),A=new Float32Array(k*k*4),B=new Float32Array(k*k*4)
  for(let i=0;i<k*k;i++){const a=r(0,TAU);A.set([((i%k)+r())/k,((i/k|0)+r())/k,r(),r()],i*4);B.set([cos(a),sin(a),r(),r()],i*4)}
  g.setAttribute('mata',new T.InstancedBufferAttribute(A,4));g.setAttribute('trazo',new T.InstancedBufferAttribute(B,4));g.instanceCount=0;g.userData.todas=k*k;return g
@@ -139,11 +139,13 @@ export function crearPrado(scene,{sol,viento,ruido,bajo,ligera}){
   }
   scene.add(o);return o
  })
- return {capas,rastro,uniforms:{prado:comun.prado,marcoPrado:marco,rastro:comun.rastro,huella:comun.huella},
+ // Otros trozos de hierba que también guardan la huella (cesped.js se apunta aquí).
+ const zonas=[{X0,Z0,X1:X0+ANCHO,Z1:Z0+ALTO,en:hierbaEn}]
+ return {capas,rastro,zonas,comun,sol,ligera,uniforms:{prado:comun.prado,marcoPrado:marco,rastro:comun.rastro,huella:comun.huella},
   // Cada fotograma: quién anda por aquí. `pies`: [x, z, radio, vx, vz, fuerza]
   tick(dt,x,z,pies){
-   if(x<X0-14||x>X0+ANCHO+14||z<Z0-14||z>Z0+ALTO+14)return
-   rastro.mueve(x,z);for(const q of pies)if(hierbaEn(q[0],q[1])>.05)rastro.pisa(...q);rastro.tick(dt)}}
+   if(!zonas.some(q=>x>q.X0-14&&x<q.X1+14&&z>q.Z0-14&&z<q.Z1+14))return
+   rastro.mueve(x,z);for(const q of pies)if(zonas.some(o=>o.en(q[0],q[1])>.05))rastro.pisa(...q);rastro.tick(dt)}}
 }
 // Para el suelo: debajo, tierra parda con paja caída, que de lejos se lee como la propia hierba. El nivel del mapa
 // se elige por la distancia: dentro de un `if` no hay píxel vecino con el que medirlo.

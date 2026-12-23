@@ -88,12 +88,16 @@ export function solarium(mat,scene){
    vec4 caliza=texture2D(trama,uv*1.48);
    float grano=.084*(tierra.g-.5)+cerca*(.119*(caliza.r-.5)+.058*(caliza.a-.5));
    if(terraza.y<.165&&enVaso(xy))discard;
-   if(terraza.y<.151){
+   // Solo lo que está tumbado es suelo: el pie del zócalo y el canto de las losas también andan por esa cota.
+   if(terraza.y<.151&&abs(normalize(cross(dFdx(terraza),dFdy(terraza))).y)>.5){
     if(terraza.y<.119){
-     // Zonas poco regadas en la extensión de césped.
-     float seco=smoothstep(.531,.906,tierra.r+.24*(caliza.g-.5));
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.59,.435,.18),seco*.41);
-     diffuseColor.rgb*=.91+.25*grano+.19*(caliza.a-.5)+.143*tierra.r;
+     // Césped regado: rodales de distinto verde, dos escalas cruzadas para que no se repitan, y poco tostado.
+     vec4 rodal=texture2D(trama,mat2(.8,.6,-.6,.8)*xy*.061);
+     vec4 mota=texture2D(trama,xy*4.7);
+     float tupido=clamp(.46+1.15*(rodal.g-.5)+.55*(tierra.b-.5)+.42*(caliza.g-.5)+cerca*.85*(mota.r-.5),0.,1.);
+     diffuseColor.rgb=mix(vec3(.082,.158,.030),vec3(.222,.338,.066),tupido);
+     float seco=smoothstep(.62,.86,rodal.r+.34*(tierra.g-.5)+.2*(caliza.r-.5));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.345,.330,.115),seco*.38);
     }else{
      // Juntas de dilatación. Desaparecen al ocupar menos de un píxel.
      vec2 patio=mat2(.998,.062,-.062,.998)*(xy-vec2(286.6,420.26))/2.33;

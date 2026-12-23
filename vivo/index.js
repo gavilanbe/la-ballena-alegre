@@ -239,5 +239,6 @@ export function crearVivo(K){
   // El tiempo se frena un instante en los golpes que importan.
   ritmo(dt){if(lento<=0)return 1;lento-=dt;return lento>0?factor:1},
   suceso,
+  cuaderno(){K.abrirPagina(5,nota.plan?.plan.id)},
   cortar,resumen:()=>{const L=[...lista,...hallazgos.lista];return {hechos:L.filter(r=>r.e.estado===2).length,de:L.length,sobres:V.sobres}}}
 }
