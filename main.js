@@ -1719,6 +1719,7 @@ function prepararVivo(){
   nombre:()=>aspecto.nombre||'Anahí',refrescar(){now=0},
   motor(motor,label){keys={};drag=null;space=false;stick.x=stick.y=0;vel.set(0,0,0);orbitVel=jumpWindow=0;active={type:'vivo',motor,label,t:0,duration:Infinity,deporte:true};now=0;toast('')},
   soltar(){if(active?.type==='vivo'){resetActions();proximity()}},frenar(){vel.set(0,0,0);keys={};stick.x=stick.y=0},
+  mojar(k=1){humedad=Math.max(humedad,k)},
   // Andar mandado por un plan: a tantos metros por segundo, para que muevan las piernas.
   anda(v,dt){motion.speed=v;motion.walked=v*dt},
   marcoFoto:()=>marcoFoto(prefs.formato),lente:()=>fov(58),techoHUD:()=>vivo?.pong.abierto?vivo.pong.techo:mobile()?92:70,montarse(si){if(montada!==si)montar(si)},

@@ -1,4 +1,4 @@
-// El cuerpo de quien juega con una pelota: patada, toque con el pie, parada con el pie o con el pecho.
+// El cuerpo de quien juega: patada, toque con el pie, parada con el pie o con el pecho, y tiro por encima del hombro.
 // Devuelve lo que se le pide al cuerpo (M.cuerpo o M.pose). `e` es la talla; pies[0] es el derecho.
 const {sin,cos,min,max,PI,exp}=Math
 const sv=u=>(u=u<0?0:u>1?1:u)*u*(3-2*u),mez=(a,b,f)=>a+(b-a)*f,tramo=(t,a,b,c,d)=>sv((t-a)/(b-a))*(1-sv((t-c)/(d-c)))
@@ -20,3 +20,10 @@ export function parada(como,q,t,e=1){
  const b=t<0?0:exp(-t*7)*sin(min(1,t/.09)*PI/2)
  if(como==='pecho')return {agacha:.10*q+.14*b,inclina:-.20*q+.26*b,fondo:-.05*b,nuca:.10*q+.25*b,cara:{ceja:.6*q,cierra:.7*b,contenta:.6},mano:brazos(e,[-.42,.98,-.04],[.42,.98,-.04],q)}
  return {agacha:.13*q+.05*b,inclina:.09*q,cadera:.12*q,lado:.02*q*e,nuca:.18*q,cara:{ceja:.5*q,contenta:.5},pies:[{z:(.27*q-.14*b)*e,y:(.10*q-.05*b)*e,punta:-.40*q+.25*b},{punta:.08*q}],mano:brazos(e,[-.36,.80,.12],[.38,.84,-.06],q)}}
+// Un tiro por encima del hombro. Suelta en SUELTA; hasta `carga` (0..1) se puede aguantar atrás.
+export const SUELTA=.30,TIRO=.66
+export function tiro(t,e=1,carga=1){
+ const at=sv(t/.20)*carga,w=sv((t-.21)/.12),fin=1-sv((t-.44)/(TIRO-.44)),a=at*(1-w),z=w*fin
+ return {agacha:.10*a+.05*z,inclina:-.10*a+.24*z,giro:-.46*a+.40*z,cadera:-.20*a+.18*z,ladea:-.07*a+.05*z,fondo:-.02*a+.04*z,nuca:.02*a-.12*z,vuelve:.34*a-.26*z,cara:{ceja:.3*a,aprieta:.5*a,risa:.5*z,contenta:.5*a+.8*z},
+  pies:[{z:-.06*a*e,punta:.55*z,y:.03*z*e},{z:(.13*a+.10*z)*e,y:.05*sin(PI*min(1,t/.2))*(t<.2?1:0)*e,punta:-.15*a}],
+  mano:s=>s<0?{k:max(at,z),x:mez(-.33,-.07,w)*e,y:mez(1.08,mez(1.14,.62,sv((t-.32)/.16)),w)*e,z:mez(-.13,.42,w)*e,rx:mez(-1.9,.2,w),forma:w>.6?'abierta':'cuenco',fuera:.9,alza:.35}:{k:max(at,z),x:mez(.18,.30,w)*e,y:mez(1.0,.74,w)*e,z:mez(.42,.02,w)*e,rx:-.5,forma:'reposo',fuera:.8,alza:-.1}}}

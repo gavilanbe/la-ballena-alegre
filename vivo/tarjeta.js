@@ -9,6 +9,7 @@ export function crearTarjeta(K,M){
  function saca(r,nueva){
   o=nueva;d=dibujar(m=>r.f.icono(m,o.k),{w:64,h:64,semilla:7+o.k.length*5});q=crearColoreado(d,E);u=o.nueva?0:1;if(u)q.hasta(1);t=0;fuera=false;pinta()
   nombre.textContent=o.nombre;cuenta.textContent=o.nueva?o.n+'/'+o.de:'×'+o.veces;cuenta.className=o.nueva?'':'mas';nombre.style.visibility=cuenta.style.visibility=o.nueva?'hidden':'';el.hidden=false
+  nombre.style.fontSize='';{const w=nombre.scrollWidth,a=el.clientWidth*.90;if(w>a&&a)nombre.style.fontSize=(parseFloat(getComputedStyle(nombre).fontSize)*a/w).toFixed(1)+'px'}
   for(const a of el.getAnimations())a.cancel();M.sonar('hojaEntra',{tono:1.35,fuerza:.7});anima(el,[{translate:'30vw 34vh',rotate:'26deg'},{translate:'-6px -8px',rotate:'-5deg',offset:.7},{translate:'0 0',rotate:'-3deg'}],{duration:360})}
  function escribe(){nombre.style.visibility='';M.sonar('lapiz');anima(nombre,[{clipPath:'inset(-20% 100% -20% 0)'},{clipPath:'inset(-20% 0 -20% 0)'}],{duration:280,easing:'linear'})
   M.luego(.32,()=>{cuenta.style.visibility='';M.sonar('pegatina',{tono:1.3,fuerza:.6});anima(cuenta,[{scale:2.2,opacity:0},{scale:.88,opacity:1,offset:.6},{scale:1}],{duration:220})})}

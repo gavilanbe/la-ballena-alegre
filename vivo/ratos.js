@@ -5,7 +5,8 @@ import * as T from 'three'
 import pelota from './ratos/pelota.js'
 import pompas from './ratos/pompas.js'
 import megafonia from './ratos/megafonia.js'
-export const RATOS=[pelota,pompas,megafonia]
+import globos from './ratos/globos.js'
+export const RATOS=[pelota,pompas,globos,megafonia]
 const {random,sin,cos,atan2,abs,max,exp}=Math
 
 // ocupado(): hay un plan entre manos que no admite distracciones. reserva(): vecinos que no se tocan.
@@ -18,7 +19,7 @@ export function crearRatos(K,M,{V,ocupado,reserva}){
  function gente({de=5,a=22,vale=()=>true,visto=false}={}){
   const no=reserva();return K.gente.map(b=>[b,M.dist(b.p)]).filter(([b,d])=>d>de&&d<a&&!b.wet&&M.libre(b.i)&&!no.includes(b.i)&&(!visto||M.enPantalla(b.p.x,b.p.z))&&vale(b)).sort((p,q)=>p[1]-q[1])}
  function empieza(f,datos={}){
-  const s=va={f,t:0,plan:{id:'rato '+f.id,de:null},...datos}
+  const s=va={f,t:0,veces:veces(f.id),plan:{id:'rato '+f.id,de:null},...datos}
   // Vivirlo de verdad: se apunta en el cuaderno. La tarjeta solo sale la primera vez.
   s.vive=()=>{if(s.vivido)return;s.vivido=true;M.halla('ratos',f.id,{callada:veces(f.id)>0});M.suceso('rato',f.id)}
   if(busca===f.id){busca=null;if(K.foco?.rato===f.id)K.foco=null}
