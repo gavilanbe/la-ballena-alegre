@@ -31,6 +31,9 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
  if(parte==='fichas'||parte==='ejemplo'){
   const malos=await ev(()=>V.repasa());assert.deepEqual(malos,[],malos.join('\n'))
   console.log('Fichas en orden',await ev(()=>[V.lista.length+' planes',V.hallazgos.lista.length+' colecciones',V.ratos.lista.length+' ratos'].join(', ')))
+  // Nada de lo que se añade corta el paseo de nadie: quien topa con un sólido se queda ahí para siempre.
+  const topes=await ev(()=>{const q=K.p.clone(),L=[];for(const b of K.gente){if(b.wet)continue;let ya=false;for(let s=0;s<b.path.L;s+=.15){b.path.at(s,q);const x=q.x,z=q.z;q.y=M.suelo(x,z);M.choca(q,q.y+.02,.27);const d=Math.hypot(q.x-x,q.z-z)>.03;if(d&&!ya)L.push(K.nombres[b.i]+' en '+x.toFixed(1)+', '+z.toFixed(1));ya=d}}return L})
+  assert.deepEqual(topes,[],'algo corta el paseo de '+topes.join(' · '))
   // Una copia de otra versión, o tocada a mano, no rompe nada.
   await ev(()=>{K.partida.vivo={v:1,planes:{latas:{estado:7,n:'x'},noExiste:{estado:2,n:3},correo:{estado:1,n:2,datos:{quedan:[1,2],raro:{a:1}}}},hallado:{bichos:{ardilla:-3,unicornio:2}},cromos:{999:4},sobres:'muchos'};V.cargar();anda(30)});await ev(()=>limpio())
  }

@@ -87,7 +87,7 @@ Un dibujo es una función que recibe la mano: `d=>d.forma(trazo,color).linea(tra
 
 | Para… | |
 |---|---|
-| **Botones** | `M.sitio({x,z,r,texto,icono,permite,usa,altura,prio})`, y `.quitar()` al acabar. Gana la `prio` más baja. |
+| **Botones** | `M.sitio({x,z,r,texto,icono,permite,usa,altura,prio})`, y `.quitar()` al acabar. Gana la `prio` más baja; con `delante:true` solo si se le está mirando. |
 | **Tiempo** | `M.luego(s,f)` · `M.anima(dur,(u,dt,t)=>{…},alAcabar)` |
 | **Objetos** | `M.prop(nombre,({sumar,caja,tubo,bola,aro})=>…)` · `M.poner(o,x,z)` · `M.quitar(o)` · `M.vuela(o,meta,{dur,alto})` · `M.mano(quien,0 o 1)` · `M.cabezaDe(i)` |
 | **Vecinos** | `M.ir(i,x,z,o)` · `M.mandar(i,orden)` · `M.plantar(i,x,z)` · `M.tomar(r,ids)` y `M.devolver(r,ids)` · `M.libre(i)` · `M.gesto(i,'risa')` · `M.humor` · `M.pose(i,…)` |
@@ -107,6 +107,7 @@ Si hace falta un juego con mandos propios (tirar, tocar palmas, jugar al ping-po
 - **Nada de premios iguales.** Cada cosa se coge y se celebra según lo que es.
 - **Poco texto.** Frases de hasta 64 letras y nada que explique lo que ya se ve.
 - **Con teclado y con el dedo**, y en vertical: `K.tactil`, `K.camera.aspect<1`.
+- **Los paseos, libres.** Un sólido en el camino de un vecino lo deja ahí parado; `npm run vivo` dice a quién y dónde.
 - **Sin sorteos en `model.js`.** El mundo sale siempre igual porque sus sorteos van en orden: lo nuevo se construye en `preparar`.
 
 ## Comprobarlo

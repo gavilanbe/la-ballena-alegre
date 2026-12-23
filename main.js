@@ -2571,6 +2571,8 @@ function proximity(){
  if(e.type==='door'&&e.sale&&d>1.17)rank+=.37
  if(['door','ride','stageUp'].includes(e.type)&&d>1.9)rank+=.127*(1-cos(yaw-atan2(e.x-p.x,e.z-p.z)))
  if(e.type==='ride'&&d>1.1)rank+=.114*(1-cos(yaw-atan2(e.x-p.x,e.z-p.z)))
+ // Quien propone un plan manda sobre lo que tiene al lado, pero no de espaldas.
+ if(e.delante&&d>1.35)rank+=3.4*suave((.45-cos(yaw-atan2(e.x-p.x,e.z-p.z)))/.6)
  if(e.type==='door'&&Math.abs(d)<1.02)rank-=.17
  if(e.type==='door'&&e.sale&&cos(yaw-e.rumbo)>.66)rank-=1.23
  if(e.type==='door'&&e.sale&&e.puerta.nombre==='Autoservicio'&&cos(yaw-e.rumbo)<.31)rank+=1.38

@@ -132,8 +132,8 @@ function crearMotor(M,r){
    piezas(dt,T0);cuerpo(dt,T0);return 'idle'},
   encuadrar(q,dt){
    const alto=K.camera.aspect<1,f=s.fase,T0=TORRES[min(4,f==='mira'?s.n-1:s.n)]
-   if(f==='ola'){const u=suave((s.t-.2)/2.6);M.camara(alto?[X-1.7,j.y+1.75,Z-4.3]:[mez(X-2.5,X-2.1,u),j.y+mez(1.55,1.20,u),mez(Z-3.9,Z-3.5,u)],[X+(alto?.05:.35),j.y+(alto?.45:.44),Z+.3],{fov:alto?60:45,dt,k:2.4})}
-   else if(f==='adorna'||f==='bandera'||f==='paso')M.camara(alto?[X-.75,j.y+1.95,Z-3.5]:[X-1.30,j.y+1.42,Z-2.95],[X+(alto?.12:.24),j.y+(alto?.34:.36),Z-.10],{fov:alto?52:43,dt,k:4})
+   if(f==='ola'){const u=suave((s.t-.2)/2.6);M.camara(alto?[X-.95,j.y+2.05,Z-5.0]:[mez(X-2.5,X-2.1,u),j.y+mez(1.55,1.20,u),mez(Z-3.9,Z-3.5,u)],[X+(alto?.24:.35),j.y+(alto?.62:.44),Z+(alto?-.1:.3)],{fov:alto?60:45,dt,k:2.4})}
+   else if(f==='adorna'||f==='bandera'||f==='paso')M.camara(alto?[X-.55,j.y+2.05,Z-4.75]:[X-1.30,j.y+1.42,Z-2.95],[X+(alto?.30:.24),j.y+(alto?.62:.36),Z-(alto?.55:.10)],{fov:alto?60:43,dt,k:4})
    else{const cx=X+T0.x,cz=Z+T0.z,m=f==='mira'?1.10:1,d=(alto?1.26:1.06)*m;M.camara([cx+T0.c[0]*d,j.y+1.14*d,cz+T0.c[1]*d],[cx+T0.px*.5,j.y+(alto?.48:.44)+(m-1),cz+T0.pz*.5],{fov:alto?50:43,dt,k:3.4})}},
   cerrar(){esc.cerrar();M.cuerpo(null);K.lente();if(enMano){M.quitar(enMano);enMano=null}if(j.mastil.parent!==j.g){M.quitar(j.mastil);j.g.add(j.mastil);j.mastil.visible=false}j.cubo.visible=j.pala.visible=j.monton.visible=false;if(s.fase==='levanta'&&j.torre[s.n]){j.g.remove(j.torre[s.n]);j.torre[s.n]=null}
    if(r.activa&&e.n>=5&&e.datos.a.length>=6&&s.fase==='ola'&&!s.fin)termina()}

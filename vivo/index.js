@@ -54,7 +54,7 @@ export function crearVivo(K){
  Object.defineProperty(M,'celebrando',{get:()=>!!fiesta.activa})
  M.halla=hallazgos.halla;M.familia=id=>hallazgos.por[id]
  let seguido=null,dialogo=null,revisa=0,flecha=null,visita=null,golpe=0,golpeT=0,lento=0,factor=1,empezado=false
- const cola=[];let tope=null,cine=false
+ const cola=[],antes={x:0,z:0};let tope=null,cine=false
 
  // ── Lo que un plan puede pedir, además de lo que hay en mundo.js ──
  Object.assign(M,{V,
@@ -141,8 +141,10 @@ export function crearVivo(K){
  function puestos(yaMismo){
   for(const r of lista){
    const {plan}=r,i=plan.de;if(i==null||!plan.puesto)continue
+   // De lejos cada cual sigue con su vida; en el puesto está cuando andas cerca.
    // Si alguien tiene dos planes, antes el que está por hacer.
-   const quiere=ofrece(r)&&!(r.e.estado===2&&lista.some(q=>q!==r&&q.plan.de===i&&(q.activa||q.e.estado!==2&&ofrece(q)))),b=K.gente[i],mio=dueno.get(i)===plan.id
+   const cerca=r.activa||dialogo?.b===K.gente[i]||M.dist(plan.puesto)<(dueno.get(i)===plan.id?108:92)
+   const quiere=cerca&&ofrece(r)&&!(r.e.estado===2&&lista.some(q=>q!==r&&q.plan.de===i&&(q.activa||q.e.estado!==2&&ofrece(q)))),b=K.gente[i],mio=dueno.get(i)===plan.id
    if(quiere&&!mio&&!dueno.has(i)&&!b.orden)dueno.set(i,plan.id)
    else if(!quiere&&mio&&!r.activa&&dialogo?.b!==b&&!fiesta.activa&&!cola.length){if(r.despide&&M.dist(b.p)<9){r.despide=false;continue}dueno.delete(i);M.soltar(i);continue}
    if(dueno.get(i)!==plan.id||r.activa&&!plan.espera||r.ocupa||!quiere)continue
@@ -164,19 +166,21 @@ export function crearVivo(K){
   else if(r.seña<0&&d<17&&d>2.6){o.accion='wave';o.mira=undefined;o.fijo=false;r.seña=0;if(d<11&&!r.llamado&&r.plan.llama){r.llamado=true;bocas.dice(b,r.plan.llama)}}
  }
  const turno=M.sitio({x:0,z:-999,r:5,prio:-9,altura:1.9,texto:'Seguir',icono:'hablar',permite:()=>!!dialogo&&dialogo.b!=='yo',usa:()=>bocas.salta(dialogo?.habla)})
- for(const r of lista)if(r.plan.de!=null)r.sitio=M.sitio({x:0,z:-999,r:2.8,prio:-2.6,altura:1.9,
+ for(const r of lista)if(r.plan.de!=null)r.sitio=M.sitio({x:0,z:-999,r:2.8,prio:-2.6,delante:true,altura:1.9,
   texto:()=>dialogo?'Seguir':r.activa?'Hablar con '+K.nombres[r.plan.de]:r.e.estado===2?'Otra vez: '+r.plan.titulo:r.plan.titulo,icono:()=>dialogo||r.activa?'hablar':r.plan.picto||'libreta',
   permite:()=>!r.ocupa&&dueno.get(r.plan.de)===r.plan.id&&!!K.gente[r.plan.de].orden?.espera&&ofrece(r),usa:()=>pedir(r)})
 
  // ── En cada fotograma ──
  function tick(dt){
+  // De un salto a otro sitio: allí ya está todo el mundo donde toca.
+  const salto=hypot(K.p.x-antes.x,K.p.z-antes.z)>12;antes.x=K.p.x;antes.z=K.p.z
   M.avanzar(dt);if(!K.empezada){if((revisa-=dt)<0){revisa=.5;puestos()}bocas.avanzar(0);globos.avanzar(0);return}
   if(!empezado){empezado=true;ponerYo(K.nombre());for(const r of lista){if(!r.lista){r.lista=true;r.plan.preparar?.(M,r.e,r)}if(r.e.estado===2)r.plan.restaurar?.(M,r.e,r);else if(r.e.estado===1)reanudar(r)}puestos(true)}
   aSalvo(()=>fauna.tick(dt),fauna.limpiar);hallazgos.tick(dt);aSalvo(()=>ratos.tick(dt),ratos.limpiar);tiempo.tick(dt);petanca.avanza(dt);megafono.avanzar(dt)
   estreno.tick(dt,!dialogo&&!K.activo&&!K.panel&&!K.modo&&K.enSuelo&&!fiesta.activa&&!ratos.va)
   if(M.nocheEn&&!lista.some(r=>r.activa)&&!fiesta.activa&&M.dist(M.nocheEn)>62)M.cierraNoche(null)
   if(cine!==!!K.activo?.motor?.cine)document.body.classList.toggle('cine',cine=!cine)
-  if((revisa-=dt)<0){revisa=.5;if(!fiesta.activa)puestos()}   // en plena celebración nadie se va a su puesto
+  if((revisa-=dt)<0||salto){revisa=.5;if(!fiesta.activa)puestos(salto&&!K.activo)}   // en plena celebración nadie se va a su puesto
   M.absorto=false   // lo pone cada plan mientras tiene las manos ocupadas
   for(const r of lista){
    aSalvo(()=>{if(r.activa)r.plan.tick?.(dt,M,r.e,r);else if(r.e.estado===2||r.plan.siempre)r.plan.fondo?.(dt,M,r.e,r)},()=>dejar(r))

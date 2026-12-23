@@ -7,7 +7,7 @@ import {monigote} from '../monigotes.js'
 import {SITIOS} from '../dibujos.js'
 import {COLOR as C,cielo,suelo,luna,farol,pino} from '../fondos.js'
 const {sin,cos,min,max,abs,exp,hypot,atan2,sqrt,PI,random}=Math,suave=u=>(u=u<0?0:u>1?1:u)*u*(3-2*u),mez=(a,b,f)=>a+(b-a)*f
-const POSTES=[[220.9,380.7],[230.3,380.7],[230.3,391.3],[220.9,391.3]],CUERDAS=[[0,2],[1,3]],ALTO=3.02,CAE=.80,TRAMOS=30
+const POSTES=[[220.9,380.7],[230.3,380.7],[230.3,391.3],[220.65,392.3]],CUERDAS=[[0,2],[1,3]],ALTO=3.02,CAE=.80,TRAMOS=30
 // Cuerda, dónde va el gancho en ella, y su nota.
 const GANCHOS=[[0,.20,67],[0,.40,69],[1,.24,72],[1,.56,74],[0,.76,76],[1,.80,79]]
 // Cuánto cuelga cada uno por debajo de la anilla, ya a su tamaño.
