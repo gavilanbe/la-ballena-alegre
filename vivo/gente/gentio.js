@@ -127,13 +127,11 @@ export function crearGentio(K,M){
   const h=min(.2,o.acum);o.acum=0;o.t+=h;f.tick?.(o,h,G)
   const u=lim((196-o.dc*o.dc)/180);pose.detalle=G.todos?1:u*u*(3-2*u)
   // Quien se cruza con la cámara se vuelve de humo.
-  const mat=actor.cuerpo.malla.material,op=(o.dc<1.15||tapa(q))&&!K.modo?0:1;if(mat.opacity!==op){mat.opacity=abs(mat.opacity-op)<.03?op:hacia(mat.opacity,op,op?7:20,h);actor.cuerpo.opacidad();const si=mat.opacity>.5;if(si===!!o.humo){o.humo=!si;for(const m of o.cosas)m.traverse(n=>n.layers.mask=si?1:0)}}
+  const mat=actor.cuerpo.malla.material,op=(hypot(C.x-q.x,C.y-q.y-.85,C.z-q.z)<1.0||M.estorba?.(q))&&!K.modo?0:1;if(mat.opacity!==op){mat.opacity=abs(mat.opacity-op)<.03?op:hacia(mat.opacity,op,op?7:20,h);actor.cuerpo.opacidad();const si=mat.opacity>.5;if(si===!!o.humo){o.humo=!si;for(const m of o.cosas)m.traverse(n=>n.layers.mask=si?1:0)}}
   actor.update(o.t,h,pose);pose.walked=0;if(f.tras){r.updateMatrixWorld(true);f.tras(o,h,G)}
   const s=actor.sombra,z=o.manchaZ;s.position.set(q.x+sin(g)*z,(o.manchaY??q.y+(o.f.alto||0))+.014,q.z+cos(g)*z);s.rotation.z=g;s.material.opacity=o.tinta??1
  }
  const QUIETA=[0,0]
- // ¿Se cruza entre la cámara y quien juega, en un primer plano?
- function tapa(q){if(!K.activo&&!M.hablaCon?.())return false;const C=K.camera.position,dx=K.p.x-C.x,dz=K.p.z-C.z,n=dx*dx+dz*dz;if(n>20||n<.1)return false;const u=((q.x-C.x)*dx+(q.z-C.z)*dz)/n;return u>0&&u<.90&&hypot(C.x+dx*u-q.x,C.z+dz*u-q.z)<.34+.42*u}
  // Quien juega ha saludado: contesta quien esté cerca, y el primero, en su idioma. Lo que se aprende se
  // usa: la próxima vez se le saluda en el suyo, y eso siempre hace ilusión.
  function contesta(){

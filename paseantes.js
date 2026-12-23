@@ -460,7 +460,7 @@ export function crearPaseantes(scene,textos){
    const enMedio=action?.historia&&!conAnahi&&(distance<7||q.distanceToSquared(action.vecino.p)<6.25||q.distanceToSquared(eye)<3.65)
    // Durante el partido nadie cruza entre la cámara y la mesa.
    const enPartido=(!b.orden||action?.motor?.con&&!action.motor.con(b))&&(action?.motor?.despeja&&(distance<action.motor.despeja||q.distanceToSquared(eye)<9)||(action?.type==='lineal'||action?.type==='cobro')&&distance<3.4)
-   const opaco=conAnahi||action?.motor?.con?.(b)||!enPartido&&!enMedio&&!entraEnDuo&&!atLens&&!cruza&&distance>.36*.36
+   const opaco=conAnahi||action?.motor?.con?.(b)||!enPartido&&!enMedio&&!entraEnDuo&&!atLens&&!cruza&&!campers.estorba?.(q,b)&&distance>.36*.36
    const cam2=q.distanceToSquared(eye),vista=cam2<64*64
    b.factor=ease(b.factor,opaco?1:0,opaco?6.7:23,dt)
    b.f.mesh.material.opacity=b.factor

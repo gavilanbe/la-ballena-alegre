@@ -223,6 +223,14 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
     const recados=G.paso.recados;for(const id of recados){test.resetPose(243,300,0,0);anda(3);G.paso.prueba(id,243,306,Math.PI);anda(8);todos();anda(30);todos()}
     G.G.todos=va;return {mal:[...mal],n:visto.size,oficios:oficios.size,hechos:hechos.size,recados:recados.length}})
   assert.equal(r.mal.join(', '),'','piezas que no se borran de cerca');assert(r.hechos>r.oficios*.6&&r.recados>10&&r.n>20,'se ha mirado a poca gente: '+JSON.stringify(r));console.log('Gente ·',r.hechos,'de',r.oficios,'oficios,',r.recados,'recados y los vecinos:',r.n,'materiales, todos se borran al arrimarse')
+  // En una charla: se dibuja toda la gente que entra en el plano, y quien pasa por delante no tapa a nadie.
+  const c=await ev(()=>{limpio();const v=K.p.clone(),C=K.camera,en=q=>{C.updateMatrixWorld();v.set(q.x,q.y+.7,q.z).project(C);return v.z<1&&Math.abs(v.x)<.95&&Math.abs(v.y)<.95&&Math.hypot(q.x-C.position.x,q.z-C.position.z)<44};let charlas=0,entran=0,ven=0,cruces=0,tapan=0
+   for(const r of V.lista){const b=K.gente[r.plan.de];if(!b||r.plan.hora==='tarde')continue;const g=b.yaw;test.resetPose(b.p.x+Math.sin(g)*1.5,b.p.z+Math.cos(g)*1.5,g+Math.PI,.05);anda(20);if(r.activa||!r.plan.pide)continue;V.pedir(r);anda(24);if(!V.dialogo||V.dialogo.b!==b){V.cortar();continue}charlas++
+    for(const a of V.gentio.vivos)if(en(a.actor.root.position)){entran++;if(a.actor.root.visible)ven++}
+    const a=V.gentio.vivos.find(a=>a.rec);if(a){cruces++;for(let i=0;i<14;i++){const X=(K.p.x+b.p.x)/2,Z=(K.p.z+b.p.z)/2,dx=b.p.x-K.p.x,dz=b.p.z-K.p.z,l=Math.hypot(dx,dz),s=(i/13-.5)*.9;a.actor.root.position.set(C.position.x+(X-C.position.x)*.45+dx/l*s,K.p.y,C.position.z+(Z-C.position.z)*.45+dz/l*s);test.sim(1,1/60)}if(a.actor.cuerpo.malla.material.opacity>.2)tapan++}
+    V.cortar();anda(4)}
+   return {charlas,entran,ven,cruces,tapan}})
+  assert(c.charlas>=5&&c.cruces>=3,'casi no se ha charlado '+JSON.stringify(c));assert(c.ven===c.entran&&!c.tapan,'en las charlas falta gente o alguien tapa '+JSON.stringify(c));console.log('Charlas ·',c.charlas,'· de fondo,',c.ven,'de',c.entran,'· cruzan por delante',c.cruces,'y tapan',c.tapan)
  }
  if(parte==='recuerdos'){
   // Hace lo que pide la escena hasta que acaba: tocar, mantener o esperar. `para(v)` la corta donde se diga.

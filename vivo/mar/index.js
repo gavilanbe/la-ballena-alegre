@@ -12,8 +12,8 @@ export function crearBanos(K,M){
  const cabe=()=>!K.activo&&!M.absorto&&!K.enBici&&!K.modo&&!K.panel
  function guerra(p=par){if(!p)return null;if(K.activo)K.soltar();const m=crearGuerra(K,M,p.dos,{al:()=>apunta('guerra')});K.motor(m,'Guerra de agua');m.abrir();return m}
  function vuelca(o=flota){if(!o)return null;if(K.activo)K.soltar();const m=crearVuelco(K,M,o,{al:()=>apunta('volcar')});K.motor(m,'Volcar');m.abrir();return m}
- const sitioG=M.sitio({x:0,z:-999,r:3,prio:-.3,altura:1.1,texto:'Guerra de agua',icono:'salpicar',permite:()=>!!par&&cabe(),usa:()=>guerra()})
- const sitioV=M.sitio({x:0,z:-999,r:2.6,prio:-.4,altura:.75,texto:'Volcar',icono:'volcar',permite:()=>!!flota&&cabe(),usa:()=>vuelca()})
+ const sitioG=M.sitio({x:0,z:-999,r:3,prio:-1.3,altura:1.1,texto:'Guerra de agua',icono:'salpicar',permite:()=>!!par&&cabe(),usa:()=>guerra()})
+ const sitioV=M.sitio({x:0,z:-999,r:2.6,prio:-1.3,altura:.75,texto:'Volcar',icono:'volcar',permite:()=>!!flota&&cabe(),usa:()=>vuelca()})
  return {
   guerra,vuelca,get par(){return par},get flota(){return flota},
   tick(dt){

@@ -9,9 +9,27 @@ const DICE={lagartija:['¡Está tomando el sol!','contenta'],ardilla:['¡Con la 
 let j=null
 const tengo=M=>Object.keys(M.V.hallado.bichos||{}).filter(k=>BICHOS[k])
 const polaroid=(d,x,y,k,g,dentro)=>d.en(x,y,k,d=>{const q=(a,b)=>`${(a*cos(g)-b*sin(g)).toFixed(1)} ${(a*sin(g)+b*cos(g)).toFixed(1)}`;d.forma(`M${q(-21,-24)}L${q(21,-24)}L${q(21,26)}L${q(-21,26)}Z`,'#fffdf4').forma(`M${q(-16,-19)}L${q(16,-19)}L${q(16,13)}L${q(-16,13)}Z`,'#a9def2');dentro?.(d)})
+// La correa: una cinta por lado, del cuello a la anilla. Va colgada de los prismáticos y se tiende en cada fotograma.
+function correa(M){
+ const n=16,geo=new T.BufferGeometry(),P=new T.BufferAttribute(new Float32Array((n+1)*12),3).setUsage(T.DynamicDrawUsage),nor=[],col=[],ix=[],q=new T.Color('#7a4a35'),A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3(),D=new T.Vector3(),inv=new T.Quaternion()
+ for(let i=0;i<(n+1)*4;i++){nor.push(0,.2,.98);col.push(q.r,q.g,q.b)}for(const l of [0,1])for(let i=0;i<n;i++){const a=(l*(n+1)+i)*2;ix.push(a,a+1,a+2,a+2,a+1,a+3)}
+ geo.setAttribute('position',P);geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setIndex(ix)
+ const m=new T.Mesh(geo,M.mate);m.name='Correa';m.frustumCulled=false;m.castShadow=true
+ // `k`: de colgados del cuello a en los ojos. Los puntos del cuello son del pecho; se llevan al sitio de los prismáticos.
+ return {m,tiende(g,k){const e=1/g.scale.x,w=.0062*e;inv.copy(g.quaternion).invert();const aqui=v=>v.sub(g.position).applyQuaternion(inv).multiplyScalar(e);let o=0
+  for(const s of [-1,1]){aqui(A.set(s*.055,.440,-.030));aqui(D.set(s*M.mez(.076,.088,k),.456,M.mez(.088,.115,k)));aqui(C.set(s*M.mez(.092,.140,k),M.mez(.330,.450,k),M.mez(.160,.225,k)));B.set(s*.138,.012,-.012)
+   for(let i=0;i<=n;i++){const t=i/n,u=1-t,a=u*u*u,d=3*u*u*t,b=3*u*t*t,c=t*t*t,x=A.x*a+D.x*d+C.x*b+B.x*c,y=A.y*a+D.y*d+C.y*b+B.y*c,z=A.z*a+D.z*d+C.z*b+B.z*c;P.setXYZ(o++,x-w,y,z);P.setXYZ(o++,x+w,y,z)}}P.needsUpdate=true}}}
 function montar(M){
- const g=M.prop('Prismáticos',({sumar,caja,curva})=>{for(const s of [-1,1]){sumar(new T.CylinderGeometry(.030,.036,.085,16).rotateX(PI/2),'#2d3a44',s*.040,0,.030);sumar(new T.CylinderGeometry(.024,.030,.045,16).rotateX(PI/2),'#3c4c58',s*.036,0,-.030);sumar(new T.TorusGeometry(.034,.0045,6,18),'#c9a24a',s*.040,0,.072);sumar(new T.CircleGeometry(.030,18),'#8fc7dd',s*.040,0,.0715)}caja('#26323b',.034,.020,.060,0,.006,.0);sumar(new T.CylinderGeometry(.010,.010,.024,10).rotateX(PI/2),'#c9a24a',0,.022,.005)},M.lustre)
- return {g,k:0,foto:null,t:0,o:[0,1.02,.28,1,0]}}
+ const g=M.prop('Prismáticos',({sumar,caja})=>{const tubo=(a,b,l,c,x,y,z)=>sumar(new T.CylinderGeometry(a,b,l,22).rotateX(PI/2),c,x,y,z)
+  for(const s of [-1,1]){const x=s*.092
+   tubo(.037,.054,.034,'#1f282f',x,0,-.043);tubo(.041,.036,.032,'#41535f',x,0,-.014);tubo(.050,.042,.060,'#2d3a44',x,0,.032)
+   sumar(new T.TorusGeometry(.0425,.0036,6,22),'#c9a24a',x,0,.003);sumar(new T.TorusGeometry(.0485,.0056,8,24),'#c9a24a',x,0,.063)
+   // El cristal, con el cielo dentro y sus dos destellos.
+   sumar(new T.CircleGeometry(.0465,26),'#2f7ea3',x,0,.0632);sumar(new T.CircleGeometry(.034,24),'#62b6d3',x-.004,.006,.0637);sumar(new T.CircleGeometry(.0115,14).scale(1.25,.8,1).rotateZ(.7),'#f2fbff',x-.019,.021,.0643);sumar(new T.CircleGeometry(.0050,10),'#d6f1fb',x+.017,-.017,.0643)
+   sumar(new T.TorusGeometry(.0085,.0026,6,12),'#c9a24a',s*.138,.012,-.012)}
+  caja('#4a5f6d',0,.010,.040,.104,.018,.030,.004);caja('#33434e',0,.012,.038,.046,.030,.036,.006);tubo(.0140,.0140,.030,'#c9a24a',0,.030,.038);tubo(.0095,.0095,.036,'#8d6d2c',0,.030,.038)},M.lustre)
+ const c=correa(M);g.add(c.m)
+ return {g,c,k:0,foto:null,t:0,o:[0,1.02,.28,1,0]}}
 // Una foto de papel, con la que sacaste tú.
 function copia(M,k){const c=document.createElement('canvas');c.width=300;c.height=350;const x=c.getContext('2d'),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
  const pinta=i=>{x.fillStyle='#fdfcf6';x.fillRect(0,0,300,350);x.fillStyle='#a9c9b0';x.fillRect(17,17,266,266);if(i)x.drawImage(i,17,17,266,266);x.fillStyle='#34365a';x.font='400 46px Mano,cursive';x.textAlign='center';x.textBaseline='middle';x.fillText(NOMBRES_BICHOS[k],150,315,264);t.needsUpdate=true};pinta();const f=fotoDe(k);if(f){const i=new Image();i.onload=()=>pinta(i);i.src=f}
@@ -21,12 +39,12 @@ function postura(dt,M,r){
  const b=M.K.gente[MARTI];if(!j||r.ocupa||M.dueno?.(MARTI)===false)return
  if(!b.orden?.espera||r.e.estado===2){if(j.g.parent){M.quitar(j.g);M.pose(MARTI,null)}return}
  const d=M.dist(b.p),mira=d>5.2&&!M.hablaCon(MARTI)?1:0;j.k=M.hacia(j.k,mira,5,dt);j.t+=dt;const k=sv(j.k),y=b.eyes,a=.40*sin(j.t*.31)+.18*sin(j.t*.83),P=M.pecho(MARTI);if(j.g.parent!==P)P.add(j.g)
- M.pose(MARTI,{vuelve:a*k*.6,giro:a*k*.4,nuca:(-.20+.10*sin(j.t*.47))*k,inclina:.05*k,cara:{ceja:.4*k,tuerce:.3*k},mano:s=>k>.01?{k,x:j.o[0]+s*.074*j.o[3]+.02*j.o[4],y:j.o[1]-.052,z:j.o[2]-s*.074*j.o[4]-.012,rx:-2.55,rz:-s*.30,forma:'cuenco',fuera:1,alza:.0}:null})
+ M.pose(MARTI,{vuelve:a*k*.6,giro:a*k*.4,nuca:(-.20+.10*sin(j.t*.47))*k,inclina:.05*k,cara:{ceja:.4*k,tuerce:.3*k},mano:s=>k>.01?{k,x:j.o[0]+s*.176*j.o[3]+.02*j.o[4],y:j.o[1]-.060,z:j.o[2]-s*.176*j.o[4]-.036,rx:-2.80,rz:-s*.13,forma:'cuenco',fuera:1,alza:.0}:null})
  // En los ojos, siguiendo a la cabeza, o colgados del cuello.
  const h=M.cabezaDe(MARTI),va=j.va||=new T.Vector3(),qa=j.qa||=new T.Quaternion(),qb=j.qb||=new T.Quaternion();h.updateWorldMatrix(true,false);P.updateWorldMatrix(true,false)
- const alto=j.alto??=(()=>{h.getWorldPosition(va);return b.p.y+y-va.y})();P.worldToLocal(h.localToWorld(va.set(0,alto-.062,.262)));qb.copy(P.getWorldQuaternion(qb)).invert().multiply(h.getWorldQuaternion(qa));qa.setFromEuler(j.eu||=new T.Euler(.95,0,0));j.g.position.set(va.x*k,M.mez(.09,va.y,k),M.mez(.155,va.z,k));j.g.quaternion.copy(qa).slerp(qb,k)
+ const alto=j.alto??=(()=>{h.getWorldPosition(va);return b.p.y+y-va.y})();P.worldToLocal(h.localToWorld(va.set(0,alto-.030,.262)));qb.copy(P.getWorldQuaternion(qb)).invert().multiply(h.getWorldQuaternion(qa));qa.setFromEuler(j.eu||=new T.Euler(1.36,0,0));j.g.position.set(va.x*k,M.mez(.185,va.y,k),M.mez(.172,va.z,k));j.g.quaternion.copy(qa).slerp(qb,k);j.g.scale.setScalar(.62+.38*k);j.c.tiende(j.g,k)
  // Dónde quedan, vistos desde sus pies: ahí van las manos.
- h.localToWorld(va.set(0,alto-.062,.262));const X=va.x-b.p.x,Z=va.z-b.p.z,c=cos(b.yaw),q=sin(b.yaw),G=a*k*.9;j.o[0]=X*c-Z*q;j.o[1]=va.y-b.p.y;j.o[2]=X*q+Z*c;j.o[3]=cos(G);j.o[4]=sin(G)}
+ h.localToWorld(va.set(0,alto-.030,.262));const X=va.x-b.p.x,Z=va.z-b.p.z,c=cos(b.yaw),q=sin(b.yaw),G=a*k*.9;j.o[0]=X*c-Z*q;j.o[1]=va.y-b.p.y;j.o[2]=X*q+Z*c;j.o[3]=cos(G);j.o[4]=sin(G)}
 // Mira las fotos, una detrás de otra.
 function crearRepaso(M,r){
  const {K}=M,b=K.gente[MARTI],L=tengo(M),mias=[...L].sort((a,q)=>(fotoDe(q)?1:0)-(fotoDe(a)?1:0)||random()-.5).slice(0,3),s={t:0,i:-1,T:0};let giro=0,foto=null,sale=null,g=0

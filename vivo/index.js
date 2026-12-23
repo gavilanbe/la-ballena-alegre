@@ -80,7 +80,7 @@ export function crearVivo(K){
   golpe(k){golpe=max(golpe,k);golpeT=0},camaraLenta(f,s){factor=f;lento=s},
   globo:(clave,icono,sitio,siempre)=>globos.poner(clave,icono,sitio,siempre),sinGlobo:clave=>globos.quitar(clave),
   plan:id=>por[id],dueno:i=>dueno.get(i),mide:()=>nota.avanzar(0),sacudeNota:()=>nota.sacude(),
-  premio(n=1){V.sobres+=n;guardar()},hablaCon:i=>dialogo&&(i==null||dialogo.b.i===i),refresca:()=>nota.poner(),suceso
+  premio(n=1){V.sobres+=n;guardar()},hablaCon:i=>dialogo&&(i==null||dialogo.b.i===i),estorba,refresca:()=>nota.poner(),suceso
  })
  K.golpe=M.golpe
 
@@ -98,6 +98,14 @@ export function crearVivo(K){
   if(f.g)M.gesto(q==='yo'?'yo':q.i,f.g,f.dur);bocas.dice(q,f.t,{al:()=>{if(dialogo===d)sigue()},dur:f.dura,clase:f.clase,voz:f.voz})}
  function cortar(){if(!dialogo)return;const d=dialogo;dialogo=null;K.atiende=null;bocas.calla(d.habla);if(d.b.orden?.prestada)M.soltar(d.b.i);d.corta?.()}
 
+ // ¿Tapa a quien juega, o a cualquiera de las dos personas que hablan? `q`: dónde está; `b`: quién es, si es del reparto.
+ function estorba(q,b){
+  const otro=dialogo?dialogo.b:K.activo?.vecino;if(!dialogo&&!K.activo||b&&(b===otro||b===dialogo?.habla))return false
+  const C=K.camera.position,o=otro?.p||K.p,X=(K.p.x+o.x)/2-C.x,Z=(K.p.z+o.z)/2-C.z,n=X*X+Z*Z;if(n>24||n<.1)return false
+  const l=Math.sqrt(n),u=((q.x-C.x)*X+(q.z-C.z)*Z)/n,lado=p=>((p.x-C.x)*Z-(p.z-C.z)*X)/l,s=lado(q),a=lado(K.p),c=lado(o)
+  // En una charla, el primer plano queda libre de lado a lado: medio cuerpo cortado en el borde distrae.
+  if(otro&&u>0&&u<.70&&Math.abs(s)<Math.tan(K.camera.fov*Math.PI/360)*K.camera.aspect*l*u+.30)return true
+  return u>0&&u<.86&&s>(min(a,c)-.36)*u-.32&&s<(max(a,c)+.36)*u+.32}
  // La cámara se aparta a un lado para que se vean las dos caras.
  const plano={k:0,b:null,g:0,ojo:new T.Vector3(),mira:new T.Vector3(),q:new T.Quaternion(),m:new T.Matrix4(),fov:0}
  function encuadrarCharla(dt){
@@ -107,6 +115,8 @@ export function crearVivo(K){
   if(b&&quiere){
    const x=mez(K.p.x,b.p.x,alto?.62:.52),z=mez(K.p.z,b.p.z,alto?.62:.52),y=K.p.y,l=Math.atan2(b.p.x-K.p.x,b.p.z-K.p.z),D=alto?3.2:3.15+.35*max(0,M.dist(b.p)-1.4)
    if(plano.b!==b){plano.b=b;let n0=-9;for(const g of alto?[.5,-.5,.25,-.25,.8,-.8]:[1.22,-1.22,1.0,-1.0,1.42,-1.42,.72,-.72]){let d=.4;for(;d<D+.2;d+=.2){plano.ojo.set(x-sin(l+g)*d,0,z-Math.cos(l+g)*d);if(M.enMata(plano.ojo.x,y+.55+.2*d,plano.ojo.z)||M.choca(plano.ojo,y+1.1,.14)||M.suelo(plano.ojo.x,plano.ojo.z)>y+.8)break}let tapa=0;const ex=x-sin(l+g)*D,ez=z-Math.cos(l+g)*D;for(const o of K.gente)if(o!==b){const u=max(0,min(1,((o.p.x-ex)*(x-ex)+(o.p.z-ez)*(z-ez))/(D*D)));if(hypot(o.p.x-ex-(x-ex)*u,o.p.z-ez-(z-ez)*u)<.75)tapa+=1.6}
+    // A quien está sentado o tumbado por delante también se le rodea, si se puede.
+    for(const o of gentio.vivos)if(!o.rec){const q=o.actor.root.position,u=((q.x-ex)*(x-ex)+(q.z-ez)*(z-ez))/(D*D);if(u>-.1&&u<.8&&hypot(q.x-ex-(x-ex)*u,q.z-ez-(z-ez)*u)<.8)tapa+=.9}
     const n=min(D,d)*1.4-Math.abs(M.vuelta(l+g-K.guinada))*.30-tapa;if(n>n0){n0=n;plano.g=g;plano.d=min(D,d-.2)}}}
    const h=l+plano.g;plano.ojo.set(x-sin(h)*plano.d,y+1.20,z-Math.cos(h)*plano.d);plano.mira.set(x,y+(alto?1.02:.93),z)
    if(K.motion.speed<.06)M.mirar(b.p.x,b.p.z,1-exp(-8*dt))}
@@ -188,7 +198,9 @@ export function crearVivo(K){
   const salto=hypot(K.p.x-antes.x,K.p.z-antes.z)>12;antes.x=K.p.x;antes.z=K.p.z
   M.avanzar(dt);if(!K.empezada){if((revisa-=dt)<0){revisa=.5;puestos()}bocas.avanzar(0);globos.avanzar(0);return}
   if(!empezado){empezado=true;ponerYo(K.nombre());for(const r of lista){if(!r.lista){r.lista=true;r.plan.preparar?.(M,r.e,r)}if(r.e.estado===2)r.plan.restaurar?.(M,r.e,r);else if(r.e.estado===1)reanudar(r)}puestos(true)}
-  // La cámara ya está en su sitio, pero sus matrices no: `lookAt` las deja con el giro de antes, y con ellas se decide quién se ve.
+  // El plano de una charla o de un encuentro se coloca lo primero: con él se decide quién se ve y quién estorba.
+  if(!fiesta.activa){encuadrarCharla(dt);if(!dialogo)ratos.encuadra(dt)}
+  // La cámara ya está en su sitio, pero sus matrices no: `lookAt` las deja con el giro de antes.
   K.camera.updateMatrixWorld()
   aSalvo(()=>fauna.tick(dt),fauna.limpiar);aSalvo(()=>ferry.tick(dt));aSalvo(()=>hamacas.tick(dt),hamacas.limpiar);aSalvo(()=>gentio.tick(dt),()=>gentio.apaga(true));aSalvo(()=>perros.tick(dt),perros.limpiar);hallazgos.tick(dt);aSalvo(()=>ratos.tick(dt),ratos.limpiar);tiempo.tick(dt);petanca.avanza(dt);megafono.avanzar(dt);aSalvo(()=>banos.tick(dt),banos.limpiar);aSalvo(()=>mar.tick(dt),mar.limpiar);aSalvo(()=>recuerdos.tick(dt),recuerdos.limpiar)
   estreno.tick(dt,!dialogo&&!K.activo&&!K.panel&&!K.modo&&K.enSuelo&&!fiesta.activa&&!ratos.va)
@@ -217,7 +229,6 @@ export function crearVivo(K){
     else{if(b&&v.mira>1&&!ratos.suelto(b.i)||v.aqui>3||v.mira>4&&(ratos.por[v.rato].agua||b&&K.bajoTecho(b.p.x,b.p.z))){if(b&&v.aqui>3)ratos.descarta(b.i);v.mira=v.aqui=0;const q=ratos.por[v.rato].donde?.(M);if(q){v.b=q.b;v.x=q.x;v.z=q.z}}
      if(v.b){v.x=v.b.p.x;v.z=v.b.p.z}}}
    else if(M.dist(visita)<3.4){K.foco=null;visita=null}else if(b?.orden?.espera){visita.x=b.p.x;visita.z=b.p.z}}}
-  if(!fiesta.activa){encuadrarCharla(dt);if(!dialogo)ratos.encuadra(dt)}
   K.camera.updateMatrixWorld();bocas.avanzar(dt);globos.avanzar(dt);nota.avanzar(dt)
   if(cola.length&&!K.activo&&K.enSuelo&&!K.panel&&!K.modo&&!dialogo)cola.shift()()
   if(golpe>.001){golpeT+=dt;const k=golpe*exp(-golpeT*11);if(k<.002)golpe=0;else if(!K.prefs.quieto){K.camera.position.y+=.55*k*sin(golpeT*58);K.camera.position.x+=.30*k*sin(golpeT*47+1);K.camera.rotation.z+=.10*k*sin(golpeT*51)}}

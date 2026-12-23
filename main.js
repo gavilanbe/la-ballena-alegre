@@ -3733,7 +3733,7 @@ function tick(delta,skip=false){
  pisarPrado(dt)
  fiesta(mode||prefs.quieto?null:active)
  servicio.atender(t,dt,p);extras.update(t,dt,camera,p)
- life.campers.enJuego=started;life.campers.duo=ensayando();life.campers.verano=partida;life.campers.sellos=prefs.stamps;life.campers.tarde=day;life.campers.escena=mode;life.campers.bici=montada
+ life.campers.enJuego=started;life.campers.duo=ensayando();life.campers.verano=partida;life.campers.sellos=prefs.stamps;life.campers.tarde=day;life.campers.escena=mode;life.campers.bici=montada;life.campers.estorba=vivo.M.estorba
  friend=life(t,dt,camera,p,bearing,active,swim)
  if(started&&!mode)pulsoCorporal.sonar(motion,p,interlocutor?anguloCharla:yaw,life.campers,audio.fx)
  if(fotoPendiente&&t-photoAt>=tiempos.disparo){fotoPendiente=false;snapshot()}
