@@ -8,6 +8,7 @@ import {perspectiva} from '../ritmo-corporal.js'
 import {mandar,soltar,ruta} from './mandados.js'
 import {GESTOS} from '../gestos.js'
 import {dibujar,estampa} from './lapices.js'
+import {crearMotas} from './motas.js'
 const {hypot,atan2,sin,cos,min,max,abs,exp,PI,random,round}=Math
 export const suave=u=>(u=u<0?0:u>1?1:u)*u*(3-2*u),lim=(v,a,b)=>max(a,min(b,v)),mez=(a,b,f)=>a+(b-a)*f,vuelta=a=>atan2(sin(a),cos(a))
 export const hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt)),entre=(a,b)=>a+(b-a)*random()
@@ -18,6 +19,7 @@ export const mate=new T.MeshStandardMaterial({vertexColors:true,roughness:.84,si
 export const cristal=new T.MeshStandardMaterial({color:0xd8f4f2,transparent:true,opacity:.30,roughness:.08,depthWrite:false})
 
 export function crearMundo(K){
+ const motas=crearMotas(K,floorAt)
  // El objetivo se lleva aparte: la cámara de paseo vuelve a poner el suyo en cada fotograma.
  const lente=(c,fov,u)=>{if(!fov)return;M.zoom=mez(M.zoom||c.fov,fov,u);if(abs(c.fov-M.zoom)>.004){c.fov=M.zoom;c.updateProjectionMatrix()}}
  let brillo=null;const punto4=new T.Quaternion(),punto=new T.Vector3(),ma=new T.Vector3(),mb=new T.Vector3(),M={
@@ -37,6 +39,8 @@ export function crearMundo(K){
    const p=new T.PlaneGeometry(w,h),a=new T.Mesh(p,cara(hacer,semilla)),b=new T.Mesh(p,dorso?cara(dorso,semilla+1):new T.MeshStandardMaterial({color:0xfffaf0,roughness:.85}));b.rotation.y=PI;b.position.z=-.001;a.castShadow=true;g.add(a,b);g.name=nombre;return g},
   poner(o,x,z,y=0,giro=0,padre=K.scene){if(x!=null)o.position.set(x,floorAt(x,z)+y,z);if(giro)o.rotation.y=giro;padre.add(o);return o},
   quitar(o){o?.parent?.remove(o)},
+  // Un puñado de motas (polvo, arena, gotas): ver motas.js.
+  motas:motas.echar,sinMotas:motas.limpiar,
   // ── Sitios donde se puede hacer algo ──
   // {x,z,r,texto,icono,permite,usa,pasos,prio,altura}. `x` y `z` pueden cambiar.
   sitio(o){const e={r:2.1,type:'vivo',prio:-1.2,altura:1.5,...o,get label(){return typeof o.texto==='function'?o.texto():o.texto}};K.events.push(e);e.quitar=()=>{const i=K.events.indexOf(e);if(i>=0)K.events.splice(i,1)};return e},
@@ -96,6 +100,6 @@ export function crearMundo(K){
   // Rumbo de cámara con el camino más despejado entre el ojo y la cara.
   despejado(x,z,quiere,dist,y=K.p.y){let mejor=quiere,n0=-1;for(const g of [0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.2,-2.2,PI]){let n=0;for(let d=.5;d<=dist+.3;d+=.22){punto.set(x-sin(quiere+g)*d,0,z-cos(quiere+g)*d);if(resolve(punto,y+.5,.42)||floorAt(punto.x,punto.z)>y+.9)break;n++}if(n>n0+(g?1:0)){n0=n;mejor=quiere+g}}return mejor}
  }
- M.avanzar=dt=>{const L=K.scene.userData.luzCerca;if(L){L.k=hacia(L.k,M.brilla,6,dt);if(L.k<.003&&!M.brilla)L.k=0;M.brilla=0}for(const o of [...M.vivos]){if(!o.fin){o.t+=dt;const u=min(1,o.t/o.dur);o.f(u,dt,o.t);if(u>=1){o.fin=true;o.al?.()}}if(o.fin){const i=M.vivos.indexOf(o);if(i>=0)M.vivos.splice(i,1)}}for(let i=0;i<M.cola.length;){const e=M.cola[i];if((e.s-=dt)<=0){M.cola.splice(i,1);e.f()}else i++}}
+ M.avanzar=dt=>{motas.avanzar(dt);const L=K.scene.userData.luzCerca;if(L){L.k=hacia(L.k,M.brilla,6,dt);if(L.k<.003&&!M.brilla)L.k=0;M.brilla=0}for(const o of [...M.vivos]){if(!o.fin){o.t+=dt;const u=min(1,o.t/o.dur);o.f(u,dt,o.t);if(u>=1){o.fin=true;o.al?.()}}if(o.fin){const i=M.vivos.indexOf(o);if(i>=0)M.vivos.splice(i,1)}}for(let i=0;i<M.cola.length;){const e=M.cola[i];if((e.s-=dt)<=0){M.cola.splice(i,1);e.f()}else i++}}
  return M
 }

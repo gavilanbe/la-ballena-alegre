@@ -1444,7 +1444,7 @@ export function crearPersonaje() {
       }
       if(encargo){
         const q=encargo.agacha||0,o=encargo.pies?.[s<0?0:1];xx+=s*.030*q;zz+=(s>0?.085:-.075)*q;pitch+=(s<0?.62:0)*q;giroPie+=s*.22*q;
-        if(o){xx+=o.x||0;zz+=o.z||0;lift+=o.y||0;pitch+=o.punta||0;giroPie+=o.gira||0;}
+        if(o){xx+=o.x||0;zz+=o.z||0;alzaPie+=o.y||0;pitch+=o.punta||0;giroPie+=o.gira||0;if(o.y>.02)limb.pin=null;}
       }
       if(arr>0&&s<0){
         const o=state.arrastre;
