@@ -1167,8 +1167,7 @@ export function crearEdificios(scene){
     obj('cup',x,.508,z,.192,.127,.239,white);
     hit(x,z,.232,.232,.794);
   }
-  box(231.528,.773,215.228,.148,1.412,.183,0xd9a82a);
-  box(231.514,.85,215.321,.037,1.041,.014,cream);
+  // El poste amarillo de la salida está en rincon.js.
   hit(231.528,215.228,.166,.191,1.485);
   // El arriate de la entrada está en rincon.js; el sorteo sigue igual.
   for(let j=0;j<4.691*1.173*2;j++){rnd();rnd();pick(colors)}

@@ -260,8 +260,8 @@ function hedge(a,b,c,d,partial){
  if(edges.has(id))return
  edges.add(id);franjas.push([a,b,c,d,partial])
  let length=Math.hypot(c-a,d-b)
- let h=partial?.63:.94
- box((a+c)/2,h/2,(b+d)/2,length-.33,h,.48,partial?'#6d8346':'#4c733c',atan(d-b,c-a))
+ let h=partial?.44:.70
+ box((a+c)/2,h/2,(b+d)/2,length-.33,h,.44,partial?'#4f6b38':'#3f6233',atan(d-b,c-a))
 }
 for(let {bounds:[x,z,X,Z],side,partial} of lots.filter(l=>!l.lev&&!l.cruce)){
  let k=side==='S'?z:Z
@@ -579,8 +579,11 @@ for(let [x,z,a] of [[438,271,.09],[320,285,1.6],[486.8,293,.18],[277,263,1.58]])
 }
 export const barriers=[],detailedWalls=[]
 // Las cubiertas, los pasos y el mobiliario medidos se reservan antes de poblar el pinar.
+// El arbolado del prado de levante sale entero del vuelo y lo planta levante.js. Los pinos que caían ahí ya no
+// se dibujan: solo gastan sus sorteos, y al final salen de la lista.
+const enPrado=(x,z)=>x>346&&x<605&&z>362&&z<437
 const pinos=[],bark=['#765e46','#73523b','#83654d','#674e3d','#917150']
-const api={geo,box,post,obj,frame,slab,sign,agave,shrub,area,solid,rail,palm,cabins,reserve,van,pine,arbol,clear,recycle,car,plants}
+const api={geo,box,post,obj,frame,slab,sign,agave,shrub,area,solid,rail,palm,cabins,reserve,van,pine,arbol,clear,recycle,car,plants,firme}
 for(let [x,z,h] of [[248.65,401.73,1.1],[259.78,398.07,1.06],[230.5,397,.92],[282.14,364.91,1.16]])pine(x,z,h)
 for(let sector of Object.values(extra))for(let q of sector.green||[]){
  // Retranquear una esquina interpolada en Levante, fuera del eje de T37.
@@ -643,7 +646,7 @@ function pine(x,z,s=1){
  gastar(10)
  // Dos familias tienen un segundo pie para que no se repitan los vecinos.
  const otro=sin(x*3.7-z*5.3)>0
- arbol('pino'+(otro&&ancha?4:otro&&fam===2?5:fam),x,z,a,H,W,c,C)
+ if(!enPrado(x,z))arbol('pino'+(otro&&ancha?4:otro&&fam===2?5:fam),x,z,a,H,W,c,C)
 }
 // En el vuelo las copas se intercalan con los porches junto a la piscina.
 // Se deja libre el centro del camino de tierra y la entrada del seto.
@@ -805,12 +808,12 @@ for(let j=0;j<4300;j++){
   const [u,v]=desdeCampo(x,z)
   if(u>19.83&&u<32&&v>0&&v<19.1){for(let i=0;i<12;i++)rand();continue}
  }
- for(let k=-1;k<=1;k++){let a=rr(0,6);obj('hierba',x+.27*k,-.01,z+rr(-.24,.24),.34,rr(.13,.5)*.8,.34,pick(['#b9b168','#a39f55','#83934c','#cbbd7c']),a)}
+ for(let k=-1;k<=1;k++){let a=rr(0,6);obj((x*3.7+z*1.9+k*.31)%1<.34?'liebre':'hierba',x+.27*k,-.01,z+rr(-.24,.24),.34,rr(.13,.5)*.8,.34,pick(['#b9b168','#a39f55','#83934c','#cbbd7c']),a)}
 }
 area('Jardines · pies de los bungalós')
 {
  const respaldo=seed
- for(const [x,z] of alcorques){
+ for(const [x,z] of alcorques)if(!enPrado(x,z)){
   flower(x-.217,z+.18,.93)
   flower(x+.101,z+.417,.69)
  }
@@ -838,7 +841,7 @@ for(let [x,z,a,h,w,s,l,c] of pinos)if(s>.49&&x>10&&x<624)frame(x,z,a,()=>{
  let X=-l*h
  for(let i=0;i<5;i++){
  let b=i*1.256+rr(-.42,.42),r=rr(.27,.53)*s
- obj('raiz',0,0,0,r*2.29,s,s,c,b)
+ if(!enPrado(x,z))obj('raiz',0,0,0,r*2.29,s,s,c,b)
  }
  gastar(12)
  if(x>65&&z>149&&z<362)for(let i=0;i<3;i++){
@@ -1046,7 +1049,8 @@ for(let [x,z,h,tono] of [[241.87,263.46,1.642,'#ed7971'],[242.21,264.15,1.661,'#
 // 3 de julio de 2005. Van al final: no gastan sorteo ni mueven lo demás.
 export {clear as hueco}
 area('Pinar · copas del vuelo')
-for(const [x,z,r,h,t] of relleno){
+for(let i=forest.length;i--;)if(enPrado(forest[i][0],forest[i][1])){forest.splice(i,1);altos.splice(i,1)}
+for(const [x,z,r,h,t] of relleno)if(!enPrado(x,z)){
  const a=(x*7.3+z*3.1)%(2*pi),q=(k,n)=>Math.floor((.5+.49999*sin(x*k+z*5.1))*n)
  forest.push([x,z,r]);altos.push(h*.754)
  arbol('pino'+t,x,z,a,h,r*2,bark[q(3.7,bark.length)],['#4f7a3c','#58803a','#4c7a45','#527c3f'][q(9.1,4)])

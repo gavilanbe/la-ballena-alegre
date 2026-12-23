@@ -85,6 +85,7 @@
 .especies{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:13px 11px;padding:14px 12px 20px}
 .especies button{display:grid;justify-items:center;align-content:start;gap:1px;min-width:0;padding:3px 2px 8px;border:0;border-radius:9px;background:#0000;color:#34365a;font:400 22px/.94 Mano,cursive;white-space:normal;text-align:center;text-wrap:balance}
 .especies button:not(.hecha){color:#8a90a8}
+.especies .larga.hecha span{font-size:.84em;padding-top:.12em}
 .especies button[aria-pressed=true]{background:#fff0b8}
 .especies canvas{width:92px;height:92px}
 @media(min-width:900px){.especies{grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:18px 12px}.especies button{font-size:23px}.especies canvas{width:118px;height:118px}}
@@ -143,7 +144,9 @@
 #tarjeta b{font:400 calc(var(--a)*.155)/1 Mano,cursive;white-space:nowrap}
 #tarjeta em{position:absolute;right:-7%;top:-6%;padding:.16em .46em .20em;border-radius:.34em;background:#ffd84a;color:#22254a;font:900 calc(var(--a)*.105)/1 Rotulo,Arial,sans-serif;rotate:8deg;box-shadow:0 3px 7px #0a1a2b40}
 #tarjeta em.mas{background:#fffdf6}
-@media(orientation:portrait){#tarjeta{--a:min(43vw,190px);right:auto;left:calc(50% - var(--a)/2);bottom:max(9vh,env(safe-area-inset-bottom))}}
+/* Con el dedo, a un lado: ni sobre los mandos ni sobre quien juega. */
+.mobile #tarjeta{--a:min(20vw,142px);right:var(--orilla);bottom:auto;top:calc(var(--safe) + 72px)}
+@media(orientation:portrait){.mobile #tarjeta{--a:min(36vw,150px);right:auto;left:var(--orilla);top:auto;bottom:calc(var(--suelo) + var(--mando) + 94px)}}
 #enfoca{position:fixed;left:0;top:0;z-index:3;pointer-events:none;--c:#fff;--g:3px}
 #enfoca[hidden],body:not(.shooting) #enfoca{display:none}
 #enfoca i{position:absolute;width:24%;height:24%;max-width:30px;max-height:30px;border:solid var(--c);border-width:var(--g) 0 0 var(--g);border-top-left-radius:6px;filter:drop-shadow(0 1px 2px #000a)}

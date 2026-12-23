@@ -201,6 +201,7 @@ export function nivelLocal(x,z){
  }
  if(x>217&&x<270&&z>170&&z<231||x>155&&x<240&&z>168&&z<231)return .076
  if(z>447)return max(-.037,terrain(x,z))
+ if(x>346&&x<604&&z>361&&z<450)return max(z>406?-.017:-.036,terrain(x,z))
  if(x>565&&z>130||x<360&&z>366||x>290&&z>359&&z<450)return .075
  return max(.006,terrain(x,z))
 }

@@ -1,3 +1,4 @@
+import {esHierba} from './hierba.js'
 import {dividirRasante} from './parcelar.js'
 import {recolector} from './lotes.js'
 import {modelarTerreno} from './modelar-terreno.js'
@@ -17,7 +18,7 @@ function limite(nombre,g,a,micro){
  if(g==='gravaN5')return 13
  if(g==='brote')return 27
  if(g==='rock'&&micro)return 22
- if(g==='hierba')return 34
+ if(esHierba(g))return 34
  if(g==='broteN5')return 28
  if(micro)return 48
  if(nombre==='Corteza y copas')return 76
@@ -49,7 +50,7 @@ export function organizar(scene,mat,arboleda,renderer){
  const groups=new Map()
  // Ramas, hojas sueltas y piedras se agrupan en celdas más pequeñas.
  // No hace falta enviar una calle completa de pinaza por ver su esquina.
- const fino=new Set(['brote','broteN5','gravaN5','rock','hierba'])
+ const fino=new Set(['brote','broteN5','gravaN5','rock','hierba','liebre'])
  for(let [nombre,shapes] of Object.entries(parts)){
   if(skip.has(nombre))continue
   const micro=/Brotes y hojarasca de los setos|Flores silvestres|Vida en las parcelas|hojarasca|Raíces|Perfiles de las caravanas|Avances y cañizos/.test(nombre)
@@ -77,7 +78,7 @@ export function organizar(scene,mat,arboleda,renderer){
     stem:new T.CylinderGeometry(.31,.5,1,5,1,true),cap:new T.CylinderGeometry(.16,.5,1,5,1,true),
     cyl:new T.CylinderGeometry(.5,.5,1,5),dome:new T.CylinderGeometry(.13,.5,1,12)}
  for(const v of groups.values()){
-  const m=new T.InstancedMesh(v.shape,v.pine?esPalma(v.g)?arboleda.palma:arboleda.copa:v.tree?arboleda.madera:esCrasa(v.g)?arboleda.crasa:v.shape.attributes.nivelLocal?terreno:fino.has(v.g)?briznas:mat,v.count)
+  const m=new T.InstancedMesh(v.shape,v.pine?esPalma(v.g)?arboleda.palma:arboleda.copa:v.tree?arboleda.madera:esCrasa(v.g)?arboleda.crasa:v.shape.attributes.nivelLocal?terreno:esHierba(v.g)?arboleda.hierba:fino.has(v.g)?briznas:mat,v.count)
   // Las superficies opacas de mayor tamaño llenan antes el búfer de profundidad.
   m.renderOrder=v.pine?14:v.g==='broteN5'||v.g==='brote'?10:v.g==='leaf'?7:v.big?4:0
   m.castShadow=v.cast;m.receiveShadow=true;m.userData.campo=true

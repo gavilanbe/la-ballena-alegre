@@ -6,11 +6,12 @@ import {firme,dist,forest,poolOutline,vans,cabins,buildings,tents} from './model
 import {floorAt,coast} from './fisica.js'
 import {enArena} from './parques.js'
 import {OLA,GRANDE,altura} from './oleaje.js'
+import {hierbaEn} from './prado.js'
 
 const {PI,sin,cos,abs,min,max,sqrt,floor,atan2}=Math, tau=2*PI
 const clip=x=>max(0,min(1,x))
 const smooth=x=>x*x*(3-2*x)
-const DRY=1,PINE=2,SAND=3,WET=4,LITTER=5
+const DRY=1,PINE=2,SAND=3,WET=4,LITTER=5,STRAW=6
 // Consultar solo las líneas y las copas cercanas al apoyo. El firme más alto
 // es el que realmente se ve en un cruce (tierra, losa o aglomerado).
 function terreno(){
@@ -65,6 +66,7 @@ function terreno(){
       if(f[3]>h&&dist(x,z,f[0],f[1])<f[2]+.03)h=f[3]
     }
     if(h>.054)return 0
+    if(!h&&hierbaEn(x,z)>.22)return STRAW
     a=trees.get(k)
     if(a&&x>30&&x<563&&z>149&&z<354)for(let i=0;i<a.length;i++){
       let v=a[i],dx=x-v[0],dz=z-v[1]
@@ -243,7 +245,7 @@ export function crearPisadas(scene,{corro=false}={}){
   const sprites=batch(scene,corro?'Bañistas · gotas':'Rastro · suelas, pinaza y gotas',corro?260:164,false,uniforms)
   const waves=batch(scene,corro?'Bañistas · ondas':'Rastro · ondas y estela',corro?3200:1540,true,uniforms)
   const V=sprites.vertex,W=waves.vertex
-  const colors=['#ffffff','#f9e4b7','#d7ad77','#b88955','#a98b4e','#70964e','#ecd4a0','#fffde8','#d8fcff','#83d9e3','#e5c074'].map(c=>new T.Color(c))
+  const colors=['#ffffff','#f9e4b7','#d7ad77','#b88955','#a98b4e','#70964e','#ecd4a0','#fffde8','#d8fcff','#83d9e3','#e5c074','#efd79a','#cda963'].map(c=>new T.Color(c))
   const white=colors[0],foam=colors[8]
   const feet=Array.from({length:corro?0:34},()=>({x:0,z:0,a:0,s:1,life:0,max:0}))
   const bits=Array.from({length:corro?250:120},()=>({x:0,y:0,z:0,a:0,turn:0,w:0,h:0,vx:0,vy:0,vz:0,base:0,alpha:0,kind:0,color:white,life:0,max:0}))
@@ -302,6 +304,15 @@ export function crearPisadas(scene,{corro=false}={}){
   }
   function loose(x,z,a,s,soil,intensity,slide=false,impact=false){
     if(!soil||soil===WET)return
+    // En el prado saltan pajitas, y nada de polvo.
+    if(soil===STRAW){
+      const y=floorAt(x,z)+.05,v=.5+intensity*1.2
+      for(let n=impact?10:slide?2:1+floor(intensity*4.4+rand()*.6);n--;){
+        const q=impact?rand()*tau:a+PI-.6*s+(rand()-.5)*2.4,w=(.25+rand()*.8)*v
+        particle(3,x+.07*sin(q),y+rand()*.06,z+.07*cos(q),sin(q)*w,.5+rand()*.95*v,cos(q)*w,.085+rand()*.075,.42+rand()*.24,11+floor(rand()*2),.95)
+      }
+      return
+    }
     const sand=soil===SAND,pine=soil===PINE
     let y=floorAt(x,z)+.038,v=.73+intensity*1.53
     let n=impact?9+floor(intensity*11):slide?3:2+floor(intensity*4)

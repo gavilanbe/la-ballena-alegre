@@ -1,5 +1,6 @@
 // Maqueta de la portada. Solo se usa al hornear los dos recortes de bienvenida.
 // La cámara y el sol son comunes a las figuras, el depósito y la arena.
+import {materialHierba} from './hierba.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {crearPersonaje} from './personaje.js'
@@ -77,7 +78,7 @@ const plantas={},pinos=[];let jardin
 function vivero(){
  const mat=new T.MeshLambertMaterial();mat.userData={sol(){},pasos:{},declaraciones:'float sombraPasos(vec3 p){return 1.;}\n'}
  const grano=trama(),sol2={value:new T.Vector2()},viento={value:2.3},hojas=laminas(),palmas=laminaPalmera()
- escena.userData.arboleda={base:mat,copa:materialCopa(mat,hojas,viento,vientoGLSL),palma:materialCopa(mat,palmas,viento,vientoGLSL),madera:materialMadera(mat,grano),crasa:materialCrasa(mat),
+ escena.userData.arboleda={base:mat,copa:materialCopa(mat,hojas,viento,vientoGLSL),palma:materialCopa(mat,palmas,viento,vientoGLSL),madera:materialMadera(mat,grano),crasa:materialCrasa(mat),hierba:materialHierba(mat,viento,vientoGLSL),
   sombra:sombraCopa(hojas,grano,sol2),sombraPalma:sombraCopa(palmas,grano,sol2)}
  // El recorte necesita su transparencia, y los fustes acaban donde acaba la isla.
  const {copa,palma,madera}=escena.userData.arboleda;for(const m of [copa,palma]){m.blending=T.NormalBlending;m.alphaToCoverage=false}

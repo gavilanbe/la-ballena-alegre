@@ -18,6 +18,9 @@ import {declaraciones} from './sombras.js'
 import {huecos} from './acabados.js'
 import {indicaciones} from './indicaciones.js'
 import * as T from 'three'
+import {plantados} from './levante.js'
+import {crearPrado,pradoGLSL} from './prado.js'
+import {materialHierba} from './hierba.js'
 import {parts,roads,firme,signs,forest,cars,vans,buildings,cabins,tents,franjas,barriers} from './model.js'
 import {mesasAzules,haySilla,palmaBar} from './terraza-poniente.js'
 import {crearAmbiente,sombrillas} from './ambiente.js'
@@ -42,6 +45,7 @@ function ambientMap(){
   shade(x,z,1.3,1.3,0,.81);shade(x,z,r,r,0,.28)
   shade(x+.37,z-.21,1.59,1.09,-.34,.63)
  }
+ for(const [x,z,d] of plantados){shade(x,z,.95,.95,0,.6);shade(x,z,d*.5,d*.5,0,.24)}
  for(let [x,z,X,Z] of [...franjas,...barriers]){
   const L=Math.hypot(X-x,Z-z)
   shade((x+X)/2,(z+Z)/2,L*.74,1.31,Math.atan2(Z-z,X-x),.79)
@@ -129,6 +133,7 @@ export function* montarMundo(renderer,scene,camera,eco){
  const viento={value:0}
  // El campo guarda lo que Anahí ha movido a su alrededor (pinaza.js).
  const vacio=new T.DataTexture(new Uint8Array(4),1,1);vacio.needsUpdate=true
+ const prado=renderer.isWebGLRenderer?scene.userData.prado=crearPrado(scene,{sol:filtro.aplicar,viento,ruido,bajo:ao,ligera:eco||!!globalThis.matchMedia?.('(pointer:coarse)').matches}):null
  const pinar=scene.userData.pinar={pino:{value:pin},manto:{value:mapaPinaza()},campo:{value:vacio},centroCampo:{value:new T.Vector3()},under:{value:ao},ruido}
  scene.userData.sombraSuelo=ao
  scene.userData.pasos={uLocalSun:{value:0},uLocalMatrix:{value:new T.Matrix4()},uLocalDepth:{value:null}}
@@ -145,7 +150,7 @@ export function* montarMundo(renderer,scene,camera,eco){
 
  Object.assign(shader.uniforms,scene.userData.pasos,{viento})
  shader.uniforms.trama=textura;shader.uniforms.ruido=ruido
- shader.uniforms.under={value:ao};shader.uniforms.arido=arido;Object.assign(shader.uniforms,pinar)
+ shader.uniforms.under={value:ao};shader.uniforms.arido=arido;Object.assign(shader.uniforms,pinar,prado?.uniforms||{prado:{value:vacio},marcoPrado:{value:new T.Vector4(0,0,0,0)},rastro:{value:vacio},huella:{value:new T.Vector4(0,0,0,-1)}})
  shader.vertexShader=vientoGLSL+`uniform float viento; varying vec3 localPos;
  #ifdef RASANTE
  attribute float nivelLocal;
@@ -169,7 +174,7 @@ export function* montarMundo(renderer,scene,camera,eco){
  varying float materialY;
  #endif
  uniform sampler2D under,arido,trama,ruido; uniform float viento;
- ${pinazaGLSL}${campoGLSL}
+ ${pinazaGLSL}${campoGLSL}${pradoGLSL}
  float hash2(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
  float grain(vec2 p){vec2 b=floor(p),u=fract(p);u=u*u*(3.0-2.0*u);return textureLod(ruido,(b+u+.5)*(1./1024.),0.).r-.5;}
  `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -313,7 +318,20 @@ export function* montarMundo(renderer,scene,camera,eco){
    vec2 borde=abs(fract(mundo)-.5);
    lum-=.166*smoothstep(.443,.493,max(borde.x,borde.y));
   }
-  if(punto.y>-.054&&punto.y<.13&&punto.z<450.){
+  if(punto.y<.05&&punto.z>353.&&punto.x>107.){
+   float heno=cespedSeco(punto.xz,length(vViewPosition));
+   if(heno>.004){
+    // Bajo la hierba, tierra parda y paja caída. De lejos manda la paja: ahí ya no se distinguen las briznas.
+    float lejano=smoothstep(14.,40.,length(vViewPosition)),fibra=.6*t3+.5*(piedra.g-.5)+.9*(lejana.b-.5);
+    vec3 paja=mix(mix(vec3(.215,.150,.075),vec3(.335,.250,.120),lejano),mix(vec3(.40,.295,.145),vec3(.475,.365,.180),lejano),clamp(.42+1.2*t1+fibra,0.,1.));
+    paja=mix(paja,vec3(.315,.305,.125),.5*smoothstep(.12,.42,grain(punto.xz*.13+31.)));
+    float paso=smoothstep(.04,.62,pisoteado(punto.xz))*smoothstep(.05,.3,heno);
+    paja=mix(paja,vec3(.545,.425,.225)*(.84+.6*fibra),.66*paso);
+    diffuseColor.rgb=mix(diffuseColor.rgb,paja,max(clamp(1.5*heno+.5*t2,0.,.95)*smoothstep(.0,.1,heno),.8*paso));
+    lum+=heno*(nearDetail*.55*(piedra.g-.502)+.12*t2);
+   }
+  }
+  if(punto.y>-.054&&punto.y<.13&&punto.z<452.){
    float capa=espesor(punto.xz);
    if(capa>.0004){
     vec4 aguja=leerPinaza(punto.xz,t1);
@@ -386,7 +404,7 @@ export function* montarMundo(renderer,scene,camera,eco){
  yield [59,'Trazando las calles…']
  const luzLocal=crearLuzLocal(scene,mat,parts)
  Object.assign(mat.userData,{sol:filtro.aplicar,pasos:scene.userData.pasos,declaraciones})
- const lamina=laminas(),laminaP=laminaPalmera(),arboleda={base:mat,palma:materialCopa(mat,laminaP,viento,vientoGLSL),sombraPalma:sombraCopa(laminaP,textura,sol),copa:materialCopa(mat,lamina,viento,vientoGLSL),madera:materialMadera(mat,textura),sombra:sombraCopa(lamina,textura,sol),crasa:materialCrasa(mat)}
+ const lamina=laminas(),laminaP=laminaPalmera(),arboleda={base:mat,palma:materialCopa(mat,laminaP,viento,vientoGLSL),sombraPalma:sombraCopa(laminaP,textura,sol),copa:materialCopa(mat,lamina,viento,vientoGLSL),madera:materialMadera(mat,textura),sombra:sombraCopa(lamina,textura,sol),crasa:materialCrasa(mat),hierba:materialHierba(mat,viento,vientoGLSL)}
  scene.userData.arboleda=arboleda
  const seleccionar=organizar(scene,mat,arboleda,renderer)
  yield [67,'Abriendo los avances…']

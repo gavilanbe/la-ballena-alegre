@@ -33,7 +33,7 @@ const segundos={
  pinaCoge:.42,pinaSacude:.3,pinaCae:.36,pinonToc:.16,pinonCrac:.34,pinonChafa:.34,pinonAire:.16,pinonCome:.44,
  placa:.17,chapa:.42,broche:.41,cremallera:.72,plegar:.64,cuerda:.88,llaves:.84,climb:.39,spring:.57,swing:.92
 }
-const materiales=['asfalto','placa','madera','tierra','pinaza','arena','agua','metal']
+const materiales=['asfalto','placa','madera','tierra','pinaza','arena','agua','metal','hierba']
 const musica=new Set(['stamp','win','talk','open','close','tap','arcade','ding','wave','prize','shell','pinecone','jump'])
 const largos=new Set(['cocheLlega','cocheVa','poste','pizza','lavacoches','shower','poolslide','spa','laundry'])
 const pasos=new Set(['step','mojado','chancla','skid','land','climb'])
@@ -190,9 +190,9 @@ export function sintetiza(ctx,id,variante,suelo,pie){
    gotas(t+.026,.148,7,454,.31*g,.27)
    return
   }
-  const arena=suelo==='arena',pino=suelo==='pinaza',blando=arena||pino||suelo==='tierra'
+  const arena=suelo==='arena',pino=suelo==='pinaza',seca=suelo==='hierba',blando=arena||pino||seca||suelo==='tierra'
   // El talón da el golpe sordo. El siguiente toque es el apoyo del antepié.
-  const cuerpo=arena?.228:pino?.359:blando?.47:pie?.7:1
+  const cuerpo=arena?.228:pino?.359:seca?.31:blando?.47:pie?.7:1
   tono(t,174*f*s,78*f,.16*g+.046,g*cuerpo,lado,.005,6,4)
   aire(t,495*s,208,.156,g*(pie?.38:.47)*(arena?.71:1),lado,1.32,.004)
   aire(t+a,1080*f,396,.117,g*(pie?.41:.295)*(arena?.57:1),-lado,.83,.003)
@@ -216,6 +216,12 @@ export function sintetiza(ctx,id,variante,suelo,pie){
      tono(a,tone*1.31,tone,.028,g*r(.18,.28),p,.001,6)
     }
     granos(t+.077,.208,21,3373,.282*g,-lado)
+   }else if(seca){
+    // La paja roza la espinilla antes de apoyar, y se quiebra debajo del pie.
+    aire(t+.001,r(2300,2900),1250,.118,.34*g,-lado,.86,.046,4.2)
+    aire(t+a+.034,r(3000,3700),1700,.142,.27*g,lado,.94,.052,4.6)
+    for(let i=0;i<5;i++)aire(t+r(.018,.170),r(3400,5200),2600,.011,g*r(.24,.50),r(-.3,.3),2.8,.0006)
+    granos(t+.040,.150,17,4100,.20*g,-lado)
    }else if(arena){
     aire(t+.029,811,231,.294,.41*g,-lado,1.23,.077,3.47)
     aire(t+.082,2540,873,.206,.113*g,lado,.72,.034,3.57)
@@ -980,6 +986,9 @@ export function sintetiza(ctx,id,variante,suelo,pie){
 
 // Se lee la cota real que devuelve floorAt en el punto de contacto. Coincide
 // con las capas de model.js, incluidos los cruces y las pasarelas de playa.
+// Dónde hay hierba seca lo dice prado.js; se lo pasa quien monta el juego.
+let hierba=()=>0
+export const ponerHierba=f=>{hierba=f}
 export function material(s){
  const x=s.step?.x??s.x??232,z=s.step?.z??s.z??213
  const y=(typeof s.floor==='function'?s.floor(x,z):s.step?.y??s.y)-cota(x,z)
@@ -996,6 +1005,8 @@ export function material(s){
  if(x>206&&x<222&&z>368&&z<403&&abs(y-.133)<.001||
     x>577&&x<597&&z>336&&z<358&&abs(y-.082)<.001)return 'arena'
  if(x>214&&x<349&&z>379&&z<445)return 'placa'
+ if(y<.01&&hierba(x,z)>.22)return 'hierba'
+ if(x>347&&z>362&&z<457&&y<.01)return 'tierra'
  if(abs(y-.060)<.0008)return 'tierra'
  if(x>236&&x<258&&z>234&&z<264||x>155&&x<270&&z>168&&z<231)return 'asfalto'
  if(abs(y-.079)<.001||abs(y-.091)<.001)return 'asfalto'

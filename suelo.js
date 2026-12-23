@@ -159,5 +159,6 @@ float espesor(vec2 p){
  if(p.y<.5||p.x<.5)return 0.;
  float base=texture2D(manto,vec2(p.x,p.y-${Z0.toFixed(1)})/vec2(${(ANCHO*PASO).toFixed(1)},${(ALTO*PASO).toFixed(1)})).r*${GRUESO.toFixed(2)};
  float cerca=(1.-smoothstep(6.3,7.8,distance(p,centroCampo.xy)))*centroCampo.z;
- return cerca>0.?mix(base,texture2D(campo,p*.05).r,cerca):base;
+ // El mapa acaba en 450. Se apaga un poco antes: en el último píxel no hay vecino con el que medir y salía una raya de puntos.
+ return (cerca>0.?mix(base,texture2D(campo,p*.05).r,cerca):base)*(1.-smoothstep(448.2,449.6,p.y));
 }`

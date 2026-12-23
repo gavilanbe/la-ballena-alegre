@@ -92,6 +92,29 @@ export function crearRincon(scene,{lamina,pinta,P,rnd,material}){
   const pisar=pinta('pisar',200,90,(w,h)=>{chapa(w,h,{oxido:5,polvo:0,base:'#f3efdc'});rect(0,0,w,h,'#f6f2e2dd');rect(0,0,w,7,'#2c6b4a');rect(0,h-7,w,7,'#2c6b4a');letra('No trepitgeu',w/2,33,29,'#2c6b4a',{tipo:'Mano,cursive',peso:400});letra('les flors',w/2,63,29,'#2c6b4a',{tipo:'Mano,cursive',peso:400})})
   f.cil('#7d6a4a',-1.45,.33,.34,.012,.46,{n:7});f.caja('#2c6b4a',-1.45,.55,.345,.36,.17,.012,{r:.005,rx:-.2});f.plano(pisar,-1.45,.551,.3525,.35,.158,{rx:-.2})
  })
+ // ——— Poste de la salida ———
+ // Tubo amarillo con su tira reflectante. A la altura del parachoques, lo que le han ido dejando los coches.
+ const poste=pinta('poste',72,400,(w,h)=>{
+  rect(0,0,w,h,'#dca527')
+  for(let i=0;i<150;i++){g.globalAlpha=rnd(.05,.17);punto(rnd(0,w),rnd(0,h),rnd(1,6),i%2?'#f6cf5c':'#a8741a',rnd(1,12))}
+  for(let i=0;i<13;i++){g.globalAlpha=rnd(.35,.8);const y=h*rnd(.60,.80),x=rnd(-8,w-14);linea(['#2f3338','#e9e6da','#a83226','#2f3338'][i%4],rnd(1,3.4),[x,y],[x+rnd(14,46),y+rnd(-3,3)])}g.globalAlpha=1
+  for(let i=0;i<15;i++){const x=i%3?rnd()<.5?rnd(0,5):w-rnd(0,5):rnd(0,w),y=i%2?h-rnd(0,42):rnd(4,h),r=rnd(1.2,4);punto(x,y,r*1.4,'#6e3c1c',r*1.6);punto(x,y,r*.8,'#a7582a',r);const l=rnd(8,30),q=g.createLinearGradient(0,y,0,y+l);q.addColorStop(0,'#94502877');q.addColorStop(1,'#94502800');rect(x-1,y,2.2,l,q)}
+  const q=g.createLinearGradient(0,h*.84,0,h);q.addColorStop(0,'#b99e6e00');q.addColorStop(1,'#b99e6ebb');rect(0,h*.84,w,h*.16,q)
+ })
+ const tira=pinta('tiraposte',30,320,(w,h)=>{
+  rect(0,0,w,h,'#f4efdc');for(let y=-w;y<h;y+=9)for(const s of [0,1])linea(s?'#ffffff':'#d3ceba',.9,[0,y+s*4],[w,y+w+s*4]);for(let i=0;i<4;i++)rect(0,h*(i+.5)/4-13,w,26,'#c8382b')
+  g.globalAlpha=.5;for(let i=0;i<22;i++)punto(rnd(0,w),rnd(0,h),rnd(.6,2),'#8d8672');g.globalAlpha=1
+ })
+ f.en(231.528,Y,215.228,0,()=>{
+  const w=.148,d=.183,h=1.40
+  f.caja('#8f979a',0,.008,0,.30,.016,.33,{r:.005,brillo:.6});for(const a of [-1,1])for(const b of [-1,1]){f.cil('#c3caca',a*.112,.024,b*.128,.015,.018,{n:6,brillo:1});f.cil('#e4e8e6',a*.112,.038,b*.128,.007,.014,{n:7,brillo:1})}
+  f.caja('#b9831b',0,.045,0,w+.022,.05,d+.022,{r:.008})
+  f.caja('#dca527',0,h/2,0,w,h,d,{r:.017,brillo:.35});for(const [a,q,o] of [[0,w,d],[PI/2,d,w],[PI,w,d],[-PI/2,d,w]])f.en(0,h/2,0,a,()=>f.plano(poste,0,0,o/2+.0012,q-.026,h-.03,{brillo:.32}))
+  // Tapa de goma, remetida, y el ojo de gato que brilla de noche
+  f.caja('#2a2d31',0,h+.012,0,w+.010,.030,d+.010,{r:.012,brillo:.5});f.caja('#2a2d31',0,h+.032,0,w-.03,.016,d-.03,{r:.007,brillo:.5})
+  for(const s of [1,-1]){f.plano(tira,-.012*s,.80,s*(d/2+.0022),.046,.98,{ry:s>0?0:PI,brillo:.9});f.cil('#7f898a',0,1.345,s*(d/2+.004),.026,.012,{rx:PI/2,n:16,brillo:.8});f.cil('#f07a2c',0,1.345,s*(d/2+.011),.020,.006,{rx:PI/2,n:16,brillo:1.2})}
+  for(let i=0;i<14;i++){const a=rnd(0,6.3);f.pon(new T.ConeGeometry(.006,rnd(.05,.12),3),['#6f8a3c','#8fa352','#b8a45c'][i%3],{x:cos(a)*.17,y:.03,z:sin(a)*.18,rx:rnd(-.5,.5),rz:rnd(-.5,.5)})}
+ })
  const m=new T.Mesh(f.fin(),material);m.name='Esquina del súper';m.castShadow=m.receiveShadow=true;m.geometry.computeBoundingSphere();scene.add(m)
  return m
 }

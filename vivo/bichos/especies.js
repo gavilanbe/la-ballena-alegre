@@ -1,4 +1,4 @@
-// Los doce bichos del camping, cada uno con su cuerpo y su manera de moverse.
+// Los bichos del camping, cada uno con su cuerpo y su manera de moverse.
 // hacer(variante) → {carne, pose(s,dt)}. En `s` llega lo que está haciendo:
 //   t segundos · paso fase del andar · v lo deprisa que va (0 a 1) · alerta · mira (giro de cabeza) · alza (cabeza arriba o abajo)
 //   vuela, come, bola, salto, canta, rapidez… cada especie usa los suyos.
@@ -180,4 +180,25 @@ function murcielago(){
  const c=crearCarne('Murciélago',{tubos:[{id:'cuerpo',k:5,n:18,m:12,puntas:[.14,.16],pinta:(u,a)=>lomo(a)<-.3?'#a88a7c':mezcla('#7a5a4c','#5a4038',ruido(u*22|0,a*5|0))},...[-1,1].map(s=>({id:'oreja'+s,k:3,n:7,m:8,puntas:[0,.15],pinta:u=>u<.5?'#6a4c42':'#8f6a5e'}))],bolas:[{id:'oD',n:8,pinta:ojo()},{id:'oI',n:8,pinta:ojo()}],laminas:[-1,1].map(s=>({s,id:'ala'+s,nu:24,nv:5,forma:ala,pinta:(u,v)=>v<.12||abs(fr(u*3+.02)-.0)<.07?'#4a343a':mezcla('#7d5a62','#5e434c',v)}))},{roza:.85,radio:.25})
  return {carne:c,talla:.12,pose(s){const f=s.fase||0,al=.18+.92*sin(f),y=.03+.010*sin(f+PI);c.tubo('cuerpo',[[0,y-.004,-.032,.007],[0,y,-.016,.0125],[0,y+.002,.004,.0145],[0,y+.006,.018,.0120],[0,y+.004,.029,.0060]]);for(const q of [-1,1]){c.tubo('oreja'+q,[[q*.007,y+.014,.018,.0062,.0035],[q*.010,y+.024,.017,.0066,.0030],[q*.012,y+.034,.014,.0010]]);c.bola(q<0?'oD':'oI',q*.0062,y+.0095,.0265,.0030);c.lamina('ala'+q,{x:q*.009,y:y+.004,z:.006,s:q,k:1,alza:al,curva:-.75*(.5+.5*sin(f-1.3)),codo:.040,barre:-.12*cos(f),cabecea:-.1})}c.amolda()}}
 }
-export const HACER={lagartija,ardilla,abubilla,cotorra,gaviota,cangrejo,erizo,mariposa,libelula,caracol,rana,murcielago,urraca}
+
+// ── Saltamontes ── De alas azules (Oedipoda): en el suelo, pardo como la hierba seca; en el aire, el azul.
+function saltamontes(){
+ const G=PI/180,tierra=(u,a)=>{const l=lomo(a),m=ruido(u*40|0,a*3|0);if(u>.90)return l<-.1?'#e9cfa0':mezcla('#c79a62','#a3743f',m);if(l<-.35)return '#e6cd9e';if(u>.56)return abs(costado(a)-.62)<.13&&l>0?'#ead2a2':mezcla('#9a6c3e','#7a5230',m);return (u*15|0)%3===0?'#6d4a2e':mezcla('#c4965c','#a87a46',m)}
+ const elitro=(u,v)=>[.046*u,(.5-v)*.0126*(.62+.46*sin(min(1,u*1.15)*PI*.5))*sqrt(max(0,1-pow(u,7)))],pE=(u,v)=>abs(u-.34)<.085||abs(u-.66)<.075?mezcla('#5a3e28','#74502f',ruido(u*30|0,v*4|0)):mezcla('#c69a62','#ad8048',ruido(u*34|0,v*5|0))
+ const ala=(u,v)=>{const th=mz(-104,14,v),R=.041*(1+.035*sin(v*PI*9))*(1-.12*exp(-pow((v-.5)/.3,2)));return [cos(th*G)*R*u,sin(th*G)*R*u]},pA=(u,v)=>u>.84?'#d9e2d6':u>.60?mezcla('#262f49','#39466a',ruido(v*16|0,u*9|0)):abs(fr(v*9)-.5)>.45?'#1f86b8':mezcla('#2fb4e8','#86e0f4',u*1.1)
+ const muslo=(u,a)=>u>.90?'#3a2a20':(u*8.4-abs(sin(a))*1.1+9|0)%2?'#74502f':'#cda26a'
+ const c=crearCarne('Saltamontes',{tubos:[{id:'cuerpo',k:7,n:34,m:13,puntas:[.05,.10],pinta:tierra},...[-1,1].flatMap(s=>[{id:'fem'+s,k:4,n:16,m:9,puntas:[.05,.08],pinta:muslo},{id:'tib'+s,k:4,n:12,m:6,puntas:[0,.05],pinta:u=>u<.14?'#f0dfb6':u>.72?'#c9a878':'#5f9cba'},{id:'an'+s,k:3,n:12,m:5,puntas:[0,.06],pinta:u=>(u*9|0)%2?'#4a3424':'#c9a06c'},...[0,1].map(i=>({id:'p'+s+i,k:4,n:10,m:5,puntas:[0,.05],pinta:u=>(u*7|0)%2?'#8a6038':'#c69a62'}))])],
+  bolas:[{id:'oD',n:10,pinta:ojo('#4a2c22')},{id:'oI',n:10,pinta:ojo('#4a2c22')}],laminas:[-1,1].flatMap(s=>[{s,id:'E'+s,nu:14,nv:4,forma:elitro,pinta:pE},{s,id:'A'+s,nu:14,nv:20,forma:ala,pinta:pA}])},{roza:.62,radio:.16})
+ return {carne:c,talla:.085,pose(s){
+  const j=s.salto||0,k=s.carga||0,W=s.abre||0,f=s.fase||0,ca=s.canta||0,re=.0005*sin(s.t*7)*(1-j),y=.0150-.0052*k*(1-j)+.004*j+re,al=.0030*k*(1-j),m=(s.mira||0)*.004
+  const L=[[0,y-.0042-al,-.041,.0020,.0022],[0,y-.0022-al*.6,-.027,.0050,.0050],[0,y-.0002,-.011,.0068,.0066,.0072],[0,y+.0014,.004,.0076,.0082,.0084],[0,y+.0026+al*.5,.0140,.0070,.0084,.0074],[m,y+.0020+al,.0228,.0064,.0068,.0084],[m*1.4,y-.0034+al,.0272,.0044,.0044,.0050]];c.tubo('cuerpo',L)
+  for(const q of [-1,1]){
+   const roce=ca*.0040*sin(s.t*66+q*.7),H=[q*.0074,y+.0004,.001],K0=[q*.0125,y+.0170+.0030*k+roce,-.0290],K1=[q*.0088,y-.0070,-.0330],T0=[q*.0128,.0014,mz(-.0165,-.0070,k)],T1=[q*.0078,y-.0165,-.0640],D0=[q*.0150,.0009,mz(-.0080,.0015,k)],D1=[q*.0078,y-.0205,-.0740],z=(a,b)=>a.map((v,i)=>mz(v,b[i],j)),Q=z(K0,K1),P=z(T0,T1),D=z(D0,D1),en=(a,b,t)=>a.map((v,i)=>mz(v,b[i],t))
+   c.tubo('fem'+q,[[...H,.0034,.0038],[...en(H,Q,.28),.0046,.0068],[...en(H,Q,.68),.0032,.0044],[...Q,.0023,.0027]]);c.tubo('tib'+q,[con(Q,.0017),con(en(Q,P,.5),.0013),con(P,.0013),con(D,.0010)])
+   for(let i=0;i<2;i++){const h=[q*.0058,y-.0024,.0135-i*.0100],r=[q*(.0135+i*.001),mz(y+.0050-.002*k,y-.0060,j),.0195-i*.0170],pi=[q*mz(.0175,.0085,j),mz(.0007,y-.0125,j),mz(.0270-i*.0270,.0120-i*.0120,j)];c.tubo('p'+q+i,[con(h,.0017),con(en(h,r,.6),.0014),con(r,.0013),con(pi,.0008)])}
+   const o=.0022*sin(s.t*2.3+q*1.7)+.0016*sin(s.t*5.1+q),b=j*.012;c.tubo('an'+q,[[q*.0024+m,y+.0088+al,.0262,.0010],[q*.0066+m,y+.0165+al+o-b*.4,.0360-b*.5,.0008],[q*.0118+m,y+.0205+al+o*2-b*.7,.0465-b*1.6,.0010]])
+   c.bola(q<0?'oD':'oI',q*.0056+m,y+.0062+al,.0226,.0034,1.2)
+   const bate=sin(f+q*.12);c.lamina('E'+q,{x:q*mz(.0033,.0056,W),y:y+mz(.0056,.0078,W),z:.0085,alza:mz(-1.06,.42+.24*bate,W),barre:mz(1.535,.02,W),curva:0,cabecea:mz(0,-.05,W)});c.lamina('A'+q,{x:q*.0046,y:y+.0062,z:-.0005,k:.02+.98*W,alza:mz(-.4,.18+.62*bate,W),barre:mz(.7,-.05,W),curva:.16*cos(f)*W,cabecea:-.06*W})}
+  c.amolda()}}
+}
+export const HACER={lagartija,ardilla,abubilla,cotorra,gaviota,cangrejo,erizo,mariposa,libelula,caracol,rana,murcielago,urraca,saltamontes}

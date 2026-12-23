@@ -4,6 +4,8 @@ import * as T from 'three'
 import {sombraBlanda} from './util.js'
 import {HACER,gorrion,sv,mz,lim} from './especies.js'
 import {coast} from '../../fisica.js'
+import {crearSaltos} from './saltamontes.js'
+import {hierbaEn} from '../../prado.js'
 const {sin,cos,min,max,abs,PI,exp,hypot,atan2,random,sqrt,pow}=Math,TAU=2*PI,vuelta=a=>atan2(sin(a),cos(a)),hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt)),entre=(a,b)=>a+(b-a)*random()
 const HAZ={...HACER,gorrion}
 // [x, z, …]. En la orilla la z la pone el mar.
@@ -21,9 +23,11 @@ export const SITIOS={
  rana:[[243.4,410.6],[242.8,256.4],[281,411.4]],
  murcielago:[[224,386],[242,219],[241.6,258],[300,406],[386,468],[566,322]],
  urraca:[[252.6,268.4]],
- gorrion:[[238,398],[226,383],[243,222],[580,322],[262,403]]
+ gorrion:[[238,398],[226,383],[243,222],[580,322],[262,403]],
+ // Los demás van saliendo por toda la hierba (saltamontes.js).
+ saltamontes:[[372,431],[470,430.5],[430,371.5],[560,433]]
 }
-const TARDE={erizo:1,rana:1,murcielago:1},DIA={mariposa:1,libelula:1,gorrion:1,lagartija:1},GRUPO={cotorra:2,gorrion:5,mariposa:3,gaviota:2,murcielago:3,cangrejo:2}
+const TARDE={erizo:1,rana:1,murcielago:1},DIA={mariposa:1,libelula:1,gorrion:1,lagartija:1,saltamontes:1},GRUPO={saltamontes:2,cotorra:2,gorrion:5,mariposa:3,gaviota:2,murcielago:3,cangrejo:2}
 export const NOCHE=TARDE
 // Cómo vuela cada ave: velocidad, aleteos por segundo, a cuánto se asusta y si planea.
 const AVES={gaviota:{v:5.4,f:2.7,susto:3.1,paso:.26,anda:.42,arco:3.4,planea:1,giro:9},abubilla:{v:4.6,f:5.2,susto:3.4,paso:.16,anda:.34,arco:1.9,ondula:1,giro:8},cotorra:{v:6.2,f:8.5,susto:3.3,paso:.12,anda:.20,arco:3.6,giro:7},urraca:{v:6.1,f:5.6,susto:2.9,paso:.17,anda:.66,arco:2.6,planea:1,giro:9},gorrion:{v:5.6,f:12.5,susto:2.7,paso:.11,anda:.55,arco:2.1,giro:6,salta:1}}
@@ -164,6 +168,17 @@ export function crearFauna(K,M){
    if(b.est==='canta'){const u=b.te%2.6;if(u<dt&&b.te>.5)son(b,'rana');s.canta=hacia(s.canta||0,u<.62?.5+.5*abs(sin(u*10)):0,18,dt);s.carga=hacia(s.carga||0,e.d<3?.5:0,8,dt);if(e.susto(1.7)){b.a0=lejosDe(b,1);b.gm=atan2(b.a0.x-b.p.x,b.a0.z-b.p.z);b.rest=1+(random()*3|0);cambia(b,'carga')}else if(b.te>14&&random()<.01){b.gm=b.g+entre(-1,1);b.rest=0;cambia(b,'carga')}}
    else if(b.est==='carga'){s.canta=0;s.carga=sv(b.te/.12);b.g+=vuelta(b.gm-b.g)*(1-exp(-16*dt));if(b.te>.17){b.de=b.p.clone();const l=entre(.55,.95);v2.set(b.p.x+sin(b.g)*l,0,b.p.z+cos(b.g)*l);if(M.choca(v2,M.suelo(v2.x,v2.z)+.1,.1)){b.gm+=1.2;b.te=0;return}b.des={x:v2.x,z:v2.z};cambia(b,'aire');son(b,'brinco',{tono:1.9,fuerza:.35})}}
    else if(b.est==='aire'){const u=min(1,b.te/.42);s.carga=0;s.salto=u<.25?sv(u/.25):1-sv((u-.55)/.45);b.p.x=mz(b.de.x,b.des.x,u);b.p.z=mz(b.de.z,b.des.z,u);b.p.y=M.suelo(b.p.x,b.p.z);b.y=.30*4*u*(1-u);b.inc=mz(-.6,.45,u)*sin(PI*u);if(u>=1){b.y=0;b.inc=0;s.salto=0;s.carga=.6;son(b,'chorrito',{tono:2,fuerza:.25});cambia(b,b.rest-->0?'carga':'canta')}}},
+  // Quieto no se le ve. Al acercarse se encoge, sale disparado y enseña el azul; cada salto lo cansa, y al tercero ya se deja mirar.
+  saltamontes(b,dt,e){const s=b.s,roza=(r,f)=>K.scene.userData.prado?.rastro.pisa(b.p.x,b.p.z,r,0,0,f)
+   if(b.est==='nuevo'){b.g=random()*TAU;s.salto=s.carga=s.abre=s.canta=0;b.toca=-entre(0,3);b.sigue=entre(2,6);b.r0=entre(1.25,1.75);b.y=b.inc=b.lad=0;b.root.scale.setScalar(entre(1.35,1.65));cambia(b,'quieto')}
+   if(b.est==='quieto'){para(b,dt);b.y=0;b.lad=0;b.inc=hacia(b.inc,0,14,dt);s.salto=hacia(s.salto,0,18,dt);s.abre=hacia(s.abre,0,16,dt);s.carga=hacia(s.carga,e.d<b.r0*1.5?.4:0,b.te<.3?9:5,dt);s.mira=hacia(s.mira||0,.8*sin(s.t*.7+b.t0),5,dt)
+    if((b.toca-=dt)<-b.sigue&&e.d>1){b.toca=entre(.8,1.3);b.sigue=entre(3,9);son(b,'saltamontes',{oye:12,tono:entre(.92,1.12)})}s.canta=hacia(s.canta,b.toca>0?1:0,14,dt)
+    if(e.susto(b.r0)&&b.te>.25||b.pide==='salta'){b.pide=null;b.toca=0;const a0=atan2(b.p.x-K.p.x,b.p.z-K.p.z);let q=null;for(let i=0;i<9&&!q;i++){const a=a0+entre(-.95,.95)*(1+i*.14),L=entre(1.8,3.7)*(b.r0/1.5),x=b.p.x+sin(a)*L,z=b.p.z+cos(a)*L;v2.set(x,0,z);if(!M.choca(v2,M.suelo(x,z)+.1,.1)&&(hierbaEn(x,z)>.12||i>5))q={x,z,a,L}}
+     if(!q){b.te=0;return}b.des=q;cambia(b,'carga')}}
+   else if(b.est==='carga'){s.canta=0;s.carga=sv(b.te/.07);b.g+=vuelta(b.des.a-b.g)*(1-exp(-30*dt));if(b.te>.11){b.g=b.des.a;b.de=b.p.clone();b.alto=.34+.24*b.des.L;b.dv=.42+.15*b.des.L;b.cur=entre(-.3,.3)*b.des.L;roza(.17,.8);cambia(b,'aire');son(b,'saltaAlas',{oye:15,tono:entre(.9,1.15)})}}
+   else if(b.est==='aire'){const u=min(1,b.te/b.dv),c=sin(PI*u)*b.cur,dx=sin(b.des.a),dz=cos(b.des.a);s.carga=0;b.p.x=mz(b.de.x,b.des.x,u)+dz*c;b.p.z=mz(b.de.z,b.des.z,u)-dx*c;b.p.y=M.suelo(b.p.x,b.p.z);b.y=b.alto*pow(max(0,sin(PI*pow(u,.76))),.92)
+    b.g=b.des.a+cos(PI*u)*b.cur/b.des.L*1.4;b.inc=mz(-.85,.42,sv(u*1.15))*sin(PI*min(1,.18+u*.82));b.lad=lim(-b.cur*1.1*sin(PI*u),-.5,.5);s.abre=sv((u-.03)/.10)*(1-sv((u-.90)/.10));s.fase=(s.fase||0)+dt*TAU*23;s.salto=u<.3?1:mz(1,0,sv((u-.62)/.3))
+    if(u>=1){b.y=0;s.carga=1;s.salto=0;b.r0=max(.62,b.r0*.80);b.sigue=entre(2.5,7);b.toca=0;roza(.15,.7);son(b,'pinaSuelo',{tono:2.7,fuerza:.35,oye:9});if(hierbaEn(b.p.x,b.p.z)>.15)M.motas({x:b.p.x,y:b.p.y+.05,z:b.p.z},{n:3,color:['#e2c58a','#c9a565'],vel:.4,sube:.7,cae:3.4,roza:1.2,dur:.5,tam:.011,crece:1,suave:.1,ancho:.05,alfa:1});cambia(b,'quieto')}}},
   murcielago(b,dt){const s=b.s,t=s.t+b.t0*3,r=2.6+1.4*sin(t*.31+b.n);const x=b.zona.x+r*sin(t*.92+b.n*2)+1.1*sin(t*2.7),z=b.zona.z+r*cos(t*.81+b.n)+1.1*sin(t*2.1+1),y=3.4+.7*sin(t*1.3)+.4*sin(t*3.9);const dx=x-b.p.x,dz=z-b.p.z;if(b.est==='nuevo'){cambia(b,'vuela')}else{const g=vuelta(atan2(dx,dz)-b.g);b.g+=g*(1-exp(-9*dt));b.lad=hacia(b.lad,lim(-g*1.4,-.9,.9),7,dt)}b.p.x=x;b.p.z=z;b.p.y=M.suelo(x,z);b.y=y;s.fase=(s.fase||0)+dt*TAU*(7+2.5*sin(t*2.2));b.inc=-.1}
  }
  const pie={x:0,y:0,z:0,r:.2}
@@ -172,8 +187,10 @@ export function crearFauna(K,M){
   eje(b.tr,b.hh,pie);const cx=pie.x,cz=pie.z,cy=pie.y,r=pie.r;eje(b.tr,b.hh+.25,pie);ez.set(pie.x-cx,pie.y-cy,pie.z-cz).normalize().multiplyScalar(sube);ey.set(sin(b.th),0,cos(b.th));ex.crossVectors(ey,ez).normalize();ez.addScaledVector(ex,tuerce*sube).normalize();ey.crossVectors(ez,ex).normalize();ex.crossVectors(ey,ez).normalize()
   m1.makeBasis(ex,ey,ez);q1.setFromRotationMatrix(m1);b.root.quaternion.slerp(q1,min(1,b.trepa*.5+.12));b.p.set(cx+sin(b.th)*(r*.96),M.suelo(cx,cz),cz+cos(b.th)*(r*.96));b.y=cy-b.p.y;eje(b.tr,b.hh,pie)}
 
+ const saltos=crearSaltos(K,{vivos,nace,entre})
  // ── En cada fotograma ──
  function tick(dt){
+  saltos(dt)
   quieta=K.motion.speed>.25&&!K.modo?0:quieta+dt
   if((revisa-=dt)<0){revisa=.45;const no=K.oscuro>.5,tarde=K.dia>.5
    for(const o of zonas){const d=hypot(o.x-K.p.x,o.z-K.p.z),vale=TARDE[o.tipo]?tarde:DIA[o.tipo]?!tarde:!no;if(!o.hay&&vale&&d<34&&(d>13||!K.empezada||revisa===.45&&o.primera!==false)&&K.t>o.luego&&!K.activo?.motor?.cine){for(let n=0;n<(GRUPO[o.tipo]||1);n++)nace(o,n)}o.primera=false}

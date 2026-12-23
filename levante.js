@@ -1,10 +1,14 @@
 import {ponerD} from './tablilla.js'
 import {placaD} from './n5.js'
+import {palmera} from './palmeras.js'
+import {arbolitos,palmeras} from './levante2005.js'
 import {vallasPlaya,vallasEste} from './perimetro.js'
 // Cruce de las fotos de julio con las dos hileras visibles en el vuelo de 2005.
 export const extraWalls=[]
+// Copas de levante para la sombra del suelo: x, z y diámetro.
+export const plantados=[]
 export function levante(api){
- const {box,post,obj,frame,slab,sign,agave,shrub,area,rail,palm,cabins,reserve,pine,arbol,clear,recycle,car}=api
+ const {box,post,obj,frame,slab,sign,agave,shrub,area,rail,palm,cabins,reserve,pine,arbol,clear,recycle,car,firme}=api
  const {sin,cos,atan2,hypot,PI}=Math,tau=PI*2
  const white='#fffae8',terra='#b97759',green='#6a8742',iron='#3e5149',wood='#75452e',cane='#9c7348'
  let seed=6843
@@ -119,15 +123,18 @@ export function levante(api){
  casetas(33,568.53,148.5,.461,3.064,false)
  casetas(26,606.13,370.1,.526,3.04,true)
  area('Levante · arbolado y claros')
- // Los alcorques y la doble línea de sombra sí se leen en la ortofoto. Especies aproximadas.
+ // Los pies y el ancho de cada copa salen del vuelo (trazado/arbolado.mjs), y se plantan al final. Las hileras
+ // regulares que había aquí ya no dibujan nada: gastan sus sorteos y guardan su hueco, para que no se mueva el resto.
+ const medido=(x,z)=>x>348&&x<605&&z>362&&z<437
  function tree(x,z,s=1,weeping=false){
   if(!clear(x,z,.31))return
   reserve(x,z,1.45,1.45)
-  wall(x,z,.23*s,.23*s,0,3.84*s)
+  const mudo=medido(x,z)
+  if(!mudo)wall(x,z,.23*s,.23*s,0,3.84*s)
   const h=(weeping?5.5:3.45+1.21*rand())*s
   // Un sorteo por rasgo del árbol antiguo: el resto de Levante no se mueve.
   const v=rand();for(let i=0;i<14;i++)rand()
-  arbol(weeping?'llora':'hoja'+(v>.5?1:0),x,z,v*tau,weeping?h*1.12:h*1.28,(weeping?5.9:4.7)*s,'#7e674e',weeping?'#7a943f':['#668047','#809541','#5f813e','#69843a','#728c44'][v*5|0])
+  if(!mudo)arbol(weeping?'llora':'hoja'+(v>.5?1:0),x,z,v*tau,weeping?h*1.12:h*1.28,(weeping?5.9:4.7)*s,'#7e674e',weeping?'#7a943f':['#668047','#809541','#5f813e','#69843a','#728c44'][v*5|0])
  }
  for(let x=398;x<521;x+=6.18){
   tree(x,373.61+.022*(x-398),1.202+rand()*.3)
@@ -142,9 +149,34 @@ export function levante(api){
  for(let [x,z] of [[538,178],[548,177.14],[553,178],[542,189],[561,204.5],[545,216],[548,223.5],[546,237]])tree(x,z,1.24,true)
  for(let x=356;x<530;x+=9.16)for(let k of [-1,1]){
   const z=417.4+(x-356)*.029+k*4.88
-  if(clear(x,z,.52))palm(x,z,3.9+rand()*2.2)
+  if(clear(x,z,.52))rand()
  }
- for(let [x,z] of [[556,154],[558,161],[559,168],[560,186],[562,191],[516,407],[525,409],[527,414],[532,419],[594,367],[596,373],[598,380],[600,387],[601,395],[580,426]])if(clear(x,z,.47))palm(x,z,4.2+rand()*3.04)
+ for(let [x,z] of [[556,154],[558,161],[559,168],[560,186],[562,191],[516,407],[525,409],[527,414],[532,419],[594,367],[596,373],[598,380],[600,387],[601,395],[580,426]])if(clear(x,z,.47)){const h=4.2+rand()*3.04;if(!medido(x,z))palm(x,z,h)}
+ // ── El arbolado del prado, tal como estaba ──
+ {
+  // Las calles y casitas de aquí no caen al centímetro donde las de la foto: el tronco se aparta lo justo.
+  const aparta=(x,z,aire)=>{
+   for(let k=0;k<5;k++){let m=0,mx=0,mz=0
+    for(const [X,Z,w,d,a=0] of cabins){const c=cos(a),s=sin(a),u=(x-X)*c+(z-Z)*s,v=(z-Z)*c-(x-X)*s,p=w/2+aire-Math.abs(u),q=d/2+aire-Math.abs(v);if(p>0&&q>0&&Math.min(p,q)>m){m=Math.min(p,q);if(p<q){const g=Math.sign(u)||1;mx=c*g*p;mz=s*g*p}else{const g=Math.sign(v)||1;mx=-s*g*q;mz=c*g*q}}}
+    for(const [[a,b],[c,d],r] of firme){const u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v||1))),dx=x-a-t*u,dz=z-b-t*v,l=hypot(dx,dz)||1,p=r+.28-l;if(p>m&&p<2.6){m=p;mx=dx/l*p;mz=dz/l*p}}
+    if(!m)break;x+=mx*1.02;z+=mz*1.02}
+   return [x,z]}
+  const suerte=(x,z,n)=>{const v=sin(x*12.9898+z*78.233+n*37.7)*43758.5453;return v-Math.floor(v)}
+  for(let [x,z,d] of arbolitos){
+   const q=n=>suerte(x,z,n);[x,z]=aparta(x,z,.5)
+   const alto=1.35+.66*d*(.90+.22*q(1))
+   wall(x,z,.12+.028*d,.12+.028*d,0,alto*.7)
+   arbol('hoja'+(q(2)>.5?1:0),x,z,q(3)*tau,alto,d*1.06,['#7e674e','#75604a','#877056'][q(4)*3|0],['#5c7d42','#668845','#55753f','#6c8c48','#5f8049'][q(5)*5|0]);plantados.push([x,z,d])
+  }
+  // Palmeras de plumas, jóvenes, con el penacho casi a ras de suelo.
+  palmeras.forEach(([x,z,d],n)=>{
+   const q=m=>suerte(x,z,m);[x,z]=aparta(x,z,.4)
+   const alto=.16+.27*d*(.55+.75*q(1)),gordo=.52+.15*d
+   wall(x,z,.17*gordo+.06,.17*gordo+.06,0,1.6)
+   for(const e of palmera({x,y:-.03,z,alto,clase:'joven',s:d/5.35,a:q(2)*tau,n,gordo}))obj(e.g,e.x,e.y,e.z,e.w,e.h,e.w,e.c,-e.a)
+   plantados.push([x,z,d*.8])
+  })
+ }
  area('Pinar · levante')
  function trunk(x,z,s){
   if(clear(x,z,.64)){pine(x,z,s);reserve(x,z,3.63,3.63)}

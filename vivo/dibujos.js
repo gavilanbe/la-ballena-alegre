@@ -26,9 +26,12 @@ export const BICHOS={
   d.linea('M-11 0Q0 9 11 0').linea('M-9 22L-12 28M9 22L12 28')}),
  murcielago:suelto(d=>{for(const s of [-1,1])d.forma(`M${s*4} -4Q${s*16} -24 ${s*34} -16Q${s*28} -8 ${s*30} 4Q${s*23} -2 ${s*19} 8Q${s*13} 1 ${s*8} 10Z`,'#6a5a86',{ang:s*.5}).linea(`M${s*7} -4Q${s*20} -14 ${s*34} -16M${s*7} -2Q${s*18} -6 ${s*30} 4M${s*7} 0L${s*19} 8`,{g:1.1});d.forma('M-7 -4L-9 -19L-2 -11L2 -11L9 -19L7 -4Q9 10 0 14Q-9 10 -7 -4Z','#54466e').punto(-3,-6,1.8,'#fff').punto(3,-6,1.8,'#fff').linea('M-2 0L-1 3L0 0L1 3L2 0',{c:'#fff',g:1.4})}),
  urraca:suelto(m=>m.en(3.5,-.5,.86,d=>{d.forma('M4 6Q20 12 34 29Q22 32 0 15Z','#23405f',{ang:.7}).raya('M13 13L28 27','#3f8f8a',{g:2.6});d.forma('M-17 -4Q-12 -14 2 -12Q17 -6 15 8Q6 20 -6 15Q-17 8 -17 -4Z','#fdfcf6',{base:.95}).forma('M-5 -11Q15 -9 18 11Q5 13 -2 3Z','#262a44').raya('M2 -4L13 6','#3f7fc4',{g:3.6})
-  d.ovalo(-11,-15,11.5,10.5,'#2b2c3c').forma('M-20 -19Q-29 -18 -33 -12Q-26 -10 -20 -11Z','#3a3b4c').punto(-14,-18,2.6,'#fff').punto(-14.6,-18,1.5).ovalo(-33,-7,5.4,5.4,'#ffc62e').linea('M-35.5 -7L-30.5 -7M-33 -9.5L-33 -4.5',{g:1.3}).linea('M-4 16L-6 27M3 15L3 27')}))
+  d.ovalo(-11,-15,11.5,10.5,'#2b2c3c').forma('M-20 -19Q-29 -18 -33 -12Q-26 -10 -20 -11Z','#3a3b4c').punto(-14,-18,2.6,'#fff').punto(-14.6,-18,1.5).ovalo(-33,-7,5.4,5.4,'#ffc62e').linea('M-35.5 -7L-30.5 -7M-33 -9.5L-33 -4.5',{g:1.3}).linea('M-4 16L-6 27M3 15L3 27')})),
+ saltamontes:suelto(d=>d.en(-1.5,2,.86,d=>{d.forma('M-1 -4Q-3 -27 13 -33Q33 -31 33 -12Q18 -3 4 -1Z','#56bfe8',{ang:.5}).raya('M7 -26Q22 -25 27 -11','#2b3a5e',{g:4.4}).linea('M2 -5L12 -29M4 -4L22 -26M6 -3L30 -18',{g:1.1})
+  d.forma('M-22 1Q-19 -9 -8 -8Q12 -5 33 9Q14 14 -8 11Q-20 10 -22 1Z','#cfa066').forma('M-7 -7Q14 -9 38 6Q20 8 -4 2Z','#a9763f').raya('M7 -5L10 3M20 -1L22 5','#6b4a2e',{g:3.2}).ovalo(-20,-3,7.6,9,'#d9ae74').punto(-22,-6.5,2.3).linea('M-25 1.5Q-23 3.5 -20.5 2.5',{g:1.3})
+  d.linea('M-23 -11Q-27 -20 -35 -22M-19 -12Q-20 -23 -27 -29').raya('M1 9L18 -13','#b27a42',{g:7.4}).linea('M-2 7L16 -16M5 11L21 -11',{g:1.5}).raya('M18.5 -13L22 23L29 24','#78b4cc',{g:3}).linea('M18.5 -13L22 23L29 24',{g:1.3}).linea('M-13 9L-19 16L-20 24M-6 11L-7 18L-11 24')}))
 }
-export const NOMBRES_BICHOS={lagartija:'Lagartija',ardilla:'Ardilla',abubilla:'Abubilla',cotorra:'Cotorra',gaviota:'Gaviota',cangrejo:'Cangrejo',erizo:'Erizo',mariposa:'Mariposa',libelula:'Libélula',caracol:'Caracol',rana:'Ranita',murcielago:'Murciélago',urraca:'Urraca'}
+export const NOMBRES_BICHOS={lagartija:'Lagartija',ardilla:'Ardilla',abubilla:'Abubilla',cotorra:'Cotorra',gaviota:'Gaviota',cangrejo:'Cangrejo',erizo:'Erizo',mariposa:'Mariposa',libelula:'Libélula',caracol:'Caracol',rana:'Ranita',murcielago:'Murciélago',urraca:'Urraca',saltamontes:'Saltamontes'}
 
 export const CONCHAS={
  vieira:suelto(d=>{d.forma('M-7 20L-9 13Q-34 -4 -18 -21Q0 -34 18 -21Q34 -4 9 13L7 20Z','#f2a27e',{ang:1.5}).linea('M-2 15L-19 -20M-1 15L-8 -26M1 15L8 -26M2 15L19 -20M-4 14L-25 -8M4 14L25 -8',{g:1.3})}),

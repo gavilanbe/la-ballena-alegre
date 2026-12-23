@@ -88,6 +88,8 @@ import {crearPinones} from './pinones.js'
 let pinaza,pierna,cabanas,pinones,arrastrar=false,ultimoRoce=-1
 const claro={x:-99,z:-99,r:3.2,label:'Hacer una cabaña',type:'cabana',nueva:true,altura:.95,prio:.7,permite:()=>claro.sitio&&!montada}
 import {crearSonido} from './sonido.js'
+import {ponerHierba} from './efectos.js'
+import {hierbaEn} from './prado.js'
 import {crearPersonaje} from './personaje.js'
 import {crearCreador} from './creador.js'
 import {aspecto,ponerAspecto} from './aspecto.js'
@@ -103,6 +105,7 @@ import {$,format,tasks,isTouch,link} from './ui.js'
 import catalog from './catalog.json'
 const V=T.Vector3,{cos,sin,hypot,PI,atan2,exp}=Math
 const horas=[0,.045,.12,.25,.39,.61]
+ponerHierba(hierbaEn)
 const saved='laBallena.verano.5'
 let ritmo,fiesta,mar,charla,visita=null,zonaMar=null
 let prefs={adaptive:true,stats:false,stamps:[],sound:true,eco:isTouch,last:19,first:false,been:false}
@@ -3716,6 +3719,7 @@ function tick(delta,skip=false){
  apoyos.actualizar(p,player,bearing,motion,active,started&&(!mode||mode===2||mode===3))
  veranoTick(dt)
  if(tour<0)vivo.tick(dt)
+ pisarPrado(dt)
  fiesta(mode||prefs.quieto?null:active)
  servicio.atender(t,dt,p);extras.update(t,dt,camera,p)
  life.campers.enJuego=started;life.campers.duo=ensayando();life.campers.verano=partida;life.campers.sellos=prefs.stamps;life.campers.tarde=day;life.campers.escena=mode;life.campers.bici=montada
@@ -3741,6 +3745,19 @@ function tick(delta,skip=false){
  }
  if(active?.retrato)charla.exponer()
  if(!DEBUG||!skip){shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);abrirRamas(dt);renderer.render(scene,camera);asoma.ventana.value.w=0;if(!skip)materiales?.avanza(dt,started?2:5)}
+}
+// Todo el que anda por el prado de levante deja rastro en la hierba (prado.js).
+const piesPrado=[],antesPrado=new Map()
+function pisarPrado(dt){
+ const prado=scene.userData.prado;if(!prado)return
+ piesPrado.length=0
+ const pie=(id,x,z,r,f=1)=>{const a=antesPrado.get(id)||[x,z],vx=(x-a[0])/Math.max(dt,.001),vz=(z-a[1])/Math.max(dt,.001),v=Math.hypot(vx,vz),k=v>.3&&v<14?Math.min(1,v/2.4)/v:0;a[0]=x;a[1]=z;antesPrado.set(id,a);piesPrado.push([x,z,r,vx*k,vz*k,f])}
+ if(started&&!mode)pie('yo',p.x,p.z,montada?.46:.44)
+ for(const v of life.campers)if(v.p&&Math.abs(v.p.x-p.x)<11&&Math.abs(v.p.z-p.z)<11)pie(v,v.p.x,v.p.z,.30)
+ for(const o of vivo.gentio.vivos)if(o.p&&Math.abs(o.p.x-p.x)<11&&Math.abs(o.p.z-p.z)<11)pie(o,o.p.x,o.p.z,.29)
+ for(const o of vivo.perros.vivos||[])if(o.p&&Math.abs(o.p.x-p.x)<11&&Math.abs(o.p.z-p.z)<11)pie(o,o.p.x,o.p.z,.25)
+ if(antesPrado.size>90)antesPrado.clear()
+ prado.tick(dt,p.x,p.z,piesPrado)
 }
 // El follaje que tapa a quien juega se abre; en una charla, el hueco abarca a las dos personas.
 let ramasAbiertas=0

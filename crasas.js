@@ -1,6 +1,7 @@
 // Pitas y chumberas. Las pitas siguen las fotos 77, 83, 163 y 164: rosetas de
 // más de un metro, unas azuladas y otras con el canto amarillo, con las hojas
 // de fuera dobladas por la punta. Las chumberas son una licencia.
+import {esHierba} from './hierba.js'
 import * as T from 'three'
 import {esPalma} from './palmeras.js'
 import {asoma,ASOMA} from './arboles.js'
@@ -328,7 +329,7 @@ export function plantarJardin(scene,geo,lista,nombre='Jardín de los aseos'){
  const A=scene.userData.arboleda,m=new T.Matrix4(),q=new T.Quaternion(),t=new T.Quaternion(),Y=V(0,1,0),eje=V(),c=new T.Color(),grupos={}
  for(const e of lista)(grupos[e.g]??=[]).push(e)
  for(const [g,filas] of Object.entries(grupos)){
-  const palma=esPalma(g),planta=esCrasa(g),leno=g[0]!=='c',o=new T.InstancedMesh(geo[g],planta?A.crasa:g.startsWith('madera.')?A.madera:palma?A.palma:g[0]==='c'?A.copa:A.base,filas.length)
+  const palma=esPalma(g),planta=esCrasa(g),leno=g[0]!=='c',o=new T.InstancedMesh(geo[g],planta?A.crasa:g.startsWith('madera.')?A.madera:palma?A.palma:g[0]==='c'?A.copa:esHierba(g)?A.hierba:A.base,filas.length)
   filas.forEach((e,i)=>{
    q.setFromAxisAngle(Y,e.a||0)
    // Un fuste vencido gira alrededor de su cogollo hasta que el pie cae en su sitio.
