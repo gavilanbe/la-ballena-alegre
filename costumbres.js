@@ -8,9 +8,11 @@ import {geometriaAccesorio} from './bici.js'
 import {crearExtra} from './extras.js'
 import {tabla} from './escenario.js'
 import {floorAt} from './fisica.js'
+import {deshace} from './luz-personas.js'
 const {abs,min,max,sin,cos,hypot,PI,atan2,exp}=Math
 const lino=0xffefcf,rojo=0xf45045,azul=0x187bac,verde=0x17a894,oro=0xffc42a,cuero=0x885034
 const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.71})
+mat.onBeforeCompile=deshace
 const suave=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 function prop(p,n,f){
  const m=new T.Mesh(geometriaAccesorio('Recado '+n,f),mat);p.add(m);m.receiveShadow=true;return m

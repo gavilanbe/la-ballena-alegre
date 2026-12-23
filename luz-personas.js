@@ -1,3 +1,4 @@
+import {Vector2} from 'three'
 import {contact} from './mundo.js'
 import {inclinar} from './relieve.js'
 import {floorAt,clamp} from './fisica.js'
@@ -6,7 +7,24 @@ const {exp,PI,max,min,abs,sin,cos}=Math
 // Luz de relleno cálida, más intensa en los planos que miran a cámara.
 // Usar la reflectancia local mantiene el dibujo oscuro de cejas y pupilas.
 // Se evalúa en espacio lineal antes de la conversión a sRGB.
-export function rebote(shader){
+// Quien queda pegado a la lente se deshace en puntitos en vez de tapar la pantalla.
+// x, a cuántos metros ya no se ve; y, a cuántos se ve entero. A cero, no hace nada.
+// Cuenta la distancia a la persona, no a cada punto: se borra por igual y se ve el camping, no el interior de la cabeza.
+export const lente={value:new Vector2()}
+function deshacer(shader,alto){
+ shader.uniforms.uLente=lente
+ shader.fragmentShader='uniform vec2 uLente;uniform mat4 modelViewMatrix;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+  if(uLente.y>0.){float cerca=length((modelViewMatrix*vec4(0.,${alto},0.,1.)).xyz);
+   if(cerca<uLente.y&&smoothstep(uLente.x,uLente.y,cerca)<=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}`)
+}
+// Se mide a la cabeza. Los cuerpos tienen el origen en los pies; la cara y lo que va en la mano, en sí mismos.
+// Lo llevan la piel, la ropa, el pelo y los objetos: lo que se quede sin él se verá flotando.
+// (Funciones declaradas, no constantes: hay módulos que las piden antes de que este acabe de cargar.)
+export function deshace(shader){deshacer(shader,'0.')}
+export function deshaceCuerpo(shader){deshacer(shader,'1.2')}
+export function rebote(shader){deshace(shader);rellena(shader)}
+export function reboteCuerpo(shader){deshaceCuerpo(shader);rellena(shader)}
+function rellena(shader){
  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
   float caraFrente=clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.);
   float luzBase=dot(diffuseColor.rgb,vec3(.30,.58,.12));

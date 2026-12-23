@@ -16,10 +16,12 @@ export default {
  puede:M=>M.perros.lista.some(M.perros.conoce),
  // Lo que tiene que haber pasado antes, para poder probarlo suelto.
  ensayo(M){(M.V.hallado.perros||={}).canela=1},
- donde(M){const L=M.perros.lista.filter(M.perros.conoce).map(d=>M.perros.donde(d.id)).filter(Boolean).sort((a,b)=>M.dist(a)-M.dist(b));return L[0]||null},
- busca(M){
-  const {K}=M,d=M.perros.amigo(8);if(!d||K.bajoTecho(K.p.x,K.p.z)||K.motion.speed>2.6)return null
+ // Mejor uno que esté suelto.
+ donde(M){const {perros}=M,L=perros.lista.filter(perros.conoce).map(d=>({d,q:perros.donde(d.id)})).filter(o=>o.q).sort((a,b)=>M.dist(a.q)-M.dist(b.q)),s=L.find(o=>!o.d.amo)||L.find(o=>perros.recoge(o.d));return s?perros.donde(s.d.id):L[0]?.q||null},
+ busca(M,{pedido}={}){
+  const {K}=M;if(K.bajoTecho(K.p.x,K.p.z)||K.motion.speed>2.6)return null
   if(max(...[0,.6,-.6,1.3,-1.3,2.2,-2.2,PI].map(a=>libre(M,K.guinada+a)))<4)return null
+  const d=M.perros.amigo(8)||pedido&&M.perros.presta();if(!d)return null
   for(let k=0;k<14;k++){const a=random()*2*PI,r=2.2+1.6*random(),x=d.G.p.x+sin(a)*r,z=d.G.p.z+cos(a)*r;if(M.claro(x,z,.45)&&hypot(x-K.p.x,z-K.p.z)>1.6&&(k>8||M.enPantalla(x,z,.2)))return {d,q:[x,z],gente:[],donde:{x:K.p.x,z:K.p.z}}}
   return null},
  empieza(M,s){

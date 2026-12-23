@@ -3,8 +3,10 @@
 import * as T from 'three'
 import {geometriaAccesorio} from '../../bici.js'
 import {materialZonas} from './lejanos.js'
+import {deshace} from '../../luz-personas.js'
 const {sin,cos,PI,max,min,abs:abs2}=Math,TAU=2*PI
 const mate=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide}),lustre=new T.MeshStandardMaterial({vertexColors:true,roughness:.34,metalness:.02,side:T.DoubleSide})
+mate.onBeforeCompile=lustre.onBeforeCompile=deshace
 const agua=new T.MeshStandardMaterial({color:0xbfe4f2,transparent:true,opacity:.62,roughness:.12,depthWrite:false})
 const VIVOS=['#e5503c','#2f8fc4','#f6b93a','#4fa35a','#d8679a','#33a79a'],SUAVES=['#f3a48f','#8fc7dc','#f7dc93','#a9cfa0','#e7a9c4','#9cd3c8']
 export const vivo=i=>VIVOS[((i%6)+6)%6],suaveColor=i=>SUAVES[((i%6)+6)%6]

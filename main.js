@@ -51,7 +51,7 @@ import {leerCopia,descargarCopia} from './partida.js'
 import {crearMar} from './mar.js'
 import {mirarObjetivo,revelar} from './postal-mar.js'
 import {crearPulso,perspectiva} from './ritmo-corporal.js'
-import {crearApoyos} from './luz-personas.js'
+import {crearApoyos,lente} from './luz-personas.js'
 import {planoDos,planoPostal,planoFuente,costadoFuente,planoLavado,planoRemojo,planoBarco,abrirLente,marcoFoto,revelarCuadro} from './encuadre.js'
 import {crearAmistad,paseoConMar,senalMar} from './amigas.js'
 const amigas=crearAmistad(),juntoAMar=paseoConMar()
@@ -2960,6 +2960,7 @@ function position(dt){
  u.p.copy(camera.position);u.q.copy(camera.quaternion);u.fov=camera.fov
 }
 function situar(dt){
+ lenteMeta.set(0,0)
  if(creador.visible)return creador.camara(dt)
  player.root.visible=true
  if(!started)return entrada.camara()
@@ -3154,7 +3155,10 @@ function situar(dt){
  camera.position.y+=.36*squeeze;eye.y+=.36*squeeze
  const alto=techo(p.x,p.z)
  if(p.y<alto&&alto<Infinity)camera.position.y=Math.min(camera.position.y,alto,techo(camera.position.x,camera.position.z))
- if(viewLen<(pasillo?.79:1.14)&&!interlocutor&&bebiendo<.35)player.root.visible=false
+ const tope=pasillo?.79:1.14
+ if(viewLen<tope&&!interlocutor&&bebiendo<.35)player.root.visible=false
+ // Contra una pared la lente se arrima: antes de taparlo todo, quien juega se va deshaciendo.
+ if(interlocutor)lenteMeta.set(.5,.9);else if(!bebiendo&&buzo<=.35)lenteMeta.set(tope+.05,tope+.52)
  if(fuera&&player.root.visible)extras.parks.despejar(p,montada)
  if(pitch<-.08&&!ride&&!active?.historia){
  const goal=move.copy(camera.position).addScaledVector(direction,viewLen)
@@ -3747,7 +3751,7 @@ function tick(delta,skip=false){
   if(!mode&&!skip){etiquetas(camera,p,active||!ground?[]:posibles,near,act,t);if(t<=noticia)situarPremio()}
  }
  if(active?.retrato)charla.exponer()
- if(!DEBUG||!skip){shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);abrirRamas(dt);renderer.render(scene,camera);asoma.ventana.value.w=0;if(!skip)materiales?.avanza(dt,started?2:5)}
+ if(!DEBUG||!skip){shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);abrirRamas(dt);aclararLente(dt);renderer.render(scene,camera);asoma.ventana.value.w=0;lente.value.set(0,0);if(!skip)materiales?.avanza(dt,started?2:5)}
 }
 // Todo el que anda por el prado de levante deja rastro en la hierba (prado.js).
 const piesPrado=[],antesPrado=new Map()
@@ -3769,6 +3773,12 @@ function abrirRamas(dt){
  ramasAbiertas=mix(ramasAbiertas,si?1:0,1-exp(-9*dt))
  asoma.ventana.value.set(mix(p.x,(p.x+q.x)/2,k),p.y+.84,mix(p.z,(p.z+q.z)/2,k),ramasAbiertas)
  asoma.hueco.value=mix(.95,Math.max(.95,p.distanceTo(q)*.5+.6),k)
+}
+// Lo mismo con la gente: la que se cruza pegada a la lente, y quien juega si la cámara no tiene sitio detrás.
+const lenteMeta=new T.Vector2(),lenteAhora=new T.Vector2()
+function aclararLente(dt){
+ if(mode||!started||vivo.K.activo||active?.deporte||active?.publico)lenteMeta.set(0,0)
+ lenteAhora.lerp(lenteMeta,1-exp(-dt*14));lente.value.copy(lenteAhora)
 }
 let proximaRadio=0,materiales=null
 function frame(ms){

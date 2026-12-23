@@ -1,7 +1,7 @@
 // Materiales de Anahí. El dibujo de la tela, las costuras y el brillo del pelo se
 // calculan sobre la postura de reposo: no se deslizan aunque la prenda se doble.
 import * as T from 'three'
-import {rebote} from './luz-personas.js'
+import {rebote,reboteCuerpo,deshaceCuerpo} from './luz-personas.js'
 export const CARA_Y=1.234
 export const comun=`
 varying float vSombra,vTipo;varying vec3 vDato,vLocal;
@@ -175,7 +175,7 @@ function visteTela(s,mojada){
    if(metal>.5){vec3 R=reflect(-V,normal);vec3 up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;float e=dot(R,up);
     outgoingLight=diffuseColor.rgb*(.34+.95*smoothstep(-.35,.75,e)-.40*smoothstep(-.10,-.45,e))*mix(.45,1.,hueco)+reflectedLight.directSpecular*1.6+vec3(1.,.92,.74)*.55*smoothstep(.80,.97,e)*hueco;}
    #include <opaque_fragment>`]])
- rebote(s)
+ reboteCuerpo(s)
 }
 // ── Piel: rubor, orejas y nudillos más vivos y un paso cálido hacia la sombra ─
 export const tonoPiel=`
@@ -267,7 +267,7 @@ function vistePiel(s,u,rostro){
   ['#include <normal_fragment_maps>',rostro?'if(altura!=0.)normal=abulta(normal,altura);':''],
   ['#include <aomap_fragment>',oclusion+pasoCalido],
   ['#include <opaque_fragment>','outgoingLight=mix(outgoingLight,diffuseColor.rgb*1.02,propio)+destello;\n#include <opaque_fragment>']])
- rebote(s)
+ ;(rostro?rebote:reboteCuerpo)(s)
 }
 // ── Pelo: hebras, borde oscuro entre mechones y dos brillos que siguen la caída ─
 const peloFrag=`
@@ -323,6 +323,7 @@ function vistePelo(s,u){
    {float k=(hebras-.5)*.30;vec3 cielo=normalize(up+V*.35);float a=BRILLO(cielo,.06+k,52.)*smoothstep(-.05,.55,dot(normal,up)*.6+.4);outgoingLight+=sv*vec3(.50,.56,.74)*.042*a*(.4+1.2*h1);}
    float canto=pow(1.-clamp(dot(V,normal),0.,1.),3.);outgoingLight+=vec3(.30,.17,.13)*.115*canto*hueco;
    #include <opaque_fragment>`]])
+ deshaceCuerpo(s)
 }
 // ── Cristal de las gafas: deja ver los ojos, con reflejo de cielo y agua ─────
 function visteCristal(s){
@@ -336,6 +337,7 @@ function visteCristal(s){
    outgoingLight=mix(vec3(.030,.330,.430),vec3(.42,.86,.92),smoothstep(-.4,.8,e))*(.55+.6*max(dot(reflectedLight.directDiffuse,vec3(.4)),.25))+reflectedLight.directSpecular*2.+vec3(.95,1.,1.)*franjaL*.55;
    diffuseColor.a=clamp(.34+.50*f+.34*franjaL+max(reflectedLight.directSpecular.r,0.)*.8,0.,.92);
    #include <opaque_fragment>`.replace('CARA',CARA_Y.toFixed(3))]])
+ deshaceCuerpo(s)
 }
 const hecho=(m,clave,f)=>{m.onBeforeCompile=f;m.customProgramCacheKey=()=>'anahi-'+clave;return m}
 export function telasAnahi(){

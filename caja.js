@@ -3,6 +3,7 @@ import {crearGenero} from './genero.js'
 import {crearColmado} from './colmado.js'
 import {crearExtra} from './extras.js'
 import {dinero,dentroSuper} from './surtido.js'
+import {deshace} from './luz-personas.js'
 
 const {PI,sin,min,max}=Math
 const limitar=u=>min(1,max(0,u)),mar=0x12575a
@@ -40,7 +41,8 @@ export function montarCaja(scene,player){
   pieza(cesta,s*.106,-.09,0,.018,.193,.02,metal,cubo,s*.13)
  }
  pieza(cesta,0,0,0,.209,.029,.028,mar)
- const inst=new T.InstancedMesh(cubo,new T.MeshLambertMaterial(),cesta.children.length)
+ const rejilla=new T.MeshLambertMaterial();rejilla.onBeforeCompile=deshace
+ const inst=new T.InstancedMesh(cubo,rejilla,cesta.children.length)
  cesta.children.forEach((m,i)=>{m.updateMatrix();inst.setMatrixAt(i,m.matrix);inst.setColorAt(i,m.material.color)})
  cesta.clear();cesta.add(inst)
  const productos=crearGenero();for(const m of productos)tienda.add(m)

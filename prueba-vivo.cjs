@@ -185,6 +185,15 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
     M.dice=M0;return r&&{...r,di:V.hallazgos.por.holas.f.di(r.uno.sabe[0])}})
    assert(q,'nadie a quien saludar');assert.deepEqual(q.uno.dichas[0],[true,'¡Hola!'],'no se saluda en el de siempre');assert(q.uno.dichas.some(([yo])=>!yo),'no contestan');assert.equal(q.uno.sabe.length,1,'no se aprende el idioma')
    assert.deepEqual(q.dos[0],[true,q.di],'no se usa lo aprendido');console.log('Saludos · aprendido',q.uno.sabe[0],'y usado:',q.dos[0][1])}
+  // Quien pasea a su perro lo lleva siempre al lado, también cuando no lo ve nadie; y si buscas quien te traiga el palo, le suelta la correa.
+  {const q=await ev(()=>{limpio();V.V.hallado={perros:{canela:1}};V.cargar();const P=V.perros,G=V.gentio;test.resetPose(243,300,0,0);anda(20);for(const a of [...G.vivos])if(a.rec)G.baja(a);G.paso.vivos.length=0;P.lista.forEach(d=>d.d=d.id==='canela'?90:0)
+    const r=G.paso.prueba('perro',243,305,Math.PI);if(!r)return 'nadie lo saca';const o=r[0],c=o.can;let m=0;const mide=n=>{for(let i=0;i<n&&!o.fuera;i++){anda(1);m=Math.max(m,Math.hypot(c.G.p.x-o.p.x,c.G.p.z-o.p.z))}}
+    mide(60);test.resetPose(243,300,Math.PI,0);mide(240);if(o.fuera)return 'se ha ido';const g=o.actor.root.rotation.y;test.resetPose(o.p.x+Math.sin(g)*4,o.p.z+Math.cos(g)*4,g+Math.PI,0);mide(8);const ve=o.actor.root.visible&&c.G.visible&&!!c.correa.parent
+    V.ratos.pide('palo');const n=hasta(500,()=>!c.amo),q={m:+m.toFixed(2),ve,suelto:n>=0,sin:!c.correa.parent,rec:o.rec?.id,juega:hasta(200,()=>V.ratos.va?.f.id==='palo')>=0};V.ratos.pide(null);test.resetPose(234,212,.4,0);anda(40);return q})
+   assert(q.m<1.9&&q.ve,'el perro no va con su gente: '+JSON.stringify(q));assert.deepEqual([q.suelto,q.sin,q.rec,q.juega],[true,true,'paseo',true],'no lo sueltan: '+JSON.stringify(q));console.log('Con correa · a',q.m,'m como mucho; y suelto para jugar')}
+  // Quien se arrima a la lente se borra entero: ninguna pieza suya se queda flotando.
+  {const L=await ev(()=>{test.step(2,1/30);const R=test.renderer,gl=R.getContext(),L=new Set(),mira=(q,root)=>root.traverse(o=>{if(!o.isMesh||!o.visible)return;for(const m of [].concat(o.material)){const c=R.properties.get(m).currentProgram;if(c&&!gl.getAttachedShaders(c.program).some(s=>gl.getShaderSource(s).includes('uLente')))L.add(q+' · '+(o.name||m.name||m.type))}})
+    mira('yo',test.player.root);for(const b of test.life.campers.slice(0,24))mira('vecino',b.actor.root);for(const o of V.gentio.vivos)mira('de paso',o.actor.root);return [...L]});assert.deepEqual(L,[],'piezas que no se borran de cerca')}
   // Lo que se coge del suelo, pieza a pieza.
   for(const i of await ev(()=>V.hallazgos.sueltas.F.map((_,i)=>i))){
    const hay=await ev(i=>{limpio();V.V.hallado={};V.cargar();const s=V.hallazgos.sueltas.F[i],z=s.q.zona;test.resetPose(z.x,z.z-3,0,0);anda(30);window.S=s;return s.hay.map(o=>o.k)},i);assert(hay.length>5&&new Set(hay).size===hay.length,'pocas piezas a la vista: '+hay)

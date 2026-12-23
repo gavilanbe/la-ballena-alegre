@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import {deshace} from './luz-personas.js'
 
 // Bicicleta de paseo con cuadro abierto. Origen entre los dos apoyos,
 // eje X de giro de las ruedas y avance en +Z, igual que Anahí.
@@ -8,6 +9,7 @@ const claro=0xffefcf,oscuro=0x20333b,metal=0xa2b4bb,cromo=0xdde8e5,goma=0x29333a
  cacao=0x70372b,cuero=0xb8613c,oro=0xffb539,rojo=0xef4e39,verde=0x125862,luz=0xfff4a8,marco=-1
 const perfiles=new Map()
 const esmalte=new T.MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:.18})
+esmalte.onBeforeCompile=deshace
 const grupo=(padre,x=0,y=0,z=0)=>{
  const g=new T.Group();padre.add(g);g.position.set(x,y,z);return g
 }

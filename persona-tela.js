@@ -2,7 +2,7 @@
 // dice qué es (tipo) y de qué ranura de la paleta toma el color; el dibujo de la tela se
 // calcula en reposo, como el de ella.
 import * as T from 'three'
-import {rebote} from './luz-personas.js'
+import {rebote,reboteCuerpo} from './luz-personas.js'
 import {CARA_Y,comun,cambia,oclusion,tonoPiel,pasoCalido,mejilla,mira,rasgosFrag,asienta} from './figura-tela.js'
 import {moldeGLSL} from './molde.js'
 export const RANURAS=16
@@ -156,7 +156,7 @@ function vistePersona(s,u,suelto){
    }}
    outgoingLight=mix(outgoingLight,diffuseColor.rgb*1.02,propio)+destello;vec3 sinRebote=outgoingLight;
    #include <opaque_fragment>`]])
- rebote(s);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','if(vTipo>39.5)outgoingLight=sinRebote;\n#include <opaque_fragment>')
+ reboteCuerpo(s);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','if(vTipo>39.5)outgoingLight=sinRebote;\n#include <opaque_fragment>')
 }
 function visteRostro(s,u){
  Object.assign(s.uniforms,u.persona)

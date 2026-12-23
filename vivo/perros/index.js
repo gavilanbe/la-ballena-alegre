@@ -6,6 +6,7 @@ import {crearCaricias} from './caricias.js'
 import {crearCorrea} from './correa.js'
 import {caravanas,puntoParcela} from '../../acampada.js'
 import {HOLAS,idioma} from '../gente/holas.js'
+import {RECADOS} from '../gente/recados.js'
 const {hypot,atan2,sin,cos,min,max,abs,PI,random}=Math
 const vuelta=a=>atan2(sin(a),cos(a)),sv=u=>(u=max(0,min(1,u)))*u*(3-2*u),entre=(a,b)=>a+(b-a)*random()
 const VE=46,OLVIDA=62
@@ -89,9 +90,14 @@ export function crearPerros(K,M){
  function saca(enUso){
   const L=lista.filter(d=>d.puesto&&(d.e==='casa'||!d.G)&&d.d>34&&!(d.G?.visible&&M.enPantalla(d.x,d.z,.4)));if(!L.length)return null
   const d=L[random()*L.length|0],q=d.f.duenos.find(id=>!enUso(id));return q?{d,ids:[q]}:null}
- function ata(o,d){if(!d.G)nace(d);const g=o.actor.root.rotation.y;d.amo=o;o.can=d;d.G.pon(o.p.x+sin(g)*.8-cos(g)*.35,o.p.z+cos(g)*.8+sin(g)*.35,g,'pie');d.correa||=crearCorrea(d.G.r.collar);d.G.ve(true);K.scene.add(d.correa);pasa(d,'atado');d.saludo=0;d.huele=entre(4,9)}
+ const alLado=o=>{const g=o.actor.root.rotation.y;return [o.p.x+sin(g)*.8-cos(g)*.35,o.p.z+cos(g)*.8+sin(g)*.35,g]}
+ function ata(o,d){if(!d.G)nace(d);d.amo=o;o.can=d;d.G.pon(...alLado(o),'pie');d.correa||=crearCorrea(d.G.r.collar);d.G.ve(true);K.scene.add(d.correa);pasa(d,'atado');d.saludo=0;d.huele=entre(4,9)}
  function suelta(o){const d=o.can;if(!d||d.amo!==o)return;d.amo=null;o.can=null;d.correa?.parent?.remove(d.correa);if(d.e==='mimo'&&K.activo)K.soltar();aCasa(d);d.visto=K.t}
  const A=new M.T.Vector3(),B=new M.T.Vector3()
+ // Sin nadie que los vea no hay cuerpo que mueva la correa: va al lado de su gente, y así sigue ahí cuando vuelven a verse.
+ function atado(d,C){const o=d.amo;if(!o||o.fuera){d.amo=null;d.correa?.parent?.remove(d.correa);aCasa(d);return false}
+  const ve=o.actor.root.visible&&hypot(o.p.x-C.x,o.p.z-C.z)<OLVIDA;if(ve&&d.G.visible)return true
+  if(ve)d.G.pon(...alLado(o),'pie');else{const [x,z,g]=alLado(o);d.G.p.set(x,o.p.y,z);d.G.g=g;d.d=hypot(x-K.p.x,z-K.p.z);d.correa.visible=false}d.G.ve(ve);return ve}
  function pasea(d,dt){
   const o=d.amo,{G}=d,{C}=G;if(!o)return aCasa(d);const g=o.actor.root.rotation.y,yo=libre()&&d.d<3.1&&K.motion.speed<3&&d.saludo>=0
   if(yo||d.e==='mimo'){d.saludo+=dt;d.quieta=true;if(d.saludo>9)d.saludo=-16}else{d.quieta=false;if(d.saludo<0)d.saludo=min(0,d.saludo+dt);else d.saludo=max(0,d.saludo-dt)}
@@ -121,10 +127,9 @@ export function crearPerros(K,M){
   hace+=dt;if(!M.gentio.plazas.length)return
   const v=K.motion.speed,C=K.camera.position;cerca=null;let d0=1.75
   for(const d of lista){
-   if(!d.puesto)coloca(d);const q=d.G&&d.e!=='casa'?d.G.p:d;d.d=hypot(q.x-K.p.x,q.z-K.p.z);const dc=min(d.d,hypot(q.x-C.x,q.z-C.z)),ve=dc<(d.G?.visible?OLVIDA:VE)
+   if(!d.puesto)coloca(d);if(d.e==='atado'&&!atado(d,C))continue;const q=d.G&&d.e!=='casa'?d.G.p:d;d.d=hypot(q.x-K.p.x,q.z-K.p.z);const dc=min(d.d,hypot(q.x-C.x,q.z-C.z)),ve=dc<(d.G?.visible?OLVIDA:VE)
    if(!d.G){if(ve&&hace>.12){hace=0;nace(d)}else continue}
    if(d.e!=='atado'&&d.G.visible!==ve){d.G.ve(ve);if(!ve&&d.e!=='mimo'&&d.e!=='palo'){d.va=false;aCasa(d)}}
-   if(d.e==='atado')d.G.ve(d.amo?.actor.root.visible&&dc<OLVIDA)
    if(!ve&&d.e!=='atado')continue
    // De lejos, a menos pasos.
    d.acum=(d.acum||0)+dt;const cada=dc<13||d.e==='mimo'?0:dc<26?1/32:1/15;if(d.acum<cada-.002)continue;const h=min(.2,d.acum);d.acum=0
@@ -135,6 +140,12 @@ export function crearPerros(K,M){
  return {tick,limpiar,lista,por,conoce,nombre,pasa,acaricia,saca,ata,suelta,ladra,libre,get cerca(){return cerca},
   // Para la colección: dónde está ahora cada cual.
   donde(id){const d=por[id];if(!d.puesto)return null;const q=d.G&&d.e!=='casa'?d.G.p:d;return {x:q.x,z:q.z}},
+  // El que va de paseo y nadie ve ya puede estar en casa.
+  recoge(d){if(d.amo&&!d.amo.seve)M.gentio.baja(d.amo);return !d.amo},
+  // Y si lo estás viendo, su gente le suelta la correa para que juegue contigo.
+  presta(r=6){
+   const d=lista.filter(d=>d.e==='atado'&&d.G.visible&&d.d<r&&conoce(d)).sort((a,b)=>a.d-b.d)[0];if(!d)return null
+   const o=d.amo;d.amo=o.can=o.mirada=null;o.rec=RECADOS.find(r=>r.id==='paseo');o.pose.ocupada=null;o.espera=1.4;d.correa.parent?.remove(d.correa);pasa(d,'pide');M.gentio.G.dice(o,HOLAS[idioma(o.ficha.id)].suelta,{dur:2});return d},
   // Quien ya te conoce y está a mano, para jugar.
   amigo:(r=9)=>lista.filter(d=>d.G?.visible&&d.d<r&&conoce(d)&&['pide','sigue','casa'].includes(d.e)&&!d.amo).sort((a,b)=>a.d-b.d)[0]}
 }

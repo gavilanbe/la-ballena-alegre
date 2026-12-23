@@ -2,6 +2,7 @@
 // En cada fotograma se dice por dónde va la espina y cómo de gorda es, y la piel se amolda:
 // nada de piezas rígidas girando. Los ejes: +z delante, +y arriba, +x a su izquierda.
 import * as T from 'three'
+import {deshace} from '../../luz-personas.js'
 const {sin,cos,min,max,abs,PI,sqrt,hypot}=Math,TAU=2*PI,tinta=new T.Color(),tinta2=new T.Color(),ANCHO=[.62,1,.88,.52,0]
 const nudo=()=>({x:0,y:0,z:0,a:.01,b:.01,c:.01,lx:1,ly:0,lz:0})
 // tubos: {k nudos, n anillos, m lados, puntas:[cuánto se redondea cada extremo], pinta(u,ang,x,y)}
@@ -77,7 +78,7 @@ export function crearCarne(nombre,{tubos=[],bolas=[],laminas=[],puas=[],mechones
   bola(id,x,y,z,r,ry=1,g=0){const q=por[id].q;q.x=x;q.y=y;q.z=z;q.r=r;q.ry=ry;q.g=g},
   lamina(id,o){Object.assign(por[id].q,o)},pua(id,o){Object.assign(por[id].q,o)},mechon(id,o){Object.assign(por[id].q,o)}}
 }
-const mats=new Map(),piel=r=>{if(!mats.has(r))mats.set(r,new T.MeshStandardMaterial({vertexColors:true,roughness:r,side:T.DoubleSide}));return mats.get(r)}
+const mats=new Map(),piel=r=>{if(!mats.has(r)){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:r,side:T.DoubleSide});m.onBeforeCompile=deshace;mats.set(r,m)}return mats.get(r)}
 const tabla=new Map(),lados=m=>{if(!tabla.has(m)){const a=new Float32Array(m*2);for(let i=0;i<m;i++){a[i*2]=cos(i/m*TAU);a[i*2+1]=sin(i/m*TAU)}tabla.set(m,a)}return tabla.get(m)}
 // El color de un ojo: negro brillante con su destello, del lado de la luz.
 export const ojo=(iris='#17141c',aro)=>(x,y,z)=>x*.35+y*.72+z*.58>.93?'#ffffff':aro&&max(abs(x))<.55&&abs(y)>.72?aro:iris

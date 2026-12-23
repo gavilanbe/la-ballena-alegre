@@ -7,6 +7,7 @@ import {matas} from '../model.js'
 import {haySonido} from '../efectos.js'
 import {camino} from '../camino.js'
 import {perspectiva} from '../ritmo-corporal.js'
+import {deshace} from '../luz-personas.js'
 import {mandar,soltar,ruta} from './mandados.js'
 import {GESTOS} from '../gestos.js'
 import {dibujar,estampa} from './lapices.js'
@@ -26,6 +27,7 @@ export function enMata(x,y,z){
 // Un muelle con masa: sobrepasa y se asienta.
 export class Bote{constructor(x=0,w=14,z=.42){this.x=x;this.v=0;this.w=w;this.z=z;this.m=x}va(m,dt){this.m=m;const n=max(1,Math.ceil(dt*90)),h=dt/n;for(let i=0;i<n;i++){this.v+=((this.m-this.x)*this.w*this.w-2*this.z*this.w*this.v)*h;this.x+=this.v*h}return this.x}pon(x){this.x=this.m=x;this.v=0;return this}}
 export const mate=new T.MeshStandardMaterial({vertexColors:true,roughness:.84,side:T.DoubleSide}),lustre=new T.MeshStandardMaterial({vertexColors:true,roughness:.30,metalness:.02})
+mate.onBeforeCompile=lustre.onBeforeCompile=deshace
 export const cristal=new T.MeshStandardMaterial({color:0xd8f4f2,transparent:true,opacity:.30,roughness:.08,depthWrite:false})
 
 export function crearMundo(K){

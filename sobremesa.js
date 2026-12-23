@@ -1,9 +1,11 @@
 import * as T from 'three'
 import {geometriaAccesorio} from './bici.js'
+import {deshace} from './luz-personas.js'
 const {sin,cos,PI}=Math
 const mantel=0xffefce,teja=0xe45141,agua=0x16877c,leche=0xfff9e3,acero=0xa9bbc0
 const papel=0xc48247,pliegue=0xe8a95d,miga=0xffcf80,corteza=0xca6e21
 const acabado=new T.MeshStandardMaterial({vertexColors:true,roughness:.8})
+acabado.onBeforeCompile=deshace
 function poner(mesa,nombre,dibujo){
  const m=new T.Mesh(geometriaAccesorio('N5 · '+nombre,dibujo),acabado)
  m.name='N5 · '+nombre;m.receiveShadow=true;mesa.add(m);return m

@@ -4,6 +4,7 @@ import {topeSalto} from './entradas.js'
 import * as T from 'three'
 import {pool,coast} from './fisica.js'
 import {geometriaAccesorio} from './bici.js'
+import {deshace} from './luz-personas.js'
 
 const {PI,sin,cos,hypot,min,max,exp,atan2}=Math
 const TAU=2*PI,suave=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
@@ -11,6 +12,7 @@ const coral=0xff6147,carmesi=0xcf3b3e,fresa=0xff8971,turquesa=0x0fbdb6,
   azul=0x14647b,miel=0xffc72b,vainilla=0xffefbf,blanco=0xfff9df,negro=0x292538
 export const tela=new T.MeshStandardMaterial({vertexColors:true,roughness:.83,side:T.DoubleSide})
 export const plastico=new T.MeshStandardMaterial({vertexColors:true,roughness:.27,metalness:.016})
+tela.onBeforeCompile=plastico.onBeforeCompile=deshace
 const col=new T.Color()
 export function coser(padre,nombre,dibujo,material=tela){
  const mesh=new T.Mesh(geometriaAccesorio(nombre,dibujo),material)
