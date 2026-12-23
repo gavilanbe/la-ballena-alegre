@@ -308,14 +308,9 @@ export function levante(api){
   })
  }
  obj('stem',162.34,1.998,503.22,.153,4.1,.153,'#a09676',0,0,.128)
- // La riera queda separada de la orilla por un banco de arena. El espigón arranca frente al paso occidental.
- for(let [x,z,u,v,w] of [[37,466,39,480,10.8],[39,480,39,491,10.7],[39,491,47,497,10.1],[47,497,53,504,8.48],[53,504,56,509,5.62]]){
-  strip(x,z,u,v,l=>{
-   slab(l/2,0,l+.4,w,'#4e9188',.008)
-   obj('round',0,-.015,0,w,.046,w,'#4e9188')
-   for(let i=0;i<8;i++)slab(rand()*l,w*(rand()-.5)*.81,.26+rand()*1.23,.047,'#8dc1a9',.011)
-  })
- }
+ // Aquí hubo una riera que el vuelo de 2005 desmiente. Los sorteos se gastan
+ // igual para que el resto de Levante no se mueva.
+ for(let i=0;i<5*8*3;i++)rand()
  // Alineación de las escolleras en planta. Las alturas y los últimos metros son una aproximación.
  area('Escollera · piedra y algas')
  for(let j=0;j<46;j++){

@@ -7,7 +7,7 @@ const sorteo=s=>(a=0,b=1)=>a+(b-a)*((s=Math.imul(s,1664525)+1013904223>>>0)/4294
 // ——— Dónde hay pinaza y cuánta ———
 // Un mapa de medio metro para todo el camping. Lo leen el dibujo del suelo y
 // los pies de Anahí, así que la alfombra que se ve es la que se arrastra.
-export const PASO=.5,ANCHO=1280,ALTO=720,Z0=120,GRUESO=.1
+export const PASO=.5,ANCHO=1280,ALTO=900,Z0=0,GRUESO=.1
 let mapa
 function trazar(){
  const n=ANCHO*ALTO,copas=new Float32Array(n),pisado=new Uint8Array(n),calle=new Float32Array(n).fill(9)
@@ -156,6 +156,7 @@ vec4 leerPinaza(vec2 p,float mancha){
 export const campoGLSL=`
 uniform sampler2D manto,campo;uniform vec3 centroCampo;
 float espesor(vec2 p){
+ if(p.y<.5||p.x<.5)return 0.;
  float base=texture2D(manto,vec2(p.x,p.y-${Z0.toFixed(1)})/vec2(${(ANCHO*PASO).toFixed(1)},${(ALTO*PASO).toFixed(1)})).r*${GRUESO.toFixed(2)};
  float cerca=(1.-smoothstep(6.3,7.8,distance(p,centroCampo.xy)))*centroCampo.z;
  return cerca>0.?mix(base,texture2D(campo,p*.05).r,cerca):base;

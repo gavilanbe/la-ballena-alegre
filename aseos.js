@@ -534,7 +534,7 @@ export function crearAseos(scene) {
     for(const s of [-1,1]){
       const L=w/2+.62
       const roof=(x,h,z,l,q,t,c,mat=0)=>b(x*s,ridge-x*k+h,z,l/cos(ang),q,t,c,mat,0,0,-s*ang)
-      const z0=-d/2-.22,z1=d/2+.22,hoja=(a,q,claro=0,y=.03)=>s>0?plancha(a,q,techo(a)+y,techo(q)+y,z0,z1,claro?'#f6f3e2':'#e9e4d2',claro):plancha(-q,-a,techo(q)+y,techo(a)+y,z0,z1,claro?'#f6f3e2':'#e9e4d2',claro)
+      const z0=-d/2-.22,z1=d/2+.22,hoja=(a,q,claro=0,y=.03)=>s>0?plancha(a,q,techo(a)+y,techo(q)+y,z0,z1,claro?'#eceadb':'#b3aea2',claro):plancha(-q,-a,techo(q)+y,techo(a)+y,z0,z1,claro?'#eceadb':'#b3aea2',claro)
       hoja(0,S.xs-S.ws);hoja(S.xs-S.ws-.05,S.xs+S.ws+.05,1,.042);hoja(S.xs+S.ws,L)
       // Correas a lo largo y cuchillos cada dos metros. En la cumbrera van dobles.
       const N=Math.round(L/1.06)

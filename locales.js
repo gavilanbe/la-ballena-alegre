@@ -30,7 +30,7 @@ export function construirLocales(k){
   return roof
  }
  function recreativas(){
-  const w=12.9,d=7.86;floor(0,0,w,d,0xc98a58,1.52);const roof=cascara(w,d,0xb3a99a);enTecho(roof,()=>lamas(w,d,3.519,0xe9c288))
+  const w=12.9,d=7.86;floor(0,0,w,d,0x7c2f2c,1.52);const roof=cascara(w,d,0xb3a99a);enTecho(roof,()=>lamas(w,d,3.519,0xe9c288))
   pared(botella,0,-d/2+.093,w-.16,2.44);pared(botella,-w/2+.083,0,d-.1,1.5,-PI/2);pared(botella,w/2-.083,0,d-.1,1.5,PI/2)
   for(const s of [-1,1]){quad(k.tile,s*(w/2-.083),2.05,0,d-.1,.95,s*PI/2,0,0,(d-.1)/.76,1.25);box(s*(w/2-.10),1.585,0,.04,.05,d-.1,blanco);windowRow(s*3.86,3.93,5.18,4,0,.61)}
   box(0,2.50,-d/2+.13,w-.2,.05,.06,blanco)

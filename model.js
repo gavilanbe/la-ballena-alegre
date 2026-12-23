@@ -26,6 +26,8 @@ export const crasas=[],pinas=[],altos=[],buildings=[],cabins=[],vans=[],forest=[
 const pi=Math.PI,sin=Math.sin,cos=Math.cos,atan=Math.atan2
 import {cochesLavado} from './lavacoches.js'
 import {pinosPatio} from './patio.js'
+import {ensanche,relleno} from './pinar2005.js'
+import {rodear} from './alrededores.js'
 let seed=418
 function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const rr=(a,b)=>a+(b-a)*rand(),pick=a=>a[Math.floor(rand()*a.length)]
@@ -72,7 +74,6 @@ poly([[22,156],[212,146],[335,120],[402,119],[430,150],[533,149],[560,126],[601,
 poly([[322,117],[409,8],[495,-36],[535,108],[432,141]],'#c8ba8e',-.023)
 poly([[43,310],[96,312],[124,348],[124,368],[39,370]],'#c6b883',-.019)
 poly([[335,406],[523,405],[545,423],[602,426],[606,450],[352,450]],'#ceb98c',-.018)
-line([[-30,164],[1,158],[10,223],[9,259],[4,288],[2,365],[14,424],[37,466]],11,'#4e9188',.008)
 area('Mediterráneo')
 for(let [k,d,col] of [[0,2,'#fffae3'],[2,6,'#a4e0ce'],[6,15,'#74ccbe'],[15,32,'#55babe'],[32,68,'#36a7b5'],[68,118,'#2b98ab'],[118,544,'#218899']]){
  let edge=i=>[[-65,532],...shoreline,[700,530]].map(([x,z])=>[x,z+i])
@@ -83,59 +84,14 @@ for(let i=0;i<580;i++){
  if(z>547||x<55||x>530)slab(x,z,rr(1,10),rr(.09,.55),z<563?'#e4f6df':pick(['#7acaca','#90d2cd','#53b5c3']),-.028,rr(-.04,.04))
 }
 area('Autovía y explanada')
-const hwy=[[-70,166],[3,147],[89,125],[158,105],[208,87],[270,61],[324,34],[393,-9],[459,-55],[542,-118]]
-line(hwy,23,'#e1d6b3',-.003);line(hwy,19,'#7f8784',.011);line(hwy,1.3,'#e0d7b4',.02)
-for(let i=1;i<hwy.length;i++){let [x,z]=hwy[i-1],[x2,z2]=hwy[i],L=Math.hypot(x2-x,z2-z)
- frame(x,z,atan(z2-z,x2-x),()=>{for(let v of [-1,1]){slab(L/2,8.7*v,L,.17,cream,.028);for(let q=3;q<L;q+=10)slab(q,4.7*v,4,.2,cream,.029)}})}
-poly([[218,147],[229,108],[260,88],[313,58],[349,80],[349,114],[329,129],[271,142]],'#938f8c',.037)
 poly([[211,150],[245,147],[245,184],[269,190],[272,230],[218,231],[219,215],[210,211]],'#d6c6a9',.026)
 poly([[206,377],[287,364],[292,394],[339,399],[353,417],[348,444],[215,445]],'#e4cb9c',.024)
 area('Contexto exterior · karting y campos')
-// Bordes del arcén y manchas bajas entre la calzada y las superficies
-// cultivadas. Ningún nuevo volumen edificado en la línea del horizonte.
-for(let i=1;i<hwy.length;i++){
- const [x,z]=hwy[i-1],[u,v]=hwy[i],L=Math.hypot(u-x,v-z)
- frame(x,z,atan(v-z,u-x),()=>{
-  for(const s of [-1,1]){
-   slab(L*.5,9.875*s,L,.626,'#b9b8a3',.005)
-   slab(L*.5,8.35*s,L,.137,'#a4a595',.017)
-   slab(L*.5,1.082*s,L,.18,'#d3d0b1',.016)
-   for(let k=5;k<L-2;k+=8.7){
-    const y=.79+.08*sin(k*2.55)
-    post(k,10.43*s,-.013,y,.086,'#d6d3bf')
-    box(k,y-.132,10.43*s,.096,.109,.099,'#666e68')
-    box(k+.053*s,y-.119,10.43*s,.014,.039,.061,'#e4a95c')
-   }
-  }
-  if(i<2||i>7)return
-  for(let j=2;j<L;j+=2.21){
-   const z1=-14.212-1.42*sin(j*.64)
-   const d=1.2+.22*sin(j*i)
-   obj('leaf',j,d*.421,z1,3.414,d,2.826,j%2?'#92996f':'#a9a578',j)
-   if(j%8.5<2.1){
-    const h=3.842+2.557*cos(3*j)
-    post(j,z1-1,-.101,h,.21,'#8e8067')
-    obj('leaf',j,h+.651,z1-1,4.3,3.6,4.07,'#778769',j)
-    obj('leaf',j+1.93,h+.14,z1-.53,3.56,2.433,3.21,'#899875',j*.835)
-   }
-  }
- })
-}
-
 poly([[-64,-119],[532,-119],[378,-12],[274,46],[133,102],[-64,144]],'#9aa86e',-.063)
 for(let i=0;i<6;i++)frame(-36+27*i,-27,.33,()=>{
  for(let j=0;j<7;j++)slab(j*3.48,0,3.12,154-j*2,'#acac6a',-.051)
 })
 poly([[105,-114],[133,22],[214,66],[290,36],[337,7],[385,-33],[281,-117]],'#c5bd89',-.047)
-poly([[165,-105],[140,-75],[162,-16],[223,-9],[250,-50]],'#8ea166',-.036)
-function circuit(p,width){
- let path=new T.CatmullRomCurve3(p.map(([x,z])=>new T.Vector3(x,0,z)),true).getPoints(104).map(v=>[v.x,v.z])
- line(path,width+1.6,'#e5d6b1',-.025,false);line(path,width,'#898d82',-.012,false)
-}
-circuit([[158,-80],[179,-87],[211,-61],[222,-38],[210,-17],[186,-17],[175,-39],[186,-52],[198,-36],[208,-43],[192,-64],[166,-63]],6)
-circuit([[224,22],[231,7],[269,-13],[282,-10],[283,3],[258,21],[239,30]],6)
-for(let i=0;i<3;i++){slab(284+31*i,-78+i*10,28,63,'#aa6549',-.019,.35)}
-line([[255,-51],[240,-12],[223,4]],7,'#e5d4a9',.001)
 const asphalt='#908f8e',grit='#e6d2ab',pave='#d6ac97',unknown='#c1b292'
 export const firme=[]
 const seg=[]
@@ -288,9 +244,9 @@ area('Campo del sector norte')
  reserve(x,z,w+2,d+2,a)
  frame(x,z,a,()=>{
  const b=37
- slab(0,0,w,d,'#7da175',.07)
- line([[-b/2,-30],[b/2,-30],[b/2,30],[-b/2,30],[-b/2,-30]],.14,chalk,.09)
- slab(0,0,b,.19,cream,.09);let hoop=Array.from({length:33},(_,i)=>[cos(i*pi/16)*6,sin(i*pi/16)*6]);line(hoop,.16,cream,.095)
+ slab(0,0,w,d,'#a3b092',.088)
+ line([[-b/2,-30],[b/2,-30],[b/2,30],[-b/2,30],[-b/2,-30]],.14,chalk,.096)
+ slab(0,0,b,.19,cream,.096);let hoop=Array.from({length:33},(_,i)=>[cos(i*pi/16)*6,sin(i*pi/16)*6]);line(hoop,.16,cream,.097)
  for(let s of [-1,1]){for(let v of [-1,1])box(3.2*v,1.2,30*s,.14,2.4,.14,chalk);box(0,2.4,30*s,6.54,.12,.14,chalk);line([[-10,30*s],[-10,20*s],[10,20*s],[10,30*s]],.16,cream,.098)}
  })
 }
@@ -418,7 +374,7 @@ reserve(172.6,421.4,6.1,7)
 area('Plaza pavimentada de animación')
 reserve(221.6,388,22.9,39.5);reserve(244,397,32,14)
 poly([[217.2,370.6],[230,369.3],[230,386.2],[238,389],[239.8,401],[226,408],[218.9,400]],'#dbc1ac',.105)
-for(let j=0;j<12;j++)for(let k=0;k<31;k++)slab(218.1+j,371.6+k,.973,.973,[pave,'#e1b5a4','#e7c1af','#dfb8a6'][(j*19+k*7+j*k)%4],.113)
+for(let j=0;j<12;j++)for(let k=0;k<31;k++)slab(218.1+j,371.6+k,.973,.973,(k>19&&j>4&&j<10?[pave,'#e1b5a4','#e7c1af','#dfb8a6']:['#e4d6ba','#dfd0b2','#e8dcc3','#dccdb0'])[(j*19+k*7+j*k)%4],.113)
 area('Escenario y bastidor')
 buildings.push([221.4,405.44,9,5.3,1.025])
 frame(221.4,405.44,1.025,()=>{
@@ -683,10 +639,12 @@ function pine(x,z,s=1){
  // Dejan sitio a Jonás y al billar. Se mueven aquí para no alterar el sorteo.
  if(x===175.18&&z===177.64)[x,z]=[180.7,175.3]
  else if(x>196.5&&x<211&&z>168.6&&z<181)z=167.4
- const H=h*(ancha?.948:fina?1.049:1),W=w*(ancha?1.084:fina?.769:1)
+ const H=h*(ancha?.948:fina?1.049:1)
+ // La anchura de la copa, medida sobre el vuelo de 2005 (trazado/pinar.mjs).
+ const real=ensanche[x.toFixed(1)+','+z.toFixed(1)]||1,W=w*(ancha?1.084:fina?.769:1)*real
  const l=lean*(fam===2?1.65:fina?.62:1),Y=abierta?.405:fina?.64:.52
  pinos.push([x,z,a,H,W,s,l,c,fam])
- forest.push([+x.toFixed(1),+z.toFixed(1),+(w/2).toFixed(2)])
+ forest.push([+x.toFixed(1),+z.toFixed(1),+(w*real/2).toFixed(2)])
  altos.push(H*(fina?.72:.754))
  const C=pick(['#4f7a3c','#58803a','#4c7a45','#527c3f','#5f8238'])
  gastar(10)
@@ -1090,3 +1048,14 @@ for(let [x,z,h,tono] of [[241.87,263.46,1.642,'#ed7971'],[242.21,264.15,1.661,'#
   adelfa(x+.159*cos(t),h+.079*sin(t*4.5),z+.235*sin(t),tono,i%3!==0)
  }
 }
+
+// Los pinos que faltaban para cerrar el techo del pinar, sacados del vuelo del
+// 3 de julio de 2005. Van al final: no gastan sorteo ni mueven lo demás.
+export {clear as hueco}
+area('Pinar · copas del vuelo')
+for(const [x,z,r,h,t] of relleno){
+ const a=(x*7.3+z*3.1)%(2*pi),q=(k,n)=>Math.floor((.5+.49999*sin(x*k+z*5.1))*n)
+ forest.push([x,z,r]);altos.push(h*.754)
+ arbol('pino'+t,x,z,a,h,r*2,bark[q(3.7,bark.length)],['#4f7a3c','#58803a','#4c7a45','#527c3f'][q(9.1,4)])
+}
+rodear({area,frame,slab,box,obj,poly,line,post,arbol,coche:registrarCoche,cars})

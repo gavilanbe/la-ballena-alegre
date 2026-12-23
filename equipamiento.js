@@ -10,10 +10,10 @@ export function equiparPistas({area,frame,obj,slab,box,sign}){
  sign(x1+.088,z1-.046,3.239,2.4,.51,'TENIS',a-PI/2,verde,cal)
  area('Tenis · dos pistas y malla perimetral')
  frame(x,z,a,()=>{
-  slab(0,0,34,32,'#b5634c',.074)
+  slab(0,0,34,32,'#a5695c',.088)
   for(const m of redes){
    // Dobles, pasillos de individuales, cuadros de saque y marcas centrales.
-   slab(m,0,11.06,23.91,'#467d68',.083)
+   slab(m,0,11.06,23.91,'#74917c',.0915)
    const raya=(u,v,w,d)=>slab(m+u,v,w,d,cal,.096)
    for(const k of [-1,1]){
     raya(0,11.885*k,11.04,.086)

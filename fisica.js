@@ -10,6 +10,7 @@ import {fuentes,enFuente,sueloFuente} from './fuente.js'
 import {cuerdaN5} from './lindes.js'
 import {callesN,esTierraN5} from './n5.js'
 import {sueloPiscina} from './piscina.js'
+import {choques} from './alrededores.js'
 import {crasas,shoreline,forest,buildings,cabins,cars,lots,poolOutline,courts} from './model.js'
 import {Vector3} from 'three'
 const {cos,sin,abs,min,max,sqrt,hypot,floor}=Math
@@ -68,6 +69,7 @@ for(const [x,z,a] of hamacasAgua)add(x,z,.745,1.98,a,.65)
 add(cuerdaN5.x,cuerdaN5.z,1.14,.043,0,1.24)
 add(256.86,250.15,1.92,.1,0,2.14)
 colisionesPistas(add)
+for(const c of choques)add(...c)
 for(let [x,z,w,d,a] of courts){
  let p=(u,v)=>[x+u*cos(a)-v*sin(a),z+u*sin(a)+v*cos(a)]
  for(let k of [-1,1]){

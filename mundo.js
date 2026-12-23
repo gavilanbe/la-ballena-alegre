@@ -175,7 +175,8 @@ export function* montarMundo(renderer,scene,camera,eco){
  vec2 tarima=mat2(.51910,-.85471,.85471,.51910)*(punto.xz-vec2(221.4,405.44));
  bool trasera=punto.y<1.25&&abs(tarima.x-1.94)<2.06&&abs(tarima.y-3.57)<.94;
  if(punto.y<.19&&!trasera){
-  vec3 mapa=texture2D(under,punto.xz/640.).rgb;
+  // Fuera del plano no hay sombra pintada: antes se estiraba la del borde.
+  vec3 mapa=punto.x>1.&&punto.x<639.&&punto.z>1.&&punto.z<639.?texture2D(under,punto.xz/640.).rgb:vec3(1.);
   float occlusion=mapa.r;
   float orilla=clamp(mapa.g/max(.006,mapa.r),0.,1.);
   lum*=.12+.88*occlusion;

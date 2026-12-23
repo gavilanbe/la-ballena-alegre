@@ -9,6 +9,7 @@ import {setosEnPlano,contiene} from './lindes.js'
 import {cercado} from './perimetro.js'
 import {pintarPicto} from './pictos.js'
 import {pictoSitio} from './sitios.js'
+import {autovia,caminoNorte,caminoOeste} from './alrededores.js'
 import {forest,vans,cars,buildings,grounds,shoreline,poolOutline,cabins,lots,roads,places,curving,courts} from './model.js'
 import {clamp} from './fisica.js'
 function ap(id,title,x,z,eye,target,pics,info){
@@ -60,7 +61,9 @@ rect([320,300,3200,2400],tinte.tierra)
 poly([[-1200,448],[1900,448],[1900,1400],[-1200,1400]],tinte.arena)
 for(const [n,color] of [[-2,'#fffbe9'],[1,'#8fd0f2'],[8,'#4aa3e0'],[30,'#2470ba']])poly([[-1200,shoreline[0][1]+n],...shoreline.map(([x,z])=>[x,z+n]),[645,533+n],[1900,533+n],[1900,1400],[-1200,1400]],color)
 for(const [z,o] of [[588,.5],[599,.34],[611,.24]])ondas(z,'rgba(255,255,255,'+o+')',1.1)
-poly([[2,160],[10,230],[2,382],[48,493]],'#4aa3e0',10)
+for(const c of [caminoOeste,caminoNorte])poly(c,tinte.recinto,6.4)
+poly(autovia,'#c9cbc6',24);poly(autovia,'#fff',2)
+poly([[-19,488],[17,486],[38,492],[52,502],[60,513],[44,509],[24,496],[2,494],[-19,498]],'#4aa3e0')
 // Las manzanas son lo que queda entre calles: primero el recinto entero en
 // verde y encima cada vial con su bordillo claro.
 poly(grounds,tinte.luz)
