@@ -258,17 +258,18 @@ export function crearPersonaje() {
   });
   const figura=crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toalla,limbs,hat,flor,goggles,arnes}),{sonrojo:mejillas,mojada,pelo:peloMojado}=figura.telas.u;
   const rostroSuyo=crearRostro(head,figura.datos,figura.telas.rostro),faceSuya=crearExpresion(head,rostroSuyo),caras=new Map();
-  let face=faceSuya,porte=null,vista=0,fijo=false;
+  let face=faceSuya,porte=null,vista=0,fijo=false,rostroAhora=rostroSuyo;
+  const rostroPuesto=()=>rostroAhora;
   // El aspecto propio se rehace al cambiar de porte o de prendas.
   function aspectar(nuevo,manda=true){
     fijo=manda;porte=nuevo||null;
     const l=porte&&prendasDe(porte,{agua:trajePuesto,blusa:blusaPuesta,sombrero:pajaPuesta}),p=figura.persona(l,porte?TALLAS[porte.talla??1]:undefined);
     for(const c of caras.values())c.rostro.malla.visible=false;
     rostroSuyo.malla.visible=!porte;hat.visible=!porte&&pajaPuesta&&!trajePuesto;
-    if(!porte){face=faceSuya;return}
+    if(!porte){face=faceSuya;rostroAhora=rostroSuyo;return}
     const k=porte.mirada||0;
     if(!caras.has(k)){const rostro=crearRostro(head,figura.datos,p.t.rostro,{...l.cara,nombre:'Rasgos propios'});rostro.malla.layers.mask=rostroSuyo.malla.layers.mask;caras.set(k,{rostro,gesto:crearExpresion(head,rostro)})}
-    const c=caras.get(k);c.rostro.malla.visible=true;face=c.gesto;
+    const c=caras.get(k);c.rostro.malla.visible=true;face=c.gesto;rostroAhora=c.rostro;
   }
   const gota=build(goggles,({ball})=>{
     ball(0x74e1f7,0,0,0,.009,.014,.006);ball(0xeaffff,-.003,.005,.004,.004);
@@ -1082,6 +1083,7 @@ export function crearPersonaje() {
     const gestoY=expresion==='orgullo'?-.127:expresion==='nostalgia'?.083:expresion==='atenta'?.059:expresion==='asombro'?-.075:0;
     marcar=damp(marcar,pose==='risa'?-.066+.022*cos(t*13.9):pose==='guino'?.036:gestoY*matiz,12.7);
     const giroOjo=signed(cabezaX+.69*(cabezaX-look));
+    figura.telas.u.carne.value.fromArray(rostroPuesto().carne);
     mejillas.value=face.update(dt,{t,reloj:greetClock,bote:bounce,saludo:hello,salto:jump,ducha:shower,tiro:shoot,
       muelle:juego,tobogan:slope,choque:shock,subida:rise,bajada:dive,correr:run*active,baile:yay,vuelo:glide,
       nado:strokeMotion,frio,respirar:mar.aire,paso:brake,accion:action,trepa:climb,equilibrio:balance,quieta,foto:picture,bebe:sip,

@@ -6,6 +6,7 @@ import {telasPersona,RANURAS} from './persona-tela.js'
 import {CARA_Y} from './figura-tela.js'
 import {crearRostro} from './rostro.js'
 import {crearExpresion} from './expresion.js'
+import {molde,liso,moldeaCon} from './molde.js'
 const {sin,cos,max,min,abs,PI,hypot,atan2}=Math,lim=(v,a=0,b=1)=>max(a,min(b,v))
 const COMPLEMENTOS=['mochila','rinonera','toalla','delantal'],TAPAN=['gorra','pescador','paja']
 export const LARGO={brazo:.192,antebrazo:.145,muslo:.218,pierna:.188,tobillo:.1225,cadera:.528}
@@ -33,7 +34,7 @@ function ranuras(){
  return porVertice
 }
 export function componer(look,reparto=null){
- const zonas=zonasDe(look),clave=JSON.stringify(zonas)+(reparto?reparto.clave:'')
+ const zonas=zonasDe(look),M=molde(look.forma),mio=!liso(M),clave=JSON.stringify(zonas)+(reparto?reparto.clave:'')+(mio?M.map(v=>v.toFixed(4)).join():'')
  if(armarios.has(clave))return armarios.get(clave)
  const d=datosGente(),R=ranuras(),tapa=zonas.ropa.find(z=>TAPAN.includes(z)),partes=[]
  let nv=0
@@ -50,11 +51,14 @@ export function componer(look,reparto=null){
   }
  }
  const p=new Float32Array(nv*3),nn=new Int8Array(nv*4),da=new Float32Array(nv*3),b=new Uint8Array(nv*4),w=new Uint8Array(nv*4),fi=new Uint8Array(nv*4),ex=new Int8Array(nv*4)
- const suma=new Map()
+ const suma=new Map(),dp=[0,0,0],dn=[0,0,0]
  for(const {n,zona,g,mapa} of partes){
-  const A=g.attributes,{t,c}=R[n],pelo=n==='pelo',des=COMPLEMENTOS.includes(zona)?5:0
+  const A=g.attributes,{t,c}=R[n],pelo=n==='pelo',des=COMPLEMENTOS.includes(zona)?5:0,carnal=['cuerpo','calva'].includes(zona),cede=mio&&(carnal||['barba','bigote','perilla','gafas','gafasol'].includes(zona))
   for(const [a,v] of mapa){
    for(let e=0;e<3;e++){p[v*3+e]=A.position.array[a*3+e];nn[v*4+e]=Math.round(A.normal.array[a*3+e]*127);da[v*3+e]=A.dato.array[a*3+e]}
+   // La cara de cada cual: el sitio original se guarda para el rubor, las pecas y lo pintado.
+   if(carnal&&p[v*3+1]>.90){fi[v*4+3]=1;for(let e=0;e<3;e++)da[v*3+e]=p[v*3+e]}
+   if(cede&&p[v*3+1]>.90){const N=A.normal.array;moldeaCon(M,p[v*3],p[v*3+1]-CARA_Y,p[v*3+2],N[a*3],N[a*3+1],N[a*3+2],dp,dn);p[v*3]=dp[0];p[v*3+1]=dp[1]+CARA_Y;p[v*3+2]=dp[2];for(let e=0;e<3;e++)nn[v*4+e]=Math.round(dn[e]*127)}
    suma.clear();for(let e=0;e<4;e++){const x=A.skinWeight.array[a*4+e];if(!x)continue;let h=A.skinIndex.array[a*4+e];if(reparto)h=reparto.a[h];suma.set(h,(suma.get(h)||0)+x)}
    let k=0,tot=0;for(const [h,x] of suma){const y=Math.round(x*255);b[v*4+k]=h;w[v*4+k]=y;tot+=y;k++}w[v*4]+=255-tot
    fi[v*4]=Math.round(A.sombra.array[a]*63);fi[v*4+1]=pelo?40:n==='piel'?30:t[a];fi[v*4+2]=c[a]>6&&c[a]<9?c[a]+des:c[a]===12?14:c[a]
@@ -75,7 +79,7 @@ export function pintar(u,l){
  P[9].set(0x8a4b2c);P[10].set(l.montura??0x2b2f3e);P[11].set(0xfff6e4);par(12,l.mas?.[0]?.colores);P[14].set(l.lente??0x12222e);P[15].set(0xffffff)
  u.dibujo.value.set(l.arriba?.dibujo||0,l.abajo?.dibujo||0,l.cabeza?.dibujo||0,['vestido','tirantes','entero','camisa'].includes(l.arriba?.tipo)?1:0)
  u.pielC.value.set(l.piel);u.irisC.value.set(l.ojos??0x6a3d1e);u.peloC.value.set(l.pelo?.color??0x3a2622)
- const c=l.cara||{};u.pecas.value=l.pecas||0;u.edad.value=l.edad||0;u.rapado.value=l.pelo?.estilo&&!['calvo','melenita','ondas','melena'].includes(l.pelo.estilo)?['coleta','monyo','trenzas','monyitos'].includes(l.pelo.estilo)?2:1:0
+ const c=l.cara||{};u.molde.value=molde(l.forma);u.mella.value=c.mella||0;u.pecas.value=l.pecas||0;u.edad.value=l.edad||0;u.rapado.value=l.pelo?.estilo&&!['calvo','melenita','ondas','melena'].includes(l.pelo.estilo)?['coleta','monyo','trenzas','monyitos'].includes(l.pelo.estilo)?2:1:0
  u.ojoAlto.value=c.alto??1;u.cejaG.value=c.ceja??1;u.cejaY.value=c.cejaY??0
 }
 // ── Esqueleto: las articulaciones que ya anima cada módulo, con sus ayudas ──
@@ -132,7 +136,7 @@ export function vestirPersona(padre,j,look,medidas={}){
  function poner(l){look=l;if(ropa)ropa.usos--;ropa=componer(l,r);ropa.usos=(ropa.usos||0)+1;pintar(t.u,l);const c=cerca;cerca=null;detalle(c??true)}
  function detalle(si){
   if(si===cerca)return;cerca=si;malla.geometry=si?ropa.cerca:ropa.lejos;t.u.pintada.value=si?0:1
-  if(si&&!rostro){rostro=crearRostro(cara,datosAnahi(),t.rostro,{...look.cara,nombre:'Rasgos'});gesto=crearExpresion(cara,rostro)}
+  if(si&&!rostro){rostro=crearRostro(cara,datosAnahi(),t.rostro,{...look.cara,nombre:'Rasgos'});const g=crearExpresion(cara,rostro);gesto={reset:g.reset,update(dt,e){t.u.sonrojo.value=.8*g.update(dt,e);t.u.carne.value.fromArray(rostro.carne)}}}
   if(rostro)rostro.malla.visible=si
  }
  poner(look);padre.add(malla);malla.bind(new T.Skeleton(huesos,inversas),new T.Matrix4())

@@ -79,7 +79,7 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
  function persona(look,talla={ancho:1,grueso:1}){
   const mia=!!look
   if(mia&&!propia){
-   const t=telasPersona(telas.u.melena);t.u.mojada=telas.u.mojada;t.u.sonrojo=telas.u.sonrojo
+   const t=telasPersona(telas.u.melena);t.u.mojada=telas.u.mojada;t.u.sonrojo=telas.u.sonrojo;t.u.carne=telas.u.carne
    const esq=new T.Skeleton(huesos,inversas.map(m=>m.clone())),m=new T.SkinnedMesh(undefined,t.cuerpo)
    m.name='Personaje propio';m.bind(esq,new T.Matrix4());m.castShadow=m.receiveShadow=true;m.renderOrder=21;m.boundingSphere=new T.Sphere(new T.Vector3(0,.75,0),1.5)
    m.layers.mask=mallas.piel.layers.mask;root.add(m);propia={t,esq,malla:m}

@@ -3,7 +3,8 @@
 // calcula en reposo, como el de ella.
 import * as T from 'three'
 import {rebote} from './luz-personas.js'
-import {CARA_Y,comun,cambia,oclusion,tonoPiel,pasoCalido,mejilla,rasgosFrag,asienta} from './figura-tela.js'
+import {CARA_Y,comun,cambia,oclusion,tonoPiel,pasoCalido,mejilla,mira,rasgosFrag,asienta} from './figura-tela.js'
+import {moldeGLSL} from './molde.js'
 export const RANURAS=16
 // Rubor, pecas y nacimiento del pelo, a partir del tono de cada piel.
 const piel=tonoPiel.replace('vec3(.905,.155,.090)','(pielC*vec3(1.02,.40,.36)+vec3(.035,.004,.002))')
@@ -15,9 +16,10 @@ const piel=tonoPiel.replace('vec3(.905,.155,.090)','(pielC*vec3(1.02,.40,.36)+ve
    vec2 g=vec2(abs(C.x)-.092-.32*(-.078-C.y),0.);f+=1.2*campanada(g.x,.0022)*smoothstep(-.125,-.105,C.y)*smoothstep(-.066,-.080,C.y);diffuseColor.rgb*=1.-.20*edad*min(1.,f);}
  }
 `)
-const cab=`uniform vec3 pielC,irisC,peloC;uniform float pecas,edad;
+const cab=`uniform vec3 pielC,irisC,peloC;uniform float pecas,edad,mella;
 `
 const rasgos=rasgosFrag.replace(tonoPiel,piel)
+ .replace('/*MELLA*/','if(mella!=0.&&vDato.x>.24){float m=abs(C.x-mella*.00825);diffuseColor.rgb=mix(vec3(.16,.018,.018),diffuseColor.rgb,smoothstep(.0068,.0076,m));}')
  .replace('mix(vec3(.050,.016,.012),vec3(.40,.155,.055)','mix(irisC*.14,irisC').replace('vec3(.62,.27,.09)','(irisC*1.5+.03)')
  .replace('mix(vec3(.030,.012,.014),vec3(.105,.044,.040),h)','mix(peloC*.42,peloC*1.05,h)')
  .replace('mix(vec3(.72,.150,.105),vec3(.86,.235,.180),','mix(pielC*vec3(.80,.36,.32),pielC*vec3(.95,.52,.46),')
@@ -89,10 +91,11 @@ const vertice=`attribute vec4 ficha;attribute vec3 dato;attribute vec4 extra;var
 function vistePersona(s,u,suelto){
  Object.assign(s.uniforms,u.persona)
  if(suelto)for(const k of ['bultoA','bultoB','tronco','troncoV','saco','sacoV','conSaco'])s.uniforms[k]=suelto[k]
- s.vertexShader='uniform float sonrojo;\n'+(suelto?asienta:'')+vertice+cambia(s.vertexShader,[
+ s.vertexShader='uniform float sonrojo;uniform vec2 carne;\n'+(suelto?asienta:'')+vertice+cambia(s.vertexShader,[
   ['#include <begin_vertex>',`#include <begin_vertex>
-   vSombra=ficha.x/63.;vTipo=ficha.y;vRanura=ficha.z;vDato=dato;vLocal=position;vHebra=vec4(0.);
-   if(vTipo>29.5&&vTipo<30.5){${mejilla.replace('ALTO',CARA_Y.toFixed(3))}}`],
+   vSombra=ficha.x/63.;vTipo=ficha.y;vRanura=ficha.z;vDato=dato;vLocal=ficha.w>.5?dato:position;vHebra=vec4(0.);
+   // La barba se mueve con la quijada, como la piel.
+   if(vTipo>29.5&&vTipo<30.5||vTipo>39.5&&position.y>.9&&position.z>.04){${mejilla.replace('ALTO',CARA_Y.toFixed(3))}}`],
   ...(suelto?[['#include <skinning_vertex>',`#include <skinning_vertex>\n if(vTipo>39.5){float suelto=smoothstep(.02,-.12,position.y-${CARA_Y.toFixed(3)})*smoothstep(.05,-.03,position.z);if(suelto>0.)transformed=mix(transformed,asienta(transformed),suelto);}`]]:[]),
   ['#include <skinnormal_vertex>','#include <skinnormal_vertex>\n vec3 hb=extra.xyz;\n#ifdef USE_SKINNING\n hb=(skinMatrix*vec4(hb,0.)).xyz;\n#endif\n vHebra=vec4(normalMatrix*hb,extra.w);']])
   .replace('vHebra=vec4(0.);','')
@@ -130,8 +133,8 @@ function vistePersona(s,u,suelto){
 }
 function visteRostro(s,u){
  Object.assign(s.uniforms,u.persona)
- s.vertexShader='uniform float sonrojo;attribute float sombra;attribute vec3 dato;attribute float tipo;varying float vSombra,vTipo;varying vec3 vDato,vLocal;\n'+cambia(s.vertexShader,[['#include <begin_vertex>',`#include <begin_vertex>\n vSombra=sombra;vDato=dato;vTipo=tipo;${mejilla.replace('ALTO','0.')}vLocal=position+vec3(0.,${CARA_Y.toFixed(3)},0.);`]])
- s.fragmentShader=cab+'uniform float sonrojo,mojada;\n'+cambia(s.fragmentShader,[
+ s.vertexShader=moldeGLSL+'uniform float sonrojo;uniform vec2 carne;varying vec3 vVista;attribute float sombra;attribute vec3 dato;attribute float tipo;varying float vSombra,vTipo;varying vec3 vDato,vLocal;\n'+cambia(s.vertexShader,[['#include <beginnormal_vertex>','vec3 objectNormal=moldeaN(position,normal);'],['#include <begin_vertex>',`vec3 transformed=moldea(position);\n vSombra=sombra;vDato=dato;vTipo=tipo;${mejilla.replace('ALTO','0.')}vLocal=position+vec3(0.,${CARA_Y.toFixed(3)},0.);${mira}`]])
+ s.fragmentShader=cab+'uniform float sonrojo,mojada;varying vec3 vVista;\n'+cambia(s.fragmentShader,[
   ['void main() {',comun+'void main() {'],
   ['#include <color_fragment>','diffuseColor.rgb=pielC;float piel=1.,propio=0.;vec3 destello=vec3(0.);'+rasgos],
   ['#include <roughnessmap_fragment>','float roughnessFactor=mix(rug,.32,mojada*.75*piel);'],
@@ -142,7 +145,7 @@ function visteRostro(s,u){
 }
 const color=h=>new T.Color(h)
 export function telasPersona(suelto=null){
- const v=x=>({value:x}),persona={pielC:v(color(0xf3a67a)),irisC:v(color(0x6b4a2c)),peloC:v(color(0x3a2a26)),pecas:v(0),edad:v(0),sonrojo:v(0),mojada:v(0),pintada:v(0),rapado:v(0),ojoAlto:v(1),cejaG:v(1),cejaY:v(0),
+ const v=x=>({value:x}),persona={pielC:v(color(0xf3a67a)),irisC:v(color(0x6b4a2c)),peloC:v(color(0x3a2a26)),pecas:v(0),edad:v(0),mella:v(0),sonrojo:v(0),carne:v(new T.Vector2()),molde:v(new Array(16).fill(0)),mojada:v(0),pintada:v(0),rapado:v(0),ojoAlto:v(1),cejaG:v(1),cejaY:v(0),
   paleta:v(Array.from({length:RANURAS},()=>color(0xffffff))),dibujo:v(new T.Vector4())},u={persona}
  const cuerpo=new T.MeshStandardMaterial({roughness:.9,side:T.DoubleSide,name:'Persona'}),rostro=new T.MeshStandardMaterial({roughness:.9,side:T.DoubleSide,name:'Rasgos'})
  cuerpo.onBeforeCompile=s=>vistePersona(s,u,suelto);cuerpo.customProgramCacheKey=()=>'persona-'+(suelto?'sim':'')

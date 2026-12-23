@@ -199,17 +199,23 @@ export const pasoCalido=`
  #endif
 `
 export const mejilla=`
- vec3 H=position-vec3(0.,ALTO,0.);
+ vec3 H=transformed-vec3(0.,ALTO,0.);
  {vec2 u=(vec2(abs(H.x),H.y)-vec2(.145,-.073))/vec2(.079,.042);
   float g=(1.-smoothstep(0.,1.,dot(u,u)))*smoothstep(.125,.176,H.z)*step(-.4,H.y)*sonrojo;transformed.y+=.0060*g;transformed.z+=.0040*g;}
+ // carne: x baja la quijada al abrir la boca; y hincha los carrillos.
+ if(carne.x+carne.y>.001&&H.y>-.34){vec3 q=(H-vec3(0.,-.204,.112))/vec3(.122,.074,.120);float w=exp(-dot(q,q))*carne.x;transformed.y-=.0175*w;transformed.z-=.0040*w;
+  q=(vec3(abs(H.x),H.yz)-vec3(.112,-.112,.142))/vec3(.064,.054,.080);w=exp(-dot(q,q))*carne.y;transformed+=vec3(sign(H.x)*.0150,.0010,.0110)*w;}
 `
+// Hacia dónde queda la cámara, en los ejes de la cara.
+export const mira='vVista=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz-transformed;'
 // ── Rasgos: 1 ojo · 2 pestaña · 3 ceja · 4 labio · 5 boca · 6 diente · 7 lengua · 8 borde del párpado
 export const rasgosFrag=`
 ${tonoPiel} float t=floor(vTipo+.5);
  if(t>.5){
   piel=0.;
   if(t<1.5){
-   vec2 p=vDato.xy;float v=vDato.z,r=length(p),R=.0345,w=max(fwidth(r),.0003);
+   // El iris queda hundido tras la córnea: al mirar de lado se corre un poco, como en un ojo de verdad.
+   vec2 q0=vDato.xy,p=q0-clamp(vVista.xy/max(vVista.z,.30*length(vVista)),-1.1,1.1)*.0052;float v=vDato.z,r=length(p),R=.0345,w=max(fwidth(r),.0003);
    vec3 blanco=mix(vec3(.94,.90,.85),vec3(.92,.74,.66),.55*smoothstep(.040,.060,abs(C.x-sign(C.x)*.104)));
    float a=atan(p.y,p.x),f=ruido(vec2(a*7.,r*190.))*.6+ruido(vec2(a*15.,r*90.))*.4;
    // Más oscuro arriba y con el ámbar encendido abajo, como si la luz lo cruzara.
@@ -223,8 +229,8 @@ ${tonoPiel} float t=floor(vTipo+.5);
    col*=mix(vec3(1.),vec3(.50,.40,.42),smoothstep(.56,1.,v)*.92);
    diffuseColor.rgb=col;rug=.16;propio=.46;
    float fig=clamp((vTipo-1.)/.4,0.,1.);
-   vec2 b=p-vec2(-.0112,.0118);float g1=1.-smoothstep(.0078,.0078+w*1.6,length(b*vec2(1.,.90)));
-   vec2 c=p-vec2(.0118,-.0118);float g2=1.-smoothstep(.0036,.0036+w*1.6,length(c));
+   vec2 b=q0-vec2(-.0112,.0118);float g1=1.-smoothstep(.0078,.0078+w*1.6,length(b*vec2(1.,.90)));
+   vec2 c=q0-vec2(.0118,-.0118);float g2=1.-smoothstep(.0036,.0036+w*1.6,length(c));
    destello=vec3(1.,.985,.95)*(g1*.95+g2*.55)*fig;
   }else if(t<2.5){diffuseColor.rgb=vec3(.013,.006,.009);rug=.7;propio=.72;}
   else if(t<3.5){
@@ -233,12 +239,12 @@ ${tonoPiel} float t=floor(vTipo+.5);
   }else if(t<4.5){
    // vDato.x: 0 en la piel, 1 en el centro del labio; vDato.y: abajo o arriba.
    float k=smoothstep(.12,.72,vDato.x);vec3 l=mix(vec3(.72,.150,.105),vec3(.86,.235,.180),.5+.5*sin(vDato.y));
-   diffuseColor.rgb=mix(diffuseColor.rgb,l,k*.70);diffuseColor.rgb*=1.-.05*k*sin(C.x*1500.);rug=mix(.70,.34,k);piel=1.;
+   diffuseColor.rgb=mix(diffuseColor.rgb,l,k*.66);diffuseColor.rgb*=1.-.035*k*sin(C.x*1500.)*(1.-smoothstep(.0004,.0012,fwidth(C.x)));diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.44,.44),smoothstep(.70,1.,vDato.z)*.85);rug=mix(.70,.30,k);piel=1.;
   }else if(t<5.5){float h=clamp(vDato.x,0.,1.);diffuseColor.rgb=mix(vec3(.090,.010,.012),vec3(.34,.050,.040),h);rug=.55;propio=.20;}
   else if(t<6.5){
-   float g=abs(fract(C.x/.0165+.5)-.5)*.0165;diffuseColor.rgb=vec3(.96,.90,.80)*(1.-.26*campanada(g,.0010));diffuseColor.rgb*=mix(.62,1.,smoothstep(0.,.55,vDato.x));rug=.22;propio=.26;
+   float g=abs(fract(C.x/.0165+.5)-.5)*.0165;diffuseColor.rgb=vec3(.96,.90,.80)*(1.-.26*campanada(g,.0010));diffuseColor.rgb*=mix(.62,1.,smoothstep(0.,.55,vDato.x));rug=.22;propio=.26;/*MELLA*/
   }else if(t<7.5){diffuseColor.rgb=mix(vec3(.62,.115,.100),vec3(.92,.300,.240),vDato.x);diffuseColor.rgb*=1.-.22*campanada(C.x,.0032);rug=.36;propio=.16;}
-  else {diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.105,.080),vDato.x);rug=.45;}
+  else {vec3 base=diffuseColor.rgb;diffuseColor.rgb=mix(mix(base,vec3(.80,.300,.235),.38),base*vec3(.40,.25,.24),vDato.x);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.185,.150),.65*vDato.y);rug=.32;}
  }else if(vDato.z>.001){
   // Pliegue del párpado y hoyuelos.
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.13,.075),vDato.z);
@@ -252,9 +258,9 @@ const nacimiento=`
   float sube=smoothstep(-.026,.010,c.y-linea+(h-.5)*.026);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.017,.0085,.0095),sube*sube*(.55+.45*h));}}
 `
 function vistePiel(s,u,rostro){
- s.uniforms.sonrojo=u.sonrojo;s.uniforms.mojada=u.mojada
- s.vertexShader='uniform float sonrojo;\n'+vCab+cambia(s.vertexShader,[['#include <begin_vertex>',vCuerpo+mejilla.replace('ALTO',rostro?'0.':CARA_Y.toFixed(3))+(rostro?`vLocal=position+vec3(0.,${CARA_Y.toFixed(3)},0.);`:'')]])
- s.fragmentShader='uniform float sonrojo,mojada;\n'+cambia(s.fragmentShader,[
+ s.uniforms.sonrojo=u.sonrojo;s.uniforms.mojada=u.mojada;s.uniforms.carne=u.carne
+ s.vertexShader='uniform float sonrojo;uniform vec2 carne;\n'+(rostro?'varying vec3 vVista;\n':'')+vCab+cambia(s.vertexShader,[['#include <begin_vertex>',vCuerpo+mejilla.replace('ALTO',rostro?'0.':CARA_Y.toFixed(3))+(rostro?`vLocal=position+vec3(0.,${CARA_Y.toFixed(3)},0.);${mira}`:'')]])
+ s.fragmentShader='uniform float sonrojo,mojada;\n'+(rostro?'varying vec3 vVista;\n':'')+cambia(s.fragmentShader,[
   ['void main() {',comun+'void main() {'],
   ['#include <color_fragment>','#include <color_fragment>\n float piel=1.,propio=0.;vec3 destello=vec3(0.);'+(rostro?rasgosFrag:tonoPiel+nacimiento+' if(vTipo>6.5){piel=0.;diffuseColor.rgb=vec3(1.,.50,.045);rug=.24;propio=.35;}')],
   ['#include <roughnessmap_fragment>','float roughnessFactor=mix(rug,.30,mojada*.75*piel);'],
@@ -333,7 +339,7 @@ function visteCristal(s){
 }
 const hecho=(m,clave,f)=>{m.onBeforeCompile=f;m.customProgramCacheKey=()=>'anahi-'+clave;return m}
 export function telasAnahi(){
- const u={sonrojo:{value:0},mojada:{value:0},pelo:{value:0}},matriz=()=>({value:new T.Matrix4()}),siete=()=>({value:Array.from({length:7},()=>new T.Vector4())})
+ const u={sonrojo:{value:0},carne:{value:new T.Vector2()},mojada:{value:0},pelo:{value:0}},matriz=()=>({value:new T.Matrix4()}),siete=()=>({value:Array.from({length:7},()=>new T.Vector4())})
  // Los bultos que el pelo ha de rodear los escribe peinado.js en cada cuadro.
  u.melena={tinte:{value:new T.Color(0x3a2622)},conTinte:{value:0},mojada:u.pelo,bultoA:siete(),bultoB:siete(),tronco:matriz(),troncoV:matriz(),saco:matriz(),sacoV:matriz(),conSaco:{value:0}}
  const base={vertexColors:true,roughness:.9}
