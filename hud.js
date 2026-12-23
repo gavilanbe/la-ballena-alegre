@@ -96,5 +96,5 @@ export function contar(partes,prefs,asomar){
 const tecla=s=>`<kbd>${s}</kbd>`
 export function ayudaTeclas(montada,familiar){
  const [w,a,s,d]=['KeyW','KeyA','KeyS','KeyD'].map(familiar)
- $('helpkeys').innerHTML=montada?`<div class="fila">${tecla(w)}${picto('bici')}</div><div class="fila">${tecla(familiar('Space'))}<b>Frenar</b></div>`:`<div class="cruz">${[w,a,s,d].map(tecla).join('')}</div>${picto('caminar')}`
+ $('helpkeys').innerHTML=montada?`<div class="cruz">${[w,a,s,d].map(tecla).join('')}</div>${picto('bici')}<div class="fila">${tecla(familiar('Space'))}<b>Saltar</b></div><div class="fila">${tecla(familiar('KeyX'))}<b>Derrapar</b></div>`:`<div class="cruz">${[w,a,s,d].map(tecla).join('')}</div>${picto('caminar')}`
 }

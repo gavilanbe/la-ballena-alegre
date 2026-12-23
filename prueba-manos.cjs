@@ -116,7 +116,7 @@ require('./banco-prueba.cjs')(async({start,ev,key,click,assert})=>{
  await ev(()=>{pruebaContacto.sim(9);pruebaContacto.registro.length=0;test.alternarBici();pruebaContacto.sim(55)})
  await key('h')
  const fin=await ev(()=>{
-  pruebaContacto.sim(3);test.alternarBici();pruebaContacto.sim(42)
+  pruebaContacto.sim(3);test.alternarBici();pruebaContacto.sim(60)
   const h=test.player
   return [pruebaContacto.registro.length,!test.pedalea,h.limbs.every(l=>l.palma.geometry===l.punos.libre),...['Grabadora de Anahí','Cámara de Anahí','Pulgar del timbre'].map(n=>!h.root.getObjectByName(n).visible)]
  })

@@ -5,6 +5,7 @@ import {sobreAcera} from './almacenes.js'
 import {sueloAcampada,cierresParcelas} from './acampada.js'
 import {sueloDeporte,colisionesPistas} from './pistas.js'
 import {cota} from './relieve.js'
+import {alzaRampa} from './rampas.js'
 import {vallasPlaya} from './perimetro.js'
 import {fuentes,enFuente,sueloFuente} from './fuente.js'
 import {cuerdaN5} from './lindes.js'
@@ -177,7 +178,7 @@ import {sueloInterior} from './entradas.js'
 import {montar,sueloEscenario} from './escenario.js'
 import {sueloParques} from './parques.js'
 montar(add)
-export function floorAt(x,z){return sueloFuente(x,z)??cota(x,z)+nivelLocal(x,z)}
+export function floorAt(x,z){return sueloFuente(x,z)??cota(x,z)+nivelLocal(x,z)+alzaRampa(x,z)}
 export function nivelLocal(x,z){
  const deporte=sueloDeporte(x,z);if(deporte!=null)return deporte
  const piso=sueloAcampada(x,z);if(piso!=null)return piso

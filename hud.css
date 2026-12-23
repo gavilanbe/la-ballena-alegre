@@ -98,6 +98,11 @@ kbd{display:inline-grid;place-items:center;min-width:1.62em;height:1.62em;paddin
 #timbre,#montar,#pierna{position:relative;width:60px;height:60px;padding:6px}
 #pierna{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #pierna[aria-pressed=true]{--chapa:var(--azul);color:#fff}
+.ciclista #pierna,.ciclista #pierna:hover{border:0;padding:0;background:none;box-shadow:none;color:#fff;filter:drop-shadow(0 3px 0 #8c1f18) drop-shadow(0 5px 6px #0a1a2b40);transition:translate .08s,filter .08s}
+.ciclista #pierna:before,.ciclista #pierna:after{content:'';position:absolute;inset:0;z-index:-1;background:var(--rojo);clip-path:polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%)}
+.ciclista #pierna:before{z-index:-2;inset:-4px;background:#fff}
+.ciclista #pierna b{font:900 19px/1 Rotulo,Arial,sans-serif;letter-spacing:.01em}
+.ciclista #pierna[aria-pressed=true]{translate:0 3px;filter:drop-shadow(0 1px 0 #8c1f18)}
 #timbre kbd,#montar kbd,#pierna kbd,#top kbd{position:absolute;right:-6px;bottom:-8px;z-index:1;font-size:11.5px;box-shadow:0 0 0 2px #fdfcf5}
 .tocaN5 #timbre{--chapa:var(--azul);color:#fff;animation:llama 1s ease-in-out infinite}
 @keyframes llama{40%{scale:1.09;rotate:-4deg}60%{scale:1.09;rotate:4deg}}
@@ -179,9 +184,6 @@ body:not(.playing) #top,body.shooting #top{display:none}
 #pad .picto{width:62%;opacity:.82}
 .mobile #jump{position:absolute;right:var(--orilla);bottom:calc(var(--suelo) + 8px);width:78px;height:78px;padding:9px;border-radius:50%;--chapa:#fdfcf5;color:var(--negro);background:var(--chapa) padding-box;border:6px solid var(--amarillo);box-shadow:var(--relieve),0 4px 0 var(--canto),var(--alza);touch-action:none}
 .mobile #jump:active{translate:0 3px;box-shadow:var(--relieve),0 1px 0 var(--canto)}
-.mobile.ciclista #jump{border:0;border-radius:0;padding:0;background:var(--rojo);color:#fff;box-shadow:none;clip-path:polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%)}
-.mobile.ciclista #jump:before{content:'';position:absolute;inset:4px;background:linear-gradient(#fff,#fff) content-box,#fff;clip-path:polygon(evenodd,29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%,29.3% 0,30.4% 3.4%,3.4% 30.4%,3.4% 69.6%,30.4% 96.6%,69.6% 96.6%,96.6% 69.6%,96.6% 30.4%,69.6% 3.4%,30.4% 3.4%)}
-#jump b{font:900 23px/1 Rotulo,Arial,sans-serif;letter-spacing:.01em}
 .mobile .corner{width:138px;left:var(--orilla)}
 .mobile #location{width:max-content;min-width:100%;max-width:236px;height:32px;gap:7px;padding-left:9px;font-size:min(15px,calc(290px/var(--letras,12)))}
 .mobile #contador{left:0;gap:9px;padding:6px 10px 0 8px;font-size:15px}
@@ -193,7 +195,13 @@ body:not(.playing) #top,body.shooting #top{display:none}
 .mobile #acciones{left:auto;right:var(--orilla);bottom:calc(var(--suelo) + 102px);transform:none;align-items:flex-end}
 .mobile #ciclos{right:calc(var(--orilla) + 88px);bottom:calc(var(--suelo) + 8px);gap:7px}
 .mobile #timbre,.mobile #montar,.mobile #pierna{width:56px;height:56px;padding:5px}
-.mobile.enMarcha #montar{display:none}
+/* En bici, los cuatro mandos del pulgar: timbre y bajarse arriba, STOP y saltar abajo */
+.mobile.ciclista #ciclos{display:grid;grid-template:56px 78px/64px 78px;gap:8px;right:var(--orilla);align-items:center;justify-items:center;pointer-events:none}
+.mobile.ciclista #ciclos button{pointer-events:auto}
+.mobile.ciclista #timbre{grid-area:1/1}
+.mobile.ciclista #montar{grid-area:1/2}
+.mobile.ciclista #pierna{grid-area:2/1;width:66px;height:66px}
+.mobile.ciclista #acciones{bottom:calc(var(--suelo) + 162px)}
 .mobile #energia{position:fixed;left:var(--orilla);bottom:calc(var(--suelo) + var(--mando) + 13px);width:66px;height:66px}
 .mobile #energia b{font-size:25px}
 .mobile #energia small{font-size:11px}
@@ -222,6 +230,8 @@ body:not(.playing) #top,body.shooting #top{display:none}
  .mobile #acciones{right:calc(var(--orilla) + 92px);bottom:calc(var(--suelo) + 12px)}
  .mobile #act{max-width:42vw}
  .mobile #ciclos{right:var(--orilla);bottom:calc(var(--suelo) + 96px);flex-direction:column}
+ .mobile.ciclista #ciclos{bottom:calc(var(--suelo) + 8px)}
+ .mobile.ciclista #acciones{right:calc(var(--orilla) + 166px);bottom:calc(var(--suelo) + 12px)}
  .mobile #energia{left:calc(var(--orilla) + var(--mando) + 12px);bottom:var(--suelo)}
  .mobile #toast{bottom:calc(var(--suelo) + 80px)}
  .mobile.corriendo #rumboRuta{flex-direction:row}
@@ -233,9 +243,13 @@ body:not(.playing) #top,body.shooting #top{display:none}
 .mobile.b-zurda #acciones:not(.trayecto){right:auto;left:var(--orilla);align-items:flex-start}
 .mobile.b-zurda #ciclos{right:auto;left:calc(var(--orilla) + 88px)}
 .mobile.b-zurda #energia{left:auto;right:var(--orilla)}
+.mobile.b-zurda.ciclista #ciclos{left:var(--orilla);right:auto;grid-template-columns:78px 64px}
+.mobile.b-zurda.ciclista :is(#timbre,#pierna){grid-column:2}
+.mobile.b-zurda.ciclista #montar{grid-column:1}
 @media(max-height:500px) and (orientation:landscape){
  .mobile.b-zurda #acciones:not(.trayecto){left:calc(var(--orilla) + 92px)}
  .mobile.b-zurda #ciclos{left:var(--orilla)}
+ .mobile.b-zurda.ciclista #acciones:not(.trayecto){left:calc(var(--orilla) + 166px)}
  .mobile.b-zurda #energia{right:calc(var(--orilla) + var(--mando) + 12px)}
 }
 .b-grande :is(#goal,#act,#otra,#fase,#toast,#premio,#location){zoom:1.14}

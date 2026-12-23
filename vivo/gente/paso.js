@@ -118,7 +118,7 @@ export function crearPaso(K,M,gentio){
  }
  // ── La bici ──
  function monta(o){
-  let b=bicis.find(b=>!b.root.parent);if(!b){b={root:crearBici(PALETA[bicis.length%PALETA.length])};bicis.push(b)}
+  let b=bicis.find(b=>!b.root.parent);if(!b){b={root:crearBici(PALETA[bicis.length%PALETA.length],{sencilla:true})};bicis.push(b)}
   o.bici=b.root;const e=o.escala=o.ficha.nino?.80:.98;b.root.scale.setScalar(e);G.cuelga(o,b.root,'raiz');b.root.userData.montar(1/60,{cadencia:2.4},true)
   const s=o.pose.postura={hace:POSTURAS.bici,clave:'bici',tarda:0,bici:b.root.userData,escala:e,v1:new T.Vector3(),v2:new T.Vector3(),pedaleo:1,angulo:0};o.post=s}
  function pedalea(o,dt){

@@ -1,0 +1,42 @@
+// La bici entera: salto, derrape, tirón, choques, bajarse despacio y en marcha, la bici que se queda en el mundo y la que acude.
+require('./banco-prueba.cjs')(async({start,ev,assert})=>{
+ await start()
+ const r=await ev(()=>{
+  const t=test,p=t.player.root.position,m=t.motion,B=t.conduce.B,mal=[],nota={},ok=(si,...q)=>{if(!si)mal.push(q.map(x=>typeof x==='number'?+x.toFixed(3):x).join(' '))}
+  const {abs,hypot,max,min,sin,cos}=Math,paso=(n,h=1/60)=>t.sim(n,h),sano=()=>[p.x,p.y,p.z,B.v,B.rumbo,B.curso,B.vy].every(Number.isFinite)
+  // La bici está siempre en un solo sitio: o la lleva alguien o está en el suelo.
+  const una=que=>ok(t.pedalea?!t.suelta.fuera&&t.player.bici.parent!==t.scene:t.suelta.fuera&&t.player.bici.parent===t.scene,'dónde está la bici',que)
+  t.audio.activar(false);t.partida.bici=true;t.vivo.V.visto=true
+  const ir=(x,z,a)=>{t.setKeys({});if(t.pedalea)t.alternarBici();t.resetPose(x,z,a);paso(10);t.alternarBici();paso(50);ok(t.pedalea,'subirse');una('al subirse')}
+  const calle=()=>ir(526,214,0)
+  // ── Salto: se nota, dura lo justo y manteniendo la tecla llega más alto ──
+  const salta=(tecla,h=1/60)=>{calle();t.setKeys({KeyW:true});paso(Math.round(1.7/h),h);const y0=p.y;t.conduce.salta();t.setKeys({KeyW:true,Space:tecla});let alto=0,aire=0,cae=0;for(let i=0;i<Math.round(1.2/h);i++){paso(1,h);alto=max(alto,p.y-y0);if(B.aire)aire+=h;for(const e of B.sucesos)if(e.tipo==='cae')cae++}ok(abs(p.y-t.floorAt(p.x,p.z))<.01&&cae===1,'cae una vez',cae);return {alto,aire}}
+  const corto=salta(false),largo=salta(true),lento=salta(true,1/30),fino=salta(true,1/120)
+  ok(corto.alto>.16&&corto.alto<.36,'salto corto',corto.alto);ok(largo.alto>corto.alto*1.25&&largo.alto<.62,'salto largo',largo.alto);ok(largo.aire>.3&&largo.aire<.62,'tiempo en el aire',largo.aire)
+  ok(abs(lento.alto-fino.alto)<.05,'igual a 30 que a 120',lento.alto,fino.alto);nota.salto=[corto,largo,lento,fino]
+  // ── Derrape: se cruza, frena, deja marca y al soltarlo da un tirón ──
+  for(const lado of [1,-1]){calle();t.setKeys({KeyW:true,ShiftLeft:true});paso(130);const v0=B.v,h0=t.fxBici.vivas;t.setKeys({KeyX:true,[lado>0?'KeyA':'KeyD']:true});let cruz=0,inclina=0,pie=9;for(let i=0;i<30;i++){paso(1);if(abs(B.deriva)>abs(cruz))cruz=B.deriva;inclina=min(inclina,-abs(t.player.bici.userData.inclinacion));const l=t.player.limbs.find(l=>l.s===lado);if(i>16)pie=min(pie,l.sole.y-p.y)}
+   const v1=B.v;ok(v0>11&&v1<v0-2.2&&v1>3,'frena derrapando',v0,v1);ok(cruz*lado>.55,'se cruza',cruz);ok(inclina<-.3,'se tumba',inclina);ok(pie<.05&&pie>-.03,'el pie roza el suelo',pie);ok(t.fxBici.vivas>h0+6,'deja marca')
+   t.setKeys({KeyW:true});let tiron=0,v2=0;for(let i=0;i<20;i++){paso(1);for(const e of B.sucesos)if(e.tipo==='tiron')tiron=e.f;v2=max(v2,B.v)}
+   ok(tiron>.4&&v2>v1+.8,'tirón al soltar',tiron,v1,v2);ok(sano(),'números');nota['derrape'+lado]={v0,v1,v2,cruz,tiron}}
+  // ── Choque: rebota, no atraviesa y la cámara no se le mete delante ──
+  for(const [x,z,a] of [[526,222,-1.45],[398,330,1.57],[341,415,2.6]]){ir(x,z,a);t.setKeys({KeyW:true});let choque=0,cerca=9;for(let i=0;i<300&&!choque;i++){paso(1);for(const e of B.sucesos)if(e.tipo==='choca')choque=e.f}
+   ok(choque>3,'choca',x,z,choque);ok(B.v<.2,'rebota',B.v);for(let i=0;i<24;i++){paso(1);const c=t.camera.position;cerca=min(cerca,hypot(c.x-p.x,c.z-p.z))}ok(cerca>1.4,'cámara al chocar',x,z,cerca);ok(sano(),'números')}
+  // ── Bajarse despacio: se queda de pie al lado. Subirse otra vez desde ahí ──
+  calle();t.setKeys({KeyW:true});paso(60);t.setKeys({KeyS:true});while(B.v>.2)paso(1);t.setKeys({});paso(20);t.alternarBici();paso(60)
+  ok(!t.pedalea&&t.suelta.de_pie,'de pie en su pata',t.suelta.S.modo);const d=t.suelta.distancia(p);ok(d>.2&&d<.75,'a un paso de ella',d);una('al bajarse')
+  const g=t.partida.aparcada;paso(80);ok(Array.isArray(t.partida.aparcada)&&hypot(t.partida.aparcada[0]-t.suelta.S.x,t.partida.aparcada[1]-t.suelta.S.z)<.02,'se guarda dónde está',JSON.stringify(t.partida.aparcada||g))
+  // ── En marcha: se salta, se cae corriendo y la bici sigue sola hasta tumbarse ──
+  calle();t.setKeys({KeyW:true});paso(100);const vb=B.v;t.alternarBici();t.setKeys({});let vuelo=0,corre=0;for(let i=0;i<60;i++){paso(1);vuelo=max(vuelo,p.y-t.floorAt(p.x,p.z));if(t.get().ground)corre=max(corre,m.speed)}
+  ok(vuelo>.3,'salta de la bici',vuelo);ok(corre>1.5,'cae corriendo',corre);const x0=t.suelta.S.x,z0=t.suelta.S.z;let n=0;while(!t.suelta.quieta&&n++<900)paso(1)
+  ok(t.suelta.quieta&&abs(t.suelta.S.roll)>.9,'acaba tumbada',t.suelta.S.modo,t.suelta.S.roll,n);ok(hypot(t.suelta.S.x-526,t.suelta.S.z-214)>12,'ha rodado');una('tras rodar sola');nota.sola={vb,n,roll:t.suelta.S.roll}
+  // ── Un silbido desde lejos y acude ──
+  t.resetPose(398,330,1.57);paso(10);ok(t.suelta.distancia(p)>20,'lejos');t.alternarBici();let salto=0;for(let i=0;i<50;i++){const y=p.y;paso(1);salto=max(salto,abs(p.y-y))}ok(t.pedalea&&salto<.2,'acude y se sube',salto);una('al silbar')
+  // ── Datos de la partida: ida y vuelta ──
+  t.alternarBici();paso(80);const D=t.suelta.datos();t.suelta.aparca(300,470,0);ok(t.suelta.carga(D)&&hypot(t.suelta.S.x-D[0],t.suelta.S.z-D[1])<1e-6,'cargar');ok(!t.suelta.carga(null)&&!t.suelta.carga([1,2])&&!t.suelta.carga([1,NaN,0,0]),'datos rotos')
+  // ── Por la orilla: salpica, frena y no se mete en lo hondo ──
+  ir(430,541,1.2);t.setKeys({KeyW:true});let hondo=0,vmax=0;for(let i=0;i<150;i++){paso(1);hondo=min(hondo,p.y);if(i>120)vmax=max(vmax,B.v)}ok(hondo<-.08&&hondo>-.5,'entra hasta donde hace pie',hondo);ok(vmax<5,'el agua frena',vmax);nota.agua={hondo,vmax}
+  t.setKeys({});paso(20);if(t.pedalea)t.alternarBici();paso(60);una('al final')
+  return {mal,nota}})
+ console.log(JSON.stringify(r.nota));assert.deepEqual(r.mal,[])
+})

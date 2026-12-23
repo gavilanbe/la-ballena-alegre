@@ -168,7 +168,7 @@ function preparar(ruta){
 }
 // Réplica muy ligera. Sólo se crea si hay una vuelta guardada para esa prueba.
 function sombraVuelta(grupo){
- const bici=crearBici()
+ const bici=crearBici(undefined,{sencilla:true})
  const ciclista=geometriaAccesorio('Silueta en bici',({bola,tubo})=>{
   bola(sol,0,1.235,.06,.285,.277,.267);bola(sol,0,1.393,.063,.409,.058,.406)
   bola(sol,0,1.49,.045,.276,.127,.258);bola(sol,0,.762,-.06,.185,.268,.181)

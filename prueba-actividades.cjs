@@ -11,7 +11,7 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
   const limpiar=(x,z,a)=>{t.setKeys({});t.resetPose(x,z,a);paso(32)}
   t.partida.bici=true
   t.audio.activar(false)
-  const pedal=h.root.children[0].children.find(o=>o.userData.contacto)
+  const pedal=h.bici
   for(const a of [0,PI]){
    limpiar(180,378.84,a);t.alternarBici();paso(55)
    const lado=m.pieBici,l=h.limbs.find(l=>l.s===lado)
@@ -23,7 +23,7 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
     paso(1);h.root.updateMatrixWorld(true)
     if(i<21){
      pedal.userData.contacto(l.s,v,meta)
-     meta.add(v.set(0,.026,-.036)).applyMatrix4(pedal.matrixWorld)
+     pedal.updateWorldMatrix(true,false);meta.add(v.set(0,.026,-.036).applyAxisAngle(new v.constructor(0,1,0),pedal.userData.giro)).applyMatrix4(pedal.matrixWorld)
      mano=max(mano,l.wrist.getWorldPosition(v).distanceTo(meta))
      apoyo=max(apoyo,abs(l.sole.y-t.floorAt(l.sole.x,l.sole.z)))
     }
@@ -31,7 +31,7 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
     if(i<10)mirada=max(mirada,giro)
     if(i>10&&i<32)cruce=max(cruce,h.limbs[+(lado<0)].sole.y-p.y)
    }
-   comprobar(libres()&&valida()&&!pedal.visible&&mirada>.6&&cruce>.09,'desmontar',a,mirada,cruce)
+   comprobar(libres()&&valida()&&pedal.visible&&t.suelta.de_pie&&t.suelta.distancia(p)<.8&&mirada>.6&&cruce>.09,'desmontar',a,mirada,cruce)
    comprobar(mano<.005&&apoyo<.006,'apoyo bici',lado,mano,apoyo)
    bici.push({lado,mano,apoyo,mirada,cruce})
    t.alternarBici();paso(7);t.alternarBici();paso(8);t.alternarBici();paso(65)

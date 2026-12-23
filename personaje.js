@@ -15,6 +15,7 @@ import {crearAtril} from './atril.js';
 import {crearTransiciones} from './transiciones.js';
 import {crearZancada,trayectoria} from './zancada.js';
 import {crearBici} from './bici.js';
+import {crearJinete} from './jinete.js';
 import {crearExpresion} from './expresion.js';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -227,8 +228,8 @@ const pieAlto=.082;
 export function crearPersonaje() {
   const root=new T.Group();
   root.name="Anahí";
-  const balanceo=joint(root),bicicleta=crearBici();
-  balanceo.add(bicicleta);bicicleta.visible=false;
+  // La bici no se hace hasta que alguien la pide: quien posa en el creador o en el probador no la necesita.
+  const balanceo=joint(root);let jinete=null,enSillin=false;
   const hip=joint(balanceo,0,.528,0), upper=joint(hip), head=joint(upper,0,.706,0);
   // Las articulaciones llevan los gestos. La figura esculpida las sigue con su
   // propio esqueleto y reparte cada giro entre codos, rodillas, muñecas y dedos.
@@ -569,7 +570,7 @@ export function crearPersonaje() {
   let look=0,lean=0,brake=0,speedBias=0,flutter=0,upWind=0,lag=0,angular=0;
   let nextLook=1.63,glance=0,restTime=0;
   let cabeceo=0,inclinacion=0,asentir=0,marcar=0,giroNudo=0;
-  let foreShift=0,feetBlend=0,arranque=0,montaje=0,reajuste=0;
+  let foreShift=0,feetBlend=0,arranque=0,reajuste=0;
   let torsion=0,contrapeso=0,flex=0,brusca=0;
   const iniBrazo=new T.Quaternion(),iniCodo=new T.Quaternion(),iniMano=new T.Quaternion();
   const ejeMano=new T.Vector3(0,0,1);
@@ -651,17 +652,6 @@ export function crearPersonaje() {
     l=>[l.thigh,l.knee,l.ankle,l.arm,l.fore,l.wrist]
   )].map(n=>({n,p:n.position.clone(),q:n.quaternion.clone()}));
   const natacion=crearNatacion()
-  let enSillin=false,transito=0,primera=0,anterior=0;
-  let pinturaBici;
-  bicicleta.traverse(n=>{
-    if(!n.isMesh)return;
-    if(!pinturaBici){
-      pinturaBici=n.material.clone();
-      pinturaBici.alphaHash=true;
-    }
-    n.material=pinturaBici;
-  });
-  const pieFirme=new T.Vector3(),orientarPlanta=new T.Quaternion()
   // Beber de la fuente. Se conserva el último trago: si se interrumpe, los
   // brazos sueltan la postura poco a poco desde donde estaban.
   let traga=null
@@ -678,93 +668,13 @@ export function crearPersonaje() {
   // La tira de papel, el pulsador, la taza, el pecho y la boca, igual.
   const cisterna={tira:new T.Vector3(),mango:new T.Vector3(),agua:new T.Vector3(),pecho:new T.Vector3(),boca:new T.Vector3(),rodilla:.30,cabeza:baño.cabeza}
   let zarpa=null
-  function guardarPostura(monta,state){
-    transito=state.enlace<.11&&!state.swim&&state.grounded?(monta?.32:.741):0;
-    primera=transito;
-    anterior=bicicleta.visible?pinturaBici.opacity:0;
-    if(transito&&!monta)pieFirme.copy(limbs[+(state.pieBici>0)].sole)
-    if(transito)for(const {n,p,q} of uniones){p.copy(n.position);q.copy(n.quaternion)}
-    enSillin=monta;
-    bicicleta.visible=!monta;
-  }
-  function mezclarPostura(dt,state,talon){
-    if(transito){
-      // Si arranca o salta antes de terminar el gesto, responde ya.
-      const rapidez=1+min(.88,state.speed*.32)+(state.grounded?0:3);
-      transito=max(0,transito-dt*rapidez);
-      if(!state.grounded||state.swim||state.portrait||state.activa||state.cameraTime>=0)transito=0;
-    }
-    if(!transito){
-      bicicleta.visible=enSillin;pinturaBici.opacity=1;
-      bicicleta.position.x=0;bicicleta.rotation.z=0;
-      return;
-    }
-    const u=1-transito/primera,lado=state.pieBici||1
-    const mezcla=enSillin?ease(u):ease((u-.126)/.874),k=sin(pi*mezcla)
-    const mirar=enSillin?0:pulso(u,0,.225,.327,.79)
-    const cruzar=enSillin?0:pulso(u,.224,.461,.519,.821)
-    for(const {n,p,q} of uniones){
-      n.position.lerp(p,1-mezcla);
-      n.quaternion.slerp(q,1-mezcla);
-    }
-    // Al pasar la pierna por el cuadro abierto, la otra recibe el peso.
-    hip.position.y-=.013*k;
-    hip.position.x+=lado*(.025*k+.058*cruzar);
-    hip.position.y+=.033*cruzar
-    head.rotation.y+=lado*.93*mirar
-    head.rotation.z-=lado*.108*mirar
-    upper.rotation.y+=lado*.259*mirar
-    upper.rotation.x+=.063*k;
-    upper.rotation.z-=.066*k*lado;
-    pack.rotation.x-=.081*k;
-    const mostrar=enSillin?ease(u/.69):1-ease((u-.521)/.416);
-    pinturaBici.opacity=lerp(anterior,+enSillin,enSillin?mostrar:1-mostrar);
-    bicicleta.visible=pinturaBici.opacity>.002;
-    bicicleta.position.x=-lado*.15*(1-mostrar);
-    bicicleta.rotation.z=lado*.121*(1-mostrar);
-    for(const l of limbs){
-      if(l.s!==lado){
-        l.thigh.rotation.x-=.24*k+.69*cruzar
-        l.thigh.rotation.z+=lado*.363*cruzar
-        l.knee.rotation.x+=.37*k+.64*cruzar
-        l.ankle.rotation.x-=.13*k
-      }
-      if(!enSillin){
-        if(l.s===lado&&state.speed<.08&&u<.782){
-          // Mantener la suela sobre la misma baldosa mientras pasa la otra pierna.
-          const f=1-ease((u-.465)/.317)
-          iniBrazo.copy(l.thigh.quaternion);iniCodo.copy(l.knee.quaternion);iniMano.copy(l.ankle.quaternion)
-          puntoPie.copy(pieFirme).sub(root.position).applyAxisAngle(vertical,-root.rotation.y)
-          orientarPlanta.setFromAxisAngle(horizontal,-Math.atan(state.pendiente||0))
-          orientarPlanta.multiply(localMano.setFromAxisAngle(ejeZ.set(0,0,1),Math.atan(state.peralte||0)))
-          puntoPie.add(ayuda.set(0,talon,-.038).applyQuaternion(orientarPlanta))
-          invUpper.copy(balanceo.quaternion).invert();invHip.copy(hip.quaternion).invert()
-          puntoPie.sub(balanceo.position).applyQuaternion(invUpper).sub(hip.position).applyQuaternion(invHip)
-          orientarPlanta.premultiply(invUpper).premultiply(invHip)
-          encajar(l.thigh,l.knee,l.ankle,puntoPie,orientarPlanta,.218,.188,.19*l.s,0,1)
-          l.thigh.quaternion.slerp(iniBrazo,1-f);l.knee.quaternion.slerp(iniCodo,1-f);l.ankle.quaternion.slerp(iniMano,1-f)
-        }
-        // El brazo de apoyo permanece unido al puño móvil del manillar.
-        const apoyo=l.s===lado?1-ease((u-.507)/.264):1-ease((u-.125)/.199)
-        const b=bicicleta.userData
-        b.contacto(l.s,puntoPie,puntoPuño)
-        puntoPuño.add(ayuda.set(0,.026,-.036).applyAxisAngle(vertical,b.giro))
-          .applyQuaternion(bicicleta.quaternion).add(bicicleta.position)
-        tocar(l,apoyo,puntoPuño.x,puntoPuño.y,puntoPuño.z,0,b.giro)
-        if(apoyo>.52)l.palma.geometry=l.punos.bici
-      }
-      l.sole.set(0,-talon,.03).applyQuaternion(l.ankle.quaternion).add(l.ankle.position)
-       .applyQuaternion(l.knee.quaternion).add(l.knee.position).applyQuaternion(l.thigh.quaternion)
-       .add(l.thigh.position).applyQuaternion(hip.quaternion).add(hip.position)
-       .applyQuaternion(balanceo.quaternion).add(balanceo.position)
-       .applyQuaternion(root.quaternion).add(root.position);
-    }
-  }
+  const jin=()=>jinete??=crearJinete({root,bici:Object.assign(crearBici(),{visible:false}),balanceo,hip,upper,head,hat,pack,flor,limbs,pulsera,face,encajar,uniones,traje:()=>trajePuesto,
+    recoge(){pago.visible=false;reset(false);abrirMano(0);pole.visible=plate.visible=spoon.visible=bottle.visible=camera.visible=false}});
 
   let borde=0,llegada='',salidaSilla=null,relojMano=0,retirada=1,agarreVaso=0;
   let lastX=0,lastZ=0,lastStep=.22,lastPhase=0;
   function reset(externo=true){
-    if(externo){natacion.reset();escuchar=0;lector.visible=pago.visible=camera.visible=spoon.visible=bottle.visible=plate.visible=false;transito=0;enSillin=false;bicicleta.visible=false;
+    if(externo){natacion.reset();escuchar=0;lector.visible=pago.visible=camera.visible=spoon.visible=bottle.visible=plate.visible=false;jinete?.reset();if(enSillin)jinete.bici.visible=false;enSillin=false;
       for(const l of limbs)l.palma.geometry=l.punos.libre;
     }
     for(const k in weights)weights[k]=0;
@@ -797,100 +707,6 @@ export function crearPersonaje() {
     medio.quaternion.copy(giroBrazo).invert().multiply(giroAntebrazo);
     fin.quaternion.copy(giroAntebrazo).invert().multiply(orientacion);
   }
-  function montarBici(t,dt,state,talon){
-    const datos=bicicleta.userData,entrada=!bicicleta.visible;
-    if(entrada){
-      pago.visible=false;reset(false);abrirMano(0);montaje=0;
-      pole.visible=plate.visible=spoon.visible=bottle.visible=camera.visible=false;
-      bicicleta.visible=true;
-    }
-    const rumbo=root.rotation.y;
-    const atras=((state.vx||0)*sin(rumbo)+(state.vz||0)*cos(rumbo))<-.012;
-    datos.montar(dt,state,entrada,atras);
-    const presion=state.pulsacion||0
-    pulsera.pulsa=presion;
-    montaje+=dt;
-    const subir=1-ease(montaje/.336);
-    const {avance,pedal,giro,fuerza,apoyo}=datos;
-    const bank=datos.inclinacion;
-    state.empuje=datos.empuje;state.fasePedal=pedal;
-    const lado=state.pieBici||1
-    const cuesta=max(0,datos.cuesta)*datos.empuje;
-    const descenso=max(0,-datos.cuesta)*clamp(avance/4)
-    const carga=sin(pedal-.43)*cuesta
-    const frenar=clamp(-(state.accel||0)/18)*clamp(avance/2);
-    const descanso=1-datos.empuje;
-    const pulso=sin(pedal)*datos.empuje,aire=clamp(avance/9),rodar=1-apoyo,bache=sin(t*12.7)*aire;
-    const parar=ease(apoyo),inercia=sin(t*2.7),girar=giro*2.35;
-    // Las dos ruedas y la ciclista siguen el plano del vial.
-    balanceo.rotation.set(-Math.atan(state.pendiente||0),0,bank,'XYZ');
-    balanceo.position.y=.021*(1-cos(bank));
-    hip.position.set(lado*.058*parar+.007*pulso*rodar,.598-.102*parar+.0035*cos(2*pedal)*rodar,-.103+.133*parar);
-    hip.rotation.set(0,-.056*rodar*pulso,0);
-    upper.rotation.set(.258+.087*aire+.024*fuerza-.193*parar+.012*inercia,
-      .041*rodar*pulso+giro*.556,-.119*bank+.021*rodar*pulso,'YXZ');
-    upper.position.y=.003*inercia+.002*bache-.027*subir;
-    upper.rotation.x+=.103*subir+.084*cuesta-.066*frenar-.056*descanso*aire;
-    upper.rotation.z+=.049*cuesta*pulso-.12*subir;
-    upper.position.y+=cuesta*(.013*cos(2*pedal)-.007)-.014*frenar;
-    hip.position.x+=.027*carga;
-    hip.position.y+=cuesta*(.019-.01*cos(2*pedal-.31))
-    hip.position.z+=.033*cuesta-.014*descenso
-    hip.rotation.z=-.048*carga
-    upper.rotation.y-=.068*carga
-    upper.rotation.x+=.112*cuesta-.067*descenso
-    upper.position.y-=.013*descenso
-    upper.rotation.z+=.051*carga
-    state.esfuerzo=cuesta;state.descenso=descenso;state.alternancia=carga
-    flor.rotation.z=.057*bache+.085*fuerza;
-    const k=entrada?1:1-Math.exp(-9*dt);
-    look+=(signed((state.gaze||0)+.69*girar+.32*descenso*(state.giroBici||0))-look)*k;
-    cabeceo+=(signed((state.gazePitch||0)-.107*descenso+.057*cuesta)-cabeceo)*k;
-    head.rotation.set(-upper.rotation.x+.028+.012*inercia+.012*rodar*sin(2*pedal)+cabeceo,
-      look,-.31*bank+.015*inercia);
-    hat.rotation.set(-.073*aire+.011*bache,.06*girar,.023*sin(t*4.01)+.023*bache);
-    hat.position.y=.18+.0025*bache;
-    pack.visible=!trajePuesto;
-    pack.rotation.set(-.046+.028*fuerza+.014*bache+.074*frenar,(.035+.026*cuesta)*pulso*rodar,.13*bank);
-    pack.position.y=.32+.006*cos(2*pedal)*rodar+.002*bache;
-    face.update(dt,{t,reloj:t,bote:0,saludo:0,salto:0,ducha:0,tiro:0,muelle:0,tobogan:0,
-      choque:0,subida:0,bajada:0,correr:.44*aire+.43*cuesta,baile:0,vuelo:0,nado:0,paso:0,accion:'idle',
-      trepa:0,equilibrio:0,quieta:parar,foto:0,bebe:0,come:0,gira:girar,orienta:look,
-      cabeceo,pose:'',dialogo:-1,mirando:false,fotoTiempo:0});
-    invHip.copy(hip.quaternion).invert();invUpper.copy(upper.quaternion).invert();
-    for(const limb of limbs){
-      const {s,thigh,knee,ankle,arm,fore,wrist}=limb;
-      const pitch=datos.contacto(s,puntoPie,puntoPuño);
-      const pieAlSuelo=s===lado?parar:0;
-      const ang=pitch*(1-pieAlSuelo);
-      giroPie.setFromAxisAngle(horizontal,ang);
-      ayuda.set(0,talon+.0155,-.047).applyQuaternion(giroPie);
-      puntoPie.add(ayuda);
-      if(pieAlSuelo>0){
-        const x=lado*.252,y=(talon+(state.peralte||0)*x-sin(bank)*x-balanceo.position.y)/cos(bank);
-        puntoPie.x=lerp(puntoPie.x,x,pieAlSuelo)+.059*lado*sin(pi*pieAlSuelo);
-        puntoPie.y=lerp(puntoPie.y,y,pieAlSuelo)+.023*sin(pi*pieAlSuelo);
-        puntoPie.z=lerp(puntoPie.z,.041,pieAlSuelo);
-        localMano.setFromAxisAngle(ejeZ.set(0,0,1),-bank*pieAlSuelo);
-        giroPie.premultiply(localMano);
-      }
-      puntoPie.sub(hip.position).applyQuaternion(invHip);
-      giroPie.premultiply(invHip);
-      encajar(thigh,knee,ankle,puntoPie,giroPie,.218,.188,.19*s,0,1);
-      giroPuño.setFromAxisAngle(vertical,giro);
-      puntoPuño.add(ayuda.set(0,.026,-.036).applyQuaternion(giroPuño));
-      puntoPuño.sub(hip.position).applyQuaternion(invHip).sub(upper.position).applyQuaternion(invUpper);
-      giroPuño.premultiply(invHip).premultiply(invUpper);
-      encajar(arm,fore,wrist,puntoPuño,giroPuño,.192,.145,.83*s,-.91,-.21);
-      limb.palma.geometry=limb.punos.bici;
-      limb.sole.set(0,-talon,.047).applyQuaternion(ankle.quaternion).add(ankle.position)
-        .applyQuaternion(knee.quaternion).add(knee.position).applyQuaternion(thigh.quaternion)
-        .add(thigh.position).applyQuaternion(hip.quaternion).add(hip.position)
-        .applyQuaternion(balanceo.quaternion).add(balanceo.position)
-        .applyQuaternion(root.quaternion).add(root.position);
-    }
-  }
-
   function vestuario(t,dt,state){
     carga.update(dt,state);
     figura.update(t,dt,state);
@@ -908,12 +724,12 @@ export function crearPersonaje() {
     conReloj.arm.position.set(-.179,.336+.036*manoSeca,.032*manoSeca+hombroPoste)
     pulsera.arm.position.set(.179,.336,hombroPoste)
     const cambia=!!state.bike!==enSillin;
-    if(cambia)guardarPostura(!!state.bike,state);
+    if(cambia){enSillin=!!state.bike;jin().cambia(enSillin,state)}
     timbre.visible=!!state.bike;
     if(state.bike){
-      montarBici(t,dt,state,talon);
+      jinete.montar(t,dt,state,talon);
       moverGrabadora(dt,state)
-      mezclarPostura(dt,state,talon);
+      jinete.mezcla(dt,state,talon);
       vestuario(t,dt,state);return null;
     }
     balanceo.rotation.set(0,0,0);balanceo.position.set(0,0,0);
@@ -1924,10 +1740,10 @@ export function crearPersonaje() {
       pole.scale.setScalar(suave(clamp((glide-.42)*2)));
     }
   
-    if(transito)mezclarPostura(dt,state,talon);
+    if(jinete?.entra)jinete.mezcla(dt,state,talon);
     vestuario(t,dt,state);
     return contact;
   }
   update(0,0,{});
-  return {set manosFaena(f){manosFaena=f},aspectar,soltar(){fijo=false;vista=-1},root,update,limbs,head,reset,figura,atril,get espera(){return atril.director.actual},ladoGiro:pasos.ladoGiro,sombrero,camiseta,get swimPhase(){return swimPhase}};
+  return {get bici(){return jin().bici},get jinete(){return jin()},set manosFaena(f){manosFaena=f},aspectar,soltar(){fijo=false;vista=-1},root,update,limbs,head,reset,figura,atril,get espera(){return atril.director.actual},ladoGiro:pasos.ladoGiro,sombrero,camiseta,get swimPhase(){return swimPhase}};
 }

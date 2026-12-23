@@ -23,6 +23,7 @@
     "amistad": "npm run dev && node prueba-mar.cjs && node prueba-mar.cjs --tactil",
     "actividades": "npm run dev && node prueba-actividades.cjs",
     "manos": "npm run dev && node prueba-manos.cjs",
+    "bici": "npm run dev && node prueba-bici.cjs && node prueba-actividades.cjs",
     "ropa": "npm run dev && node prueba-ropa.cjs",
     "caras": "npm run dev && node prueba-caras.cjs",
     "transiciones": "npm run dev && node prueba-transiciones.cjs",

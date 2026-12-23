@@ -196,7 +196,8 @@ const piedra=(x,z,l,w,a,baja=0)=>{
  const bicis=[]
  for(let i=0;i<aparcabicis.length;i++){
   const color=['#346488','#59795d','#a44832','#263c74'][i]
-  const bici=crearBici(color),lejos=biciLejana(color)
+  const bici=crearBici(color,{sencilla:true}),lejos=biciLejana(color)
+  bici.userData.pata=0;bici.userData.montar(0,{cadencia:0,pieBici:1},true)
   bici.rotation.set(0,i===0?.37:i===1?-.22:.121,-.098,'YXZ')
   bici.position.set(aparcabicis[i],.182,404.11);bici.scale.setScalar(i===2?.99:1.234)
   lejos.position.copy(bici.position);lejos.quaternion.copy(bici.quaternion);lejos.scale.copy(bici.scale)

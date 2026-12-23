@@ -57,10 +57,10 @@ export function campana(ctx){
  }
  return b
 }
-function bucles(ctx){
+export function buclesBici(ctx){
  const sr=22050,rand=azar(725211)
  const crear=d=>ctx.createBuffer(1,Math.round(sr*d),sr)
- const rueda=crear(2.893),tierra=crear(3.127),cadena=crear(1.622),libre=crear(1.731),freno=crear(1.265)
+ const rueda=crear(2.893),tierra=crear(3.127),cadena=crear(1.622),libre=crear(1.731),freno=crear(1.265),goma=crear(3.117),raspa=crear(1.537),viento=crear(3.411)
  // Goma: textura grave, ruido del dibujo de la cubierta y pequeñas
  // irregularidades de presión. La energía de los granos se mezcla aparte.
  for(let b of [rueda,tierra,freno]){
@@ -109,11 +109,30 @@ function bucles(ctx){
   }
   pico(a,.75)
  }
- return {rueda,tierra,cadena,libre,freno}
+ // Derrape. En el asfalto la goma pega y suelta: una nota grave que no para quieta, tapada por el roce. En lo suelto, gravilla barrida.
+ for(const b of [goma,raspa,viento]){
+  const a=b.getChannelData(0);let x1=0,x2=0,y1=0,y2=0,env=0,fase=0,rug=1,meta=1,paso=100,cu=0
+  for(let i=0;i<a.length;i++){
+   const x=rand()*2-1,t=i/sr
+   if(b===goma){
+    env+=.004*((rand()-.5)*2-env);if(++cu>=paso){cu=0;meta=.35+.65*rand();paso=Math.round(sr*(.004+.010*rand()))}rug+=.03*(meta-rug)
+    const f=620*(1+.05*sin(35.2*t)+.03*sin(71*t+1)+3.1*env);fase+=2*PI*f/sr;let s=0
+    for(let h=1;h<=9;h++){const F=f*h;s+=sin(h*fase+h*h*.7)*(1/h**.75)*(exp(-(((F-900)/620)**2))+.45*exp(-(((F-1750)/500)**2))+.10)}
+    x1+=.45*(x-x1);x2+=.11*(x1-x2);y1+=.55*((s*.42+(x1-x2)*.99)*(.4+.6*rug)-y1);a[i]=y1;continue
+   }
+   env+=.0016*((rand()-.5)-env);x1+=.36*(x-x1);x2+=.09*(x1-x2)
+   if(b===raspa){y1+=.52*((x-x1)*.5+(x1-x2)*.8-y1);a[i]=y1*(.72+9*env)}
+   else{y1+=.055*(x1-y1);y2+=.0065*(y1-y2);a[i]=(y1-y2)*(1+13*env+.22*sin(t*3.68))}
+  }
+  if(b===raspa)for(let i=0;i<330;i++){const t=rand()*(b.duration-.03);modo(a,sr,t,620+rand()*2100,.10+.32*rand()**2,.001+rand()*.004)}
+  const f=Math.round(sr*.045);for(let j=0;j<f;j++){const u=j/f;a[j]=a[j]*u+a[a.length-f+j]*(1-u)}
+  pico(a,.8)
+ }
+ return {rueda,tierra,cadena,libre,freno,goma,raspa,viento}
 }
 
 function aspereza(s){
- if(s.firmeBici)return s.firmeBici==='grava'?.97:s.firmeBici==='arena'?.71:.054
+ if(s.firmeBici)return s.firmeBici==='grava'?.97:s.firmeBici==='arena'?.71:s.firmeBici==='pinaza'?.52:.054
  const x=s.x??0,z=s.z??0
  const y=s.floor?.(x,z)??s.y
  if(z>457)return y>-.037?.31:1
@@ -135,11 +154,12 @@ export function crearAudioBici(ctx,salida){
   return paneo
  }
  function iniciar(n){
-  banco??=bucles(ctx)
+  banco??=buclesBici(ctx)
   const conjunto={}
-  for(const nombre of ['rueda','tierra','cadena','libre','freno']){
+  for(const nombre of ['rueda','tierra','cadena','libre','freno','goma','raspa','viento']){
    const fuente=ctx.createBufferSource(),g=ctx.createGain()
    fuente.buffer=banco[nombre];fuente.loop=true
+   if(nombre==='goma'||nombre==='raspa'||nombre==='viento')fuente.loopEnd=banco[nombre].duration-.045
    g.gain.value=0;fuente.connect(g)
    const paneo=panear(g,mezcla,nombre==='cadena'?.163:nombre==='libre'?.101:nombre==='tierra'?-.107:0)
    conjunto[nombre]={fuente,g,paneo}
@@ -181,12 +201,14 @@ export function crearAudioBici(ctx,salida){
   programado=n+.026
   if(!sonando)iniciar(n)
   const giro=min(1,abs(s.giroBici??0)),grano=aspereza(s)
-  const libre=s.empuje==null?limitar((-carga-.058)*1.57+(s.freno?1:0)):1-s.empuje
+  let libre=s.empuje==null?limitar((-carga-.058)*1.57+(s.freno?1:0)):1-s.empuje
+  if(s.aireBici)libre=max(libre,.9);if(s.patina>.4)libre*=.12
   const pendiente=limitar(22*(s.pendiente||0))
   const frena=s.freno?1:limitar((-a-6.5)*.104)
   const rapidez=limitar(v/11.6)
   const mov=limitar(v/.85)*(.27+.73*sqrt(rapidez))
-  const rodar=mov*(s.grounded===false?.07:1)
+  const vuela=!!s.aireBici,patina=limitar((s.patina||0)*1.15-.15)*limitar(v/2.4),blando=s.firmeBici&&s.firmeBici!=='asfalto'
+  const rodar=mov*(vuela||s.grounded===false?.05:1)
   const pulso=.94+.115*cos(angulo*2)
   const ciclo=.36+.71*rapidez
   const r=sonando
@@ -195,6 +217,10 @@ export function crearAudioBici(ctx,salida){
   ajustar(r.cadena,mov*pulso*(.053+.03*max(carga,0)+.022*pendiente)*(1-libre),.458+.667*rapidez*(1+.208*pendiente),n,.047)
   ajustar(r.libre,mov*(.002+.089*libre),ciclo*1.193,n,.044)
   ajustar(r.freno,rodar*frena*(.067+.023*giro),.91+.14*rapidez,n,.035)
+ // Al ir cruzada, canta más; a poca velocidad se queda en un roce grave.
+  ajustar(r.goma,patina*(blando?0:.105)*(.55+.45*limitar(abs(s.deriva||0)*1.6)),.74+.34*rapidez+.08*limitar(abs(s.deriva||0)),n,.028)
+  ajustar(r.raspa,patina*(blando?s.firmeBici==='pinaza'?.115:.150:.022),(s.firmeBici==='arena'?.62:s.firmeBici==='pinaza'?1.12:.86)+.30*rapidez,n,.028)
+  ajustar(r.viento,.085*limitar((v-4.2)/8)**1.5*(vuela?1.35:1),.72+.62*rapidez,n,.16)
   r.rueda.paneo?.pan.setTargetAtTime((s.giroBici||0)*.156,n,.086)
  }
  function timbre(vecino=false){

@@ -73,9 +73,11 @@ export function crearSeguimiento(){
   let meta=limite
   const girando=abs(orbita)>.195
   if(seguir&&(girando||v.x*v.x+v.z*v.z>2.56)&&limite>1.41){
-   const dx=fin.x-eye.x,dz=fin.z-eye.z
+   const dx=fin.x-eye.x,dz=fin.z-eye.z,va=hypot(v.x,v.z)
+   // Más allá de una pared no hay futuro que mirar: se anticipa solo hasta ella.
+   let tope=1;if(va>1.6){destino.set(eye.x+v.x*.27,eye.y,eye.z+v.z*.27);tope=(boom(eye,destino,.2,2)-.12)/va}
    for(let i=girando?1:2;i<=5;i+=girando?1:2){
-    const u=i*.052,a=orbita*u,c=cos(a),s=sin(a)
+    const u=i*.052,a=orbita*u,c=cos(a),s=sin(a);if(u>tope)break
     pivote.copy(eye).addScaledVector(v,u);pivote.y=eye.y
     destino.set(pivote.x+dx*c+dz*s,fin.y,pivote.z+dz*c-dx*s)
     const maximo=min(boom(pivote,destino,.176,2),limiteDintel(pivote,destino))

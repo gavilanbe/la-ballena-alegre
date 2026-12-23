@@ -1,5 +1,6 @@
 // Sonidos y musiquillas del camping vivo. Cada uno es una ficha: cuánto dura, a qué volumen
 // y cómo se hace con las herramientas del sintetizador (efectos.js). Añadir uno es añadir una línea.
+import {RUIDOS_BICI} from '../bici-ruidos.js'
 const {sin,cos,PI,pow,abs,min,max,exp}=Math,hz=n=>440*2**((n-69)/12)
 const NOTA={C:0,D:2,E:4,F:5,G:7,A:9,B:11},midi=s=>{const m=/^([A-G])([#b]?)(\d)$/.exec(s);return NOTA[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12*(+m[3]+1)}
 
@@ -285,6 +286,7 @@ export const SONIDOS={
  caracola:S(1.4,.10,k=>{k.aire(0,300,760,.6,.7,-.2,1.4,.25,2);k.aire(.45,720,260,.85,.6,.2,1.3,.2,2.2)})
 }
 // Lo que efectos.js necesita saber de cada uno, músicas incluidas.
+Object.assign(SONIDOS,RUIDOS_BICI)
 export const duracionViva=id=>id.startsWith('musica-')?MUSICAS[id.slice(7)]?.dura:SONIDOS[id]?.dura
 export const volumenVivo=id=>id.startsWith('musica-')?.21:SONIDOS[id]?.vol
 export function tocarVivo(id,k){id.startsWith('musica-')?MUSICAS[id.slice(7)].toca(k):SONIDOS[id].hace(k)}
