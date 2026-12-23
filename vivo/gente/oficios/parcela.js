@@ -3,6 +3,7 @@ import * as T from 'three'
 import {escoba,pinazaBarrida,tendedero,colada,cesto,sarten,espatula,hornillo,fuelle,colchoneta,cochecito,guitarra,vivo,seBorra} from '../ajuar.js'
 import {VUELTA} from '../../sonidos.js'
 import {ve,alMundo,palo,agarra,agacha,pulso,sv,mez,lim} from './util.js'
+import {di} from '../chubasco.js'
 const {sin,cos,PI,max,min,abs,random,exp}=Math
 const jarras=(c,k)=>{for(const s of [-1,1])c.tronco(s,k,.055,1.42,[-.40,-.55,-.62],[1,-.05,-.55],{agarre:.22,esp:.012})}
 const suspira=(c,k)=>{c.tx+=.13*k;c.hx+=.24*k;c.contenta-=1.1*k;c.sube-=.012*k}
@@ -36,8 +37,12 @@ export const barre={
 const ANCHO=[.40,.30,.26,.44],SITIO=[-.69,-.23,.23,.69]
 export const tiende={
  mancha:[.95,.95,.03],lejos:4.4,manoLibre:1,
- prepara(o,G){o.lin=G.cuelga(o,tendedero(),'mundo',0,0,.50);o.ces=G.cuelga(o,cesto(),'mundo',-1.28,0,.20);o.ropa=[0,1,2,3].map(k=>{const m=colada(k+(o.az(k)<.4?1:0));o.lin.add(m);m.visible=false;m.k=k+(o.az(k)<.4?1:0);return m});o.ix=o.az(9)*3|0;o.modo='tiende';o.que='mira';o.tq=0;o.x=SITIO[o.ix];for(let k=0;k<=o.ix;k++){o.ropa[k].visible=true;cuelgaEn(o.ropa[k],k)}o.k={};o.H=o.actor.altura/1.35;const [x,z]=alMundo(o.q,o.x,0);o.p.x=x;o.p.z=z;o.pose.ocupada=null},
- mueve(o,dt,G){const [x,z]=alMundo(o.q,o.x,0),lleg=abs(o.falta||0)<.10,alC=o.x<-.95;o.falta=ve(o,x,z,1.25,dt,lleg?o.q.a+(alC?-1.05:0):undefined,G)},
+ prepara(o,G){o.lin=G.cuelga(o,tendedero(),'mundo',0,0,.50);o.ces=G.cuelga(o,cesto(),'mundo',-1.28,0,.20);o.ropa=[0,1,2,3].map(k=>{const m=colada(k+(o.az(k)<.4?1:0));o.lin.add(m);m.visible=false;m.k=k+(o.az(k)<.4?1:0);return m});o.ix=o.az(9)*3|0;o.modo='tiende';o.que='mira';o.tq=0;o.x=SITIO[o.ix];for(let k=0;k<=o.ix;k++){o.ropa[k].visible=true;cuelgaEn(o.ropa[k],k)}o.k={};o.H=o.actor.altura/1.35;const [x,z]=alMundo(o.q,o.x,0);o.p.x=x;o.p.z=z;o.pose.ocupada=null
+  // De vuelta del chaparrón, la cuerda está vacía y el cesto lleno: a tender otra vez.
+  if(o.funde){for(const m of o.ropa)m.visible=false;o.ix=0;o.que='va';o.x=-1.02;o.p.x=o.q.x;o.p.z=o.q.z}},
+ // ¡La ropa! Primero se recoge lo que haya colgado, a toda prisa, y luego se corre.
+ lluvia(o,G){if(o.enMano){o.enMano.visible=false;o.enMano=null}const k=o.ropa.findIndex(m=>m.visible);di(o,G,'ropa',1.7);if(k<0)return .5;o.apura=2.3;o.modo='recoge';o.ix=k;o.que='va2';o.tq=o.son=0;o.x=SITIO[k];return 60},
+ mueve(o,dt,G){const [x,z]=alMundo(o.q,o.x,0),lleg=abs(o.falta||0)<.10,alC=o.x<-.95;o.falta=ve(o,x,z,o.apura?2.7:1.25,dt,lleg?o.q.a+(alC?-1.05:0):undefined,G)},
  hace(c,t,dt,J,o){const k=o.k,a=k.coge||0,l=k.lleva||0,s=k.sacude||0,u=k.cuelga||0,j=k.jarras||0,A=ANCHO[(o.ropa[o.ix]?.k||0)%4]/2;agacha(c,a);jarras(c,j);c.contenta+=.35+.5*j
   for(const q of [-1,1]){if(a>.01)c.enRaiz(q,a,[q*.10,.30,.40],[0,-.80,.55],[-q*.7,-.1,.5],[1,-.3,-.5],{agarre:.5,estira:.1})
    if(l>.01)c.frente(q,l,.13,.24,.17,[-.45,.35,.80],[-.3,.3,-.9],[1,-.7,-.4],{agarre:.6})
@@ -45,7 +50,7 @@ export const tiende={
    if(u>.01)c.enRaiz(q,u,[q*(A-.02),1.075*o.H-.005,.43],[0,.75,.62],[-q*.75,-.2,.55],[1,-.35,-.2],{agarre:.75,estira:.16})}
   c.tx-=.05*u;c.talones+=.025*u;c.salto+=.008*s*abs(sin(o.tq*17))},
  tick(o,dt,G){
-  o.tq+=dt;const lleg=o.falta<.08,P=(n,x)=>{o.que=n;o.tq=0;o.son=0;if(x!=null)o.x=x},m=o.ropa[o.ix]
+  if(o.apura)dt*=o.apura;o.tq+=dt;const lleg=o.falta<.08,P=(n,x)=>{o.que=n;o.tq=0;o.son=0;if(x!=null)o.x=x},m=o.ropa[o.ix]
   if(o.modo==='tiende'){
    if(o.que==='va'){if(lleg)P('coge')}
    else if(o.que==='coge'){if(o.tq>.62&&!o.son){o.son=1;m.visible=true;o.enMano=m;G.suena(o,'deslizaArena',{hasta:8,tono:1.5,fuerza:.5})}if(o.tq>1.05)P('lleva',SITIO[o.ix])}
@@ -57,7 +62,8 @@ export const tiende={
    if(o.que==='va2'){if(lleg)P('baja')}
    else if(o.que==='baja'){if(o.tq>.40&&!o.son){o.son=1;G.suena(o,'pincitas',{hasta:9,tono:1.2,fuerza:.7});o.enMano=m}if(o.tq>.8)P('trae',-1.02)}
    else if(o.que==='trae'){if(lleg)P('deja')}
-   else if(o.que==='deja'){if(o.tq>.6&&o.enMano){m.visible=false;o.enMano=null}if(o.tq>1){if(o.ix<3){o.ix++;P('va2',SITIO[o.ix])}else{o.ix=0;o.modo='tiende';P('coge')}}}}
+   else if(o.que==='deja'){if(o.tq>.6&&o.enMano){m.visible=false;o.enMano=null}if(o.tq>1){const k=o.apura?o.ropa.findIndex(w=>w.visible):o.ix<3?o.ix+1:-1
+     if(k>=0){o.ix=k;P('va2',SITIO[k])}else if(o.apura&&G.M.tiempo.llueve>.04){o.seVa=.01;P('listo')}else{o.apura=0;o.ix=0;o.modo='tiende';P('coge')}}}}
   const Q=o.que,M={coge:Q==='coge'&&o.tq<.95||Q==='deja'&&o.tq<.8?1:0,lleva:Q==='lleva'||Q==='trae'?1:0,sacude:Q==='sacude'?1:0,cuelga:Q==='cuelga'&&o.tq<1.25||Q==='baja'&&o.tq<.6?1:0,jarras:Q==='mira'&&o.ix===3&&o.tq%9<3.6&&o.tq>.4?1:0};for(const n in M)o.k[n]=G.hacia(o.k[n]||0,M[n],n==='coge'?7:10,dt)
   // La prenda va con las manos: de las manos a la cuerda.
   if(o.enMano){const w=o.enMano,k=o.k,X=o.x0(o),al=sv(k.cuelga||0),sa=k.sacude||0;w.position.set(X,mez(mez(.86,1.02,sa),1.128,al)*o.H-(1-al)*.0+.05*sa*sin(o.tq*17),mez(mez(-.24,-.10,sa),0,al)-(k.coge>.3?.05*k.coge:0)-(k.coge||0)*.02);w.position.y-=.45*(k.coge||0);w.rotation.set(sa*.55*sin(o.tq*17-.8)-.12*(1-al),mez(o.actor.root.rotation.y-o.q.a,0,al),0);w.scale.set(mez(.62,1,max(al,sa)),mez(.72,1,max(al,sa)),1)}

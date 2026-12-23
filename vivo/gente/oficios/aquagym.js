@@ -46,7 +46,7 @@ function baila(c,t,o,b,J,{seco=0,w0=0}){
 function marcha(o,dt,G,b){const s=o.s,c=((b%32)+32)%32,q=c-24;s.rie=G.hacia(s.rie,q>4.6||c<1.5?.8:o.ficha.edad==='abuelo'&&c%8<1.2?.5:0,5,dt)
  const u=q>.4&&q<6?sv((q-.7)/4.2):0,a=u*2*PI*s.vira,d=a-(s.a||0);s.a=u>=1||u<=0?0:a;return abs(d)>PI?0:d}
 export const monitora={
- silueta:'pie',prefiere:8,lejos:0,saluda:false,fino:true,atiende:false,
+ lluvia:'igual',silueta:'pie',prefiere:8,lejos:0,saluda:false,fino:true,atiende:false,
  prepara(o,G){
   const M=G.M;o.pose.ocupada=[1,1];o.s={gana:1.05,signo:1,vira:1,rie:0,a:0};o.vista=[0,.22];o.radio=G.cuelga(o,radiocasete(),'mundo',.62,0,.10);o.radio.rotation.y+=.25
   o.e={C:crearCompas(M,{capas:['gimnasiaA'],tiempo:GIMNASIA.tiempo,vuelta:GIMNASIA.vuelta,vez:(i,n)=>['gimnasiaA','gimnasiaB','gimnasiaA','gimnasiaC'][n%4]}),b:0};o.e.C.empieza(.1)},
@@ -59,7 +59,7 @@ export const monitora={
  hace(c,t,dt,J,o){baila(c,t,o,o.e.b,J,{seco:1})}
 }
 export const aquagym={
- silueta:'pie',mancha:null,prefiere:8,lejos:3.4,saluda:false,fino:true,atiende:false,viste:'toalla',
+ lluvia:'igual',silueta:'pie',mancha:null,prefiere:8,lejos:3.4,saluda:false,fino:true,atiende:false,viste:'toalla',
  prepara(o,G){
   const Q=o.q;o.pose.ocupada=[1,1];o.s={gana:Q.gana??1,signo:1,vira:1,rie:0,a:0};o.vista=[0,-.02];o.palo=G.cuelga(o,churro(o.n),'raiz');o.base=[Q.x,Q.z];o.manos_={x:0,y:.9,z:.3,a:.2,cz:1,sz:0,dedos:[0,.2,1],palma:[0,-1,0]};G.M.mar.entra(o,{puntos:[[0,0,.27]],fuerza:.42})},
  quita(o,G){G.M.mar.sale(o);o.palo.geometry.dispose()},

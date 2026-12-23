@@ -187,6 +187,17 @@ export const POSTURAS={...CHAPUZONES,
   saluda(J,o.manoS||1,o.saluda||0,[.40,.98,.16])
   c.contenta+=.3+.4*m;c.ceja+=.35*m
  },
+ // Levantarse de golpe: de cuclillas y con una mano en el suelo (`u` 0) a estar de pie con las manos ya en la cabeza (`u` 1).
+ levanta(J,o){
+  const {c,kL}=J,u=sv(o.u||0),a=1-u,s0=J.semilla%2<1?-1:1
+  J.cadera(.035*s0*a,mez(.215,.520,u)*kL+J.tobillo,mez(-.075,-.01,u),mez(.30,.06,u),0,.05*s0*a);J.pecho(mez(.62,.13,u)+.012*J.resp,.14*s0*a,0);J.nuca(mez(-.42,.02,u),0,0,.35*a,1)
+  for(const s of [-1,1]){const de=s===s0;J.pie(s,mez(.115,.085,u),J.tobillo+(de?.045*a:0),mez(de?-.135:.085,de?-.02:.02,u),[.32*a+.06,1,.35],de?.62*a:0,.10,0,de?.5*a:0)}
+  J.sueltaManos()
+  if(a>.01)J.mano(s0,a,.24,.045,.215,[.25,-.35,.88],[0,-1,0],[1,-.1,-.6],{agarre:.03,abre:.5})
+  if(a>.01)J.mano(-s0,a*.8,.16,.30,.30,[-.15,-.45,.85],[0,-1,.1],[1,-.3,-.5],{agarre:.15})
+  if(u>.01)for(const s of [-1,1])c.cabeza(s,u,[.095,.300,.045+.03*s],[-.72,.10,.62],[0,-1,.05],[1,.15,-.10],{agarre:.04,abre:.25})
+  c.ceja+=.5*a;c.aprieta+=.4;c.cierra+=.15*u
+ },
  // En bici. `o.bici` es la de bici.js: ella dice dónde están los pedales y los puños.
  bici(J,o){
   const {c}=J,k=1/(J.tall*(1)),B=o.bici,e=o.escala||1,t=J.t,de=o.pedaleo||0

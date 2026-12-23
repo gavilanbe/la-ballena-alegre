@@ -180,14 +180,15 @@ function avanzar(b,dt,p,camera,playerVX,playerVZ){
  b.alerta=max(0,(b.alerta||0)-dt)
  const notice=b.oir>.05||b.asiente>.14?.99:eyeToEye?(meeting?1:clamp((4.8-d)*.37,0,b.encounter?.26:.87)):0
  b.att=ease(b.att,notice,notice>b.att?4.6:2.55,dt)
- const still=meeting||b.parada||b.rest>0||b.alerta>1.13
+ // `prisa`: lo que se aprieta el paso cuando llueve (vivo/gente/chubasco.js). Con la que cae no se para nadie a estirarse.
+ const prisa=b.prisa||1,still=meeting||b.parada||b.rest>0&&prisa<1.4||b.alerta>1.13
  path.at(b.s,base)
  path.at(b.s+.27,ahead)
  path.at(b.s+1.35,far)
  const theta=atan2(ahead.x-base.x,ahead.z-base.z),future=atan2(far.x-ahead.x,far.z-ahead.z)
  const bend=wrap(future-theta)
  const orient=clamp(1.33-abs(wrap(theta-b.yaw))*.693,0,1)
- let wanted=still?0:b.pace*orient*clamp(1.08-.49*abs(bend),.36,1)
+ let wanted=still?0:b.pace*prisa*orient*clamp(1.08-.49*abs(bend),.36,1)
  if(b.par&&!b.parada&&!b.par.parada&&!meeting){
   const dif=b.par.s/b.par.path.L-b.s/path.L
   wanted*=clamp(1+(dif-Math.round(dif))*5,.79,1.3)

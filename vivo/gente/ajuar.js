@@ -116,6 +116,17 @@ export const neceser=i=>cosa('Neceser '+i%6,({sumar})=>{const c=vivo(i);sumar(ne
 export const flotador=i=>cosa('Flotador '+i%6,({sumar})=>{const n=12;for(let k=0;k<n;k++){const g=new T.TorusGeometry(.225,.062,10,4,TAU/n).rotateZ(k/n*TAU).rotateX(PI/2);sumar(g,k%2?'#fffaf0':vivo(i))}sumar(new T.CylinderGeometry(.009,.011,.020,8),'#f6b93a',.225,.062,0)},lustre)
 // La sombrilla cerrada, para llevar al hombro: la punta en +y.
 export const sombrillaCerrada=i=>cosa('Sombrilla cerrada '+i%6,({sumar,tubo})=>{tubo('#f3efe4',.013,[0,-.72,0],[0,.86,0],8);const g=new T.ConeGeometry(.070,.98,12,5,true),p=g.attributes.position;for(let k=0;k<p.count;k++){const a=Math.atan2(p.getZ(k),p.getX(k)),r=1+.22*cos(a*6);p.setX(k,p.getX(k)*r);p.setZ(k,p.getZ(k)*r)}g.computeVertexNormals();sumar(g,vivo(i),0,.32,0);sumar(new T.ConeGeometry(.072,.99,6,1,true),'#fffaf0',0,.318,0,0,.5,0);sumar(new T.TorusGeometry(.044,.008,6,14).rotateX(PI/2),'#fffaf0',0,.12,0);sumar(new T.SphereGeometry(.017,8,6),'#fffaf0',0,.87,0)})
+// Un paraguas de dos colores: el puño en y=0 y la punta arriba. `abre(k)`, de 0 (cerrado) a 1; `vuelve(f)`,
+// de 1 (como toca) a -1 (del revés, por el viento).
+export function paraguas(a,b){
+ const g=new T.Group();g.name='Paraguas'
+ const tela=cosa('Tela de paraguas '+a+b,({sumar})=>{for(let i=0;i<8;i++){const p=[],n=[],q=[],A=j=>i/8*TAU+j/3*PI/4
+  for(let k=0;k<=5;k++)for(let j=0;j<=3;j++){const u=k/5,r=.50*sin(u*1.42),y=.30*cos(u*1.42)-.012*sin(j/3*PI)*u*u*3;p.push(sin(A(j))*r*(1-.05*sin(j/3*PI)*u),y,cos(A(j))*r*(1-.05*sin(j/3*PI)*u));n.push(sin(A(j))*sin(u*1.2),cos(u*1.2),cos(A(j))*sin(u*1.2))}
+  for(let k=0;k<5;k++)for(let j=0;j<3;j++){const o=k*4+j;q.push(o,o+4,o+1,o+1,o+4,o+5)}
+  const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(p,3));G.setAttribute('normal',new T.Float32BufferAttribute(n,3));G.setIndex(q);sumar(G,i%2?a:b)}})
+ g.tela=tela;tela.position.y=.52;g.add(tela)
+ g.add(cosa('Palo de paraguas',({sumar,curva})=>{sumar(new T.CylinderGeometry(.0065,.0065,.80,8),'#c9ced2',0,.44,0);sumar(new T.ConeGeometry(.010,.05,8),'#c9ced2',0,.86,0);curva('#7a4526',.012,[[0,.09,0],[0,-.01,0],[0,-.05,.016],[0,-.058,.045],[0,-.030,.062]])},lustre))
+ const pon=(r,h)=>{tela.scale.set(r,h,r);tela.position.y=.82-.30*h};g.abre=k=>pon(.12+.88*k,1.96-.96*k);g.vuelve=f=>pon(1+.10*(1-f*f),Math.abs(f)<.05?.05:f);g.abre(1);return g}
 // La nevera de la playa: cuelga del asa, que está en y=0.
 export const neveraMano=i=>cosa('Nevera de mano '+i%6,({sumar,tubo,caja})=>{const c=[ '#2f77c4','#e5503c','#33a79a'][i%3];caja(c,0,-.335,0,.32,.215,.20,.022);caja('#fffaf0',0,-.205,0,.335,.050,.215,.018);tubo('#fffaf0',.0095,[-.150,-.200,0],[-.118,-.012,0],7);tubo('#fffaf0',.0095,[.150,-.200,0],[.118,-.012,0],7);tubo('#fffaf0',.0125,[-.120,-.010,0],[.120,-.010,0],8)})
 // Una bolsa de red con cosas de playa, colgada de la mano.

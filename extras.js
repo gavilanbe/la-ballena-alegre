@@ -321,11 +321,12 @@ export function crearExtra(i=0,cocina=false){
     J.t=t;J.dt=dt;J.resp=resp;J.miraY=state.lookYaw||0;J.miraP=state.lookPitch||0;J.e=state;J.lado=1;J.estrena=!postura
     state.postura.hace(J,state.postura)
   }
-  // De una postura a otra se pasa fundiendo todas las articulaciones; `salto` despega el cuerpo a medio camino.
+  // De una postura a otra se pasa fundiendo todas las articulaciones; `bote` despega el cuerpo a medio camino. `state.funde`
+  // (segundos) funde también lo que no es una postura: sentarse, coger la escoba… y `state.desde`, la cadera de la que se viene.
   function fundir(dt){
     if(cambio<1){cambio=min(1,cambio+dt/tarda);const k=suave(cambio);for(let i=0;i<nudos.length;i++)nudos[i].quaternion.copy(qa.copy(foto[i]).slerp(nudos[i].quaternion,k));hip.position.lerpVectors(fotoP,v1.copy(hip.position),k);hip.position.y+=bote*sin(PI*k)}
   }
-  function cambia(state){const q=state.postura||null,n=q?.clave;if(n===postura?.clave)return;if(listo&&detalle>-1){for(let i=0;i<nudos.length;i++)foto[i].copy(nudos[i].quaternion);fotoP.copy(hip.position);cambio=q?.ya?1:0;tarda=q?.tarda??state.tardaPostura??.9;bote=q?.bote??0}postura=q&&{clave:n}}
+  function cambia(state){const q=state.postura||null,n=q?.clave,f=state.funde;if(n===postura?.clave&&!f)return;if(listo&&detalle>-1){for(let i=0;i<nudos.length;i++)foto[i].copy(nudos[i].quaternion);fotoP.copy(hip.position);if(state.desde){hip.parent.updateWorldMatrix(true,false);hip.parent.worldToLocal(fotoP.copy(state.desde))}cambio=q?.ya&&!f?1:0;tarda=f||(q?.tarda??state.tardaPostura??.9);bote=q?.bote??0}state.funde=0;state.desde=null;postura=q&&{clave:n}}
   // Tumbado, el pelo cae hacia el suelo de verdad y no hacia los pies.
   function caer(dt){
     qT.copy(hip.quaternion).multiply(body.quaternion).multiply(neck.quaternion).multiply(head.quaternion);caida.set(0,-1,0).applyQuaternion(qT.invert());const k=1-exp(-dt*7)
@@ -348,5 +349,5 @@ export function crearExtra(i=0,cocina=false){
     }
   }
   update(0,0);listo=false
-  return {root,update,asienta,tipo:p.tipo,porte:p,cuerpo,director,manos:limbs.map(l=>l.hand),cabeza:head,altura:tall*(m.cadera+m.cabezaY-.01),get estado(){return {anda,fase,corre,peso:peso.x,quieto:!anda}}}
+  return {root,update,asienta,tipo:p.tipo,porte:p,cuerpo,director,manos:limbs.map(l=>l.hand),cabeza:head,cadera:hip,altura:tall*(m.cadera+m.cabezaY-.01),get estado(){return {anda,fase,corre,peso:peso.x,quieto:!anda}}}
 }

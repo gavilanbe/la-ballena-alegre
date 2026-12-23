@@ -125,6 +125,7 @@ export default {
 | **Hablar** | `G.dice(o,texto)` y `replica(o)` para contestar a un saludo. Cada cual habla su idioma: `idioma(o.ficha.id)`. |
 | **De lejos** | `silueta:'arena'`, una de las de `gente/lejanos.js`. |
 | **Moverse con algo** | `mueve(o,dt,G)` coloca el cuerpo en cada fotograma (una hamaca, una colchoneta). |
+| **Que llueva** | Nada: se levanta, se tapa con lo que tenga y corre a techo; al escampar vuelve y sigue. Si le da igual (está en el agua), `lluvia:'igual'`. Si antes tiene algo que hacer, `lluvia(o,G)` lo empieza y devuelve cuántos segundos (`tiende` recoge la colada). |
 
 `G.vivos` son los que hay ahora mismo. Con `test.vivo.gentio.G.todos=true` se dibujan aunque no los mire la cámara del juego.
 
@@ -138,7 +139,7 @@ Lo que hay que saber al escribir un oficio:
 - **La sombra** va a los pies. Si el cuerpo está en alto, `o.manchaY` dice a qué altura cae y `o.tinta`, cuánto se nota.
 - **De compras o en bañador**: `lugar:'playa'` los viste de playa; `viste:'socorro'`, de uniforme.
 - **Cada cual en su idioma**: `HOLAS[idioma(o.ficha.id)]` trae cómo saluda de día y de tarde, de qué charla y cómo presenta a su perro.
-- **Quien camina** no es un rincón, es un recado: `gente/recados.js` explica cada campo en la cabecera.
+- **Quien camina** no es un rincón, es un recado: `gente/recados.js` explica cada campo en la cabecera. Con `lluvia:true` solo sale cuando llueve.
 
 Si con esa gente se puede jugar, dale `prefiere:8` a su oficio: son los metros de ventaja que lleva al decidir quién aparece. Y pon `oficio:'…'` en la ficha del rato: al pulsar «Buscar» en el cuaderno, seguro que está.
 

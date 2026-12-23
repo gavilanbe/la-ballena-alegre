@@ -17,7 +17,7 @@ const di=(o,G,que,dur=1.7)=>G.dice(o,DICHO[que][idioma(o.ficha.id)],{dur})
 const brazos=(d,L)=>mez(d,.345,sv((L-.36)/.64))
 const DE=1.08,punto=(V,a)=>[V[0]+V[2]*cos(a),V[1]+V[3]*sin(a)]
 export const ensena={
- silueta:'pie',mancha:null,lejos:4.4,fino:true,saluda:false,viste:'toalla',
+ lluvia:'igual',silueta:'pie',mancha:null,lejos:4.4,fino:true,saluda:false,viste:'toalla',
  prepara(o,G){const V=o.q.vaso,a=o.az(3)*6;o.e={fase:'lleva',t:0,a,k:a-DE/V[2],v:0,dan:1,llama:0,alza:0,bien:0,gira:0,dura:5+3*o.az(4),n:0,d:DE};o.vista=[0,.3];o.pose.ocupada=[1,1];o.p.set(...punto(V,a).flatMap((v,i)=>i?[G.M.suelo(o.p.x,v),v]:[v]));G.M.mar.entra(o,{puntos:[[0,0,.25]],fuerza:.42})},
  quita(o,G){G.M.mar.sale(o)},
  tick(o,dt,G){
@@ -43,7 +43,7 @@ export const ensena={
    if(e.alza>.01)c.enRaiz(s,sv(e.alza*2),[s*.118,mez(w+.03,al*.90,e.alza),lim(brazos(e.d,e.alza)-.16*(1-e.alza)-.04,.30,.50)],[-s*.30,.55,.80],[-s,0,.1],[1,-.35,-.3],{agarre:.22,estira:.10})}}
 }
 export const aprende={
- silueta:'boca',mancha:null,tumbado:true,atiende:false,lejos:4,fino:true,saluda:false,viste:'toalla',
+ lluvia:'igual',silueta:'boca',mancha:null,tumbado:true,atiende:false,lejos:4,fino:true,saluda:false,viste:'toalla',
  prepara(o,G){o.s={pat:.6,cara:0,rema:0};G.postura(o,'aprende',{pat:.6},.01);const i=o.n;for(const m of o.actor.manos){const b=m.parent.parent;G.cuelga(o,manguito(i),b,0,-.088,0)}G.M.mar.entra(o,{puntos:[[0,.10,.30]],fuerza:.36,cada:.9});o.y0=0},
  quita(o,G){G.M.mar.sale(o);const r=o.actor.root.rotation;r.set(0,r.y,0,'XYZ')},
  tick(o,dt,G){

@@ -27,7 +27,7 @@ const agua=(o,G)=>G.M.mar.altura(o.p.x,o.p.z)-o.p.y // cuánto cubre, en metros 
 // Se las ve venir, se agacha y salta justo a tiempo. Una de cada cinco le pilla. Con `mano`, van cogidos.
 const AIRE=.54
 export const olas={
- silueta:'pie',mancha:null,lejos:4.2,saluda:false,
+ lluvia:'igual',silueta:'pie',mancha:null,lejos:4.2,saluda:false,
  prepara(o,G){
   o.s={viene:0,carga:0,aire:0,h:0,cae:9,rie:0,pilla:0};o.fase='espera';o.v=0;o.H=o.q.upa&&o.ficha.nino?.44:o.ficha.nino?.30+.08*o.az(3):.10;o.antes=.10+.07*o.az(4);o.base=[o.q.x,o.q.z];o.dan=[null,null];G.M.mar.entra(o);o.vista=[0,.1]},
  quita(o,G){G.M.mar.sale(o)},
@@ -70,7 +70,7 @@ export const olas={
 const TIRA=.86
 export function salpicar(o,meta,lento=1){const s=o.s;s.k=0;s.meta=meta;s.lado=-s.lado;s.lento=lento}
 export const salpica={
- silueta:'pie',mancha:null,prefiere:9,lejos:5.5,saluda:false,
+ lluvia:'igual',silueta:'pie',mancha:null,prefiere:9,lejos:5.5,saluda:false,
  prepara(o,G){o.s={k:-1,tapa:0,W:0,lado:o.az(3)<.5?-1:1,rie:.3,meta:null,hy:1,lento:1,calado:-1,fuerte:0,salta:-1,senala:0,apunta:0};o.base=[o.q.x,o.q.z];o.dest=o.mira=null;if(o.q.jefe)o.e={quien:0,t:.6+o.az(4),n:0,harto:0,va:0};G.M.mar.entra(o,{fuerza:.5});o.vista=[0,.05]},
  quita(o,G){G.M.mar.sale(o)},
  tick(o,dt,G){
@@ -112,7 +112,7 @@ export const salpica={
 
 // ── En remojo: el corro que se mete hasta el pecho a charlar y ahí se queda ──
 export const remojo={
- silueta:'pie',mancha:null,lejos:6,manoLibre:-1,
+ lluvia:'igual',silueta:'pie',mancha:null,lejos:6,manoLibre:-1,
  prepara(o,G){o.s={sube:0,rie:0};if(o.q.jefe)o.e={quien:0,t:2+3*o.az(3)};G.M.mar.entra(o,{puntos:[[0,0,.32]],fuerza:.46});o.vista=[0,0]},
  quita(o,G){G.M.mar.sale(o)},
  tick(o,dt,G){
@@ -139,7 +139,7 @@ export const remojo={
 // ── Quien no se decide a entrar ──
 // Un paso por ola, de puntillas y con los codos en alto. Cuando le llega a la cintura, sale corriendo y disimula.
 export const indeciso={
- silueta:'pie',mancha:null,lejos:4.4,
+ lluvia:'igual',silueta:'pie',mancha:null,lejos:4.4,
  prepara(o,G){o.fase='entra';o.meta=.45+.4*o.az(3);o.s={susto:0,nuca:-1,aire:0};o.tf=0;G.M.mar.entra(o,{puntos:[[0,0,.19]],fuerza:.42});o.vista=[0,.2];o.p.z=G.M.mar.orilla(o.p.x)+o.meta},
  quita(o,G){G.M.mar.sale(o)},
  tick(o,dt,G){
@@ -224,7 +224,7 @@ function tumba(o,G,tarda=0){const p=G.postura(o,'bocarriba',{brazos:o.az(2)<.5?'
  // La mano izquierda cuelga por el borde y va dejando un hilo en el agua.
  p.cosa=(J,s,w)=>{if(s<0)return false;J.mano(1,w,.42,-.035+.018*sin(J.t*1.3),-.16+.05*sin(J.t*.8),[.35,-.55,.70],[-.5,-.5,.5],[1,.3,-.4],{agarre:.2});return true}}
 export const flotando={
- tumbado:true,prefiere:7,silueta:'tumbado',viste:'toalla',mancha:null,adelanta:-.45,ojos:.24,lejos:4.6,fino:true,
+ lluvia:'igual',tumbado:true,prefiere:7,silueta:'tumbado',viste:'toalla',mancha:null,adelanta:-.45,ojos:.24,lejos:4.6,fino:true,
  prepara(o,G){const i=o.n+(o.az(1)*6|0);o.s={v:-1,harta:0,rie:0,pat:0,n:0,ro:0,rv:0,l:1,susto:0,quieta:0};o.vista=[0,0]
   o.mat=G.cuelga(o,hinchable(i),'raiz',0,-.045,-.06);o.mat.scale.set(1.04,1,1.02)
   tumba(o,G)
@@ -245,7 +245,7 @@ export const flotando={
 }
 // Hacer el muerto. Y cada tanto, la ballena.
 export const muerto={
- tumbado:true,silueta:'siesta',viste:'siesta',mancha:null,adelanta:-.45,ojos:.12,lejos:4.8,fino:true,
+ lluvia:'igual',tumbado:true,silueta:'siesta',viste:'siesta',mancha:null,adelanta:-.45,ojos:.12,lejos:4.8,fino:true,
  prepara(o,G){G.postura(o,'bocarriba',{brazos:'cruz',rodilla:0,y:-.105/(o.actor.root.scale.y||1)},0);o.sopla=3+5*o.az(2);o.s={k:-1};G.M.mar.entra(o,{puntos:[[0,-.62,.24],[0,-.15,.34],[0,.42,.22]],fuerza:.40,cada:1.7})},
  quita:acaba,mueve(o,dt,G){flota(o,dt,G,{alto:0,gira:.8,deriva:1.1})},
  // Flotando no hay dónde apoyarse para incorporarse: solo gira la cabeza.
@@ -258,7 +258,7 @@ export const muerto={
 }
 // Con el flotador puesto: patalea un rato, descansa dando vueltas, vuelve a patalear.
 export const pato={
- silueta:'pie',mancha:null,lejos:4.6,fino:true,ojos:.4,
+ lluvia:'igual',silueta:'pie',mancha:null,lejos:4.6,fino:true,ojos:.4,
  prepara(o,G){const i=o.n+(o.az(1)*6|0),e=o.actor.altura/.86;o.s={v:0,rema:0};o.rueda=G.cuelga(o,flotador(i),'raiz',0,.385*e,0);o.rueda.scale.setScalar(.98*e);o.hondo=.385*e-.008;o.t1=2*o.az(3);o.ex=o.ez=o.eg=0;G.M.mar.entra(o,{puntos:[[0,0,.38]],fuerza:.40,cada:1.6})},
  quita:acaba,mueve(o,dt,G){flota(o,dt,G,{alto:-o.hondo,largo:.26,ancho:.26,deriva:.5,gira:.9})},
  tick(o,dt,G){const s=o.s,q=o.p,g=o.actor.root.rotation.y;if((o.t1-=dt)<0){s.rema=s.rema?0:1;o.t1=s.rema?2.2+1.5*random():3+3*random();if(s.rema)o.giro=(random()-.5)*1.3}
@@ -269,7 +269,7 @@ export const pato={
 }
 // Hacer el pino en el agua: coge aire, se tapa la nariz, desaparece… y salen dos pies.
 export const pino={
- silueta:'pie',mancha:null,lejos:6,fino:true,saluda:false,
+ lluvia:'igual',silueta:'pie',mancha:null,lejos:6,fino:true,saluda:false,
  prepara(o,G){o.k=.18*o.az(2);o.s={vuelco:0,fuera:0,bien:0};o.base=[o.q.x,o.q.z];o.dura=10.5+3*o.az(3);G.M.mar.entra(o,{fuerza:.44});o.marca=0},
  quita:acaba,
  mueve(o,dt,G){
@@ -299,7 +299,7 @@ export const pino={
 }
 // Ir y venir a brazadas: en el mar, paralelo a la orilla; en la piscina, por donde diga `rumbo`.
 export const largos={
- silueta:'boca',mancha:null,atiende:false,saluda:false,contesta:false,fino:true,ojos:.2,previo:0,
+ lluvia:'igual',silueta:'boca',mancha:null,atiende:false,saluda:false,contesta:false,fino:true,ojos:.2,previo:0,
  prepara(o,G){o.pose.swim=true;o.pose.action='swim';o.pose.grounded=false;o.u=o.az(2)*2*(o.q.largo||24);o.brazo=0;G.M.mar.entra(o,{puntos:[[0,.05,.30]],fuerza:.40,cada:.9})},
  quita(o,G){o.pose.swim=false;acaba(o,G)},
  mueve(o,dt,G){const L=o.q.largo||24,r=o.actor.root,V=.92,u=(o.u=(o.u+V*dt)%(2*L)),ida=u<L,R=o.q.rumbo,s=(ida?u:2*L-u)-L/2,x=o.q.x+(R==null?s:s*sin(R)),g=(R??PI/2)+(ida?0:PI),z=R==null?G.M.mar.orilla(o.q.x)+o.q.d+.5*sin(x*.3):o.q.z+s*cos(R),w=G.M.mar.altura(x,z)

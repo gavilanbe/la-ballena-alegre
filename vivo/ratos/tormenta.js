@@ -2,15 +2,12 @@
 // cubierto, los pequeños se quedan a saltar en los charcos. Y cuando escampa, el arcoíris y los caracoles.
 import * as T from 'three'
 import {enPantalla} from './agua.js'
+import {paraguas} from '../gente/ajuar.js'
 const {sin,cos,min,max,abs,hypot,atan2,exp,PI,random}=Math
 const sv=u=>(u=u<0?0:u>1?1:u)*u*(3-2*u),mez=(a,b,f)=>a+(b-a)*f,tramo=(t,a,b,c,d)=>sv((t-a)/(b-a))*(1-sv((t-c)/(d-c)))
 const PEQUES=[0,4,7,9,13,22],PRECAVIDOS=[15,16,21,8,10]
 // Cuándo pasa cada cosa, en segundos desde que se nubla.
 const GOTAS=7,CAE=11,AFLOJA=42,ARCO=48,FIN=104
-
-const paraguas=(M,a,b)=>{const g=new T.Group();g.name='Paraguas';const tela=M.prop('Tela de paraguas '+a,({sumar})=>{for(let i=0;i<8;i++){const p=[],n=[],q=[],A=j=>i/8*2*PI+j/3*PI/4;for(let k=0;k<=5;k++)for(let j=0;j<=3;j++){const u=k/5,r=.50*sin(u*1.42),y=.30*cos(u*1.42)-.012*sin(j/3*PI)*u*u*3;p.push(sin(A(j))*r*(1-.05*sin(j/3*PI)*u),y,cos(A(j))*r*(1-.05*sin(j/3*PI)*u));n.push(sin(A(j))*sin(u*1.2),cos(u*1.2),cos(A(j))*sin(u*1.2))}
-   for(let k=0;k<5;k++)for(let j=0;j<3;j++){const o=k*4+j;q.push(o,o+4,o+1,o+1,o+4,o+5)}const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(p,3));G.setAttribute('normal',new T.Float32BufferAttribute(n,3));G.setIndex(q);sumar(G,i%2?a:b,0,0,0)}},M.mate)
-  g.tela=tela;tela.position.y=.52;g.add(tela);g.add(M.prop('Palo de paraguas',({sumar,curva})=>{sumar(new T.CylinderGeometry(.0065,.0065,.80,8),'#c9ced2',0,.44,0);sumar(new T.ConeGeometry(.010,.05,8),'#c9ced2',0,.86,0);curva('#7a4526',.012,[[0,.09,0],[0,-.01,0],[0,-.05,.016],[0,-.058,.045],[0,-.030,.062]])},M.lustre));return g}
 
 export default {
  id:'tormenta',nombre:'Tormenta de verano',pista:'Cuando el cielo se ponga negro',peso:.55,cada:1200,lejos:1e4,
@@ -34,7 +31,7 @@ export default {
   una('r2',21,()=>W.relampago(1.5));una('r3',32.5,()=>W.relampago(2.7))
   una('caracoles',26,()=>{let n=0;for(let i=0;i<60&&n<3;i++){const a=random()*6.283,d=5+8*random(),x=K.p.x+sin(a)*d,z=K.p.z+cos(a)*d;if(z<466&&!W.cubierto(x,z)&&!M.enPantalla(x,z,.1)&&M.claro(x,z,.3)){M.fauna.nace({tipo:'caracol',x,z,i:n,hay:0,luego:0},0);n++}}})
   una('afloja',AFLOJA,()=>{W.pon({lluvia:0},6);W.pon({nublo:.10},9)})
-  una('arco',ARCO,()=>{W.pon({arco:1},5);const q=s.q.filter(q=>M.dist(q.b.p)<26);for(const o of q)asoma(M,s,o);const a=q.find(o=>o.nene)||q[0];M.luego(2.2,()=>{if(a)M.dice(a.b,'¡¡El arcoíris!!',{dur:2.4,clase:'grito'})})})
+  una('arco',ARCO,()=>{W.pon({arco:1},5);const h=W.haciaArco;M.luego(2,()=>M.mirad({x:K.p.x+60*sin(h),y:K.p.y+26,z:K.p.z+60*cos(h)},{s:6.5,r:42,asombro:.9,gesto:['puntillas','manos','senala'],desde:K.p,menos:s.q.map(q=>q.i)}));const q=s.q.filter(q=>M.dist(q.b.p)<26);for(const o of q)asoma(M,s,o);const a=q.find(o=>o.nene)||q[0];M.luego(2.2,()=>{if(a)M.dice(a.b,'¡¡El arcoíris!!',{dur:2.4,clase:'grito'})})})
   // Se vive al verlo: basta con mirar hacia allí un momento, o dejar que salga.
   if(t>ARCO+2.5&&!s.vivido){const c=K.camera.getWorldDirection(v),g=atan2(c.x,c.z);if(abs(M.vuelta(g-W.haciaArco))<.75&&!W.cubierto(K.camera.position.x,K.camera.position.z))s.visto=(s.visto||0)+dt;if(s.visto>.7||t>ARCO+20)s.vive()}
   // Quien se queda quieto bajo la lluvia acaba con la lengua fuera.
@@ -65,9 +62,9 @@ function suelta(M,s,q){if(q.adios)return;q.adios=true;M.pose(q.i,null);if(q.par)
 function corre(M,s,q){
  if(q.adios)return;const W=M.tiempo,b=q.b
  if(q.nene){q.est='busca';M.dice(b,M.elige(['¡¡Síííí!!','¡¡LLUEVEEE!!','¡A los charcos!']),{dur:1.6});M.gesto(q.i,'viva',1.2);q.pausa=.9;return}
- if(q.precavido){q.est='abre';q.k=0;q.par=paraguas(M,...[['#e8483c','#fff6e2'],['#2f7fc4','#ffd84a']][q.n%2]);b.actor.root.add(q.par);M.dice(b,M.elige(['Yo siempre lo llevo.','¿Ves? Y luego soy yo quien exagera.']),{dur:2.2});M.sonar('racha',{tono:2.1,fuerza:.4});return}
+ if(q.precavido){q.est='abre';q.k=0;q.par=paraguas(...[['#e8483c','#fff6e2'],['#2f7fc4','#ffd84a']][q.n%2]);b.actor.root.add(q.par);M.dice(b,M.elige(['Yo siempre lo llevo.','¿Ves? Y luego soy yo quien exagera.']),{dur:2.2});M.sonar('racha',{tono:2.1,fuerza:.4});return}
  // El techo más cercano; si no hay, el pino más tupido.
- const y=M.suelo(b.p.x,b.p.z);let r=null;for(let d=1;d<17&&!r;d+=.8)for(let a=0;a<14&&!r;a++){const x=b.p.x+sin(a*.4488+d)*d,z=b.p.z+cos(a*.4488+d)*d;if(W.cubierto(x,z)&&W.cubierto(x+.4,z)&&W.cubierto(x-.4,z)&&W.cubierto(x,z+.4)&&W.cubierto(x,z-.4)&&abs(M.suelo(x,z)-y)<.5&&!s.q.some(o=>o.meta&&hypot(o.meta.x-x,o.meta.z-z)<.7)){v.set(x,0,z);if(!M.choca(v,y+.4,.26))r={x,z,techo:true}}}
+ const y=M.suelo(b.p.x,b.p.z);let r=null;for(let d=1;d<17&&!r;d+=.8)for(let a=0;a<14&&!r;a++){const x=b.p.x+sin(a*.4488+d)*d,z=b.p.z+cos(a*.4488+d)*d;if(W.cubierto(x,z)&&W.cubierto(x+.4,z)&&W.cubierto(x-.4,z)&&W.cubierto(x,z+.4)&&W.cubierto(x,z-.4)&&abs(M.suelo(x,z)-y)<.5&&!s.q.some(o=>o.meta&&hypot(o.meta.x-x,o.meta.z-z)<.7)&&!M.gentio.chubasco.pillado(x,z,.6)){v.set(x,0,z);if(!M.choca(v,y+.4,.26))r={x,z,techo:true}}}
  if(!r){let k0=.45;for(let i=0;i<26;i++){const a=random()*6.283,d=1.5+8*random(),x=b.p.x+sin(a)*d,z=b.p.z+cos(a)*d,k=M.sombra(x,z);if(k>k0&&!s.q.some(o=>o.meta&&hypot(o.meta.x-x,o.meta.z-z)<.7)){v.set(x,0,z);if(!M.choca(v,y+.4,.26)){k0=k;r={x,z}}}}}
  q.meta=r;q.est='corre';M.dice(b,M.elige(['¡A cubierto!','¡Corre, corre!','¡La ropa tendida!','¡Que me mojo!']),{dur:1.5});if(r)M.ir(q.i,r.x,r.z,{v:3.2,manosLibres:true,mira:null,al:()=>{q.est='techo';q.te=0;q.dir=null}});else{q.est='techo';q.te=0}}
 // Escampa: a la calle a mirar, y quien lo ve lo señala.
@@ -85,7 +82,7 @@ function mueve(M,s,q,dt){
   if(!q.dir){let g=atan2(K.p.x-b.p.x,K.p.z-b.p.z);for(let d=1;d<6&&!q.dir;d+=.7)for(let a=0;a<12;a++){const h=g+a*.5236;if(!W.cubierto(b.p.x+sin(h)*d,b.p.z+cos(h)*d)){q.dir={h};break}}q.dir||={h:g};o.rumbo=q.dir.h;o.fijo=true;o.mira={x:b.p.x+sin(q.dir.h)*5,y:b.p.y+1.6,z:b.p.z+cos(q.dir.h)*5};M.pose(q.i,null);M.gesto(q.i,M.elige(['pelo','sudor','manos','camiseta']),2);q.ges=5+4*random()}
   if((q.ges-=dt)<0){q.ges=6+5*random();if(M.dist(b.p)<9&&random()<.6)M.dice(b,M.elige(['Es una nube, pasa en nada.','¡Vaya tromba!','Pues menos mal que no he lavado el coche.','¿Alguien ha cerrado la tienda?']),{dur:2.3});else M.gesto(q.i,M.elige(['resopla','jarras','abanica','sudor']),2)}
   return}
- if(q.est==='abre'){q.k=min(1,q.k+dt/.45);const k=sv(q.k),abre=k<1?1.12*k:1,l=.02*sin(K.t*1.4+q.n);q.par.position.set(-.085*e,.80*e+.01*sin(K.t*2),.17*e);q.par.scale.setScalar(e*1.08);q.par.rotation.set(-.10+l,0,.10+l);q.par.tela.scale.set(.12+.88*abre,2.1-1.1*abre,.12+.88*abre)
+ if(q.est==='abre'){q.k=min(1,q.k+dt/.45);const k=sv(q.k),abre=k<1?1.12*k:1,l=.02*sin(K.t*1.4+q.n);q.par.position.set(-.085*e,.80*e+.01*sin(K.t*2),.17*e);q.par.scale.setScalar(e*1.08);q.par.rotation.set(-.10+l,0,.10+l);q.par.abre(abre)
   M.pose(q.i,{ladea:.02*sin(K.t*.9),cara:{contenta:.6,ceja:.3},mano:z=>z<0?{k:1,x:-.085*e,y:.815*e,z:.125*e,rx:-1.5,rz:0,forma:'palo',fuera:.6,alza:-.6}:null});o.rumbo=undefined;return}
  if(q.est==='busca'){if((q.pausa-=dt)>0)return;const L=W.charcos().filter(c=>!s.q.some(p=>p!==q&&p.ch===c)&&hypot(c.x-b.p.x,c.z-b.p.z)<20).sort((p,r)=>hypot(p.x-b.p.x,p.z-b.p.z)-hypot(r.x-b.p.x,r.z-b.p.z));
   if(L[0]&&!q.ch){q.ch=L[0];const a=random()*6.28;M.ir(q.i,L[0].x+sin(a)*.12,L[0].z+cos(a)*.12,{v:2.9,manosLibres:true,mira:null,al:()=>{q.est='salta';q.te=0;q.g=b.yaw;q.f=0;M.mandar(q.i,{ruta:null,mira:null,manosLibres:true,conduce:(b,dt)=>brinca(M,s,q,dt)})}})}

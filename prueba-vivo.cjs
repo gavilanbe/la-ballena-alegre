@@ -4,7 +4,7 @@
 //   node prueba-vivo.cjs --parte=planes:0/3 [--tactil] una
 const {spawn}=require('node:child_process'),fs=require('node:fs')
 const movil=process.argv.includes('--tactil'),pide=process.argv.find(a=>a.startsWith('--parte='))?.slice(8)
-const PARTES=['fichas','planes:0/3','planes:1/3','planes:2/3','ratos:0/3','ratos:1/3','ratos:2/3','tiempo','hamacas','mar','cuaderno','colecciones','gente','recuerdos:0/3','recuerdos:1/3','recuerdos:2/3','ejemplo']
+const PARTES=['fichas','planes:0/3','planes:1/3','planes:2/3','ratos:0/3','ratos:1/3','ratos:2/3','tiempo','hamacas','mar','cuaderno','colecciones','gente','chubasco','recuerdos:0/3','recuerdos:1/3','recuerdos:2/3','ejemplo']
 if(!pide){
  const cola=[...PARTES];let mal=0
  const sigue=()=>new Promise(fin=>{const q=cola.shift();if(!q)return fin();const h=spawn(process.execPath,[__filename,'--parte='+q,...(movil?['--tactil']:[])],{stdio:['ignore','pipe','pipe']});let o='';h.stdout.on('data',d=>o+=d);h.stderr.on('data',d=>o+=d);h.on('close',c=>{console.log((c?'✗ ':'✓ ')+q+'\n'+o.trimEnd().split('\n').map(l=>'   '+l).join('\n'));if(c)mal++;fin(sigue())})})
@@ -237,6 +237,30 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
    const q={x:b.p.x+5,y:b.p.y+5,z:b.p.z+1};M.mirad(q,{s:3,r:8});let vecino=false;for(let i=0;i<30;i++){anda(3);vecino||=!!b.orden?.pasmo&&Math.abs(M.vuelta(Math.atan2(q.x-b.p.x,q.z-b.p.z)-b.yaw))<.5}anda(150)
    return {n,andan:L.length,quietos,vecino,siguen:L.filter(o=>!o.pasmo&&(o.vel>.3||o.fuera)).length,sueltos:K.gente.filter(b=>b.orden?.pasmo).length}})
   assert(m.andan>=1&&m.quietos===m.andan&&m.siguen===m.andan&&m.vecino&&!m.sueltos,'M.mirad: '+JSON.stringify(m));console.log('Miran ·',JSON.stringify(m))
+ }
+ if(parte==='chubasco'){
+  // Rompe a llover: nadie se queda al raso como si nada. Escampa: cada cual vuelve a su sitio y a lo suyo.
+  let huyen=0,vuelven=0
+  for(const [que,x,z] of [['playa',516,508],['piscina',262,428],['parcelas',243,300]]){
+   const r=await ev(([x,z])=>{limpio();M.tiempo.limpiar();const G=V.gentio,C=G.G.chubasco,cubre=o=>M.tiempo.techos.cubierto(o.p.x,o.p.z,o.p.y),quien=o=>o.q.oficio+' '+o.ficha.id+' '+(o.fase||'');test.resetPose(x,z,0,0);G.G.todos=true;anda(60)
+    const antes=G.vivos.filter(o=>!o.rec).map(o=>({q:o.q,id:o.ficha.id})),enterrado=antes.find(a=>a.q.oficio==='enterrado')
+    M.tiempo.pon({nublo:1,lluvia:1},1);let hundido=0;for(let i=0;i<140;i++){anda(3);for(const o of C.huidos)if(o.p.y<M.suelo(o.p.x,o.p.z)-.12&&o.fase!=='alza')hundido++}
+    const L=G.vivos.filter(o=>!o.rec),igual=o=>o.f.lluvia==='igual'||o.q.oficio==='enterrado',quietos=L.filter(o=>o.q.oficio!=='huye'&&!igual(o)&&!(o.seVa>-1)&&!o.q.asiento&&!cubre(o)).map(quien),mojados=L.filter(o=>o.q.oficio==='huye'&&o.fase==='techo'&&!o.raso&&!cubre(o)).map(quien),huyen=C.huidos.length,aqui=C.huidos.filter(o=>o.fase==='techo'&&!o.sinVuelta).map(o=>({q:o.antes,id:o.ficha.id})),sigue=!enterrado||enterrado.q.o?.ficha.id===enterrado.id
+    M.tiempo.pon({nublo:0,lluvia:0},1);const n=hasta(2100,()=>C.est!=='cae'&&!C.huidos.length),faltan=aqui.filter(a=>a.q.o?.ficha.id!==a.id).map(a=>a.q.oficio+' '+a.id),cojos=G.vivos.filter(o=>o.q.oficio==='huye'||!isFinite(o.p.x+o.p.y+o.p.z)).length;anda(120)
+    const tapados=K.gente.filter(b=>b.pose.encargo&&b.pose.encargo===b.bajoLluvia||b.prisa>1.02).map(b=>b.i),colgados=G.plazas.filter(q=>q.huido).length;G.G.todos=false
+    return {gente:antes.length,huyen,quietos,mojados,hundido,sigue,n,vuelven:aqui.length,faltan,cojos,tapados,colgados}},[x,z])
+   huyen+=r.huyen;vuelven+=r.vuelven;console.log('Chubasco en',que,'·',JSON.stringify(r))
+   assert(!r.quietos.length&&!r.mojados.length&&!r.hundido&&r.sigue,que+': alguien se queda al raso '+JSON.stringify(r));assert(r.n>=0&&!r.faltan.length&&!r.cojos&&!r.tapados.length&&!r.colgados,que+': al escampar no vuelven '+JSON.stringify(r))}
+  assert(huyen>(movil?6:14)&&vuelven>(movil?3:8),'casi nadie corre: '+huyen+' y '+vuelven)
+  // Por la calle: quien pasea aprieta el paso con las manos en la cabeza, y salen los paraguas, que se cierran al escampar.
+  const c=await ev(()=>{limpio();M.tiempo.limpiar();const G=V.gentio,P=G.paso,fuera=()=>{for(const o of [...G.vivos])if(o.rec)G.baja(o);P.vivos.length=0};test.resetPose(243,300,0,0);G.G.todos=true;anda(20);fuera();P.prueba('toalla',243,309,0);const o=P.vivos.find(o=>o.rec.id==='toalla'),seco=(anda(45),o.vel);M.tiempo.pon({nublo:1,lluvia:1},.6);let moja=0,vel=0;for(let i=0;i<60;i++){anda(4);moja=Math.max(moja,o.moja||0);vel=Math.max(vel,o.vel)}
+   G.limpiar();P.prueba('paraguas',243,309,0);P.prueba('paraguas2',243,304,0);anda(30);const L=P.vivos.filter(o=>o.par),abiertos=L.filter(o=>o.abierto===1).length,secos=P.vivos.filter(o=>o.rec.lluvia&&o.moja>.05).length;M.tiempo.pon({nublo:0,lluvia:0},.6);anda(220);const cerrados=L.filter(o=>o.fuera||o.abierto===0).length;G.G.todos=false
+   return {seco,vel,moja,paraguas:L.length,abiertos,secos,cerrados}})
+  console.log('Por la calle ·',JSON.stringify(c));assert(c.moja>.9&&c.vel>c.seco*1.5,'quien pasea no se da prisa '+JSON.stringify(c));assert(c.paraguas>=2&&c.abiertos===c.paraguas&&!c.secos&&c.cerrados===c.paraguas,'los paraguas '+JSON.stringify(c))
+  // Borrón a media carrera: no queda nadie ni nada por el suelo.
+  const b=await ev(()=>{const G=V.gentio,C=G.G.chubasco,cuenta=()=>K.scene.children.reduce((m,o)=>{if(!/^(Contacto|Suelta|Perro|Correa|Bicho|Sombra de bicho|Tr[ií]o|Pareja|Gaviota|Gorri|Ferri)/.test(o.name)){const n=o.name||o.type;m[n]=(m[n]||0)+1}return m},{});limpio();M.tiempo.limpiar();test.resetPose(516,508,0,0);anda(10);G.limpiar();const a=cuenta();G.G.todos=true;anda(40);M.tiempo.pon({nublo:1,lluvia:1},.6);anda(75);const corren=C.huidos.length;G.limpiar();M.tiempo.limpiar();const d=cuenta();G.G.todos=false;return {corren,sobran:Object.keys(d).filter(n=>d[n]>(a[n]||0)),huidos:C.huidos.length+C.olvidadas.length}})
+  console.log('Borrón ·',JSON.stringify(b));assert(b.corren>2&&!b.sobran.length&&!b.huidos,'al limpiar queda algo '+JSON.stringify(b))
+  await ev(()=>{test.resetPose(516,503,0,0);test.step(4,1/30);anda(40);M.tiempo.pon({nublo:1,lluvia:1},.6);anda(60);test.step(2,1/30)});await foto('chubasco')
  }
  if(parte==='recuerdos'){
   // Hace lo que pide la escena hasta que acaba: tocar, mantener o esperar. `para(v)` la corta donde se diga.

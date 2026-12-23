@@ -13,6 +13,7 @@ import {ESTAMPAS} from '../estampas.js'
 import {HOLAS,holaDe,idioma} from './holas.js'
 import {crearLejanos} from './lejanos.js'
 import {crearPaso} from './paso.js'
+import {crearChubasco,huye} from './chubasco.js'
 const {hypot,atan2,sin,cos,min,max,abs,exp,PI,random,floor}=Math
 const vuelta=a=>atan2(sin(a),cos(a)),lim=(v,a=0,b=1)=>max(a,min(b,v)),sv=u=>(u=lim(u),u*u*(3-2*u)),hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt))
 // Un número de 0 a 1 que sale siempre igual para la misma cosa: cada sitio tiene siempre a la misma gente.
@@ -61,24 +62,25 @@ export function crearGentio(K,M){
  const toca=q=>{const h=q.hora||'dia',t=K.oscuro>.5?'noche':K.dia>.5?'tarde':'dia';return h==='siempre'||(Array.isArray(h)?h.includes(t):h===t)}
  function elige(salto){
   const C=K.camera.position,N=tope(),L=[]
-  for(const q of plazas){q.d=min(hypot(q.x-K.p.x,q.z-K.p.z),hypot(q.x-C.x,q.z-C.z));q.quiere=false;q.toca=toca(q)&&!(q.permite&&!q.permite(M,K));if(q.toca&&q.d<(q.o?SALE:ENTRA))L.push(q)}
+  for(const q of plazas){q.d=min(hypot(q.x-K.p.x,q.z-K.p.z),hypot(q.x-C.x,q.z-C.z));q.quiere=false;q.toca=toca(q)&&!(q.permite&&!q.permite(M,K))&&!chubasco.vacia(q);if(q.toca&&q.d<(q.o?SALE:ENTRA))L.push(q)}
   // Lo más cercano primero; con quien se puede jugar tiene ventaja (`prefiere`, en metros), y más si se le está buscando.
   const buscado=M.ratos?.pedido&&M.ratos.por[M.ratos.pedido]?.oficio;for(const q of L)q.peso=q.d-(q.o?5:0)-(OFICIOS[q.oficio].prefiere||0)-(q.oficio===buscado?30:0)
   L.sort((a,b)=>a.peso-b.peso);let n=0
   // Un grupo va entero o no va.
   for(const q of L){if(q.quiere||n>=N)continue;const g=q.grupo?L.filter(o=>o.grupo===q.grupo):[q];if(q.grupo&&g.length<plazas.filter(o=>o.grupo===q.grupo).length)continue;for(const o of g){o.quiere=true;n++}}
   for(const o of [...vivos]){if(o.fuera||o.q.quiere||o.suelta)continue;const g=o.q.grupo?vivos.filter(q=>q.q.grupo===o.q.grupo):[o];if(salto||g.every(q=>!q.seve||q.dc>58))g.forEach(baja)}
-  cola.length=0;for(const q of L)if(q.quiere&&!q.o&&hypot(q.x-K.p.x,q.z-K.p.z)>1.5&&(salto||!K.empezada||q.d>(q.lejana?.ve?22:40)||!M.enPantalla(q.x,q.z,.6)))cola.push(q)
+  cola.length=0;for(const q of L)if(q.quiere&&!q.o&&!chubasco.espera(q)&&hypot(q.x-K.p.x,q.z-K.p.z)>1.5&&(salto||!K.empezada||q.d>(q.lejana?.ve?22:40)||!M.enPantalla(q.x,q.z,.6)))cola.push(q)
   if(salto)while(cola.length){const q=cola.shift();if(!q.o)sube(q)}
  }
  // ── El guardarropa: quien se va queda colgado por si vuelve ──
  function viste(id,sem,lugar){
-  const clave=id+sem+lugar,i=armario.findIndex(a=>a.clave===clave);if(i>=0)return armario.splice(i,1)[0]
+  const clave=id+sem+lugar;for(let i=armario.length-1;i>=0;i--)if(armario[i].clave===clave)return armario.splice(i,1)[0] // El último en irse: si vuelve enseguida, está como estaba.
   const a=crearExtra(200+(++tocan),figurante(id,sem,lugar));a.clave=clave;a.root.name='Figurante · '+id
   const m=a.cuerpo.malla.material;m.transparent=true;m.alphaTest=.024
   a.sombra=sombra.clone();a.sombra.material=sombra.material.clone();a.sombra.visible=false;K.scene.add(a.sombra);K.sombrea?.(a.root,true);return a}
  function cuelgaRopa(a){a.root.visible=a.sombra.visible=false;K.scene.remove(a.root);armario.push(a);if(armario.length>(K.tactil?10:18)){const v=armario.shift();K.sombrea?.(v.root,false);K.scene.remove(v.sombra);v.sombra.material.dispose();v.cuerpo.retirar()}}
- // Pone a alguien en escena. `q` es su sitio; `mas`, lo que quiera añadir quien llama.
+ // Pone a alguien en escena. `q` es su sitio; `mas`, lo que quiera añadir quien llama. Si ya estaba a la vista haciendo
+ // otra cosa, `funde:{s,desde}`: los segundos que tarda en pasar de una a otra y dónde tenía la cadera.
  function sube(q,mas){
   const f=OFICIOS[q.oficio],a=viste(q.id,q.sem,q.viste||(q.lugar==='playa'?f.viste:0)||q.lugar),r=a.root,ficha=porId[q.id]
   const o={q,f,actor:a,ficha,p:r.position,i:q.n??tocan,n:tocan,az:k=>azar((q.n??tocan)+.37,k),cosas:[],t:20*azar(q.n??tocan,11),acum:0,cerca:0,fija:0,harta:0,mirando:false,holaT:-1,saludos:0,cambios:0,turno:0,d:99,dc:99,seve:false,boca:{p:new T.Vector3(),eyes:.05,i:tocan},
@@ -89,7 +91,8 @@ export function crearGentio(K,M){
   o.pose.hace=(c,t,dt,J)=>{f.hace?.(c,t,dt,J,o,G);manoAlta(o,c)}
   f.prepara?.(o,G);o.adelanta=f.adelanta??0;sombrea(o)
   const b=f.bulto;if(b&&!q.pasa){const g=q.a,[w,l,h,x=0,z=0]=b;o.muro=add(q.x+x*cos(g)+z*sin(g),q.z-x*sin(g)+z*cos(g),w,l,-g,h)}
-  for(let k=0;k<(f.previo??24);k++)f.tick?.(o,1/24,G);a.update(o.t,0,o.pose)
+  if(o.funde){o.pose.funde=o.funde.s;o.pose.desde=o.funde.desde}else for(let k=0;k<(f.previo??24);k++)f.tick?.(o,1/24,G)
+  a.update(o.t,0,o.pose)
   q.o=o;vivos.push(o);return o
  }
  function baja(o){
@@ -159,12 +162,12 @@ export function crearGentio(K,M){
   mp.multiplyMatrices(K.camera.projectionMatrix,K.camera.matrixWorldInverse);marco.setFromProjectionMatrix(mp)
   if((mira-=dt)<0||salto){mira=.25;elige(salto);siluetas()}
   if(cola.length){const q=cola.shift();if(!q.o){sube(q);lejanos.pon(q,false)}}
-  G.t=(G.t||0)+dt;paso.tick(dt);let mejor=null
-  for(const o of [...vivos]){o.reloj??=()=>G.t;avanza(o,dt);if(o.seve&&o.d<2.9&&o.f.contesta!==false&&!(G.t-(o.dicho??-99)<26)&&(!mejor||o.d<mejor.d))mejor=o}
+  G.t=(G.t||0)+dt;paso.tick(dt);chubasco.tick(dt);let mejor=null
+  for(const o of [...vivos]){o.reloj??=()=>G.t;avanza(o,dt);if(o.seve&&o.d<2.9&&o.f.contesta!==false&&!(o.f===huye&&o.fase!=='techo')&&!(G.t-(o.dicho??-99)<26)&&(!mejor||o.d<mejor.d))mejor=o}
   cerca=mejor;if(cerca){sitio.x=cerca.p.x+sin(cerca.actor.root.rotation.y)*cerca.adelanta;sitio.z=cerca.p.z+cos(cerca.actor.root.rotation.y)*cerca.adelanta;sitio.altura=cerca.f.tumbado?.62:1.35}else{sitio.x=0;sitio.z=-999}
   const s=K.saludo;if(s<.3&&saludaba>=.3){for(const o of vivos)if(o.d<7.5)o.dicho=G.t;contesta()}saludaba=s
  }
- function limpiar(){paso.vivos.length=0;for(const o of [...vivos])baja(o);cola.length=0;cerca=null}
+ function limpiar(){chubasco.limpiar();paso.vivos.length=0;for(const o of [...vivos])baja(o);cola.length=0;cerca=null}
  const yo={tick,limpiar,vivos,plazas,G,sube,baja,avanza,viste,censo,elige,get sitio(){return sitio},
   sombrea,
   // Todos miran hacia `p` {x,y,z} durante `s` segundos (puede ir moviéndose). Quien va andando, se para.
@@ -174,6 +177,7 @@ export function crearGentio(K,M){
   jalea({x,z},r=9,{gesto=['viva','aplaude'],dur=1.6,dice}={}){const L=vivos.filter(o=>!o.fuera&&o.f.contesta!==false&&hypot(o.p.x-x,o.p.z-z)<r).sort((a,b)=>hypot(a.p.x-x,a.p.z-z)-hypot(b.p.x-x,b.p.z-z));L.forEach((o,i)=>M.luego(.06+.11*i,()=>{if(!o.fuera)G.gesto(o,M.elige(gesto),dur)}));if(dice&&L[0]){boca(L[0]);M.dice(L[0].boca,dice,{dur})}return L.length},
   ocupado:(x,z,r=.55)=>vivos.some(o=>hypot(o.p.x-x,o.p.z-z)<r),
   apaga(si){apagado=si;if(si)limpiar();lejanos?.ve(!si)}}
- const paso=yo.paso=crearPaso(K,M,yo);OFICIOS.pasea=paso.pasea
+ const paso=yo.paso=crearPaso(K,M,yo);OFICIOS.pasea=paso.pasea;OFICIOS.huye=huye;yo.azar=azar;yo.oficios=OFICIOS
+ const chubasco=yo.chubasco=crearChubasco(K,M,yo)
  return yo
 }

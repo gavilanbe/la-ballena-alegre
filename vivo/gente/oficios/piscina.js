@@ -65,7 +65,7 @@ export const bordillo={
 // ── Las burbujas ──
 // Con los brazos por el borde y los ojos cerrados. De vez en cuando asoman los dedos de los pies.
 export const burbujas={
- silueta:'burbujas',adelanta:0,ojos:.62,mancha:null,lejos:4.4,viste:'toalla',
+ lluvia:'igual',silueta:'burbujas',adelanta:0,ojos:.62,mancha:null,lejos:4.4,viste:'toalla',
  prepara(o,G){o.dedos=0;o.t1=2+5*o.az(2);o.op={borde:.241-(o.q.y??-.29),manoS:o.q.mano||1};G.postura(o,'burbujas',o.op,0);G.M.mar.entra(o,{puntos:[[0,.02,.34]],fuerza:.5,cada:.8})},
  quita(o,G){G.M.mar.sale(o);if(!G.mates(o).length)G.M.mar.piscina.spa=0},
  tick(o,dt,G){

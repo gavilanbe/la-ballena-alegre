@@ -71,7 +71,7 @@ const alegre=(c,t,k,n)=>{if(k<.01)return;for(const s of [-1,1])c.libre(s,k,[.38,
 // ── En bomba ──
 // Esperan a los lados del pasillo; se tiran por turno. `estilo`: bomba, estrella, corre, nariz o cabeza.
 export const bomba={
- silueta:'pie',prefiere:10,adelanta:0,ojos:.80,lejos:3.6,saluda:false,fino:true,viste:'toalla',siempre:true,
+ lluvia:'igual',silueta:'pie',prefiere:10,adelanta:0,ojos:.80,lejos:3.6,saluda:false,fino:true,viste:'toalla',siempre:true,
  prepara(o,G){ir(o,'cola');o.vista=[0,0];o.anima=0;o.frio=0;o.nervio=0;if(o.q.jefe)o.e={turno:o.az(2)*o.q.n_|0,t:1+2*o.az(3)}},
  quita(o,G){G.M.mar.sale(o)},
  tick(o,dt,G){
@@ -122,7 +122,7 @@ const ruta=new T.CatmullRomCurve3(slide.map(p=>new T.Vector3(...p))),v1=new T.Ve
 const tramo=l=>{largo||=ruta.getLength();const u=lim(l/largo),p=ruta.getPointAt(u,v1),t=ruta.getTangentAt(u,v2),h=hypot(t.x,t.z)||1,g=atan2(t.x,t.z),cae=atan2(-t.y,h);const a=ruta.getTangentAt(max(0,u-.03),v3),ga=atan2(a.x,a.z),b=ruta.getTangentAt(min(1,u+.03),v3),gb=atan2(b.x,b.z);return {x:p.x,y:p.y,z:p.z,g,cae,nx:t.z/h,nz:-t.x/h,curva:atan2(sin(gb-ga),cos(gb-ga))/(largo*.06)}}
 const SUBIDA=[[298.6,439.2],[297.36,438.3],[297.36,433.35],[296.3,433.2],[294.9,433.2]],PUESTOS=[[292.95,433.2],[293.85,433.25],[294.65,433.0]]
 export const tobogan={
- silueta:'pie',prefiere:8,adelanta:0,ojos:.80,lejos:3.2,saluda:false,fino:true,viste:'toalla',siempre:true,
+ lluvia:'igual',silueta:'pie',prefiere:8,adelanta:0,ojos:.80,lejos:3.2,saluda:false,fino:true,viste:'toalla',siempre:true,
  prepara(o,G){ir(o,'sube');o.vista=[0,0];o.frio=0;o.anima=0;o.hito=min(2,o.q.k);o.ys=o.p.y;if(o.q.jefe)o.e={arriba:[],t:0}},
  quita(o,G){G.M.mar.sale(o);const r=o.actor.root.rotation;r.set(0,r.y,0,'XYZ')},
  tick(o,dt,G){

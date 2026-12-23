@@ -14,7 +14,7 @@ const di=(o,G,que,dur=1.8)=>G.dice(o,DICHO[que][idioma(o.ficha.id)],{dur})
 const HILO=.205,VUELTAS=4
 export const socorrista={
  // `siempre`: vigila aunque no se le vea, que a quien corre por detrás también le pita.
- silueta:'pie',adelanta:.2,prefiere:12,lejos:4.6,fino:true,siempre:true,
+ lluvia:'igual',silueta:'pie',adelanta:.2,prefiere:12,lejos:4.6,fino:true,siempre:true,
  prepara(o,G){
   o.pose.ocupada=[1,1];o.pito=G.cuelga(o,silbato(),'mundo');o.hilo=G.cuelga(o,crearCorrea('#2d6fa8',HILO,.0026),'mundo');o.hilo.position.set(0,0,0);o.hilo.rotation.set(0,0,0);o.torpedo=G.cuelga(o,torpedo(),'mundo',.315,0,.02)
   o.s={da:0,dir:1,espera:0,pita:-1,harto:-1,visera:0,apoya:1,dedo:0};o.t1=4+4*o.az(3);o.puesto=0;o.corre=0;o.quieto=9;o.aviso=0;o.v1=new G.T.Vector3();o.v2=new G.T.Vector3();o.vista=[0,.08]},

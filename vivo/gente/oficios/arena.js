@@ -1,5 +1,6 @@
 // Sentarse en la arena, cavar y enterrar a alguien.
 import {cubo,palita,flan,monton,tumulo,chanclas} from '../ajuar.js'
+import {di} from '../chubasco.js'
 const {sin,cos,PI,max,min,abs}=Math
 const ARENA={n:10,color:['#d9b274','#c99f60','#e6c68d'],vel:.75,sube:.8,cae:4.2,roza:1.2,dur:.5,tam:.016,crece:1,suave:0,alfa:1}
 const POSES=['abraza','atras','indio']
@@ -39,6 +40,8 @@ const ox=(o,x,z)=>{const g=o.actor.root.rotation.y;return x*cos(g)+z*sin(g)},oz=
 export const enterrado={
  tumbado:true,silueta:'siesta',viste:'siesta',adelanta:-.62,ojos:.20,saluda:false,mancha:[1.2,2.0,0],bulto:[.75,1.55,.45],
  prepara(o,G){G.postura(o,'bocarriba',{brazos:'lados',alza:-.22},0);const m=o.monte=G.cuelga(o,tumulo(),'raiz',0,-.012,0),e=o.actor.altura/.98;m.scale.set(1,1,max(.85,min(1.15,e)));o.turno=5},
+ // Rompe a llover, todos corren… y él sigue ahí.
+ lluvia(o,G){G.M.luego(2.2+Math.random(),()=>{if(!o.fuera)di(o,G,'yo',2.4)})},
  // No se puede incorporar: solo mueve la cabeza y los pies.
  tick(o,dt,G){const p=o.pose.postura;p.mira=0;p.alza=-.22;p.ritmo=o.cerca>.3?1.6:.4;o.monte.scale.y=1+.022*sin(o.t*1.7)+.05*o.cerca*max(0,sin(o.t*7))},
  alLlegar(o,G){if((G.t||0)-(o.voz??-99)>18&&Math.random()<.7){o.voz=G.t;G.dice(o,['¡No me puedo rascar la nariz!','Yo solo quería dormir la siesta.','¿Me ves los pies?'][o.saludos++%3],{dur:2.3})}},
