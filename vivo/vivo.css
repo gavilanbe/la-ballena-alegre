@@ -83,10 +83,12 @@
 .hojitas .oroMini{position:absolute;right:-8px;top:-11px;width:40px;aspect-ratio:1}
 .hojitas .va{background:#fff6d6}
 .especies{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:13px 11px;padding:14px 12px 20px}
-.especies button{display:grid;justify-items:center;gap:1px;padding:3px 4px 8px;border:0;border-radius:9px;background:#0000;color:#34365a;font:400 22px/1 Mano,cursive}
+.especies button{display:grid;justify-items:center;align-content:start;gap:1px;min-width:0;padding:3px 2px 8px;border:0;border-radius:9px;background:#0000;color:#34365a;font:400 22px/.94 Mano,cursive;white-space:normal;text-align:center;text-wrap:balance}
 .especies button:not(.hecha){color:#8a90a8}
 .especies button[aria-pressed=true]{background:#fff0b8}
 .especies canvas{width:92px;height:92px}
+@media(min-width:900px){.especies{grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:18px 12px}.especies button{font-size:23px}.especies canvas{width:118px;height:118px}}
+@media(max-width:560px){.especies{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px 6px}.especies button{font-size:19px}}
 .deFotos button{align-content:start}
 .deFotos button.hecha{padding:7px 7px 6px;border-radius:2px;background:#fdfcf6;box-shadow:0 0 0 1px #34365a1c,0 4px 9px #0a1a2b38;rotate:var(--g,0deg)}
 .deFotos img{display:block;width:100%;aspect-ratio:1;border-radius:1px}
@@ -155,7 +157,8 @@
  .cab:has([data-ver])>i{display:none}
  .cab:has([data-ver])>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .cab:has([data-ver]) .pestanas{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
- .cab:has([data-ver]) .pestanas button{flex:1 0 auto}
+ .cab:has([data-ver]) .pestanas button{flex:1 0 auto;gap:3px;padding:0 4px 1px 3px;font-size:14px}
+ .cab:has([data-ver]) .pestanas i{width:21px}
 }
 
 /* La megafonía: mayúsculas de cartel y un temblor de lata */

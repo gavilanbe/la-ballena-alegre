@@ -94,6 +94,8 @@ export function organizar(scene,mat,arboleda,renderer){
   m.matrixAutoUpdate=false;m.matrixWorldAutoUpdate=false
   if(v.big||!grupos)scene.add(m)
   if(!grupos)continue
+  // Los lotes solo dibujan lo que está cerca: aquí queda dónde está cada pino, por si alguien quiere trepar o esconderse.
+  if(/^madera\.pino/.test(v.g))(scene.userData.pinos??=[]).push({forma:v.shape,matrices:m.instanceMatrix.array,n:v.count})
   if(v.g==='basePoniente')rasante=dividirRasante(m)
   if(v.big)continue
   const pad=min(24,m.boundingSphere.radius*.57),r=m.boundingSphere.radius

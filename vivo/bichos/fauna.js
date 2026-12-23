@@ -34,10 +34,9 @@ export function crearFauna(K,M){
  // ── Troncos: por dónde sube una ardilla ──
  // De cada modelo de pino se mide una vez por dónde va el tronco y cómo es de gordo.
  function troncos(){
-  if(ejes)return ejes;ejes=[];const mat=K.scene.userData.arboleda?.madera,m=new T.Matrix4(),v=new T.Vector3(),medidas=new Map()
-  K.scene.traverse(o=>{if(!o.isInstancedMesh||o.material!==mat||!/pino/.test(o.name))return;const k=o.name.replace(/ .*?·\s*/,'·').replace(/\s\S+$/,'')
-   let E=medidas.get(o.geometry);if(!E){E=[];const P=o.geometry.attributes.position;for(let h=0;h<=12;h++){const y=.15+h*.34;let x=0,z=0,n=0;const L=[];for(let i=0;i<P.count;i++)if(abs(P.getY(i)-y)<.24){L.push(i);x+=P.getX(i);z+=P.getZ(i);n++}if(!n){E.push(E.at(-1)||[0,0,.2]);continue}x/=n;z/=n;let r=0;for(const i of L)r+=hypot(P.getX(i)-x,P.getZ(i)-z);E.push([x,z,r/n])}medidas.set(o.geometry,E)}
-   for(let i=0;i<o.instanceMatrix.count;i++){o.getMatrixAt(i,m);const e=m.elements;if(hypot(e[0],e[1],e[2])<.05)continue;ejes.push({x:e[12],y:e[13],z:e[14],m:m.clone(),E,k:hypot(e[0],e[2]),ky:hypot(e[4],e[5],e[6])})}})
+  if(ejes)return ejes;ejes=[];const v=new T.Vector3(),medidas=new Map()
+  const mide=forma=>{let E=medidas.get(forma);if(E)return E;E=[];const P=forma.attributes.position;for(let h=0;h<=12;h++){const y=.15+h*.34;let x=0,z=0,n=0;const L=[];for(let i=0;i<P.count;i++)if(abs(P.getY(i)-y)<.24){L.push(i);x+=P.getX(i);z+=P.getZ(i);n++}if(!n){E.push(E.at(-1)||[0,0,.2]);continue}x/=n;z/=n;let r=0;for(const i of L)r+=hypot(P.getX(i)-x,P.getZ(i)-z);E.push([x,z,r/n])}medidas.set(forma,E);return E}
+  for(const {forma,matrices,n} of K.scene.userData.pinos||[])for(let i=0;i<n;i++){const m=new T.Matrix4().fromArray(matrices,i*16),e=m.elements;if(hypot(e[0],e[1],e[2])>.05)ejes.push({x:e[12],y:e[13],z:e[14],m,E:mide(forma),k:hypot(e[0],e[2]),ky:hypot(e[4],e[5],e[6])})}
   return ejes}
  // El punto del eje a una altura del suelo, y su radio.
  function eje(t,h,out){const s=lim((h/t.ky-.15)/.34,0,11.99),i=s|0,f=s-i,a=t.E[i],b=t.E[i+1];v1.set(mz(a[0],b[0],f),h/t.ky,mz(a[1],b[1],f)).applyMatrix4(t.m);out.x=v1.x;out.z=v1.z;out.y=v1.y;out.r=mz(a[2],b[2],f)*t.k;return out}
