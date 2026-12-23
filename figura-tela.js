@@ -296,12 +296,12 @@ vec3 asienta(vec3 p){
 `
 function vistePelo(s,u){
  for(const k of ['mojada','bultoA','bultoB','tronco','troncoV','saco','sacoV','conSaco'])s.uniforms[k]=u[k]
- s.vertexShader='attribute vec3 hebra;varying vec3 vHebra;\n'+asienta+vCab+cambia(s.vertexShader,[['#include <begin_vertex>',vCuerpo],
+ Object.assign(s.uniforms,{tinte:u.tinte,conTinte:u.conTinte});s.vertexShader='attribute vec3 hebra;varying vec3 vHebra;\n'+asienta+vCab+cambia(s.vertexShader,[['#include <begin_vertex>',vCuerpo],
   ['#include <skinning_vertex>',`#include <skinning_vertex>\n {float suelto=smoothstep(.02,-.12,position.y-${CARA_Y.toFixed(3)})*smoothstep(.05,-.03,position.z);if(suelto>0.)transformed=mix(transformed,asienta(transformed),suelto);}`],
   ['#include <skinnormal_vertex>','#include <skinnormal_vertex>\n vec3 hb=hebra;\n#ifdef USE_SKINNING\n hb=(skinMatrix*vec4(hb,0.)).xyz;\n#endif\n vHebra=normalMatrix*hb;']])
- s.fragmentShader='uniform float mojada;varying vec3 vHebra;\n'+cambia(s.fragmentShader,[
+ s.fragmentShader='uniform vec3 tinte;uniform float conTinte,mojada;varying vec3 vHebra;\n'+cambia(s.fragmentShader,[
   ['void main() {',comun+'void main() {'],
-  ['#include <color_fragment>',peloFrag+' diffuseColor.rgb*=mix(1.,.60,mojada);'],
+  ['#include <color_fragment>',peloFrag+' if(conTinte>.5){float cl=dot(tinte,vec3(.3,.5,.2)),mz=clamp(capa*.62+.42*(hebras-.5)+.18*smoothstep(.15,.55,largo),0.,1.);diffuseColor.rgb=mix(tinte*mix(.20,.46,smoothstep(.02,.30,cl)),tinte*1.1,mz)*mix(mix(.46,.66,smoothstep(.05,.4,cl)),1.,entre);} diffuseColor.rgb*=mix(1.,.60,mojada);'],
   ['#include <normal_fragment_maps>','normal=abulta(normal,altura);'],
   ['#include <aomap_fragment>',`
    float hueco=clamp(vSombra,0.,1.);reflectedLight.indirectDiffuse*=mix(.36,1.,hueco);reflectedLight.directDiffuse*=mix(.42,1.,smoothstep(.0,.8,hueco));reflectedLight.directSpecular*=0.;reflectedLight.indirectSpecular*=0.;`],
@@ -312,7 +312,7 @@ function vistePelo(s,u){
    #if NUM_DIR_LIGHTS > 0
    {vec3 S=directionalLights[0].direction;float da=smoothstep(-.12,.38,dot(normal,S));float luz=dot(reflectedLight.directDiffuse,vec3(.4))/max(.0006,dot(diffuseColor.rgb,vec3(.4)));luz=clamp(luz*1.15,0.,1.);
     float k=(hebras-.5)*.34;
-    outgoingLight+=sv*da*luz*(vec3(1.,.78,.60)*.165*BRILLO(S,.12+k,mix(150.,230.,mojada))+vec3(.55,.22,.14)*.130*BRILLO(S,-.12+k,44.))*(.55+.9*h2);}
+    outgoingLight+=sv*da*luz*(vec3(1.,.78,.60)*.165*BRILLO(S,.12+k,mix(150.,230.,mojada))+(conTinte>.5?tinte*vec3(1.4,1.1,1.)*.42*(1.+1.1*smoothstep(.05,.45,dot(tinte,vec3(.33)))):vec3(.55,.22,.14)*.130)*BRILLO(S,-.12+k,44.))*(.55+.9*h2);}
    #endif
    {float k=(hebras-.5)*.30;vec3 cielo=normalize(up+V*.35);float a=BRILLO(cielo,.06+k,52.)*smoothstep(-.05,.55,dot(normal,up)*.6+.4);outgoingLight+=sv*vec3(.50,.56,.74)*.042*a*(.4+1.2*h1);}
    float canto=pow(1.-clamp(dot(V,normal),0.,1.),3.);outgoingLight+=vec3(.30,.17,.13)*.115*canto*hueco;
@@ -335,7 +335,7 @@ const hecho=(m,clave,f)=>{m.onBeforeCompile=f;m.customProgramCacheKey=()=>'anahi
 export function telasAnahi(){
  const u={sonrojo:{value:0},mojada:{value:0},pelo:{value:0}},matriz=()=>({value:new T.Matrix4()}),siete=()=>({value:Array.from({length:7},()=>new T.Vector4())})
  // Los bultos que el pelo ha de rodear los escribe peinado.js en cada cuadro.
- u.melena={mojada:u.pelo,bultoA:siete(),bultoB:siete(),tronco:matriz(),troncoV:matriz(),saco:matriz(),sacoV:matriz(),conSaco:{value:0}}
+ u.melena={tinte:{value:new T.Color(0x3a2622)},conTinte:{value:0},mojada:u.pelo,bultoA:siete(),bultoB:siete(),tronco:matriz(),troncoV:matriz(),saco:matriz(),sacoV:matriz(),conSaco:{value:0}}
  const base={vertexColors:true,roughness:.9}
  return {u,
   piel:hecho(new T.MeshStandardMaterial({...base,color:0xf3a67a,name:'Piel de Anahí',vertexColors:false}),'piel',s=>vistePiel(s,u,false)),

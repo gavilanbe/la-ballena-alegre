@@ -60,6 +60,7 @@ export const VECINOS=[
 // Quienes atienden: misma casa, otro uniforme.
 const base={abajo:{tipo:'largo',colores:[0x273b4f,0xfff3d9]},pies:{tipo:'bambas',colores:[0x3a3440,0xfff3d9]}}
 export const PERSONAL={
+ conduce:{alto:1.62,medidas:mayor({ancho:1.0}),piel:T.dorada,ojos:O.cafe,pelo:{estilo:'melenita',color:C.castano},gafas:'gafasol',montura:0x6b2f3a,lente:0x2b1a20,arriba:{tipo:'camisa',colores:[0xf0705a,0xfff3d9],dibujo:4},abajo:{tipo:'corto',colores:[0x2b62b0,0xfff3d9]},pies:{tipo:'sandalias',colores:[0x8a5638]},cara:{pestana:1.1,ceja:.9,labio:1.3}},
  servir:{...base,alto:1.72,medidas:mayor({ancho:1.12,grueso:1.12}),piel:T.dorada,ojos:O.cafe,edad:.5,pelo:{estilo:'raya',color:C.gris},bigote:1,arriba:{tipo:'camisa',colores:[0xfff8ec,0xfff8ec]},mas:[{tipo:'delantal',colores:[0xf4dfa3,0x187577]}],cara:{ceja:1.3,alto:.88,pestana:.1}},
  caja:{...base,alto:1.72,medidas:joven(),piel:T.dorada,ojos:O.verde,pelo:{estilo:'coleta',color:C.avellana},goma:[0x108977,0xffd35a],arriba:{tipo:'blusa',colores:[0xffefd5,0x108977]},mas:[{tipo:'delantal',colores:[0xffefd5,0x108977]}],cara:{pestana:1.1,ceja:.85,labio:1.2}},
  barra:{...base,alto:1.80,medidas:joven({ancho:1.0}),piel:T.morena,ojos:O.miel,pelo:{estilo:'monyo',color:C.rubio},goma:[0x297490,0xffd35a],arriba:{tipo:'camiseta',colores:[0xffefd7,0x297490],dibujo:1},mas:[{tipo:'delantal',colores:[0xffefd7,0x297490]}],cara:{pestana:1.1,ceja:.9,labio:1.2}},

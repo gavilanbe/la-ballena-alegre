@@ -11,6 +11,7 @@ const SR=24000,TAB=8192,onda=new Float32Array(TAB+1)
 for(let i=0;i<=TAB;i++)onda[i]=sin(2*PI*i/TAB)
 const sat=x=>min(1,max(0,x)),nota=n=>440*2**((n-69)/12)
 const segundos={
+ cocheLlega:4.9,cocheVa:3.3,claxon:.78,freno:.62,
  aceroBolas:.53,grava:.46,raqueta:.35,boteTenis:.26,
  merienda:1.5,nudillos:1.24,
  vozMar:.32,vozAnahi:.32,vozJan:.32,vozNoa:.32,vozVecino:.32,cima:.54,aliento:.64,
@@ -31,9 +32,9 @@ const segundos={
 }
 const materiales=['asfalto','placa','madera','tierra','pinaza','arena','agua','metal']
 const musica=new Set(['stamp','win','talk','open','close','tap','arcade','ding','wave','prize','shell','pinecone','jump'])
-const largos=new Set(['poste','pizza','lavacoches','shower','poolslide','spa','laundry'])
+const largos=new Set(['cocheLlega','cocheVa','poste','pizza','lavacoches','shower','poolslide','spa','laundry'])
 const pasos=new Set(['step','mojado','chancla','skid','land','climb'])
-const impacto={pizza:.203,mojado:.192,chancla:.177,cima:.121,aliento:.097,mochila:.073,carrete:.113,pandereta:.168,palmas:.152,
+const impacto={cocheLlega:.13,cocheVa:.14,claxon:.12,freno:.09,pizza:.203,mojado:.192,chancla:.177,cima:.121,aliento:.097,mochila:.073,carrete:.113,pandereta:.168,palmas:.152,
  pulsador:.112,brota:.150,junta:.128,sorbo:.166,alivio:.084,sacudir:.132,cierre:.146,secar:.086,goteo:.094,
  llave:.100,llaveCierra:.104,mana:.146,mojar:.118,vuelca:.108,perla:.118,pastilla:.112,posa:.120,frota:.104,aclara:.120,traga:.132,
  inspira:.080,soplo:.104,suelta:.122,plop:.128,guapa:.066,
@@ -695,6 +696,17 @@ export function sintetiza(ctx,id,variante,suelo,pie){
   madera(.816,127,1.12,-.229);metal(.825,417,.52,.52,-.193)
   golpe(.899,296,.37,-.18,.79)
   break
+ case 'cocheLlega':
+  // Motor que baja de vueltas, goma sobre el asfalto y gravilla al parar.
+  tono(0,92,41,4.6,.62,-.2,.9,1.1,1,.05,19);tono(0,184,83,4.5,.30,.1,.9,1.3,1,.06,23);tono(0,277,124,4.3,.13,-.1,1,1.6,1,.05,31)
+  aire(0,620,170,4.4,.62,-.25,.8,1.7,1.6,13);aire(.3,1900,520,3.6,.17,.2,.7,1.4,2.2,9);granos(2.6,1.8,46,1700,.30,-.1);break
+ case 'cocheVa':
+  tono(0,44,104,3.0,.62,.1,.25,1.4,1,.06,21);tono(0,88,208,2.9,.30,.25,.3,1.6,1,.06,25);aire(.1,210,760,3.0,.55,.3,.8,.7,2.1,14);granos(0,.7,26,1500,.34);break
+ case 'claxon':
+  for(const [t0,d] of [[0,.15],[.24,.36]])for(const [f,g] of [[415,.42],[523,.38],[830,.20],[1046,.17],[1660,.08]])tono(t0,f,f*.997,d,g,0,.006,1.2)
+  break
+ case 'freno':
+  tono(.0,1320,1180,.34,.10,0,.06,2,1,.01,40);aire(0,900,300,.4,.30,0,1.2,.05,3);golpe(.42,74,.55,0,1.6);break
  case 'door':
   pestillo(.001,.704,.08);metal(.027,1261,.211,.25,.13)
   madera(.063,319,.44,.131)

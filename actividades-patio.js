@@ -1,3 +1,4 @@
+import {aspecto} from './aspecto.js'
 // Actividades locales. No se envían llamadas, dibujos ni datos a la red.
 import {picto} from './pictos.js'
 import {mando} from './panel.js'
@@ -16,17 +17,17 @@ export function llamar(sheet,audio,close,quieto=false){
   <div class="row">${mando('','telefono','','primary accionTel')}<button class="cream finTel"><span>Colgar</span></button></div></div>`)
  const tel=document.querySelector('.telefono'),visor=tel.querySelector('.visorTel'),btn=tel.querySelector('.accionTel'),teclas=tel.querySelectorAll('.tecladoTel i')
  const charla=[
- ['Anahí','Abuela, ¿sabes desde dónde te llamo?','Escuchar'],
+ [aspecto.nombre,'Abuela, ¿sabes desde dónde te llamo?','Escuchar'],
  ['Abuela','A ver… Oigo las chicharras y una pelota que va de un lado al otro. ¿Estás en el camping?','Contestar'],
- ['Anahí','¡Sí! Desde aquí veo la torre. Esta tarde te voy a hacer un dibujo en el ordenador del locutorio.','Escuchar'],
+ [aspecto.nombre,'¡Sí! Desde aquí veo la torre. Esta tarde te voy a hacer un dibujo en el ordenador del locutorio.','Escuchar'],
  ['Abuela','Ponme también un pino, anda. De los que te llenan las sandalias de pinaza.','Despedirse'],
- ['Anahí','Te dibujo el más alto de todos. ¡Hasta luego, abuela!','Colgar']
+ [aspecto.nombre,'Te dibujo el más alto de todos. ¡Hasta luego, abuela!','Colgar']
  ]
  let i=-1
  const pinta=(nombre,frase,boton)=>{
   visor.innerHTML=`<b>${nombre}</b><p>${frase}</p>`
   btn.querySelector('span').textContent=boton
-  tel.dataset.habla=nombre==='Abuela'?'ella':nombre==='Anahí'?'yo':''
+  tel.dataset.habla=nombre==='Abuela'?'ella':nombre===aspecto.nombre?'yo':''
   if(!quieto)visor.lastChild.animate([{opacity:0,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:190,easing:'ease-out'})
  }
  pinta('Línea libre','Queda una moneda en el bolsillo.','Llamar a la abuela')

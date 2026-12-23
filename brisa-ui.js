@@ -1,3 +1,4 @@
+import {aspecto} from './aspecto.js'
 import {picto,pintarPicto} from './pictos.js'
 import {pieDeFoto} from './papel.js'
 import {pegar,lugarToma} from './partitura.js'
@@ -86,7 +87,7 @@ export function postal(cv,prefs,nombre,partida,orden){
   c.fillStyle='#14171b';c.beginPath();c.roundRect(34,32,60,60,9);c.fill()
   c.textBaseline='middle';c.textAlign='center';c.fillStyle='#fdfcf5';c.font='900 42px Rotulo';c.fillText('A',64,64)
   c.textAlign='left';c.fillStyle='#16357a';c.font='400 46px Mano';c.fillText('La última verbena',118,62)
-  c.textAlign='right';c.fillStyle='#df3327';c.font='400 33px Mano';c.fillText('Para Anahí, de Mar',958,64)
+  c.textAlign='right';c.fillStyle='#df3327';c.font='400 33px Mano';c.fillText('Para '+aspecto.nombre+', de Mar',958,64)
   c.fillStyle='#df3327';c.fillRect(0,118,1000,8)
   c.textAlign='center'
   for(const [i,id] of orden.entries()){

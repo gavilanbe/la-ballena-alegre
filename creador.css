@@ -1,0 +1,49 @@
+/* La ficha de llegada: otra chapa del camping, con quien llega al lado. */
+#creador{position:absolute;inset:0;z-index:5;touch-action:none;cursor:grab}
+#creador[hidden]{display:none}
+#creador:active{cursor:grabbing}
+.crFicha{position:absolute;right:max(26px,env(safe-area-inset-right));top:50%;display:flex;flex-direction:column;width:min(452px,45vw);height:min(100% - 44px,690px);border:6px solid var(--amarillo);border-radius:16px;background:#fdfcf5 padding-box;color:var(--negro);box-shadow:inset 0 0 0 1px #0000001f,0 4px 0 var(--canto),0 16px 34px #04101c70;cursor:default;touch-action:pan-y;translate:calc(100% + 60px) -50%;rotate:4deg;visibility:hidden;transition:translate .32s cubic-bezier(.6,0,.9,.4),rotate .32s,visibility 0s .32s}
+.crAbierta .crFicha{translate:0 -50%;rotate:0deg;visibility:visible;transition:translate .56s cubic-bezier(.2,1.35,.4,1),rotate .6s cubic-bezier(.2,1.5,.4,1),visibility 0s}
+.crFicha button{--chapa:#fdfcf5;display:grid;place-items:center;padding:0;background:var(--chapa);color:var(--negro);filter:none}
+.crFicha header{display:flex;gap:7px;align-items:center;padding:8px 9px;border-radius:9px 9px 0 0;background:var(--marino);box-shadow:inset 0 -3px 0 #0d2456}
+.crFicha header label{flex:1;min-width:0}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#crNombre{width:100%;height:50px;padding:0 12px 2px;border:0;border-radius:8px;background:#0d2456;color:var(--amarillo);font:900 29px/1 Rotulo,Arial,sans-serif;outline-offset:1px}
+#crNombre::selection{background:var(--amarillo);color:var(--marino)}
+.crFicha header button{flex:none;width:50px;height:50px;overflow:hidden;border-radius:9px;box-shadow:var(--relieve)}
+#crDado{padding:10px}
+#crAnahi canvas{width:100%;height:100%}
+#crAnahi[aria-pressed=true]{box-shadow:0 0 0 4px var(--amarillo)}
+.crTapas{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:7px;background:var(--amarillo)}
+.crTapas button{height:47px;border-radius:7px;box-shadow:var(--relieve);transition:translate .12s,background-color .12s}
+.crTapas .picto{width:31px}
+.crTapas button[aria-selected=true]{--chapa:var(--azul);color:#fff;box-shadow:inset 0 3px 0 #00000030}
+#crCuerpo{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 14px 16px;scrollbar-width:thin;scrollbar-color:#bdb9a9 transparent}
+.crGrupo+.crGrupo{margin-top:14px;padding-top:14px;border-top:2px solid var(--linea)}
+.crFotos{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.crFotos.tres{grid-template-columns:repeat(3,1fr)}
+.crFotos.cinco,.crFotos.mini{grid-template-columns:repeat(5,1fr)}
+.crFotos button{aspect-ratio:1;overflow:hidden;border-radius:11px;box-shadow:0 0 0 2.5px #d6d1c0,0 5px 0 0 #b8b39f;transition:translate .12s,box-shadow .12s}
+.crFotos canvas{display:block;width:100%;height:100%;opacity:0;scale:.8;transition:opacity .16s,scale .26s cubic-bezier(.2,1.5,.4,1)}
+.crFotos canvas.ya{opacity:1;scale:1}
+.crFotos button[aria-pressed=true]{box-shadow:0 0 0 5px var(--azul),0 7px 0 1px var(--marino)}
+.crColores{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px 4px;justify-items:center}
+.crFicha .crColores button{width:min(42px,100%);height:auto;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #0002,inset 0 -4px 0 #0000001c,inset 0 4px 0 #ffffff33;transition:scale .12s}
+.crFicha .crColores button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #0002,0 0 0 3px #fdfcf5,0 0 0 7px var(--azul)}
+.crFicha footer{padding:9px;border-radius:0 0 9px 9px;background:var(--amarillo)}
+.crFicha #crListo{--chapa:var(--azul);display:flex;gap:12px;align-items:center;justify-content:center;width:100%;height:60px;border-radius:9px;color:#fff;font:900 26px/1 Rotulo,Arial,sans-serif;box-shadow:inset 0 2px 0 #ffffff4d,0 4px 0 var(--marino)}
+#crListo .picto{width:35px}
+.crFicha button:active{translate:0 3px}
+@media(hover:hover){.crFotos button:hover{translate:0 -3px}.crFicha .crColores button:hover{scale:1.12}.crTapas button:not([aria-selected=true]):hover,#crDado:hover{--chapa:#fff3bf}#crListo:hover{--chapa:var(--marino)}}
+@media(max-aspect-ratio:86/100){
+ .crFicha{left:0;right:0;top:auto;bottom:0;width:auto;height:54%;max-height:54%;border-width:6px 0 0;border-radius:18px 18px 0 0;translate:0 105%;rotate:0deg}
+ .crAbierta .crFicha{translate:0 0}
+ .crFicha header{border-radius:12px 12px 0 0;padding:7px 10px}
+ #crNombre,.crFicha header button{height:44px}#crNombre{font-size:25px}
+ .crTapas{gap:4px;padding:6px 8px}.crTapas button{height:44px}
+ #crCuerpo{padding:12px 13px}
+ .crFicha footer{padding:7px 10px max(8px,env(safe-area-inset-bottom))}
+ .crFicha #crListo{height:52px;font-size:23px}
+}
+@media(max-height:480px) and (min-aspect-ratio:86/100){.crFicha{height:calc(100% - 14px)}#crNombre,.crFicha header button{height:40px}.crTapas{padding:4px}.crTapas button{height:38px}.crFicha footer{padding:5px}.crFicha #crListo{height:44px;font-size:21px}}
+.b-quieto .crFicha{transition:none}

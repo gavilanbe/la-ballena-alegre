@@ -1,3 +1,4 @@
+import {aspecto} from './aspecto.js'
 import {cota,inclinar} from './relieve.js'
 import {mando} from './panel.js'
 import {picto} from './pictos.js'
@@ -126,7 +127,7 @@ export function tesoro(h,partida,p,guardar,cerrar,camara,radio,fx){
   v.querySelector('span').textContent='Fotografiar desde aquí';v.onclick=()=>{cerrar();camara(1)}
  }
  if(h.simbolo==='radio'){
-  pie.innerHTML='<p class="aMano">Para Anahí, la única capaz de bailar con el manillar en una mano y un helado en la otra. Mar</p><label class="lleva"><input type="checkbox" id="dedicar" '+(partida.dedicatoria?'checked':'')+'><span>Guardar la dedicatoria</span></label>'
+  pie.innerHTML='<p class="aMano">Para '+aspecto.nombre+', que baila con el manillar en una mano y un helado en la otra. Mar</p><label class="lleva"><input type="checkbox" id="dedicar" '+(partida.dedicatoria?'checked':'')+'><span>Guardar la dedicatoria</span></label>'
   $('dedicar').onchange=e=>{partida.dedicatoria=e.target.checked;guardar();fx('ding')}
  }
  if(h.simbolo==='caracola'){

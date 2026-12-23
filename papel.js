@@ -1,3 +1,4 @@
+import {aspecto} from './aspecto.js'
 import {picto,pintarPicto} from './pictos.js'
 import {matasellos} from './cuaderno.js'
 
@@ -10,8 +11,8 @@ export const selloMar=`<svg class="selloMar" viewBox="0 0 120 150" aria-hidden="
  <text x="60" y="133" text-anchor="middle" font-family="Rotulo" font-weight="800" font-size="13" fill="#16357a">VILADECANS</text></g></svg>`
 export function sobreCarta({vista,texto,lugar}){
  return `<div class="mesaPostal sinCab"><article class="postalMar"><div class="cara delante"><div class="arte">${vista}</div><b>La Ballena Alegre</b><em>Viladecans</em></div>
- <div class="cara detras"><div class="mensaje"><h2>Anahí, ¿me guardas el verano?</h2><p>Mañana desmontamos la tienda. Papá dice que esta vez el camping cierra para siempre. ¿Grabamos en mi cinta amarilla los cinco sonidos que más vamos a echar de menos?</p><p>${texto}</p><b class="firma">Tu amiga, Mar</b></div>
- <div class="senas">${selloMar}${matasellos}<address><span>Anahí</span><span>${lugar}</span><span>La Ballena Alegre</span><span>Viladecans</span></address></div></div></article></div>`
+ <div class="cara detras"><div class="mensaje"><h2>${aspecto.nombre}, ¿me guardas el verano?</h2><p>Mañana desmontamos la tienda. Papá dice que esta vez el camping cierra para siempre. ¿Grabamos en mi cinta amarilla los cinco sonidos que más vamos a echar de menos?</p><p>${texto}</p><b class="firma">Tu amiga, Mar</b></div>
+ <div class="senas">${selloMar}${matasellos}<address><span>${aspecto.nombre}</span><span>${lugar}</span><span>La Ballena Alegre</span><span>Viladecans</span></address></div></div></article></div>`
 }
 export function voltear(el,quieto,sonar){
  const carta=el.querySelector('.postalMar'),girar=()=>{carta.classList.toggle('vuelta');sonar()}

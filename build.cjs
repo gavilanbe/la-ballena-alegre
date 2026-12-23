@@ -26,7 +26,7 @@ const html=baseHTML
  .replace('/*STYLE*/',()=>tipos+'\n'+style+'</style>'+hito(17,'Haciendo las maletas…')+'<style>'+taller)
  .replace('<script>/*CODE*/',()=>hito(26,'Guardando las fotos…')+photos+hito(32,'Rebobinando la cinta…')+canciones+figura+hito(38,'De camino a Viladecans…')+'<script>/*CODE*/')
  .replace('</body>',()=>'<script type="text/plain" id="licenses">'+notices+'</script></body>')
-const js=esbuild.buildSync({entryPoints:['main.js'],bundle:true,minify:true,write:false,target:'es2020',define:{DEBUG:process.argv.includes('--dev')?'true':'false'}}).outputFiles[0].text
+const js=esbuild.buildSync({entryPoints:['main.js'],bundle:true,minify:!process.env.LARGO,write:false,target:'es2020',define:{DEBUG:process.argv.includes('--dev')?'true':'false'}}).outputFiles[0].text
 const data=js.replace(/<\/script/gi,'<\\/script').replace('%%AEREA%%',()=>embed('vuelo.jpg','image/jpeg'))
 fs.mkdirSync('out',{recursive:true})
 fs.writeFileSync(process.argv.includes('--dev')?'test.html':'out/La Ballena Alegre.html',html.replace('/*CODE*/',()=>data))

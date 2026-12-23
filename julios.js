@@ -1,3 +1,4 @@
+import {aspecto} from './aspecto.js'
 // Tres maneras de recorrer el último julio. Son recuerdos de ficción.
 import {corte,partitura,motivoB} from './partitura.js'
 import {posdata} from './historias.js'
@@ -64,7 +65,7 @@ export function sobreFinal(a){
  const r=rutaDe(a),pie=posdata(a)
  const detalle=a.margen?r.recuerdo:a.dedicatoria?'He vuelto a escuchar mi dedicatoria en la radio. Sigo sin saber cómo conseguías pedalear con el helado en la mano.':a.carrete?.length?'He metido una de tus fotos en la caja de la cinta. Al abrirla se ha caído un poco de arena.':''
  return `<article class="postalFin sinCab">
- <section class="fotoFin"><div class="polaroid"><canvas id="instante" width="1152" height="720" aria-label="Anahí y Mar junto a la flecha azul de N5 al atardecer"></canvas>
+ <section class="fotoFin"><div class="polaroid"><canvas id="instante" width="1152" height="720" aria-label="${aspecto.nombre} y Mar junto a la flecha azul de N5 al atardecer"></canvas>
  <div id="rotuloFin">Una última vez, en N5.</div>${mando('leerFin','carta','Leer la carta')}<em>La curva de N5</em></div>
  <div class="etiquetaFin">${casete({hechas:5,titulo:'Lo que suena en julio',fondo:r.color})}</div></section>
  <section class="notaFin"><h2>Hasta Navidad</h2>
@@ -119,7 +120,7 @@ function guardarPostal(a,plan){
  c.fillStyle='#fdfcf5';c.fillRect(0,0,cv.width,cv.height)
  c.drawImage($('instante'),48,48,1488,930)
  c.fillStyle='#16357a';c.textAlign='left';c.font='76px Mano';c.fillText('Hasta Navidad',56,1086)
- c.font='38px Mano';c.fillText('Para Anahí, de Mar',58,1146)
+ c.font='38px Mano';c.fillText('Para '+aspecto.nombre+', de Mar',58,1146)
  plan.tramos.forEach((s,i)=>{
   const x=760+i*150
   c.fillStyle='#fbd21a';c.beginPath();c.roundRect(x,1014,128,128,18);c.fill()

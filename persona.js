@@ -19,7 +19,7 @@ export function zonasDe(l){
  if(!e||e==='canas'||e==='calvo')p.push('calva')
  if(arriba)r.push(arriba);if(abajo&&!['vestido','entero'].includes(arriba))r.push(abajo);if(pies!=='descalzo')r.push(pies)
  if(l.cabeza?.tipo)r.push(l.cabeza.tipo);if(l.gafas)r.push(l.gafas);for(const c of l.mas||[])r.push(c.tipo)
- if(e&&e!=='calvo'){q.push(e);if(['coleta','monyo','trenzas','monyitos'].includes(e))r.push(e)}
+ if(e&&e!=='calvo'&&e!=='melena'){q.push(e);if(['coleta','monyo','trenzas','monyitos'].includes(e))r.push(e)}
  if(l.barba)q.push('barba');if(l.bigote||l.barba)q.push('bigote')
  return {piel:p,ropa:r,pelo:q}
 }
@@ -75,7 +75,7 @@ export function pintar(u,l){
  P[9].set(0x8a4b2c);P[10].set(l.montura??0x2b2f3e);P[11].set(0xfff6e4);par(12,l.mas?.[0]?.colores);P[14].set(l.lente??0x12222e);P[15].set(0xffffff)
  u.dibujo.value.set(l.arriba?.dibujo||0,l.abajo?.dibujo||0,l.cabeza?.dibujo||0,['vestido','tirantes','entero','camisa'].includes(l.arriba?.tipo)?1:0)
  u.pielC.value.set(l.piel);u.irisC.value.set(l.ojos??0x6a3d1e);u.peloC.value.set(l.pelo?.color??0x3a2622)
- const c=l.cara||{};u.pecas.value=l.pecas||0;u.edad.value=l.edad||0;u.rapado.value=l.pelo?.estilo&&!['calvo','melenita','ondas'].includes(l.pelo.estilo)?['coleta','monyo','trenzas','monyitos'].includes(l.pelo.estilo)?2:1:0
+ const c=l.cara||{};u.pecas.value=l.pecas||0;u.edad.value=l.edad||0;u.rapado.value=l.pelo?.estilo&&!['calvo','melenita','ondas','melena'].includes(l.pelo.estilo)?['coleta','monyo','trenzas','monyitos'].includes(l.pelo.estilo)?2:1:0
  u.ojoAlto.value=c.alto??1;u.cejaG.value=c.ceja??1;u.cejaY.value=c.cejaY??0
 }
 // ── Esqueleto: las articulaciones que ya anima cada módulo, con sus ayudas ──

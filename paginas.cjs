@@ -7,7 +7,7 @@ const embed=(name,type='font/woff2')=>'data:'+type+';base64,'+fs.readFileSync(na
 const cara=([f,w])=>`@font-face{font-family:${f};src:url(${embed('letras/'+f.toLowerCase()+'-'+w+'.woff2')}) format("woff2");font-weight:${w};font-display:swap}`
 // La primera entrega de HTML sólo lleva la letra de la llegada.
 const llegadaLetra=[['Rotulo',900]].map(cara).join('\n'),tipos=[['Rotulo',800],['Letra',500],['Letra',700],['Mano',400]].map(cara).join('\n')
-const hojas=['style','radio','servir','compras','juegos-pistas','senales','hud','panel','sistema','papel','estudio','charla','grabadora','camara','maquinas']
+const hojas=['style','radio','servir','compras','juegos-pistas','senales','hud','panel','sistema','papel','estudio','charla','grabadora','camara','maquinas','creador']
 const style=hojas.map(n=>leer(n+'.css')).join('\n')
 const licencias=nombres=>nombres.map(n=>n==='three'?'node_modules/three/LICENSE':'letras/OFL-'+n+'.txt').map(leer).join('\n\n')
 // Los pictogramas fijos de la página salen del mismo juego que usa el programa.

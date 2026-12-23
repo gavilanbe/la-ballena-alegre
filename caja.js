@@ -17,7 +17,7 @@ export function montarCaja(scene,player){
  b.position.set(8.43,.101,-1.381);b.rotation.y=-.39;b.name='Cajera'
  tienda.add(b)
  const cesta=new T.Group()
- player.root.add(cesta);cesta.name='Cesta del supermercado'
+ player.root.add(cesta);cesta.name='Cesta del supermercado';cesta.visible=false
  const metal=0xc3cbc7,verde=0x11855c
  const cubo=new T.BoxGeometry()
  const materiales=new Map()

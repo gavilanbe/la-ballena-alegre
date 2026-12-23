@@ -141,7 +141,7 @@ const escote=(x,y,z,a,b)=>max(hypot(x/a,(y-.945)/b)-1,-1)
 const tanque=(x,y,z)=>{
  const A=.8*arrugas(x,y,z),v=smin(talle(x,y,z),hueso([.105,.865,-.004],[.120,.900,-.006],.040,.036)(abs(x),y,z),.03)-A;let d=v
  d=smax(d,.4960+.004*sin(3*atan2(x,z))-y,.007)
- d=smax(d,.082-hypot((abs(x)-.206),(y-.838)*.86),.006);d=smax(d,(1-hypot(x/.078,(y-.950)/(z>0?.118:.080)))*.07,.006)
+ d=smax(d,.095-hypot((abs(x)-.208),(y-.842)*.86),.006);d=smax(d,(1-hypot(x/.078,(y-.950)/(z>0?.118:.080)))*.07,.006)
  return smax(d,-(v+.0088),.004)
 }
 top('tirantes','tirantes',tanque,{pesos:(x,y,z)=>N(...pesoTorso(x,y,z))})
@@ -157,11 +157,11 @@ for(const y of [.770,.690,.610])top('camisa','boton'+y,(x,Yy,z)=>smax(hypot(x-.0
 // Vestido de tirantes con vuelo
 const vuelo=torneado([[.300,.236,.206,0,.004],[.360,.222,.194,0,.004],[.430,.196,.170,0,.005],[.500,.172,.146,0,.006],[.560,.154,.130,0,.008],[.625,.147,.126,0,.008]],{tapa:.006})
 const pliegue=(x,y,z)=>{const g=atan2(x,z),k=paso(.60,.36,y);return k*(.0095*sin(9*g+.5)+.0040*sin(16*g+2.1))}
-const pesoFalda=(x,y,z)=>{const k=x<0?'D':'I',o=x<0?'I':'D',h=paso(.560,.400,y),l=paso(-.02,.15,abs(x));return N(['pelvis',1-.86*h],['cadera'+k,.86*h*(.5+.5*l)],['cadera'+o,.86*h*(.5-.5*l)])}
+const pesoFalda=(x,y,z)=>{const k=x<0?'D':'I',o=x<0?'I':'D',h=paso(.560,.400,y),l=paso(-.02,.15,abs(x));return N(['pelvis',1-.74*h],['cadera'+k,.74*h*(.5+.38*l)],['cadera'+o,.74*h*(.5-.38*l)])}
 const faldaDe=(bajo,o=0)=>(x,y,z)=>{const v=vuelo(x,y,z)-pliegue(x,y,z)-o;return smax(smax(v,bajo-y,.006),-max(v+.0085,-1),.004)}
 const vestido=(x,y,z)=>{
  const v=smin(smin(talle(x,y,z),hueso([.105,.865,-.004],[.120,.900,-.006],.040,.036)(abs(x),y,z),.03)-.8*arrugas(x,y,z)*paso(.60,.66,y),vuelo(x,y,z)-pliegue(x,y,z),.030);let d=smax(v,.336-y,.006)
- d=smax(d,.082-hypot((abs(x)-.206),(y-.838)*.86),.006);d=smax(d,(1-hypot(x/.078,(y-.950)/(z>0?.118:.080)))*.07,.006)
+ d=smax(d,.095-hypot((abs(x)-.208),(y-.842)*.86),.006);d=smax(d,(1-hypot(x/.078,(y-.950)/(z>0?.118:.080)))*.07,.006)
  return smax(d,-(v+.0088),.004)}
 top('vestido','vestido',vestido,{tipo:25,color:1,caja:[-.27,.31,-.24,.27,.96,.24],h:.0068,error:.0015,pd:0,pw:.012,pesos:(x,y,z)=>{const t=paso(.52,.62,y),a={};for(const [b,w] of pesoFalda(x,y,z))a[b]=(a[b]||0)+w*(1-t);for(const [b,w] of N(...pesoTorso(x,y,z)))a[b]=(a[b]||0)+w*t;const l=Object.entries(a).sort((p,q)=>q[1]-p[1]).slice(0,4),s=l.reduce((u,v)=>u+v[1],0);return l.map(([b,w])=>[+b,w/s])}})
 const cinto=(x,y,z)=>smax(abs(smin(talle(x,y,z),vuelo(x,y,z),.03)-.004)-.0055,abs(y-.632)-.0125,.004)
@@ -169,7 +169,7 @@ top('vestido','cinto',cinto,{tipo:0,color:2,error:.0012,pd:0,caja:[-.19,.60,-.18
 // Bañador de una pieza y braguita
 const bragaBase=(x,y,z)=>smin(cinturilla(x,y,z)+.006,huevo(.062,.468,-.006,.082,.070,.106)(abs(x),y,z),.03)
 const pierna=(x,y,z)=>.098-hypot((abs(x)-.150)*.92,(y-.405)*1.0)
-const entero=(x,y,z)=>{let d=smin(smax(smax(talle(x,y,z)+.0070,.078-hypot(abs(x)-.200,(y-.842)*.84),.006),(1-hypot(x/.076,(y-.958)/(z>0?.150:.170)))*.07,.006),smax(bragaBase(x,y,z),y-.60,.01),.018);return smax(d,pierna(x,y,z),.006)}
+const entero=(x,y,z)=>{let d=smin(smax(smax(talle(x,y,z)+.0070,.092-hypot(abs(x)-.205,(y-.844)*.84),.006),(1-hypot(x/.076,(y-.958)/(z>0?.150:.170)))*.07,.006),smax(bragaBase(x,y,z),y-.60,.01),.018);return smax(d,pierna(x,y,z),.006)}
 const pesoEntero=(x,y,z)=>{const t=paso(.50,.60,y),a={};for(const [b,w] of pesoPantalon(x,y,z))a[b]=(a[b]||0)+w*(1-t);for(const [b,w] of N(...pesoTorso(x,y,z)))a[b]=(a[b]||0)+w*t;const l=Object.entries(a).sort((p,q)=>q[1]-p[1]).slice(0,4),s=l.reduce((u,v)=>u+v[1],0);return l.map(([b,w])=>[+b,w/s])}
 top('entero','entero',entero,{caja:[-.20,.38,-.16,.20,.96,.18],pesos:pesoEntero})
 // Delantal
@@ -182,7 +182,7 @@ for(const s of w2)top('delantal','tirante'+s,tubo([[s*.082,.795,.122],[s*.096,.8
 
 // Peto vaquero: pechera con bolsillo y dos tirantes con su hebilla
 const capa=(o,g)=>(x,y,z)=>abs(forro(x,y,z)-o)-g
-top('peto','peto',(x,y,z)=>smax(smax(capa(.0185,.0055)(x,y,z),max(.530-y,max(y-.762,z>0?-1:.0)),.005),z>.0?abs(x)-mez(.160,.098,paso(.60,.72,y)):y-.625,.005),{tipo:2,color:3,caja:[-.20,.51,-.18,.20,.78,.20],pesos:pesoEntero,dato:()=>[0,1,0]})
+top('peto','peto',(x,y,z)=>smax(smax(capa(.0185,.0055)(x,y,z),max(.478-y,max(y-.762,z>0?-1:.0)),.005),z>.0?abs(x)-mez(.160,.098,paso(.60,.72,y)):y-.625,.005),{tipo:2,color:3,caja:[-.21,.46,-.19,.21,.78,.20],pesos:pesoEntero,dato:()=>[0,1,0]})
 top('peto','bolsilloPeto',(x,y,z)=>smax(capa(.0245,.0040)(x,y,z),max(max(abs(x)-.052,abs(y-.688)-.038),-z),.004),{tipo:2,color:3,caja:[-.07,.63,.06,.07,.74,.20],pesos:pesoEntero,dato:()=>[0,1,0]})
 for(const s of w2){top('peto','tirantePeto'+s,tubo([[s*.076,.752,.126],[s*.094,.852,.098],[s*.092,.918,.022],[s*.086,.900,-.076],[s*.066,.780,-.124],[s*.050,.660,-.136],[s*.046,.600,-.140]],.0115,{n:28}),{tipo:2,color:3,dato:()=>[0,1,0],caja:s<0?[-.13,.58,-.17,.0,.95,.16]:[0,.58,-.17,.13,.95,.16],pesos:(x,y,z)=>N(...pesoTorso(x,y,z))})
  top('peto','hebilla'+s,huevo(s*.077,.752,.137,.0145,.0165,.0065),{tipo:7,color:9,caja:s<0?[-.11,.72,.11,-.04,.79,.16]:[.04,.72,.11,.11,.79,.16],h:.0034,pesos:()=>N(['pecho',1])})}

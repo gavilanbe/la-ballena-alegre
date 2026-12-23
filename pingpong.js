@@ -1,3 +1,4 @@
+import {aspecto} from './aspecto.js'
 // Ping-pong de verdad sobre las mesas del patio. La pelota vuela, bota y se queda en la
 // red; Anahí se coloca sola y quien juega decide cuándo dar y hacia dónde.
 import * as T from 'three'
@@ -26,7 +27,7 @@ function interfaz(){
  const el=document.createElement('section')
  el.id='pong';el.hidden=true;el.setAttribute('aria-label','Partido de ping-pong')
  el.innerHTML=`<button class="volverAca" id="dejarPong" title="Dejar el partido · Esc" aria-label="Dejar el partido">${picto('volver')}</button>
- <div class="tanteoPong" role="status"><span>Anahí</span><b id="pongA">0</b><b id="pongB" class="suyo">0</b><span>Dani</span><em id="pongSaque"></em></div>
+ <div class="tanteoPong" role="status"><span>${aspecto.nombre}</span><b id="pongA">0</b><b id="pongB" class="suyo">0</b><span>Dani</span><em id="pongSaque"></em></div>
  <strong id="pongGrito"></strong>
  <div class="mandoPong"><span class="apuntaPong"><kbd>A</kbd><kbd>D</kbd> Apunta</span><button id="golpePong"><i>${picto('pingpong')}</i><span></span><kbd>Espacio</kbd></button></div>`
  document.body.append(el)

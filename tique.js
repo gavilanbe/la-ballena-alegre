@@ -1,3 +1,4 @@
+import {aspecto} from './aspecto.js'
 import {articulos,dinero,recados} from './surtido.js'
 import {pintarPicto} from './pictos.js'
 import {figura} from './bolsillos.js'
@@ -69,6 +70,6 @@ export async function guardarTique({ultimo,sellos}){
  signo('sol',0,-53,33,{tinta:rojo,chapa:hoja})
  g.restore()
  const link=document.createElement('a')
- link.download='La Ballena Alegre · Tique de Anahí.png'
+ link.download='La Ballena Alegre · Tique de '+aspecto.nombre+'.png'
  link.href=papel.toDataURL();link.click()
 }

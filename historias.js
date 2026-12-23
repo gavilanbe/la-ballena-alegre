@@ -1,3 +1,4 @@
+import {aspecto} from './aspecto.js'
 // Las decisiones son de Anahí. Las tomas siguen siendo las de la cinta.
 // El lugar de cada recuerdo queda fijado al cerrar esa conversación.
 export const sitios={
@@ -44,7 +45,7 @@ export function contar(k,a){
   if(!f.bus){
    const fondo=id===0?(a.tomas?.[0]?'¡Otra bici! Igualito que Ana y yo de camino a la playa.':'Una sola bici. Como la mía desde que Ana empezó a trabajar.'):(a.tomas?.[2]?'Y ese tintineo de llaves… Ana pedía siempre la del buzón.':'Qué bien se oye. Hasta con todo el mundo hablando la reconocería.')
    return {
-    saludo:'Anahí, ¿has traído '+s+'? Quiero ver si se oye desde la parada.',
+    saludo:aspecto.nombre+', ¿has traído '+s+'? Quiero ver si se oye desde la parada.',
     pregunta:fondo,sonido:id,boton:'Darle al play',
     final:()=>'Voy a atarme este pañuelo a la muñeca. Con la música a tope igual me ve antes de oírme. Te guardo sitio delante, ¿vale?',
     guardar:()=>({bus:1+(a.tomas?.[id]||0)}),firma:true
@@ -113,7 +114,7 @@ export function contar(k,a){
  if(f.salto)return {
   saludo:f.salto===1?'Una, dos, dos y medio… Te toca el tres.':'Te he dejado libre el de al lado. Los pies a ras de suelo, como dijimos.',
   pregunta:grabado(23)?'Ponme otra vez '+juego+'. Me acuerdo hasta del olor de la arena.':'Cuando paren los columpios, nos sentamos un rato en la arena.',
-  sonido:grabado(23)?23:undefined,boton:'Escuchar juntas'
+  sonido:grabado(23)?23:undefined,boton:'Escuchar a la vez'
  }
  const entrada=antes(32,23)?'Traes arena de la playa hasta en los cordones. Te pasa cada vez que vienes del mar.':
   antes(31,23)?'Tú te tiras por el tobogán de la piscina sin pensarlo. Yo hasta cierro los ojos en el columpio.':

@@ -1,3 +1,4 @@
+import {aspecto} from './aspecto.js'
 import {figura} from './bolsillos.js'
 import {picto} from './pictos.js'
 import {mando,vestirPanel} from './panel.js'
@@ -93,7 +94,7 @@ export function compras({scene,player,audio,partida,spot,sheet,close,save,toast,
     ${estrellas()}</div>
     <div class="row">${d.ultimo.includes(10)&&!d.polo?mando('','polo','Tomar el polo','primary','data-probar'):mando('','lista','Mi lista','primary','data-ver="lista"')}${mando('','disquete','Guardar tique','cream','data-guardar-tique')}${seguir()}</div>`
   }
-  return titulo('La lista de Anahí','lista',estrellas('data-cab'))+`<div class="toldillo"></div><div class="tienda deLista">${nota()}${pasillos()}</div>`+
+  return titulo('La lista de '+aspecto.nombre,'lista',estrellas('data-cab'))+`<div class="toldillo"></div><div class="tienda deLista">${nota()}${pasillos()}</div>`+
    enCesta(d.cesta,(d.ultimo.length?mando('','lista','Último tique','cream','data-ver="tique"'):'')+(n?pagar:seguir('primary')))
  }
  function abrir(k,refrescar=false){

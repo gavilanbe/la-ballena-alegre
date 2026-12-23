@@ -1,3 +1,4 @@
+import {aspecto} from './aspecto.js'
 import {casete} from './casete.js'
 import {picto} from './pictos.js'
 import {mando,vestirPanel} from './panel.js'
@@ -43,7 +44,7 @@ export function mesaCinta(el,a,audio,save){
    const k=i+'-'+!!eco
    if(marca!==k){
     marca=k
-    $('lecturaPista').textContent=s?(id==null?(i+1)+' de '+plan.tramos.length:'Suelta'):'Anahí y Mar'
+    $('lecturaPista').textContent=s?(id==null?(i+1)+' de '+plan.tramos.length:'Suelta'):aspecto.nombre+' y Mar'
     $('ahoraCinta').textContent=eco?s.respuesta:s?s.titulo:'La llamada de la torre'
     el.querySelectorAll('.renglon').forEach(b=>b.classList.toggle('sonando',+b.dataset.corte===s?.id))
    }

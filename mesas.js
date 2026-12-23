@@ -1,3 +1,4 @@
+import {aspecto} from './aspecto.js'
 import {mando} from './panel.js'
 // Juegos de mesa. El rival persigue la pelota con un pequeño retraso.
 export function mesa(sheet,audio,prefs,save){
@@ -85,7 +86,7 @@ export function mesa(sheet,audio,prefs,save){
  }
  function lados(){return fut?[[85,1,you,[0]],[272,1,you,[-113,113]],[568,-1,el,[-113,113]],[755,-1,el,[0]]]:[[66,1,you,[0]],[774,-1,el,[0]]]}
  function score(){
-  $('tantos').innerHTML=fut?`<span class="nombre">Anahí</span><b>${mio}</b><b class="suyo">${suyo}</b><span class="nombre suyo">Dani</span>`
+  $('tantos').innerHTML=fut?`<span class="nombre">${aspecto.nombre}</span><b>${mio}</b><b class="suyo">${suyo}</b><span class="nombre suyo">Dani</span>`
    :`<span class="bolas">${[1,2,3].map(n=>`<i class="${mio>=n?'dentro':''}"></i>`).join('')}</span>`
   if((prefs[id]||0)<mio){prefs[id]=mio;save()}
   $('marcaMesa').textContent=prefs[id]?'Récord '+prefs[id]:''

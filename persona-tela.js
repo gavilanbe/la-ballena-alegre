@@ -81,7 +81,7 @@ const pintar=`
 `
 const nuca=`
  {vec3 c=vec3(vLocal.x,vLocal.y-${CARA_Y.toFixed(3)},vLocal.z+.022);float a=abs(atan(c.x,c.z));
- if(rapado>.5&&a>(rapado>1.5?1.6:1.25)&&c.y<.16&&c.y>-.34){float linea=mix(.004,-.209,smoothstep(1.52,2.86,a)),h=ruido(vec2(a*74.,c.y*13.))*.62+ruido(vec2(a*190.,c.y*22.))*.38,s=smoothstep(-.026,.010,c.y-linea+(h-.5)*.026);diffuseColor.rgb=mix(diffuseColor.rgb,peloC*.32,s*s*(.55+.45*h));}
+ if(rapado>.5&&a>(rapado>1.5?1.6:1.25)&&c.y<.16&&c.y>-.34){float linea=mix(.004,-.209,smoothstep(1.52,2.86,a)),h=ruido(vec2(a*74.,c.y*13.))*.62+ruido(vec2(a*190.,c.y*22.))*.38,s=smoothstep(-.026,.010,c.y-linea+(h-.5)*.026);diffuseColor.rgb=mix(diffuseColor.rgb,peloC*.32,s*s*mix(.5+.45*h,.96,smoothstep(.0,.075,c.y-linea)));}
  }
 `
 const vertice=`attribute vec4 ficha;attribute vec3 dato;attribute vec4 extra;varying float vSombra,vTipo,vRanura;varying vec3 vDato,vLocal;varying vec4 vHebra;

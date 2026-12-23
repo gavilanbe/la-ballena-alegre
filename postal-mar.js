@@ -1,3 +1,4 @@
+import {aspecto} from './aspecto.js'
 import * as T from 'three'
 import {planoPostal} from './encuadre.js'
 import {picto} from './pictos.js'
@@ -45,12 +46,12 @@ function papelDeVerano(tomas){
  tira.width=1720;tira.height=dos?2422:1268
  c.fillStyle='#fdfcf5';c.fillRect(0,0,1720,tira.height)
  for(const [j,{imagen}] of tomas.entries())c.drawImage(imagen,50,49+1108*j)
- c.translate(50,tira.height-(dos?178:128));pieDeFoto(c,1620,dos?150:112,'Anahí y Mar')
+ c.translate(50,tira.height-(dos?178:128));pieDeFoto(c,1620,dos?150:112,aspecto.nombre+' y Mar')
  return tira
 }
 export function laboratorio(el,audio,prefs,foto,volver){
  const sala=document.createElement('section')
- sala.id='carreteMar';sala.hidden=true;sala.setAttribute('aria-label','Postal de Anahí y Mar')
+ sala.id='carreteMar';sala.hidden=true;sala.setAttribute('aria-label','Postal de '+aspecto.nombre+' y Mar')
  el.append(sala)
  let accion=null,v,tomas=[],elegida=0,anterior='',volviendo=false
  const $=n=>sala.querySelector(n)
@@ -67,7 +68,7 @@ export function laboratorio(el,audio,prefs,foto,volver){
   for(const btn of sala.querySelectorAll('[data-tomamar]'))btn.setAttribute('aria-pressed',String(+btn.dataset.tomamar===i))
   const foto=tomas[i].imagen
   $('.cabMar span').textContent=tituloToma[i]
-  foto.setAttribute('role','img');foto.setAttribute('aria-label',i?'Anahí y Mar se ríen al mirarse':'Anahí y Mar miran a cámara')
+  foto.setAttribute('role','img');foto.setAttribute('aria-label',i?aspecto.nombre+' y Mar se ríen al mirarse':aspecto.nombre+' y Mar miran a cámara')
   $('.fotoMar').replaceChildren(foto)
  }
  function descargar(dos){
@@ -75,7 +76,7 @@ export function laboratorio(el,audio,prefs,foto,volver){
   copia.toBlob(blob=>{
    if(!blob)return
    const enlace=document.createElement('a'),url=URL.createObjectURL(blob)
-   enlace.href=url;enlace.download='La Ballena Alegre · Anahí y Mar · '+(dos?'Las dos':tituloToma[elegida])+'.jpg'
+   enlace.href=url;enlace.download='La Ballena Alegre · '+aspecto.nombre+' y Mar · '+(dos?'Las dos':tituloToma[elegida])+'.jpg'
    enlace.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
   },'image/jpeg',.966)
   audio.fx('tap')

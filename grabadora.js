@@ -1,3 +1,4 @@
+import {aspecto} from './aspecto.js'
 import {tiempos,teclaCinta} from './contactos.js'
 // Grabaciones de la escena. El juego no pide el micrófono del dispositivo.
 import {frase as llamada,notas as nombres,colores} from './melodia.js'
@@ -109,7 +110,7 @@ export function grabadora({audio,prefs,partida,ordenador,cerrar,aceptar,finaliza
   })
  }
  function escoger(){
-  estado.paso='elige';rotulo('¿Con cuál me contestas, Anahí?')
+  estado.paso='elige';rotulo('¿Con cuál me contestas, '+aspecto.nombre+'?')
   const m=$('.mandos')
   m.innerHTML=[0,2].map((i,j)=>boton('',i?'campana':'bici',i?'Campanilla':'Mi timbre',ordenador?j+1:'','data-contesta="'+i+'"')).join('')
   for(const b of el.querySelectorAll('[data-contesta]'))b.onclick=()=>acompanar(+b.dataset.contesta)
@@ -117,12 +118,12 @@ export function grabadora({audio,prefs,partida,ordenador,cerrar,aceptar,finaliza
  function acompanar(id){
   if(estado.paso!=='elige')return
   estado.paso='suena';primer=id;cola=[];el.classList.add('sonando')
-  $('.mandos').innerHTML='<span>La vuelta de N5  ·  Anahí y Mar</span>'
+  $('.mandos').innerHTML='<span>La vuelta de N5  ·  '+aspecto.nombre+' y Mar</span>'
   fraseSonidos(id,0)
   fraseMar(1.96,3,6,.47)
   fraseSonidos(2-id,3.8)
   agenda(5.61,()=>{
-   rotulo(partida.gotasN5?'¡Y la fuente lleva el ritmo!':'Ahora, las dos juntas…')
+   rotulo(partida.gotasN5?'¡Y la fuente lleva el ritmo!':'Ahora, a la vez…')
    if(partida.gotasN5)audio.fx('water',{pan:.23,ambiente:.79})
   })
   if(partida.gotasN5)agenda(12.44,()=>audio.fx('water',{pan:-.18,ambiente:.59}))

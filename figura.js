@@ -5,6 +5,8 @@ import * as T from 'three'
 import {datosAnahi} from './figura-datos.js'
 import {telasAnahi} from './figura-tela.js'
 import {crearPeinado} from './peinado.js'
+import {componer,pintar} from './persona.js'
+import {telasPersona} from './persona-tela.js'
 const {sin,cos,min,max,abs,PI,exp,hypot,atan2}=Math
 const lim=(v,a=0,b=1)=>max(a,min(b,v)),paso=(a,b,v)=>{const t=lim((v-a)/(b-a));return t*t*(3-2*t)}
 // Forma de cada agarre. d: flexión de las dos falanges, del índice al meñique.
@@ -71,6 +73,30 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
   const g=new T.BufferGeometry();for(const k in o.attributes)g.setAttribute(k,o.attributes[k]);g.setIndex(o.index);g.boundingSphere=o.boundingSphere;g.userData=o.userData
   const m=new T.SkinnedMesh(g,telas[n]||telas.tela);m.name=NOMBRE[n]||n
   m.bind(esqueleto,new T.Matrix4());m.castShadow=m.receiveShadow=n!=='cristal';m.renderOrder=n==='cristal'?2:21;m.boundingSphere=new T.Sphere(new T.Vector3(0,.75,0),1.5);root.add(m);mallas[n]=m
+ }
+ // Personaje propio: otra malla sobre los mismos huesos. La melena larga es la de Anahí, teñida.
+ let propia=null
+ function persona(look,talla={ancho:1,grueso:1}){
+  const mia=!!look
+  if(mia&&!propia){
+   const t=telasPersona(telas.u.melena);t.u.mojada=telas.u.mojada;t.u.sonrojo=telas.u.sonrojo
+   const esq=new T.Skeleton(huesos,inversas.map(m=>m.clone())),m=new T.SkinnedMesh(undefined,t.cuerpo)
+   m.name='Personaje propio';m.bind(esq,new T.Matrix4());m.castShadow=m.receiveShadow=true;m.renderOrder=21;m.boundingSphere=new T.Sphere(new T.Vector3(0,.75,0),1.5)
+   m.layers.mask=mallas.piel.layers.mask;root.add(m);propia={t,esq,malla:m}
+  }
+  if(propia){
+   propia.malla.visible=mia
+   if(mia){
+    propia.malla.geometry=componer(look).cerca;pintar(propia.t.u,look)
+    const E=new T.Matrix4(),{ancho:a,grueso:g}=talla,b=(1+g)/2
+    datos.huesos.forEach(([n],i)=>{const r=n.replace(/[DI]$/,'');const e=['pelvis','cintura','pecho','clavicula','arnes'].includes(r)?[a,g]:['hombro','brazo','codo','antebrazo','cadera','muslo','rodilla','pierna'].includes(r)?[b,b]:[1,1];propia.esq.boneInverses[i].copy(E.makeScale(e[0],1,e[1])).multiply(inversas[i])})
+    telas.u.melena.tinte.value.set(look.pelo.color)
+   }
+  }
+  telas.u.melena.conTinte.value=mia?1:0
+  mallas.piel.visible=mallas.ropa.visible=!mia;mallas.pelo.visible=!mia||look.pelo.estilo==='melena'
+  mallas.equipaje.skeleton=mia?propia.esq:esqueleto
+  return mia?propia:null
  }
  // Datos fijos de cada dedo, en los ejes de la mano.
  const E={brazo:.66,ded:[[-.066,.0305,.20,.047],[-.069,.0100,.05,.052],[-.067,-.0105,-.10,.047],[-.062,-.0295,-.26,.038]],pulgar:{o:[-.004,-.020,.030],d:[-.20,-.66,.72],l:.030}}
@@ -147,7 +173,7 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
   // La cinta de las gafas reparte su giro: delante acompaña al cristal y en la nuca se queda.
   H.gafasM.quaternion.copy(nada).slerp(goggles.quaternion,.5);H.gafasM.position.copy(goggles.position).multiplyScalar(.5)
   H.gafasM.scale.x=1-.022*min(1,abs(goggles.rotation.x)/.58)
-  peinado.update(t,dt,state,mallas.pelo.visible,traje!=='agua')
+  peinado.update(t,dt,state,mallas.pelo.visible||!!propia?.malla.visible,traje!=='agua'||!mallas.pelo.visible)
   H.rodete.quaternion.copy(peinado.mono)
   primera=false
  }
@@ -157,5 +183,5 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
   if(z>.072)return v.set(x,-.0245,z-.072).applyMatrix4(H[(agua?'dedosPie':'punta')+k].matrixWorld)
   return v.set(x,agua?-.082:-.1225,z).applyMatrix4(l.ankle.matrixWorld)
  }
- return {mallas,telas,datos,H,manos,peinado,vestir,update,suela,reset(){peinado.reset();primera=true}}
+ return {mallas,telas,datos,H,manos,peinado,vestir,persona,update,suela,reset(){peinado.reset();primera=true}}
 }

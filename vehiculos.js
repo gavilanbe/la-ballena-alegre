@@ -849,3 +849,20 @@ export function crearVehiculos(scene,cars,ligero=false){
   }
  }
 }
+
+// Un coche que rueda: carrocería, lunas y cuatro ruedas aparte, con la dirección delante.
+export function cocheSuelto(scene,{modelo=3,carga='maletas',color=0x2b7f9e}={}){
+ const mat=esmalte(scene.userData.pasos),cristal=esmalte(scene.userData.pasos),raiz=new T.Group(),caja=new T.Group(),huecos=[],ruedas=[]
+ cristal.transparent=true;cristal.opacity=.38;cristal.depthWrite=false;cristal.forceSinglePass=true
+ const t=taller(0,0,true);t.rueda=(...a)=>huecos.push(a);turismo(t,modelo,carga)
+ const p=t.terminar(),cuerpo=new T.Mesh(pintar(p,color),mat);caja.add(cuerpo);if(p.vidrio)caja.add(new T.Mesh(p.vidrio,cristal))
+ for(const [x,y,z,r,s,estilo] of huecos){
+  // Se tornea lejos del suelo para que la goma no salga aplastada.
+  const q=taller(0);q.rueda(0,10,0,r,s,estilo);const g=pintar(q.terminar(),color),P=g.attributes.position,I=[...g.index.array],N=[]
+  for(let i=0;i<I.length;i+=3)if(P.getY(I[i])>5)N.push(I[i],I[i+1],I[i+2])
+  g.setIndex(N);g.translate(0,-10,0);g.computeBoundingSphere()
+  const eje=new T.Group(),m=new T.Mesh(g,mat);eje.position.set(x,y,z);eje.add(m);raiz.add(eje);ruedas.push({eje,m,r,delante:x>0})
+ }
+ raiz.add(caja);raiz.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=true;m.frustumCulled=false}})
+ return {raiz,caja,cuerpo,rodar(d,giro){for(const w of ruedas){w.m.rotation.z-=d/w.r;if(w.delante)w.eje.rotation.y=giro}},asiento:[tipos[modelo][10]-.02,.62,-.366]}
+}

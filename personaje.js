@@ -8,6 +8,7 @@ import {mano as manoBarco,pie as pieBarco,cadena as cadenaBarco} from './barquit
 import {ducha as piezasDucha} from './griferia.js'
 import {crearCarga} from './confeccion.js';
 import {crearFigura,AGARRES} from './figura.js';
+import {aspecto,vestuario as prendasDe,TALLAS} from './aspecto.js';
 import {crearRostro} from './rostro.js';
 import {crearAndares} from './andares.js';
 import {crearEsperas} from './esperas.js';
@@ -256,7 +257,19 @@ export function crearPersonaje() {
       paso:{},pin:null,anchor:{x:0,z:0,a:0},lastFoot:{x:0,z:0,lift:0},sole:new T.Vector3()};
   });
   const figura=crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toalla,limbs,hat,flor,goggles,arnes}),{sonrojo:mejillas,mojada,pelo:peloMojado}=figura.telas.u;
-  const face=crearExpresion(head,crearRostro(head,figura.datos,figura.telas.rostro));
+  const rostroSuyo=crearRostro(head,figura.datos,figura.telas.rostro),faceSuya=crearExpresion(head,rostroSuyo),caras=new Map();
+  let face=faceSuya,porte=null,vista=0,fijo=false;
+  // El aspecto propio se rehace al cambiar de porte o de prendas.
+  function aspectar(nuevo,manda=true){
+    fijo=manda;porte=nuevo||null;
+    const l=porte&&prendasDe(porte,{agua:trajePuesto,blusa:blusaPuesta,sombrero:pajaPuesta}),p=figura.persona(l,porte?TALLAS[porte.talla??1]:undefined);
+    for(const c of caras.values())c.rostro.malla.visible=false;
+    rostroSuyo.malla.visible=!porte;hat.visible=!porte&&pajaPuesta&&!trajePuesto;
+    if(!porte){face=faceSuya;return}
+    const k=porte.mirada||0;
+    if(!caras.has(k)){const rostro=crearRostro(head,figura.datos,p.t.rostro,{...l.cara,nombre:'Rasgos propios'});rostro.malla.layers.mask=rostroSuyo.malla.layers.mask;caras.set(k,{rostro,gesto:crearExpresion(head,rostro)})}
+    const c=caras.get(k);c.rostro.malla.visible=true;face=c.gesto;
+  }
   const gota=build(goggles,({ball})=>{
     ball(0x74e1f7,0,0,0,.009,.014,.006);ball(0xeaffff,-.003,.005,.004,.004);
   },'gota de las gafas');
@@ -284,16 +297,19 @@ export function crearPersonaje() {
   function sombrero(activo){
     pajaPuesta=!!activo;
     hat.visible=pajaPuesta&&!trajePuesto;
+    if(porte)aspectar(porte,fijo);
   }
   sombrero(false);
   function camiseta(blanca){
     blusaPuesta=!!blanca;
     if(!trajePuesto)figura.vestir(blusaPuesta?'blusa':'rayas');
+    if(porte)aspectar(porte,fijo);
   }
   function vestir(nadar){
     if(nadar===trajePuesto)return;
     trajePuesto=nadar;figura.vestir(nadar?'agua':blusaPuesta?'blusa':'rayas');
     hat.visible=pajaPuesta&&!nadar;goggles.visible=nadar;
+    if(porte)aspectar(porte,fijo);
   }
   // Al saludar, la mano se abre poco a poco y se vuelve a cerrar.
   function abrirMano(f){limbs[0].abierta=f}
@@ -871,6 +887,7 @@ export function crearPersonaje() {
       walked=dt*speed,turn=0,accel=0,land=0,skid=0,gaze=0,floor}=state;
     dt=min(.09,max(0,dt||0));
     state.nado=natacion.avanzar(dt,state)
+    if(!fijo&&vista!==aspecto.version){vista=aspecto.version;aspectar(aspecto.look,false)}
     vestir(!!state.banador);secar(t,dt,state);
     const talon=trajePuesto?pieAlto:.1225;
     const manoSeca=state.nado.limpiar
@@ -1887,5 +1904,5 @@ export function crearPersonaje() {
     return contact;
   }
   update(0,0,{});
-  return {set manosFaena(f){manosFaena=f},root,update,limbs,head,reset,figura,get espera(){return esperas.cual},ladoGiro:pasos.ladoGiro,sombrero,camiseta,get swimPhase(){return swimPhase}};
+  return {set manosFaena(f){manosFaena=f},aspectar,soltar(){fijo=false;vista=-1},root,update,limbs,head,reset,figura,get espera(){return esperas.cual},ladoGiro:pasos.ladoGiro,sombrero,camiseta,get swimPhase(){return swimPhase}};
 }
