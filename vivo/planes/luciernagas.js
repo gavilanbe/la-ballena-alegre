@@ -10,21 +10,25 @@ const N=22,NB=150,X=250.6,Z=270.9
 // Claros del pinar donde vuelan, alrededor del cruce.
 const CASAS=[[256.5,269.4],[261.2,271.2],[266.4,269.2],[270.8,271.6],[263.5,274.6],[252.6,274.4],[247.2,272.6],[245.6,267.2],[249.2,262.6],[252.8,264.8],[246.8,258.4],[251.6,256.6],[257.4,255.6],[264.2,255.2],[250.6,279.0],[248.4,284.6],[252.6,287.8],[260.4,287.2],[268.2,286.2],[243.8,263.4],[273.6,268.4],[256.0,272.6]]
 let j=null
-const v1=new T.Vector3(),v2=new T.Vector3(),co=new T.Color()
+const v1=new T.Vector3(),v2=new T.Vector3(),q1=new T.Quaternion(),q2=new T.Quaternion(),eu=new T.Euler(),co=new T.Color()
 const VIVA=new T.Color('#d9ff4a'),TENUE=new T.Color('#56701c')
 function nube(M,n,tam){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3))
  const p=new T.Points(g,new T.PointsMaterial({size:tam,map:M.brillo,vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false,sizeAttenuation:true}));p.frustumCulled=false;p.renderOrder=5;M.K.scene.add(p);return p}
+// El mismo cristal de siempre, con algo de luz propia: de noche se tiene que ver.
+const vidrioDe=M=>{const m=M.cristal.clone();m.onBeforeCompile=M.cristal.onBeforeCompile;m.opacity=.34;m.emissive.set('#a8d8dc');m.emissiveIntensity=.20;return m}
 function montar(M){
  const {K}=M,halos=nube(M,N,.62),focos=nube(M,N,.13);halos.name='Luciérnagas'
  // Lejos de setos y troncos: que siempre haya sitio para dar el salto.
  const claro=([x,z])=>{const q={x,z};for(let i=0;i<6&&M.choca(q,M.suelo(q.x,q.z)+.4,1.35);i++);return [q.x,q.z]}
  const l=CASAS.map(claro).map(([x,z],i)=>({x,z,y:.55+.75*((i*.618)%1),f:i*1.7,P:3.0+1.5*((i*.38)%1),p:new T.Vector3(x,1,z),luz:0,miedo:0,k:1}))
  const tarro=new T.Group();tarro.name='Tarro'
- const vidrio=M.prop('Tarro de cristal',({sumar})=>{const p=[[.0,.0],[.058,.0],[.066,.012],[.066,.118],[.058,.138],[.050,.146],[.050,.160]].map(([a,b])=>new T.Vector2(a,b));sumar(new T.LatheGeometry(p,22),'#ffffff')},M.cristal,false);vidrio.renderOrder=3
+ const vidrio=M.prop('Tarro de cristal',({sumar})=>{const p=[[.0,.0],[.058,.0],[.066,.012],[.066,.118],[.058,.138],[.050,.146],[.050,.160]].map(([a,b])=>new T.Vector2(a,b));sumar(new T.LatheGeometry(p,26),'#ffffff');for(const [r,g,y] of [[.0615,.0046,.009],[.0600,.0034,.130],[.0500,.0034,.158]])sumar(new T.TorusGeometry(r,g,6,30).rotateX(PI/2),'#ffffff',0,y,0)},vidrioDe(M),false);vidrio.renderOrder=3
+ // Hierba y una ramita, para que tengan dónde posarse.
+ const hierba=M.prop('Hierba del tarro',({curva})=>{for(let i=0;i<11;i++){const a=i*2.4,r=.014+.020*((i*.37)%1),h=.050+.052*((i*.61)%1);curva(['#8fbb52','#6f9c40','#b9cc62'][i%3],.0030,[[r*cos(a),.008,r*sin(a)],[r*1.15*cos(a+.2),h*.55,r*1.15*sin(a+.2)],[(r+.014)*cos(a+.5),h,(r+.014)*sin(a+.5)]])}curva('#8a5a34',.0042,[[-.036,.010,.014],[-.006,.062,.002],[.030,.122,-.016]]);curva('#8a5a34',.0028,[[-.006,.062,.002],[-.018,.086,.014],[-.024,.104,.020]])})
  const tapa=M.prop('Tapa del tarro',({sumar})=>{sumar(new T.CylinderGeometry(.056,.056,.022,20),'#e8604a',0,.011,0);sumar(new T.TorusGeometry(.056,.004,5,20).rotateX(PI/2),'#b8412f',0,.002,0);for(let i=0;i<5;i++)sumar(new T.CylinderGeometry(.004,.004,.003,6),'#5a221a',.024*cos(i*1.256),.023,.024*sin(i*1.256))})
  const cinta=M.prop('Cuerda del tarro',({sumar,curva})=>{sumar(new T.TorusGeometry(.053,.005,6,22).rotateX(PI/2),'#e9d9b0',0,.146,0);curva('#e9d9b0',.0045,[[.05,.146,.01],[.072,.128,.02],[.070,.100,.024]])})
- const bisagra=new T.Group();bisagra.position.set(-.052,.160,0);tapa.position.x=.052;bisagra.add(tapa);tarro.add(vidrio,cinta,bisagra);tarro.luz=M.halo('#d9ff4a',.34);tarro.luz.position.y=.075;tarro.add(tarro.luz)
+ const bisagra=new T.Group();bisagra.position.set(-.052,.160,0);tapa.position.x=.052;bisagra.add(tapa);tarro.add(vidrio,hierba,cinta,bisagra);tarro.luz=M.halo('#d9ff4a',.34);tarro.luz.position.y=.075;tarro.add(tarro.luz)
  const dentro=nube(M,12,.040);K.scene.remove(dentro);tarro.add(dentro);dentro.frustumCulled=false
  return {M,K,l,halos,focos,tarro,bisagra,dentro,abre:0,presas:[],ballena:null}
 }
@@ -82,7 +86,31 @@ function cazar(M,r){
 }
 // El tarro en la mano izquierda, por delante, mientras se anda.
 const enMarcha=M=>M.cuerpo({mano:q=>q>0?{k:1,x:.115,y:.70+.010*sin(M.t*9)*min(1,M.K.motion.speed),z:.215,rx:-.55,forma:'vaso',fuera:.75,alza:-.6,frente:-.45}:null})
-function coger(M,si){if(si){const m=M.mano('yo',1);m.add(j.tarro);j.tarro.position.set(0,-.115,.012);j.tarro.rotation.set(.55,0,0);j.tarro.visible=true;enMarcha(M)}else{M.quitar(j.tarro);M.cuerpo(null)}}
+function coger(M,si){j.pase=null;if(si){const m=M.mano('yo',1);m.add(j.tarro);j.tarro.position.set(0,-.115,.012);j.tarro.rotation.set(.55,0,0);j.tarro.visible=true;enMarcha(M)}else{M.quitar(j.tarro);M.cuerpo(null)}}
+// Mientras espera lo tiene Ada, entre las dos manos; de vez en cuando se lo acerca a los ojos y mira a través del cristal.
+const ADA=14,T1=.42,T2=.66,T3=1.36,T4=1.64,SITIO={alto:-.080,lejos:.052}
+const entre=(yo,k,x,y,z)=>q=>({k,x:q*x,y,z,rx:yo?0:-1.72,ry:q*1.5,rz:yo?-q*1.72:0,forma:'vaso',fuera:.8,alza:-.5})
+function posa(M,o){M.pose(ADA,o);j.suya=o}
+function sueltaAda(M){if(j.suya&&M.vecino(ADA).pose.encargo===j.suya)M.pose(ADA,null);j.suya=null}
+function laTiene(M,dt,lejos=0){
+ const b=M.vecino(ADA),e=b.eyes/1.105,c=(M.K.t*.115)%1,mira=M.hablaCon()||lejos?0:suave((c-.5)/.05)*(1-suave((c-.78)/.05));j.asoma=M.hacia(j.asoma||0,mira,6,dt)
+ const u=j.asoma,f=lejos;posa(M,{inclina:.05*u+.13*f,nuca:.10*(1-u)*(1-f),mano:entre(false,1,.100,(.690+.245*u+.090*f)*e,(.205+.045*u+.215*f)*e)});M.entreManos(ADA,j.tarro,SITIO);j.tarro.visible=true}
+// De sus manos a las tuyas: se alarga, se coge con las dos, se mira dentro y a la izquierda.
+function pasa(M,dt){
+ const s=j.pase,{K}=M,t=s.t+=dt,o=j.tarro
+ if(K.motion.speed>.5||K.activo||K.enBici||K.nadando){sueltaAda(M);coger(M,true);return}
+ const pide=suave(t/.34),alto=suave((t-T2)/.26)*(1-suave((t-T3)/.22)),deja=suave((t-T3)/(T4-T3)),x=mez(.140,.100,suave((t-T1)/.14)),y=.720+.255*alto,z=.300-.045*alto,ms=entre(true,pide,x,y,z)
+ M.cuerpo({inclina:.07*pide*(1-alto)*(1-deja)-.03*alto,nuca:.05*(1-alto)*(1-deja),cara:{pasma:.45*alto,contenta:.5*pide+.5*deja,ceja:.5*alto},vista:alto>.02?M.vista(...o.getWorldPosition(v2).toArray()).map(q=>q*alto):undefined,mano:q=>{const a=ms(q);if(!deja)return a
+  if(q<0)return {...a,k:1-deja};return {k:1,x:mez(a.x,.115,deja),y:mez(a.y,.70,deja),z:mez(a.z,.215,deja),rx:mez(a.rx,-.55,deja),ry:mez(a.ry,0,deja),rz:mez(a.rz,0,deja),forma:'vaso',fuera:.75,alza:-.6}}})
+ if(t<T1){laTiene(M,dt,suave(t/T1));return}
+ if(!s.p){s.p=o.getWorldPosition(new T.Vector3());s.q=o.getWorldQuaternion(new T.Quaternion());M.sonar('tarro',{tono:1.05,fuerza:.7});j.salto=.6}
+ const f=1-suave((t-T1)/.26),e=M.vecino(ADA).eyes/1.105;if(f>.01)posa(M,{inclina:.13*f,mano:entre(false,f,.125,.78*e,.41*e)});else if(j.suya)sueltaAda(M)
+ if(t<T3){M.entreManos('yo',o,SITIO);const u=suave((t-T1)/(T2-T1));if(u<1){const P=o.parent;q1.copy(o.quaternion);P.getWorldQuaternion(q2).invert().multiply(s.q);o.quaternion.slerpQuaternions(q2,q1,u);o.position.lerpVectors(P.worldToLocal(v2.copy(s.p)),v1.copy(o.position),u)}
+  else if(!s.mira){s.mira=true;M.sonar('tarro',{tono:1.35,fuerza:.35})}return}
+ if(!s.l){M.mano('yo',1).attach(o);s.l=o.position.clone();s.r=o.quaternion.clone()}
+ o.position.lerpVectors(s.l,v1.set(0,-.115,.012),deja);o.quaternion.slerpQuaternions(s.r,q1.setFromEuler(eu.set(.55,0,0)),deja)
+ if(t>T4)coger(M,true)
+}
 
 // Soltarlas: suben en espiral, se colocan en los trazos de una ballena, nada un poco y se va a las estrellas.
 const CX=248.4,CZ=261.6
@@ -139,15 +167,19 @@ export default {
   for(const [x,y] of [[60,96],[84,140],[228,120],[262,150],[104,34],[46,60],[186,140],[150,130]])luciernaga(d,x,y,4.6)},
  musica:{aire:'nana',ritmo:92,acordes:'C Am F G C',timbre:'celesta',melodia:'E5 1, G5 1, C6 1, B5 1, A5 1, E5 1, F5 1, A5 1, C6 1, D6 1, B5 1, G5 1, C6 3'},
  preparar(M){j=montar(M)},
- empezar(M,e,r){M.cierraNoche({x:X,z:Z});j.presas=j.l.slice(0,e.n);j.presas.forEach(o=>o.presa=true);j.ballena=null;j.sustos=0;j.alAsustar=()=>{e.datos.sustos=(e.datos.sustos||0)+1};coger(M,true)
+ empezar(M,e,r,vuelve){M.cierraNoche({x:X,z:Z});j.presas=j.l.slice(0,e.n);j.presas.forEach(o=>o.presa=true);j.ballena=null;j.sustos=0;j.alAsustar=()=>{e.datos.sustos=(e.datos.sustos||0)+1}
+  if(!vuelve&&j.suya&&M.dist(M.vecino(ADA).p)<2.6){j.pase={t:0};M.aguanta(T4)}else{sueltaAda(M);coger(M,true)}
   r.brilla=()=>j.presa?.luz>.6
-  r.caza=M.sitio({x:0,z:-999,r:1.75,prio:-3,altura:1.25,texto:'Cazar',icono:'tarro',permite:()=>r.activa&&e.n<8&&!!j.presa,usa:()=>cazar(M,r)})},
+  r.caza=M.sitio({x:0,z:-999,r:1.75,prio:-3,altura:1.25,texto:'Cazar',icono:'tarro',permite:()=>r.activa&&e.n<8&&!!j.presa&&!j.pase,usa:()=>cazar(M,r)})},
  tick(dt,M,e,r){
+  if(j.pase)pasa(M,dt)
   volar(dt,true);pintarTarro(dt);const o=cerca(),K=M.K;j.presa=o&&hypot(o.p.x-K.p.x,o.p.z-K.p.z)<2.2?o:null;if(o){r.caza.x=o.p.x;r.caza.z=o.p.z;r.caza.altura=o.p.y-M.suelo(o.p.x,o.p.z)+.2}
   if(e.n>=8&&!r.lleno){r.lleno=true;M.dice(14,'¡Ven, que las soltamos!',{tarda:.6})}
   if(K.dia<.4&&!K.ocupada){K.anochecer(true);M.cierraNoche({x:X,z:Z})}},
- fondo(dt,M){if(!j)return;volar(dt,false);if(j.ballena&&!j.ballena.quita){j.ballena.quita=true;const b=j.ballena;M.luego(.1,()=>{M.quitar(b.halos);M.quitar(b.focos)})}},
+ fondo(dt,M,e,r){if(!j)return;volar(dt,false);
+  if(e.estado<2&&!r.ocupa&&M.dueno(ADA)==='luciernagas'&&M.vecino(ADA).orden?.espera){laTiene(M,dt);pintarTarro(dt)}else if(j.suya){sueltaAda(M);M.quitar(j.tarro)}
+  if(j.ballena&&!j.ballena.quita){j.ballena.quita=true;const b=j.ballena;M.luego(.1,()=>{M.quitar(b.halos);M.quitar(b.focos)})}},
  objetivo(M,e){if(e.n>=8)return M.dist({x:X,z:Z})>3?{x:X,z:Z,nombre:'Ada'}:null;const o=cerca();return o&&M.dist(o.p)>14?{x:o.p.x,z:o.p.z,nombre:'Luciérnagas'}:null},
  acabar(M,e,r){r.caza?.quitar();r.caza=null;r.lleno=false;coger(M,false);j.l.forEach(o=>{o.presa=false;o.k=1});j.presas=[];j.alAsustar=null},
- limpiar(){if(j?.ballena){j.M.quitar(j.ballena.halos);j.M.quitar(j.ballena.focos);j.ballena=null}}
+ limpiar(M){if(!j)return;j.pase=null;sueltaAda(M);M.quitar(j.tarro);if(j.ballena){j.M.quitar(j.ballena.halos);j.M.quitar(j.ballena.focos);j.ballena=null}}
 }

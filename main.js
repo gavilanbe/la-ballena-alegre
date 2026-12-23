@@ -3783,9 +3783,12 @@ function abrirRamas(dt){
  asoma.cerca.value=.95+1.5*metida
 }
 // Lo mismo con la gente: la que se cruza pegada a la lente, y quien juega si la cámara no tiene sitio detrás.
-const lenteMeta=new T.Vector2(),lenteAhora=new T.Vector2()
+// En las escenas, solo mientras la cámara viaja de un plano a otro: en un primer plano, cerca se está a propósito.
+const lenteMeta=new T.Vector2(),lenteAhora=new T.Vector2(),lenteEra=new T.Vector3()
 function aclararLente(dt){
- if(mode||!started||vivo.K.activo||active?.deporte||active?.publico)lenteMeta.set(0,0)
+ const va=lenteEra.distanceTo(camera.position)/Math.max(dt,.001);lenteEra.copy(camera.position)
+ if(mode||!started||active?.publico)lenteMeta.set(0,0)
+ else if(vivo.K.activo||active?.deporte){if(va>2.2&&va<60)lenteMeta.set(.75,1.35);else lenteMeta.set(0,0)}
  lenteAhora.lerp(lenteMeta,1-exp(-dt*14));lente.value.copy(lenteAhora)
 }
 let proximaRadio=0,materiales=null

@@ -33,7 +33,7 @@ function montar(M){
 // Una foto de papel, con la que sacaste tú.
 function copia(M,k){const c=document.createElement('canvas');c.width=300;c.height=350;const x=c.getContext('2d'),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
  const pinta=i=>{x.fillStyle='#fdfcf6';x.fillRect(0,0,300,350);x.fillStyle='#a9c9b0';x.fillRect(17,17,266,266);if(i)x.drawImage(i,17,17,266,266);x.fillStyle='#34365a';x.font='400 46px Mano,cursive';x.textAlign='center';x.textBaseline='middle';x.fillText(NOMBRES_BICHOS[k],150,315,264);t.needsUpdate=true};pinta();const f=fotoDe(k);if(f){const i=new Image();i.onload=()=>pinta(i);i.src=f}
- const g=new T.Group(),p=new T.PlaneGeometry(.205,.239),a=new T.Mesh(p,new T.MeshStandardMaterial({map:t,roughness:.42})),b=new T.Mesh(p,new T.MeshStandardMaterial({color:0x2b2d33,roughness:.7}));b.rotation.y=PI;b.position.z=-.0012;a.castShadow=true;g.add(a,b);g.name='Foto';return g}
+ const g=new T.Group(),p=new T.PlaneGeometry(.205,.239),a=new T.Mesh(p,new T.MeshStandardMaterial({map:t,roughness:.42})),b=new T.Mesh(p,new T.MeshStandardMaterial({color:0x2b2d33,roughness:.7}));a.material.onBeforeCompile=b.material.onBeforeCompile=M.cristal.onBeforeCompile;b.rotation.y=PI;b.position.z=-.0012;a.castShadow=true;g.add(a,b);g.name='Foto';return g}
 // Con los prismáticos en los ojos hasta que alguien se acerca.
 function postura(dt,M,r){
  const b=M.K.gente[MARTI];if(!j||r.ocupa||M.dueno?.(MARTI)===false)return

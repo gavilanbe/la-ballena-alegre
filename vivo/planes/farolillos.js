@@ -205,10 +205,11 @@ export default {
    permite:()=>r.activa&&e.n<6&&j.r.lleva&&M.dist(M.vecino(22).p)<4.6,usa:()=>{const m=j.motor=crearMotor(M,r);M.K.motor(m,'');m.abrir(e.n)}})
   for(let k=0;k<e.n;k++){const f=j.faroles[k];j.raiz.add(f);f.visible=true;f.cuerpo.scale.setScalar(1)}
   if(vuelve){const [c,u]=GANCHOS[min(5,e.n)];punto(c,u,0,0,v1);M.plantar(22,v1.x+.9,v1.z-.3,{rumbo:0})}
+  else M.aguanta(1.75)
   M.luego(.25,()=>siguiente(M,r))},
  tick(dt){mecer(dt);alumbrar(dt)},
  fondo(dt,M,e){if(!j)return;mecer(dt);alumbrar(dt)},
- objetivo(M,e,r){if(e.n>=6)return j.enciende?null:M.dist({x:POSTES[0][0],z:POSTES[0][1]})>3?{x:POSTES[0][0],z:POSTES[0][1]+.5,nombre:'La luz'}:null;return M.dist(r.gancho)>3.2?{x:r.gancho.x,z:r.gancho.z,nombre:'Ona'}:null},
+ objetivo(M,e,r){if(e.n>=6)return j.enciende?null:M.dist({x:POSTES[0][0],z:POSTES[0][1]})>3?{x:POSTES[0][0],z:POSTES[0][1]+.5,nombre:'La luz'}:null;return r.gancho.z>-900&&M.dist(r.gancho)>3.2?{x:r.gancho.x,z:r.gancho.z,nombre:'Ona'}:null},
  acabar(M,e,r,bien){if(bien)M.farolillos=j.faroles;r.gancho?.quitar();r.luz?.quitar();r.gancho=r.luz=null;if(!bien)M.soltar(22);else M.mandar(22,{ruta:null,espera:true})},
  limpiar(M){if(!j)return;M.farolillos=null;j.hechos=0;j.enciende=null;j.faroles.forEach(f=>{M.quitar(f);f.visible=false;f.sono=false})}
 }

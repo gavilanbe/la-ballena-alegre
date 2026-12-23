@@ -30,6 +30,7 @@ export class Bote{constructor(x=0,w=14,z=.42){this.x=x;this.v=0;this.w=w;this.z=
 export const mate=new T.MeshStandardMaterial({vertexColors:true,roughness:.84,side:T.DoubleSide}),lustre=new T.MeshStandardMaterial({vertexColors:true,roughness:.30,metalness:.02})
 mate.onBeforeCompile=lustre.onBeforeCompile=deshace
 export const cristal=new T.MeshStandardMaterial({color:0xd8f4f2,transparent:true,opacity:.30,roughness:.08,depthWrite:false})
+cristal.onBeforeCompile=deshace
 
 export function crearMundo(K){
  const motas=crearMotas(K,floorAt)
@@ -55,7 +56,7 @@ export function crearMundo(K){
   // Una lámina de papel dibujada a ceras por delante y en blanco (o con otro dibujo) por detrás.
   lamina(nombre,hacer,{w=.16,h=.11,alto=96,escala=2,dorso,semilla=3,luz=0}={}){
    const g=new T.Group(),cara=(f,s)=>{const t=new T.CanvasTexture(estampa(dibujar(f,{w:round(alto*w/h),h:alto,semilla:s}),{escala,cuadro:0}));t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return new T.MeshStandardMaterial({map:t,roughness:.8,emissive:0xffffff,emissiveMap:t,emissiveIntensity:luz})}
-   const p=new T.PlaneGeometry(w,h),a=new T.Mesh(p,cara(hacer,semilla)),b=new T.Mesh(p,dorso?cara(dorso,semilla+1):new T.MeshStandardMaterial({color:0xfffaf0,roughness:.85}));b.rotation.y=PI;b.position.z=-.001;a.castShadow=true;g.add(a,b);g.name=nombre;return g},
+   const p=new T.PlaneGeometry(w,h),a=new T.Mesh(p,cara(hacer,semilla)),b=new T.Mesh(p,dorso?cara(dorso,semilla+1):new T.MeshStandardMaterial({color:0xfffaf0,roughness:.85}));a.material.onBeforeCompile=b.material.onBeforeCompile=deshace;b.rotation.y=PI;b.position.z=-.001;a.castShadow=true;g.add(a,b);g.name=nombre;return g},
   poner(o,x,z,y=0,giro=0,padre=K.scene){if(x!=null)o.position.set(x,floorAt(x,z)+y,z);if(giro)o.rotation.y=giro;padre.add(o);return o},
   quitar(o){o?.parent?.remove(o)},
   // Un puñado de motas (polvo, arena, gotas): ver motas.js.

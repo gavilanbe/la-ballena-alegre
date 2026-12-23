@@ -1,5 +1,6 @@
 // Las cosas de la mesa: palas, red que se mueve, estela, marcas de bote y chispas de cera.
 import * as T from 'three'
+import {deshace} from '../../luz-personas.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {LARGO} from './postura.js'
 import {L,W,SUP,RED,R} from './pelota.js'
@@ -17,7 +18,7 @@ export function hacerPala(color='#df3327'){
  // El mango acampanado, de dos maderas.
  for(const s of [-1,1])p.push(pinta(new T.LatheGeometry([[0,-.152],[.0118,-.150],[.0125,-.120],[.0118,-.075],[.0142,-.030],[.0160,-.014],[.0150,-.010],[0,-.009]].map(([x,y])=>new T.Vector2(x,y)),14,s>0?0:PI,PI).scale(1,1,1.18),s>0?'#b9783f':'#a4632f'))
  p.push(pinta(new T.CylinderGeometry(.0128,.0128,.010,14).scale(1,1,1.2).translate(0,-.104,0),color))
- const m=new T.Mesh(mergeGeometries(p),new T.MeshStandardMaterial({vertexColors:true,roughness:.52}));m.castShadow=true;m.name='Pala';return m
+ const m=new T.Mesh(mergeGeometries(p),new T.MeshStandardMaterial({vertexColors:true,roughness:.52}));m.material.onBeforeCompile=deshace;m.castShadow=true;m.name='Pala';return m
 }
 // La red: quieta es la de la mesa; al tocarla, se dibuja encima y ondea.
 export function hacerRed(){

@@ -251,7 +251,7 @@ Un dibujo es una función que recibe la mano: `d=>d.forma(trazo,color).linea(tra
 | **Tiempo** | `M.luego(s,f)` · `M.anima(dur,(u,dt,t)=>{…},alAcabar)` |
 | **Objetos** | `M.prop(nombre,({sumar,caja,tubo,bola,aro})=>…)` · `M.poner(o,x,z)` · `M.quitar(o)` · `M.vuela(o,meta,{dur,alto})` · `M.mano(quien,0 o 1)` · `M.cabezaDe(i)` |
 | **Vecinos** | `M.ir(i,x,z,o)` · `M.mandar(i,orden)` · `M.plantar(i,x,z)` · `M.tomar(r,ids)` y `M.devolver(r,ids)` · `M.libre(i)` · `M.gesto(i,'risa')` · `M.humor` · `M.pose(i,…)` |
-| **Hablar** | `M.dice(quien,texto)` · `M.conversa(b,frases,alAcabar)` |
+| **Hablar** | `M.dice(quien,texto)` · `M.conversa(b,frases,alAcabar)` · `M.aguanta(s)` deja quieto el plano de la charla unos segundos más, para que se vea lo que se dan |
 | **Quien juega** | `M.cuerpo({agacha,inclina,giro,cara,mano…})` y `M.cuerpo(null)` · `M.mirar(x,z)` · `M.paso(v)` · `M.absorto=true` con las manos ocupadas |
 | **Cámara** | `M.encuadre({x,z,y,giro,dist,fov,dt})` · `M.camara([ojo],[mira],{fov,dt})` · `M.despejado(x,z,rumbo,dist)` busca un lado sin nada delante |
 | **Gusto** | `M.sonar(id,{x,z,tono,fuerza})` · `M.motas(q,{n,color,vel…})` (con `forma:'aguja'` o `'trozo'` caen girando) · `M.golpe(k)` · `M.camaraLenta(f,s)` · `new M.Bote()` (muelle) |
@@ -265,6 +265,7 @@ Si hace falta un juego con mandos propios (tirar, tocar palmas, jugar al ping-po
 ## Reglas de la casa
 
 - **Se recoge todo** en `acabar`, `acaba` y `limpiar`: objetos, botones, gestos y vecinos.
+- **Lo que se da, pasa de mano en mano.** Si un plan empieza con un objeto, quien lo propone ya lo tiene mientras espera (`fondo`, con `siempre:true`) y se ve cómo cambia de manos: la cartera de `correo.js`, el tarro de `luciernagas.js` y el rastro de `petanca.js`.
 - **Nada de premios iguales.** Cada cosa se coge y se celebra según lo que es.
 - **Poco texto.** Frases de hasta 64 letras y nada que explique lo que ya se ve.
 - **Con teclado y con el dedo**, y en vertical: `K.tactil`, `K.camera.aspect<1`.

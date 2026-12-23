@@ -100,16 +100,19 @@ export function crearVivo(K){
 
  // ¿Tapa a quien juega, o a cualquiera de las dos personas que hablan? `q`: dónde está; `b`: quién es, si es del reparto.
  function estorba(q,b){
-  const otro=dialogo?dialogo.b:K.activo?.vecino;if(!dialogo&&!K.activo||b&&(b===otro||b===dialogo?.habla))return false
+  const tras=plano.fin>0?plano.b:null,otro=dialogo?dialogo.b:tras||K.activo?.vecino;if(!dialogo&&!tras&&!K.activo||b&&(b===otro||b===dialogo?.habla))return false
   const C=K.camera.position,o=otro?.p||K.p,X=(K.p.x+o.x)/2-C.x,Z=(K.p.z+o.z)/2-C.z,n=X*X+Z*Z;if(n>24||n<.1)return false
   const l=Math.sqrt(n),u=((q.x-C.x)*X+(q.z-C.z)*Z)/n,lado=p=>((p.x-C.x)*Z-(p.z-C.z)*X)/l,s=lado(q),a=lado(K.p),c=lado(o)
   // En una charla, el primer plano queda libre de lado a lado: medio cuerpo cortado en el borde distrae.
   if(otro&&u>0&&u<.70&&Math.abs(s)<Math.tan(K.camera.fov*Math.PI/360)*K.camera.aspect*l*u+.30)return true
   return u>0&&u<.86&&s>(min(a,c)-.36)*u-.32&&s<(max(a,c)+.36)*u+.32}
  // La cámara se aparta a un lado para que se vean las dos caras.
- const plano={k:0,b:null,g:0,ojo:new T.Vector3(),mira:new T.Vector3(),q:new T.Quaternion(),m:new T.Matrix4(),fov:0}
+ const plano={k:0,b:null,g:0,ojo:new T.Vector3(),mira:new T.Vector3(),q:new T.Quaternion(),m:new T.Matrix4(),fov:0,fin:0}
+ // Lo que se dan al acabar de hablar se ve en el mismo plano. Si quien juega echa a andar, se acabó.
+ M.aguanta=s=>{if(plano.b&&plano.k>.3)plano.fin=s}
  function encuadrarCharla(dt){
-  const b=dialogo?.b,quiere=b&&b!=='yo'&&K.motion.speed<.5&&!K.activo&&!K.modo&&!K.prefs.first&&!K.enBici?1:0
+  if(plano.fin>0&&(dialogo||(plano.fin-=dt)<=0||K.motion.speed>.25))plano.fin=0
+  const b=dialogo?.b||(plano.fin>0?plano.b:null),quiere=b&&b!=='yo'&&K.motion.speed<.5&&!K.activo&&!K.modo&&!K.prefs.first&&!K.enBici?1:0
   document.body.classList.toggle('hablando',!!quiere);plano.k=hacia(plano.k,quiere,quiere?4.2:7,dt);if(plano.k<.004){plano.k=0;plano.b=null;return}
   const C=K.camera,alto=C.aspect<.85
   if(b&&quiere){

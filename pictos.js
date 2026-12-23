@@ -144,6 +144,7 @@ const pictos={
  // Jugar
  balon:balon(32,32,25),
  tenis:`f:${c(27,11,5.8)}|s9:M36 23.4L41.6 34|s5.2:M37 20.6L55 17M35 21.6L28.6 36L21.6 41.6|s2.8@a:M10.6 26.4a7 8.4 -34 1 0 9.4 14Q16 36 10.6 26.4Z|s6.4:M41 36.6L51 48M47.4 37L60 52.6`,
+ rastro:`s5.6@a:M50 9L29 42|s3.4@a:M39 26L14 43M39 26L44 52|s9.5@a:M9 41L47 55`,
  petanca:`f:${c(19,43,13)}${c(46,46,10.4)}|b2.4:M9 37Q19 45 29 37M9 47Q19 55 29 47M38 42Q46 48 54 42|f@a:${c(38,19,4.6)}|s3@a:M44 13Q50 9 55 9.6M45 20Q51 18 56 19.6`,
  pingpong:`f:M22 7C34 3 46 14 43.4 28C42.6 32 40 35 37 37L43 46L36 51L30 42C18 45 7 36 7 25C7 16 13 10 22 7Z|b2.6:M12 32L31.6 40.6|f@a:${c(54,47,5)}`,
  billar:`f:${c(36,30,23)}|b:${c(36,30,10.6)}|s2.8:${c(36,26.4,3)}${c(36,33.6,3.6)}|s4.6@a:M4 60L16 48`,
@@ -224,6 +225,7 @@ const gestos={
  bici:{a:t=>({g:t*4,c:[14.4,42.6]}),b:t=>({g:t*4,c:[49.6,42.6]})},
  salpicar:{a:t=>({y:-3*Math.abs(Math.sin(t*4))}),b:t=>({y:-3*Math.abs(Math.sin(t*4+1.2))})},volcar:{a:t=>({g:.30*Math.sin(t*5),c:[29.5,35]})},
  globoAgua:{a:t=>({y:2.4*Math.abs(Math.sin(t*5))}),b:t=>({y:-2.4*Math.abs(Math.sin(t*5))})},
+ rastro:{a:t=>({x:-2.6*Math.sin(t*4),y:3.4*Math.sin(t*4)})},
  pompa:{a:t=>({y:-3*Math.abs(Math.sin(t*3))}),b:t=>({y:-2.4+2.4*Math.sin(t*4)})},barquito:{a:t=>({x:3*Math.sin(t*3)})},
  sonido:{a:t=>({x:1.6*Math.sin(t*9)}),b:t=>({x:2.6*Math.sin(t*9-.9)})},
  sol:{a:t=>({g:t*.8,c:[32,32]})},atardecer:{a:t=>({y:2*Math.sin(t*2.4)})},
