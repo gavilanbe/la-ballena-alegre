@@ -1,6 +1,6 @@
 // La vida en la parcela: barrer la pinaza, tender, la tortilla, la colchoneta que no se deja, los cochecitos y la guitarra.
 import * as T from 'three'
-import {escoba,pinazaBarrida,tendedero,colada,cesto,sarten,espatula,hornillo,fuelle,colchoneta,cochecito,guitarra,vivo} from '../ajuar.js'
+import {escoba,pinazaBarrida,tendedero,colada,cesto,sarten,espatula,hornillo,fuelle,colchoneta,cochecito,guitarra,vivo,seBorra} from '../ajuar.js'
 import {VUELTA} from '../../sonidos.js'
 import {ve,alMundo,palo,agarra,agacha,pulso,sv,mez,lim} from './util.js'
 const {sin,cos,PI,max,min,abs,random,exp}=Math
@@ -17,10 +17,10 @@ export const barre={
  tick(o,dt,G){
   o.tq+=dt;const H=o.actor.altura/1.35,q=o.que,lento=1-.65*(o.cerca||0),f0=o.fa
   if(q==='barre'){o.fa+=dt/1.45*lento;if(f0<.12&&o.fa>=.12)G.suena(o,'escobazo',{hasta:11,fuerza:.5,tono:1.1})
-   if(f0<.5&&o.fa>=.5&&o.d<15){const [x,z]=alMundo(o.q,.10,o.av+.72);G.M.motas({x,y:o.p.y+.06,z},{n:5,color:['#a9743f','#8f5d30','#c08a4e'],vel:.5,sube:.55,cae:3.6,roza:1.6,dur:.6,tam:.018,crece:1,suave:0,alfa:1,dir:[sin(o.q.a),0,cos(o.q.a)]})}
+   if(f0<.5&&o.fa>=.5&&o.d<15){const [x,z]=alMundo(o.q,.10,o.av+.72);G.M.motas({x,y:o.p.y+.06,z},{n:5,color:['#a9743f','#8f5d30','#c08a4e'],vel:.5,sube:.55,cae:3.6,roza:1.6,dur:.6,tam:.034,crece:1,alfa:1,forma:'aguja',dir:[sin(o.q.a),cos(o.q.a)]})}
    if(o.fa>=1){o.fa=0;if(++o.golpes>=3){o.golpes=0;if(o.pas<4){o.pas++;o.av=o.pas*.36}else{o.que='descansa';o.tq=0}}}}
   else if(q==='descansa'){o.fa=G.hacia(o.fa,.30,5,dt);if(o.tq>4.5+3*o.az(o.cambios+30)&&o.cerca<.3){o.cambios++;o.que='viento';o.tq=0;G.suena(o,'racha',{hasta:14,fuerza:.6})}}
-  else if(q==='viento'){if(o.tq>.55&&!o.volo){o.volo=1;const m=o.mon.position;if(o.d<24)G.M.motas({x:m.x,y:m.y+.10,z:m.z},{n:34,color:['#a9743f','#8f5d30','#c08a4e','#74492a'],vel:1.6,sube:1.3,cae:1.5,roza:.9,dur:1.5,tam:.024,crece:1,suave:0,alfa:1,dir:[sin(o.q.a+.9),.2,cos(o.q.a+.9)]})}
+  else if(q==='viento'){if(o.tq>.55&&!o.volo){o.volo=1;const m=o.mon.position;if(o.d<24)G.M.motas({x:m.x,y:m.y+.10,z:m.z},{n:34,color:['#a9743f','#8f5d30','#c08a4e','#74492a'],vel:1.6,sube:1.3,cae:1.5,roza:.9,dur:1.5,tam:.042,crece:1,alfa:1,forma:'aguja',dir:[sin(o.q.a+.9),cos(o.q.a+.9)]})}
    if(o.tq>1.5&&!o.queja){o.queja=1;if(o.d<9&&random()<.8)G.dice(o,['¡Pero bueno!','Vuelta a empezar…','¡Hombre, no!'][o.saludos++%3],{dur:1.8})}
    if(o.tq>3.4){o.que='vuelve';o.tq=0;o.pas=0;o.volo=o.queja=0}}
   else if(o.falta<.12&&o.tq>.4){o.que='barre';o.tq=0;o.av=0;o.fa=0}
@@ -91,7 +91,7 @@ export const cocina={
  replica(o){return ['¡Hola! ¿Con cebolla o sin?','¡Buenas! Esto casi está.'][o.saludos%2]}
 }
 const wx=(o,x,z)=>{const g=o.actor.root.rotation.y;return x*cos(g)+z*sin(g)},wz=(o,x,z)=>{const g=o.actor.root.rotation.y;return -x*sin(g)+z*cos(g)}
-let GT;const tortilla=()=>{if(!GT){const g=new T.CylinderGeometry(.074,.070,.022,22,1),p=g.attributes.position,C=[],n=new T.Color();for(let i=0;i<p.count;i++){const y=p.getY(i),r=Math.hypot(p.getX(i),p.getZ(i));n.set(y>0?(r<.05?'#f6cf57':'#e2a53a'):(r<.05?'#d08a2f':'#b9702a'));C.push(n.r,n.g,n.b)}g.setAttribute('color',new T.Float32BufferAttribute(C,3));GT=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.7}));GT.name='Tortilla';GT.castShadow=true}return GT.clone()}
+let GT;const tortilla=()=>{if(!GT){const g=new T.CylinderGeometry(.074,.070,.022,22,1),p=g.attributes.position,C=[],n=new T.Color();for(let i=0;i<p.count;i++){const y=p.getY(i),r=Math.hypot(p.getX(i),p.getZ(i));n.set(y>0?(r<.05?'#f6cf57':'#e2a53a'):(r<.05?'#d08a2f':'#b9702a'));C.push(n.r,n.g,n.b)}g.setAttribute('color',new T.Float32BufferAttribute(C,3));GT=new T.Mesh(g,seBorra(new T.MeshStandardMaterial({vertexColors:true,roughness:.7})));GT.name='Tortilla';GT.castShadow=true}return GT.clone()}
 
 // ── La colchoneta: pisar, pisar, pisar… y cuando por fin está dura, pfffff ──
 export const infla={
@@ -118,7 +118,7 @@ export const coches={
  prepara(o,G){const i=o.n+(o.az(1)*6|0);G.postura(o,'rodillas',{baja:.62},0);o.uno=G.cuelga(o,cochecito(i),'raiz',-.1,0,.45);o.dos=G.cuelga(o,cochecito(i+2),'raiz',.22,0,.52);o.dos.rotation.y=-1.9;o.fa=o.az(2)*6;o.cho=6+5*o.az(3);o.golpe=9;const m=o.mano=[-.1,.09,.40];o.pose.postura.cosa=(J,s,w)=>{const k=1/J.tall;if(s<0){J.mano(s,w,-m[0]*k,m[1]*k,m[2]*k,[-.15,-.62,.75],[-.25,-.85,-.4],[1,-.1,-.5],{agarre:.62})}else if(o.golpe<1.1)J.mano(s,w*pulso(o.golpe,.05,.2,.7,1.1),.24,.62,.16,[-.1,.9,.2],[-.6,0,.6],[1,.1,-.4],{agarre:.7});return s<0||o.golpe<1.1}},
  tick(o,dt,G){const p=o.pose.postura,v=1-.75*(o.cerca||0);o.golpe+=dt;let x,z,r
   if((o.cho-=dt*v)<0){ // ¡A por el otro!
-   const u=min(1,-o.cho/.55),k=u*u;x=mez(o.px,.165,k);z=mez(o.pz,.50,k);r=Math.atan2(.165-o.px,.50-o.pz);if(u>=1&&o.golpe>2){o.golpe=0;G.suena(o,'choquecito',{hasta:11});if(o.d<14)G.M.motas({x:o.p.x+wx(o,.2,.5),y:o.p.y+.05,z:o.p.z+wz(o,.2,.5)},{n:8,color:['#c79b63','#b58a56'],vel:.7,sube:.8,cae:4,roza:1.4,dur:.5,tam:.016,crece:1,suave:0,alfa:1});if(o.d<7&&random()<.5)G.dice(o,['¡Pum!','¡Ñiiiic… pum!','¡Cuidadoooo!'][random()*3|0],{dur:1.3})}if(o.cho<-1.9){o.cho=7+7*random();o.fa=Math.atan2(.165,.05)}}
+   const u=min(1,-o.cho/.55),k=u*u;x=mez(o.px,.165,k);z=mez(o.pz,.50,k);r=Math.atan2(.165-o.px,.50-o.pz);if(u>=1&&o.golpe>2){o.golpe=0;G.suena(o,'choquecito',{hasta:11});if(o.d<14)G.M.motas({x:o.p.x+wx(o,.2,.5),y:o.p.y+.05,z:o.p.z+wz(o,.2,.5)},{n:8,color:['#c79b63','#b58a56'],vel:.7,sube:.8,cae:4,roza:1.4,dur:.5,tam:.030,crece:1,alfa:1,forma:'aguja'});if(o.d<7&&random()<.5)G.dice(o,['¡Pum!','¡Ñiiiic… pum!','¡Cuidadoooo!'][random()*3|0],{dur:1.3})}if(o.cho<-1.9){o.cho=7+7*random();o.fa=Math.atan2(.165,.05)}}
   else{o.fa+=dt*1.15*v;x=-.05+.20*sin(o.fa);z=.43+.10*sin(o.fa*2);const dx=.20*cos(o.fa),dz=.20*cos(o.fa*2);r=Math.atan2(dx,dz);o.px=x;o.pz=z;if((o.br=(o.br||0)-dt)<0&&v>.6){o.br=1.7+1.5*random();G.suena(o,'brum',{hasta:8,tono:o.actor.altura<1?1.35:1})}}
   o.gr=(o.gr??r)+G.vuelta(r-(o.gr??r))*(1-exp(-12*dt));o.uno.position.set(x,.004*abs(sin(o.t*21)),z);o.uno.rotation.y=o.gr;o.mano[0]=x;o.mano[1]=.150;o.mano[2]=z-.055
   const g=o.golpe,h=g<.75?.17*sin(PI*g/.75):0;o.dos.position.set(.24+.07*sv(g/.7)*(g<4?1:max(0,1-(g-4))),h+(g<.75||g>4.2?0:.060*(o.vuel?1:1)*(g>=.75&&g<4?1:0)),.54+.05*sv(g/.7)*(g<4?1:0));o.dos.rotation.set(0,-1.9,g<.75?PI*g/.75:g<4?PI:PI*max(0,1-(g-4)*3))

@@ -208,7 +208,10 @@ export function crearVasos(scene,uniforms,{palette,output}){
     c=mix(c,mix(vec3(1.),vec3(1.,.78,.5),dusk),chispa);alfa=max(alfa,chispa*.95);
     float cresta=smoothstep(.17,.36,mansa.x+.5*mansa.y)*.16*lejos;
     c=mix(c,vec3(.75,.95,1.),cresta);alfa=max(alfa,cresta+.1);
-    float espuma=clamp(golpe.z+hierve*(.2+.7*smoothstep(-.12,.42,noise2(p*23.+vec2(3.,2.4)*t).x+.8*noise2(p*41.-4.*t).y+.18*sin(corro*6.-t*3.))),0.,1.);
+    // La espuma es de burbujas: tupida donde rompe y a jirones según se deshace. Un velo liso blanquearía a quien se baña.
+    float grano=noise2(p*15.+vec2(.5,-.4)*t).x+.75*noise2(p*37.+vec2(-.6,.9)*t).y;
+    float rota=smoothstep(.02,.16,golpe.z)*smoothstep(0.,.30,golpe.z-.40+.95*grano);
+    float espuma=clamp(rota+hierve*(.2+.7*smoothstep(-.12,.42,noise2(p*23.+vec2(3.,2.4)*t).x+.8*noise2(p*41.-4.*t).y+.18*sin(corro*6.-t*3.))),0.,1.);
     if(p.x>305.){float d=casco(p+mansa*.10);espuma=max(espuma,.85*smoothstep(.17,.03,abs(d-.05)));alfa=max(alfa,.5*(1.-smoothstep(-.1,.0,d)));}
     c=mix(c,mix(vec3(.93,.985,1.),vec3(1.,.86,.74),dusk),espuma);alfa=max(alfa,espuma*.9);
     c=mix(c,haze,smoothstep(68.,185.,len));

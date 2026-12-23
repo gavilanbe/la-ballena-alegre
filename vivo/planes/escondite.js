@@ -67,7 +67,7 @@ function carrera(M,r,o){
 function llega(M,r,gano){
  const {K}=M,{e}=r,o=j.carrera.o;j.carrera=null;j.busca=false;M.sonar('tronco');M.golpe(.03)
  // El golpe sacude el pino: caen agujas y un par de piñas
- M.motas({x:PINO.x,y:M.suelo(PINO.x,PINO.z)+3.0,z:PINO.z},{n:26,color:['#8a9a3f','#b98d4b','#6d7f33'],vel:.8,sube:.2,cae:2.2,roza:1.2,dur:2.2,tam:.028,crece:1,suave:0,ancho:1.5,alfa:1})
+ M.motas({x:PINO.x,y:M.suelo(PINO.x,PINO.z)+3.0,z:PINO.z},{n:26,color:['#8a9a3f','#b98d4b','#6d7f33'],vel:.8,sube:.2,cae:2.2,roza:1.2,dur:2.2,tam:.048,crece:1,ancho:1.5,alfa:1,forma:'aguja'})
  for(let i=0;i<2;i++){const q=j.pinas[i],a=2.4+i*1.7+random();q.visible=true;q.position.set(PINO.x+sin(a)*.8,M.suelo(PINO.x,PINO.z)+3.4,PINO.z+cos(a)*.8);const y=M.suelo(PINO.x+sin(a)*1.1,PINO.z+cos(a)*1.1)+.05;M.luego(.12*i,()=>M.anima(.62,u=>{q.position.y=mez(y+3.35,y,u*u);q.rotation.x=u*5},()=>{M.sonar('pinaSuelo',{x:q.position.x,z:q.position.z});M.anima(.5,u=>{q.position.x+=sin(a)*.006;q.position.y=y+.16*4*u*(1-u)*(1-u);q.rotation.x=5+u*3})}))}
  const seg=Math.round(K.t-j.t0),todos=j.gente.map(q=>q.i)
  if(gano){K.frenar();M.mirar(PINO.x,PINO.z);M.gesto('yo','grita',1.4);M.dice('yo','¡Por mí y por todos mis compañeros!',{dur:1.7});const w=M.vecino(o.i);w.orden.ruta=null;Object.assign(w.orden,{espera:true,mira:undefined});M.gesto(o.i,'resopla',2)}

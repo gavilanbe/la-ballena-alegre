@@ -187,6 +187,8 @@ function batch(scene,name,slots,water,uniforms){
         vec4 v=modelViewMatrix*vec4(p,1.);
         #ifndef SURF
           v.xy+=delta;
+          // Lo que salta hacia la cámara se apaga antes de darle.
+          if(delta.x!=0.||delta.y!=0.)tint.a*=smoothstep(.5,1.4,-v.z);
         #endif
         tint.a*=1.-smoothstep(30.,55.,-v.z);
         gl_Position=projectionMatrix*v;
@@ -194,7 +196,7 @@ function batch(scene,name,slots,water,uniforms){
     fragmentShader:`
       uniform sampler2D stamp;
       uniform sampler2D pools;
-      uniform float warmth;
+      uniform float warmth,clockS;
       varying vec4 tint;
       varying vec2 coord;
       varying vec2 detail;
@@ -202,7 +204,11 @@ function batch(scene,name,slots,water,uniforms){
         vec4 c=tint;
         #ifdef SURF
           if(coord.x>=0.)c.a*=texture2D(pools,coord).a;
-          if(detail.x>1.){
+          if(detail.x>3.5){
+            // El cerco de quien se baña: dos rizos finos junto al cuerpo. Un disco lleno blanquearía lo que hay bajo el agua.
+            vec2 q=detail-vec2(4.5,.5);float d=length(q),g=atan(q.y,q.x),o=.016*sin(g*3.+clockS*1.7)+.011*sin(g*7.-clockS*2.3);
+            c.a*=max(smoothstep(.036,.006,abs(d-.350+o)),.55*smoothstep(.028,.004,abs(d-.445-o*.8)))+.07*(1.-smoothstep(.30,.5,d));
+          }else if(detail.x>1.){
             float d=distance(detail,vec2(2.5,.5));
             c.a*=(1.-smoothstep(.18,.5,d))*(.76+.24*smoothstep(.03,.19,d));
           }
@@ -379,13 +385,14 @@ export function crearPisadas(scene,{corro=false}={}){
   const N=32,cs=new Float32Array(N+1),sn=new Float32Array(N+1)
   for(let i=0;i<=N;i++){cs[i]=cos(i*tau/N);sn[i]=sin(i*tau/N)}
   function waveVertex(x,z,y,c,a){W(x,y,z,distCoast(x,z),0,0,0,c,a)}
-  function froth(x,z,radius,opacity,y=0){
+  // `u`: 2, una burbuja; 4, el cerco de alguien.
+  function froth(x,z,radius,opacity,y=0,u=2){
     const R=radius
     const d=distCoast(x,z)
-    W(x-R,y,z-R,d-R,0,2,0,white,opacity)
-    W(x+R,y,z-R,d-R,0,3,0,white,opacity)
-    W(x+R,y,z+R,d+R,0,3,1,white,opacity)
-    W(x-R,y,z+R,d+R,0,2,1,white,opacity)
+    W(x-R,y,z-R,d-R,0,u,0,white,opacity)
+    W(x+R,y,z-R,d-R,0,u+1,0,white,opacity)
+    W(x+R,y,z+R,d+R,0,u+1,1,white,opacity)
+    W(x-R,y,z+R,d+R,0,u,1,white,opacity)
   }
   function ringsAt(dt,t){
     for(let i=0;i<rings.length;i++){
@@ -479,7 +486,7 @@ export function crearPisadas(scene,{corro=false}={}){
     active=false;wet=false;reset()
   }
   if(corro)return {
-    onda:ripple,gotas:spray,chapuzon:splash,altura:waterY,cerco:froth,
+    onda:ripple,gotas:spray,chapuzon:splash,altura:waterY,cerco:(x,z,r,a)=>froth(x,z,r,a,0,4),
     avanza(t,dt){uniforms.clockS.value=t;uniforms.warmth.value=scene.fog?clip((.78-scene.fog.color.b)*1.32):0;particles(dt,t);ringsAt(dt,t);waves.flush();sprites.flush()},
     limpia:reset
   }

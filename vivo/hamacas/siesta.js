@@ -22,10 +22,10 @@ export function crearSiesta(K,M,h,{al,que}={}){
  function empuja(){
   s.ocio=0;if(s.fase==='sueno'){if(s.t>1.4)despierta();return}if(s.fase!=='mece')return
   const a=hypot(h.fi,h.vf/2.57),justo=a<.06?1:exp(-((h.vf/2.57/a)**2)*2.2),d=abs(h.vf)>.05?sign(h.vf):h.fi?-sign(h.fi):lado;h.vf+=d*(.30+.62*justo)*(a<.60?1:.12);s.pie=1;suena('pinaSuelo',{fuerza:.5,tono:.9+.3*justo});s.n++
-  if(justo>.7){M.golpe(.008);M.motas({x:mundo(lado*.45,.45)[0],y:h.y+.06,z:mundo(lado*.45,.45)[1]},{n:6,color:['#b98a55','#d9c39a'],vel:.7,sube:.7,cae:2.6,roza:1.4,dur:.6,tam:.016,crece:1,alfa:.9})}
+  if(justo>.7){M.golpe(.008);M.motas({x:mundo(lado*.45,.45)[0],y:h.y+.06,z:mundo(lado*.45,.45)[1]},{n:6,color:['#b98a55','#d9c39a'],vel:.7,sube:.7,cae:2.6,roza:1.4,dur:.6,tam:.032,crece:1,alfa:.9,forma:'aguja'})}
  }
  // Agujas de pino que se sueltan arriba con cada sacudida.
- const llueve=n=>M.motas({x:h.x,y:h.y+3.1,z:h.z},{n,color:['#b98a55','#8d6a3c','#d9b36c','#7f8f4a'],vel:.55,ancho:1.1,sube:-.1,cae:.55,roza:1.1,dur:3.4,tam:.020,suave:.2,alfa:.95})
+ const llueve=n=>M.motas({x:h.x,y:h.y+3.1,z:h.z},{n,color:['#b98a55','#8d6a3c','#d9b36c','#7f8f4a'],vel:.55,ancho:1.1,sube:-.1,cae:.55,roza:1.1,dur:3.4,tam:.044,crece:1,alfa:.95,forma:'aguja'})
  const yo={s,escena:esc,despeja:1,
   abrir(){saco=M.mochila();if(saco)saco.visible=false;esc.abrir({pulsa:empuja,tecla:t=>{if(/^(Space|Enter|KeyE)$/.test(t))empuja()}});M.desdeAqui();ojos.style.setProperty('--c',0);h.sg=0},
   tecla:t=>esc.tecla(t),
@@ -35,7 +35,7 @@ export function crearSiesta(K,M,h,{al,que}={}){
    if(s.fase==='va'){// De lado, junto a la tela, y a coger impulso.
     if(saco&&!saco.visible&&t>.16){// La mochila, al pie del pino.
      const m=saco,[mx,mz]=mundo(lado*.42,-h.d/2+.24),my=M.suelo(mx,mz)+.015,g0=K.rumbo,X0=p.x-sin(g0)*.12,Z0=p.z-cos(g0)*.12,Y0=p.y+.50,g1=h.g+lado*.5;m.visible=true;m.position.set(X0,Y0,Z0);m.rotation.set(0,g0,0)
-     M.anima(.52,u=>{const q=sin(PI*u);m.position.set(mez(X0,mx,u),mez(Y0,my,u*u)+.34*q,mez(Z0,mz,u));m.rotation.set(-.5*q-.13*u,g0+M.vuelta(g1-g0)*u,.5*q*lado);m.scale.set(1,1,1)},()=>{suena('saco',{fuerza:.8});M.motas({x:mx,y:my+.03,z:mz},{n:8,color:['#b98a55','#d9c39a'],vel:.8,sube:.6,cae:2.4,roza:1.6,dur:.55,tam:.017,crece:1,alfa:.9});M.anima(.26,u=>{const w=1-.16*sin(PI*u)*(1-u*.5);m.scale.set(2-w,w,2-w)})});M.sonar('zas',{fuerza:.35,tono:1.2})}
+     M.anima(.52,u=>{const q=sin(PI*u);m.position.set(mez(X0,mx,u),mez(Y0,my,u*u)+.34*q,mez(Z0,mz,u));m.rotation.set(-.5*q-.13*u,g0+M.vuelta(g1-g0)*u,.5*q*lado);m.scale.set(1,1,1)},()=>{suena('saco',{fuerza:.8});M.motas({x:mx,y:my+.03,z:mz},{n:8,color:['#b98a55','#d9c39a'],vel:.8,sube:.6,cae:2.4,roza:1.6,dur:.55,tam:.032,crece:1,alfa:.9,forma:'aguja'});M.anima(.26,u=>{const w=1-.16*sin(PI*u)*(1-u*.5);m.scale.set(2-w,w,2-w)})});M.sonar('zas',{fuerza:.35,tono:1.2})}
     const u=suave(t/.42),[X,Z]=mundo(lado*.66,CADERA);p.x=mez(x0,X,u);p.z=mez(z0,Z,u);if(t<.42&&hypot(X-x0,Z-z0)>.12)K.anda(1.6,dt);const g=h.g;K.rumbo+=M.vuelta(g-K.rumbo)*(1-exp(-13*dt));p.y=M.suelo(p.x,p.z)
     const c=tramo(t,.38,.56,.60,.68);o.agacha=.62*c;o.inclina=.30*c;o.mano=q=>({k:c,x:q*.24,y:.62,z:-.26,rx:.5,forma:'reposo',fuera:1});pon({ceja:.8,contenta:1,aprieta:.4*c},dt);if(t>.62){pasa('salta');K.rumbo=h.g;M.sonar('zas',{fuerza:.6,tono:.8});M.sonar('risita',{fuerza:.7})}}
    else if(s.fase==='salta'||s.fase==='baja'){

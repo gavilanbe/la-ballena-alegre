@@ -175,7 +175,7 @@ function palmas(M,s){
 }
 // El remate: brazos arriba y el pino suelta unas cuantas agujas del susto.
 function ole(M,s){for(const q of s.corro)if(q.est==='baila'){q.gesta=1.6;M.gesto(q.i,'viva',1.6)}M.dice(M.elige(s.corro)?.b||s.b,'¡¡OLÉ!!',{dur:1.4,clase:'grito'})
- const {x,z}=s.donde,y=M.suelo(x,z);for(let i=0;i<3;i++)M.luego(.15+i*.28,()=>M.motas({x:x+sin(s.g)*.8,y:y+2.7,z:z+cos(s.g)*.8},{n:12,color:['#b07a3c','#8f5f2c','#cf9a55'],vel:.9,sube:.1,cae:1.1,roza:1.8,dur:2.6,tam:.016,ancho:.055,crece:.05,suave:.2,alfa:.95}))}
+ const {x,z}=s.donde,y=M.suelo(x,z);for(let i=0;i<3;i++)M.luego(.15+i*.28,()=>M.motas({x:x+sin(s.g)*.8,y:y+2.7,z:z+cos(s.g)*.8},{n:12,color:['#b07a3c','#8f5f2c','#cf9a55'],vel:.9,sube:.1,cae:1.1,roza:1.8,dur:2.6,tam:.042,ancho:.5,crece:1,alfa:.95,forma:'aguja'}))}
 // Una pelota salta de palma en palma, siempre a tiempo.
 function bola(H,u,P,sig){
  if(!P||!P.marcas.length){H.bola.style.opacity=0;return}

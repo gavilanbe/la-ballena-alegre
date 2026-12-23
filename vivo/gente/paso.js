@@ -161,5 +161,6 @@ export function crearPaso(K,M,gentio){
  }
  return {tick,vivos,plano:P,pasea,sale,limpiar(){for(const o of [...vivos])gentio.baja(o);vivos.length=0},
   // Para las pruebas: un recado concreto en un sitio y con un rumbo.
+  recados:RECADOS.map(r=>r.id),
   prueba(id,x,z,a=0){const rec=RECADOS.find(r=>r.id===id);let mejor=null,d=1e9;for(const e of P.T){const p=N[e.a],q=N[e.b],u=lim(((x-p.x)*(q.x-p.x)+(z-p.z)*(q.z-p.z))/(e.l*e.l)),D=hypot(x-p.x-(q.x-p.x)*u,z-p.z-(q.z-p.z)*u)+(cos(atan2(q.x-p.x,q.z-p.z)-a)<0?50:0);if(D<d){d=D;mejor=[e,u*e.l]}}return sale(rec,...mejor,0)}}
 }

@@ -4,7 +4,7 @@
 //   node prueba-vivo.cjs --parte=planes:0/3 [--tactil] una
 const {spawn}=require('node:child_process'),fs=require('node:fs')
 const movil=process.argv.includes('--tactil'),pide=process.argv.find(a=>a.startsWith('--parte='))?.slice(8)
-const PARTES=['fichas','planes:0/3','planes:1/3','planes:2/3','ratos:0/3','ratos:1/3','ratos:2/3','tiempo','hamacas','mar','cuaderno','colecciones','recuerdos:0/3','recuerdos:1/3','recuerdos:2/3','ejemplo']
+const PARTES=['fichas','planes:0/3','planes:1/3','planes:2/3','ratos:0/3','ratos:1/3','ratos:2/3','tiempo','hamacas','mar','cuaderno','colecciones','gente','recuerdos:0/3','recuerdos:1/3','recuerdos:2/3','ejemplo']
 if(!pide){
  const cola=[...PARTES];let mal=0
  const sigue=()=>new Promise(fin=>{const q=cola.shift();if(!q)return fin();const h=spawn(process.execPath,[__filename,'--parte='+q,...(movil?['--tactil']:[])],{stdio:['ignore','pipe','pipe']});let o='';h.stdout.on('data',d=>o+=d);h.stderr.on('data',d=>o+=d);h.on('close',c=>{console.log((c?'✗ ':'✓ ')+q+'\n'+o.trimEnd().split('\n').map(l=>'   '+l).join('\n'));if(c)mal++;fin(sigue())})})
@@ -191,12 +191,10 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
     mide(60);test.resetPose(243,300,Math.PI,0);mide(240);if(o.fuera)return 'se ha ido';const g=o.actor.root.rotation.y;test.resetPose(o.p.x+Math.sin(g)*4,o.p.z+Math.cos(g)*4,g+Math.PI,0);mide(8);const ve=o.actor.root.visible&&c.G.visible&&!!c.correa.parent
     V.ratos.pide('palo');const n=hasta(500,()=>!c.amo),q={m:+m.toFixed(2),ve,suelto:n>=0,sin:!c.correa.parent,rec:o.rec?.id,juega:hasta(200,()=>V.ratos.va?.f.id==='palo')>=0};V.ratos.pide(null);test.resetPose(234,212,.4,0);anda(40);return q})
    assert(q.m<1.9&&q.ve,'el perro no va con su gente: '+JSON.stringify(q));assert.deepEqual([q.suelto,q.sin,q.rec,q.juega],[true,true,'paseo',true],'no lo sueltan: '+JSON.stringify(q));console.log('Con correa · a',q.m,'m como mucho; y suelto para jugar')}
-  // Quien se arrima a la lente se borra entero: ninguna pieza suya se queda flotando.
-  {const L=await ev(()=>{test.step(2,1/30);const R=test.renderer,gl=R.getContext(),L=new Set(),mira=(q,root)=>root.traverse(o=>{if(!o.isMesh||!o.visible)return;for(const m of [].concat(o.material)){const c=R.properties.get(m).currentProgram;if(c&&!gl.getAttachedShaders(c.program).some(s=>gl.getShaderSource(s).includes('uLente')))L.add(q+' · '+(o.name||m.name||m.type))}})
-    mira('yo',test.player.root);for(const b of test.life.campers.slice(0,24))mira('vecino',b.actor.root);for(const o of V.gentio.vivos)mira('de paso',o.actor.root);return [...L]});assert.deepEqual(L,[],'piezas que no se borran de cerca')}
   // Quien se va del todo no deja nada en la tarjeta gráfica.
   {const q=await ev(()=>{limpio();const R=test.renderer.info.memory,cuenta=()=>[R.geometries,R.textures],G=V.gentio;for(let i=0;i<2;i++){test.resetPose(240,262,0,0);anda(30);test.step(1,1/30)}
-    const ids=['mari','bruno','anke','john','rosa','nico'],pasa=k=>{const o=test.crearExtra(700+k,test.figurante(ids[k%ids.length],k,'calle'));K.scene.add(o.root);o.root.position.set(K.p.x,K.p.y,K.p.z+3);test.step(1,1/30);K.scene.remove(o.root);o.cuerpo.retirar();test.step(1,1/30)}
+    // Con el tiempo parado: que no cuente quien pase por la calle mientras tanto.
+    const pinta=()=>test.shot([K.p.x,K.p.y+1.4,K.p.z-2],[K.p.x,K.p.y+.7,K.p.z+3],50),ids=['mari','bruno','anke','john','rosa','nico'],pasa=k=>{const o=test.crearExtra(700+k,test.figurante(ids[k%ids.length],k,'calle'));K.scene.add(o.root);o.root.position.set(K.p.x,K.p.y,K.p.z+3);pinta();K.scene.remove(o.root);o.cuerpo.retirar();pinta()}
     for(let k=0;k<6;k++)pasa(k);const a=cuenta();for(let j=0;j<3;j++)for(let k=0;k<6;k++)pasa(k);return [a,cuenta()]})
    assert(q[1][0]-q[0][0]<=2&&q[1][1]-q[0][1]<=1,'se queda memoria de la gente que se va: '+JSON.stringify(q));console.log('Memoria · 18 personas que vienen y se van:',q.join(' → '))}
   // Lo que se coge del suelo, pieza a pieza.
@@ -210,6 +208,18 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
   }
  }
 
+ if(parte==='gente'){
+  // Quien se arrima a la lente se borra entero: se mira a cada oficio, cada recado y cada vecino, con todo lo que llevan.
+  const r=await ev(()=>{limpio();const G=V.gentio,R=test.renderer,gl=R.getContext(),mal=new Set(),visto=new Set(),hechos=new Set(),va=G.G.todos;G.G.todos=true
+    const mira=(quien,root)=>root.traverse(o=>{if(!o.isMesh)return;for(let q=o;q;q=q.parent)if(!q.visible)return
+      for(const m of [].concat(o.material)){const c=R.properties.get(m).currentProgram;if(!c)continue;visto.add(m);m.userData.borra??=gl.getAttachedShaders(c.program).some(s=>gl.getShaderSource(s).includes('uLente'));if(!m.userData.borra)mal.add(quien+' · '+(o.name||m.name||m.type))}})
+    const todos=()=>{test.step(1,1/30);mira('yo',test.player.root);for(const b of test.life.campers)if(b.actor?.root)mira('vecino',b.actor.root);for(const o of G.vivos){mira(o.rec?.id||o.q?.oficio||'de paso',o.actor.root);if(o.q)hechos.add(o.q.oficio)}}
+    const oficios=new Map();for(const q of G.plazas){const L=oficios.get(q.oficio)||oficios.set(q.oficio,[]).get(q.oficio);if(L.length<2&&L.every(p=>p.id!==q.id))L.push(q)}
+    for(const [que,L] of oficios)for(const q of L){test.resetPose(q.x+2.5,q.z+2.5,Math.PI*1.25,0);anda(16);todos();if(hechos.has(que))break}
+    const recados=G.paso.recados;for(const id of recados){test.resetPose(243,300,0,0);anda(3);G.paso.prueba(id,243,306,Math.PI);anda(8);todos();anda(30);todos()}
+    G.G.todos=va;return {mal:[...mal],n:visto.size,oficios:oficios.size,hechos:hechos.size,recados:recados.length}})
+  assert.equal(r.mal.join(', '),'','piezas que no se borran de cerca');assert(r.hechos>r.oficios*.6&&r.recados>10&&r.n>20,'se ha mirado a poca gente: '+JSON.stringify(r));console.log('Gente ·',r.hechos,'de',r.oficios,'oficios,',r.recados,'recados y los vecinos:',r.n,'materiales, todos se borran al arrimarse')
+ }
  if(parte==='recuerdos'){
   // Hace lo que pide la escena hasta que acaba: tocar, mantener o esperar. `para(v)` la corta donde se diga.
   await ev(()=>{window.escena=(max,para)=>{const E=V.recuerdos.escenas,t=si=>dispatchEvent(new KeyboardEvent(si?'keydown':'keyup',{code:'Space',key:' ',bubbles:true}));let baja=false,r=0;for(let i=0;i<max;i++){const v=E.va;if(!v||para?.(v)){if(baja)t(false);return i}const q=v.paso

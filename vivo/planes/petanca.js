@@ -18,7 +18,7 @@ function empuja(M,dt,r){
  if(s.hx!=null){const dx=hx-s.hx,dz=hz-s.hz,ad=dx*f[0]+dz*f[1];if(hypot(dx,dz)<.6&&ad>.002){const n=max(1,Math.ceil(ad/.05));for(let i=1;i<=n;i++)litros+=pinaza.arar(s.hx+dx*i/n,s.hz+dz*i/n,f[0]*ad/n,f[1]*ad/n,TABLON)}}
  s.hx=hx;s.hz=hz;const carga=min(1,pinaza.litros(p.x+f[0]*(ALCANCE+.16),p.z+f[1]*(ALCANCE+.16),.55)/60);s.carga=M.hacia(s.carga||0,carga,5,dt);M.paso(2.35-1.0*s.carga)
  const anda=min(1,v/1.2),b=sin(K.t*9)*anda;s.suena=(s.suena||0)-dt;if(litros>.12&&s.suena<0){s.suena=.13;M.sonar('rastro',{x:hx,z:hz,fuerza:min(1,.25+litros*.10+.4*s.carga),tono:1.1-.25*s.carga})}
- if(litros>.5&&Math.random()<.5)M.motas({x:hx+f[1]*(Math.random()-.5)*TABLON,y:M.suelo(hx,hz)+.12,z:hz-f[0]*(Math.random()-.5)*TABLON},{n:2,color:['#b98a4a','#8f6331','#d2ab6b'],vel:.6,sube:.9,cae:4,dur:.6,tam:.014,ancho:.1})
+ if(litros>.5&&Math.random()<.5)M.motas({x:hx+f[1]*(Math.random()-.5)*TABLON,y:M.suelo(hx,hz)+.12,z:hz-f[0]*(Math.random()-.5)*TABLON},{n:2,color:['#b98a4a','#8f6331','#d2ab6b'],vel:.6,sube:.9,cae:4,dur:.6,tam:.032,crece:1,ancho:.1,forma:'aguja'})
  const y=M.suelo(hx,hz)-p.y;s.o.position.set(p.x,p.y+.5*y,p.z);s.o.rotation.set(-y*.5+.006*b,g,0);if(!s.o.parent)K.scene.add(s.o);s.o.visible=true
  // Las manos, en el mango: una arriba y la otra más abajo.
  M.cuerpo({agacha:.05+.10*s.carga+.02*abs(b),inclina:.10+.24*s.carga*anda,fondo:.02*s.carga,giro:.05*b,nuca:-.06*s.carga,cara:s.carga>.5&&anda>.4?{aprieta:.5*s.carga,ceja:-.2}:null,mano:q=>q<0?{k:1,x:-.035,y:.675+.006*b,z:.195,rx:-.15,rz:.9,forma:'barra',fuera:.9,alza:-.35}:{k:1,x:.035,y:.545+.006*b,z:.345,rx:-.05,rz:-.9,forma:'barra',fuera:.9,alza:-.45}})
@@ -67,6 +67,6 @@ export default {
 }
 // Lo poco que queda se lo lleva la brisa, y Biel viene a mirar el suelo.
 function acabaDeBarrer(dt,M,e,r){
- const man=M.petanca.manto;j.fin+=dt;if(j.fin<.9){j.paso=(j.paso||0)-dt;if(j.paso<0){j.paso=.06;man.sopla(.72)}man.lee(true);if(Math.random()<.4){const [x,z]=mundo(U,(Math.random()-.5)*2.6,4+Math.random()*9);M.motas({x,y:.16,z},{n:2,color:['#b98a4a','#d2ab6b'],vel:1.2,sube:1,cae:2.4,dur:.8,tam:.013,dir:[1,0,.4]})}return}
+ const man=M.petanca.manto;j.fin+=dt;if(j.fin<.9){j.paso=(j.paso||0)-dt;if(j.paso<0){j.paso=.06;man.sopla(.72)}man.lee(true);if(Math.random()<.4){const [x,z]=mundo(U,(Math.random()-.5)*2.6,4+Math.random()*9);M.motas({x,y:.16,z},{n:2,color:['#b98a4a','#d2ab6b'],vel:1.2,sube:1,cae:2.4,dur:.8,tam:.032,crece:1,forma:'aguja',dir:[1,.4]})}return}
  j.fin=false;man.tapa(false);juega(M,e,r,[{t:'¡Como una mesa de billar!',g:'aplaude',yo:'puno'},{t:'A cinco, que a trece se hace de noche.',g:'manos'}])
 }

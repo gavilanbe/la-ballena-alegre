@@ -51,7 +51,7 @@ import {leerCopia,descargarCopia} from './partida.js'
 import {crearMar} from './mar.js'
 import {mirarObjetivo,revelar} from './postal-mar.js'
 import {crearPulso,perspectiva} from './ritmo-corporal.js'
-import {crearApoyos,lente} from './luz-personas.js'
+import {crearApoyos,lente,pila} from './luz-personas.js'
 import {planoDos,planoPostal,planoFuente,costadoFuente,planoLavado,planoRemojo,planoBarco,abrirLente,marcoFoto,revelarCuadro} from './encuadre.js'
 import {crearAmistad,paseoConMar,senalMar} from './amigas.js'
 const amigas=crearAmistad(),juntoAMar=paseoConMar()
@@ -3595,7 +3595,7 @@ function tick(delta,skip=false){
  motion.enlace=montada?t-subida:t-bajada
  const inWater=active?.ride?!!active.muestra?.nada:swim&&!(active?.type==='vivo'&&motion.encargo?.hacePie)
  motion.agua=inWater&&p.z>457?vivo?.mar.altura(p.x,p.z)+.019:null
- aguaPiscina.sombra(p,p.y<.1&&vaso(p.x,p.z)>0)
+ aguaPiscina.sombra(p,p.y<.1&&vaso(p.x,p.z)>0);pila.value.set(Math.hypot(p.x-285,p.z-425)<95?1:0,t,dusk,scene.userData.tiempo?.nublo?.value||0)
  const enAire=active?.ride&&active.muestra?.aire?active.muestra:null
  Object.assign(motion,{banador,swim:inWater,grounded:ground&&!enAire,vy:enAire?enAire.vy:vel.y,vx:vel.x,vz:vel.z,action:pose,actionTime:mode===2||!started?motion.portraitTime:active?.tComida??(active?.visita||active?.t),floor:floorAt})
  if(started&&pose==='idle'&&!active&&t-salute<1.53){

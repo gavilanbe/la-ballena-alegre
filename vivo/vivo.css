@@ -150,6 +150,8 @@
 /* Con el dedo, a un lado: ni sobre los mandos ni sobre quien juega. */
 .mobile #tarjeta{--a:clamp(108px,13vw,142px);right:auto;left:var(--orilla);bottom:calc(var(--suelo) + var(--mando) + 22px)}
 @media(orientation:portrait){.mobile #tarjeta{--a:min(36vw,150px);right:auto;left:var(--orilla);top:auto;bottom:calc(var(--suelo) + 258px)}}
+/* En mitad de una escena no hay mandos que esquivar: baja al rincón y deja ver lo que pasa. */
+.mobile.enJuego:not(:has(.jPalmas:not([hidden]))) #tarjeta{bottom:calc(var(--suelo) + 14px)}
 #enfoca{position:fixed;left:0;top:0;z-index:3;pointer-events:none;--c:#fff;--g:3px}
 #enfoca[hidden],body:not(.shooting) #enfoca{display:none}
 #enfoca i{position:absolute;width:24%;height:24%;max-width:30px;max-height:30px;border:solid var(--c);border-width:var(--g) 0 0 var(--g);border-top-left-radius:6px;filter:drop-shadow(0 1px 2px #000a)}

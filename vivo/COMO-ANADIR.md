@@ -251,7 +251,7 @@ Un dibujo es una función que recibe la mano: `d=>d.forma(trazo,color).linea(tra
 | **Hablar** | `M.dice(quien,texto)` · `M.conversa(b,frases,alAcabar)` |
 | **Quien juega** | `M.cuerpo({agacha,inclina,giro,cara,mano…})` y `M.cuerpo(null)` · `M.mirar(x,z)` · `M.paso(v)` · `M.absorto=true` con las manos ocupadas |
 | **Cámara** | `M.encuadre({x,z,y,giro,dist,fov,dt})` · `M.camara([ojo],[mira],{fov,dt})` · `M.despejado(x,z,rumbo,dist)` busca un lado sin nada delante |
-| **Gusto** | `M.sonar(id,{x,z,tono,fuerza})` · `M.motas(q,{n,color,vel…})` · `M.golpe(k)` · `M.camaraLenta(f,s)` · `new M.Bote()` (muelle) |
+| **Gusto** | `M.sonar(id,{x,z,tono,fuerza})` · `M.motas(q,{n,color,vel…})` (con `forma:'aguja'` o `'trozo'` caen girando) · `M.golpe(k)` · `M.camaraLenta(f,s)` · `new M.Bote()` (muelle) |
 | **Cielo** | `M.tiempo.pon({nublo,lluvia,arco},segundos)` · `K.anochecer(true)` · `M.cierraNoche({x,z})` · `M.alumbra(k,color)` |
 | **Amigos** | `M.perros.amigo(20)` da el perro conocido más cercano · `M.hamacas.libre(20)`, una hamaca vacía |
 | **Sitio** | `M.choca` · `M.suelo(x,z)` · `M.seVe(x,z,alto)` · `M.enPantalla(x,z)` · `M.dist(p)` · `M.claro(x,z,r)`, un corro llano y sin nada · `M.recto(x0,z0,x,z)`, si se llega andando en línea recta |

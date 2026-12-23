@@ -258,8 +258,9 @@ const nacimiento=`
   float sube=smoothstep(-.026,.010,c.y-linea+(h-.5)*.026);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.017,.0085,.0095),sube*sube*(.55+.45*h));}}
 `
 function vistePiel(s,u,rostro){
- s.uniforms.sonrojo=u.sonrojo;s.uniforms.mojada=u.mojada;s.uniforms.carne=u.carne
- s.vertexShader='uniform float sonrojo;uniform vec2 carne;\n'+(rostro?'varying vec3 vVista;\n':'')+vCab+cambia(s.vertexShader,[['#include <begin_vertex>',vCuerpo+mejilla.replace('ALTO',rostro?'0.':CARA_Y.toFixed(3))+(rostro?`vLocal=position+vec3(0.,${CARA_Y.toFixed(3)},0.);${mira}`:'')]])
+ s.uniforms.sonrojo=u.sonrojo;s.uniforms.mojada=u.mojada;s.uniforms.carne=u.carne;s.uniforms.banador=u.banador
+ // Con el bañador puesto, el muslo que tapa la tela se mete un poco para no asomar en las zancadas largas.
+ s.vertexShader='uniform float sonrojo,banador;uniform vec2 carne;\n'+(rostro?'varying vec3 vVista;\n':'')+vCab+cambia(s.vertexShader,[['#include <begin_vertex>',vCuerpo+mejilla.replace('ALTO',rostro?'0.':CARA_Y.toFixed(3))+(rostro?`vLocal=position+vec3(0.,${CARA_Y.toFixed(3)},0.);${mira}`:'if(banador>.5&&position.y<.66&&abs(position.x)<.19)transformed-=normal*.016*smoothstep(.408,.450,position.y);\n')]])
  s.fragmentShader='uniform float sonrojo,mojada;\n'+(rostro?'varying vec3 vVista;\n':'')+cambia(s.fragmentShader,[
   ['void main() {',comun+'void main() {'],
   ['#include <color_fragment>','#include <color_fragment>\n float piel=1.,propio=0.;vec3 destello=vec3(0.);'+(rostro?rasgosFrag:tonoPiel+nacimiento+' if(vTipo>6.5){piel=0.;diffuseColor.rgb=vec3(1.,.50,.045);rug=.24;propio=.35;}')],
@@ -342,7 +343,7 @@ function visteCristal(s,u){
 }
 const hecho=(m,clave,f)=>{m.onBeforeCompile=f;m.customProgramCacheKey=()=>'anahi-'+clave;return m}
 export function telasAnahi(){
- const u={sonrojo:{value:0},carne:{value:new T.Vector2()},mojada:{value:0},pelo:{value:0},lejos:{value:99}},matriz=()=>({value:new T.Matrix4()}),siete=()=>({value:Array.from({length:7},()=>new T.Vector4())})
+ const u={sonrojo:{value:0},banador:{value:0},carne:{value:new T.Vector2()},mojada:{value:0},pelo:{value:0},lejos:{value:99}},matriz=()=>({value:new T.Matrix4()}),siete=()=>({value:Array.from({length:7},()=>new T.Vector4())})
  // Los bultos que el pelo ha de rodear los escribe peinado.js en cada cuadro.
  u.melena={tinte:{value:new T.Color(0x3a2622)},conTinte:{value:0},mojada:u.pelo,bultoA:siete(),bultoB:siete(),tronco:matriz(),troncoV:matriz(),saco:matriz(),sacoV:matriz(),conSaco:{value:0}}
  const base={vertexColors:true,roughness:.9}

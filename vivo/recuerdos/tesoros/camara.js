@@ -27,7 +27,7 @@ export default {
   o.M=M;const g=o.g,G=o.G,carga=crearCarga(K,M,g);let S=null,zc=-.44,papel=null,suya=false,quien=null
   // F: el mundo visto cuando ya se ha dado la vuelta, de espaldas al pino.
   const F=(x,y,z)=>S.L(-x,y,zc-z),R=K.camera,recta=()=>R.up.set(0,1,0)
-  const corteza=(n=10)=>M.motas({x:o.clavo.x,y:o.clavo.y,z:o.clavo.z},{n,color:['#8b7360','#a98a5c','#6d573f'],vel:.45,sube:.5,cae:4.4,roza:.6,dur:.9,tam:.013,crece:1,suave:.1,ancho:.05,alfa:1})
+  const corteza=(n=10)=>M.motas({x:o.clavo.x,y:o.clavo.y,z:o.clavo.z},{n,color:['#8b7360','#a98a5c','#6d573f'],vel:.45,sube:.5,cae:4.4,roza:.6,dur:.9,tam:.016,crece:1,ancho:.05,alfa:1,forma:'trozo'})
   const POSES=[
    t=>({cara:{contenta:1.5,risa:1,ceja:.7},ladea:.10,izq:pose(.34,1.20,.12,-2.9,0,.35+.25*sin(t*9),'abierta',1,.4)}),
    t=>({cara:{hincha:1.6,bizca:3,ceja:.9},ladea:-.05,izq:pose(.215,1.165,.20,-2.5,0,-.35,'indice',1,.2)}),
@@ -48,7 +48,7 @@ export default {
       mano:z=>z<0?pose(-.13-.015*sin(t*9),mz(1.265,1.02,baja),mz(.285,.22,baja),mz(-2.75,-2.6,baja),0,.12*sin(t*13),'abierta',1,.6*(1-baja)):pose(mz(.30,.12,baja),mz(.80,1.02,baja),mz(.02,.24,baja),mz(-.4,-2.4,baja),0,mz(.9,0,baja),'abierta',1,.1)}}},
    // Con impulso, sí.
    {dur:1.12,v:24,salta:.85,toma:()=>({ojo:S.L(...(S.alta?[-2.7,.86,-.80]:[-2.15,.86,-.72])),mira:S.L(0,S.alta?1.22:1.16,-.26),fov:S.alta?56:52,k:5}),
-    hace(t,dt,s){const c=sv(t/.22)*(1-sv((t-.27)/.05)),u=max(0,min(1,(t-.29)/.50)),y=.27*4*u*(1-u),l=t>.79?exp(-(t-.79)*7)*cos((t-.79)*14):0;zc=mz(-.44,-.40,sv(t/.4));s.pon(0,zc,y);if(t>.29&&s.una('bota'))M.sonar('salta');if(u>=1&&s.una('cae')){M.sonar('brinco');M.motas({x:K.p.x,y:o.y+.02,z:K.p.z},{n:9,color:['#b98d55','#cda672'],vel:.7,sube:.4,cae:2,dur:.5,tam:.025,alfa:.6})}
+    hace(t,dt,s){const c=sv(t/.22)*(1-sv((t-.27)/.05)),u=max(0,min(1,(t-.29)/.50)),y=.27*4*u*(1-u),l=t>.79?exp(-(t-.79)*7)*cos((t-.79)*14):0;zc=mz(-.44,-.40,sv(t/.4));s.pon(0,zc,y);if(t>.29&&s.una('bota'))M.sonar('salta');if(u>=1&&s.una('cae')){M.sonar('brinco');M.motas({x:K.p.x,y:o.y+.02,z:K.p.z},{n:9,color:['#b98d55','#cda672'],vel:.7,sube:.4,cae:2,dur:.5,tam:.034,crece:1,alfa:.9,forma:'aguja'})}
      if(t>.50&&!suya){suya=true;s.coge(o.h,g.position);M.sonar('palma',{tono:1.15});M.sonar('astilla');corteza(14);o.tiembla=1}
      const a=sv((t-.27)/.12);return {agacha:.62*c+.5*max(0,l),inclina:.30*c-.06*a+.12*max(0,l),nuca:-.10*c-.34*a*(1-sv((t-.7)/.15)),cara:{aprieta:.5*c+.5*a*(1-sv((t-.6)/.1)),ceja:-.6*(1-sv((t-.6)/.1))+.8*sv((t-.62)/.1),contenta:1.4*sv((t-.6)/.15),risa:.8*sv((t-.72)/.12)},
       pies:u>0&&u<1?[{z:-.10,y:.05,punta:.6},{z:.05,y:.10,punta:.4}]:undefined,mano:z=>c>.3&&a<.2?pose(z*.20,.52,-.16,.5,0,z*.2,'barra',1,0):pose(z*.112,mz(1.02,1.27,a)-.24*sv((t-.66)/.2),mz(.22,.26,a)+.01*sv((t-.66)/.2),mz(-1.6,-2.7,a)+1.2*sv((t-.66)/.2),0,0,'cuenco',.95,.4*a)}},

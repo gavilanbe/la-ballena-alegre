@@ -6,8 +6,10 @@ import {materialZonas} from './lejanos.js'
 import {deshace} from '../../luz-personas.js'
 const {sin,cos,PI,max,min,abs:abs2}=Math,TAU=2*PI
 const mate=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide}),lustre=new T.MeshStandardMaterial({vertexColors:true,roughness:.34,metalness:.02,side:T.DoubleSide})
-mate.onBeforeCompile=lustre.onBeforeCompile=deshace
-const agua=new T.MeshStandardMaterial({color:0xbfe4f2,transparent:true,opacity:.62,roughness:.12,depthWrite:false})
+// Todo lo que lleva alguien se borra al arrimarse a la cámara: un material suelto pasa por aquí.
+export const seBorra=m=>{m.onBeforeCompile=deshace;return m}
+seBorra(mate);seBorra(lustre)
+const agua=seBorra(new T.MeshStandardMaterial({color:0xbfe4f2,transparent:true,opacity:.62,roughness:.12,depthWrite:false}))
 const VIVOS=['#e5503c','#2f8fc4','#f6b93a','#4fa35a','#d8679a','#33a79a'],SUAVES=['#f3a48f','#8fc7dc','#f7dc93','#a9cfa0','#e7a9c4','#9cd3c8']
 export const vivo=i=>VIVOS[((i%6)+6)%6],suaveColor=i=>SUAVES[((i%6)+6)%6]
 const cosa=(nombre,dibujar,material=mate)=>{const m=new T.Mesh(geometriaAccesorio('ajuar '+nombre,dibujar),material);m.name=nombre;m.castShadow=m.receiveShadow=true;return m}
@@ -33,7 +35,7 @@ export function churro(i){
  for(let a=0;a<N-1;a++)for(let b=0;b<R;b++){const p=a*R+b,q=a*R+(b+1)%R;I.push(p,q,p+R,q,q+R,p+R)}
  for(let b=1;b<R-1;b++){I.push(0,b+1,b);const f=(N-1)*R;I.push(f,f+b,f+b+1)}
  g.setIndex(I);g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(Q,3));g.boundingSphere=new T.Sphere(new T.Vector3(0,.7,0),1.6)
- const m=new T.Mesh(g,espuma[i%6]||=new T.MeshStandardMaterial({color:ESPUMA[i%6],roughness:.93}));m.name='Churro';m.castShadow=true
+ const m=new T.Mesh(g,espuma[i%6]||=seBorra(new T.MeshStandardMaterial({color:ESPUMA[i%6],roughness:.93})));m.name='Churro';m.castShadow=true
  // `k`: cuánto se levantan las puntas (o caen, en negativo); `f`: hacia dónde se doblan, 0 en vertical y 1 hacia delante.
  m.pon=(x,y,z,k=0,f=0,rz=0,ry=0)=>{const cz=cos(rz),sz=sin(rz),cy=cos(ry),sy=sin(ry),ua=cos(f*PI/2),ub=sin(f*PI/2);let n=0
   for(let a=0;a<N;a++){const s=(a/(N-1)*2-1),u=s*L*(1-.16*abs2(k)*s*s),h=k*.62*(s*s-.33),du=L,dh=k*1.24*s,l=Math.hypot(du,dh)||1,tx=du/l,th=dh/l

@@ -1,4 +1,4 @@
-import {Vector2} from 'three'
+import {Vector2,Vector4} from 'three'
 import {contact} from './mundo.js'
 import {inclinar} from './relieve.js'
 import {floorAt,clamp} from './fisica.js'
@@ -24,8 +24,12 @@ export function deshaceGente(shader,lejos){shader.uniforms.uLejos=lejos;deshacer
 export function rebote(shader){deshace(shader);rellena(shader)}
 export function reboteGente(shader,lejos){deshaceGente(shader,lejos);rellena(shader)}
 export function mideLente(malla,cabeza,lejos){const antes=malla.onBeforeRender;malla.onBeforeRender=function(r,s,camara,...mas){antes.call(this,r,s,camara,...mas);const a=cabeza.matrixWorld.elements,b=camara.matrixWorld.elements;lejos.value=Math.hypot(a[12]-b[12],a[13]-b[13],a[14]-b[14])}}
+// Dentro de las piscinas, lo que queda bajo el agua se va azulando y le corre por encima la red de luz del fondo.
+// x: hay piscina cerca; y: reloj; z: tarde; w: nublado.
+export const pila={value:new Vector4()}
 function rellena(shader){
- shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+ shader.uniforms.uPila=pila
+ shader.fragmentShader='uniform vec4 uPila;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
   float caraFrente=clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.);
   float luzBase=dot(diffuseColor.rgb,vec3(.30,.58,.12));
   float luzReal=dot(outgoingLight,vec3(.30,.58,.12));
@@ -36,6 +40,17 @@ function rellena(shader){
   outgoingLight+=rebotePiel*sombraSuave*(.73+.27*caraFrente);
   outgoingLight+=diffuseColor.rgb*vec3(.057,.048,.045)*(1.-smoothstep(.22,.85,luzReal));
   outgoingLight+=vec3(.079,.064,.051)*perfil*perfil*(.26+.74*sombraSuave);
+  if(uPila.x>.5&&cameraPosition.y>.18){
+   vec3 enMundo=cameraPosition-vViewPosition*mat3(viewMatrix);float honda=.135-enMundo.y;
+   if(honda>0.&&enMundo.x>236.&&enMundo.x<335.&&enMundo.z>411.&&enMundo.z<444.){
+    // Mirando al ras hay más agua por medio: la pierna se pierde en el azul en vez de blanquear con el reflejo.
+    float rasa=1.-abs(normalize(enMundo-cameraPosition).y);rasa*=rasa;
+    float agua=1.-exp(-honda*(4.6+6.*rasa));vec2 o=enMundo.xz*12.+enMundo.y*vec2(7.,-6.);
+    float red=smoothstep(.20,.02,min(abs(sin(o.x+1.3*sin(o.y*.9+uPila.y*1.1))),abs(sin(o.y+1.3*sin(o.x*.8-uPila.y*1.3)))));
+    outgoingLight*=mix(vec3(1.),vec3(.27,.95,1.16),agua)*(1.+.42*red*min(1.,honda*7.)*(1.-.75*uPila.z)*(1.-uPila.w));
+    outgoingLight=mix(outgoingLight,mix(vec3(.010,.30,.52),vec3(.006,.05,.16),uPila.z),agua*(.34+.36*rasa));
+   }
+  }
   #include <opaque_fragment>`)
 }
 

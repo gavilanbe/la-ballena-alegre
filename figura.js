@@ -113,7 +113,7 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
  let traje='',primera=true,reloj=0,bota=0,botaV=0,ladeo=0
  function vestir(que){
   if(que===traje)return
-  traje=que
+  traje=que;telas.u.banador.value=que==='agua'?1:0
   for(const [n,[a,b]] of Object.entries(CONJUNTO[que])){const g=mallas[n].geometry,z=g.userData.zonas;g.setDrawRange(z[a][0],z[b][0]+z[b][1]-z[a][0])}
  }
  vestir('rayas')
