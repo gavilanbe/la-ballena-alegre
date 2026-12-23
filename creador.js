@@ -90,9 +90,9 @@ export function crearCreador({scene,camera,renderer,floorAt,audio,quieto,sombras
   sol.position.set(-2.4,3.4,4.6);filo.position.set(1.4,3,-4);s.add(sol,filo,new T.HemisphereLight('#fffaff','#ffe3cc',2.05),p.root);p.root.traverse(m=>{m.castShadow=m.receiveShadow=false})
   return taller={s,c,p}
  }
- function retratar(l,[alto,tam],lienzo,{giro=-.42,fondo='#fdfcf5',pose='sonrisa'}={}){
+ function retratar(l,[alto,tam],lienzo,{giro=-.42,fondo='#fdfcf5',pose='sonrisa',posar=2,paso=.02}={}){
   const {s,c,p}=estudio(),n=lienzo.width,pr=renderer.getPixelRatio();p.sombrero(!!l?.cabeza);p.aspectar(l);p.root.rotation.y=giro
-  for(let i=0;i<2;i++)p.update(1+i*.02,.02,{speed:0,vy:0,grounded:true,portrait:pose,portraitTime:.8,action:'idle',walked:0,focus:true,gaze:0})
+  for(let i=0;i<posar;i++)p.update(1+i*paso,paso,{speed:0,vy:0,grounded:true,portrait:pose,portraitTime:.8,action:'idle',walked:0,focus:true,gaze:0})
   p.root.traverse(m=>{if(m.isMesh&&m.castShadow)m.castShadow=false})
   p.root.getObjectByName('Mochila').visible=false;p.figura.mallas.equipaje.visible=false
   c.left=-tam/2;c.right=tam/2;c.top=tam/2;c.bottom=-tam/2;c.position.set(0,alto+.25,5);c.lookAt(0,alto,0);c.updateProjectionMatrix()
@@ -103,6 +103,15 @@ export function crearCreador({scene,camera,renderer,floorAt,audio,quieto,sombras
  }
  function revelar(cuantos){
   for(let i=0;i<cuantos&&cola.length;i++){const {lienzo,look:l,marco,op}=cola.shift();if(lienzo.isConnected){retratar(l,marco,lienzo,op);lienzo.classList.add('ya')}}
+ }
+ // Las caritas del modo foto y la prenda del armario, con el aspecto elegido.
+ function recuerdos(){
+  const css=document.documentElement.style
+  if(!aspecto.look){css.removeProperty('--caras');document.body.classList.remove('propio');return}
+  const n=128,uno=document.createElement('canvas'),hoja=document.createElement('canvas');uno.width=uno.height=n;hoja.width=n*5;hoja.height=n*2
+  const x=hoja.getContext('2d'),l=copia(aspecto.look)
+  for(const [i,pose] of ['sonrisa','saludo','guino','risa','calma','curiosa','atenta','asombro','orgullo','nostalgia'].entries()){retratar(l,[1.13,.92],uno,{giro:-.12,fondo:'#bfe0f5',pose,posar:9,paso:.07});x.drawImage(uno,i%5*n,i<5?0:n)}
+  css.setProperty('--caras',`url(${hoja.toDataURL('image/png')})`);retratar({...l,cabeza:null},RETRATO.torso,uno);css.setProperty('--prenda',`url(${uno.toDataURL('image/png')})`);document.body.classList.add('propio')
  }
  // ── La ficha ──
  const con=(f)=>{const l=copia(look||BASE);f(l);return l}
@@ -184,7 +193,7 @@ export function crearCreador({scene,camera,renderer,floorAt,audio,quieto,sombras
  }
  function acabar(){if(fase==='fin')return;fase='fin';alListo(look?copia(look):null,limpiarNombre(nombre).trim()||'Anahí')}
  const ruidos=[['llega',0,'cocheLlega'],['freno',3.95,'freno'],['puerta',4.62,'door'],['claxon',5.35,'claxon'],['va',SALE-.05,'cocheVa'],['risa',7.0,'risa']]
- return {
+ return {recuerdos,
   get visible(){return visible},get sitio(){return sitio},get rumbo(){return rumbo},get fase(){return fase},get edad(){return edad},get pendientes(){return cola.length},get look(){return look},get coche(){return coche},
   abrir(persona,{llegada=true}={}){
    montar();jugadora=persona;visible=true;raiz.hidden=false;raiz.classList.remove('crAbierta');look=aspecto.look?copia(aspecto.look):null;nombre=aspecto.nombre;escrito=nombre!=='Anahí';$('crNombre').value=nombre

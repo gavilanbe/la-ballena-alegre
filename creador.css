@@ -47,3 +47,4 @@
 }
 @media(max-height:480px) and (min-aspect-ratio:86/100){.crFicha{height:calc(100% - 14px)}#crNombre,.crFicha header button{height:40px}.crTapas{padding:4px}.crTapas button{height:38px}.crFicha footer{padding:5px}.crFicha #crListo{height:44px;font-size:21px}}
 .b-quieto .crFicha{transition:none}
+.propio [data-look=rayas] .recorte{background:var(--prenda) center/cover;border-radius:9px;filter:none}
