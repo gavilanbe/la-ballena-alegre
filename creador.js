@@ -90,7 +90,7 @@ export function crearCreador({scene,camera,renderer,floorAt,audio,quieto,sombras
   sol.position.set(-2.4,3.4,4.6);filo.position.set(1.4,3,-4);s.add(sol,filo,new T.HemisphereLight('#fffaff','#ffe3cc',2.05),p.root);p.root.traverse(m=>{m.castShadow=m.receiveShadow=false})
   return taller={s,c,p}
  }
- function retratar(l,[alto,tam],lienzo,{giro=-.42,fondo='#fdfcf5',pose='sonrisa',posar=2,paso=.02}={}){
+ function retratar(l,[alto,tam],lienzo,{giro=-.42,fondo='#cfe3ee',pose='sonrisa',posar=2,paso=.02}={}){
   const {s,c,p}=estudio(),n=lienzo.width,pr=renderer.getPixelRatio();p.sombrero(!!l?.cabeza);p.aspectar(l);p.root.rotation.y=giro
   for(let i=0;i<posar;i++)p.update(1+i*paso,paso,{speed:0,vy:0,grounded:true,portrait:pose,portraitTime:.8,action:'idle',walked:0,focus:true,gaze:0})
   p.root.traverse(m=>{if(m.isMesh&&m.castShadow)m.castShadow=false})
