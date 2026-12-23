@@ -129,10 +129,21 @@ export function crearCromos(K,M,V,guardar){
   function quita(){el.remove()}
   return {toca,avanzar,quita,centro:true,deja(){if(fase==='cerrado'){quita();alFin()}else guarda()},get fase(){return fase},get cartas(){return cartas.map(o=>o.c.n)}}
  }
+ // Un cromo que alguien da en mano, sin sobre: cae boca abajo, se gira y se guarda.
+ function regala(n,capa,alFin){
+  const nuevo=!V.cromos[n],el=document.createElement('div'),b=document.createElement('div'),quieto=!!K.prefs.quieto;V.cromos[n]=(V.cromos[n]||0)+1;guardar()
+  el.className='abreSobre deMano';b.className='cromoVuelto fuera'+(nuevo?' nuevo':'');b.style.setProperty('--i',0);b.append(copia(dorso()),copia(cartaCromo(n,3)));el.append(b);capa.append(el);el.onpointerdown=e=>{e.stopPropagation();toca()}
+  const anima=(e,k,o)=>quieto?null:e.animate(k,{easing:'ease-out',fill:'backwards',...o});let t=0,vuelto=false,fin=false
+  M.sonar('cromo');anima(b,[{translate:'18vw -34vh',rotate:'50deg',scale:.5},{translate:'0 10px',rotate:'-5deg',scale:1.12,offset:.7},{translate:'0 0',rotate:'0deg',scale:1.06}],{duration:460})
+  function gira(){if(vuelto)return;vuelto=true;M.sonar('cromo',{tono:1.3});M.sonar('chispita',{delay:.1});const da=()=>{b.classList.add('vuelta');anima(b,[{scale:'.05 1.1'},{scale:'1.2 1.2',offset:.5},{scale:'1.06 1.06'}],{duration:320})},a=anima(b,[{scale:'1.06 1.06'},{scale:'.05 1.1'}],{duration:120,easing:'ease-in'});a?a.onfinish=da:da()}
+  function guarda(){if(fin)return;fin=true;M.sonar('hojaVuela');anima(b,[{translate:'0 0',scale:1.06,opacity:1},{translate:'0 -46vh',scale:.4,rotate:'30deg',opacity:0}],{duration:300,easing:'cubic-bezier(.5,0,.9,.6)',fill:'both'});K.despues(quieto?0:.32,()=>{el.remove();alFin()})}
+  function toca(){if(!vuelto){if(t>.35)gira()}else if(t>1.3)guarda()}
+  return {toca,avanzar(dt){t+=dt;if(!vuelto&&t>.85)gira()},quita(){el.remove()},deja:guarda}
+ }
  // Un cambio: das dos repes y te dan uno que no tenías.
  const cambiable=()=>repes()>=2&&faltan().length>0
  function cambiar(){if(!cambiable())return null
   const da=[];for(const c of [...CROMOS].sort((a,b)=>(V.cromos[b.n]||0)-(V.cromos[a.n]||0)))while(da.length<2&&V.cromos[c.n]>1){V.cromos[c.n]--;da.push(c)}
   const f=faltan(),c=f[random()*f.length|0];V.cromos[c.n]=1;guardar();return {da,c}}
- return {tengo,repes,faltan,abrirSobre,cambiable,cambiar,total:CROMOS.length}
+ return {tengo,repes,faltan,abrirSobre,regala,cambiable,cambiar,total:CROMOS.length}
 }

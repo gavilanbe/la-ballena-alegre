@@ -20,6 +20,7 @@ export function crearBocadillos(K){
   K.audio.fx(id,{...s,tono:tono*(1+.03*(o.dados%2)),variante:pregunta&&o.dados===o.golpes-1?1:fuerte&&!o.dados?2:3})
  }
  function avanzar(dt){
+  if(vivos.length)capa.hidden=false   // escondida mediría cero
   for(const o of [...vivos]){
    const antes=o.t;o.t+=dt;if(o.t<0)continue
    if(antes<0||o.el.hidden){o.el.hidden=false;if(!K.prefs.quieto)o.el.firstChild.animate([{scale:.3,rotate:'-7deg',opacity:0},{scale:1.09,rotate:'2deg',opacity:1,offset:.55},{scale:.97,rotate:'-.6deg',offset:.8},{scale:1,rotate:'0deg'}],{duration:290,easing:'ease-out'});o.w=o.el.offsetWidth;o.h=o.el.offsetHeight}

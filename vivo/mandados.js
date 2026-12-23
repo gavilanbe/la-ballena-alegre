@@ -6,13 +6,18 @@ import {camino} from '../camino.js'
 const {hypot,atan2,sin,cos,min,max,abs,exp,PI,sign}=Math
 const vuelta=a=>atan2(sin(a),cos(a)),lim=(v,a,b)=>max(a,min(b,v)),q3=new T.Vector3(),base=new T.Vector3()
 const hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt))
-// orden: {ruta:[[x,z]…], v:metros por segundo, al(b):al llegar, mira:{x,z}, rumbo, accion, salta, y, charla}
+// orden: {ruta:[[x,z]…], v:metros por segundo, al(b):al llegar, mira:{x,z}, rumbo, accion, salta, y, charla,
+//         conduce(b,dt): lo lleva todo el plan, manosLibres: sin lo que suele cargar}
 export function mandar(b,orden){b.orden={i:0,t:0,vel:b.speed||0,v:1.5,...orden};b.rest=b.focus=0;b.greeting=-1;return b.orden}
 export function obedecer(b,dt,p){
  const o=b.orden,q=b.p,pose=b.pose,x0=q.x,z0=q.z;o.t+=dt
+ // Conducido: el plan pone el sitio, el rumbo y la mirada en cada paso.
+ if(o.conduce){pose.speed=pose.walked=pose.turn=pose.accel=0;pose.brinco=false;o.conduce(b,dt);b.actor.root.rotation.y=b.yaw;b.speed=0;b.att=1;return false}
  let meta=o.ruta?.[o.i],quiere=null
  if(meta){
   const ultimo=o.i===o.ruta.length-1,d=hypot(meta[0]-q.x,meta[1]-q.z)
+  // Lo que de lejos era una línea recta, de cerca se busca bien.
+  if(ultimo&&d<14&&d>1.2&&!o.buscado&&!o.atraviesa){o.buscado=true;const r=camino({x:q.x,z:q.z},[meta]);if(r?.length>1){o.ruta=r;o.i=0;meta=r[0]}}
   if(d<(ultimo?.09+o.vel*dt:.42)){o.i++;if(ultimo){o.ruta=null;const al=o.al;o.al=null;o.llega=o.t;al?.(b);if(b.orden!==o)return false}}
   else{
    quiere=atan2(meta[0]-q.x,meta[1]-q.z)

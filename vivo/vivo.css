@@ -67,7 +67,8 @@
 .cromoVuelto.vuelta canvas:first-of-type{visibility:hidden}
 .cromoVuelto.nuevo:after{content:'¡Nuevo!';position:absolute;right:-9%;top:-7%;padding:.16em .5em .22em;border-radius:.3em;background:#ffd84a;color:#22254a;font:400 calc(var(--w)*.155)/1 Mano,cursive;rotate:9deg;box-shadow:0 3px 7px #0a1a2b55;scale:0;transition:scale .24s .2s cubic-bezier(.3,1.9,.5,1)}
 .cromoVuelto.nuevo.vuelta:after{scale:1}
-@media(orientation:portrait){.abreSobre{--w:min(28vw,170px)}}
+.abreSobre.deMano{--w:min(34vw,230px,calc(100vh*.36))}
+@media(orientation:portrait){.abreSobre{--w:min(28vw,170px)}.abreSobre.deMano{--w:min(52vw,250px)}}
 
 /* Las páginas del panel */
 .deCuaderno{background:#fffaf0 repeating-linear-gradient(0deg,#9fc3de4d 0 1px,#0000 1px 17px)!important;background-image:repeating-linear-gradient(0deg,#9fc3de4d 0 1px,#0000 1px 17px),repeating-linear-gradient(90deg,#9fc3de4d 0 1px,#0000 1px 17px)!important}

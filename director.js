@@ -45,7 +45,7 @@ export function crearDirector(p,yo){
  // e: {quieto, anda, ocupadas, accion, reloj, voz, atento, libre}
  function avanza(dt,c,e){
   c.limpia();libres.length=0;if(!e.ocupadas?.[0])libres.push(-1);if(!e.ocupadas?.[1])libres.push(1);q.libres=libres;q.anda=!!e.anda
-  const voz=e.voz,saluda=e.accion==='wave',mira=e.accion==='look',estira=e.accion==='stretch',calla=!saluda&&(fijo&&!!ficha||!voz&&e.accion!=='talk')&&!e.ocupado
+  const voz=e.voz,saluda=e.accion==='wave',mira=e.accion==='look',estira=e.accion==='stretch',calla=!saluda&&(fijo&&!!ficha||!voz&&e.accion!=='talk'&&!api.guion)&&!e.ocupado
   quieta=e.quieto?quieta+dt:0;camina=e.anda?camina+dt:0
   // ── El gesto suelto ──
   if(ficha){
@@ -109,8 +109,11 @@ export function crearDirector(p,yo){
   // ── Mirada propia: saltos y pausas, no un barrido ──
   if((cambia-=dt)<=0){cambia=entre(1.1,3.6);const lejos=azar();vx=lejos<.3?0:(azar()-.5)*(lejos>.8?1.5:.8);vy=lejos>.9?-.30:entre(-.10,.20)}
   d.vx=vx;d.vy=vy;d.g=g
+  // Un guion de fuera (un partido, un plan) escribe encima con la misma partitura.
+  api.guion?.(c,dt,d)
   return d
  }
- return {avanza,get actual(){return actual},get reloj(){return t},forzar(n,dur){for(const s of [-1,1])if(!libres.includes(s))libres.push(s);empieza(n,true);if(dur)D=dur},deja(){if(ficha)D=min(D,t+ficha.sale)},viste(o){Object.assign(yo,o);q.ala=yo.ala},
+ const api={guion:null,avanza,get actual(){return actual},get reloj(){return t},forzar(n,dur){for(const s of [-1,1])if(!libres.includes(s))libres.push(s);empieza(n,true);if(dur)D=dur},deja(){if(ficha)D=min(D,t+ficha.sale)},viste(o){Object.assign(yo,o);q.ala=yo.ala},
   reset(semilla=true){ficha=null;actual=null;t=0;corte=1;quieta=habla=cola.k=0;ultimos=[];callaba=true;mini=null;miniT=0;if(semilla){s0=(yo.i*7919+104729)>>>0;azar();azar();espera=entre(...p.pausa||[.8,3.2]);miniEspera=entre(.6,3);cambia=entre(.4,2);animo=vx=vy=reloj=turno=0;baraja=[];golpe.pon(0)}},suelta(){ficha=null;actual=null},porta(n){if(n===p)return;p=n;ultimos=[];baraja=[];espera=entre(...p.pausa||[.8,3.2])},azar,estado:d}
+ return api
 }

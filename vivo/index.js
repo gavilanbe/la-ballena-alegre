@@ -13,6 +13,7 @@ import {crearPaginas} from './paginas.js'
 import {musica} from './sonidos.js'
 import {leerVivo,vacio} from './guardar.js'
 import {TRASTOS} from './dibujos.js'
+import {crearPong} from './pong/index.js'
 const {hypot,exp,sin,min,max}=Math
 const mez=(a,b,f)=>a+(b-a)*f,hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt))
 for(const p of PLANES)if(p.musica)musica(p.id,p.musica)
@@ -28,6 +29,8 @@ export function crearVivo(K){
  const bocas=crearBocadillos(K),globos=crearGlobos(K,M),nota=crearNota(K,M,r=>K.abrirPagina(5,r?.plan.id))
  const cromos=crearCromos(K,M,V,guardar)
  const fiesta=crearCelebracion(K,M,{abrirSobre:(capa,fin)=>V.sobres>0?cromos.abrirSobre(capa,fin):null,cerrar:r=>{r.plan.despues?.(M,r.e,r);if(r.plan.de!=null)r.despide=true}})
+ // El ping-pong tiene motor propio; la liga es el plan que lo lleva al cuaderno.
+ const pong=M.pong=crearPong(K,M,{V,guardar,cromos,alGanar(n,todos){const r=por.pong;if(!r.activa)return;r.e.n=n;nota.poner();guardar();if(todos)M.luego(.5,()=>{K.soltar();r.fin({oro:(V.pong.toques||0)>=20,marca:V.pong.toques||0})})}})
  let seguido=null,dialogo=null,revisa=0,flecha=null,visita=null,golpe=0,golpeT=0,lento=0,factor=1,empezado=false
  const cola=[]
 
@@ -157,7 +160,7 @@ export function crearVivo(K){
  }
  // Otra partida: todo lo de los planes vuelve a su sitio.
  function cargar(){
-  cortar();nota.abrir(null);seguido=flecha=visita=null;cola.length=M.cola.length=0;M.cuerpo(null)
+  pong.limpiar();cortar();nota.abrir(null);seguido=flecha=visita=null;cola.length=M.cola.length=0;M.cuerpo(null)
   for(const r of lista){if(r.activa){r.activa=false;r.plan.acabar?.(M,r.e,r,false)}r.plan.limpiar?.(M,r.e,r);r.conGlobo=false;globos.quitar(r.plan.id)}
   for(const [i] of dueno)M.soltar(i);dueno.clear()
   const n=leerVivo(K.partida.vivo)||vacio();for(const k of Object.keys(V))delete V[k];Object.assign(V,n);K.partida.vivo=V
@@ -166,7 +169,9 @@ export function crearVivo(K){
  }
  const paginas=crearPaginas(K,M,{V,lista,por,cromos,ofrece,cumplido,ir(r){close();const q=typeof r.plan.puesto==='function'?r.plan.puesto(M):r.plan.puesto;if(r.activa){seguir(r);nota.abrir(r);r.sinFlecha=false;flecha=null;K.foco=null;return}visita={x:q.x,z:q.z,nombre:K.nombres[r.plan.de]||r.plan.titulo,b:K.gente[r.plan.de]};K.foco=visita}})
  function close(){K.cerrar()}
- return {M,V,K,tick,cargar,recoloca(){flecha=null},por,lista,fiesta,cromos,bocas,globos,nota,dueno,paginas,empezar,cumplir,dejar,pedir,sigue,
+ // Desde la mesa: si la liga no había empezado, empieza ahora.
+ function jugarPong(m){const r=por.pong;if(!r.activa&&r.e.estado!==2){pong.entrar(m);empezar(r)}else pong.entrar(m)}
+ return {M,V,K,tick,cargar,pong,jugarPong,recoloca(){flecha=null},por,lista,fiesta,cromos,bocas,globos,nota,dueno,paginas,empezar,cumplir,dejar,pedir,sigue,
   get dialogo(){return dialogo},get seguido(){return seguido},get cola(){return cola.length},
   // El tiempo se frena un instante en los golpes que importan.
   ritmo(dt){if(lento<=0)return 1;lento-=dt;return lento>0?factor:1},

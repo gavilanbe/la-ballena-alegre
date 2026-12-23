@@ -6,7 +6,7 @@ import {soplo} from './miembros.js'
 const {sin,cos,abs,min,max,exp,PI,floor}=Math
 const lim=(v,a=0,b=1)=>max(a,min(b,v)),suave=v=>{const t=lim(v);return t*t*(3-2*t)},mez=(a,b,t)=>a+(b-a)*t
 const sube=(t,a,b)=>suave((t-a)/(b-a)),tramo=(t,a,b,c,d)=>sube(t,a,b)*(1-sube(t,c,d))
-const V=()=>new T.Vector3(),v1=V(),v2=V(),v3=V(),v4=V(),q1=new T.Quaternion()
+const V=()=>new T.Vector3(),v1=V(),v2=V(),v3=V(),v4=V(),q1=new T.Quaternion(),q2=new T.Quaternion()
 
 // ── La partitura: se borra en cada cuadro y la rellenan los gestos ──────────
 // `rig` da las medidas de quien actúa y dónde quedaron su cabeza y su cadera.
@@ -56,6 +56,11 @@ export function crearPartitura(rig){
   pon(s,w,v1,v2,v3,arr(v4,s,polo),goma&&!o.estira?{...o,estira:goma}:o)
  }
  // Respecto a la cadera: rodillas, pies.
+ // En metros desde los pies: x hacia su izquierda, y desde el suelo, z hacia delante. Para agarrar cosas del mundo.
+ c.enRaiz=(s,w,p,f,palma,polo=POLO,o)=>{
+  const k=rig.malla?.scale?.y||1;q1.copy(hip.quaternion).multiply(body.quaternion).invert();q2.copy(hip.quaternion).invert()
+  v1.set(p[0],p[1],p[2]).divideScalar(k).sub(hip.position).applyQuaternion(q2).sub(body.position);q2.copy(body.quaternion).invert();v1.applyQuaternion(q2)
+  v2.set(f[0],f[1],f[2]).applyQuaternion(q1);v3.set(palma[0],palma[1],palma[2]).applyQuaternion(q1);v4.set(s*polo[0],polo[1],polo[2]).applyQuaternion(q1);pon(s,w,v1,v2,v3,v4,o)}
  c.bajo=(s,w,p,f,palma,polo=POLO,o)=>{q1.copy(body.quaternion).invert();v1.set(s*p[0],p[1],p[2]).applyQuaternion(q1);v2.set(s*f[0],f[1],f[2]).applyQuaternion(q1);v3.set(s*palma[0],palma[1],palma[2]).applyQuaternion(q1);pon(s,w,v1,v2,v3,arr(v4,s,polo),o)}
  c.pie=(s,w,o)=>{const t=c.pies[lado(s)];if(w<=t.w)return;t.w=w;t.x=o.x||0;t.y=o.y||0;t.z=o.z||0;t.gira=o.gira||0;t.punta=o.punta||0;t.dedos=o.dedos||0}
  c.mira=(x,y,w=1)=>{if(w>c.miraW){c.miraX=x;c.miraY=y;c.miraW=w}}

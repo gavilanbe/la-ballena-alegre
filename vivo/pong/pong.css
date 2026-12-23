@@ -1,0 +1,31 @@
+/* Ping-pong: cartones que se pasan, dos caras a ceras y la escalera de rivales */
+.jPong{cursor:none}
+.jPong:has(.escalera:not([hidden])){cursor:default}
+body:has(.jPong:not([hidden])) #nota{display:none}
+.pongUI{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
+.cartones{position:relative;display:flex;align-items:center;gap:7px;height:62px;padding:0 74px;border:5px solid var(--amarillo);border-radius:13px;background:var(--marino) padding-box;box-shadow:0 5px 0 #0a1a2b40,0 9px 18px #0a1a2b45;perspective:420px}
+.cartones[hidden]{display:none}
+.cartones canvas{position:absolute;top:50%;width:92px;height:92px;margin-top:-50px;filter:drop-shadow(0 3px 3px #0a1a2b66)}
+.cartones canvas:first-child{left:-17px}.cartones canvas:last-child{right:-17px;scale:-1 1}
+.cartones b{display:grid;place-items:center;width:58px;height:64px;margin:13px 0 -7px;border-radius:6px;background:linear-gradient(#fffdf4 0 49%,#c9c4b1 49% 51%,#f3eddc 51%);color:var(--rojo);font:900 46px/1 Rotulo,Arial,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 4px 0 #b9b299,0 8px 12px #0a1a2b40}
+.cartones b.suyo{color:var(--azul)}
+.cartones i{position:absolute;bottom:-19px;left:calc(50% - 46px);width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffa32b 45%);box-shadow:0 2px 3px #0006;transition:left .28s cubic-bezier(.4,1.5,.6,1)}
+.cartones.sacaEl i{left:calc(50% + 29px)}
+.gritoPong{align-self:start;margin-top:25vh;font:900 clamp(32px,5.6vw,62px)/1 Rotulo,Arial,sans-serif;color:#fff;rotate:-3deg;text-align:center;-webkit-text-stroke:10px var(--marino);paint-order:stroke fill}
+.gritoPong.mio{color:var(--amarillo)}
+.pistaPong{position:absolute;left:50%;bottom:max(30px,env(safe-area-inset-bottom));translate:-50%;margin:0;padding:10px 20px 12px;border-radius:12px;background:#fffdf6;color:#22254a;font:700 19px/1.2 Letra,Arial,sans-serif;text-align:center;box-shadow:0 0 0 2.5px #22254a,0 6px 13px #0a1a2b3d;width:max-content;max-width:88vw}
+.pistaPong[hidden]{display:none}
+.escalera{grid-row:3;display:grid;justify-items:center;gap:12px;pointer-events:auto;padding:13px 18px 16px;border-radius:15px;background:#fffaf0 repeating-linear-gradient(0deg,#9fc3de4d 0 1px,#0000 1px 17px);background-image:repeating-linear-gradient(0deg,#9fc3de4d 0 1px,#0000 1px 17px),repeating-linear-gradient(90deg,#9fc3de4d 0 1px,#0000 1px 17px);box-shadow:0 10px 26px #0a1a2b59}
+.escalera[hidden]{display:none}
+.peldanos{display:flex;gap:6px;align-items:end}
+.peldanos button{position:relative;display:grid;justify-items:center;width:112px;padding:5px 4px 8px;border:0;border-radius:11px;background:#0000;color:#34365a;font:400 25px/1 Mano,cursive;transition:translate .16s}
+.peldanos button canvas:first-child{width:96px;height:96px}
+.peldanos button:disabled{color:#a9acbd;cursor:default}
+.peldanos button[aria-pressed=true]{background:#ffe27a;box-shadow:0 0 0 3.5px #34365a;translate:0 -4px}
+.peldanos .estrellaPong{position:absolute;right:-3px;top:-6px;width:42px;height:42px;rotate:12deg}
+.jugarPong{--chapa:var(--azul);display:flex;align-items:center;justify-content:center;gap:11px;min-width:190px;min-height:54px;padding:0 24px 3px 18px;border:0;border-radius:11px;background:var(--azul);color:#fff;font:900 24px/1 Rotulo,Arial,sans-serif;box-shadow:0 5px 0 #0f2d5c}
+.jugarPong svg{width:30px;height:30px;color:var(--amarillo)}
+.jugarPong:active{translate:0 3px;box-shadow:0 2px 0 #0f2d5c}
+.jPong .abreSobre{pointer-events:auto;z-index:2}
+@media(orientation:portrait){.pongUI{padding-inline:8px}.peldanos button{width:69px;font-size:21px}.peldanos button canvas:first-child{width:64px;height:64px}.escalera{padding:11px 7px 14px}.peldanos{gap:2px}.cartones{height:52px;padding:0 57px;gap:5px;--cx:30px;translate:30px 0}.cartones b{width:50px;height:55px;font-size:38px}.cartones canvas{width:74px;height:74px;margin-top:-40px}.cartones canvas:first-child{left:-15px}.cartones canvas:last-child{right:-15px}.gritoPong{margin-top:25vh}}
+@media(max-height:480px){.cartones{height:44px;border-width:4px}.cartones b{height:46px;font-size:33px;width:46px}.cartones canvas{width:66px;height:66px;margin-top:-36px}.escalera{grid-template-columns:auto auto;align-items:center;padding:7px 14px}.peldanos button{width:80px;font-size:19px}.peldanos button canvas:first-child{width:62px;height:62px}.gritoPong{margin-top:18vh}}

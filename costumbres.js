@@ -116,7 +116,7 @@ export function equiparVecino(b){
  if(b.i===12){b.say=b.original='¡Encontré las gafas de la cinta amarilla! Estaban en la tumbona.';b.obj=prop(f.m[0],'gafas',gafas)}
  if(b.i===23)b.obj=prop(f.m[0],'bandeja',bandeja)
  // La mano se cierra sobre lo que lleva.
- b.pose.agarre=b.i===23?[.45,.45]:b.obj||b.equipaje||b.cucharas?[1,undefined]:undefined
+ b.pose.agarre=b.agarra=b.i===23?[.45,.45]:b.obj||b.equipaje||b.cucharas?[1,undefined]:undefined
 }
 // El centro de cada muñeca queda bajo un extremo de la bandeja.
 // Resolver en el plano vertical del hombro deja la bandeja horizontal
@@ -185,7 +185,7 @@ export function gesticular(b,t,escena,verano){
   aPlomo(cosa,f)
   cosa.rotateX(.17*intensidad*cos(fase-.9)+.02*sin(t*1.3));cosa.rotateZ(.05*intensidad*sin(fase-.6))
  }
- if(!b.obj||b.dejado||b.tendida&&!b.tender)return
+ if(!b.obj||b.orden?.manosLibres||b.dejado||b.tendida&&!b.tender)return
  const alza=b.tender||0
  if(i===23)return sujetarBandeja(b,t,intensidad)
  const cubrir=max(pose.proteger||0,b.entrega||0)

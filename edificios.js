@@ -1121,10 +1121,9 @@ export function crearEdificios(scene){
   bench(215.908,184.333,2.391,0);
   // Mesas, visera y pérgola del entorno de la clínica.
   for(const [x,z] of [[215.319,189.731],[216.826,188.326],[222.74,186.282]]){
-    for(let j=0;j<6;j++){
-      const a=pi*j/3;
-      obj('leaf',x+.317*cos(a),.466,z+.317*sin(a),.812,.71,.632,pick([0x4e7043,0x668247,0x698c48]),a);
-    }
+    // Matas de hojas, como las del resto; el sorteo de color sigue igual.
+    for(let j=0;j<6;j++)pick(colors);
+    jardin.push({g:'copa.mata'+(x>216&&x<220?1:0),x,y:.07,z,w:1.42/1.3,h:.98/1.2,a:x*3,c:x>220?'#5f8a3c':'#567f39'});
   }
   // Calle de servicio. Lavacoches a cielo abierto y señal circular de 10 en el eje occidental.
   for(const [x,z] of [[178.15,221.338],[151.57,220.12]]){

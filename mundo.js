@@ -474,17 +474,16 @@ function sombraContacto(){
  const canvas=document.createElement('canvas'),c=canvas.getContext('2d')
  canvas.width=canvas.height=96
  let gradient=c.createRadialGradient(48,48,3,48,48,48)
- for(let [n,color] of [[0,'#2f1e20a9'],[.47,'#26112a77'],[1,'#28172c00']])gradient.addColorStop(n,color)
+ for(let [n,color] of [[0,'#ffffffa9'],[.47,'#ffffff77'],[1,'#ffffff00']])gradient.addColorStop(n,color)
  c.fillStyle=gradient;c.fillRect(0,0,96,96)
  return new T.CanvasTexture(canvas)
 }
+// La sombra multiplica el suelo: sobre la pinaza oscura también oscurece, sin aclararla ni teñirla.
 // «Antes»: se pinta cuando ya está todo el suelo (el último es el 14 de sectores.js) y justo
 // antes que Anahí (21, en figura.js): así no tiñe los pies descalzos.
 export function contact(scene,size=.95,antes=false){
- const sh=new T.Mesh(new T.PlaneGeometry(size*1.2,size),new T.MeshBasicMaterial({map:shadeMap??=sombraContacto(),depthWrite:false,transparent:true,polygonOffset:true,polygonOffsetFactor:-1}))
- if(antes){
-  // Se mezcla el color, no la opacidad del lienzo: si bajara, asomaría el fondo de la página.
-  Object.assign(sh.material,{transparent:false,blending:T.CustomBlending,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor});sh.renderOrder=20
- }
+ const sh=new T.Mesh(new T.PlaneGeometry(size*1.2,size),new T.MeshBasicMaterial({map:shadeMap??=sombraContacto(),color:0x2b2124,depthWrite:false,transparent:true,toneMapped:false,premultipliedAlpha:true,
+  blending:T.CustomBlending,blendSrc:T.DstColorFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,polygonOffset:true,polygonOffsetFactor:-1}))
+ if(antes){sh.material.transparent=false;sh.renderOrder=20}
  sh.rotation.x=-Math.PI*.5;scene.add(sh);return sh
 }

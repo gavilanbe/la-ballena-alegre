@@ -45,6 +45,7 @@ export function crearCelebracion(K,M,{abrirSobre,cerrar}){
   d=dibujar(plan.dibujo,{w:W,h:H,semilla:plan.semilla||11});q=null
   K.motor(motor,'');document.body.classList.add('conHoja');el.hidden=false;el.className='';hoja.style.visibility='hidden';pega.textContent=oro.textContent='';bolsa.textContent='';bolsa.hidden=true
   titulo.textContent=plan.titulo;dato.textContent=plan.dato?.(e,M)||'';titulo.style.visibility=dato.style.visibility='hidden'
+  titulo.style.scale='';titulo.style.transformOrigin='0 80%';const cabe=hoja.offsetWidth*.66;if(titulo.offsetWidth>cabe||titulo.scrollWidth>cabe){titulo.style.width='max-content';const w=titulo.offsetWidth;titulo.style.width='';titulo.style.scale=min(1,cabe/w).toFixed(3)}
   E=min(2.4,max(1.5,hoja.offsetWidth*(min(2,devicePixelRatio||1))/W))||2;lienzo.width=round(W*E);lienzo.height=round(H*E);tamanos();colocar()
   K.audio.fx('musica-'+plan.id,{dura:4.6});plan.fiesta?plan.fiesta(M,e,r):M.gesto('yo',plan.gesto||'viva')
   const b=K.gente[plan.de];if(b&&M.dist(b.p)<12&&b.orden){b.orden.mira=K.p;M.gesto(plan.de,plan.alegria||'aplaude',3)}
