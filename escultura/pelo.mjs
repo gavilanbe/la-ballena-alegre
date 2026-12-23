@@ -137,7 +137,10 @@ zona='melena'
 // Puntas sueltas que se abren y rompen el contorno.
 for(const [a,b,fin,o,w,sale] of [[2.3,2.25,-.37,.036,.0135,.046],[3.6,3.66,-.43,.034,.0140,.038],[4.35,4.38,-.32,.038,.0125,.050],[1.62,1.84,-.35,.034,.0120,.040]])mechon({camino:caida({a,b,fin,o,ola:.022,fase:a*3,fuera:.012,sale}),ancho:w,grueso:.0070,anillos:18,punta:.5,filo:1.3,raiz:.5,peso:pesoAtras,color:.78,raya:.5,capa:3})
 // Casquete: el pelo pegado a la cabeza que cierra todo por debajo, hasta la nuca.
-const pielEn=(f,y)=>{let a=.02,b=.34;for(let i=0;i<22;i++){const m=(a+b)/2;if(craneo(sin(f)*m,y,C[2]+cos(f)*m)<0)a=m;else b=m}return (a+b)/2}
+// La melena de Anahí se peinó con la piel medida un palmo más arriba (los mechones de debajo quedan metidos en
+// la cabeza, como deben): no tocar. El resto de peinados la mide en su sitio, y por eso llama antes a pielAjustada().
+let desvio=CABEZA[1];export const pielAjustada=()=>{desvio=0}
+const pielEn=(f,y)=>{let a=.02,b=.34;for(let i=0;i<22;i++){const m=(a+b)/2;if(craneo(sin(f)*m,y+desvio,C[2]+cos(f)*m)<0)a=m;else b=m}return (a+b)/2}
 const casquete=()=>{
  const v={p:[],n:[],d:[],g:[],w:[],i:[]},NF=44,NQ=16,NB=8
  const nuca=(f,r,e)=>[sin(f)*(r+e),0,C[2]+cos(f)*(r+e)]

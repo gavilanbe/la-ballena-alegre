@@ -64,10 +64,12 @@ export function componer(look,reparto=null){
   const g=d.mallas[n],I=g.index.array,P=g.attributes.position.array,z=g.userData.zonas
   const asoma=tapa?a=>TAPADO[tapa](P[a*3],P[a*3+1]-CARA_Y,P[a*3+2]):null
   for(const zona of zonas[n]){
+   // La cortinilla no asoma por debajo del ala.
+   const cortinilla=tapa&&zona==='canas'?a=>P[a*3+2]>-.02&&(abs(P[a*3])<.205||abs(g.attributes.color.array[a*3]-.60)<.006):null
    const fuera=n==='pelo'||['coleta','monyo','coletas'].includes(zona)?asoma:null
    if(!z[zona])throw Error('Zona '+n+'/'+zona)
    const cerca=[],lejos=[],mapa=new Map(),q=a=>{let v=mapa.get(a);if(v===undefined){v=nv++;mapa.set(a,v)}return v}
-   for(const [k,l] of [[zona,cerca],[zona+'~',lejos]]){if(!z[k])continue;const [o,c]=z[k];for(let i=o;i<o+c;i+=3){const a=I[i],b=I[i+1],e=I[i+2];if(fuera&&fuera(a)&&fuera(b)&&fuera(e))continue;l.push(q(a),q(b),q(e))}}
+   for(const [k,l] of [[zona,cerca],[zona+'~',lejos]]){if(!z[k])continue;const [o,c]=z[k];for(let i=o;i<o+c;i+=3){const a=I[i],b=I[i+1],e=I[i+2];if(fuera&&fuera(a)&&fuera(b)&&fuera(e)||cortinilla&&cortinilla(a)&&cortinilla(b)&&cortinilla(e))continue;l.push(q(a),q(b),q(e))}}
    partes.push({n,zona,g,mapa,cerca,lejos})
   }
  }

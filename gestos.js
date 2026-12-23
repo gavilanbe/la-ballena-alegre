@@ -10,7 +10,7 @@ const V=()=>new T.Vector3(),v1=V(),v2=V(),v3=V(),v4=V(),q1=new T.Quaternion()
 
 // ── La partitura: se borra en cada cuadro y la rellenan los gestos ──────────
 // `rig` da las medidas de quien actúa y dónde quedaron su cabeza y su cadera.
-const CERO=['tx','ty','tz','hx','hy','hz','baja','lado','fondo','cadera','sube','subeD','subeI','talones','salto','vuelta','trota','contenta','bosteza','ceja','cierra','saca','aprieta','hincha','risa','tararea','jadea','bizca','bicho','flequillo','miraX','miraY','miraW','quietos']
+const CERO=['tx','ty','tz','hx','hy','hz','baja','lado','fondo','cadera','sube','subeD','subeI','talones','salto','vuelta','trota','contenta','bosteza','ceja','arquea','sesga','tuerce','cierra','saca','aprieta','hincha','risa','tararea','jadea','bizca','bicho','flequillo','miraX','miraY','miraW','quietos']
 export function crearPartitura(rig){
  const {limbs,hip,body,neck,head,medidas:m,grueso,caraX,L,goma=0,bulto=0}=rig,vestido=rig.mallas||(()=>[rig.malla])
  const mano=()=>({w:0,P:V(),F:V(),N:V(),polo:V(),agarre:0,abre:0,indice:0,pulgar:0,k:0,estira:0})
@@ -61,6 +61,23 @@ export function crearPartitura(rig){
  c.mira=(x,y,w=1)=>{if(w>c.miraW){c.miraX=x;c.miraY=y;c.miraW=w}}
  c.limpia=limpia;c.piel=piel;c.desviste=()=>pieles.clear()
  return c
+}
+
+// ── Lo que pasa por la cara sin querer: dura un momento y no necesita manos ──
+// arquea y sesga van con signo (hacia qué lado); tuerce baja las comisuras. Quien quiera las suyas, en `micro` de su porte.
+export const MICRO={
+ cejas:{dura:.55,hace(c,w){c.ceja+=1.15*w;c.sube+=.004*w}},
+ media:{dura:1.9,hace(c,w,s){c.sesga+=s*1.0*w;c.contenta+=.45*w}},
+ arquea:{dura:1.5,hace(c,w,s){c.arquea+=s*1.1*w;c.sesga-=s*.35*w;c.hz+=s*.030*w}},
+ aprieta:{dura:.9,hace(c,w){c.aprieta+=.85*w;c.ceja+=.25*w}},
+ infla:{dura:1.2,hace(c,w,s,t){c.hincha+=.62*w;c.aprieta+=.5*w;c.sesga+=.8*w*sin(t*9)}},
+ entorna:{dura:1.3,hace(c,w){c.cierra+=.42*w;c.ceja-=.45*w}},
+ mueca:{dura:1.0,hace(c,w,s){c.tuerce+=.75*w;c.sesga+=s*1.1*w;c.aprieta+=.35*w}},
+ relame:{dura:.8,hace(c,w,s){c.saca+=.42*w;c.sesga+=s*.5*w}},
+ suspiro:{dura:1.9,hace(c,w,s,t){c.sube+=.012*w*(t<.9?1:-.35);c.hincha+=t>.9?.34*w:0;c.cierra+=.35*w;c.hx+=t>.9?.03*w:-.02*w}},
+ sonrie:{dura:2.2,hace(c,w){c.contenta+=1.1*w;c.cierra+=.20*w}},
+ ladea:{dura:2.1,hace(c,w,s){c.hz+=s*.085*w;c.arquea+=s*.5*w;c.contenta+=.2*w}},
+ fruncir:{dura:1.1,hace(c,w,s){c.ceja-=.9*w;c.tuerce+=.35*w;c.arquea+=s*.3*w}}
 }
 
 // ── Manos que descansan ─────────────────────────────────────────────────────
@@ -116,7 +133,7 @@ export const GESTOS={
  visera:{dura:[2.8,4.4],manos:1,ala:0,nino:0,entra:.38,sale:.36,hace(c,t,D,q){
   const s=q.s,w=c.peso;c.cabeza(s,w,[.158,.040,.225],[-.66,.70,.28],[-.10,-.62,-.55],[1,-.25,.35],{agarre:.02,pulgar:.1})
   c[s<0?'subeD':'subeI']+=.030*w;c.tx+=.045*w;c.fondo+=.012*w;c.aprieta+=.3*w;c.cierra+=.28*w
-  c.mira(.72*sin((t-.4)*1.15)*sube(t,.4,.9),-.10,w)}},
+  c.mira((.10*s+.44*sin((t-.4)*1.15))*sube(t,.4,.9),-.10,w)}},
  sudor:{dura:[2.3,2.9],manos:1,anda:1,entra:.34,sale:.30,hace(c,t,D,q){
   const s=q.s,w=c.peso,f=sube(t,.42,.98),sacude=tramo(t,1.20,1.34,D-.45,D-.2)
   c.cabeza(s,w*(1-sacude),[mez(.225,.110,f),mez(.02,.055,f),mez(.175,.262,f)],[-.62,.72,.16],[.12,.25,1],[1,-.35,.35],{agarre:.45})

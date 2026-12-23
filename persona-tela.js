@@ -29,7 +29,7 @@ const piel=tonoPiel.replace('vec3(.905,.155,.090)','(pielC*vec3(1.02,.40,.36)+ve
    vec2 g=vec2(abs(C.x)-.092-.32*(-.078-C.y),0.);f+=1.2*campanada(g.x,.0022)*smoothstep(-.125,-.105,C.y)*smoothstep(-.066,-.080,C.y);diffuseColor.rgb*=1.-.20*edad*min(1.,f);}
   if(barbaP>.5&&C.z>-.03){float a=abs(atan(C.x,C.z+.004)),al=mix(-.170,-.106,smoothstep(.17,.33,a));al=mix(al,-.116,smoothstep(.36,.66,a));al=mix(al,-.014,smoothstep(.74,1.27,a));
    float ba=mix(-.285,-.082,smoothstep(.40,1.36,a)),n=ruido(vec2(C.x*210.+C.z*160.,C.y*90.))*.6+ruido(vec2(C.x*420.-C.z*300.,C.y*160.))*.4,s=smoothstep(.016,-.010,C.y-al+(n-.5)*.022)*smoothstep(-.020,.012,C.y-ba+(n-.5)*.02);
-   if(barbaP>1.5)s*=smoothstep(.46,.34,a);s=max(s,(barbaP<1.5?.8:0.)*smoothstep(.052,.040,abs(C.x))*smoothstep(-.078,-.084,C.y)*smoothstep(-.104,-.096,C.y));
+   s*=1.-smoothstep(.250,.262,abs(C.x));if(barbaP>1.5)s*=smoothstep(.46,.34,a);s=max(s,(barbaP<1.5?.8:0.)*smoothstep(.052,.040,abs(C.x))*smoothstep(-.078,-.084,C.y)*smoothstep(-.104,-.096,C.y));
    diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*.55,peloC*.42,.72),s*(.55+.40*n));}
  }
 `)
@@ -109,7 +109,7 @@ const pintar=`
 const nuca=`
  {vec3 c=vec3(vLocal.x,vLocal.y-${CARA_Y.toFixed(3)},vLocal.z+.022);float a=abs(atan(c.x,c.z));
  if(rapado>.5&&(c.y<.20||rapado>3.5)&&c.y>-.30&&(rapado<2.5||rapado>3.5||a>1.06)){float l=mix(.137,.150,smoothstep(.10,.62,a));l=mix(l,-.026,smoothstep(1.04,1.20,a));l=mix(l,.024,smoothstep(1.33,1.42,a));l=mix(l,-.055,smoothstep(1.66,1.84,a));l=mix(l,-.190,smoothstep(1.82,2.75,a));
-  float h=ruido(vec2(a*74.,c.y*13.))*.62+ruido(vec2(a*190.,c.y*22.))*.38,d=c.y-l,s=smoothstep(-.021,.012,d+(h-.5)*.024);if(rapado>2.5&&rapado<3.5)s*=smoothstep(.150,.085,c.y);if(rapado>3.5){float g=atan(c.x,c.z),e=acos(clamp(c.y/length(c),-1.,1.)),m=ruido(vec2(g*sin(e)*62.,e*62.))*.55+ruido(vec2(g*sin(e)*130.+9.,e*130.))*.45;s*=mix(.97,.80+.20*m,1.-smoothstep(.0012,.0045,length(fwidth(vLocal))));}
+  float h=ruido(vec2(a*74.,c.y*13.))*.62+ruido(vec2(a*190.,c.y*22.))*.38,d=c.y-l,s=smoothstep(-.021,.012,d+(h-.5)*.024);if(rapado>2.5&&rapado<3.5)s*=smoothstep(.150,.085,c.y)*smoothstep(1.06,1.42,a);if(rapado>3.5){float g=atan(c.x,c.z),e=acos(clamp(c.y/length(c),-1.,1.)),m=ruido(vec2(g*sin(e)*62.,e*62.))*.55+ruido(vec2(g*sin(e)*130.+9.,e*130.))*.45;s*=mix(.97,.80+.20*m,1.-smoothstep(.0012,.0045,length(fwidth(vLocal))));}
   diffuseColor.rgb=mix(diffuseColor.rgb,peloC*mix(.30,.60,smoothstep(.05,.35,dot(peloC,vec3(.3,.5,.2)))),s*s*mix(.45+.45*h,.97,smoothstep(.0,.030,d)));}
  }
 `

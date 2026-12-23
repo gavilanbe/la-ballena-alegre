@@ -1,8 +1,9 @@
 // El sombrero de paja trenzada, con su cinta, el lazo y la margarita. En ejes de la cabeza.
-import {sin,cos,min,max,abs,sqrt,hypot,atan2,PI,lim,mez,paso,camp,smin,smax,une,bola,huevo,caja,hueso,tubo,torneado,mueve,gira} from './sdf.mjs'
+import {sin,cos,min,max,abs,sqrt,hypot,atan2,PI,lim,mez,paso,camp,smin,smax,une,bola,huevo,caja,hueso,tubo,torneado,mueve,gira,matriz,aplica} from './sdf.mjs'
 import {INDICE as B} from './huesos.mjs'
 import {CABEZA} from './cuerpo.mjs'
 import {ROJO,ORO} from './ropa.mjs'
+import {lamina} from './laminas.mjs'
 // Se modela derecho, con el ala en y=0, y se cala un poco hacia atrás.
 const en=f=>gira(f,[-.105,0,.030],[0,CABEZA[1]+.196,-.022])
 const lado=torneado([[-.040,.307,.304,0,0],[.020,.302,.298,0,0],[.075,.294,.290,0,-.001],[.125,.283,.278,0,-.002],[.170,.270,.265,0,-.003],[.260,.240,.236,0,-.003]],{tapa:.006}),copa=(x,y,z)=>smax(lado(x,y,z),y-.2060,.085)
@@ -19,7 +20,11 @@ const paja=(x,y,z)=>{
  return smax(d,-max(macizo(x,y,z)+.0120,y-.30),.004)
 }
 const ribeteAla=(()=>{const p=[];for(let i=0;i<30;i++){const a=i*PI/15,r=canto(a)-.002,v=1;p.push([r*sin(a),-.0050-.0260*v*(.55+.45*cos(2*a))+.0120*v*(1-cos(2*a))*.5+.0060*v*sin(5*a+.8)+.0070*v*sin(a-.6),r*cos(a)])}return tubo(p,.0078,{n:120,cerrado:true})})()
-const cinta=(x,y,z)=>smax(abs(macizo(x,y,z)-.0040)-.0030,abs(y-.0410)-.0290-.0016*sin(3*atan2(x,z)),.003)
+// La cinta es una lámina, no un volumen: así el borde sale limpio.
+const cinta=()=>{
+ const m=lamina((u,v)=>{const g=u*2*PI,y=.0410+.0290*(2*v-1)+.0016*sin(3*g);let r=.31;for(let k=0;k<18;k++)r-=macizo(sin(g)*r,y,cos(g)*r)-.0040;return [sin(g)*r,y,cos(g)*r]},{nu:96,nv:8,g:.0062,aro:true,hacia:p=>[p[0],0,p[2]]}),G=matriz(-.105,0,.030)
+ for(let i=0;i<m.p.length;i+=3){const p=aplica(G,m.p.slice(i,i+3),[0,CABEZA[1]+.196,-.022]),n=aplica(G,m.n.slice(i,i+3),[0,0,0]);for(let e=0;e<3;e++){m.p[i+e]=p[e];m.n[i+e]=n[e]}}
+ return {p:m.p,n:m.n,i:m.i}}
 // Lazo: dos bucles huecos, el nudo y dos colas que caen sobre el ala.
 const A0=-2.62,LZ=[.306*sin(A0),.0440,.303*cos(A0)]
 const enLazo=f=>gira(f,[0,A0,0],[LZ[0],LZ[1],LZ[2]])
@@ -38,10 +43,11 @@ const hojas=une(.001,hoja(2.05,.062),hoja(-.72,.056))
 const g='sombrero',CJ=[-.46,CABEZA[1]+.08,-.50,.46,CABEZA[1]+.50,.46],peso=()=>[[B.gorro,1]]
 const p=(n,f,tipo,color,o={})=>({n,g,zona:'sombrero',viste:'gorro',tipo,color,f:en(f),caja:CJ,h:.0040,error:.0005,pesos:peso,...o,bajo:(o.bajo||[]).map(en)})
 const cerca=(c,r)=>{const m=[0,1,2].map(i=>c[i]);return [m[0]-r,CABEZA[1]+.196+m[1]-r,m[2]-.022-r,m[0]+r,CABEZA[1]+.196+m[1]+r,m[2]-.022+r]}
+export {macizo}
 export const piezas=[
  p('paja',paja,11,0xf0bd62,{h:.0062,error:.0009,costo:9}),
  p('ribeteAla',ribeteAla,11,0xdb9a40,{h:.0060,error:.0015,costo:6}),
- p('cinta',cinta,12,ROJO,{h:.0056,error:.0012,dato:en((x,y,z)=>[.0290-abs(y-.0410),1,0]),pd:.02,bajo:[(x,y,z)=>macizo(x,y,z)-.0002],margen:.0012,costo:5}),
+ {...p('cinta',macizo,12,ROJO,{error:0,dato:en((x,y,z)=>[.0290-abs(y-.0410),1,0]),pd:.02}),f:undefined,hecha:cinta},
  p('lazada',enLazo(lazada),0,ROJO,{caja:cerca(LZ,.16),h:.0044,costo:3}),
  p('nudo',enLazo(nudo),0,0xd93a26,{caja:cerca(LZ,.05),h:.0034}),
  ...[[-1,.052],[1,.040]].map(([s,l],i)=>p('cola'+i,enLazo(plana(null,s,l)),0,i?ROJO:0xe8432e,{caja:cerca([LZ[0]*1.15,LZ[1]-.03,LZ[2]*1.15],.10),h:.0030,costo:4})),

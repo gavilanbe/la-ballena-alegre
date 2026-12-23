@@ -121,6 +121,7 @@ const seguimiento=crearSeguimiento()
 let pieBici=1,buscarPie=true,salidaParque=null
 let ultimoArrastre=-10,bajada=-10,subida=-10,recentrar=-10,rumboCentro=0,rumboAntes=0
 const motion={pulsoCorporal:true},pulsoCorporal=crearPulso()
+let sucesoAntes=''
 const gestos=['sonrisa','saludo','guino','risa','calma','curiosa','atenta','asombro','orgullo','nostalgia']
 const puntoAtencion=new V()
 let miradaVecino=null,desdeMirada=0
@@ -3598,6 +3599,8 @@ function tick(delta,skip=false){
  mercado.actualizar(dt,p,started&&!mode&&!carrera&&!montada&&ground,active,motion)
  if(dt>0)motion.arrastre=pierna.avanzar(dt,arrastrando(),p,bearing,motion.speed,rozar)
  motion.step=player.update(t,dt,motion)
+ // Lo que hace con el cuerpo también se oye: la palmada al mosquito y la piedrecita que rueda.
+ if(motion.suceso!==sucesoAntes){sucesoAntes=motion.suceso;if(motion.suceso)audio.fx(motion.suceso==='palmada'?'palmas':'grava')}
  if(motion.step&&!montada&&!swim)pinaza.pisar(motion.step.x,motion.step.z)
  if(active?.type==='cabana')active.tComida=active.t%1.22
  cabanas.avanzar(dt,t,p)

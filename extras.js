@@ -248,7 +248,7 @@ export function crearExtra(i=0,cocina=false){
     if(cuerpo.cerca&&cuerpo.gesto&&(voz||saluda||turnoCara%3===0||!listo)){
       const real=hy+c.hy
       Object.assign(cara,{t:t+semilla,reloj:tiempo,voz,saludo:saluda*.62,nado:agua*.5,quieta:1-agua,bosteza:c.bosteza,orienta:lim((gy-real)/.40),cabeceo:.35*gp,adelanto:gp-hp,mirando:atento>.2||mw>.3||abs(gy)>.05,
-        ceja:c.ceja+(voz?.reaccion||0)*.6,reconoce:saluda>.3||state.contento>.3,comparte:lim(c.contenta*.62+.3*(voz?.escucha||0)+(state.contento||0),0,1.3),correr:.5*corre+.35*fatiga*(1-corre),rie:c.risa,cierra:c.cierra,tararea:c.tararea*(.55+.45*sin(t*3.1)),aprieta:c.aprieta,hincha:c.hincha,saca:c.saca,parpadea:paloma})
+        ceja:c.ceja+(voz?.reaccion||0)*.6,arquea:c.arquea,sesga:c.sesga,tuerce:c.tuerce,reconoce:saluda>.3||state.contento>.3,comparte:lim(c.contenta*.62+.3*(voz?.escucha||0)+(state.contento||0),0,1.3),correr:.5*corre+.35*fatiga*(1-corre),rie:c.risa,cierra:c.cierra,tararea:c.tararea*(.55+.45*sin(t*3.1)),aprieta:c.aprieta,hincha:c.hincha,saca:c.saca,parpadea:paloma})
       cuerpo.gesto.update(min(.1,debeCara),cara);debeCara=0;paloma=0
     }
     mesh.rotation.y=c.vuelta

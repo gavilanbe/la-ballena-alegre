@@ -9,9 +9,11 @@ import * as ropa from './ropa.mjs'
 import * as blusa from './blusa.mjs'
 import * as bano from './bano.mjs'
 import * as sombrero from './sombrero.mjs'
+import {cruz3,pe,lamina} from './laminas.mjs'
 import * as P from './pelo.mjs'
 const {N,enBrazo,enPierna,pesoPierna,brazoLocal,piernaLocal,CABEZA,zCara,rostro}=cuerpo
 const {talle,macizo,arrugas,largoManga,pesoTorso,baja,cinturilla,arrugaPantalon,pesoPantalon,enPie,cajaPie,pesoPie,planta,lomo}=ropa
+P.pielAjustada()
 const {azar,domo,caida,mechon,pielEn,estira,enZona,todo,pesoAtras,pesoFleco,pesoMecha,fijo,bota,uni,sobre,arco,EJE,NACE,MONO,rueda,desdeMono,C}=P
 const Hy=CABEZA[1],w2=[-1,1]
 const por=m=>Object.fromEntries(m.piezas.map(p=>[p.n,p])),R=por(ropa),BL=por(blusa),BA=por(bano),SO=por(sombrero),CU=por(cuerpo)
@@ -21,25 +23,6 @@ const pon=(zona,g,p,o={})=>piezas.push({...p,...o,g,zona,viste:o.viste||zona})
 // ── Láminas ─────────────────────────────────────────────────────────────────
 // Telas, cintas y viseras descritas por su superficie media f(u,v), con su grosor
 // y el canto redondo. Lo fino sale limpio, cosa que un volumen no consigue.
-const cruz3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],pe=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
-const lamina=(f,{nu=24,nv=8,g=.006,aro=false,hacia=p=>[p[0],.3,p[2]]}={})=>{
- const F=[],U=[],V=[],N=[],n1=aro?nu:nu+1
- for(let i=0;i<n1;i++){F.push([]);for(let j=0;j<=nv;j++)F[i].push(f(i/nu,j/nv))}
- const re=(a,b)=>a.map((v,e)=>v-b[e])
- for(let i=0;i<n1;i++){U.push([]);V.push([]);N.push([]);for(let j=0;j<=nv;j++){
-  const u=re(F[aro?(i+1)%nu:min(nu,i+1)][j],F[aro?(i+nu-1)%nu:max(0,i-1)][j]),v=re(F[i][min(nv,j+1)],F[i][max(0,j-1)]),n=cruz3(v,u);U[i].push(uni(u));V[i].push(uni(v));N[i].push(hypot(...n)>1e-9?uni(n):null)}}
- for(let i=0;i<n1;i++)for(let j=0;j<=nv;j++)if(!N[i][j]){let q=null;for(let d=1;d<=nu&&!q;d++)q=N[i+d]?.[j]||N[i-d]?.[j]||N[i][j+d]||N[i][j-d];N[i][j]=q}
- {const i=n1>>1,j=nv>>1;if(pe(N[i][j],hacia(F[i][j]))<0)for(const l of N)for(let e=0;e<l.length;e++)l[e]=l[e].map(v=>-v)}
- const m={p:[],n:[],i:[],d:[]},filas=[],fila=(i,k,ex)=>{const l=[],mete=(p,v)=>{l.push(m.p.length/3);m.p.push(...p.map((x,e)=>x+ex*U[i][v<0?0:v>nv?nv:v][e]));m.d.push(lim(v/nv),i/nu,0)}
-  for(let j=0;j<=nv;j++)mete(F[i][j].map((x,e)=>x+N[i][j][e]*k*g/2),j);mete(F[i][nv].map((x,e)=>x+V[i][nv][e]*k*g/2),nv)
-  for(let j=nv;j>=0;j--)mete(F[i][j].map((x,e)=>x-N[i][j][e]*k*g/2),j);mete(F[i][0].map((x,e)=>x-V[i][0][e]*k*g/2),0);filas.push(l)}
- if(!aro)fila(0,.04,-g/2);for(let i=0;i<n1;i++)fila(i,1,0);if(!aro)fila(nu,.04,g/2)
- const Q=i=>m.p.slice(i*3,i*3+3),M=2*nv+4,tri=(a,b,c)=>m.i.push(a,b,c)
- for(let i=0;i<filas.length-(aro?0:1);i++){const A=filas[i],Z=filas[(i+1)%filas.length];for(let j=0;j<M;j++){const k=(j+1)%M;tri(A[j],Z[j],A[k]);tri(A[k],Z[j],Z[k])}}
- {const i=(filas.length>>1)-1,j=nv>>1,A=filas[i],Z=filas[i+1],n=cruz3(re(Q(Z[j]),Q(A[j])),re(Q(A[j+1]),Q(A[j])));if(pe(n,N[min(n1-1,max(0,aro?i:i-1))][j])<0)for(let t=0;t<m.i.length;t+=3)[m.i[t+1],m.i[t+2]]=[m.i[t+2],m.i[t+1]]}
- const S=new Float64Array(m.p.length);for(let t=0;t<m.i.length;t+=3){const [a,b,c]=[m.i[t],m.i[t+1],m.i[t+2]],n=cruz3(re(Q(b),Q(a)),re(Q(c),Q(a)));for(const v of [a,b,c])for(let e=0;e<3;e++)S[v*3+e]+=n[e]}
- for(let v=0;v<S.length;v+=3)m.n.push(...uni([S[v],S[v+1],S[v+2]]));return m
-}
 // Posar un punto sobre una superficie, y caminar por ella: así caen cuellos y solapas.
 const posa=(S,p,o=0)=>{let q=p.slice();for(let k=0;k<14;k++){const d=S(...q)-o;if(abs(d)<1e-5)break;const g=gradiente(S,...q);q=q.map((v,i)=>v-g[i]*d/max(.5,g[3]))}return q}
 const camina=(S,p,dir,largo,n,o)=>{let q=posa(S,p,o),d=dir;const l=[q],h=largo/n/3;for(let k=1;k<=n*3;k++){const g=gradiente(S,...q),a=pe(d,g);d=uni(d.map((v,i)=>v-g[i]*a));q=posa(S,q.map((v,i)=>v+d[i]*h),o);if(k%3===0)l.push(q)}return l}
@@ -65,7 +48,8 @@ const cubre=({alto=.009,arriba=()=>0}={})=>{
  const v={p:[],n:[],d:[],g:[],w:[],i:[]},A=[...FILOS.slice(1).reverse().map(a=>-a),...FILOS],NF=A.length-1,NQ=24
  for(let k=0;k<=NQ;k++)for(let j=0;j<=NF;j++){
   // Entra en la piel con decisión, un poco más abajo de la línea: así el corte es limpio.
-  const f=A[j],t=1-(1-k/NQ)**1.25,s0=arriba(f),s1=max(s0,LS(f)+.034),s=mez(s0,s1,t),o=(alto*(1-paso(.70,.965,t))-.0085*paso(.94,1,t))*(s0?paso(0,.18,t):1),p=cuero(f,s,o),b=cuero(f,s+.03,o),T=uni(b.map((x,i)=>x-p[i]))
+  // Donde no hay nada que cubrir se hunde: si no, quedaría una pestaña de canto en la frente.
+  const f=A[j],t=1-(1-k/NQ)**1.25,s0=arriba(f),s1=max(s0,LS(f)+.034),s=mez(s0,s1,t),o=(alto*(1-paso(.70,.965,t))-.0085*paso(.94,1,t))*(s0?paso(0,.18,t):1)-.022*(1-paso(.0,.05,s1-s0)),p=cuero(f,s,o),b=cuero(f,s+.03,o),T=uni(b.map((x,i)=>x-p[i]))
   const n=s<1.5?uni([(p[0]-C[0])/P.R[0]**2,(p[1]-C[1])/P.R[1]**2,(p[2]-C[2])/P.R[2]**2]):uni([sin(f),-.25,cos(f)])
   v.p.push(...p);v.n.push(...n);v.d.push(3,s*.13,0);v.g.push(...T);v.w.push(fijo())
  }
@@ -239,6 +223,8 @@ const barbada=(solo=0)=>(x,Yy,z)=>{const y=Yy-Hy;if(z<-.03)return .2
  const a=abs(atan2(x,z+.004)),al=barbaAlta(a)-.004,ba=barbaBaja(a)+.012,v=lim((al-y)/.06)
  let d=smin(rostro(x,y,z)-.0030-.0085*v,bola(0,-.206,.142,solo?.044:.054)(x,y,z),.045)
  d=smax(d,(y-al)*.8,.010);d=smax(d,(ba-y)*.7,.014);if(solo)d=smax(d,(a-.40-.1*paso(-.16,-.2,y))*.22,.010)
+ // Hacia la oreja se afina y se mete en la piel: sin pelo encima no puede acabar en un corte
+ d=smax(d,(a-1.19+.9*max(0,y+.070))*.20,.016)
  // Libre la boca, también cuando la quijada baja
  d=smax(d,-(hypot(x/.066,(y+.128)/.040)-1)*.040,.008);return smax(d,-(rostro(x,y,z)+.010),.004)}
 const pesoBarba=()=>fijo(),hebraBarba=(x,Yy,z)=>{const a=atan2(x,z+.004),k=uni([-.35*sin(a),-1,.10*cos(a)]);return [...k,.42]}
@@ -270,7 +256,7 @@ const basto=(p,o={})=>({...p,error:.0010,h:p.h*1.12,lejos:.005,...o})
 const bajoPelo=(X,Yy,Z)=>Yy-Hy>nace(abs(atan2(X,Z+.022)))+.030
 pon('cuerpo','piel',basto(CU.cabeza,{error:.0006,viste:'siempre',cerrado:true,tira:bajoPelo}));for(const s of w2)pon('cuerpo','piel',basto(CU['brazo'+s],{error:.0007,viste:'siempre',tira:(x,y)=>largoManga(x,y)<.076}))
 // La coronilla, para quien va sin pelo
-pon('calva','piel',basto(CU.cabeza,{n:'calva',error:.0006,cerrado:true,tira:(x,y,z)=>!bajoPelo(x,y,z),viste:'siempre'}))
+pon('calva','piel',basto(CU.cabeza,{n:'calva',error:.0006,cerrado:true,tira:(x,y,z)=>!bajoPelo(x,y+.014,z),viste:'siempre'})) // se solapan: si no, se ve la junta
 for(const s of w2){pon('piernas','piel',basto(BA['pata'+s],{error:.0007,viste:'siempre',cerrado:true,tira:(x,y)=>y>.424}));pon('ingle','piel',basto(BA['pata'+s],{n:'ingle'+s,error:.0009,viste:'siempre',cerrado:true,tira:(x,y)=>y<.416||y>.470,pesos:(x,y,z)=>mezcla(BA['pata'+s].pesos(x,y,z),pesoEntero(x,y,z),paso(.424,.452,y))}));pon('piernas','piel',basto(BA['unas'+s],{lejos:.02}));pon('canillas','piel',basto(CU['pierna'+s],{viste:'siempre'}))}
 // Tronco al aire, para tirantes, vestidos y bañadores
 const enEje=l=>[HOMBRO[0]+sin(.66)*l,HOMBRO[1]-cos(.66)*l,0],deltoide=hueso([.128,.846,-.004],enEje(.034),.0400,.0462),biceps=hueso(enEje(.030),enEje(.115),.0462,.0435)
@@ -429,7 +415,9 @@ gorro('pescador','pescador',enPesca(pesca),{tipo:27,caja:[-.42,Hy-.08,-.45,.42,H
 gorro('pescador','cintaP',x0=>1,{f:null,caja:null,color:8,tipo:0,error:.0006,hecha:()=>{const m=matriz(-.150,0,.02);return lamina((u,v)=>{const g=u*2*PI,y=mez(.018,.052,v);let r=.29;for(let k=0;k<14;k++)r-=copaP(sin(g)*r,y,cos(g)*r)-.0028;const p=aplica(m,[sin(g)*r,y,cos(g)*r],[0,.080+Hy,-.022]);return p},{nu:72,nv:4,g:.0070,aro:true,hacia:p=>[p[0],0,p[2]+.022]})}})
 // El de paja va más calado que el de Anahí
 const calado=f=>mueve(f,0,-.056,0),bajada=c=>[c[0],c[1]-.056,c[2],c[3],c[4]-.056,c[5]]
-for(const n of ['paja','ribeteAla','cinta','lazada','nudo'])pon('paja','ropa',basto(SO[n],{color:n==='paja'?7:n==='ribeteAla'?7:8,tipo:n==='paja'||n==='ribeteAla'?11:0,error:n==='paja'?.0013:.0006,h:n==='paja'?SO[n].h*1.15:SO[n].h*.86,lejos:.007,f:calado(SO[n].f),caja:bajada(SO[n].caja),bajo:(SO[n].bajo||[]).map(calado),dato:SO[n].dato?(x,y,z)=>SO[n].dato(x,y+.056,z):undefined}))
+// La cinta, en lámina: siguiendo la copa sale lisa y sin mellas
+pon('paja','ropa',{n:'cintaPaja',color:8,tipo:0,error:.0006,lejos:.007,pesos:SO.cinta.pesos,hecha:()=>{const m=matriz(-.105,0,.030);return lamina((u,v)=>{const g=u*2*PI,y=mez(.0120,.0705,v)+.0016*sin(3*g);let r=.31;for(let k=0;k<18;k++)r-=sombrero.macizo(sin(g)*r,y,cos(g)*r)-.0052;return aplica(m,[sin(g)*r,y,cos(g)*r],[0,Hy+.196-.056,-.022])},{nu:80,nv:4,g:.0068,aro:true,hacia:p=>[p[0],0,p[2]+.022]})}})
+for(const n of ['paja','ribeteAla','lazada','nudo'])pon('paja','ropa',basto(SO[n],{color:n==='paja'?7:n==='ribeteAla'?7:8,tipo:n==='paja'||n==='ribeteAla'?11:0,error:n==='paja'?.0013:.0006,h:n==='paja'?SO[n].h*1.15:SO[n].h*.86,lejos:.007,f:calado(SO[n].f),caja:bajada(SO[n].caja),bajo:(SO[n].bajo||[]).map(calado),dato:SO[n].dato?(x,y,z)=>SO[n].dato(x,y+.056,z):undefined}))
 // Flor en el pelo
 gorro('flor','petalosF',gira(sombrero.margarita(7,.0440,.0110),[-.10,.98,0],[.279,.104,.098]),{tipo:6,color:7,h:.0034,caja:[.20,Hy+.03,.01,.36,Hy+.18,.19]})
 gorro('flor','botonF',gira(huevo(0,0,.010,.015,.015,.010),[-.10,.98,0],[.279,.104,.098]),{tipo:0,color:8,h:.0032,caja:[.25,Hy+.06,.06,.33,Hy+.15,.14]})

@@ -1,6 +1,6 @@
 // Quién hace qué y cuándo: elige los gestos de cada persona, los suelta si echa a andar,
 // reparte las posturas de manos de una conversación y decide a dónde mira.
-import {GESTOS,SALUDOS,HABLAS,CHARLAS,suave,tramo} from './gestos.js'
+import {GESTOS,MICRO,SALUDOS,HABLAS,CHARLAS,suave,tramo} from './gestos.js'
 import {Muelle,soplo} from './miembros.js'
 const {min,max,exp,abs,sin,PI}=Math,lim=(v,a=0,b=1)=>max(a,min(b,v))
 export function crearDirector(p,yo){
@@ -14,6 +14,9 @@ export function crearDirector(p,yo){
  const golpe=new Muelle(0,17,.5)
  // Mirada propia
  let vx=0,vy=0,cambia=entre(.4,2)
+ // La cara tiene vida propia: un gesto pequeño de vez en cuando, encima de lo que esté haciendo
+ let mini=null,miniT=0,miniS=1,miniEspera=entre(.6,3),animo=0
+ const TODAS=Object.keys(MICRO)
  const d={saludo:0,habla:0,nombre:'',wave:0},cola={n:'',t:0,k:0,s:0}
  const vale=n=>{
   const g=GESTOS[n];if(!g)return false
@@ -97,11 +100,15 @@ export function crearDirector(p,yo){
    c.sube+=.012*(voz.respirar||0)+(n==='asombro'?.014*f:0);c.fondo+=.012*oye;c.baja+=.006*g*habla;c.ceja+=.5*(voz.reaccion||0)+.35*g*habla
    if(n==='nostalgia'&&hablando)c.mira(.34*s,-.20,.55*f);else if(hablando&&(voz.pausa||0)>.3)c.mira(-.28*s,.12,.5*voz.pausa)
   }else if(e.accion==='talk'){c.hx+=.05*g;c.hz+=.05*sin(e.t*1.3+q.k)*habla}
+  // ── El humor de cada cual y lo que se le escapa por la cara ──
+  animo+=((voz||saluda||e.ocupado?0:1)-animo)*(1-exp(-dt*5));if(p.animo)for(const n in p.animo)c[n]+=p.animo[n]*animo
+  if(mini){miniT+=dt;const D=mini.dura,a=min(.22,D*.3),w=suave(miniT/a)*(1-suave((miniT-(D-a*1.5))/(a*1.5)))*animo;mini.hace(c,w,miniS,miniT);if(miniT>=D){mini=null;miniEspera=entre(1.3,5)/p.energia}}
+  else if((miniEspera-=dt)<0){if(animo>.9){const l=p.micro||TODAS;mini=MICRO[l[azar()*l.length|0]];miniT=0;miniS=azar()<.5?-1:1}else miniEspera=.5}
   // ── Mirada propia: saltos y pausas, no un barrido ──
   if((cambia-=dt)<=0){cambia=entre(1.1,3.6);const lejos=azar();vx=lejos<.3?0:(azar()-.5)*(lejos>.8?1.5:.8);vy=lejos>.9?-.30:entre(-.10,.20)}
   d.vx=vx;d.vy=vy;d.g=g
   return d
  }
  return {avanza,get actual(){return actual},get reloj(){return t},forzar(n,dur){for(const s of [-1,1])if(!libres.includes(s))libres.push(s);empieza(n);if(dur)D=dur},viste(o){Object.assign(yo,o);q.ala=yo.ala},
-  reset(semilla=true){ficha=null;actual=null;t=0;corte=1;quieta=habla=cola.k=0;ultimos=[];callaba=true;if(semilla){s0=(yo.i*7919+104729)>>>0;azar();azar();espera=entre(...p.pausa||[.8,3.2])}},suelta(){ficha=null;actual=null},porta(n){if(n===p)return;p=n;ultimos=[];baraja=[];espera=entre(...p.pausa||[.8,3.2])},azar,estado:d}
+  reset(semilla=true){ficha=null;actual=null;t=0;corte=1;quieta=habla=cola.k=0;ultimos=[];callaba=true;mini=null;miniT=0;if(semilla){s0=(yo.i*7919+104729)>>>0;azar();azar();espera=entre(...p.pausa||[.8,3.2]);miniEspera=entre(.6,3);cambia=entre(.4,2);animo=vx=vy=reloj=turno=0;baraja=[];golpe.pon(0)}},suelta(){ficha=null;actual=null},porta(n){if(n===p)return;p=n;ultimos=[];baraja=[];espera=entre(...p.pausa||[.8,3.2])},azar,estado:d}
 }

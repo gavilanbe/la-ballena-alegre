@@ -187,7 +187,7 @@ export function crearExpresion(cabeza,rostro=null){
   const pasmo=n?z*n.susto:0,solemne=n?z*n.saluda*(1-n.rie):0
   const gozo=limitar((n?z*(1-solemne)*max(.90*n.ta,.62*n.asoma,.70*n.cuelga,.30*n.dobla,.98*n.rie):0)+.78*(trago?max(trago.alivio,.62*trago.oye)*sed:0)+(lav?k*(1-lav.sopla)*max(.62*lav.ojeada,.92*lav.sigue,.98*lav.mira,.16*lav.frota):0)+aGusto+.45*baile+.24*bote+.93*saluda+.62*goza+.22*jadea+.88*muelle+.91*tobogan+.51*vuelo+.54*tiro+.39*ducha+
       .49*(estado.comparte||0)+(rostro?(.24*quieta+.30*(estado.contenta||0))*(1-conversacion):0)+.326*amistad+.163*curiosidad+.5*orgullo+.096*nostalgia+.261*(voz?.final||0)+
-      .95*rie+(risita?1:guino?.81:pose==='sonrisa'?(rostro?.87:.56):0))
+      -.95*(estado.tuerce||0)*(1-conversacion)+.95*rie+(risita?1:guino?.81:pose==='sonrisa'?(rostro?.87:.56):0))
   const beber=trago?trago.boca*sed:accion==='drink'?pulso(reloj,.56,.783,1.44,1.714)*bebe:0
   const helado=accion==='ice'?(pulso(reloj,.47,.692,.851,1.005)+pulso(reloj,1.246,1.44,1.61,1.81))*bebe:0
   const bocado=pulso(reloj,.84,1.099,1.272,1.412)*come
@@ -207,9 +207,9 @@ export function crearExpresion(cabeza,rostro=null){
   apertura=voz?abrir:interp(apertura,abrir,23)
   redonda=interp(redonda,circular,voz?42:22)
   risa=interp(risa,gozo*(habla?.26:1),18)
-  const sonrisaBase=(rostro?.0138:.0066)-.0105*solemne+.0136*gozo-.008*esfuerzo-.007*atencion-.004*nostalgia
+  const sonrisaBase=(rostro?.0138:.0066)-.0105*solemne+.0136*gozo-.008*esfuerzo-.007*atencion-.004*nostalgia-.021*(estado.tuerce||0)
   curva=interp(curva,sonrisaBase*(1-circular)*(habla?.32:pose==='calma'?.57:1),22)
-  sesgo=interp(sesgo,(1-circular)*(.0009+.0011*mirada+.002*saluda+.0026*amistad+.0038*orgullo+(guino?.004:0)),16)
+  sesgo=interp(sesgo,(1-circular)*(.0009+.0011*mirada+.002*saluda+.0026*amistad+.0038*orgullo+(guino?.004:0)+.0095*(estado.sesga||0)),16)
   const mastica=.0038*masticar*sin(reloj*18)
   if(rostro){rostro.sonrisa(apertura,redonda,risa,curva,mastica,sesgo,conversacion,estado.aprieta||0,estado.saca||0);rostro.carne[0]=limitar(apertura*(1-.35*redonda)+.30*masticar*(.5+.5*sin(reloj*18)));rostro.carne[1]=limitar(sopla+.55*beber+.7*masticar+(estado.hincha||0))}
   else dibujarBoca(apertura,redonda,risa,curva,mastica,sesgo)
@@ -237,8 +237,8 @@ export function crearExpresion(cabeza,rostro=null){
    const abre=max(0,min(1.228,1-foco+(.043*sorpresa+.204*asombro+.084*curiosidad)*(1-foco)))
    const eleva=.014*(estado.ceja||0)+.011*curiosidad-.008*atencion+.016*asombro+.003*nostalgia+.010*sorpresa+.004*gozo-.005*esfuerzo+.004*respuesta+.0044*conversacion+.0025*sin(t*2.08)*quieta-.0042*gui
    const pintarOjos=rostro?rostro.ojo:ojos
-   pintarOjos(l,abre,rapidoX-l.s*.0125*bizca,rapidoY-.0065*bizca,gozo,eleva+.006*jadea*(1-bocanada),-.0024+.005*esfuerzo-.004*sorpresa+.0024*gozo+.006*atencion-.008*nostalgia-.002*asombro,
-       .0055*(estado.ceja||0)+.005*orienta+.009*curiosidad-.005*orgullo-.005*gui)
+   pintarOjos(l,abre,rapidoX-l.s*.0125*bizca,rapidoY-.0065*bizca,gozo,eleva+.006*jadea*(1-bocanada),-.0024+.0105*max(0,-(estado.ceja||0))-.006*(estado.tuerce||0)*max(0,estado.ceja||0)+.005*esfuerzo-.004*sorpresa+.0024*gozo+.006*atencion-.008*nostalgia-.002*asombro,
+       .0055*(estado.ceja||0)+.0125*(estado.arquea||0)+.005*orienta+.009*curiosidad-.005*orgullo-.005*gui)
   }
   if(rostro)rostro.fin();else for(const a of Object.values(geo.attributes))a.needsUpdate=true
   return limitar(.91*risa+orgullo*.24+asombro*.28)

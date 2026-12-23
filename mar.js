@@ -4,6 +4,7 @@ import {local,alpha} from './escenario.js'
 import {geometriaAccesorio} from './bici.js'
 import {vestirPersona,proporciones,LARGO} from './persona.js'
 import {MAR} from './vecinos.js'
+import {MICRO} from './gestos.js'
 const MUSLO=LARGO.muslo*MAR.medidas.pierna,PIERNA=LARGO.pierna*MAR.medidas.pierna,BRAZO=LARGO.brazo*MAR.medidas.brazo,ANTE=LARGO.antebrazo*MAR.medidas.brazo
 
 // Mar, la amiga de la cinta amarilla. El eje +Z del personaje mira al público.
@@ -113,6 +114,18 @@ export function crearMar(scene){
   foto:0,bebe:0,come:0,gira:0,orienta:0,cabeceo:0,pose:'',mirando:true}
  const agarre=[0,0],abierta=[0,0]
  let u=0,v=-1.11,lado=1,yaw=0,inclinacion=0
+ // Mientras espera: cambia el peso de pierna, juguetea con la pandereta y se le escapan gestos por la cara.
+ let semilla=77123,peso=0,pesoV=0,pierna=1,muda=2.4,floreo=-1,floreoTipo=0,faltaFloreo=3.2,mini=null,miniT=0,miniS=1,faltaMini=1.1,suelta=0
+ const azar=()=>((semilla=Math.imul(semilla,1664525)+1013904223>>>0)/4294967296),FACETAS=['cejas','media','arquea','sonrie','infla','ladea','relame'],f0={sube:0,hx:0,hz:0,ceja:0,contenta:0,arquea:0,sesga:0,tuerce:0,cierra:0,aprieta:0,hincha:0,saca:0}
+ function espera(dt,libre){
+  suelta+=((libre?1:0)-suelta)*(1-exp(-dt*(libre?2.4:12)))
+  for(const k in f0)f0[k]=0
+  if((muda-=dt)<0){muda=2.8+3.4*azar();pierna=-pierna}
+  pesoV+=((pierna*suelta-peso)*22-pesoV*8.4)*dt;peso+=pesoV*dt
+  if(floreo>=0){floreo+=dt;if(floreo>1.7||!libre)floreo=-1}else if(libre&&(faltaFloreo-=dt)<0){faltaFloreo=4.5+5*azar();floreo=0;floreoTipo=azar()*3|0}
+  if(mini){miniT+=dt;const w=suave(miniT/.2)*suave((mini.dura-miniT)/.28)*suelta;mini.hace(f0,w,miniS,miniT);if(miniT>=mini.dura){mini=null;faltaMini=1.2+3*azar()}}
+  else if(libre&&(faltaMini-=dt)<0){mini=MICRO[FACETAS[azar()*FACETAS.length|0]];miniT=0;miniS=azar()<.5?-1:1}
+ }
  let aviso=0,ultimo=-Infinity,desplazamiento=0,camina=0,escuchar=0,frontal=1,lateral=0
  function colocar(){
   root.position.set(221.4+u*cos(alpha)-v*sin(alpha),altura,405.44+u*sin(alpha)+v*cos(alpha))
@@ -197,12 +210,15 @@ export function crearMar(scene){
   const tic=t*PI/.307
   const golpeDedo=(.5+.5*cos(tic))**4*pausa*(1-escuchar)*(1-saludar)*(1-camina)
   const andar=camina*pausa
+  espera(dt,!baila&&!amiga&&!(cita&&(cita.voz||cita.quieta||cita.retrato||cita.dialogo!=null))&&saludo<.05&&camina<.2)
+  const flor2=floreo>=0?suave(floreo/.3)*suave((1.7-floreo)/.42)*suelta:0,quietud=suelta*(1-camina)
   const saltoY=salto*.119
-  const X=.017*andar*sin(desplazamiento)+.013*pausa*alerta*(1-escuchar)+.041*ritmo*pasoBaile+.021*coda
-  const Y=.506-.016*ritmo*(1-pulso)-.053*carga+.003*respirar+.012*salto+saltoY-.019*camina-.021*andar*cos(desplazamiento*2)-.012*pecho-.007*golpeDedo
+  const X=.017*andar*sin(desplazamiento)+.013*pausa*alerta*(1-escuchar)+.041*ritmo*pasoBaile+.021*coda+.034*peso*quietud
+  const Y=.506-.016*ritmo*(1-pulso)-.053*carga+.003*respirar+.012*salto+saltoY-.019*camina-.021*andar*cos(desplazamiento*2)-.012*pecho-.007*golpeDedo-.008*abs(peso)*quietud-.010*flor2*sin(floreo*9)**2
   pelvis.position.set(X,Y,0)
   torso.rotation.set(.013*respirar+.031*ritmo*golpe+.134*carga-.066*coda,
     -.143*ritmo*flor+.041*pausa*alerta-.091*saludar,.095*ritmo*pasoBaile+.029*pausa*alerta+.072*coda)
+  torso.rotation.z-=.105*peso*quietud+.03*flor2;torso.rotation.y+=.10*peso*quietud+.14*flor2
   torso.rotation.x+=.109*andar+.109*ver+.054*pecho
   torso.rotation.y+=.083*andar*cos(desplazamiento)-.103*palma
   torso.rotation.z+=.073*pecho-.098*palma+.057*acento
@@ -216,8 +232,9 @@ export function crearMar(scene){
    const vuelo=limitar((fase-.46)/.54,0,1),alzar=sin(PI*vuelo)*camina
    const zancada=.185*camina*(fase<.46?1-2*fase/.46:2*suave(vuelo)-1)
    const bajo=.1225+saltoY+.057*eleva+.087*alzar+.071*salto*max(0,-s)
-   const pieZ=s*(.027*(1-camina)+.046*ritmo*flor)+.061*eleva+zancada*frontal-.095*salto
-   apoyo(f,Y,.019*s-X+.013*eleva*s+.63*zancada*lateral,pieZ,bajo)
+   const libre=quietud*suave((-peso*s-.2)/.6)
+   const pieZ=.055*libre+s*(.027*(1-camina)+.046*ritmo*flor)+.061*eleva+zancada*frontal-.095*salto
+   apoyo(f,Y,.019*s+.018*s*libre-X+.013*eleva*s+.63*zancada*lateral,pieZ,bajo)
    f.pie.rotation.x+=.269*alzar*cos(PI*vuelo)
 
    if(s<0){
@@ -228,6 +245,8 @@ export function crearMar(scene){
       -.536-.057*respirar-.297*ritmo-.9*levanta-.207*ritmo*balance,'YZX')
     codo.rotation.set(-.49-.212*ritmo*latido,-.177,-.168-.199*levanta,'ZXY')
     puño.rotation.set(.177*ritmo*sin(2*compas),0,-.124*levanta)
+    // Un redoble, un giro sobre el dedo o un golpe de cadera: nunca lo mismo dos veces seguidas.
+    hombro.rotation.x-=flor2*[.62,.95,.18][floreoTipo];codo.rotation.x-=flor2*[.55,.70,.25][floreoTipo];hombro.rotation.z-=flor2*[.10,.0,.34][floreoTipo]
    }else{
     const saludo=saludar*(1+.18*sin((amiga?.tiempo??aviso)*11.7))
     hombro.rotation.set(-.096-.264*ritmo-.28*saludar-.446*respuesta,.025,
@@ -247,7 +266,7 @@ export function crearMar(scene){
   aro.quaternion.setFromEuler(mira.set(-.176+.163*ritmo*golpe,-.29+.193*ritmo*sin(2*compas+.87),
     -.143-.587*subida-.246*ritmo*golpe-.821*coda,'YXZ')).premultiply(rev)
   const acentoAro=baila?vibracion(reloj):0
-  aro.rotateZ(-.193*acentoAro)
+  aro.rotateZ(-.193*acentoAro+(flor2?(floreoTipo===0?.34*sin(floreo*34)*flor2:floreoTipo===1?tau*2*suave((floreo-.25)/1.05):.22*sin(floreo*19)*flor2):0))
   discos.position.z=.003*ritmo*sin(4*compas+.33)+.008*acentoAro
   cara.voz=cita?.voz
   if(cara.voz){
@@ -273,6 +292,9 @@ export function crearMar(scene){
    torso.rotation.z-=.09*r
    cara.pose=f.pose;cara.fotoTiempo=f.t;cara.orienta=rel*r*.545;cara.cabeceo=0
   }
+  if(cara.voz||cara.pose)for(const k in f0)f0[k]=0
+  cabeza.rotation.x+=f0.hx-.05*flor2;cabeza.rotation.z+=f0.hz+.075*peso*quietud+.05*flor2;cabeza.rotation.y-=.10*peso*quietud+.20*flor2
+  cara.ceja+=f0.ceja+.3*flor2;cara.contenta=f0.contenta+.5*flor2;for(const k of ['arquea','sesga','tuerce','cierra','aprieta','hincha','saca'])cara[k]=f0[k]
   gesto.update(dt,cara)
   agarre[0]=.95;agarre[1]=.55*golpeDedo;abierta[1]=max(palma,saludar)
   cuerpo.repartir(agarre,abierta,entrada?1:1-exp(-dt*15))

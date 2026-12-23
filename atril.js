@@ -46,7 +46,6 @@ export function crearAtril({limbs,hip,upper,head,root,mallas}){
   if(e.quieto&&e.libre&&!e.voz&&e.accion==='idle'){if(o.fatiga>.50&&parada>.22&&parada<1&&!descanso){pide='resopla';descanso=26}else if(parada>46+sentada*30&&!director.actual){pide='sienta';sentada++;parada=1}}
   if(!e.quieto&&!e.anda)sentada=0
   const d=director.avanza(dt,c,{...e,pide,gana:apetece(e),ladoMira:-1})
-  if(porte.animo&&!e.voz)for(const n in porte.animo)c[n]+=porte.animo[n]
   o.nombre=d.nombre;o.wave=d.wave;o.baja=baja.va(c.baja,dt);o.d=d
   o.alivio=(1-.9*max(c.pies[0].w,c.pies[1].w))*(1-.85*min(1,c.talones+c.salto*12+c.baja*4))
   if(c.bicho>0){
