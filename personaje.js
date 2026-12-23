@@ -1141,8 +1141,9 @@ export function crearPersonaje() {
     }
     borde=state.bordillo?0:damp(borde,bajar,24);
     hip.position.y-=trans.flexion+.024*alzarse+borde;
-    const waterLevel=root.position.z>457?-.051+.039*sin(root.position.x*.81+t*1.993):.187;
-    const depth=max(.515,min(1.05,waterLevel-root.position.y));
+    // En el mar manda la ola (`state.agua`); en la piscina, el nivel.
+    const waterLevel=state.agua??(root.position.z>457?-.051:.187);
+    const depth=max(.515,min(1.45,waterLevel-root.position.y));
     hip.position.y=lerp(hip.position.y,depth-.283+.019*float+.179*strokeMotion+.012*sin(2*swimPhase)+.03*mar.aire+.142*mar.flecha-.085*mar.ovillo-.059*mar.vuelta,water);
     hip.position.y=lerp(hip.position.y,.113,rest);
     hip.position.y-=.036*mar.recuperar

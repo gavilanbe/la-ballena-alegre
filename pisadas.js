@@ -5,7 +5,7 @@ import {esTierraN5} from './n5.js'
 import {firme,dist,forest,poolOutline,vans,cabins,buildings,tents} from './model.js'
 import {floorAt,coast} from './fisica.js'
 import {enArena} from './parques.js'
-import {OLA,altura} from './oleaje.js'
+import {OLA,GRANDE,altura} from './oleaje.js'
 
 const {PI,sin,cos,abs,min,max,sqrt,floor,atan2}=Math, tau=2*PI
 const clip=x=>max(0,min(1,x))
@@ -239,7 +239,7 @@ let sello=null,orillas=null
 // `corro`: para la gente del agua, un juego propio con más ondas y más gotas, y sin huellas.
 export function crearPisadas(scene,{corro=false}={}){
   const material=corro?null:terreno()
-  const uniforms={clockS:{value:0},warmth:{value:0},stamp:{value:sello||(sello=atlas())},pools:{value:orillas||(orillas=vasos())}}
+  const uniforms={clockS:{value:0},olaGrande:GRANDE,warmth:{value:0},stamp:{value:sello||(sello=atlas())},pools:{value:orillas||(orillas=vasos())}}
   const sprites=batch(scene,corro?'Bañistas · gotas':'Rastro · suelas, pinaza y gotas',corro?260:164,false,uniforms)
   const waves=batch(scene,corro?'Bañistas · ondas':'Rastro · ondas y estela',corro?3200:1540,true,uniforms)
   const V=sprites.vertex,W=waves.vertex

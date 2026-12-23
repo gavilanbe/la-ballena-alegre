@@ -4,7 +4,7 @@
 //   node prueba-vivo.cjs --parte=planes:0/3 [--tactil] una
 const {spawn}=require('node:child_process'),fs=require('node:fs')
 const movil=process.argv.includes('--tactil'),pide=process.argv.find(a=>a.startsWith('--parte='))?.slice(8)
-const PARTES=['fichas','planes:0/3','planes:1/3','planes:2/3','ratos:0/3','ratos:1/3','ratos:2/3','tiempo','hamacas','cuaderno','colecciones','ejemplo']
+const PARTES=['fichas','planes:0/3','planes:1/3','planes:2/3','ratos:0/3','ratos:1/3','ratos:2/3','tiempo','hamacas','mar','cuaderno','colecciones','ejemplo']
 if(!pide){
  const cola=[...PARTES];let mal=0
  const sigue=()=>new Promise(fin=>{const q=cola.shift();if(!q)return fin();const h=spawn(process.execPath,[__filename,'--parte='+q,...(movil?['--tactil']:[])],{stdio:['ignore','pipe','pipe']});let o='';h.stdout.on('data',d=>o+=d);h.stderr.on('data',d=>o+=d);h.on('close',c=>{console.log((c?'✗ ':'✓ ')+q+'\n'+o.trimEnd().split('\n').map(l=>'   '+l).join('\n'));if(c)mal++;fin(sigue())})})
@@ -121,6 +121,33 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
   // Mecer a quien está dentro: se le habla y no se cae nadie.
   const m=await ev(()=>{const G=V.gentio;G.G.todos=true;for(const h of H.lista){if(!G.plazas.some(q=>q.hamaca===h&&q.hora==='dia'))continue;test.resetPose(h.x+Math.cos(h.g)*22,h.z-Math.sin(h.g)*22,0,0);anda(90);if(!h.o)continue;test.resetPose(h.x+Math.cos(h.g)*1.25,h.z-Math.sin(h.g)*1.25,h.g-Math.PI/2,0);anda(20);const e=test.proxima();if(e?.label!=='Mecer')return 'sin aviso: '+e?.label;for(let i=0;i<6;i++){e.usa();anda(24)}test.step(1,1/30);return [!!h.o,Math.abs(h.fi)<1.3]}return 'nadie'})
   await foto('mecer');assert.deepEqual(m,[true,true],'al mecer '+m);await ev(()=>{V.gentio.G.todos=false});console.log('Hamacas:',H[0],'· siesta entera de tres maneras, a medias en siete momentos, y mecer a otra persona')
+ }
+
+ if(parte==='mar'){
+  // Llegar al agua como se llega andando: se aparece lejos, se deja que se llene, y se entra.
+  await ev(()=>{window.B=V.banos;window.pulsa=c=>K.activo.motor.tecla({code:c,preventDefault(){}});window.suelta=c=>dispatchEvent(new KeyboardEvent('keyup',{code:c,key:c,bubbles:true}))
+   window.junto=(que,n=0)=>{V.ratos.pide(que==='salpica'?'guerra':'volcar');const q=V.gentio.plazas.filter(q=>q.oficio===que&&(que!=='salpica'||q.jefe))[n];test.resetPose(q.x,q.z-26,0,0);anda(60);if(!q.o)return null;const dx=que==='salpica'?.62:.3;test.resetPose(q.o.p.x+dx,q.o.p.z-1.5,0,0);anda(16);return q.o}
+   window.sueltos=()=>K.scene.children.filter(o=>/^(Sombrero de algas|Cangrejo del sombrero|Colchoneta suelta)$/.test(o.name)).length+(K.player.head.children.some(o=>/algas|Cangrejo/.test(o.name))?10:0)})
+  // Guerra de agua: a quien se le da se queda a medias, y a ti igual.
+  for(const como of ['salta','revuelca']){
+   assert(await ev(()=>(limpio(),window.A=junto('salpica'),!!A)),'nadie se salpica');assert.equal(await ev(()=>test.proxima()?.label),'Guerra de agua')
+   await ev(()=>{test.proxima().usa()});assert(await ev(()=>hasta(120,()=>K.activo?.motor?.s?.fase==='juega'))>=0,'no se entra en el corro')
+   const g=await ev(()=>{const s=K.activo.motor.s;pulsa('KeyA');anda(20);const llena=s.k;suelta('KeyA');anda(12);const da=s.da;s.sig=0;let rec=hasta(200,()=>s.rec>0);return [llena,da>0,rec>=0,!!K.partida]});assert(g[0]>.95&&g[1]&&g[2],'ni da ni recibe '+g);await ev(()=>{anda(3);test.step(1,1/30)});await foto('guerra-'+como)
+   assert(await ev(()=>{const s=K.activo.motor.s;s.da=9;return hasta(260,()=>s.fase==='mira')})>=0,'no viene la grande')
+   const f=await ev(c=>{const s=K.activo.motor.s;if(c==='salta'){hasta(200,()=>s.llega-K.t<.34,1/60);pulsa('Space')}return hasta(400,()=>s.fase===(c==='salta'?'fin':'revuelca'))},como);assert(f>=0,como+': no pasa')
+   if(como==='revuelca'){assert(await ev(()=>hasta(200,()=>K.player.head.children.some(o=>/algas/.test(o.name)&&o.visible)))>=0,'sin sombrero');await ev(()=>{anda(50);test.step(1,1/30)});await foto('guerra-sombrero')}
+   assert(await ev(()=>hasta(400,()=>!K.activo))>=0,como+': no acaba');const r=await ev(()=>{anda(150);return [restos(),sueltos(),V.mar.crece,K.p.y-M.suelo(K.p.x,K.p.z),V.V.hallado.ratos?.guerra||0,A.dest,A.e.manda]});assert(!r[0].motor&&!r[0].encargo&&r[0].lento==null&&!r[1]&&r[2]<.05&&Math.abs(r[3])<.05&&r[4]>0&&!r[5]&&!r[6],como+': queda colgando '+JSON.stringify(r))}
+  for(const f of ['va','juega','mira','revuelca','fin']){const r=await ev(f=>{limpio();window.A=junto('salpica');if(!A)return 'nadie';B.guerra();const s=K.activo.motor.s;if(f!=='va'&&f!=='juega')s.da=9;if(hasta(700,()=>s.fase===f)<0)return 'no llega a '+f;anda(4);K.soltar();anda(140);return [!!K.activo,!!K.motion.encargo,sueltos(),!!A.dest,A.e.manda]},f);assert.deepEqual(r,[false,false,0,false,false],'guerra, al salir en '+f)}
+  // La colchoneta: a compás, tres empujones; y quien iba encima vuelve a tumbarse.
+  await ev(()=>{window.vuelca=n=>{window.A=junto('flotando',n);if(!A)return 'nadie';A.s.harta=0;const e=test.proxima();if(e?.label!=='Volcar')return 'sin aviso: '+e?.label;e.usa();if(hasta(120,()=>K.activo?.motor?.s?.fase==='juega')<0)return 'no llega';return ''};window.empujones=max=>{let n=0;for(;n<max&&A.s.v<0;n++){pulsa('Space');anda(32)}return n}})
+  assert.equal(await ev(()=>(limpio(),vuelca(0))),'');const e=await ev(()=>empujones(9));assert(e>=2&&e<=5,'cuesta '+e+' empujones');await ev(()=>{hasta(200,()=>A.s.v>2.3);test.step(1,1/30)});await foto('volcar')
+  assert(await ev(()=>hasta(300,()=>!K.activo))>=0,'volcar no acaba');const w=await ev(()=>{const n=hasta(200,()=>A.s.v<0);anda(120);return [n>=0,A.pose.postura?.clave?.startsWith('bocarriba'),Math.abs(A.vuelco)<.01,sueltos(),A.s.harta>0,V.V.hallado.ratos?.volcar||0,restos().motor,restos().encargo,Math.abs(A.actor.root.position.y)<.5]});assert.deepEqual(w,[true,true,true,0,true,1,false,false,true],'la colchoneta no vuelve a su ser '+w)
+  for(const v of [-1,.9,1.5,2.6,3.6,4.6]){const r=await ev(v=>{limpio();const q=vuelca(0);if(q)return q;if(v>0){empujones(9);hasta(300,()=>A.s.v>=v)}else{pulsa('Space');anda(6)}K.soltar();hasta(500,()=>A.s.v<0&&!A.s.n);anda(120);return [!!K.activo,!!K.motion.encargo,sueltos(),A.pose.postura?.clave?.startsWith('bocarriba')]},v);assert.deepEqual(r,[false,false,0,true],'volcar, al salir en '+v)}
+  // Quien nada sube y baja con las olas; en la piscina, no.
+  const o=await ev(()=>{limpio();test.resetPose(300,553,0,0);anda(20);const L=[];for(let i=0;i<150;i++){anda(1);L.push(K.motion.agua)}test.resetPose(263,421,0,0);anda(10);return [Math.max(...L)-Math.min(...L),K.motion.agua]});assert(o[0]>.15&&o[0]<.6&&o[1]==null,'la ola no mueve a quien nada '+o)
+  // Lo que se dibuja es la pose de este fotograma, también justo después de rehacer las sombras.
+  const d=await ev(()=>{limpio();junto('salpica');const L=[];K.scene.traverseVisible(o=>{if(o.isSkinnedMesh&&o.name==='Persona')L.push(o)});const m=L[0].matrixWorld.clone();let peor=0;for(let i=0;i<6;i++){K.renderer.shadowMap.needsUpdate=i%2===0;anda(5);test.step(1,1/30);for(const o of L){const s=o.skeleton;if(!V.gentio.vivos.some(a=>a.seve&&a.dc<9&&a.actor.root===o.parent))continue;for(let b=0;b<s.bones.length;b++){m.multiplyMatrices(s.bones[b].matrixWorld,s.boneInverses[b]);for(let k=12;k<15;k++)peor=Math.max(peor,Math.abs(m.elements[k]-s.boneMatrices[b*16+k]))}}}return peor});assert(d<.002,'los cuerpos se dibujan con la pose del fotograma anterior: '+d)
+  console.log('Mar: guerra con salto y con revolcón, volcar en',e,'empujones, a medias en once momentos, y la ola que mueve a quien nada')
  }
 
  if(parte==='colecciones'){

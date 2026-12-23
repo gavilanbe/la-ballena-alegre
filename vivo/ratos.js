@@ -14,7 +14,8 @@ import cambio from './ratos/cambio.js'
 import guitarra from './ratos/guitarra.js'
 import tormenta from './ratos/tormenta.js'
 import siesta from './ratos/siesta.js'
-export const RATOS=[pelota,palo,cambio,pompas,globos,gaviota,flotador,cometa,guitarra,siesta,tormenta,megafonia]
+import {guerra,volcar} from './ratos/bano.js'
+export const RATOS=[pelota,palo,cambio,pompas,globos,gaviota,flotador,cometa,guitarra,siesta,guerra,volcar,tormenta,megafonia]
 const {random,sin,cos,atan2,abs,max,exp}=Math
 
 // ocupado(): hay un plan entre manos que no admite distracciones. reserva(): vecinos que no se tocan.

@@ -9,8 +9,15 @@ const DICHO={ // lo que dice quien ya está dentro, y quien no piensa entrar
  dentro:{ca:'Un cop a dins, és boníssima!',es:'¡Una vez dentro está buenísima!',nl:'Als je erin bent is het heerlijk!',de:'Wenn man drin ist, ist es herrlich!',fr:'Une fois dedans, elle est bonne !',en:"It's lovely once you're in!",it:'Una volta dentro è bellissima!',eu:'Barruan goxo-goxo dago!',da:'Dejligt, når man først er i!'},
  helada:{ca:'És gelada!',es:'¡Está helada!',nl:'IJskoud!',de:'Eiskalt!',fr:'Elle est glacée !',en:"It's freezing!",it:'È gelata!',eu:'Izoztuta dago!',da:'Iskoldt!'},
  manana:{ca:'Demà, si de cas.',es:'Mañana, si eso.',nl:'Morgen misschien.',de:'Morgen vielleicht.',fr:'Demain, peut-être.',en:'Tomorrow, perhaps.',it:'Domani, magari.',eu:'Bihar, agian.',da:'I morgen, måske.'},
+ reto:{ca:"A que no t'atreveixes?",es:'¿A que no te atreves?',nl:'Durf jij ook?',de:'Traust du dich?',fr:"T'es cap ?",en:"Bet you won't!",it:'Hai paura, eh?',eu:'Ausartzen zara?',da:'Tør du?'},
+ ola:{ca:'¡¡Onadaaa!!',es:'¡¡Olaaa!!',nl:'Gooolf!!',de:'Weeelle!!',fr:'Vaaague !!',en:'Waaave!!',it:'Ondaaa!!',eu:'Olatuaaa!!',da:'Bøøølge!!'},
+ otra:{ca:'Una altra, una altra!',es:'¡Otra, otra!',nl:'Nog een keer!',de:'Noch mal, noch mal!',fr:'Encore, encore !',en:'Again, again!',it:'Ancora, ancora!',eu:'Beste bat!',da:'En gang til!'},
+ gorro:{ca:'Quin barret!',es:'¡Qué sombrero!',nl:'Mooie hoed!',de:'Schicker Hut!',fr:'Joli chapeau !',en:'Nice hat!',it:'Che cappello!',eu:'Hori da kapela!',da:'Flot hat!'},
+ fria:{ca:'Aaah! És freda!',es:'¡Aaah! ¡Está fría!',nl:'Aaah! Koud!',de:'Aaah! Kalt!',fr:'Aaah ! Elle est froide !',en:"Aaah! It's cold!",it:'Aaah! È fredda!',eu:'Aaah! Hotza dago!',da:'Aaah! Koldt!'},
+ oye:{ca:'Ep, ep, ep!',es:'¡Eh, eh, eh!',nl:'Hé, hé, hé!',de:'He, he, he!',fr:'Hé, hé, hé !',en:'Hey, hey, hey!',it:'Ehi, ehi, ehi!',eu:'Aizu, aizu!',da:'Hov, hov, hov!'},
+ pagas:{ca:'Me la pagaràs!',es:'¡Me las pagarás!',nl:'Dat krijg je terug!',de:'Das kriegst du zurück!',fr:'Tu me le paieras !',en:"I'll get you for that!",it:'Me la pagherai!',eu:'Ordainduko didazu!',da:'Det får du igen!'},
  mira:{ca:"M'has vist?",es:'¿Me has visto?',nl:'Zag je dat?',de:'Hast du das gesehen?',fr:"T'as vu ?",en:'Did you see that?',it:'Hai visto?',eu:'Ikusi duzu?',da:'Så du det?'}}
-const di=(o,G,que,cada=26)=>{if(G.t-(o.voz??-99)<cada)return false;o.voz=G.t;G.dice(o,DICHO[que][idioma(o.ficha.id)],{dur:2});return true}
+export const di=(o,G,que,cada=26)=>{if(G.t-(o.voz??-99)<cada)return false;o.voz=G.t;G.dice(o,DICHO[que][idioma(o.ficha.id)],{dur:2});return true}
 const gira=(o,a,dt,G,v=6)=>{const r=o.actor.root.rotation;r.y=G.vuelta(r.y+lim(G.vuelta(a-r.y)*9,-v,v)*dt)}
 // Lo que se moja al salir del agua gotea.
 const gotea=(o,G,n=7,y=.95)=>{if(o.dc<20)G.M.motas({x:o.p.x,y:o.p.y+o.actor.altura*y,z:o.p.z},{n,color:['#eafcff','#bfe9f2','#ffffff'],vel:.55,sube:.5,cae:6.5,roza:.5,dur:.5,tam:.014,crece:1,suave:0,ancho:.16,alfa:.95})}
@@ -58,24 +65,30 @@ export const olas={
 }
 
 // ── Guerra de agua ──
-// Dos, cara a cara, por turnos. El primero del grupo lleva la cuenta. Si te acercas, van a por ti.
+// Dos, cara a cara, por turnos. El primero del grupo lleva la cuenta. Con quien juega, los lleva mar/guerra.js:
+// `e.manda` para la cuenta, `dest` es a dónde ir, `mira` a quién dar la cara, y `s` lo que les pasa (calado, salta, senala).
 const TIRA=.86
-export function salpicar(o,meta){const s=o.s;s.k=0;s.meta=meta;s.lado=-s.lado;s.da=0}
+export function salpicar(o,meta,lento=1){const s=o.s;s.k=0;s.meta=meta;s.lado=-s.lado;s.lento=lento}
 export const salpica={
- silueta:'pie',mancha:null,lejos:5.5,saluda:false,
- prepara(o,G){o.s={k:-1,tapa:0,W:0,lado:o.az(3)<.5?-1:1,rie:.3,meta:null,hy:1};if(o.q.jefe)o.e={quien:0,t:.6+o.az(4),n:0,harto:0,va:0};G.M.mar.entra(o,{fuerza:.5});o.vista=[0,.05]},
+ silueta:'pie',mancha:null,prefiere:9,lejos:5.5,saluda:false,
+ prepara(o,G){o.s={k:-1,tapa:0,W:0,lado:o.az(3)<.5?-1:1,rie:.3,meta:null,hy:1,lento:1,calado:-1,fuerte:0,salta:-1,senala:0,apunta:0};o.base=[o.q.x,o.q.z];o.dest=o.mira=null;if(o.q.jefe)o.e={quien:0,t:.6+o.az(4),n:0,harto:0,va:0};G.M.mar.entra(o,{fuerza:.5});o.vista=[0,.05]},
  quita(o,G){G.M.mar.sale(o)},
  tick(o,dt,G){
-  const M=G.M,mar=M.mar,s=o.s,q=o.p,rival=G.mates(o)[0];o.cubre=agua(o,G)
+  const M=G.M,mar=M.mar,s=o.s,q=o.p,rival=G.mates(o)[0],D=o.dest||o.base,dx=D[0]-q.x,dz=D[1]-q.z,dd=hypot(dx,dz)
+  if(dd>.015){const v=min(dd,(o.dest?1.7:1)*sv(dd/.35+.15)*dt);q.x+=dx/dd*v;q.z+=dz/dd*v;q.y=M.suelo(q.x,q.z);o.pose.speed=v/dt;o.pose.walked+=v}else o.pose.speed=0
+  o.cubre=agua(o,G)
   if(o.e&&rival&&!o.e.manda){const e=o.e;e.harto=max(0,e.harto-dt)
    if((e.t-=dt)<0){const L=[o,rival],a=L[e.quien],b=L[1-e.quien];if(a.s.k<0){salpicar(a,b);e.quien=1-e.quien;e.n++;const racha=e.n%9>5;e.t=racha?.42+.2*random():1.05+.6*random();if(e.n%9===0){e.t=3.4+2*random();o.s.rie=rival.s.rie=1.6}}}}
-  if(s.k>=0){const a=s.k,b=s.k+=dt/TIRA,m=s.meta,p=m?.p||q,g=atan2(p.x-q.x,p.z-q.z);gira(o,g,dt,G,9);const pasa=u=>a<u&&b>=u
+  if(s.k>=0){const a=s.k,b=s.k+=dt/TIRA*(s.k<.30?s.lento:1),m=s.meta,p=m?.p||q,g=atan2(p.x-q.x,p.z-q.z);gira(o,g,dt,G,9);const pasa=u=>a<u&&b>=u
    if(pasa(.26)&&m?.s){m.s.tapa=.75;m.s.hy=random()<.5?-1:1}
    if(pasa(.36))G.suena(o,'charco',{hasta:17,tono:1.05+.25*random(),fuerza:.9})
    for(const u of [.36,.43,.50,.57])if(pasa(u)){const l=(u-.46)*s.lado*-2.2,x=q.x+sin(g)*.40+cos(g)*l,z=q.z+cos(g)*.40-sin(g)*l;mar.gotas(x,z,.60+.5*abs(u-.46),10,g+l*.5,.80);M.motas({x:x+sin(g)*.1,y:q.y+o.cubre+.12,z:z+cos(g)*.1},{n:7,color:['#ffffff','#dff8fb'],vel:1.6,sube:2.1,cae:6.8,roza:.7,dur:.60,tam:.0115,crece:1.3,suave:.15,ancho:.18,alfa:.9,dir:[sin(g)*.95,cos(g)*.95]});if(u===.43)mar.onda(x,z,.12,1.1,.7,.8)}
    if(pasa(.74)){s.rie=1.2;if(m?.s){m.s.rie=1.3;gotea(m,G,8)}m?.moja?.(o)}
    if(b>=1)s.k=-1}
-  else if(rival)gira(o,atan2(rival.p.x-q.x,rival.p.z-q.z),dt,G,4)
+  else{const R=o.mira||rival?.p;if(R)gira(o,atan2(R.x-q.x,R.z-q.z),dt,G,o.mira?8:4)}
+  if(s.calado>=0){const a=s.calado,b=s.calado+=dt/1.25;s.k=-1;s.tapa=0;if(b>.46&&b<.84&&(o.gt=(o.gt||0)-dt)<0){o.gt=.05;gotea(o,G,2)}if(a<.86&&b>=.86)s.rie=1.3;if(b>=1)s.calado=-1}
+  if(s.salta>=0){const a=s.salta,b=s.salta+=dt/.82;if(b>=1){s.salta=-1;s.rie=1.6;mar.chapuzon(q.x,q.z,.3)}}
+  s.apunta=G.hacia(s.apunta,s.senala,7,dt)
   s.tapa=max(0,s.tapa-dt);s.W=G.hacia(s.W,s.tapa>0?1:0,s.tapa>0?16:7,dt);s.rie=max(0,s.rie-dt*.7)
   o.vista[0]=0},
  hace(c,t,dt,J,o){
@@ -85,8 +98,15 @@ export const salpica={
    for(const k of [-1,1])c.enRaiz(k,w,[mez(L*.30+k*.085,-L*.13+k*.10,b),h+.02-.06*sin(PI*b)+.44*b*b,mez(-.02,.36,b)],[mez(L*.35,-L*.2,b),mez(-.65,.75,b),.65],[mez(-L*.2,0,b),mez(.1,.4,b),1],[1,-.4,-.5],{agarre:.10,abre:.15,estira:.10})}
   if(W>.004){c.hy+=s.hy*.52*W;c.hx+=.20*W;c.tx-=.08*W;c.ty+=s.hy*.20*W;c.sube+=.030*W;c.baja+=.045*W;c.cierra+=W;c.aprieta+=.55*W
    for(const k of [-1,1])c.cabeza(k,W,[.095,.015+.02*k,.300],[-.18,.94,-.05],[0,.05,1],[1,-.5,.25],{agarre:.06,abre:.5})}
+  // Le has dado de lleno: el golpe, el pasmo y a sacudirse.
+  const z=s.calado,sa=s.salta,ap=s.apunta;let libre=1
+  if(z>=0){const g=exp(-z*11)*sv(z/.03),pa=pulso(z,.05,.14,.40,.50),q=pulso(z,.44,.52,.78,.90),w=sin(t*42);libre=1-max(pa,q)
+   c.tx+=(-.34*g)*s.fuerte-.07*pa+.18*q;c.hx+=-.34*g-.05*pa+.12*q;c.hy+=.55*q*w;c.ty+=.16*q*w;c.sube+=.04*pa;c.baja+=.05*g+.05*q;c.cierra+=max(g>.06?1:0,q);c.aprieta+=.9*g+.4*q;c.ceja+=1.1*pa;c.hincha+=.4*g
+   for(const k of [-1,1])c.libre(k,pa,[.72,.02+.05*sin(t*19+k),.22],[.62,-.42,.45],[0,-1,0],[1,.3,-.4],{agarre:.02,abre:.8})}
+  if(sa>=0){const v=sin(PI*lim(sa));c.salto+=4*lim(sa)*(1-lim(sa))*.46;c.talones+=v;c.ceja+=.8*v;libre*=1-v;for(const k of [-1,1])c.libre(k,v,[.44,.80,.12],[.15,.96,.05],[-.2,0,1],[1,.2,-.3],{agarre:.02,abre:.7})}
+  if(ap>.01){libre*=1-ap;c.tx+=.10*ap;c.libre(-1,ap,[-.05,.06+.03*sin(t*7),.93],[-.04,.04,1],[-.5,-.8,0],[1,-.5,-.2],{indice:1,agarre:.9});c.libre(1,ap,[.10,-.62,.34],[-.75,-.2,.5],[-.3,.2,-1],[1,-.1,-.5],{agarre:.2})}
   // En la espera, las manos en el agua, listas.
-  const r=(1-W)*(u>=0?0:1);if(r>.01){c.baja+=.018*r;c.tx+=.07*r;for(const k of [-1,1])c.enRaiz(k,r,[k*(.215+.03*sin(t*2.1+k+n)),h+.045+.02*sin(t*3+k),.20],[k*.15,-.45,.85],[-k*.5,-.75,.1],[1,-.3,-.5],{agarre:.15,abre:.3})}
+  const r=(1-W)*(u>=0?0:1)*libre*sv((h-.12)/.16);if(r>.01){c.baja+=.018*r;c.tx+=.07*r;for(const k of [-1,1])c.enRaiz(k,r,[k*(.215+.03*sin(t*2.1+k+n)),h+.045+.02*sin(t*3+k),.20],[k*.15,-.45,.85],[-k*.5,-.75,.1],[1,-.3,-.5],{agarre:.15,abre:.3})}
   c.contenta+=.9;c.ceja+=.35;c.risa=max(c.risa||0,lim(s.rie)*(1-W)*(.6+.4*abs(sin(t*4.4+n))))}
 }
 
@@ -150,16 +170,78 @@ function flota(o,dt,G,{alto=0,largo=.62,ancho=.30,deriva=.8,gira=.35,sube=0}={})
  const de=M.altura(x+sx*largo,z+cz*largo),at=M.altura(x-sx*largo,z-cz*largo),iz=M.altura(x+cz*ancho,z-sx*ancho),dr=M.altura(x-cz*ancho,z+sx*ancho)
  o.y=G.hacia(o.y??(de+at)/2,(de+at+iz+dr)/4,9,dt);r.rotation.order='YXZ';r.rotation.set(-atan2(de-at,2*largo)*.9,g,atan2(iz-dr,2*ancho)*.7+(o.vuelco||0));r.position.set(x,o.y+alto+sube,z)}
 const acaba=(o,G)=>{G.M.mar.sale(o);const r=o.actor.root.rotation;r.set(0,r.y,0,'XYZ')}
-// En la colchoneta, tomando el sol con una mano en el agua.
+// En la colchoneta, tomando el sol con una mano en el agua. Y si alguien se acerca con malas intenciones, al agua:
+// se tambalea, vuelca, sale por el otro lado chorreando, contesta con un manotazo y vuelve a subirse.
+// Los tiempos de `s.v`, que no arranca hasta que vuelca. Los usa también mar/colchoneta.js.
+export const VUELCO={PASA:.80,VUELTA:1.18,SALE:2.0,DEVUELVE:3.5,LLEGA:3.86,ENDEREZA:4.35,SUBE:5.05,ECHA:5.62}
+const {PASA,VUELTA,SALE,DEVUELVE,LLEGA,ENDEREZA,SUBE,ECHA}=VUELCO
+// Un empujón por debajo, desde el lado de `quien`. Los que llegan cuando ya sube cuentan más. A la que pasa, no hay vuelta atrás.
+export function empujar(o,G,quien,{al,moja,fuerza=1,abre=0}={}){
+ const s=o.s;if(s.v>=0||s.harta>0)return false;const g=o.actor.root.rotation.y
+ if(!(s.n>0)){s.l=(quien.x-o.p.x)*cos(g)-(quien.z-o.p.z)*sin(g)>0?1:-1;s.n=0;const p=o.pose.postura;p.brazos='cruz';p.duerme=false;p.cosa=null}
+ s.n++;s.quien=quien;s.al=al;s.moja=moja;s.abre=abre;s.quieta=0;s.rv=max(s.rv,0)+(2.6+.75*s.n)*fuerza;G.suena(o,'goma',{hasta:20,tono:.95+.08*s.n,fuerza:.9});G.M.mar.gotas(o.p.x+cos(g)*s.l*.4,o.p.z-sin(g)*s.l*.4,.36,6)
+ if(s.n===2)di(o,G,'oye',2);return true}
+// Se mece como lo que es: un flotador con alguien encima.
+function mecer(o,dt,G){
+ const s=o.s;s.quieta+=dt;s.rv+=(-34*sin(s.ro)-1.0*s.rv)*dt;s.ro+=s.rv*dt;o.vuelco=s.l*s.ro;s.susto=G.hacia(s.susto,min(1,abs(s.ro)*2.2+abs(s.rv)*.12),9,dt)
+ if(s.ro>PASA){s.v=PASA;s.rv=max(1.6,s.rv*.6);G.suena(o,'goma',{hasta:22,tono:.8});return}
+ if(s.quieta>2.6&&abs(s.ro)<.05&&abs(s.rv)<.3){s.n=0;s.ro=s.rv=0;o.vuelco=0;tumba(o,G,1.1)}}
+// La colchoneta suelta sigue flotando con las mismas cuentas que cuando lleva a alguien.
+function vuelco(o,dt,G){
+ const s=o.s,M=G.M,mar=M.mar,a=s.v,b=s.v+=dt,pasa=u=>a<u&&b>=u,l=s.l,r=o.actor.root,q=s.quien
+ if(s.ro<PI){// Se queda un instante de canto y cae.
+  const r0=s.ro;s.v=PASA;s.rv=min(15,s.rv+34*sin(min(s.ro-.55,PI/2))*dt);s.ro=min(PI,s.ro+s.rv*dt);o.vuelco=l*s.ro;flota(o,dt,G,{alto:.13*sin(s.ro),gira:.6})
+  if(r0<2.2&&s.ro>=2.2){mar.chapuzon(o.p.x,o.p.z,.95);mar.gotas(o.p.x,o.p.z,.95,22);G.suena(o,'chof',{hasta:26,fuerza:1.2,tono:.85});if(o.d<5)M.golpe(.06)}
+  if(s.ro>=PI){// Lo de encima ya está debajo: a partir de aquí van cada uno por su lado.
+   s.v=VUELTA;G.descuelga(o,o.mat);const m=new G.T.Group();o.mat.position.set(0,-.045,-.06);m.add(o.mat);m.name='Colchoneta suelta';G.K.scene.add(m);o.cosas.push(m);o.tabla={q:o.q,n:o.n,actor:{root:m},ex:o.ex||0,ez:o.ez||0,eg:o.eg||0,vuelco:l*PI};o.vuelco=0;o.pose.postura=null;mar.sale(o);G.suena(o,'burbujas',{hasta:14,fuerza:1.2})}
+   else return}
+ const T=o.tabla,m=T.actor.root,suelta=()=>flota(T,dt,G,{alto:-.02*sin(PI*lim((s.v-SUBE)/.3)),gira:.6})
+ T.vuelco=s.v<ENDEREZA?l*PI:l*PI*(1-sv((s.v-ENDEREZA)/.42));suelta()
+ if(pasa(ENDEREZA+.32)){mar.chapuzon(m.position.x,m.position.z,.42);G.suena(o,'charco',{hasta:18,fuerza:1})}
+ const g=T.g??m.rotation.y,cx=m.position.x,cz=m.position.z,D=.86,X=cx-cos(g)*l*D,Z=cz+sin(g)*l*D,mira=atan2(q.x-X,q.z-Z)+(s.abre||0),haciaTabla=atan2(cx-X,cz-Z),f=max(M.suelo(X,Z),mar.altura(X,Z)-o.actor.altura*.52)
+ r.rotation.order='YXZ'
+ if(s.v<SUBE){
+  const u=lim((s.v-SALE)/.42),sale=s.v<SALE?0:1+1.9*(u-1)**3+.9*(u-1)**2
+  s.g=s.g==null||s.v<SALE?mira:G.vuelta(s.g+lim(G.vuelta((s.v<ENDEREZA-.25?mira:haciaTabla)-s.g)*7,-6,6)*dt);r.rotation.set(0,s.g,0);r.position.set(X,f-1.05*(1-sale),Z);o.cubre=mar.altura(X,Z)-r.position.y
+  if(s.v<SALE&&(s.bu=(s.bu||0)-dt)<0){s.bu=.16;mar.onda(X+(random()-.5)*.3,Z+(random()-.5)*.3,.05,.4,.7,.7)}
+  if(pasa(SALE)){mar.chapuzon(X,Z,.62);mar.entra(o,{puntos:[[0,0,.30]],fuerza:.46});G.suena(o,'chof',{hasta:20,fuerza:.9,tono:1.1});gotea(o,G,14,1)}
+  if(s.v>SALE&&s.v<3.6&&(s.go=(s.go||0)-dt)<0){s.go=s.v>2.75&&s.v<3.15?.04:.14;gotea(o,G,s.v>2.75&&s.v<3.15?3:1,1)}
+  if(s.v>2.34&&s.v<2.72&&o.dc<26){const c=o.actor.cabeza.localToWorld((o.w||(o.w=new G.T.Vector3())).set(0,-.075,.27));if(pasa(2.36))G.suena(o,'chorrito',{hasta:14,fuerza:1});M.motas({x:c.x,y:c.y,z:c.z},{n:1,color:['#ffffff','#d9f6fb'],vel:.12,dir:[sin(s.g)*8,cos(s.g)*8],sube:1.5,cae:6.8,roza:.2,dur:.6,tam:.017,crece:1.1,suave:0,ancho:.012,alfa:.95})}
+  if(pasa(3.02)){di(o,G,'pagas',2);s.rie=1}
+  if(pasa(DEVUELVE+.16)){const x=X+sin(s.g)*.42,z=Z+cos(s.g)*.42;mar.gotas(x,z,.95,20,s.g,.8);M.motas({x,y:mar.altura(x,z)+.12,z},{n:22,color:['#ffffff','#dff8fb'],vel:1,dir:[sin(s.g)*4,cos(s.g)*4],sube:2.5,cae:7,roza:.9,dur:.6,tam:.017,crece:1.2,suave:.12,ancho:.14,alfa:.95});G.suena(o,'charco',{hasta:20,fuerza:1.2})}
+  if(pasa(LLEGA)){s.al?.(o);if(s.moja)s.moja(o);else if(o.d<3.4&&G.K.p===q){G.K.mojar(1);M.golpe(.04)}}
+  o.vista[0]=s.v<ENDEREZA-.2?0:0}
+ else{// Un brinco, de barriga, y a darse la vuelta.
+  const u=lim((s.v-SUBE)/(ECHA-SUBE)),v=sv(u),w=mar.altura(cx,cz)
+  if(pasa(SUBE)){mar.sale(o);G.postura(o,'bocabajo',{y:.052/(r.scale.y||1)},.34);G.suena(o,'charco',{hasta:16,tono:1.1})}
+  s.g=G.vuelta(s.g+G.vuelta(g-s.g)*(1-exp(-9*dt)));r.rotation.set(0,s.g,0);r.position.set(mez(X,cx,v),mez(f,w,v)+.52*sin(PI*u),mez(Z,cz,v));o.cubre=0
+  if(pasa(ECHA)){// Vuelve a ser una sola cosa.
+   mar.chapuzon(cx,cz,.6);G.suena(o,'chof',{hasta:20,fuerza:.8});G.suena(o,'goma',{hasta:20,tono:.8});G.descuelga(o,m);G.cuelga(o,o.mat,'raiz',0,-.045,-.06);o.ex=T.ex;o.ez=T.ez;o.eg=T.eg;o.y=null;o.tabla=null;o.vuelco=0;s.v=-1;s.g=null;s.n=s.ro=s.rv=s.susto=0;s.harta=11;s.pat=1;mar.entra(o,{puntos:[[0,.55,.30],[0,0,.36],[0,-.55,.30]],fuerza:.34,cada:2.1})
+   M.luego(1.5,()=>{if(!o.fuera&&!(s.v>=0))tumba(o,G,1.3)})}}
+}
+// Echarse boca arriba, cada cual a su manera.
+function tumba(o,G,tarda=0){const p=G.postura(o,'bocarriba',{brazos:o.az(2)<.5?'nuca':'barriga',rodilla:o.az(3)<.5?1:0,cruza:o.az(4)<.5,y:.052/(o.actor.root.scale.y||1),duerme:o.az(5)<.4&&!tarda},tarda)
+ // La mano izquierda cuelga por el borde y va dejando un hilo en el agua.
+ p.cosa=(J,s,w)=>{if(s<0)return false;J.mano(1,w,.42,-.035+.018*sin(J.t*1.3),-.16+.05*sin(J.t*.8),[.35,-.55,.70],[-.5,-.5,.5],[1,.3,-.4],{agarre:.2});return true}}
 export const flotando={
- tumbado:true,silueta:'tumbado',viste:'toalla',mancha:null,adelanta:-.45,ojos:.24,lejos:4.6,fino:true,
- prepara(o,G){const i=o.n+(o.az(1)*6|0),k=o.actor.root.scale.y||1
+ tumbado:true,prefiere:7,silueta:'tumbado',viste:'toalla',mancha:null,adelanta:-.45,ojos:.24,lejos:4.6,fino:true,
+ prepara(o,G){const i=o.n+(o.az(1)*6|0);o.s={v:-1,harta:0,rie:0,pat:0,n:0,ro:0,rv:0,l:1,susto:0,quieta:0};o.vista=[0,0]
   o.mat=G.cuelga(o,hinchable(i),'raiz',0,-.045,-.06);o.mat.scale.set(1.04,1,1.02)
-  const p=G.postura(o,'bocarriba',{brazos:o.az(2)<.5?'nuca':'barriga',rodilla:o.az(3)<.5?1:0,cruza:o.az(4)<.5,y:.052/k,duerme:o.az(5)<.4},0)
-  // La mano izquierda cuelga por el borde y va dejando un hilo en el agua.
-  p.cosa=(J,s,w)=>{if(s<0)return false;J.mano(1,w,.42,-.035+.018*sin(J.t*1.3),-.16+.05*sin(J.t*.8),[.35,-.55,.70],[-.5,-.5,.5],[1,.3,-.4],{agarre:.2});return true}
+  tumba(o,G)
   G.M.mar.entra(o,{puntos:[[0,.55,.30],[0,0,.36],[0,-.55,.30]],fuerza:.34,cada:2.1})},
- quita:acaba,mueve(o,dt,G){flota(o,dt,G,{alto:.0,gira:.6})},tick(o,dt,G){}
+ quita:acaba,mueve(o,dt,G){const s=o.s;if(s.v<0&&s.n>0)mecer(o,dt,G);if(s.v>=0)vuelco(o,dt,G);else flota(o,dt,G,{alto:0,gira:.6})},
+ tick(o,dt){const s=o.s;s.harta=max(0,s.harta-dt);s.rie=max(0,s.rie-dt*.35);s.pat=max(0,s.pat-dt*.8)},
+ hace(c,t,dt,J,o){
+  const s=o.s,v=s.v,ji=s.rie*(.55+.45*abs(sin(t*4.3)));if(v<0&&!s.n){if(s.rie>0){c.risa=max(c.risa||0,ji);c.contenta+=s.rie}return}
+  if(v<VUELTA){const u=v<0?s.susto:1;c.ceja+=1.3*u;c.contenta-=1.1*u;c.tararea+=1.0*u;c.aprieta+=(v<0?.1:.9)*u;c.hx+=.26*u;c.hy+=.3*u*s.l;return}
+  // Fuera del agua: escupe, se sacude, y ya verás.
+  const h=o.cubre||.85,tos=pulso(v,2.26,2.38,2.62,2.76),sac=pulso(v,2.74,2.82,3.02,3.12),W=sin(t*43),ca=pulso(v,DEVUELVE-.30,DEVUELVE,DEVUELVE+.10,DEVUELVE+.22),ti=sv((v-DEVUELVE-.06)/.14)*(1-sv((v-DEVUELVE-.36)/.24)),en=pulso(v,ENDEREZA-.30,ENDEREZA-.05,ENDEREZA+.30,ENDEREZA+.46),nada=max(0,1-max(ca,ti,en,sac*.8))
+  c.hincha+=1.2*pulso(v,2.02,2.14,2.52,2.66);c.tararea+=1.1*tos;c.hx+=-.16*tos+.10*sac;c.hy+=.55*sac*W;c.ty+=.16*sac*W;c.cierra+=max(v<2.2?1:0,sac);c.ceja+=.6*pulso(v,2.2,2.3,2.7,2.8)+.5*ca;c.sesga+=.9*ca;c.risa=max(c.risa||0,ji);c.contenta+=v>2.9?1:0
+  c.ty+=.42*ca-.30*ti;c.tx+=.16*ca+.05*ti
+  for(const k of [-1,1]){
+   if(ca>.01)c.enRaiz(k,ca,[.20+k*.10,h-.02,.10],[.3,-.5,.6],[-.2,.2,1],[1,-.4,-.5],{agarre:.1});if(ti>.01)c.enRaiz(k,ti,[-.10+k*.12,h+.42,.40],[-.2,.75,.6],[0,.4,1],[1,-.4,-.5],{agarre:.05,abre:.4})
+   if(en>.01){const y=v>ENDEREZA?.30*sin(PI*lim((v-ENDEREZA)/.42)):0;c.enRaiz(k,en,[k*.20,h+.05+y,.36],[k*.1,.25,1],[0,-1,.2],[1,-.3,-.6],{agarre:.4})}
+   if(nada>.01)c.enRaiz(k,nada,[k*(.36+.05*sin(t*2+k)),h+.03,.16+.05*cos(t*2.3)],[k*.55,0,.8],[0,-1,.05],[1,-.15,-.55],{agarre:.06,abre:.35})}}
 }
 // Hacer el muerto. Y cada tanto, la ballena.
 export const muerto={

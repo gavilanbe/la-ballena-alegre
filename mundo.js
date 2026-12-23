@@ -103,6 +103,9 @@ export function* montarMundo(renderer,scene,camera,eco){
  rim.position.set(6,3,4)
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  renderer.shadowMap.autoUpdate=false
+ // three rehace los esqueletos cuando cambia este contador, y lo cambia a medio dibujar. Sin adelantarlo, tras cada
+ // repaso de sombras el fotograma siguiente repetía la pose del cuerpo con la cara ya puesta en la nueva.
+ const dibuja=renderer.render;renderer.render=function(...a){this.info.render.frame++;return dibuja.apply(this,a)}
  sun.castShadow=true
  const filtro=filtroSolar(renderer,sun)
  scene.userData.filtroSol=filtro.aplicar

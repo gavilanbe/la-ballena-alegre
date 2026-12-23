@@ -35,7 +35,8 @@ export function crearGentio(K,M){
   sombra(o,r){const m=new T.Mesh(sombra.geometry,sombra.material.clone());m.rotation.x=-PI/2;m.name='Sombra de pelota';const g=new T.Group();m.scale.setScalar(r/.45);g.add(m);g.material=m.material;K.scene.add(g);o.cosas.push(g);return g},
   descuelga(o,m){const i=o.cosas.indexOf(m);if(i>=0)o.cosas.splice(i,1);m.parent?.remove(m)},
   suena(o,id,op={}){if(o.d<(op.hasta||15)&&!K.panel)M.sonar(id,{x:o.p.x,z:o.p.z,y:o.p.y,...op})},
-  dice(o,texto,op){boca(o);return M.dice(o.boca,texto,op)},
+  // Con un juego entre manos, el resto habla bajito.
+  dice(o,texto,op){const m=K.activo?.motor;if(m&&!m.dos?.includes(o))return null;boca(o);return M.dice(o.boca,texto,op)},
   gesto(o,n,dur){o.actor.director.forzar(n,dur)},
   // Cambia de postura fundiendo una en otra.
   postura(o,clave,op={},tarda=.9,bote=0){const p=o.pose.postura={...op,hace:POSTURAS[clave],clave:clave+(++o.cambios),tarda,bote};p.mira=o.cerca;return p},
@@ -60,7 +61,9 @@ export function crearGentio(K,M){
  function elige(salto){
   const C=K.camera.position,N=tope(),L=[]
   for(const q of plazas){q.d=min(hypot(q.x-K.p.x,q.z-K.p.z),hypot(q.x-C.x,q.z-C.z));q.quiere=false;q.toca=toca(q)&&!(q.permite&&!q.permite(M,K));if(q.toca&&q.d<(q.o?SALE:ENTRA))L.push(q)}
-  L.sort((a,b)=>a.d-(a.o?5:0)-b.d+(b.o?5:0));let n=0
+  // Lo más cercano primero; con quien se puede jugar tiene ventaja (`prefiere`, en metros), y más si se le está buscando.
+  const buscado=M.ratos?.pedido&&M.ratos.por[M.ratos.pedido]?.oficio;for(const q of L)q.peso=q.d-(q.o?5:0)-(OFICIOS[q.oficio].prefiere||0)-(q.oficio===buscado?30:0)
+  L.sort((a,b)=>a.peso-b.peso);let n=0
   // Un grupo va entero o no va.
   for(const q of L){if(q.quiere||n>=N)continue;const g=q.grupo?L.filter(o=>o.grupo===q.grupo):[q];if(q.grupo&&g.length<plazas.filter(o=>o.grupo===q.grupo).length)continue;for(const o of g){o.quiere=true;n++}}
   for(const o of [...vivos]){if(o.fuera||o.q.quiere||o.suelta)continue;const g=o.q.grupo?vivos.filter(q=>q.q.grupo===o.q.grupo):[o];if(salto||g.every(q=>!q.seve||q.dc>58))g.forEach(baja)}

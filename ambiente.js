@@ -3,7 +3,7 @@ import {shoreline} from './model.js'
 import {crearVasos} from './agua-piscina.js'
 import {cieloDeNoche} from './noche.js'
 import {cieloDeTormenta} from './tormenta.js'
-import {OLA} from './oleaje.js'
+import {OLA,GRANDE} from './oleaje.js'
 
 const {PI,sin,cos}=Math, tau=2*PI
 const attr=(a,n=3)=>new T.Float32BufferAttribute(a,n)
@@ -273,6 +273,7 @@ function agua(scene,uniforms){
   fragmentShader:palette+`
    uniform sampler2D noiseMap;
    uniform float clockS;
+   uniform vec2 olaGrande;
    varying vec3 vPos;
    varying vec2 coord;
    varying float depth;
@@ -310,10 +311,12 @@ function agua(scene,uniforms){
      c+=vec3(.235,.164,.142)*caustic*(1.-smoothstep(2.,11.,d));
      c=mix(c,vec3(.392,.796,.941),edge*(.23+.24*n.x));
      // La ola que viene: la cara de delante deja pasar la luz y detrás queda el surco.
-     float orillas=smoothstep(.45,2.55,d)*(1.-smoothstep(8.,17.,d)),viene=9.;
+     float orillas=smoothstep(.45,2.55,d)*(1.-smoothstep(8.,17.,d)),viene=9.,crece=0.;
      if(orillas>0.){
-      viene=mod(d+.44*sin(p.x*.56)+.85*sin(p.x*.20)+.30*swell.x+.14*wave.x+1.65*t,7.1)-3.55;
-      c=mix(c,vec3(.36,.90,.80),orillas*.62*exp(-(viene+.40)*(viene+.40)*9.));
+      float corre=d+.44*sin(p.x*.56)+.85*sin(p.x*.20)+1.65*t;
+      crece=olaGrande.x*(1.-step(.5,abs(floor(corre/7.1)-olaGrande.y)));
+      viene=mod(corre+.30*swell.x+.14*wave.x,7.1)-3.55;
+      c=mix(c,vec3(.36,.90,.80),orillas*min(.9,.62+.2*crece)*exp(-(viene+.40+.18*crece)*(viene+.40+.18*crece)*9./(1.+1.6*crece)));
       c*=1.-orillas*.13*exp(-(viene-.95)*(viene-.95)*2.6);
      }
      c=mix(c,c*vec3(.855,.696,.826)+vec3(.115,.045,.099),dusk);
@@ -335,9 +338,9 @@ function agua(scene,uniforms){
      float foam=breakage*(1.-smoothstep(.098,.58,line))*(1.-smoothstep(1.,21.,d));
      // Rompe al acercarse: el labio blanco y, detrás, el encaje que se va deshaciendo.
      if(orillas>0.){
-      float cerca=1.-smoothstep(3.,8.5,d);
-      float labio=(1.-smoothstep(.10,.30,abs(viene-.04)+.22*(.5+wave.y)))*mix(breakage,1.,cerca);
-      float encaje=smoothstep(.0,.25,viene)*(1.-smoothstep(.3,2.7,viene))*smoothstep(.10,.55,caustic+.8*tiny.x-.30*viene+.12);
+      float cerca=1.-smoothstep(3.+1.5*crece,8.5+3.*crece,d);
+      float labio=(1.-smoothstep(.10,.30,(abs(viene-.04)+.22*(.5+wave.y))/(1.+.75*crece)))*mix(breakage,1.,cerca);
+      float encaje=smoothstep(.0,.25,viene)*(1.-smoothstep(.3,2.7,viene))*smoothstep(.10,.55,caustic+.8*tiny.x-.30*viene+.12+.35*crece);
       foam=max(foam,orillas*max(labio,encaje*(.35+.65*cerca)));
      }
      foam=max(foam,1.-smoothstep(.38,.57,shore-.64*swell.y-.33*wave.y));
@@ -413,7 +416,7 @@ function agua(scene,uniforms){
 
 export function crearAmbiente(scene){
  const uniforms={
-  dusk:{value:0},noche:scene.userData.noche||{value:0},clockS:{value:0},haze:{value:new T.Color('#c4e6df')},
+  dusk:{value:0},noche:scene.userData.noche||{value:0},clockS:{value:0},olaGrande:GRANDE,haze:{value:new T.Color('#c4e6df')},
   sun:{value:new T.Vector3(-45,70,-38).normalize()},noiseMap:{value:ondas()},...(scene.userData.tiempo||{nublo:{value:0},rayo:{value:0},arco:{value:0},nubeT:{value:0},eje:{value:new T.Vector3(0,-1,0)}})
  }
  // Para quien quiera reflejar el cielo (los charcos).

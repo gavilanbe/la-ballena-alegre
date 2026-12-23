@@ -112,6 +112,27 @@ export default {
 
 `G.vivos` son los que hay ahora mismo. Con `test.vivo.gentio.G.todos=true` se dibujan aunque no los mire la cámara del juego.
 
+Si con esa gente se puede jugar, dale `prefiere:8` a su oficio: son los metros de ventaja que lleva al decidir quién aparece. Y pon `oficio:'…'` en la ficha del rato: al pulsar «Buscar» en el cuaderno, seguro que está.
+
+## El mar
+
+`oleaje.js` es la única fuente: de ahí salen las olas que se dibujan, las que mojan la arena y las que mueven a quien nada. No se copia ningún número en otro sitio.
+
+| Para… | |
+|---|---|
+| **Saber** | `M.mar.altura(x,z)`, la superficie ahora mismo · `M.mar.hondo(x,z)`, lo que cubre · `M.mar.falta(x,z)`, segundos hasta la próxima cresta · `M.mar.orilla` |
+| **Mojar** | `M.mar.chapuzon(x,z,k)` · `M.mar.gotas(x,z,k,n,rumbo,abre)` · `M.mar.onda(x,z,radio,vel,dura,fuerza,corona)` |
+| **La ola grande** | `M.mar.grande(x,z,{alto,tras})` la pide y devuelve los segundos que tarda en llegar ahí |
+| **Entrar y salir** | `M.mar.entra(o,{puntos,fuerza})` y `M.mar.sale(o)`: hace las salpicaduras de lo que se le diga mientras esté dentro |
+| **Empaparse** | `calar(o,a,T,lado)` (`mar/calado.js`) añade a cualquier pose el susto, taparse y sacudirse como un perro |
+
+Los que se bañan son gente de fondo con oficio (`gente/oficios/mar.js`): `olas`, `salpica`, `remojo`, `indeciso`, `flotando`, `muerto`, `pato`, `pino` y `largos`. Se colocan en `estampas/mar.js` diciendo a cuántos metros de la orilla: hasta 1 cubre las rodillas, a 1,7 la cintura y desde 2,8 el pecho.
+
+Los juegos dentro del agua están en `mar/`: `guerra.js` y `colchoneta.js`, cada uno un motor, y `index.js` les pone el botón. Dos cosas que hay que saber:
+
+- `M.cuerpo({hacePie:true,…})` deja a quien juega de pie en el agua, en vez de nadando.
+- Mientras hay un motor abierto, la gente de fondo se calla. Quien participa va en `dos:[…]` y sí habla.
+
 ## Dibujar
 
 Un dibujo es una función que recibe la mano: `d=>d.forma(trazo,color).linea(trazo).ovalo(x,y,a,b,color).punto(x,y,r)`. Sale a lápiz y se colorea a ceras sin hacer nada más. Los trazos van **en un solo texto y con órdenes absolutas en mayúscula** (`M L H V Q C Z`). Hay piezas hechas en `fondos.js` (pinos, mar, tienda, caravana…), `dibujos.js` (bichos, conchas, trastos y sitios) y `monigotes.js`: `monigote(d, vecino o 'yo', {x,y,h,mi,md,cara})` dibuja a cualquiera con su ropa y su pelo.
@@ -133,7 +154,7 @@ Un dibujo es una función que recibe la mano: `d=>d.forma(trazo,color).linea(tra
 | **Sitio** | `M.choca` · `M.suelo(x,z)` · `M.seVe(x,z,alto)` · `M.enPantalla(x,z)` · `M.dist(p)` |
 | **Premios** | `M.premio(n)` da sobres de cromos · `M.halla(coleccion,pieza)` |
 
-Si hace falta un juego con mandos propios (tirar, tocar palmas, jugar al ping-pong), se escribe un motor `{abrir,cerrar,encuadrar,tecla}` y se abre con `K.motor(motor)`. `crearEscena` (`escena.js`) ya trae ratón, dedo, teclas y botón de salir.
+Si hace falta un juego con mandos propios (tirar, tocar palmas, jugar al ping-pong), se escribe un motor `{abrir,cerrar,encuadrar,tecla}`, se abre con `K.motor(motor)` y se acaba con `K.soltar()`. `crearEscena` (`escena.js`) ya trae ratón, dedo, teclas y botón de salir.
 
 ## Reglas de la casa
 
