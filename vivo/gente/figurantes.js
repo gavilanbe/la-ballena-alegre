@@ -1,4 +1,4 @@
-// La gente de aquel verano: treinta tipos con su cuerpo, su cara y su ropa de playa y de calle,
+// La gente de aquel verano: veintisiete tipos con su cuerpo, su cara y su ropa de playa y de calle,
 // cada uno en cuatro colores. Añadir a alguien es otra línea; sale solo por el camping.
 import {PORTES} from '../../porte.js'
 const T={porcelana:0xffc8a4,clara:0xf6b288,rosada:0xf3a083,dorada:0xf0a06f,morena:0xcf8252,canela:0xa8653f,cafe:0x744632,ebano:0x583326}
@@ -100,7 +100,9 @@ export const FIGURANTES=[
 export const EDADES=['nino','peque','joven','mayor','abuelo']
 const por=Object.fromEntries(FIGURANTES.map(f=>[f.id,f]))
 // La ficha de una persona: quién es, qué lleva puesto y de qué color. Mismo número, misma persona.
-export function figurante(id,semilla=0,lugar='calle'){
+// `lugar`: calle, playa, toalla (en bañador y sin gorro, que tumbarse con él es imposible) o siesta (ni gafas).
+export function figurante(id,semilla=0,puesto='calle'){
+ const lugar=puesto==='toalla'||puesto==='siesta'?'playa':puesto
  const f=typeof id==='object'?id:por[id],n=((semilla%4)+4)%4,t=n?f.tintes[n-1]:null,ropa=f[lugar]||f.calle,q={...f,...ropa}
  for(const k of ['playa','calle','tintes'])delete q[k]
  q.edad=f.arrugas||0;q.porte=f.porte;q.mas=ropa.mas||[];q.gafas=ropa.gafas??f.gafas??''
@@ -113,6 +115,7 @@ export function figurante(id,semilla=0,lugar='calle'){
   else if(q.arriba)q.arriba=tinta(q.arriba,lugar==='playa'?b:a);else if(q.abajo)q.abajo=tinta(q.abajo,b)
   if(q.cabeza&&q.cabeza.tipo!=='paja')q.cabeza=tinta(q.cabeza,[q.cabeza.colores[0]===H?H:b[0],q.cabeza.colores[0]===H?b[0]:H]);else if(q.cabeza)q.cabeza=tinta(q.cabeza,[q.cabeza.colores[0],b[0]])
   if(f.goma)q.goma=[a[0],H]}
+ if(puesto!==lugar){delete q.cabeza;if(puesto==='siesta')q.gafas=''}
  return q
 }
 export const deEdad=(...e)=>FIGURANTES.filter(f=>e.includes(f.edad))

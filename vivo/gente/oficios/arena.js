@@ -1,17 +1,17 @@
 // Sentarse en la arena, cavar y enterrar a alguien.
-import {cubo,palita,flan,monton,chanclas,balon} from '../ajuar.js'
+import {cubo,palita,flan,monton,tumulo,chanclas} from '../ajuar.js'
 const {sin,cos,PI,max,min,abs}=Math
 const ARENA={n:10,color:['#d9b274','#c99f60','#e6c68d'],vel:.75,sube:.8,cae:4.2,roza:1.2,dur:.5,tam:.016,crece:1,suave:0,alfa:1}
 const POSES=['abraza','atras','indio']
 export const mira={
- adelanta:0,ojos:.62,mancha:[.95,1.05,.12],bulto:[.5,.62,.6,0,.12],
+ silueta:'arena', adelanta:0,ojos:.62,mancha:[.95,1.05,.12],bulto:[.5,.62,.6,0,.12],
  prepara(o,G){const como=o.q.op?.como||POSES[o.az(1)*3|0];o.op={como,rodilla:o.az(2)<.5?1:-1,cruza:o.az(3)<.5};G.postura(o,'arena',o.op,0);o.turno=10+14*o.az(4);o.vista=[0,0];if(!o.q.pelado)G.cuelga(o,chanclas(o.n),'mundo',(o.az(5)<.5?-1:1)*.52,.004,.1).rotation.y+=o.az(6)},
  tick(o,dt,G){o.vista[0]=.5*sin(o.t*.21+o.n)+.25*sin(o.t*.077);if((o.turno-=dt)<0&&o.cerca<.05){o.turno=14+16*Math.random();o.op={como:o.q.op?.como||POSES[Math.random()*3|0],rodilla:Math.random()<.5?1:-1,cruza:Math.random()<.5};G.postura(o,'arena',o.op,1.3)}}
 }
 // Hacer flanes: llenar el cubo a paladas, volcarlo, darle unos golpecitos, levantarlo… y aplastarlo.
 const PASOS=[['llena',7.2],['vuelca',1.5],['golpea',1.5],['alza',1.2],['mira',1.8],['aplasta',1.3]]
 export const cava={
- adelanta:0,ojos:.50,mancha:[.80,.85,.05],bulto:[.5,.7,.6,0,.2],
+ silueta:'rodillas', adelanta:0,ojos:.50,mancha:[.80,.85,.05],bulto:[.5,.7,.6,0,.2],
  prepara(o,G){const i=o.n+(o.az(1)*6|0);G.postura(o,'rodillas',{baja:.55},0);o.cubo=G.cuelga(o,cubo(i),'raiz',.20,0,.42);o.pala=G.cuelga(o,palita(i+1),'raiz',0,0,.4);o.flan=G.cuelga(o,flan(),'raiz',.20,-.004,.42);o.flan.visible=false;G.cuelga(o,monton(),'raiz',-.30,-.02,.46);o.paso=0;o.tp=7*o.az(2);o.golpes=0
   const e=o.e=1/o.actor.altura*1.02;o.mano=[[0,0,0],[0,0,0]]
   o.pose.postura.cosa=(J,s,w)=>{const m=o.mano[s<0?0:1],k=1/J.tall;J.mano(s,w,m[0]*s*k,m[1]*k,m[2]*k,s<0&&o.paso===0?[-.05,-.72,.55]:[-.10*1,-.55,.80],s<0&&o.paso===0?[-.9,-.2,.2]:[-.72,-.5,-.1],[1,-.2,-.5],{agarre:.65});return true}},
@@ -37,15 +37,15 @@ export const cava={
 const ox=(o,x,z)=>{const g=o.actor.root.rotation.y;return x*cos(g)+z*sin(g)},oz=(o,x,z)=>{const g=o.actor.root.rotation.y;return -x*sin(g)+z*cos(g)}
 // Quien está debajo de la arena, con la cabeza y los pies fuera, y quien lo tapa a palmadas.
 export const enterrado={
- tumbado:true,adelanta:-.62,ojos:.20,saluda:false,mancha:[1.2,2.0,0],bulto:[.75,1.55,.45],
- prepara(o,G){G.postura(o,'bocarriba',{brazos:'lados',alza:0},0);const m=o.monte=G.cuelga(o,monton(),'raiz',0,-.02,.13);m.scale.set(2.05,2.5,4.0);o.turno=5},
+ tumbado:true,silueta:'siesta',viste:'siesta',adelanta:-.62,ojos:.20,saluda:false,mancha:[1.2,2.0,0],bulto:[.75,1.55,.45],
+ prepara(o,G){G.postura(o,'bocarriba',{brazos:'lados',alza:-.22},0);const m=o.monte=G.cuelga(o,tumulo(),'raiz',0,-.012,0),e=o.actor.altura/.98;m.scale.set(1,1,max(.85,min(1.15,e)));o.turno=5},
  // No se puede incorporar: solo mueve la cabeza y los pies.
- tick(o,dt,G){const p=o.pose.postura;p.mira=0;p.alza=.0;p.ritmo=o.cerca>.3?1.6:.4;o.monte.scale.y=2.5+.06*sin(o.t*1.7)+.12*o.cerca*max(0,sin(o.t*7))},
+ tick(o,dt,G){const p=o.pose.postura;p.mira=0;p.alza=-.22;p.ritmo=o.cerca>.3?1.6:.4;o.monte.scale.y=1+.022*sin(o.t*1.7)+.05*o.cerca*max(0,sin(o.t*7))},
  alLlegar(o,G){if((G.t||0)-(o.voz??-99)>18&&Math.random()<.7){o.voz=G.t;G.dice(o,['¡No me puedo rascar la nariz!','Yo solo quería dormir la siesta.','¿Me ves los pies?'][o.saludos++%3],{dur:2.3})}},
  replica(o){return ['Hola… te daría la mano.','¡Aquí abajo!'][o.saludos%2]}
 }
 export const entierra={
- adelanta:0,ojos:.50,mancha:[.8,.85,.05],
+ silueta:'rodillas', adelanta:0,ojos:.50,mancha:[.8,.85,.05],
  prepara(o,G){G.postura(o,'rodillas',{baja:.6},0);o.pose.postura.cosa=(J,s,w)=>{const q=(o.t*1.35+(s>0?.5:0))%1,h=max(0,sin(2*PI*q));J.mano(s,w,.12+.05*sin(o.t*.6+s),.36+.17*h,.40,[-.15,-.35,.9],[0,-1,-.1],[1,-.3,-.5],{agarre:.05,abre:.3});return true}},
  tick(o,dt,G){const p=o.pose.postura;p.baja=.5+.12*sin(o.t*1.35*2*PI*2)*(1-o.cerca);p.gira=.10*sin(o.t*1.35*2*PI);if((o.golpe=(o.golpe||0)-dt)<0){o.golpe=.37;G.suena(o,'pasoSuelo',{hasta:8,tono:1.2,fuerza:.5})}}
 }

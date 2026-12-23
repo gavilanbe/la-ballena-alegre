@@ -10,6 +10,7 @@ import {OFICIOS} from './oficios.js'
 import {POSTURAS} from './posturas.js'
 import {ESTAMPAS} from '../estampas.js'
 import {HOLAS,idioma} from './holas.js'
+import {crearLejanos} from './lejanos.js'
 const {hypot,atan2,sin,cos,min,max,abs,exp,PI,random,floor}=Math
 const vuelta=a=>atan2(sin(a),cos(a)),lim=(v,a=0,b=1)=>max(a,min(b,v)),sv=u=>(u=lim(u),u*u*(3-2*u)),hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt))
 // Un número de 0 a 1 que sale siempre igual para la misma cosa: cada sitio tiene siempre a la misma gente.
@@ -20,7 +21,7 @@ export function crearGentio(K,M){
  const plazas=[],vivos=[],armario=[],cola=[],porId=Object.fromEntries(FIGURANTES.map(f=>[f.id,f]))
  const sombra=contact(K.scene,.91);sombra.visible=false;sombra.name='Contacto · gente'
  const marco=new T.Frustum(),mp=new T.Matrix4(),bola=new T.Sphere(new T.Vector3(),1.7),v1=new T.Vector3()
- let censado=false,mira=0,px=0,pz=0,ultimoHola=-99,ultimaVoz=-99,saludaba=9,cerca=null,apagado=false,tocan=0
+ let lejanos=null,censado=false,mira=0,px=0,pz=0,ultimoHola=-99,ultimaVoz=-99,saludaba=9,cerca=null,apagado=false,tocan=0
  const tope=()=>K.prefs.eco?9:K.tactil?13:20
  // Lo que un oficio puede pedir.
  const G={K,M,T,azar,POSTURAS,lim,sv,hacia,vuelta,
@@ -49,17 +50,21 @@ export function crearGentio(K,M){
    const L=q.quien?[].concat(q.quien):deEdad(...(q.edad||['joven','mayor','abuelo'])).map(f=>f.id),k0=azar(q.n,3)*L.length|0;let nota=-1
    for(let k=0;k<L.length;k++){const id=L[(k+k0)%L.length];let d=60;for(const o of plazas)if(o.id===id&&o!==q)d=min(d,hypot(o.x-q.x,o.z-q.z));if(d>nota){nota=d;q.id=id}if(d>=60)break}
    q.sem??=azar(q.n,7)*4|0;q.a??=0}
+  for(const e of ESTAMPAS)e.decorado?.(K,M)
+  lejanos=crearLejanos(K,plazas,OFICIOS)
  }
+ // A quien no ha llegado a tiempo, o está lejos, lo hace su silueta.
+ function siluetas(){const C=K.camera.position;for(const q of plazas)lejanos.pon(q,!q.o&&q.toca&&hypot(q.x-C.x,q.z-C.z)>21,q.y??(q.suelo??=M.suelo(q.x,q.z)))}
  const toca=q=>{const h=q.hora||'dia',t=K.oscuro>.5?'noche':K.dia>.5?'tarde':'dia';return h==='siempre'||(Array.isArray(h)?h.includes(t):h===t)}
  function elige(salto){
   const C=K.camera.position,N=tope(),L=[]
-  for(const q of plazas){q.d=min(hypot(q.x-K.p.x,q.z-K.p.z),hypot(q.x-C.x,q.z-C.z));q.quiere=false;if(q.d<(q.o?SALE:ENTRA)&&toca(q)&&!(q.permite&&!q.permite(M,K)))L.push(q)}
+  for(const q of plazas){q.d=min(hypot(q.x-K.p.x,q.z-K.p.z),hypot(q.x-C.x,q.z-C.z));q.quiere=false;q.toca=toca(q)&&!(q.permite&&!q.permite(M,K));if(q.toca&&q.d<(q.o?SALE:ENTRA))L.push(q)}
   L.sort((a,b)=>a.d-(a.o?5:0)-b.d+(b.o?5:0));let n=0
   // Un grupo va entero o no va.
   for(const q of L){if(q.quiere||n>=N)continue;const g=q.grupo?L.filter(o=>o.grupo===q.grupo):[q];if(q.grupo&&g.length<plazas.filter(o=>o.grupo===q.grupo).length)continue;for(const o of g){o.quiere=true;n++}}
   for(const o of [...vivos]){if(o.fuera||o.q.quiere||o.suelta)continue;const g=o.q.grupo?vivos.filter(q=>q.q.grupo===o.q.grupo):[o];if(salto||g.every(q=>!q.seve||q.dc>58))g.forEach(baja)}
-  cola.length=0;for(const q of L)if(q.quiere&&!q.o&&hypot(q.x-K.p.x,q.z-K.p.z)>1.5&&(salto||!K.empezada||q.d>40||!M.enPantalla(q.x,q.z,.6)))cola.push(q)
-  if(salto)while(cola.length)sube(cola.shift())
+  cola.length=0;for(const q of L)if(q.quiere&&!q.o&&hypot(q.x-K.p.x,q.z-K.p.z)>1.5&&(salto||!K.empezada||q.d>(q.lejana?.ve?22:40)||!M.enPantalla(q.x,q.z,.6)))cola.push(q)
+  if(salto)while(cola.length){const q=cola.shift();if(!q.o)sube(q)}
  }
  // ── El guardarropa: quien se va queda colgado por si vuelve ──
  function viste(id,sem,lugar){
@@ -70,7 +75,7 @@ export function crearGentio(K,M){
  function cuelgaRopa(a){a.root.visible=a.sombra.visible=false;K.scene.remove(a.root);armario.push(a);if(armario.length>(K.tactil?10:18)){const v=armario.shift();K.sombrea?.(v.root,false);K.scene.remove(v.sombra);v.cuerpo.retirar()}}
  // Pone a alguien en escena. `q` es su sitio; `mas`, lo que quiera añadir quien llama.
  function sube(q,mas){
-  const a=viste(q.id,q.sem,q.lugar),f=OFICIOS[q.oficio],r=a.root,ficha=porId[q.id]
+  const f=OFICIOS[q.oficio],a=viste(q.id,q.sem,q.viste||(q.lugar==='playa'?f.viste:0)||q.lugar),r=a.root,ficha=porId[q.id]
   const o={q,f,actor:a,ficha,p:r.position,i:q.n??tocan,n:tocan,az:k=>azar((q.n??tocan)+.37,k),cosas:[],t:20*azar(q.n??tocan,11),acum:0,cerca:0,fija:0,harta:0,mirando:false,holaT:-1,saludos:0,cambios:0,turno:0,d:99,dc:99,seve:false,boca:{p:new T.Vector3(),eyes:.05,i:tocan},
    pose:{speed:0,walked:0,grounded:true,action:'idle',lookYaw:0,lookPitch:0,detalle:0},op:{...q.op},adelanta:0,...mas}
   o.hombro=a.altura;r.position.set(q.x,q.y??M.suelo(q.x,q.z),q.z);r.rotation.set(0,q.a,0);r.visible=false;K.scene.add(r)
@@ -130,8 +135,8 @@ export function crearGentio(K,M){
   if(apagado)return;if(!censado)censo()
   const salto=hypot(K.p.x-px,K.p.z-pz)>12;px=K.p.x;pz=K.p.z
   mp.multiplyMatrices(K.camera.projectionMatrix,K.camera.matrixWorldInverse);marco.setFromProjectionMatrix(mp)
-  if((mira-=dt)<0||salto){mira=.25;elige(salto)}
-  if(cola.length)sube(cola.shift())
+  if((mira-=dt)<0||salto){mira=.25;elige(salto);siluetas()}
+  if(cola.length){const q=cola.shift();if(!q.o){sube(q);lejanos.pon(q,false)}}
   G.t=(G.t||0)+dt;let mejor=null
   for(const o of [...vivos]){o.reloj??=()=>G.t;avanza(o,dt);if(o.seve&&o.d<2.9&&o.f.contesta!==false&&!(G.t-(o.dicho??-99)<26)&&(!mejor||o.d<mejor.d))mejor=o}
   cerca=mejor;if(cerca){sitio.x=cerca.p.x+sin(cerca.actor.root.rotation.y)*cerca.adelanta;sitio.z=cerca.p.z+cos(cerca.actor.root.rotation.y)*cerca.adelanta;sitio.altura=cerca.f.tumbado?.62:1.35}else{sitio.x=0;sitio.z=-999}
@@ -141,5 +146,5 @@ export function crearGentio(K,M){
  return {tick,limpiar,vivos,plazas,G,sube,baja,avanza,viste,censo,elige,get sitio(){return sitio},
   // Un asiento que ya tiene a alguien.
   ocupado:(x,z,r=.55)=>vivos.some(o=>hypot(o.p.x-x,o.p.z-z)<r),
-  apaga(si){apagado=si;if(si)limpiar()}}
+  apaga(si){apagado=si;if(si)limpiar();lejanos?.ve(!si)}}
 }

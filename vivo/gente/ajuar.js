@@ -2,7 +2,8 @@
 // todos; `i` elige el color. Medidas en metros. Añadir una es escribir su dibujo aquí.
 import * as T from 'three'
 import {geometriaAccesorio} from '../../bici.js'
-const {sin,cos,PI,max,min}=Math,TAU=2*PI
+import {materialZonas} from './lejanos.js'
+const {sin,cos,PI,max,min,abs:abs2}=Math,TAU=2*PI
 const mate=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide}),lustre=new T.MeshStandardMaterial({vertexColors:true,roughness:.34,metalness:.02,side:T.DoubleSide})
 const agua=new T.MeshStandardMaterial({color:0xbfe4f2,transparent:true,opacity:.62,roughness:.12,depthWrite:false})
 const VIVOS=['#e5503c','#2f8fc4','#f6b93a','#4fa35a','#d8679a','#33a79a'],SUAVES=['#f3a48f','#8fc7dc','#f7dc93','#a9cfa0','#e7a9c4','#9cd3c8']
@@ -20,6 +21,10 @@ export const libro=i=>cosa('Libro '+i%6,({sumar})=>{const c=vivo(i);sumar(new T.
  for(const s of [-1,1]){sumar(new T.BoxGeometry(.136,.015,.190),'#fbf6e8',s*.070,.012,0,0,0,-s*.055);for(let k=0;k<7;k++)sumar(new T.BoxGeometry(k===6?.05:.102,.0012,.006),'#b9b2a4',s*(k===6?.050:.070),.0212-.002*0,-.066+k*.021,0,0,-s*.055)}})
 // La página que pasa: el lomo está en x=0 y la hoja se comba.
 export const hoja=()=>cosa('Hoja',({sumar})=>{const g=new T.PlaneGeometry(.134,.188,7,1).rotateX(-PI/2),p=g.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k)+.067;p.setXYZ(k,x,.030*sin(PI*x/.134)*.8,p.getZ(k))}g.computeVertexNormals();sumar(g,'#fdf9ee')})
+// El mismo libro abierto y boca abajo, como un tejadito: el lomo arriba, en y=0, y las tapas cayendo a los lados.
+export const libroTecho=i=>cosa('Libro del revés '+i%6,({sumar})=>{const c=vivo(i);sumar(new T.CylinderGeometry(.010,.010,.212,8).rotateX(PI/2),c,0,-.002,0)
+ for(const s of [-1,1]){const g=new T.BoxGeometry(.158,.007,.212);g.translate(s*.079,0,0);sumar(g,c,0,0,0,0,0,-s*.40);const q=new T.BoxGeometry(.146,.018,.198);q.translate(s*.076,-.0135,0);sumar(q,'#f4eddb',0,0,0,0,0,-s*.40)}
+ sumar(new T.BoxGeometry(.070,.0015,.050),'#fff3dc',.072,-.0255,-.02,0,0,-.40)})
 let prensa=null
 function papelPrensa(){if(prensa)return prensa;const c=document.createElement('canvas');c.width=512;c.height=360;const x=c.getContext('2d');x.fillStyle='#f3eddd';x.fillRect(0,0,512,360)
  for(const X of [0,256]){x.fillStyle='#2d2b30';if(!X){x.font='900 34px Georgia';x.fillText('LA GACETA',26,44)}else{x.font='800 22px Georgia';x.fillText('Calor en la costa',274,42)}x.fillRect(X+18,54,220,2.5)
@@ -43,6 +48,21 @@ export const cubo=i=>cosa('Cubo '+i%6,({sumar})=>{const c=vivo(i);sumar(torno([[
 export const palita=i=>cosa('Palita '+i%6,({sumar})=>{const c=vivo(i);sumar(new T.CylinderGeometry(.0075,.0075,.150,8),c,0,.150,0);sumar(new T.TorusGeometry(.019,.0062,6,14).scale(1.15,.8,1),c,0,.240,0);const g=new T.SphereGeometry(.052,14,8,0,PI,0,PI).scale(.86,1.12,.36);sumar(g,c,0,.036,-.010);sumar(new T.CapsuleGeometry(.0065,.03,3,6),c,0,.088,.002)},lustre)
 export const flan=()=>cosa('Flan de arena',({sumar})=>{sumar(torno([[0,.122],[.050,.122],[.055,.116],[.073,.004],[.080,0]],18),'#cfa666');for(let k=0;k<6;k++){const a=k/6*TAU;sumar(new T.BoxGeometry(.020,.018,.020),'#d8b173',.042*sin(a),.129,.042*cos(a),0,a,0)}})
 export const monton=()=>cosa('Montón de arena',({sumar})=>{const g=new T.SphereGeometry(.16,14,7,0,TAU,0,PI/2).scale(1.15,.46,1),p=g.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k),z=p.getZ(k);p.setY(k,p.getY(k)*(1+.22*sin(x*31+z*17)))}g.computeVertexNormals();sumar(g,'#d9b274')})
+// Lo que tapa a quien se deja enterrar: del cuello (en -z) a los tobillos, con las palmadas marcadas.
+export const tumulo=()=>cosa('Montaña de arena',({sumar})=>{const L=22,A=18,v=[],n=[],alto=u=>.225+.165*Math.exp(-(((u-.26)/.32)**2))-.085*u,ancho=u=>(.43-.12*u)*Math.pow(max(0,1-Math.pow(abs2(u*2-1),8)),.5)+.004
+ for(let i=0;i<=L;i++)for(let j=0;j<=A;j++){const u=i/L,k=j/A*2-1,w=ancho(u),h=alto(u)*Math.pow(max(0,1-Math.pow(abs2(u*2-1),11)),.6)*Math.pow(max(0,1-Math.pow(abs2(k),3)),.6),b=.010*sin(u*31+k*9)*cos(k*13-u*7)*(1-k*k);v.push(k*w,max(-.02,h+b*(h>.03?1:0)),-.52+1.05*u)}
+ for(let i=0;i<L;i++)for(let j=0;j<A;j++){const a=i*(A+1)+j,b=a+A+1;n.push(a,b,a+1,b,b+1,a+1)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(n);g.computeVertexNormals();sumar(g.toNonIndexed(),'#d3aa68')})
+// Toallas sin sombrilla: una sola malla para todas. `L` es una lista de {x,z,a,i}.
+export function toallasSueltas(L,y){
+ const g=new T.PlaneGeometry(.86,1.86,8,18).rotateX(-PI/2),p=g.attributes.position,zona=[],q=g.toNonIndexed(),n=q.attributes.position
+ for(let k=0;k<n.count;k+=3){const z=(n.getZ(k)+n.getZ(k+1)+n.getZ(k+2))/3,f=Math.floor((z+.93)/1.86*18);for(let j=0;j<3;j++)zona.push(f===1||f===3||f===14||f===16||f===8||f===9?1:0)}
+ for(let k=0;k<n.count;k++){const x=n.getX(k),z=n.getZ(k);n.setY(k,.010*sin(x*7+z*3)*cos(z*5-x*2)+.008+(abs2(x)>.40||abs2(z)>.90?-.010:0))}
+ q.computeVertexNormals();q.setAttribute('zona',new T.Float32BufferAttribute(zona,1))
+ const m=new T.InstancedMesh(q,materialZonas(),L.length),A={},c=new T.Color(),M=new T.Matrix4(),e=new T.Euler();m.name='Toallas sueltas';m.receiveShadow=true
+ for(const k of ['cPiel','cPelo','cRopa','cBajo'])q.setAttribute(k,A[k]=new T.InstancedBufferAttribute(new Float32Array(L.length*3),3))
+ L.forEach((t,k)=>{m.setMatrixAt(k,M.makeRotationFromEuler(e.set(0,t.a,0)).setPosition(t.x,y,t.z));const pon=(n,h)=>{c.set(h);A[n].setXYZ(k,c.r,c.g,c.b)};pon('cPiel',t.i%5===4?'#fff6e4':vivo(t.i));pon('cPelo',t.i%5===4?vivo(t.i+2):t.i%3?'#fff6e4':suaveColor(t.i+3))})
+ m.computeBoundingSphere();return m}
 export const balon=i=>cosa('Balón '+i%3,({sumar})=>{const L=[['#e5503c','#fffaf0','#2f8fc4','#fffaf0','#f6b93a','#fffaf0'],['#33a79a','#fffaf0','#f39a2c','#fffaf0','#d8679a','#fffaf0'],['#2f8fc4','#f6b93a','#2f8fc4','#f6b93a','#2f8fc4','#f6b93a']][i%3];L.forEach((c,k)=>sumar(new T.SphereGeometry(.125,5,14,k*PI/3,PI/3),c));for(const s of [-1,1])sumar(new T.SphereGeometry(.022,10,6).scale(1,.35,1),'#fffaf0',0,s*.1215,0)},lustre)
 export const palaPlaya=i=>cosa('Pala '+i%6,({sumar})=>{sumar(new T.CylinderGeometry(.098,.098,.012,26).rotateX(PI/2),'#d9a868',0,.185,0);sumar(new T.CylinderGeometry(.078,.078,.0136,24).rotateX(PI/2),vivo(i),0,.185,0);sumar(new T.CapsuleGeometry(.0145,.105,4,10).scale(1,1,.72),vivo(i),0,.040,0);sumar(new T.BoxGeometry(.036,.05,.012),'#d9a868',0,.092,0)})
 export const bolita=()=>cosa('Bolita',({sumar})=>sumar(new T.SphereGeometry(.026,12,8),'#ffe14a'),lustre)

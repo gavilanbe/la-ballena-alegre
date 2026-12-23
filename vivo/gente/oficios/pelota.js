@@ -129,7 +129,7 @@ function pega(e,G,s,q){
 
 // ── El corro: que no toque el suelo ──
 export const corro={
- fino:true,adelanta:0,previo:0,
+ silueta:'manos', fino:true,adelanta:0,previo:0,
  prepara(o,G){o.g={lista:1};if(o.q.jefe){o.e={bola:G.cuelga(o,balon(1),'mundo'),p:new G.T.Vector3().copy(o.p).setY(o.p.y+1.2),t:0,sombra:G.sombra(o,.30)};o.e.bola.scale.setScalar(1.3)}},
  hace:cuerpo,
  tick(o,dt,G){
