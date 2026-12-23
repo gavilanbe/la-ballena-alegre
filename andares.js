@@ -4,8 +4,8 @@
 const {sin,cos,min,max,exp,PI,abs,sign}=Math
 const lim=(v,a=0,b=1)=>max(a,min(b,v)),rampa=x=>{const t=lim(x);return t*t*(3-2*t)},mez=(a,b,t)=>a+(b-a)*t
 export function crearAndares(){
- // Lado que carga al esperar, cuánto falta para cambiar y cuánto pesa la pose.
- let lado=1,peso=0,pesoV=0,cambio=4,espera=0,cuenta=0
+ // Lado que carga al esperar, cuánto falta para cambiar y cuánto pesa la pose. E: el aire de cada carácter.
+ let lado=1,peso=0,pesoV=0,cambio=4,espera=0,cuenta=0,E=null
  const c={baja:0,lado:0,px:0,py:0,pz:0,tx:0,ty:0,tz:0,sube:0,hx:0,hy:0,hz:0,hombro:0,estira:0,espera:0,peso:0,talonLibre:0,
   despega:0,cima:0,cae:0,hondo:0}
  const pierna={muslo:0,rodilla:0,abre:0,tobillo:0,puntas:0},brazo={x:0,y:0,z:0,codo:0,dentro:0,muneca:0}
@@ -30,6 +30,15 @@ export function crearAndares(){
   c.hz=.48*c.pz+.016*w*sin(fase-.5)
   c.hombro=-w*(.002+.003*k+.010*run)*cos(f2-1.75-.62*run)
   c.estira=-w*(.008*k+.022*run)*cos(f2-.75-.62*run)
+  // ── El aire de cada cual: mueve el tronco, nunca los pies ─────────────────
+  E=o.estilo||null
+  if(E){
+   const a=w*(1-.55*run),v=E.rebote-1,amp=mez(.012+.014*k,.046,run),g=1+(E.cadera-1)*a,h=1+(E.torso-1)*a,z=1+(E.cabeza-1)*a
+   // Nunca más alto que el paso normal: si no, el pie de apoyo patina.
+   c.baja-=a*amp*(v*hondo+max(0,v))
+   c.lado*=g;c.pz*=g;c.tz*=g;c.py*=1+(g-1)*.5;c.ty*=h;c.hy*=h;c.hx*=z;c.hz*=z
+   c.tx+=E.inclina*(.55+.45*w)*libre;c.hx-=(E.inclina*.75-E.cabizbaja*(1-.2*w))*libre;c.hombro+=E.hombros*libre
+  }
   // ── En el aire: salir estirada, encogerse en lo alto y buscar el suelo ─────
   const j=vuelo*(1-plan)
   c.despega=j*rampa((vy-5.1)/2.4);c.cima=brinca*j*exp(-(((vy-.4)/3.1)**2));c.cae=j*max(1-brinca,rampa((-vy-.9)/4.6))
@@ -67,6 +76,7 @@ export function crearAndares(){
   brazo.codo=-w*(flex-.159-juego*cos(g-.72)+.034*s)
   brazo.dentro=-s*w*.10*run
   brazo.muneca=w*(.06+.12*k-.05*run)*cos(g-1.25)
+  if(E){const f=1+(E.brazos-1)*(1-.6*run);brazo.x*=f;brazo.z+=s*w*E.abre*(1-run);brazo.muneca*=f}
   return brazo
  }
  // En el aire los brazos tiran hacia arriba, se abren en lo alto y aletean al bajar.

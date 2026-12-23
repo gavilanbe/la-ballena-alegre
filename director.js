@@ -4,7 +4,7 @@ import {GESTOS,SALUDOS,HABLAS,CHARLAS,suave,tramo} from './gestos.js'
 import {Muelle,soplo} from './miembros.js'
 const {min,max,exp,abs,sin,PI}=Math,lim=(v,a=0,b=1)=>max(a,min(b,v))
 export function crearDirector(p,yo){
- let s0=(yo.i*7919+104729)>>>0
+ let s0=(yo.i*7919+104729)>>>0 // `p` es el porte: se puede cambiar por otro con porta()
  const azar=()=>((s0=Math.imul(s0,1664525)+1013904223>>>0)/4294967296),entre=(a,b)=>a+(b-a)*azar();azar();azar()
  let actual=null,ficha=null,t=0,D=0,corte=1,espera=entre(.8,3.2),ultimos=[],quieta=0,camina=0
  const q={s:1,libres:[],nino:yo.nino,k:yo.i*2.39996+.35,puno:azar()<.35?1:0,anda:false,ala:yo.ala}
@@ -103,5 +103,5 @@ export function crearDirector(p,yo){
   return d
  }
  return {avanza,get actual(){return actual},get reloj(){return t},forzar(n,dur){for(const s of [-1,1])if(!libres.includes(s))libres.push(s);empieza(n);if(dur)D=dur},viste(o){Object.assign(yo,o);q.ala=yo.ala},
-  reset(semilla=true){ficha=null;actual=null;t=0;corte=1;quieta=habla=cola.k=0;ultimos=[];callaba=true;if(semilla){s0=(yo.i*7919+104729)>>>0;azar();azar();espera=entre(...p.pausa||[.8,3.2])}},suelta(){ficha=null;actual=null},azar,estado:d}
+  reset(semilla=true){ficha=null;actual=null;t=0;corte=1;quieta=habla=cola.k=0;ultimos=[];callaba=true;if(semilla){s0=(yo.i*7919+104729)>>>0;azar();azar();espera=entre(...p.pausa||[.8,3.2])}},suelta(){ficha=null;actual=null},porta(n){if(n===p)return;p=n;ultimos=[];baraja=[];espera=entre(...p.pausa||[.8,3.2])},azar,estado:d}
 }

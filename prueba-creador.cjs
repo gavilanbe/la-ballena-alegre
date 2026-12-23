@@ -14,13 +14,13 @@ require('./banco-prueba.cjs')(async({p,click,ev,sim,shot,assert})=>{
  for(let i=0;i<8;i++)await pasos(5)
  assert.equal((await estado()).pend,0);await shot('creador-anahi'+(movil?'-movil':''))
  // Cada pestaña dibuja todas sus opciones y ninguna sale en blanco.
- for(const t of ['cuerpo','pelo','cara','arriba','abajo','pies','cabeza']){
+ for(const t of ['cuerpo','cara','ojos','pelo','arriba','abajo','pies','cabeza']){
   await click(`[data-tapa=${t}]`);for(let i=0;i<8;i++)await pasos(5)
   const r=await ev(()=>[...document.querySelectorAll('.crFotos canvas')].map(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,s=new Set();for(let i=0;i<d.length;i+=404)s.add(d[i]>>4<<8|d[i+1]>>4<<4|d[i+2]>>4);return s.size}))
   assert(r.length>=3&&r.every(n=>n>3),t+' '+r)
   const fuera=await ev(()=>{const f=document.querySelector('.crFicha').getBoundingClientRect();return f.left<-1||f.right>innerWidth+1||f.bottom>innerHeight+1||[...document.querySelectorAll('.crFicha button')].some(b=>{const q=b.getBoundingClientRect();return q.left<f.left||q.right>f.right||q.width<(b.closest('.crColores')?28:38)})});assert(!fuera,t+' cabe')
  }
- await click('[data-tapa=pelo]');await click('[data-op="0.5"]');await click('[data-op="1.8"]')
+ await click('[data-tapa=pelo]');await click('[data-op="0.5"]');await click('[title=Afro]')
  await click('[data-tapa=arriba]');await click('[data-op="0.5"]');await pasos(30)
  e=await estado();assert.equal(e.look.pelo.estilo,'afro');assert.equal(e.look.arriba.tipo,'peto')
  // El dado cambia el aspecto y el nombre; escribirlo lo fija y se limpia.

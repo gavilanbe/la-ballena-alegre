@@ -3,7 +3,7 @@ import {muestra} from './paisaje.js'
 import {crearAudioBici} from './bici-sonido.js'
 // Motor de música por zonas, con una sola pista larga en memoria una vez terminado el fundido.
 import {celesta} from './melodia.js'
-import {crearEfectos} from './efectos.js'
+import {crearEfectos,ponerVoz} from './efectos.js'
 import {crearPaisaje} from './paisaje.js'
 import {recintoSonoro} from './entradas.js'
 import temas from './temas.json'
@@ -301,6 +301,7 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
   if(id==='bis')return
   efectos.fx(id,s)
  }
+ const voz=i=>{if(ponerVoz(i))efectos?.olvidar()}
  function visibilidad(){
   if(!ctx)return
   clearTimeout(retraso)
@@ -422,6 +423,6 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
  }
  document.addEventListener('visibilitychange',visibilidad)
  for(const ev of ['pointerdown','pointerup','keydown'])window.addEventListener(ev,despertar,{passive:true,capture:true})
- return {prepararToma,recogerNota,estudio,interpretar,acentos,escuchaN5,zonaCinta,silenciarCinta,pararBici:()=>rueda?.update(0,0,{bike:false}),activar,interruptor,update,fx,escuchar,nota,detenerNotas,cortarBaile,nivel,tocar,sala,automatico:porZona,pausa,buscar,estado,radio,ir,
+ return {prepararToma,recogerNota,estudio,interpretar,acentos,escuchaN5,zonaCinta,silenciarCinta,pararBici:()=>rueda?.update(0,0,{bike:false}),activar,interruptor,update,fx,voz,escuchar,nota,detenerNotas,cortarBaile,nivel,tocar,sala,automatico:porZona,pausa,buscar,estado,radio,ir,
  ...(DEBUG?{diagnostico:()=>({ctx,principal,activo,automatico,zona,interior,cue,ocupado,duck,fxbus,voces,musica,fondo,pista})}:{})}
 }

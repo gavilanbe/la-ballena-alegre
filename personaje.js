@@ -270,14 +270,16 @@ export function crearPersonaje() {
     rostroSuyo.malla.visible=!porte;hat.visible=!porte&&pajaPuesta&&!trajePuesto;
     presenta(l);
     if(!porte){face=faceSuya;rostroAhora=rostroSuyo;return}
-    const k=porte.mirada||0;
+    const k=JSON.stringify(l.cara);
+    // Las caras probadas se guardan unas cuantas, y la más vieja se tira.
+    if(!caras.has(k)&&caras.size>7){const [v,o]=caras.entries().next().value;o.rostro.malla.removeFromParent();o.rostro.malla.geometry.dispose();caras.delete(v)}
     if(!caras.has(k)){const rostro=crearRostro(head,figura.datos,p.t.rostro,{...l.cara,nombre:'Rasgos propios'});rostro.malla.layers.mask=rostroSuyo.malla.layers.mask;caras.set(k,{rostro,gesto:crearExpresion(head,rostro)})}
     const c=caras.get(k);c.rostro.malla.visible=true;face=c.gesto;rostroAhora=c.rostro;
   }
   // Qué gestos le valen con lo que lleva puesto.
   function presenta(l){
     const alas=l?l.cabeza?.tipo:pajaPuesta?'paja':'',pies=l?l.pies?.tipo:'bambas';
-    atril.viste({ala:!trajePuesto&&alas||'',mochila:!trajePuesto,barba:!!l?.barba,gafas:!!l?.gafas,melena:!trajePuesto&&(!l||['melena','melenita','ondas','trenzas','monyitos'].includes(l.pelo.estilo)),
+    atril.viste({caracter:l?.caracter||0,ala:!trajePuesto&&alas||'',mochila:!trajePuesto,barba:!!l?.barba,gafas:!!l?.gafas,melena:!trajePuesto&&(!l||['melena','melenita','ondas','lisa','greña','rastas','coletas','trenzas','monyitos'].includes(l.pelo.estilo)),
       cordones:!trajePuesto&&pies==='bambas',sandalia:!trajePuesto&&['sandalias','chanclas'].includes(pies),bolsillos:false});
   }
   const gota=build(goggles,({ball})=>{
@@ -1043,7 +1045,7 @@ export function crearPersonaje() {
     speedBias=damp(speedBias,signed(accel/17),10);
     brake=damp(brake,max(.67*skid,trans.freno),22);
     lean=damp(lean,signed(turn/6)*clamp(speed/4.5),9);
-    const paso=marcha.avanzar(dt,speed,state.firmePie,state.pendiente||0,trajePuesto,run);
+    const paso=marcha.avanzar(dt,speed,state.firmePie,state.pendiente||0,trajePuesto,run,atril.aire?.paso,atril.aire?.alza);
     const stance=paso.duracion,oldPhase=phase;
     if(advancing)phase=(phase+Math.min(walked/paso.distanciaMedia,.31))%1;
     else if(!onGround||gait<.025)phase=.21;
@@ -1073,9 +1075,9 @@ export function crearPersonaje() {
     // Quieta y sin nada entre manos, o escuchando, descansa sobre una pierna.
     const descansa=idle>.84&&grounded&&!recogerBici&&(action==='idle'&&!accion||conversa&&!servicio)&&trans.peso<.02;
     const entretenida=!!(servicio||drinks[action]||state.cesta||state.recoger||state.cobrar||state.amiga||state.cameraTime>=0||accion&&!conversa);
-    const at=atril.avanza(dt,{t,quieto:descansa&&!pose,anda:advancing&&active>.7&&run<.2,correr:run*active,accion:waving>.001?'wave':conversa?'charla':action,reloj:greetClock,
+    const at=atril.avanza(dt,{t,quieto:descansa&&(!pose||!!state.probador),anda:advancing&&active>.7&&run<.2,correr:run*active,accion:waving>.001?'wave':conversa?'charla':action,reloj:greetClock,
       finSaludo:conversa?1.06:pose?2.98:state.greeting>=0?1.53:1e3,voz:entretenida?null:voz,propia:true,sentado:rest>.5,ocupadas:entretenida?[1,1]:[escuchar>.04,0],
-      ocupado:entretenida||!!pose||!onGround,libre:!!state.reposo&&!swim&&!state.focus&&!(state.greeting>=0||state.cameraTime>=0),cubierto:!!state.cubierto,tarde:state.tarde||0,retoca:retocar}),K=at.c;
+      ocupado:entretenida||!!pose&&!state.probador||!onGround,libre:!!state.reposo&&!swim&&!state.focus&&!(state.greeting>=0||state.cameraTime>=0),cubierto:!!state.cubierto,tarde:state.tarde||0,retoca:retocar}),K=at.c;
     // Andando manda el paso: de los gestos solo llega un poco a la cadera.
     const suelo=1-.85*active,tronco=1-.45*active,propia=mirando?0:K.miraW;
     const mirarObjeto=!servicio&&accion&&Number.isFinite(accion.x)&&Number.isFinite(accion.z)&&clock<.69&&!conversa&&!pose?
@@ -1110,7 +1112,7 @@ export function crearPersonaje() {
     const libre=(1-max(picture,meal,sip,bebe,lava,moja,climb,rest,water,yay,wash,glide));
     if(grounded)brinca=0;else if(vy>3)brinca=1;
     const A=andares.cuerpo(dt,{fase:swing,run,paso,activo:active,vuelo:flight,plan:glide,vy,brinca,choque:shock,rebote:spring,
-      libre:libre*(1-bota),quieta:descansa,apoyo:trans.apoyo,alivio:at.alivio});
+      libre:libre*(1-bota),quieta:descansa,apoyo:trans.apoyo,alivio:at.alivio,estilo:atril.aire});
     state.estira=A.estira+.55*min(.06,K.salto)*suelo;state.suceso=K.suceso||'';
     balanceo.rotation.y=K.vuelta;
     reajuste=damp(reajuste,K.flequillo,18);

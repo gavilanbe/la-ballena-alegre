@@ -187,6 +187,48 @@ peinado('greña',()=>{const x={junta:1.6,frec:7.5,tramo:.05,fuera:.016,anillos:1
  for(const s of w2){cortina(s,.2,-.130,.022,.044,pesoMecha,.5,{sale:.036,ola:.018});cortina(s,1.1,-.170,.030,.046,pesoMecha,.7,{sale:.040,ola:.020,fase:.8})}
  cerdas(8,(i,r,u)=>{const f=mez(-.80,.80,u),k=1-abs(f)*.4;mechon({camino:[cuero(f,1.22,-.004),cuero(f*1.05,1.10,.040*k),cuero(f*1.25,.84,.058*k),cuero(f*1.9,.62,.040),cuero(f*2.5,.70,.026)],ancho:.040,grueso:.0150,anillos:13,giro:i%2?.2:-.2,punta:.35,filo:1.6,raiz:.4,peso:fijo,color:.42+.32*r,fase:i})})})
 
+// Dos coletas altas: todo sube tirante hacia su goma y de ahí cae abierto.
+const COLETAS=s=>({o:[s*.236,.150,-.050],e:uni([s*.86,.34,-.24])})
+const pesoColeta=(x,y,z)=>{const v=paso(.10,-.07,y);if(v<.02)return fijo();const o=new Map([[B.cabeza,1-v]]);for(const [b,w] of pesoMecha(x,min(y,-.02),z))o.set(b,(o.get(b)||0)+w*v);return [...o].filter(q=>q[1]>.004)}
+peinado('coletas',()=>{
+ for(const s of w2){const {o:G,e}=COLETAS(s),a=uni([e[1],-e[0],0]),b=cruz3(e,a),z=G.map((v,j)=>v-e[j]*.020)
+  cerdas(17,(i,r,u)=>{const f=s*mez(1.12,PI-.04,u),n=cuero(f,LS(f)*(.99+.03*r),-.004),p=[0,.16,.40,.70,1].map(t=>{const q=n.map((v,j)=>mez(v,z[j],t)),d=uni(q.map((v,j)=>(v-C[j])/P.R[j])),k=sobre(d,.011+.006*sin(PI*t));return n.map((v,j)=>mez(v,k[j],paso(0,.3,t)))});mechon({camino:p,ancho:q=>mez(.030,.016,q),grueso:q=>.0115*mez(.06,1,paso(0,.35,q)),raiz:.7,nor:radial,anillos:11,giro:i%2?.13:-.13,punta:.12,filo:2,romo:.5,peso:fijo,color:.32+.32*r,fase:i})})
+  cerdas(12,(i,r)=>{const g=i*2*PI/12,k=.028+.016*r,l=.86+.26*r,p=(h,y,zz,m)=>G.map((v,j)=>v+e[j]*h+(a[j]*cos(g)+b[j]*sin(g))*k*m+(j===1?y*l:j===2?zz:0))
+   mechon({camino:[p(-.006,0,0,.55),p(.040,.012,0,1.0),p(.078,-.016,.004,1.5),p(.096,-.086,.012,1.75),p(.092,-.164,.022,1.62),p(.080,-.232,.030,1.25),p(.070,-.286,.030,.6)],ancho:q=>.035*mez(.7,1,sin(PI*lim(q*.9+.1))),grueso:.0170,anillos:16,giro:g,punta:.30,filo:1.8,peso:pesoColeta,color:.34+.36*r,fase:i})})}
+ coronaPartida();flequillo(11)
+ for(const s of w2)suelto(s,[[.240,.086,.110],[.264,.040,.110],[.268,-.018,.104],[.254,-.074,.112],[.242,-.118,.102]],.0110,.6)
+})
+// Cresta: los lados al dos y una hilera de cuchillas de la frente a la nuca.
+peinado('cresta',()=>{
+ corto([...LADOS,[.30,.56,16,1.0],[.16,.40,10,1.0]],{o:.0080,ancho:.025,grueso:.0072,tuerce:.10})
+ const linea=t=>t<.40?[0,mez(1.18,0,t/.40)]:[PI,mez(0,1.66,(t-.40)/.60)]
+ for(const c of [-1,1,0])cerdas(c?12:14,(i,r,u)=>{const t=lim(u*.96+.02+c*.017+(r-.5)*.025),[f,k]=linea(t),q0=cuero(f,k,-.006),n=radial(q0),H=(.165-.085*paso(.50,1,t)-.045*(1-paso(0,.20,t)))*(.86+.26*r)*(c?.86:1)
+  mechon({camino:[0,.2,.42,.64,.84,1].map(q=>[c*.026*(1-.5*q)+.005*sin(q*5+i*1.7)*q,q0[1]+n[1]*H*q,q0[2]+n[2]*H*q-.050*q*q*(1-.5*t)]),ancho:q=>.046*mez(1,.74,q),grueso:q=>.0250*mez(1,.62,q),anillos:11,giro:(r-.5)*.35,punta:.46,filo:1.5,raiz:.75,nor:()=>[c||(i%2?1:-1),0,0],peso:fijo,color:.34+.42*r,fase:i*1.7})})
+})
+// Rastas hasta el hombro, unas por encima de otras.
+peinado('rastas',()=>{
+ const nudo=(a,i)=>q=>a*(1+.20*sin(q*34+i*2)*paso(.12,.4,q))*mez(.8,1,paso(0,.15,q)),rasta=(camino,a,i,r,peso)=>mechon({camino,ancho:nudo(a,i),grueso:nudo(a*.92,i),anillos:26,giro:0,punta:.09,filo:2.4,romo:.62,peso,color:.30+.44*r,raya:1.1,fase:i*1.9})
+ for(const [n,fin,o,l,e] of [[20,-.262,.020,.050,1.62],[18,-.190,.040,.040,1.56]])cerdas(n,(i,r,u)=>{const b=mez(e,2*PI-e,u);rasta(caida({a:mez(e-.27,2*PI-e+.27,u),b,fin:fin-l*sin(PI*u)-.030*r,o:o+.006*(i%2),ola:.007,fase:i*1.9,fuera:.012,sale:.014+.024*r,frec:8}),.0225,i,r,pesoAtras)})
+ for(const s of w2){const L=LS(0);for(const [i,[k,ft,fin,o]] of [[.36,1.70,-.190,.026],[.50,1.52,-.205,.030],[.64,1.36,-.180,.024],[.78,1.22,-.200,.032],[.90,1.10,-.160,.024],[.99,.98,-.172,.034]].entries()){const r=azar(i*7.7+s)
+  const q0=L*k,d=p=>uni(p.map((v,j)=>(v-C[j])/P.R[j])),A=d(domo(s*.055/max(.35,sin(q0)),q0,0)),Z=d(domo(s*ft,1.44,0)),p=[0,.15,.34,.56,.78,1].map(t=>sobre(arco(A,Z,t),o*mez(.30,1,paso(0,.30,t))+.014*sin(PI*t))),y0=p[5][1]
+  for(let j=1;j<=5;j++){const t=j/5,y=mez(y0,fin,t),g=s*(ft+.02*sin(8*t+i)),q=P.lado(g,y),h=o-.022+.022*t*t;p.push([q[0]+sin(g)*h,y,q[2]+cos(g)*h])}
+  rasta(p,.0225,i+3,r,pesoMecha)}}
+})
+// Erizo: pinchos hacia atrás y un flequillo de púas.
+peinado('erizo',()=>{
+ corto(LADOS,{o:.016,ancho:.034,tuerce:.34})
+ const n=42;for(let i=0;i<n;i++){const F=i*2.399963,k=1.24*sqrt((i+.5)/n),r=azar(i*4.1),b=cuero(F,k,-.004);if(cos(F)>.72&&k>.86)continue
+  const u=radial(b),d=uni([u[0]*1.05+.16*(r-.5),u[1]+.30,u[2]-.42]),H=(.118+.060*r)*mez(1,.58,paso(.70,1.24,k))
+  mechon({camino:[0,.18,.42,.70,1].map(q=>b.map((v,j)=>v+(u[j]*q*(1-.72*q)+d[j]*.72*q*q)*H)),ancho:.072*mez(1,.80,paso(.6,1.2,k)),grueso:.0420,anillos:10,giro:(r-.5)*.9,punta:.90,filo:1.25,raiz:.8,nor:()=>uni([u[0],u[1]*.4,u[2]+.5]),peso:fijo,color:.34+.42*r,fase:i*1.3})}
+ cerdas(8,(i,r,u)=>{const f=mez(-.98,.94,u);mechon({camino:[...tira(f*.7,f*.92,.42,1.06,.018,.034,{n:4}),cuero(f+.03,1.28,.034),cuero(f+.10+.05*(i%2),1.50+.07*(i%3-1),.030+.010*r)],ancho:.044,grueso:.0180,anillos:12,giro:i%2?.22:-.22,punta:.66,filo:1.25,peso:pesoFleco,color:.46+.30*r,fase:i*1.3})})
+})
+// Tazón: cortado a la altura de la oreja, todo igual.
+peinado('tazon',()=>{const x={punta:.13,filo:2.8,romo:.36,cierra:.98,fuera:.003}
+ media(22,-.022,-.012,.018,.002,.056,-.014,{...x,desde:1.10});media(24,-.044,-.012,.031,.002,.052,-.010,{...x,desde:1.02})
+ for(const s of w2)for(const [i,g] of [.94,1.10].entries())mechon({camino:[domo(s*.62,.40,.020),domo(s*g*.92,.92,.027+.004*i),domo(s*g,1.26,.025+.004*i),[...cuero(s*g*1.02,1.62,.020+.004*i)],[...cuero(s*g*1.03,1.86,.014+.004*i)]],ancho:.046,grueso:.0140,anillos:14,giro:s*.14,punta:.15,filo:2.6,romo:.30,peso:pesoFleco,color:.46+.1*i})
+ flequillo(12,.004)
+})
+
 // ── Barba y bigote ──
 // Filo de arriba (mejilla, comisura y bajo el labio) y de abajo, por dirección. Igual en persona-tela.js.
 export const barbaAlta=a=>{let y=mez(-.170,-.106,paso(.17,.33,a));y=mez(y,-.116,paso(.36,.66,a));return mez(y,-.014,paso(.74,1.27,a))}
@@ -216,12 +258,13 @@ const bigote=(largo,cae,sube)=>()=>{for(const s of w2)cerdas(8,(j,r,u)=>{const x
  if(sube)for(const s of w2)mechon({camino:[enPiel(s*largo*.90,-.104-cae+sube*.7,.010),enPiel(s*largo*1.02,-.107-cae+sube,.012),enPiel(s*largo*1.10,-.098-cae+sube*1.3,.013),enPiel(s*largo*1.05,-.090-cae+sube*1.45,.014)],ancho:.0062,grueso:.0055,anillos:9,punta:.5,filo:1.4,raiz:.9,peso:fijo,color:.5,nor:()=>[0,0,1]})}
 enZona('bigote',bigote(.074,.006,0));enZona('manillar',bigote(.082,.004,.012))
 const FINO={rizos:.0024,afro:.0026}
-for(const z of ['revuelto','raya','tupe','rizos','afro','melenita','ondas','coleta','monyo','trenzas','monyitos','canas','lisa','greña','barbaM','perillaM','bigote','manillar'])pon(z,'pelo',{n:'pelo-'+z,tipo:0,hecha:P.reune(z),alcance:.075,fuerza:1.05,desde:.003,error:FINO[z]||.0021,pn:.0025,lejos:.010})
+for(const z of ['revuelto','raya','tupe','rizos','afro','melenita','ondas','coleta','monyo','trenzas','monyitos','canas','lisa','greña','coletas','cresta','rastas','erizo','tazon','barbaM','perillaM','bigote','manillar'])pon(z,'pelo',{n:'pelo-'+z,tipo:0,hecha:P.reune(z),alcance:.075,fuerza:1.05,desde:.003,error:FINO[z]||.0021,pn:.0025,lejos:.010})
 vello('barba',barbada());vello('perilla',barbada(1))
 pon('coleta','ropa',R.cuello,{n:'gomaColeta',tipo:0,color:8,f:mueve(P.coletero,0,Hy,0),caja:P.cajaM,h:.0052,error:.0020,pesos:bota,bajo:[]});pon('monyo','ropa',piezas.at(-1),{n:'gomaMonyo'})
 for(const s of w2)pon('trenzas','ropa',{n:'gomaTrenza'+s,tipo:0,color:8,f:mueve(huevo(s*.213,-.338,.066,.0215,.0130,.0190),0,Hy,0),caja:[s*.213-.03,Hy-.36,.04,s*.213+.03,Hy-.31,.10],h:.0040,error:.0008,pesos:(x,y,z)=>pesoMecha(x,y-Hy,z)})
 
 for(const s of w2)pon('monyitos','ropa',{n:'gomaMonyito'+s,tipo:0,color:s<0?7:8,f:mueve((()=>{const o=[s*.226,.226,-.036],e=uni([s*.62,.74,-.16]);return (x,y,z)=>{const d=[x-o[0],y-o[1],z-o[2]],h=d[0]*e[0]+d[1]*e[1]+d[2]*e[2],r=sqrt(max(0,d[0]**2+d[1]**2+d[2]**2-h*h));return (hypot(r-.052,h-.002)-.0165-.0022*sin(40*(d[0]+d[2])))*.8}})(),0,Hy,0),caja:s<0?[-.32,Hy+.12,-.14,-.13,Hy+.33,.07]:[.13,Hy+.12,-.14,.32,Hy+.33,.07],h:.0052,error:.0018,pesos:()=>[[B.cabeza,1]]})
+for(const s of w2)pon('coletas','ropa',{n:'gomaColetas'+s,tipo:0,color:s<0?7:8,f:mueve((()=>{const {o,e}=COLETAS(s);return (x,y,z)=>{const d=[x-o[0],y-o[1],z-o[2]],h=d[0]*e[0]+d[1]*e[1]+d[2]*e[2],r=sqrt(max(0,d[0]**2+d[1]**2+d[2]**2-h*h));return (hypot(r-.028,h-.004)-.0165-.0022*sin(44*(d[1]+d[2])))*.8}})(),0,Hy,0),caja:s<0?[-.31,Hy+.08,-.12,-.17,Hy+.23,.02]:[.17,Hy+.08,-.12,.31,Hy+.23,.02],h:.0048,error:.0016,pesos:()=>[[B.cabeza,1]]})
 // ── Cuerpo ──────────────────────────────────────────────────────────────────
 const basto=(p,o={})=>({...p,error:.0010,h:p.h*1.12,lejos:.005,...o})
 const bajoPelo=(X,Yy,Z)=>Yy-Hy>nace(abs(atan2(X,Z+.022)))+.030
@@ -374,6 +417,8 @@ for(const [z,G] of [['gorra',DERECHA],['gorraR',REVES]]){
  gorro(z,'parche'+z,G.parche,{tipo:21,color:11,h:.0040,caja:z==='gorra'?[-.07,Hy+.14,.10,.07,Hy+.27,.34]:[-.16,Hy+.14,-.38,.16,Hy+.27,-.10],dato:G.datoParche})
 }
 gorro('visera','banda',(x,y,z)=>smax(abs(DERECHA.copa(x,y,z)+.002)-.0060,abs(y-DERECHA.F(z)-.026)-.026,.005),{tipo:8,color:7})
+// La misma felpa, sin visera
+gorro('felpa','bandaF',(x,y,z)=>smax(abs(DERECHA.copa(x,y,z)+.002)-.0072,abs(y-DERECHA.F(z)-.022)-.027,.006),{tipo:8,color:7})
 gorro('visera','viseraV',x0=>1,{f:null,caja:null,hecha:DERECHA.ala(.256),tipo:27,color:8,error:.0005})
 // De pescador: copa blanda y ala corta que cae, calado hacia atrás para que se vea la cara
 const enPesca=f=>gira(f,[-.150,0,.02],[0,.080,-.022])

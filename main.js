@@ -1346,6 +1346,7 @@ function abrirMesaCinta(){
 }
 // Las preferencias de ropa son independientes del progreso del verano.
 function vestirAnahi(){
+ audio?.voz?.(aspecto.look?.voz||0)
  player.sombrero(!!prefs.sombrero)
  player.camiseta(!!prefs.blusa)
 }
@@ -3449,7 +3450,7 @@ function tick(delta,skip=false){
  if(!started&&creador.visible){creador.actualizar(dt,player);if(creador.visible){p.copy(creador.sitio);bearing=creador.rumbo;ground=true;swim=false;vel.set(0,0,0)}}
  else if(!started){entrada.actualizar(t,dt,day);p.copy(entrada.sitio);bearing=entrada.rumbo;ground=true;swim=false;vel.set(0,0,0)}
  if(active||!ground||swim||mode||montada){salute=photoAt=-10;fotoPendiente=false}
- motion.voz=null;motion.reconoce=false;motion.portrait='';motion.focus=false;motion.gazePitch=0;motion.dialogueTime=-1
+ motion.voz=null;motion.reconoce=false;motion.portrait='';motion.focus=motion.probador=false;motion.gazePitch=0;motion.dialogueTime=-1
  if(!started){const g=(creador.visible?creador:entrada).gesto(motion);if(g)pose=g[0]}
  if(started&&mode===2){
   const a=camYaw+PI-bearing,w=atan2(sin(a),cos(a)),adj=1-suave((Math.abs(w)-1.21)/1.08)

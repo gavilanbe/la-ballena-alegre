@@ -5,8 +5,11 @@ const {PI,sin,cos,min,max,exp,round}=Math
 const perfiles={
  vozAnahi:[289,1.14,.33,.13],vozMar:[328,1.19,.47,.12],
  vozNoa:[208,.96,.29,.26],vozJan:[254,1.09,.22,.11],
- vozVecino:[174,.92,.35,.22]
+ vozVecino:[174,.92,.35,.22],
+ // Las otras tres voces que se pueden elegir al hacerse el personaje.
+ propia1:[352,1.23,.42,.17],propia2:[238,1.05,.26,.10],propia3:[186,.95,.31,.19]
 }
+export const VOCES=['vozAnahi','propia1','propia2','propia3']
 const vocales=[[345,1050,2390],[730,1350,2590],[424,2150,2830],[295,2640,3150],[462,875,2390]]
 // Llamada, duda, celebración y asentimiento. Tiempo, duración, vocales y semitonos.
 const gestos=[

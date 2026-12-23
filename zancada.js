@@ -9,7 +9,8 @@ export function crearZancada(){
  let blando=0,arena=0,rampaLocal=0,anterior=0
  const estado={}
  function reset(){blando=arena=rampaLocal=anterior=0}
- function avanzar(dt,speed,firme,pendiente,descalza,run){
+ // talle y alza: la zancada de cada carácter, más corta o más larga y con el pie más o menos alto.
+ function avanzar(dt,speed,firme,pendiente,descalza,run,talle=1,alza=1){
   // La inercia se conserva al cruzar el borde entre el asfalto y una calle de tierra.
   const k=1-exp(-dt*12)
   const suelto=firme==='arena'?1:firme==='tierra'?.42:firme==='mojado'?.22:0
@@ -21,7 +22,7 @@ export function crearZancada(){
   const paso=rampa((v-.12)/1.92)
   // Una ley continua también para la palanca. No saltar de cadencia a mitad de una pisada.
   const largo=(.384+.325*v+.24*(1-exp(-v*3))+.235*run)*
-    (1-.069*blando-.036*sube-.091*baja-(descalza?.039:0))
+    (1-.069*blando-.036*sube-.091*baja-(descalza?.039:0))*(1+(talle-1)*(1-run))
   const apoyo=min(largo*(.63-.108*paso+.018*blando),.683-.019*blando-.031*baja-.012*sube-.112*run-(descalza?.068+.008*run:0))
   const talon=(.144+.097*paso-.068*run-.05*blando-.036*sube+.033*baja)*(descalza?.74:1)
   const punta=(.369+.218*paso+.092*run-.061*blando+.096*sube-.091*baja)*(descalza?.89:1)
@@ -31,7 +32,7 @@ export function crearZancada(){
   estado.entrada=apoyo*(.441+.013*baja-.009*sube-.01*run)
   estado.talon=talon
   estado.punta=punta
-  estado.altura=(.056+.029*paso+.128*run+.013*arena+.02*sube)*(descalza?.92:1)
+  estado.altura=(.056+.029*paso+.128*run+.013*arena+.02*sube)*(descalza?.92:1)*(1+(alza-1)*(1-.6*run))
   estado.paso=paso
   estado.sube=sube
   estado.baja=baja

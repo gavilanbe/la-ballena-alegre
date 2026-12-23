@@ -12,6 +12,19 @@ const piel=tonoPiel.replace('vec3(.905,.155,.090)','(pielC*vec3(1.02,.40,.36)+ve
  .replace(' }\n',`
   if(pecas>.01&&C.z>.10){vec2 q=vec2(abs(C.x),C.y);float d=9.;for(int i=0;i<7;i++){float a=float(i);vec2 c=vec2(.092+.0145*a+.004*sin(a*5.),-.058+.0085*sin(a*2.7)+(C.x>0.?.003:0.));d=min(d,length(q-c)-.0024-.0009*sin(a*3.1));}
    diffuseColor.rgb=mix(diffuseColor.rgb,pielC*vec3(.62,.36,.26),pecas*.75*(1.-smoothstep(0.,.0014,d)));}
+  if(marca.w>.01&&C.z>.05){ // Se le olvidó la crema
+   float n=ruido(C.xy*46.),e=max(1.-smoothstep(.7,1.35,length((C.xy-vec2(0.,-.046))/vec2(.040,.034))),1.-smoothstep(.55,1.25,length((vec2(abs(C.x),C.y)-vec2(.128,-.062))/vec2(.058,.040))));e*=.82+.36*n;
+   diffuseColor.rgb=mix(diffuseColor.rgb,pielC*vec3(1.08,.46,.42),.62*clamp(e,0.,1.));float d=9.;for(int i=0;i<4;i++){float a=float(i);d=min(d,length((C.xy-vec2(-.020+.0150*a,-.034-.010*sin(a*2.3)))*vec2(1.,1.5))-.0034-.0016*sin(a*4.1));}diffuseColor.rgb=mix(diffuseColor.rgb,pielC*vec3(1.16,.96,.90)+.02,.55*(1.-smoothstep(-.0008,.0010,d)));}
+  if(marca.z>.01&&C.z>.05){float l=length(C.xy-vec2(marca.z>1.5?.072:-.062,marca.z>1.5?-.076:-.104));diffuseColor.rgb=mix(diffuseColor.rgb,pielC*vec3(.20,.10,.09),1.-smoothstep(.0036,.0050,l));}
+  if(marca.y>.01&&C.z>.05){ // Crema de protección total: una raya en la nariz y dos en los mofletes
+   float n=ruido(C.xy*150.),a=max(abs(C.x)-.030-.010*n,abs(C.y+.038-.05*C.x*C.x)-.0115-.0045*n);vec2 q=vec2(abs(C.x)-.140,C.y+.058);q=vec2(q.x*.94+q.y*.34,q.y*.94-q.x*.34);
+   float b=max(abs(q.x)-.029,abs(q.y-.0095)-.0052),c=max(abs(q.x)-.025,abs(q.y+.0095)-.0052),d=min(a,min(b,c)+.0036*(n-.5));float k=1.-smoothstep(-.0012,.0016,d);
+   diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.93,.95,.98),marcaC,.86)*(.90+.14*n),k*(.90+.08*n));}
+  if(marca.x>.01&&C.z>.05){ // Una tirita de dibujos
+   vec2 q=C.xy-(marca.x>1.5?vec2(-.142,-.070):vec2(.002,-.036));float g=marca.x>1.5?.62:-.20;q=vec2(q.x*cos(g)+q.y*sin(g),q.y*cos(g)-q.x*sin(g));vec2 m=vec2(marca.x>1.5?.036:.044,.0128);
+   float d=length(max(abs(q)-m+.0088,0.))-.0088,k=1.-smoothstep(-.0004,.0012,d);vec3 t=mix(vec3(.93,.55,.10),vec3(1.,.82,.45),step(abs(q.x),.0135));
+   vec2 h=fract(vec2(q.x,q.y)/.0088)-.5;t=mix(t,vec3(.86,.20,.12),(1.-smoothstep(.20,.30,length(h)))*step(.0165,abs(q.x)));t*=1.-.30*smoothstep(-.0030,-.0002,d)-.16*campanada(abs(q.x)-.0135,.0009);
+   diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.22*(1.-smoothstep(.0,.0050,d))),t,k);}
   if(edad>.01&&C.z>.05){float f=campanada(C.y-.108-.010*sin(C.x*22.),.0022)+campanada(C.y-.130-.008*sin(C.x*20.+1.),.0020);f*=smoothstep(.13,.07,abs(C.x));
    vec2 g=vec2(abs(C.x)-.092-.32*(-.078-C.y),0.);f+=1.2*campanada(g.x,.0022)*smoothstep(-.125,-.105,C.y)*smoothstep(-.066,-.080,C.y);diffuseColor.rgb*=1.-.20*edad*min(1.,f);}
   if(barbaP>.5&&C.z>-.03){float a=abs(atan(C.x,C.z+.004)),al=mix(-.170,-.106,smoothstep(.17,.33,a));al=mix(al,-.116,smoothstep(.36,.66,a));al=mix(al,-.014,smoothstep(.74,1.27,a));
@@ -20,7 +33,7 @@ const piel=tonoPiel.replace('vec3(.905,.155,.090)','(pielC*vec3(1.02,.40,.36)+ve
    diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*.55,peloC*.42,.72),s*(.55+.40*n));}
  }
 `)
-const cab=`uniform vec3 pielC,irisC,peloC;uniform float pecas,edad,mella,barbaP;
+const cab=`uniform vec3 pielC,irisC,peloC,marcaC;uniform vec4 marca;uniform float pecas,edad,mella,barbaP;
 `
 const rasgos=rasgosFrag.replace(tonoPiel,piel)
  .replace('/*MELLA*/','if(mella!=0.&&vDato.x>.24){float m=abs(C.x-mella*.00825);diffuseColor.rgb=mix(vec3(.16,.018,.018),diffuseColor.rgb,smoothstep(.0068,.0076,m));}')
@@ -95,8 +108,8 @@ const pintar=`
 // La misma línea de nacimiento que esculpe gente.mjs, con el pelillo que la difumina.
 const nuca=`
  {vec3 c=vec3(vLocal.x,vLocal.y-${CARA_Y.toFixed(3)},vLocal.z+.022);float a=abs(atan(c.x,c.z));
- if(rapado>.5&&c.y<.20&&c.y>-.30&&(rapado<2.5||a>1.06)){float l=mix(.137,.150,smoothstep(.10,.62,a));l=mix(l,-.026,smoothstep(1.04,1.20,a));l=mix(l,.024,smoothstep(1.33,1.42,a));l=mix(l,-.055,smoothstep(1.66,1.84,a));l=mix(l,-.190,smoothstep(1.82,2.75,a));
-  float h=ruido(vec2(a*74.,c.y*13.))*.62+ruido(vec2(a*190.,c.y*22.))*.38,d=c.y-l,s=smoothstep(-.021,.012,d+(h-.5)*.024);if(rapado>2.5)s*=smoothstep(.150,.085,c.y);
+ if(rapado>.5&&(c.y<.20||rapado>3.5)&&c.y>-.30&&(rapado<2.5||rapado>3.5||a>1.06)){float l=mix(.137,.150,smoothstep(.10,.62,a));l=mix(l,-.026,smoothstep(1.04,1.20,a));l=mix(l,.024,smoothstep(1.33,1.42,a));l=mix(l,-.055,smoothstep(1.66,1.84,a));l=mix(l,-.190,smoothstep(1.82,2.75,a));
+  float h=ruido(vec2(a*74.,c.y*13.))*.62+ruido(vec2(a*190.,c.y*22.))*.38,d=c.y-l,s=smoothstep(-.021,.012,d+(h-.5)*.024);if(rapado>2.5&&rapado<3.5)s*=smoothstep(.150,.085,c.y);if(rapado>3.5){float g=atan(c.x,c.z),e=acos(clamp(c.y/length(c),-1.,1.)),m=ruido(vec2(g*sin(e)*62.,e*62.))*.55+ruido(vec2(g*sin(e)*130.+9.,e*130.))*.45;s*=mix(.97,.80+.20*m,1.-smoothstep(.0012,.0045,length(fwidth(vLocal))));}
   diffuseColor.rgb=mix(diffuseColor.rgb,peloC*mix(.30,.60,smoothstep(.05,.35,dot(peloC,vec3(.3,.5,.2)))),s*s*mix(.45+.45*h,.97,smoothstep(.0,.030,d)));}
  }
 `
@@ -159,7 +172,7 @@ function visteRostro(s,u){
 }
 const color=h=>new T.Color(h)
 export function telasPersona(suelto=null){
- const v=x=>({value:x}),persona={pielC:v(color(0xf3a67a)),irisC:v(color(0x6b4a2c)),peloC:v(color(0x3a2a26)),pecas:v(0),edad:v(0),mella:v(0),sonrojo:v(0),carne:v(new T.Vector2()),molde:v(new Array(16).fill(0)),mojada:v(0),pintada:v(0),rapado:v(0),barbaP:v(0),ojoAlto:v(1),cejaG:v(1),cejaY:v(0),
+ const v=x=>({value:x}),persona={marca:v(new T.Vector4()),marcaC:v(color(0xffffff)),pielC:v(color(0xf3a67a)),irisC:v(color(0x6b4a2c)),peloC:v(color(0x3a2a26)),pecas:v(0),edad:v(0),mella:v(0),sonrojo:v(0),carne:v(new T.Vector2()),molde:v(new Array(16).fill(0)),mojada:v(0),pintada:v(0),rapado:v(0),barbaP:v(0),ojoAlto:v(1),cejaG:v(1),cejaY:v(0),
   paleta:v(Array.from({length:RANURAS},()=>color(0xffffff))),dibujo:v(new T.Vector4())},u={persona}
  const cuerpo=new T.MeshStandardMaterial({roughness:.9,side:T.DoubleSide,name:'Persona'}),rostro=new T.MeshStandardMaterial({roughness:.9,side:T.DoubleSide,name:'Rasgos'})
  cuerpo.onBeforeCompile=s=>vistePersona(s,u,suelto);cuerpo.customProgramCacheKey=()=>'persona-'+(suelto?'sim':'')

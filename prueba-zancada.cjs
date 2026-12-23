@@ -53,10 +53,18 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
   tramo('Fuente',244.65,246.8,0,'marcha')
   tramo('Subida',180,378.84,-Math.PI/2,'marcha')
   tramo('Bajada',172,378.84,Math.PI/2,'marcha')
+  // Los seis caracteres andan distinto, pero ninguno patina.
+  const look=c=>({talla:1,piel:0xf3a67a,ojos:0x4a2716,pelo:{estilo:'raya',color:0x3a2622},arriba:{tipo:'camiseta',colores:[0xfff6e4,0xe5503c],dibujo:1},abajo:{tipo:'corto',colores:[0x23a39a,0xfff6e4],dibujo:0},pies:{tipo:'bambas',colores:[0xe5503c,0xf6c23a]},cabeza:null,caracter:c})
+  if(t.ponerAspecto)for(let c=0;c<6;c++){t.ponerAspecto(look(c),'Vera');for(const r of ['marcha','carrera'])tramo('Carácter '+c,244.65,246.8,0,r,30,2)}
   return datos
  })
  console.log(JSON.stringify(filas))
  if(base)return
+ const aires=filas.splice(13)
+ for(const f of aires){
+  assert(f.alternan&&f.hunde<.022&&f.deriva<.010&&f.rodilla>.10,JSON.stringify(f));assert(f.rebote<(f.ritmo==='carrera'?.20:.13),JSON.stringify(f))
+ }
+ {const c=i=>aires[2*i].cadencia;assert(c(4)>c(0)*1.12&&c(2)<c(0)*.97&&c(3)>c(0),'cada carácter tiene su zancada '+aires.map(f=>f.cadencia))}
  for(const f of filas){
   assert(f.alternan&&f.pasos>=6&&f.hunde<.015,JSON.stringify(f))
   assert(f.rodilla>.15&&f.muestras>0&&f.deriva<.008,JSON.stringify(f))

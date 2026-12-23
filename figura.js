@@ -87,7 +87,7 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
   if(propia){
    propia.malla.visible=mia
    if(mia){
-    propia.malla.geometry=componer(look).cerca;pintar(propia.t.u,look)
+    const antes=propia.ropa;propia.ropa=componer(look);propia.ropa.usos=(propia.ropa.usos||0)+1;if(antes)antes.usos--;propia.malla.geometry=propia.ropa.cerca;pintar(propia.t.u,look)
     const E=new T.Matrix4(),{ancho:a,grueso:g}=talla,b=(1+g)/2
     datos.huesos.forEach(([n],i)=>{const r=n.replace(/[DI]$/,'');const e=['pelvis','cintura','pecho','clavicula','arnes'].includes(r)?[a,g]:['hombro','brazo','codo','antebrazo','cadera','muslo','rodilla','pierna'].includes(r)?[b,b]:[1,1];propia.esq.boneInverses[i].copy(E.makeScale(e[0],1,e[1])).multiply(inversas[i])})
     telas.u.melena.tinte.value.set(look.pelo.color)

@@ -14,9 +14,9 @@
 #crDado{padding:10px}
 #crAnahi canvas{width:100%;height:100%}
 #crAnahi[aria-pressed=true]{box-shadow:0 0 0 4px var(--amarillo)}
-.crTapas{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:7px;background:var(--amarillo)}
+.crTapas{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:7px;background:var(--amarillo)}
 .crTapas button{height:47px;border-radius:7px;box-shadow:var(--relieve);transition:translate .12s,background-color .12s}
-.crTapas .picto{width:31px}
+.crTapas .picto{width:min(31px,82%)}
 .crTapas button[aria-selected=true]{--chapa:var(--azul);color:#fff;box-shadow:inset 0 3px 0 #00000030}
 #crCuerpo{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 14px 16px;scrollbar-width:thin;scrollbar-color:#bdb9a9 transparent}
 .crGrupo+.crGrupo{margin-top:14px;padding-top:14px;border-top:2px solid var(--linea)}
@@ -24,9 +24,15 @@
 .crFotos.tres{grid-template-columns:repeat(3,1fr)}
 .crFotos.cinco,.crFotos.mini{grid-template-columns:repeat(5,1fr)}
 .crFotos button{aspect-ratio:1;overflow:hidden;border-radius:11px;box-shadow:0 0 0 2.5px #d6d1c0,0 5px 0 0 #b8b39f;transition:translate .12s,box-shadow .12s}
+.crFotos.bajas button{aspect-ratio:1.4}
+.crFotos.bajas canvas{object-fit:cover}
 .crFotos canvas{display:block;width:100%;height:100%;opacity:0;scale:.8;transition:opacity .16s,scale .26s cubic-bezier(.2,1.5,.4,1)}
 .crFotos canvas.ya{opacity:1;scale:1}
 .crFotos button[aria-pressed=true]{box-shadow:0 0 0 5px var(--azul),0 7px 0 1px var(--marino)}
+.crVoces{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.crVoces button{height:52px;border-radius:11px;box-shadow:0 0 0 2.5px #d6d1c0,0 5px 0 0 #b8b39f;transition:translate .12s,box-shadow .12s}
+.crVoces svg{width:64px;height:46px;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.crVoces button[aria-pressed=true]{--chapa:var(--azul);color:#fff;box-shadow:0 0 0 2.5px var(--azul),0 5px 0 1px var(--marino)}
 .crColores{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px 4px;justify-items:center}
 .crFicha .crColores button{width:min(42px,100%);height:auto;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #0002,inset 0 -4px 0 #0000001c,inset 0 4px 0 #ffffff33;transition:scale .12s}
 .crFicha .crColores button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #0002,0 0 0 3px #fdfcf5,0 0 0 7px var(--azul)}

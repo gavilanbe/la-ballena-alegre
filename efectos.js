@@ -1,4 +1,6 @@
-import {cantar,tararear} from './vocales.js'
+import {VOCES,cantar,tararear} from './vocales.js'
+// La voz de quien juega: la de Anahí o la que se haya elegido.
+let suya='vozAnahi'
 import {cancion} from './remojo.js'
 import {escala} from './melodia.js'
 import {cota} from './relieve.js'
@@ -170,7 +172,7 @@ export function sintetiza(ctx,id,variante,suelo,pie){
  }
  // La voz de Anahí metida en otro sonido, más floja; `trino` la hace temblar.
  function deja(notas,g,trino=0){
-  const l=new Float32Array(n),d=new Float32Array(n);cantar('vozAnahi',0,l,d,SR,notas)
+  const l=new Float32Array(n),d=new Float32Array(n);cantar(suya,0,l,d,SR,notas)
   for(let i=0;i<n;i++){const v=l[i]*g*(trino?.5+.5*sin(2*PI*trino*i/SR):1);L[i]+=v;R[i]+=v}
  }
  function tela(t,d,v,p=0){
@@ -236,7 +238,7 @@ export function sintetiza(ctx,id,variante,suelo,pie){
  // de la charla, respetando Re, La, Si, Fa sostenido y Mi.
  switch(id){
  case 'vozAnahi':case 'vozMar':case 'vozNoa':case 'vozJan':case 'vozVecino':
-  cantar(id,variante,L,R,SR)
+  cantar(id==='vozAnahi'?suya:id,variante,L,R,SR)
   aire(.001,1820,780,.112,.087,0,.92,.008,3.8)
   if(id==='vozJan')aire(0,3200,2260,.058,.28,0,1.32,.002,5.4)
   if(id==='vozMar')aire(.008,3210,2104,.132,.124,0,.94,.018,3.68)
@@ -302,7 +304,7 @@ export function sintetiza(ctx,id,variante,suelo,pie){
  }
  case 'alivio':
   aire(.001,1040,1710,.121,.19,0,1.5,.055,3)
-  cantar('vozAnahi',0,L,R,SR,[[.117,.436,1,0,3,-4.5]])
+  cantar(suya,0,L,R,SR,[[.117,.436,1,0,3,-4.5]])
   aire(.141,1630,760,.571,.34,0,1.34,.086,2.7);aire(.169,2960,1530,.463,.12,.05,.94,.078,3);break
  case 'sacudir':
   for(let i=0;i<5;i++){
@@ -392,7 +394,7 @@ export function sintetiza(ctx,id,variante,suelo,pie){
   // Coge aire de golpe y se le escapa un «¡ay!».
   aire(.001,1040,2980,.112,.52,0,1.5,.050,2.6);deja([[.106,.092,1,1,6,11],[.176,.196,1,3,11,5]],.62);break
  case 'gusto':
-  cantar('vozAnahi',0,L,R,SR,[[.010,.225,0,1,-1,4],[.202,.430,1,4,4,-3]]);aire(.060,1530,720,.60,.24,0,1.3,.09,2.7);break
+  cantar(suya,0,L,R,SR,[[.010,.225,0,1,-1,4],[.202,.430,1,4,4,-3]]);aire(.060,1530,720,.60,.24,0,1.3,.09,2.7);break
  case 'chapotea':
   for(const [h,g,p] of [[.002,.72,-.12],[.232,1,.10]]){aire(h,720,1910,.19,.60*g,p,.8,.009,4.8);tono(h,284,82,.13,.46*g,p,.006,6,4);gotas(h+.02,.15,9,820,.24*g,.4);granos(h+.02,.11,9,2600,.14*g,p)};break
  case 'estira':
@@ -413,7 +415,7 @@ export function sintetiza(ctx,id,variante,suelo,pie){
  case 'canta':{
   // La llamada de la torre a la-la-la; el azulejo la devuelve por todas partes.
   const c=cancion({verso:variante+1}),seca=new Float32Array(n),nada=new Float32Array(n)
-  tararear('vozAnahi',c.notas.map(q=>({t:q.t-.40,d:q.d,midi:escala[q.g]})),seca,nada,SR)
+  tararear(suya,c.notas.map(q=>({t:q.t-.40,d:q.d,midi:escala[q.g]})),seca,nada,SR)
   for(const [ms,g,p] of [[29.7,.70,-.5],[37.1,.68,.5],[41.3,.66,-.2],[47.9,.64,.3]]){
    const d=round(ms*SR/1000),y=new Float32Array(n);let bajo=0
    for(let i=0;i<n;i++){bajo+=.42*((i>=d?y[i-d]:0)-bajo);y[i]=seca[i]+g*bajo;const v=.085*(y[i]-seca[i]);L[i]+=v*(1-p);R[i]+=v*(1+p)}
@@ -446,7 +448,7 @@ export function sintetiza(ctx,id,variante,suelo,pie){
  }
  case 'tachan':
   // «¡Ta-chán!»: dos notas a boca cerrada, la segunda abierta.
-  cantar('vozAnahi',0,L,R,SR,[[.004,.110,1,1,2,2],[.150,.430,1,0,7,6]]);papel(.02,.10,.22,.1);break
+  cantar(suya,0,L,R,SR,[[.004,.110,1,1,2,2],[.150,.430,1,0,7,6]]);papel(.02,.10,.22,.1);break
  case 'plip':
   burbuja(.002,742,.62,.03,.070);aire(.001,2380,980,.030,.30,0,1.3,.001,6);burbuja(.084,1090,.22,-.05,.046);gotas(.03,.13,5,1720,.11,.4);break
  case 'cadena':
@@ -487,7 +489,7 @@ export function sintetiza(ctx,id,variante,suelo,pie){
   // Se le escapa por la nariz y luego del todo.
   aire(.001,1500,900,.060,.42,0,1.7,.012,4);deja([[.070,.095,3,2,7,5],[.186,.095,3,2,5,3],[.298,.095,3,2,4,2],[.408,.170,2,0,2,-2]],.62);break
  case 'guapa':
-  cantar('vozAnahi',0,L,R,SR,[[.004,.148,4,4,-2,-1],[.206,.286,4,2,2,6]]);break
+  cantar(suya,0,L,R,SR,[[.004,.148,4,4,-2,-1],[.206,.286,4,2,2,6]]);break
  case 'carrete':
   for(let i=0;i<7;i++){
    const t=i*.015+.00082*i*i
@@ -1158,5 +1160,6 @@ export function crearEfectos(ctx,salida,enJuego=false,voces=salida){
   for(const v of activos)fundir(v,ctx.currentTime)
   estado={};vuelo=false;peldaño=anteriorBrazo=null;impulso=hamaca=0;ultimo.clear()
  }
- return {fx,update,pausa}
+ return {fx,update,pausa,olvidar(){cache.clear();memoria=0}}
 }
+export function ponerVoz(i){const v=VOCES[i]||VOCES[0],cambia=v!==suya;suya=v;return cambia}

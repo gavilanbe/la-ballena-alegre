@@ -11,12 +11,23 @@ const suave=v=>{v=max(0,min(1,v));return v*v*(3-2*v)}
 const BRAZO=.192,ANTE=.145
 export const PORTE={reposo:null,energia:1.1,charla:'nina',saludo:'hola',pausa:[1.7,4.8],tarda:1.5,camina:7,
  gestos:['tirantes','mochila','puntillas','puntera','flequillo','estira','palmas','coja','pica','cordon','tararea','mariposa','botes','gira','visera','rasca','atras','jarras','mosquito','bostezo','suspira','piedra','manos','abanica','sudor','cuello','reloj','pelo','gafas','barba']}
+// Los caracteres del personaje propio: el primero es el de Anahí. `aire` cambia cómo anda y
+// cómo espera (andares.js), `animo` la cara de fondo y el resto es un porte como el de los vecinos.
+const aire=o=>({rebote:1,cadera:1,torso:1,brazos:1,cabeza:1,inclina:0,cabizbaja:0,hombros:0,abre:0,paso:1,alza:1,...o}),con=o=>({...PORTE,...o})
+export const CARACTERES=[
+ {...PORTE,muestra:'botes'},
+ con({muestra:'tararea',reposo:'tirantes',energia:.8,charla:'serena',saludo:'dedos',pausa:[2.6,6.4],aire:aire({rebote:.75,cadera:1.65,torso:.8,brazos:.6,cabeza:1.7,inclina:-.06,hombros:-.006,paso:1.06,alza:.9}),animo:{contenta:.12,cierra:.20},gestos:['tirantes','tararea','suspira','visera','estira','mochila','pelo','jarra','flequillo','mariposa','abanica','sudor','bostezo','gafas','manos']}),
+ con({muestra:'fuerza',reposo:'jarras',energia:1.2,charla:'amplia',saludo:'amplio',aire:aire({rebote:1.2,cadera:.7,torso:1.9,brazos:1.65,inclina:-.07,hombros:.006,abre:.17,paso:1.10,alza:1.15}),animo:{ceja:-.28,contenta:.15},gestos:['jarras','fuerza','visera','senala','hombros','estira','botes','cuello','piedra','cordon','coja','trota','sudor','reloj','gafas']}),
+ con({muestra:'asoma',energia:1.35,saludo:'hola',charla:'nina',tarda:1.1,aire:aire({rebote:1.35,brazos:.8,cabeza:1.9,inclina:.12,paso:.88,alza:1.15}),animo:{ceja:.30},gestos:['asoma','piensa','visera','mariposa','mosquito','puntillas','piedra','cuenta','senala','cordon','pica','gafas','reloj','flequillo']}),
+ con({muestra:'delante',reposo:'delante',energia:.85,charla:'timida',saludo:'dedos',pausa:[2.2,5.6],aire:aire({rebote:.55,cadera:.7,torso:.45,brazos:.32,cabeza:.7,inclina:.05,cabizbaja:.16,hombros:.014,paso:.78,alza:.75}),animo:{ceja:.12},gestos:['delante','puntera','pelo','rasca','suspira','tirantes','flequillo','cordon','mariposa','mosquito','manos','gafas']}),
+ con({muestra:'coja',energia:1.6,charla:'amplia',saludo:'doble',pausa:[1.0,3.4],aire:aire({rebote:2.1,cadera:2.1,torso:1.8,brazos:1.85,cabeza:2.1,abre:.18,paso:.95,alza:1.4}),animo:{contenta:.30,ceja:.12},gestos:['botes','gira','coja','risa','mofletes','fuerza','melena','tararea','hombros','posa','pica','piedra','puntillas','sudor','gafas']})
+]
 export function crearAtril({limbs,hip,upper,head,root,mallas}){
  const neck=new T.Object3D(),c=crearPartitura({limbs,hip,body:upper,neck,head,medidas:{ancho:1,tronco:1,cabeza:1},grueso:1,caraX:1,L:BRAZO+ANTE,goma:.34,bulto:.038,mallas})
  const yo={i:41,nino:true,ala:'',mochila:true,barba:false,gafas:false,melena:true,cordones:true,sandalia:false,bolsillos:false,bicho:true},director=crearDirector(PORTE,yo)
  const baja=new Muelle(0,13,.62),qa=new T.Quaternion(),qb=new T.Quaternion(),qh=new T.Quaternion(),qR=new T.Quaternion(),v=new T.Vector3(),nariz=new T.Vector3(),ojos=new T.Vector3(),mira={x:0,y:0,w:0}
  const bicho=crearMariposa(root),o={c,baja:0,wave:0,fatiga:0,alivio:1,nombre:''}
- let parada=0,correr=0,descanso=0,sentada=0
+ let parada=0,correr=0,descanso=0,sentada=0,porte=CARACTERES[0]
  for(const l of limbs){l.cede=1;l.mando={w:0,agarre:0,abre:0,indice:0,pulgar:0}}
  // Ganas de cada cosa según la hora, el sol y lo que lleve puesto. Lo que no sale aquí vale uno.
  const G={}
@@ -35,6 +46,7 @@ export function crearAtril({limbs,hip,upper,head,root,mallas}){
   if(e.quieto&&e.libre&&!e.voz&&e.accion==='idle'){if(o.fatiga>.50&&parada>.22&&parada<1&&!descanso){pide='resopla';descanso=26}else if(parada>46+sentada*30&&!director.actual){pide='sienta';sentada++;parada=1}}
   if(!e.quieto&&!e.anda)sentada=0
   const d=director.avanza(dt,c,{...e,pide,gana:apetece(e),ladoMira:-1})
+  if(porte.animo&&!e.voz)for(const n in porte.animo)c[n]+=porte.animo[n]
   o.nombre=d.nombre;o.wave=d.wave;o.baja=baja.va(c.baja,dt);o.d=d
   o.alivio=(1-.9*max(c.pies[0].w,c.pies[1].w))*(1-.85*min(1,c.talones+c.salto*12+c.baja*4))
   if(c.bicho>0){
@@ -54,5 +66,5 @@ export function crearAtril({limbs,hip,upper,head,root,mallas}){
   f.arm.quaternion.slerp(qa,suave(w*1.10));f.fore.quaternion.slerp(qb,suave(w*1.03));f.wrist.quaternion.slerp(qh,suave(w*w))
   m.agarre=M.agarre;m.abre=M.abre;m.indice=M.indice;m.pulgar=M.pulgar
  }
- return {avanza,brazo,c,director,estado:o,viste(n){director.viste(n);c.desviste()},reset(externo=true){director.reset(externo);baja.pon(0);c.limpia();parada=o.fatiga=descanso=sentada=0;bicho.quita();for(const l of limbs){estirar(l,1);l.mando.w=0}}}
+ return {avanza,brazo,c,director,estado:o,viste(n){director.viste(n);c.desviste();porte=CARACTERES[n.caracter||0]||CARACTERES[0];director.porta(porte)},get aire(){return porte.aire},reset(externo=true){director.reset(externo);baja.pon(0);c.limpia();parada=o.fatiga=descanso=sentada=0;bicho.quita();for(const l of limbs){estirar(l,1);l.mando.w=0}}}
 }

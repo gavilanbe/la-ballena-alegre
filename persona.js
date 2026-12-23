@@ -15,7 +15,7 @@ const TAPADO={
  gorra:(x,y,z)=>y>.086+.120*z&&!(z<-.17&&abs(x)<.072&&y<.150+.120*z),
  gorraR:(x,y,z)=>y>.094+.150*z&&!(z>.10&&abs(x)<.16&&y<.172+.150*z),
  pescador:(x,y,z)=>y>.092+.150*z,paja:(x,y,z)=>y>.112+.10*z}
-const HUECO={gorra:[.052,.2865,.250,(x,z)=>.074+.120*z],gorraR:[.052,.2865,.250,(x,z)=>.082+.150*z],pescador:[.050,.2840,.236,(x,z)=>.080+.150*z],paja:[.050,.2800,.240,(x,z)=>.085+.10*z],visera:[.052,.2900,.268,(x,z)=>.074+.120*z,.062]}
+const HUECO={gorra:[.052,.2865,.250,(x,z)=>.074+.120*z],gorraR:[.052,.2865,.250,(x,z)=>.082+.150*z],pescador:[.050,.2840,.236,(x,z)=>.080+.150*z],paja:[.050,.2800,.240,(x,z)=>.085+.10*z],visera:[.052,.2900,.268,(x,z)=>.074+.120*z,.062],felpa:[.052,.2880,.268,(x,z)=>.068+.120*z,.062]}
 function aplasta(tipo,p,v){
  const [cy,a,b,F,alto=1]=HUECO[tipo],x=p[v*3],y=p[v*3+1]-CARA_Y,z=p[v*3+2],h=y-F(x,z),k=Math.min(1,Math.max(0,(h+.022)/.016))*Math.min(1,Math.max(0,(alto-h)/.018));if(k<=0)return
  const l=Math.hypot(x/a,(y-cy)/b,(z+.024)/a);if(l<=1)return
@@ -27,15 +27,16 @@ export function zonasDe(l){
  if(!arriba||['tirantes','vestido','entero'].includes(arriba))p.push('tronco')
  if(arriba==='entero'||abajo==='braga'){p.push('cadera');if(pies!=='bambas')p.push('ingle')}
  p.push(pies==='bambas'?'canillas':'piernas')
- if(!e||['canas','calvo','melena'].includes(e))p.push('calva');if(arriba==='camisa')p.push('escote')
+ if(!e||['canas','calvo','melena','rapado'].includes(e))p.push('calva');if(arriba==='camisa')p.push('escote')
  if(arriba)r.push(arriba);if(abajo&&!['vestido','entero'].includes(arriba))r.push(abajo);if(pies!=='descalzo')r.push(pies)
  if(l.cabeza?.tipo)r.push(l.cabeza.tipo);if(l.gafas)r.push(l.gafas);for(const c of l.mas||[])r.push(c.tipo)
- if(e&&e!=='calvo'&&e!=='melena'){q.push(e);if(['coleta','monyo','trenzas','monyitos'].includes(e))r.push(e)}
+ if(e&&!['calvo','melena','rapado'].includes(e)){q.push(e);if(['coleta','monyo','trenzas','monyitos','coletas'].includes(e))r.push(e)}
  if(l.barba===2)q.push('perilla','perillaM');else if(l.barba)q.push('barba','barbaM');if(l.bigote||l.barba===1)q.push(l.bigote===2?'manillar':'bigote')
  return {piel:p,ropa:r,pelo:q}
 }
 // Con el pelo por encima, las orejas se recogen para no asomar entre los mechones.
-const CUBRE_OREJAS=['melenita','ondas','lisa','greña'],formaDe=l=>CUBRE_OREJAS.includes(l.pelo?.estilo)?{...l.forma,orejas:-.55}:l.forma
+const SUELTOS=['melenita','ondas','lisa','greña','rastas']
+const CUBRE_OREJAS=['melenita','ondas','lisa','greña','rastas','tazon'],formaDe=l=>CUBRE_OREJAS.includes(l.pelo?.estilo)?{...l.forma,orejas:-.55}:l.forma
 // La barriga empuja a la vez piel, camiseta y delantal, así que nada se atraviesa.
 const empuje=(B,x,y,z,o)=>{const q=(y-.590)/(y<.590?.125:.105),f=Math.max(0,Math.min(1,(z+.06)/.16)),c=Math.max(0,Math.min(1,(.195-Math.abs(x))/.045)),w=B*Math.exp(-q*q)*f*f*(3-2*f)*c*c*(3-2*c),l=Math.hypot(x*1.1,.10+Math.max(0,z));o[0]=x+w*x*1.1/l;o[1]=y-w*.10;o[2]=z+w*(.10+Math.max(0,z))/l;return o}
 const e0=[0,0,0],e1=[0,0,0],e2=[0,0,0]
@@ -55,15 +56,15 @@ function ranuras(){
  return porVertice
 }
 export function componer(look,reparto=null){
- const zonas=zonasDe(look),M=molde(formaDe(look)),mio=!liso(M),panza=look.barriga||0,clave=JSON.stringify(zonas)+(reparto?reparto.clave:'')+panza+(mio?M.map(v=>v.toFixed(4)).join():'')
+ const zonas=zonasDe(look),pelon=['calvo','rapado'].includes(look.pelo?.estilo)&&zonas.ropa.some(z=>z==='felpa'||z==='visera'),M=molde(formaDe(look)),mio=!liso(M),panza=look.barriga||0,clave=JSON.stringify(zonas)+(pelon?'·pelón':'')+(reparto?reparto.clave:'')+panza+(mio?M.map(v=>v.toFixed(4)).join():'')
  if(armarios.has(clave))return armarios.get(clave)
- const d=datosGente(),R=ranuras(),tapa=zonas.ropa.find(z=>TAPAN.includes(z)),aprieta=tapa||zonas.ropa.find(z=>z==='visera'),partes=[]
+ const d=datosGente(),R=ranuras(),tapa=zonas.ropa.find(z=>TAPAN.includes(z)),aprieta=tapa||zonas.ropa.find(z=>z==='visera'||z==='felpa'),partes=[]
  let nv=0
  for(const n of ['piel','ropa','pelo']){
   const g=d.mallas[n],I=g.index.array,P=g.attributes.position.array,z=g.userData.zonas
   const asoma=tapa?a=>TAPADO[tapa](P[a*3],P[a*3+1]-CARA_Y,P[a*3+2]):null
   for(const zona of zonas[n]){
-   const fuera=n==='pelo'||['coleta','monyo'].includes(zona)?asoma:null
+   const fuera=n==='pelo'||['coleta','monyo','coletas'].includes(zona)?asoma:null
    if(!z[zona])throw Error('Zona '+n+'/'+zona)
    const cerca=[],lejos=[],mapa=new Map(),q=a=>{let v=mapa.get(a);if(v===undefined){v=nv++;mapa.set(a,v)}return v}
    for(const [k,l] of [[zona,cerca],[zona+'~',lejos]]){if(!z[k])continue;const [o,c]=z[k];for(let i=o;i<o+c;i+=3){const a=I[i],b=I[i+1],e=I[i+2];if(fuera&&fuera(a)&&fuera(b)&&fuera(e))continue;l.push(q(a),q(b),q(e))}}
@@ -79,7 +80,11 @@ export function componer(look,reparto=null){
    // La cara de cada cual: el sitio original se guarda para el rubor, las pecas y lo pintado.
    if(carnal&&p[v*3+1]>.90){fi[v*4+3]=1;for(let e=0;e<3;e++)da[v*3+e]=p[v*3+e]}
    if(cede&&p[v*3+1]>.90){const N=A.normal.array;moldeaCon(M,p[v*3],p[v*3+1]-CARA_Y,p[v*3+2],N[a*3],N[a*3+1],N[a*3+2],dp,dn);p[v*3]=dp[0];p[v*3+1]=dp[1]+CARA_Y;p[v*3+2]=dp[2];for(let e=0;e<3;e++)nn[v*4+e]=Math.round(dn[e]*127)}
+   // Con la quijada estrecha, el pelo corto de la nuca se recoge con ella.
+   if(pelo&&M[8]<0&&!PELOS_CARA.includes(zona)&&!SUELTOS.includes(zona)){const y=p[v*3+1]-CARA_Y,w=lim((-.015-y)/.12);p[v*3]*=1+M[8]*w*w*(3-2*w)}
    if(aprieta&&pelo&&!PELOS_CARA.includes(zona))aplasta(aprieta,p,v)
+   // Sin pelo debajo, la felpa se ajusta a la piel.
+   if(pelon&&(zona==='felpa'||zona==='visera')){const l=hypot(p[v*3],p[v*3+2]+.024),k=1-.066*(1-lim((l-.31)/.10));p[v*3]*=k;p[v*3+2]=(p[v*3+2]+.024)*k-.024}
    if(panza&&zona!=='cuerpo'&&p[v*3+1]<.84&&p[v*3+1]>.36){const q=[p[v*3],p[v*3+1],p[v*3+2]],m=[A.normal.array[a*3],A.normal.array[a*3+1],A.normal.array[a*3+2]];abomba(panza,q,m);for(let e=0;e<3;e++){p[v*3+e]=q[e];nn[v*4+e]=Math.round(m[e]*127)}}
    suma.clear();for(let e=0;e<4;e++){const x=A.skinWeight.array[a*4+e];if(!x)continue;let h=A.skinIndex.array[a*4+e];if(reparto)h=reparto.a[h];suma.set(h,(suma.get(h)||0)+x)}
    let k=0,tot=0;for(const [h,x] of suma){const y=Math.round(x*255);b[v*4+k]=h;w[v*4+k]=y;tot+=y;k++}w[v*4]+=255-tot
@@ -91,11 +96,13 @@ export function componer(look,reparto=null){
   A('position',p,3);A('normal',nn,4,true);A('dato',da,3);A('skinIndex',b,4);A('skinWeight',w,4,true);A('ficha',fi,4);A('extra',ex,4,true)
   g.setIndex(new T.BufferAttribute(nv>65535?Uint32Array.from(l):Uint16Array.from(l),1));g.boundingSphere=new T.Sphere(new T.Vector3(0,.8,0),1.6);return g},at={}
  const r={cerca:arma(partes.flatMap(q=>q.cerca)),lejos:arma(partes.flatMap(q=>q.lejos.length?q.lejos:[])),nv}
- armarios.set(clave,r);if(armarios.size>90){const [k,v]=armarios.entries().next().value;if(k!==clave&&!v.usos){v.cerca.dispose();v.lejos.dispose();armarios.delete(k)}}
+ armarios.set(clave,r)
+ // En el probador se montan cientos: se tira lo más viejo que nadie lleve puesto.
+ if(armarios.size>56)for(const [k,v] of armarios)if(k!==clave&&!v.usos){v.cerca.dispose();v.lejos.dispose();armarios.delete(k);break}
  return r
 }
 // Cómo se pinta el borde del pelo en la piel: corto, recogido o solo alrededor.
-const NACE={revuelto:1,raya:1,tupe:1,rizos:1,afro:1,coleta:2,monyo:2,monyitos:2,trenzas:2,canas:3}
+const NACE={rapado:4,cresta:1,erizo:1,tazon:1,coletas:2,revuelto:1,raya:1,tupe:1,rizos:1,afro:1,coleta:2,monyo:2,monyitos:2,trenzas:2,canas:3}
 // ── Paleta y rasgos ─────────────────────────────────────────────────────────
 export function pintar(u,l){
  const P=u.paleta.value,par=(i,c,a=0xffffff,b=a)=>{P[i].set(c?.[0]??a);P[i+1].set(c?.[1]??c?.[0]??b)}
@@ -103,7 +110,7 @@ export function pintar(u,l){
  P[9].set(0x8a4b2c);P[10].set(l.montura??0x2b2f3e);P[11].set(0xfff6e4);par(12,l.mas?.[0]?.colores);P[14].set(l.lente??0x12222e);P[15].set(0xffffff)
  u.dibujo.value.set(l.arriba?.dibujo||0,l.abajo?.dibujo||0,l.cabeza?.dibujo||0,['vestido','tirantes','entero','camisa'].includes(l.arriba?.tipo)?1:0)
  u.pielC.value.set(l.piel);u.irisC.value.set(l.ojos??0x6a3d1e);u.peloC.value.set(l.pelo?.color??0x3a2622)
- const c=l.cara||{};u.molde.value=molde(formaDe(l));u.mella.value=c.mella||0;u.pecas.value=l.pecas||0;u.edad.value=l.edad||0;u.rapado.value=NACE[l.pelo?.estilo]??0;u.barbaP.value=l.barba||0
+ const c=l.cara||{};u.molde.value=molde(formaDe(l));u.mella.value=c.mella||0;u.pecas.value=l.pecas||0;u.marca.value.set(l.tirita||0,l.crema||0,l.lunar||0,l.quemado||0);u.marcaC.value.set(l.cremaC??0xffffff);u.edad.value=l.edad||0;u.rapado.value=NACE[l.pelo?.estilo]??0;u.barbaP.value=l.barba||0
  u.ojoAlto.value=c.alto??1;u.cejaG.value=c.ceja??1;u.cejaY.value=c.cejaY??0
 }
 // ── Esqueleto: las articulaciones que ya anima cada módulo, con sus ayudas ──
