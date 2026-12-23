@@ -19,6 +19,15 @@ export function crearCola(scene,bandeja){
   return {actor,m,sombra,bandeja:bandeja.duplicar(k),
    h:buscar('hombro'),c:buscar('codo'),muslos:buscar('muslo'),rod:buscar('rodilla')}
  }
+ // Las dos manos en la bandeja; ya en la mesa, una se queda y la otra va y viene con la cuchara.
+ function manos(b){
+  const t=b.t||0,k=b.k||0
+  for(let j=0;j<2;j++){
+   const vaiven=.048*sin(t*3+k)+b.sentado*(j?.39*sin(t*3.6+k):.15)
+   b.h[j].rotation.set(-.65+vaiven,0,j?.12:-.12)
+   b.c[j].rotation.set(-1.24+vaiven,0,0)
+  }
+ }
  function iniciar(){
   for(let k=0;k<2;k++){
    const b=clientes[k]??=comensal(k)
@@ -80,16 +89,9 @@ export function crearCola(scene,bandeja){
    const [x,z]=self(b.u,b.v),[tx,tz]=self(bu,bv),{actor,m,sombra}=b
    const paso=hypot(b.u-x0,b.v-z0)
    actor.root.position.set(x,y,z);actor.root.rotation.y=a
-   actor.update(t+k,dt,{speed:paso/max(.001,dt),walked:paso,lookYaw:b.turno?1.06:.11*sin(t*2+k),lookPitch:b.turno?.11:.32})
-   for(let j=0;j<2;j++){
-    const vaiven=.048*sin(t*3+k)+b.sentado*(j?.39*sin(t*3.6+k):.15)
-    b.h[j].rotation.set(-.65+vaiven,0,j?.12:-.12)
-    b.c[j].rotation.x=-1.24+vaiven
-    if(b.sentado){
-     b.muslos[j].rotation.x=-1.48*b.sentado
-     b.rod[j].rotation.x=1.53*b.sentado
-    }
-   }
+   actor.update(t+k,dt,{speed:paso/max(.001,dt),walked:paso,lookYaw:b.turno?1.06:.11*sin(t*2+k),lookPitch:b.turno?.11:.32,
+    ocupada:[1,1],agarre:[.6,.6],silla:b.sentado>0?.46:0,sentado:b.sentado,manosFuera:true,antes:b.antes??=()=>manos(b)})
+   b.t=t;b.k=k
    // Si Anahí atraviesa la fila a pie, su modelo y la cámara tienen prioridad.
    const opacidad=m.material.opacity=suave((hypot(b.u-pu,b.v-pv)-.29)/.42)
    actor.root.visible=opacidad>.01

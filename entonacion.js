@@ -97,6 +97,12 @@ function interpretar(f,t,s){
  s.acento=n.fuerza*sin(PI*q)**2
  s.tono=(n.final||.25*+n.pregunta)*suave(q)
 }
+// Charla de fondo: frases sueltas para quien habla sin que se lea lo que dice.
+const DICHOS=['¿Y tú qué tal? Aquí hace mucho calor, ¿no?','Pues mira, ayer fuimos a la playa y volvimos tarde.','¡Anda, si ya son las seis! Hay que ir a por el pan.','A mí me gusta más este sitio, da la sombra.','No sé, luego lo miramos con calma.','¡Que no, que era por el otro lado!','Dos de estas y una de aquellas, y ya está.','Ponte crema, que te vas a quemar.']
+export function murmullo(voz=0){
+ const lista=DICHOS.map((_,i)=>frase(DICHOS[(i*3+voz)%DICHOS.length],voz)),total=lista.reduce((a,f)=>a+f.total+.55,0)
+ return (t,s)=>{t=((t%total)+total)%total;for(const f of lista){if(t<f.total+.55){interpretar(f,t,s);s.habla=t<f.total+.2;return s}t-=f.total+.55}}
+}
 // Un solo reloj para las dos caras y los objetos que se enseñan.
 export function iniciarVoces(e,texto,replica='',demostracion=0){
  const k=e.historia,visita=!!k

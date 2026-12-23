@@ -96,7 +96,8 @@ function reparto(){
   if(['cabeza','gorro','flor','gafas','gafasM'].includes(n))q=va('cabeza',M('cabeza'))
   else if(['carga','bidon','toalla','arnes'].includes(n))q=va('pecho',M('pecho'))
   else if(n==='rodete')q=va('pelo',bind(0,CARA_Y+.12,-.20))
-  else if(/^(indice|corazon|anular|menique)[12]/.test(r))q=va('dedos'+r.at(-1)+l,M('mano'+l).multiply(bind(0,r.at(-1)==='1'?-.067:-.090,0)))
+  else if(/^indice[12]/.test(r))q=va(r.slice(0,7)+l,M('mano'+l).multiply(bind(0,r[6]==='1'?-.067:-.090,0)))
+  else if(/^(corazon|anular|menique)[12]/.test(r))q=va('dedos'+r.at(-1)+l,M('mano'+l).multiply(bind(0,r.at(-1)==='1'?-.067:-.090,0)))
   else if(/^pulgar/.test(r))q=va('pulgar'+l,M('pulgar1'+l).multiply(bind((l==='D'?-1:1)*-.004,-.020,.030)))
   else if(r==='giroB')q=va('mano'+l,M('mano'+l))
   else if(r==='dedosPie')q=va('punta'+l,bind(...de['punta'+l].slice(1,4)))
@@ -123,7 +124,7 @@ export function vestirPersona(padre,j,look,medidas={}){
  for(const l of j.limbs){
   const k=l.s<0?'D':'I',s=l.s,B=[(1+grueso)/2,m.brazo,(1+grueso)/2],G=[(1+grueso)/2,m.pierna,(1+grueso)/2]
   atar('clavicula'+k,j.body,s*.045,.335*m.tronco,-.01);atar('hombro'+k,j.body,s*m.hombroX,m.hombroY,0);atar('codo'+k,l.arm,0,-LARGO.brazo*m.brazo,0);atar('giroA'+k,l.elbow,0,-LARGO.antebrazo*m.brazo,0)
-  atar('dedos1'+k,l.hand,0,-.067,0);atar('dedos2'+k,H['dedos1'+k],0,-.023,0);atar('pulgar'+k,l.hand,s*-.004,-.020,.030)
+  atar('dedos1'+k,l.hand,0,-.067,0);atar('dedos2'+k,H['dedos1'+k],0,-.023,0);atar('pulgar'+k,l.hand,s*-.004,-.020,.030);atar('indice1'+k,l.hand,0,-.067,0);atar('indice2'+k,H['indice1'+k],0,-.023,0)
   atar('cadera'+k,j.hip,s*.092,0,0);atar('rodilla'+k,l.leg,0,-LARGO.muslo*m.pierna,0);atar('tobillo'+k,l.knee,0,-LARGO.pierna*m.pierna,0);atar('punta'+k,l.foot,0,-.098,.072)
   Object.assign(fijo,{['brazo'+k]:l.arm,['antebrazo'+k]:l.elbow,['mano'+k]:l.hand,['muslo'+k]:l.leg,['pierna'+k]:l.knee,['pie'+k]:l.foot})
   for(const n of ['hombro','brazo','codo','antebrazo','giroA'])esc[n+k]=B;esc['clavicula'+k]=[m.ancho,m.tronco,grueso];for(const n of ['cadera','muslo','rodilla','pierna'])esc[n+k]=G
@@ -142,20 +143,20 @@ export function vestirPersona(padre,j,look,medidas={}){
  poner(look);padre.add(malla);malla.bind(new T.Skeleton(huesos,inversas),new T.Matrix4())
  const q0=new T.Quaternion(),q1=new T.Quaternion(),q2=new T.Quaternion(),v1=V(),v2=V(),vuelta=q=>2*atan2(q.y,q.w),cerrar={D:.36,I:.36},X=V(1,0,0),Y=V(0,1,0)
  // Reparte cada articulación entre sus ayudas, como en figura.js.
- function repartir(agarre=[0,0],abre=[0,0],k0=1){
+ function repartir(agarre=[0,0],abre=[0,0],k0=1,dedos=null){
   H.cintura.quaternion.copy(q0).slerp(j.body.quaternion,.5);H.cintura.position.copy(j.body.position).multiplyScalar(.5)
   if(!j.neck)H.cuello.quaternion.copy(q0).slerp(j.head.quaternion,.42)
   for(const [i,l] of j.limbs.entries()){
    const {s}=l,k=s<0?'D':'I',q=l.arm.quaternion,tw=vuelta(q)
    q2.copy(q).multiply(q1.setFromAxisAngle(Y,-tw*.72));v2.set(0,-1,0).applyQuaternion(q)
    const alza=lim((v2.y+.72)*.62)+.18*lim(v2.x*s),frente=lim(v2.z,-1,1),c=H['clavicula'+k],h=H['hombro'+k]
-   c.quaternion.setFromAxisAngle(ejeZ,s*.34*alza).multiply(q1.setFromAxisAngle(Y,-s*.20*frente))
+   const encoge=l.arm.position.y-m.hombroY;c.quaternion.setFromAxisAngle(ejeZ,s*(.34*alza+2.6*encoge)).multiply(q1.setFromAxisAngle(Y,-s*.20*frente))
    h.quaternion.copy(q2);v1.set(s*.134,0,.01).applyQuaternion(c.quaternion).sub(v2.set(s*.134,0,.01));h.position.copy(l.arm.position).addScaledVector(v1,.55);c.position.set(s*.045,.335*m.tronco,-.01).addScaledVector(v1,.12)
    H['codo'+k].quaternion.copy(q0).slerp(l.elbow.quaternion,.5);H['giroA'+k].quaternion.setFromAxisAngle(Y,lim(vuelta(l.hand.quaternion),-3,3)*.5)
    const p=l.leg.quaternion;H['cadera'+k].quaternion.copy(p).multiply(q1.setFromAxisAngle(Y,-vuelta(p)*.6)).slerp(q0,.10);H['cadera'+k].position.copy(l.leg.position)
    H['rodilla'+k].quaternion.copy(q0).slerp(l.knee.quaternion,.5);H['tobillo'+k].quaternion.copy(q0).slerp(l.foot.quaternion,.5);H['punta'+k].quaternion.setFromAxisAngle(X,-(l.punta||0))
-   const meta=.36+.95*(agarre[i]||0)-.40*(abre[i]||0),f=cerrar[k]+=(meta-cerrar[k])*k0
-   H['dedos1'+k].rotation.z=-s*f;H['dedos2'+k].rotation.z=-s*f*1.08;H['pulgar'+k].rotation.set(.15+.2*f,-s*(.30+.55*f),0)
+   const meta=.36+.95*(agarre[i]||0)-.40*(abre[i]||0),f=cerrar[k]+=(meta-cerrar[k])*k0,fi=f*(1-.96*(dedos?.indice[i]||0)),fp=f*(1-.8*(dedos?.pulgar[i]||0))
+   H['dedos1'+k].rotation.z=-s*f;H['dedos2'+k].rotation.z=-s*f*1.08;H['pulgar'+k].rotation.set(.15+.2*fp,-s*(.30+.55*fp),0);H['indice1'+k].rotation.z=-s*fi;H['indice2'+k].rotation.z=-s*fi*1.08
   }
  }
  repartir()

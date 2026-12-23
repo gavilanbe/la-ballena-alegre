@@ -49,7 +49,7 @@ export function crearCreador({scene,camera,renderer,floorAt,audio,quieto,sombras
   coche.cabV+=(-ac*.55-coche.cab*150-coche.cabV*8.5)*dt;coche.cab+=coche.cabV*dt
   coche.ladV+=(da/max(dt,.008)*vel*.42+baja*40*.6-coche.lad*140-coche.ladV*7.5)*dt;coche.lad+=coche.ladV*dt
   coche.caja.rotation.set(lim(coche.lad*.42,-.07,.07),0,lim(-coche.cab*.30,-.05,.05));coche.caja.position.y=.006*sin(e*31)*lim(1-abs(vel)*.1,.25,1)*.4-abs(coche.lad)*.05
-  coche.quien.update(e,dt,{silla:.40,detalle:1,agarre:[.9,.9],lookYaw:e>4.3&&e<SALE+.9?-.8:0,action:e>5.2&&e<SALE+1.4?'wave':'idle',actionTime:max(0,e-5.2)})
+  coche.quien.update(e,dt,{silla:.40,detalle:1,agarre:[e>5&&e<SALE+1.5?undefined:.9,.9],lookYaw:e>4.3&&e<SALE+.9?-.8:0,action:e>5.2&&e<SALE+1.4?'wave':'idle',actionTime:max(0,e-5.2)})
   coche.sombra.position.set(coche.raiz.position.x,coche.raiz.position.y+.012,coche.raiz.position.z);coche.sombra.rotation.set(-PI/2,0,0);coche.sombra.rotateOnWorldAxis(Y,a)
  }
  // ── Cámara ──

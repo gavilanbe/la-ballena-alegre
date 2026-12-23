@@ -30,7 +30,7 @@ const itinerarios=[
  [1.21,289,429,[[284,411.7],[283.7,414.5],[284.1,418.7],[286.4,420.2],[288.3,417.8],[290.7,413.7],[288.7,411.5],[286,411]]],
  [1.27,159.55,552,[[354,478],[358,488.4],[357.6,501],[360,514.5],[358.3,528.2],[361,533.5],[365.2,529.4],[367.2,505.1],[370,491.8],[368.8,481.1],[360,475.9]]],
  [1.18,585,347,[[574.1,337],[579,337.15],[583.5,336.6],[585.3,336.9],[584.6,337.72],[580.1,338.96],[575.3,339.4],[572.7,338.6]]],
- [1.84,...campo(17.81,1.08),[[19,20.31],[19.1,15],[19.18,7],[19.57,.14],[18.48,.01],[19.46,-.27],[19.81,2.4],[19.61,8.35],[19.37,16.91],[19.19,20.18],[17.31,21.28],[12.68,22.26],[7.03,22.04],[3.32,21.81],[6.26,21.6],[13.2,21.73],[16.19,21.28]].map(([u,v])=>campo(u,v))],
+ [2.42,...campo(17.81,1.08),[[19,20.31],[19.1,15],[19.18,7],[19.57,.14],[18.48,.01],[19.46,-.27],[19.81,2.4],[19.61,8.35],[19.37,16.91],[19.19,20.18],[17.31,21.28],[12.68,22.26],[7.03,22.04],[3.32,21.81],[6.26,21.6],[13.2,21.73],[16.19,21.28]].map(([u,v])=>campo(u,v))],
  [.98,318,555,[[342.3,534],[337,535.2],[327.8,533],[323.4,533.6],[322.3,535.4],[325.5,537.3],[333.2,538.7],[343.8,537.4],[345.6,535.1]]],
  [1.33,258,436,[[268,430.5],[262,429.2],[251,429.7],[246,431.3],[248.2,432.8],[254.7,432.4],[266,432.6],[270.6,431.9],[271,430.8]]],
  [.97,243,360,[[246.3,353.8],[240.7,353.5],[234.8,354],[232.6,355.4],[235.2,356.3],[244.1,355.3],[249.8,354.1],[250.3,352.9]]],
@@ -160,14 +160,17 @@ function avanzar(b,dt,p,camera,playerVX,playerVZ){
    b.pauseType=wet?'swim':rand()<.18?'stretch':rand()<.53?'look':'idle'
    if(b.actor.tipo==='curioso')b.pauseType='look'
    if(b.actor.tipo==='cuidado'||b.actor.tipo==='ligero')b.pauseType='idle'
-   b.rest=wet?1.52+rand()*1.73:b.pauseType==='stretch'?4.48:b.pauseType==='look'?3.45:1.88+rand()*2.38
+   // Pararse da tiempo a hacer algo: colocarse, mirar, rascarse, esperar a quien viene detrás.
+   b.rest=wet?1.52+rand()*1.73:b.pauseType==='stretch'?5.2:b.pauseType==='look'?4.6+rand()*1.4:4.2+rand()*4.4
    b.breakIn=(wet?16:9)+rand()*(wet?14:10)
-   if(b.actor.tipo==='ligero'){b.rest*=.47;b.breakIn*=1.33}
+   if(b.actor.tipo==='ligero'){b.rest*=.72;b.breakIn*=1.25}
    if(b.actor.tipo==='curioso')b.breakIn*=.79
   }
  }
  if((b.paceIn-=dt)<=0){
   b.pace=b.ritmo*(.84+.31*rand())
+  // A los críos les da por ir a saltitos.
+  b.salta=!wet&&!b.obj&&rand()<(b.actor.porte?.brinca||0)*.55;if(b.salta)b.pace=max(1.18,b.pace*1.22)
   b.paceIn=2.91+rand()*4.25
   b.watch=rand()<.68?1.1+rand()*1.25:0
   b.watchYaw=(rand()-.5)*1.13
@@ -341,9 +344,9 @@ function avanzar(b,dt,p,camera,playerVX,playerVZ){
   const peso=min(1,b.oir*3,(1.72-b.oir)*6)
   glance+=peso*(wrap(direccion-b.yaw)-glance)
  }
- pose.lookYaw=ease(pose.lookYaw,clamp(glance,-.97,.97),6.2,dt)
+ pose.lookYaw=ease(pose.lookYaw,clamp(glance,-1.15,1.15),15,dt)
  const asentir=b.asiente>0&&!chat?.192*sin((1.27-b.asiente)*6.52)*sin(PI*b.asiente/1.27):0
- pose.lookPitch=ease(pose.lookPitch,clamp(pitch*b.att+asentir+(b.rest>0?.033:0),-.43,.39),5.2,dt)
+ pose.lookPitch=ease(pose.lookPitch,clamp(pitch*b.att+asentir+(b.rest>0?.033:0),-.43,.39),asentir?18:11,dt)
  // Los avisos y el cruce predicho preceden al movimiento lateral.
  if(b.i===3){
   const cruce=sameHeight&&!chat&&(b.alerta>.1||b.bypass||eyeToEye&&pace>.45&&d<2.8)
@@ -355,7 +358,8 @@ function avanzar(b,dt,p,camera,playerVX,playerVZ){
   const frena=clamp((-pose.accel-.39)/1.44,0,1)
   pose.vasos=ease(pose.vasos||0,frena,frena>(pose.vasos||0)?11:2.55,dt)
  }
- const act=wet?'swim':chat?'talk':b.greeting>=0?'wave':b.rest>0&&b.speed<.28?b.pauseType:'idle'
+ const act=wet?'swim':chat||b.charla>.05&&b.speed<.4?'talk':b.greeting>=0?'wave':b.rest>0&&b.speed<.28?b.pauseType:'idle'
+ pose.brinco=!!b.salta&&!meeting&&b.speed>.85
  pose.actionTime=act===pose.action?pose.actionTime+dt:0
  pose.action=act
  return eyeToEye
@@ -486,8 +490,9 @@ export function crearPaseantes(scene,textos){
     pose.bus=a*a*(3-2*a)
     pose.hacia=wrap(atan2(controlEntrada.x-q.x,controlEntrada.z-q.z)-b.yaw)
    }
+   // Lo que llevan en las manos se resuelve antes de repartir las articulaciones.
+   b.ahora=t;b.escena=conAnahi?action:null;pose.antes=b.antes??=()=>gesticular(b,b.ahora,b.escena,campers.verano)
    actor.update(t+3.173*b.i,lapso,pose)
-   gesticular(b,t,conAnahi?action:null,campers.verano)
    shadow.position.copy(q);shadow.position.y+=.018
   }
   escenas(t,dt,p,action)

@@ -1,8 +1,16 @@
 import * as T from 'three';
 
-// Veraneantes. Aquí se mueven; el cuerpo, la cara y la ropa vienen de persona.js y vecinos.js.
+// Veraneantes. Aquí se mueven; el cuerpo, la cara y la ropa vienen de persona.js y vecinos.js,
+// el porte de cada cual de porte.js y lo que hacen con las manos de gestos.js.
 import {vestirPersona,proporciones,LARGO} from './persona.js'
 import {VECINOS,PERSONAL,escala} from './vecinos.js'
+import {crearAndares} from './andares.js'
+import {crearZancada,trayectoria} from './zancada.js'
+import {alcanzar,palma,muneca,Muelle,soplo} from './miembros.js'
+import {crearPartitura} from './gestos.js'
+import {crearDirector} from './director.js'
+import {porte} from './porte.js'
+import {murmullo} from './entonacion.js'
 // Three actualiza también los hijos de los grupos invisibles. Los huesos de
 // un campista distante se actualizan de nuevo al entrar en el radio visible.
 class Veraneante extends T.Group{
@@ -10,309 +18,277 @@ class Veraneante extends T.Group{
     if(this.visible)super.updateMatrixWorld(force);
   }
 }
-const {PI, sin, cos, abs, atan2, acos, min, max, sqrt, hypot, exp} = Math, TAU=2*PI;
-const limit=(v,a=-1,b=1)=>max(a,min(v,b)), mix=(a,b,t)=>a+(b-a)*t;
-const ease=x=>(x=limit(x,0,1),x*x*(3-2*x));
-const fract=x=>x-Math.floor(x);
-const ramp=(a,b,t)=>ease((t-a)/(b-a));
-// Medidas relativas al patrón de verano. Las longitudes alimentan también
-// la zancada y la solución de rodillas, no se estira la figura terminada.
-const perfiles={
-  curioso:  {tronco:1.04,pierna:.97,brazo:1.03,hombro:.009,paso:.96,vuelo:1.03,apoyo:.11,balance:1.06,flex:.05,inclina:-.04},
-  ligero:   {tronco:.96,pierna:1.09,brazo:1.06,hombro:.006,paso:1.105,vuelo:1.21,apoyo:.079,balance:1.19,flex:.35,inclina:.096},
-  chanclas: {tronco:1.07,pierna:.93,brazo:1.08,hombro:-.018,paso:.86,vuelo:.44,apoyo:.185,balance:.67,flex:0,inclina:.026},
-  cuidado:  {tronco:1.025,pierna:1.015,brazo:1,hombro:.012,paso:.91,vuelo:.71,apoyo:.13,balance:.52,flex:.14,inclina:.016},
-  paseo:    {tronco:1,pierna:1,brazo:1,hombro:0,paso:1,vuelo:1,apoyo:.106,balance:1,flex:0,inclina:0}
-};
-const tipos=['ligero','curioso','paseo','cuidado','ligero','curioso','paseo','curioso',
- 'chanclas','cuidado','ligero','chanclas','chanclas','ligero','curioso','paseo',
- 'curioso','paseo','paseo','paseo','chanclas','chanclas','ligero','cuidado'];
-const person=(id,puesto)=>{
-  const i=((id%24)+24)%24,persona=puesto?PERSONAL[puesto===true?'servir':puesto]:VECINOS[i];
-  const tipo=puesto?'paseo':tipos[i],m={...persona.medidas},perfil={...perfiles[tipo]};
-  // El porte de cada cual se suma a sus medidas.
-  m.pierna*=1+(perfil.pierna-1)*.5;m.tronco*=1+(perfil.tronco-1)*.5;m.brazo*=1+(perfil.brazo-1)*.5;
-  Object.assign(perfil,{pierna:m.pierna,tronco:m.tronco,brazo:m.brazo});
-  return {i,persona,medidas:m,tipo,perfil,child:!puesto&&[0,4,7,9,13,17,22].includes(i),senior:!puesto&&[15,16,21].includes(i),tall:escala({...persona,medidas:m})};
-};
-const A=LARGO.muslo,B=LARGO.pierna,H=LARGO.tobillo;
+const {PI,sin,cos,abs,atan2,min,max,sqrt,hypot,exp}=Math,TAU=2*PI
+const lim=(v,a=-1,b=1)=>max(a,min(v,b)),mez=(a,b,t)=>a+(b-a)*t
+const suave=x=>(x=lim(x,0,1),x*x*(3-2*x)),fract=x=>x-Math.floor(x),rampa=(a,b,t)=>suave((t-a)/(b-a))
+const vuelta=a=>atan2(sin(a),cos(a))
+const persona=(id,puesto)=>{
+  const i=((id%24)+24)%24,quien=puesto?PERSONAL[puesto===true?'servir':puesto]:VECINOS[i],m={pierna:1,tronco:1,brazo:1,ancho:1,cabeza:1,grueso:1,...quien.medidas}
+  return {i,quien,m,nino:!puesto&&[0,4,7,9,13,17,22].includes(i),mayor:!puesto&&[15,16,21].includes(i),tall:escala({...quien,medidas:m})}
+}
+const A=LARGO.muslo,B=LARGO.pierna,H=LARGO.tobillo
 // El reposo se construye sin giros, con el frente hacia +Z.
-function rig({medidas,perfil}){
+function rig(medidas,p){
   const m=proporciones(medidas),joint=(parent,x=0,y=0,z=0,name='')=>{
-    const b=new T.Bone();b.name=name;b.position.set(x,y,z);b.rotation.order='YXZ';if(parent)parent.add(b);return b;
-  };
-  const hip=joint(null,0,m.cadera,0,'pelvis'),body=joint(hip,0,0,0,'tórax'),neck=joint(body,0,m.cuello,0,'cuello'),head=joint(neck,0,m.cabezaY-m.cuello,0,'cabeza');
+    const b=new T.Bone();b.name=name;b.position.set(x,y,z);b.rotation.order='YXZ';if(parent)parent.add(b);return b
+  }
+  const hip=joint(null,0,m.cadera,0,'pelvis'),body=joint(hip,0,0,0,'tórax'),neck=joint(body,0,m.cuello,0,'cuello'),head=joint(neck,0,m.cabezaY-m.cuello,0,'cabeza')
   const limbs=[-1,1].map(s=>{
-    const leg=joint(hip,.092*s,0,0,'muslo'),knee=joint(leg,0,-A*m.pierna,0,'rodilla'),foot=joint(knee,0,-B*m.pierna,0,'tobillo');
-    const arm=joint(body,s*m.hombroX,m.hombroY+perfil.hombro*.5,(perfil.flex-.07)*.049,'hombro'),elbow=joint(arm,0,-LARGO.brazo*m.brazo,0,'codo'),hand=joint(elbow,0,-LARGO.antebrazo*m.brazo,0,'muñeca');
-    return {s,leg,knee,foot,arm,elbow,hand,perfil,q:0,dx:0,dz:0,da:0,x:0,y:H,z:0,pitch:0,yaw:0,stance:false};
-  });
-  return {m,hip,body,neck,head,limbs};
+    const leg=joint(hip,.092*s,0,0,'muslo'),knee=joint(leg,0,-A*m.pierna,0,'rodilla'),foot=joint(knee,0,-B*m.pierna,0,'tobillo')
+    const arm=joint(body,s*m.hombroX,m.hombroY+p.hombros,0,'hombro'),elbow=joint(arm,0,-LARGO.brazo*m.brazo,0,'codo'),hand=joint(elbow,0,-LARGO.antebrazo*m.brazo,0,'muñeca')
+    return {s,leg,knee,foot,arm,elbow,hand,punta:0,
+      // La huella: sitio, rumbo, desvío respecto al paso ideal y el paso de recolocación.
+      x:.098*s,z:0,a:0,dx:0,dz:0,da:0,planta:true,k:-1,T:.3,ox:0,oz:0,oa:0,oh:0,h:0,giro:0,tr:{giro:0,z:0,h:0}}
+  })
+  return {m,hip,body,neck,head,limbs}
 }
+const qT=new T.Quaternion(),qD=new T.Quaternion(),qR=new T.Quaternion(),qa=new T.Quaternion(),qb=new T.Quaternion(),qh=new T.Quaternion(),q0=new T.Quaternion(),invH=new T.Quaternion()
+const eu=new T.Euler(),v1=new T.Vector3(),v2=new T.Vector3(),v3=new T.Vector3(),F=new T.Vector3(),N=new T.Vector3()
+const giro=(q,x,y,z,o='YXZ')=>q.setFromEuler(eu.set(x,y,z,o))
+// La pala del ping-pong y otros encargos que mandan sobre los brazos entran por state.
 
-// El pie avanza durante el balanceo. Desde el talón hasta la punta el punto
-// de contacto permanece en su sitio aunque el veraneante gire en la curva.
-const STANCE=.548;
-function paso(f,phase,stride,walk,dance,dx,dz,dyaw,keep,release){
-  const u=fract(phase+(f.s>0?.5:0));
-  const stance=u<STANCE, k=limit((u-STANCE)/(1-STANCE),0,1);
-  const lift=sin(k*PI), shift=1-ease(k);
-  const targetZ=stride*(STANCE*.5-u+ease(k))*walk;
-  const targetX=f.s*(.114+.021*lift*(walk+dance));
-  let x=targetX,z=targetZ,yaw=f.perfil.apoyo*f.s;
-  const previousX=f.ax,previousZ=f.az;
-  if(keep){
-    if(!f.stance&&stance)f.dx=f.dz=f.da=0;
-    if(f.stance){
-      // De las coordenadas del cuerpo en el fotograma anterior al actual.
-      const a=cos(dyaw),b=sin(dyaw);
-      const oldX=f.ax*a-f.az*b-dx,oldZ=f.ax*b+f.az*a-dz;
-      f.dx=limit(oldX-targetX,-.083,.083);
-      const tolerance=.185-.07*walk;
-      f.dz=limit(oldZ-targetZ,-tolerance,tolerance);
-      f.da=limit(f.ay-dyaw-yaw,-.321,.321);
-    }
-    const w=stance?1:shift;
-    x+=w*f.dx;z+=w*f.dz;yaw+=w*f.da;
-  }else{
-    // Al detenerse, descargar el pie que estaba soportando el peso en varios fotogramas.
-    if(!f.stance&&stance)f.dx=f.dz=f.da=0;
-    f.dx*=release;f.dz*=release;f.da*=release;
-    const w=stance?1:shift;
-    x+=w*f.dx;z+=w*f.dz;yaw+=w*f.da;
-  }
-  f.ax=x;f.az=z;f.ay=yaw;f.stance=stance;
-  const toe=.359*ramp(.453,.629,u)*(1-ramp(.66,.881,u));
-  const heel=-.164*(1-ramp(0,.134,u)+ramp(.827,.971,u));
-  const pitch=(toe+heel)*walk*min(1.09,f.perfil.vuelo);
-  const pivot=pitch>=0?.118:-.066;
-  f.punta=max(0,pitch)*.62;
-  const rocker=H*sin(pitch)+pivot*(1-cos(pitch));
-  f.x=x+sin(yaw)*rocker;
-  f.z=z+cos(yaw)*rocker;
-  f.y=H*cos(pitch)+pivot*sin(pitch)+lift*lift*(.083*f.perfil.vuelo*walk+.057*dance);
-  if(!keep&&release>0&&previousX!==undefined){
-    const unload=hypot(previousX-x,previousZ-z);
-    f.y+=min(.024,unload*1.374);
-  }
-  f.yaw=yaw;f.pitch=pitch;f.q=u;
-}
-
-// Solución analítica en el plano cadera, rodilla y tobillo.
-const xAxis=new T.Vector3(1,0,0),rollFoot=new T.Quaternion();
-function piernas(f,hip,water,t,phase,flight){
-  const {leg,knee,foot,s}=f;
-  const dx=f.x-hip.position.x-leg.position.x,dy=hip.position.y-f.y,dz=f.z-hip.position.z;
-  const d=limit(hypot(dx,dy,dz)/f.perfil.pierna,abs(A-B)+.001,A+B-.0001);
-  const upper=-atan2(dz,hypot(dx,dy))-acos(limit((A*A+d*d-B*B)/(2*A*d)));
-  const lower=acos(limit((d*d-A*A-B*B)/(2*A*B)));
-  const side=atan2(dx,dy);
-  const stroke=sin(t*6.811+phase)*s;
-  leg.rotation.set(mix(upper+flight*(s*.301-.165),1.19+stroke*.204,water),
-    water*s*.142,mix(side,s*.102,water),'ZXY');
-  knee.rotation.x=mix(lower+.319*flight,.373+.287*stroke,water);
-  // El tobillo compensa la flexión de muslo y rodilla.
-  if(water)foot.rotation.set(.816-.174*stroke,s*.062,0,'XZY');
-  else{
-    foot.rotation.set(-upper-lower+.13*flight,f.yaw,-side,'XZY');
-    foot.quaternion.multiply(rollFoot.setFromAxisAngle(xAxis,f.pitch));
-  }
-}
-
-// Los labios y los gestos siguen las notas de la intervención actual.
 export function crearExtra(i=0,cocina=false){
-  const look=person(i,cocina),{child,tall,senior,perfil,tipo}=look,g=rig(look),{hip,body,neck,head,limbs}=g;
-  const root=new Veraneante();
-  root.name='Veraneante '+(i+1);
-  const cuerpo=vestirPersona(root,g,look.persona,look.medidas),mesh=cuerpo.malla;
-  mesh.add(hip);mesh.scale.setScalar(tall);
+  const {i:id,quien,m:medidas,nino,mayor,tall}=persona(i,cocina),p=porte(i,cocina),g=rig(medidas,p),{m,hip,body,neck,head,limbs}=g
+  const root=new Veraneante();root.name='Veraneante '+(i+1)
+  const cuerpo=vestirPersona(root,g,quien,medidas),mesh=cuerpo.malla;mesh.add(hip);mesh.scale.setScalar(tall)
+  const L=(LARGO.brazo+LARGO.antebrazo)*m.brazo,La=LARGO.brazo*m.brazo,Lb=LARGO.antebrazo*m.brazo,kL=m.pierna,pecho={...g,medidas:m,grueso:medidas.grueso||1,caraX:medidas.caraX||1,L,malla:mesh}
+  const c=crearPartitura(pecho),lleva=n=>(quien.mas||[]).some(o=>o.tipo===n),pies=quien.pies?.tipo||'descalzo',tocado=quien.cabeza?.tipo
+  const director=crearDirector(p,{i:id+(cocina?31:0),nino,ala:!!tocado,mochila:lleva('mochila'),barba:!!quien.barba,gafas:!!quien.gafas,melena:['melenita','ondas','trenzas','monyitos','melena','afro'].includes(quien.pelo?.estilo),sandalia:['sandalias','chanclas'].includes(pies),bolsillos:['bermuda','corto','largo'].includes(quien.abajo?.tipo)})
+  const andar=crearAndares(),zancada=crearZancada(),semilla=id*2.39996+.35,pase=1/sqrt(tall*kL)
   const cara={reloj:0,t:0,bote:0,saludo:0,salto:0,ducha:0,tiro:0,muelle:0,tobogan:0,choque:0,subida:0,bajada:0,correr:0,baile:0,vuelo:0,nado:0,paso:0,
-    accion:'idle',trepa:0,equilibrio:0,quieta:1,foto:0,bebe:0,come:0,gira:0,orienta:0,cabeceo:0,pose:'',mirando:false,contenta:.25+.5*((i*.618)%1)};
-  const agarres=[0,0],abiertas=[0,0];let turnoCara=i%3,debeCara=0;
-  const seed=i*2.39996+.35,side=i%3===0?1:-1;
-  const stride=(.813+.019*(i%4))*perfil.paso;
-  let phase=fract(i*.618),px=0,pz=0,py=0,motion=0,water=0,flight=0,dance=0;
-  let nod=0,waving=0,speaking=0,seeking=0,stretching=0,yaw=0,pitch=0,lean=0,bank=0;
-  let detalle=0;
-  let lastAction='',clock=0,initialized=false,wet=false;
+    accion:'idle',trepa:0,equilibrio:0,quieta:1,foto:0,bebe:0,come:0,gira:0,orienta:0,cabeceo:0,pose:'',mirando:false,contenta:.25+.5*((i*.618)%1)}
+  const agarres=[0,0],abiertas=[0,0],dedos={indice:[0,0],pulgar:[0,0]},propia={habla:false,abrir:0,redondear:0,acento:0,pausa:0,tono:0,escucha:0,mano:0,pensar:0,respirar:0,asentir:0,reaccion:0,gesto:'',intensidad:0,final:0}
+  const parla=murmullo(id*3+(cocina?1:0))
+  let turnoCara=i%3,debeCara=0,fase=fract(i*.618),px=0,pz=0,py=0,mueve=0,corre=0,agua=0,ladea=0,anda=false,parado=0,detalle=0,ultima='',reloj=0,listo=false,mojado=false,brinco=0,fatiga=0,sentado=0
+  // El peso cambia de pierna sin prisa.
+  let lado=i%2?1:-1,cambioPeso=1.5+(i*1.37)%3,cuenta=i*3,trote=0
+  const peso=new Muelle(lado,4.2,.9),cabY=new Muelle(0,9.5,.82),cabX=new Muelle(0,10,.85),cabZ=new Muelle(0,7.5,.75),lanza=new Muelle(0,8.6,.42),torso=new Muelle(0,5.2,.85),carga=new Muelle(0,11,.7),baja=new Muelle(0,13,.62)
+  const pelo=[new Muelle(0,11,.24),new Muelle(0,11,.24),new Muelle(0,8.4,.20),new Muelle(0,8.4,.20)]
+  let fijoY=0,fijoX=0,sigueY=false,sigueX=false,fijado=0,miraY=0,miraX=0,hipA=0,velA=0,latA=0,latV=0,vA=0,paloma=0
+  const huella=(f,X,Z,a)=>{f.dx=f.x-X;f.dz=f.z-Z;f.da=vuelta(f.a-a)}
   function update(t,dt,state={}){
-    const {speed=0,grounded=true,action='idle',lookYaw=0,lookPitch=0,turn=0,accel=0}=state;
-    const swim=!!state.swim||action==='swim';
-    dt=limit(dt,0,.2);
-    const step=initialized?1-exp(-dt*12):1;
-    const cerca=state.detalle??1;
-    detalle=mix(detalle,cerca,initialized?1-exp(-dt*10):1);
-    if(detalle<.012&&cerca===0)detalle=0;
-    cuerpo.detalle(cuerpo.cerca?cerca>.16:cerca>.25);
-    const cx=root.position.x,cz=root.position.z,cy=root.rotation.y;
-    const ddx=cx-px,ddz=cz-pz,dy=cy-py;
-    const dx=(ddx*cos(cy)-ddz*sin(cy))/tall;
-    let dz=(ddz*cos(cy)+ddx*sin(cy))/tall;
-    const moved=max(0,state.walked??speed*dt)/tall;
-    if(abs(dx)+abs(dz)<1e-6&&moved>0)dz=moved;
-    const dyaw=atan2(sin(dy),cos(dy));
-    const continuous=initialized&&abs(dx)+abs(dz)<.38&&abs(dyaw)<.5&&dt>0;
-    px=cx;pz=cz;py=cy;
-    const v=limit(speed/1.49,0,1.36);
-    const active=swim||!grounded?0:ramp(.016,.44,speed);
-    motion=mix(motion,active,step);
-    const shuffle=swim?0:(1-active)*ramp(.441,2.411,abs(turn));
-    dance=mix(dance,shuffle,step);
-    if(!swim&&grounded){
-      const stepLength=stride*max(.226,motion);
-      phase=fract(phase+min(.25,moved/stepLength+.617*dt*abs(turn)*shuffle));
-    }
-    const cycle=phase*TAU,sway=sin(cycle),swing=cos(cycle);
-    water=!initialized||swim!==wet?+swim:mix(water,+swim,step);
-    wet=swim;
-    flight=mix(flight,grounded||swim?0:1,step);
-    bank=mix(bank,limit(turn*.29),step);
-    lean=mix(lean,limit(accel*.202),step);
-    if(lastAction!==action)clock=0;else clock+=dt;
-    lastAction=action;
-    const time=state.actionTime??clock;
-    const envelope=(key,d,a,b)=>action===key&&!swim?ramp(0,a,time)*(1-ramp(d-b,d,time)):0;
-    const gesture=initialized?1-exp(-dt*22):1;
-    waving=mix(waving,envelope('wave',2,.36,.442),gesture);
-    const voz=state.voz;
-    speaking=mix(speaking,voz?.habla?1:0,gesture);
-    seeking=mix(seeking,envelope('look',3,.547,.603),gesture);
-    stretching=mix(stretching,envelope('stretch',4,.883,.914),gesture);
-    const bus=state.bus||0,vasos=state.vasos||0;
-    const orientar=mix(lookYaw,state.hacia||0,bus)*(1-vasos);
-    yaw=mix(yaw,limit(orientar,-1.48,1.48),step);
-    pitch=mix(pitch,mix(limit(lookPitch,-.534,.488),.484,vasos)-.092*bus,step);
-    const pausa=voz?.pausa||0;
-    const breath=sin(t*(1.97+.052*(i%7))+seed);
-    const bob=sin(t*1.121+seed),drift=sin(t*1.42+seed*.797);
-    nod=mix(nod,voz?voz.asentir*6.8:0,step);
-    const scan=sin(time*2.533-.7)*seeking,stretch=sin(time*1.965+.084)*stretching;
-    const swimPhase=t*(2.897+.163*(i%4))+seed;
-    const paddle=.5-.5*cos(swimPhase);
-    const weight=motion+dance*.83;
-    const idle=max(0,1-weight);
-    const bend=perfil.inclina*(.26+.74*motion)+.058*motion+.061*lean+.018*breath+.098*(senior?1:0)+.03*speaking-.091*stretching;
-    const swimBend=1.054+.115*sin(swimPhase-.756)+v*.066;
-    const torsoPitch=mix(bend,swimBend,water);
-    const torsoYaw=mix((.254+.156*bus)*yaw-.164*perfil.balance*motion*swing+.041*idle*drift+.104*side*waving+
-      .106*scan+.07*nod,.164*yaw+.063*sin(swimPhase),water);
-    const torsoRoll=mix(-.087*bank+.046*perfil.balance*weight*sway+.045*waving*side+.147*stretch+
-      .021*idle*bob,.058*cos(swimPhase),water);
-    const headPitch=limit(pitch+.213*(voz?.mano||0)+.037*drift+.053*nod-.107*seeking-.168*stretching+
-      .012*motion*cos(2*cycle),-.57,.529);
-    const headYaw=limit(yaw-torsoYaw+.499*scan+(.058-.037*speaking)*sin(t*.718+seed)+.018*speaking*drift,-1.113,1.113);
-    const headRoll=.061*(voz?.escucha||0)*side+(.057-.026*speaking)*idle*drift-.033*speaking*side+.092*side*waving-.069*bank;
-    const hipX=mix(-.031*sway*weight+.015*bob*idle-.017*stretch,0,water);
-    const hipZ=mix(.016*motion-.005*lean,-.207,water);
-    let hipY=.524+(perfil.pierna-1)*(A+B)+.0035*breath-.007*idle*abs(drift)-.013*perfil.vuelo*motion*cos(cycle*2)
-      -.013*motion+.009*stretching-.016*abs(lean)+.006*speaking*nod;
-    state.pisada=0
+    const {speed=0,grounded=true,action='idle',lookYaw=0,lookPitch=0,turn=0,accel=0}=state,nada=!!state.swim||action==='swim'
+    dt=lim(dt,0,.2)
+    const k12=listo?1-exp(-dt*12):1,cerca=state.detalle??1
+    detalle=mez(detalle,cerca,listo?1-exp(-dt*10):1);if(detalle<.012&&cerca===0)detalle=0
+    cuerpo.detalle(cuerpo.cerca?cerca>.16:cerca>.25)
+    // ── Qué se ha movido desde el cuadro anterior, en los ejes del cuerpo ──
+    const cx=root.position.x,cz=root.position.z,cy=root.rotation.y,ddx=cx-px,ddz=cz-pz,dyaw=vuelta(cy-py)
+    const dx=(ddx*cos(cy)-ddz*sin(cy))/tall;let dz=(ddz*cos(cy)+ddx*sin(cy))/tall
+    const andado=max(0,state.walked??speed*dt)/tall;if(abs(dx)+abs(dz)<1e-6&&andado>0)dz=andado
+    const seguido=listo&&abs(dx)+abs(dz)<.45&&abs(dyaw)<.7;px=cx;pz=cz;py=cy
+    if(ultima!==action){ultima=action;reloj=0}else reloj+=dt
+    const tiempo=state.actionTime??reloj,silla=!!state.silla
+    // ── Zancada ──
+    const v=max(0,speed)*pase,andando=!nada&&grounded&&!silla&&andado>1e-5&&speed>.055
+    corre=mez(corre,andando?(p.corre?rampa(1.62,2.12,v):rampa(2.0,2.75,v)):0,listo?1-exp(-dt*7):1)
+    brinco=mez(brinco,andando&&state.brinco?1:0,listo?1-exp(-dt*5):0)
+    const Z=zancada.avanzar(dt,v,'asfalto',0,pies==='descalzo',corre),kz=kL*p.paso*(1+.16*brinco),dura=Z.duracion
+    mueve=mez(mueve,andando?rampa(.04,.42,speed):0,listo?1-exp(-dt*(andando?13:9)):1);if(mueve<.001)mueve=0
+    if(andando&&!anda){
+      // Arranca con el pie que está libre de peso, desde donde estuviera.
+      anda=true;const libre=limbs.find(f=>f.k>=0)||limbs[peso.x>0?0:1];fase=fract(dura-(libre.s>0?.5:0))
+      for(const f of limbs){f.planta=f!==libre;f.k=-1;f.oh=f.h;f.nuevo=true}
+    }else if(!andando&&anda){parado+=dt;if(parado>.045||nada||silla){anda=false;for(const f of limbs){if(f.h>.006||!f.planta){f.k=0;f.T=.26;f.ox=f.x;f.oz=f.z;f.oa=f.a;f.oh=f.h}f.planta=f.k<0}}}
+    if(andando){parado=0;fase=fract(fase+min(.27,andado/max(.12,Z.distanciaMedia*kz)))}
+    const ciclo=fase*TAU,quieto=!andando&&mueve<.12&&!nada
+    // ── El director decide el gesto ──
+    let voz=state.voz||null
+    if(!voz&&action==='talk'&&!nada){parla(t+semilla,propia);voz=propia}
+    const mano0=state.ocupada||state.agarre,bandeja=state.vasos!==undefined&&id===23
+    const actua=director.avanza(dt,c,{t,quieto:quieto&&!silla,anda:mueve>.5,sentado:silla,ocupadas:state.pala||bandeja?[1,1]:[mano0?.[0]>.3||cocina&&cocina!==true&&state.pasar>.04,mano0?.[1]>.3],accion:nada?'swim':action,reloj:tiempo,voz,ladoMira:lookYaw>=0?1:-1,libre:!silla&&detalle>.02&&!state.sereno,ocupado:!!state.pala||state.bus>.1})
+    if(state.gesto)c.contenta+=state.gesto.contenta||0
+    state.suceso=c.suceso||''
+    const saluda=actua.wave||0,habla=actua.habla
+    // ── Mirada: los ojos llegan primero, luego la cabeza y al final el pecho ──
+    const bus=state.bus||0,vasos=state.vasos||0,atento=max(saluda,voz&&voz!==propia?1:0,bus)
+    let gy=mez(lookYaw,state.hacia||0,bus)*(1-vasos),gp=mez(lookPitch,.484,vasos)
+    const vago=(1-lim((abs(lookYaw)+abs(lookPitch))*3.2,0,1))*(1-atento)*(1-vasos);gy+=actua.vx*vago*(quieto?1:.55);gp+=actua.vy*vago
+    const mw=c.miraW*(1-.9*atento)*(1-vasos);gy=lim(mez(gy,c.miraX,mw),-1.42,1.42);gp=lim(mez(gp,c.miraY,mw),-.55,.62)
+    // La cabeza no persigue cada grado: se queda y salta cuando el objeto se sale.
+    fijado+=dt;const zona=atento>.5||mw>.5?.05:.12
+    if(abs(gy-fijoY)>zona||fijado>2.2)sigueY=true;if(sigueY){fijoY=gy;if(abs(gy-cabY.x)<.03&&abs(cabY.v)<.25){sigueY=false;fijado=0}}
+    if(abs(gp-fijoX)>zona*.8)sigueX=true;if(sigueX){fijoX=gp;if(abs(gp-cabX.x)<.03)sigueX=false}
+    const saltoMirada=abs(gy-miraY)>.42&&listo;miraY=gy;miraX=gp
+    if(!listo){cabY.pon(fijoY);cabX.pon(fijoX)}
+    const hy=cabY.va(fijoY,dt,9.5*(.85+.15*p.energia)),hp=cabX.va(fijoX-.05*bus,dt)
+    // ── Curvas del paso ──
+    const R=andar.cuerpo(dt,{fase:ciclo,run:corre,paso:Z,activo:mueve*(1-agua),vuelo:0,plan:0,vy:0,brinca:0,choque:0,rebote:0,libre:1,quieta:false,apoyo:0})
+    ladea=mez(ladea,lim(turn*.29),k12)
+    const empuje=lanza.va(lim(accel*.05,-.2,.16),dt),resp=sin(t*(1.62+.05*(i%7)+1.3*fatiga)+semilla),aire=.5+.5*fatiga
+    fatiga=mez(fatiga,corre,1-exp(-dt*(corre>.5?.12:.07)))
+    // ── El peso, en espera ──
+    if(quieto&&!silla){if((cambioPeso-=dt)<0){cuenta++;lado=-lado;cambioPeso=(3.4+3.1*fract(sin(cuenta*12.9898)*43758.5))/(.6+.4*p.energia)}}else if(!quieto)cambioPeso=1.1
+    const W=peso.va(lado*(1-.12*sin(cuenta*3.3)),dt),e=(1-mueve)*(1-agua)*(silla?0:1),cu=e*p.cuelga*(c.pies[0].w+c.pies[1].w>.05?1-max(c.pies[0].w,c.pies[1].w)*.8:1)*(1-.8*min(1,c.talones+c.trota+c.salto*12)),n1=soplo(t,semilla),n2=soplo(t*.8,semilla+5)
+    trote=c.trota>.01?fract(trote+dt*1.36):.12
+    const tr=c.trota,bt=tr*(.5-.5*cos(trote*2*TAU))
+    // ── Los pies ──
+    let pisada=0
+    const recoloca=e>.5&&limbs[0].k<0&&limbs[1].k<0;let peor=null,falta=0
     for(const f of limbs){
-      const plantado=f.stance
-      paso(f,phase,stride,motion,dance,dx,dz,dyaw,
-        continuous&&(active>.105||shuffle>.207||moved>.0013||abs(dyaw)>.006)&&!swim&&grounded,continuous?exp(-dt*9.5):0);
-      if(plantado===false&&f.stance&&continuous&&active>.21&&!swim&&grounded)state.pisada=f.s
-      const x=f.x-hipX-f.leg.position.x,z=f.z-hipZ;
-      // Ajustar la pelvis antes de resolver las piernas evita estirar el muslo.
-      const h=sqrt(max(.092,((A+B)*perfil.pierna-.001)**2-x*x-z*z));
-      hipY=min(hipY,f.y+h);
-    }
-    // El origen del nadador se encuentra medio metro bajo la superficie.
-    // Se controla la altura de la cara, incluso para los personajes bajos.
-    const swimHead=.071+.068*sin(swimPhase+.483)+.193*headPitch;
-    const swimY=(.5+(child?.261:.284)+.021*cos(swimPhase))/tall-g.m.cuello*cos(swimBend)-(g.m.cabezaY-g.m.cuello)*cos(swimHead);
-    hip.position.set(hipX,mix(hipY,swimY,water),hipZ);
-    body.rotation.set(torsoPitch,torsoYaw,torsoRoll);
-    body.scale.y=1+.009*breath+.034*stretching+.019*(voz?.respirar||0);
-    neck.rotation.set(mix(headPitch*.57-torsoPitch*.473,swimHead-torsoPitch,water),
-      headYaw*(water?.084:.459),-.438*torsoRoll);
-    head.rotation.set(mix(headPitch*.43-torsoPitch*.527,0,water),
-      headYaw*(water?.79:.541),headRoll-.438*torsoRoll);
-    cuerpo.H.pelo.rotation.set(.074*breath+.126*motion*sin(cycle*2-.38)+.104*lean,.1*bank,.067*bob+.146*motion*sway);
-    cuerpo.H.melena1.rotation.set(-headPitch*.62+.03*breath+.075*motion*sin(cycle*2-.5)+.09*lean-.55*water,-.10*bank,-headRoll*.7+.085*motion*sway);
-    cuerpo.H.melena2.rotation.set(-headPitch*.30+.02*bob+.10*motion*sin(cycle*2-1.1),0,.11*motion*sin(cycle-.5)+.02*drift);
-    // El mismo motor de gestos que Anahí. Quien no habla se refresca uno de cada tres cuadros.
-    debeCara+=dt;turnoCara++;
-    if(cuerpo.cerca&&cuerpo.gesto&&(voz||turnoCara%3===0||!initialized)){
-      cara.t=t+seed;cara.reloj=time;cara.voz=voz;cara.saludo=waving;cara.nado=water*.5;cara.quieta=1-water;cara.bosteza=stretching*.9;
-      cara.orienta=limit(orientar-yaw+headYaw*.35);cara.cabeceo=headPitch*.6+.5*vasos;cara.mirando=speaking>.2||abs(orientar)>.05;
-      cara.ceja=.5*waving+(voz?.reaccion||0)*.8-.3*seeking;cara.reconoce=waving>.3;cara.comparte=waving*.8+.3*(voz?.escucha||0);
-      cuerpo.gesto.update(min(.1,debeCara),cara);debeCara=0;
-    }
-    for(const f of limbs){
-      piernas(f,hip,water,t,seed,flight);
-      const {s,arm,elbow,hand}=f;
-      const wave=s===side?waving:0,look=s===side?seeking:0;
-      const beat=sin(time*5.2+seed+2.611*s);
-      const tell=speaking*(.454+.204*beat+.053*s*side+.108*nod-.133*pausa);
-      const waveBeat=sin(time*10.164+seed*.25),waveReturn=sin(time*10.164-.619+seed*.25);
-      let ax=-s*swing*motion*perfil.balance*(.361+v*.132)+.105+perfil.flex*.39+.029*drift+.093*lean;
-      let az=.21+.022*breath+.068*weight+.066*abs(bank);
-      let ay=-.035*s;
-      let ex=-.214-perfil.flex*(.46+.96*motion)-.129*motion-.057*swing*motion*s,ez=.028;
-      let wx=.045+.084*perfil.flex,wy=s*perfil.hombro*8,wz=.046*drift;
-      if(tipo==='curioso'&&s===side){
-        const piensa=.47*idle*(1-speaking);
-        ex-=1.09*piensa;az+=.42*piensa;wy-=s*.66*piensa;
+      const {s}=f
+      if(seguido&&listo){const a=cos(dyaw),b=sin(dyaw),x=f.x*a-f.z*b-dx,z=f.x*b+f.z*a-dz;f.wx=x;f.wz=z;f.wa=vuelta(f.a-dyaw);if(f.k>=0){const ox=f.ox*a-f.oz*b-dx;f.oz=f.ox*b+f.oz*a-dz;f.ox=ox;f.oa=vuelta(f.oa-dyaw)}}else{f.wx=f.x;f.wz=f.z;f.wa=f.a;if(!seguido){f.wx=s*.098;f.wz=0;f.wa=s*p.puntas;f.dx=f.dz=f.da=0}}
+      if(anda){
+        const u=fract(fase+(s>0?.5:0));trayectoria(Z,u,corre,f.tr)
+        const X=s*(.098+p.ancho-(.032+.013*corre)*mueve)*m.ancho,Zi=f.tr.z*kz*(.35+.65*mueve),ai=s*p.puntas*(1-.5*corre)
+        if(f.nuevo){f.x=f.wx;f.z=f.wz;f.a=f.wa;huella(f,X,Zi,ai);f.nuevo=false}
+        const amp=.42+.58*rampa(.15,1.2,v)
+        if(u<dura){
+          if(!f.planta){f.planta=true;f.dx=f.dz=f.da=0;f.x=X;f.z=Zi;f.a=ai;if(mueve>.3)pisada=s}
+          else{f.x=f.wx;f.z=f.wz;f.a=f.wa;const q=u/dura,suelta=q>.8?(q-.8)/.2:0;f.dx=lim(f.x-X,-.10,.10)*(1-.35*suelta);f.dz=lim(f.z-Zi,-.075,.075)*(1-.5*suelta);f.da=lim(vuelta(f.a-ai),-.5,.5)}
+          f.x=X+f.dx;f.z=Zi+f.dz;f.a=ai+f.da
+        }else{f.planta=false;const q=(u-dura)/(1-dura),w=1-suave(q*1.12);f.x=X+f.dx*w+s*.014*sin(PI*q);f.z=Zi+f.dz*w;f.a=ai+f.da*w;f.oh*=exp(-dt*16)}
+        f.h=f.tr.h*amp*p.alza*(.5+.5*mueve)+(f.planta?0:f.oh);f.giro=f.tr.giro*amp*mez(p.alza,1,.6)*mueve
+        // A saltitos: cada apoyo termina en un bote sobre la misma pierna.
+        if(brinco>.01){const q=u/dura,b=q>.40&&q<1.08?sin(PI*(q-.40)/.68)**2:0;f.h+=brinco*(.055*b+(u>=dura?.050*sin(PI*(u-dura)/(1-dura)):0));f.giro+=brinco*.50*b;f.bote=b}else f.bote=0
+      }else if(!nada){
+        const suelto=max(0,-s*W)*cu,cargado=max(0,s*W)*cu,taco=p.libre==='talon'
+        const X=s*(.098+p.ancho+.016*suelto-.014*cargado)*m.ancho,Zi=(taco?.012:.052)*suelto-.010*cargado+.012*s*(1-cu),ai=s*(p.puntas+.20*suelto)
+        if(f.k<0){
+          f.x=f.wx;f.z=f.wz;f.a=f.wa;f.planta=true
+          const d=hypot(f.x-X,f.z-Zi),da=abs(vuelta(f.a-ai)),q=d/.052+da/.34;f.X=X;f.Z=Zi;f.A=ai
+          if(!listo||d>.42){f.x=X;f.z=Zi;f.a=ai}else if(q>1&&q>falta){falta=q;peor=f}
+          f.h*=exp(-dt*22);f.oh=0
+        }else{
+          f.k+=dt/f.T;const q=lim(f.k,0,1),w=suave(q);f.x=mez(f.ox,X,w);f.z=mez(f.oz,Zi,w);f.a=f.oa+vuelta(ai-f.oa)*w;const L0=hypot(X-f.ox,Zi-f.oz)
+          f.h=f.oh*(1-w)+(.026+.12*min(.28,L0))*p.alza*sin(PI*q);f.giro=.42*sin(PI*min(1,q*1.35))*(1-q)-.10*sin(PI*q)*q
+          if(f.k>=1){f.k=-1;f.planta=true;f.h=0;f.oh=0}
+        }
+        const gt=taco?.32*suelto*rampa(.35,.9,suelto):0;f.giro=f.k<0?mez(f.giro,gt,1-exp(-dt*9)):f.giro
       }
-      ax=mix(ax,-.683+.173*beat,tell);
-      az=mix(az,.586+.199*beat,tell);
-      ay=mix(ay,-.179*s,tell);
-      ex=mix(ex,-.97+.296*beat,tell);ez=mix(ez,.224,tell);
-      wx+=tell*.251*beat;wy+=tell*s*.583;
-      ax=mix(ax,-.325,wave);az=mix(az,1.703+.081*waveBeat,wave);
-      ay=mix(ay,-.134*s,wave);
-      ex=mix(ex,-.188,wave);ez=mix(ez,1.038+.28*waveBeat,wave);
-      wz+=wave*(.091+.303*waveReturn);wy+=wave*s*.624;
-      ax=mix(ax,-1.292,look);az=mix(az,.866,look);
-      ex=mix(ex,-1.394,look);ez=mix(ez,-.165,look);
-      wx-=.383*look;wy+=s*.453*look;
-      ax=mix(ax,-.14,stretching);az=mix(az,2.325+.093*stretch*s,stretching);
-      ex=mix(ex,-.118,stretching);ez=mix(ez,.437,stretching);
-      wx+=.176*stretching;wz+=.148*stretching;
+      f.bajo=0
+    }
+    if(recoloca&&peor){const f=peor;f.k=0;f.ox=f.x;f.oz=f.z;f.oa=f.a;f.oh=0;f.T=lim(.25+.42*hypot(f.X-f.x,f.Z-f.z)+.10*abs(vuelta(f.A-f.a)),.24,.44)/(.7+.3*p.energia)}
+    state.pisada=pisada;state.fase=ciclo;state.gestoActual=actua.nombre
+    const enPaso=limbs[0].k>=0?-1:limbs[1].k>=0?1:0,traslada=carga.va(anda?0:-enPaso*.026,dt)
+    // ── Pelvis ──
+    const amplio=(.012+.014*Z.paso)*(1-corre)+.031*corre,caderaA=mez(1,p.cadera,1-.6*corre)
+    let Y=mez(.5245-(mayor?.010:0)-(nino?.002:0)+.0018*resp-.0035*abs(W)*cu,R.baja-(p.rebote-1)*amplio*R.hondo,mueve)-.010*bt*1.6+.020*tr*(.5+.5*cos(trote*2*TAU))
+    Y+=brinco*(.055*(max(limbs[0].bote||0,limbs[1].bote||0))-.012)
+    Y=H+(Y-H)*kL-baja.va(c.baja,dt)*kL-abs(traslada)*.32-.020*abs(empuje)+c.salto+.046*min(1,c.talones)
+    const cad=.044*W*cu
+    hip.position.set(R.lado*caderaA+cad+traslada+c.lado+.004*n1*e,Y,c.fondo-.020*empuje*4*mueve+.004*n2*e)
+    hip.rotation.set(R.px+.024*cu,R.py*mez(1,p.cadera,.6)-.075*W*cu+.05*hy*e+c.cadera,R.pz*caderaA+.120*W*cu-traslada*.8,'YXZ')
+    // ── Pecho ──
+    const mira=torso.va(hy,dt),hab=.02*habla*soplo(t*2.3,semilla)
+    let tx=R.tx+p.inclina*(.55+.45*mueve)+empuje+.010*resp*aire-.034*cu+.02+c.tx+hab+.05*tr,ty=R.ty*p.torso-hip.rotation.y*0+.110*W*cu+.22*mira+.10*ladea+c.ty+.03*n2*e,tz=R.tz*mez(1,p.torso,.5)-.186*W*cu+traslada*1.1-.085*ladea+c.tz+.012*n1*e
+    body.rotation.set(tx,ty,tz,'YXZ');body.position.y=R.sube*p.rebote+.0022*resp*aire
+    body.scale.y=1+.007*resp*aire+.010*(voz?.respirar||0)
+    // ── Agua ──
+    agua=!listo||nada!==mojado?+nada:mez(agua,+nada,k12);mojado=nada
+    // ── Cabeza: se mantiene mientras el cuerpo se mueve debajo ──
+    const desHy=lim(hy,-1.25,1.25)+c.hy,desHx=hp+c.hx+R.hx*p.cabeza+.02*n1,desHz=cabZ.va(p.ladea*e+c.hz-.05*ladea-.10*(hy-mira),dt)+R.hz*.35*p.cabeza+.022*n2*e+(voz?.escucha||0)*0
+    const resto=.20*p.cabeza;qT.copy(hip.quaternion).multiply(body.quaternion);giro(qD,desHx+resto*(tx-p.inclina),desHy+resto*ty,desHz+resto*tz)
+    qR.copy(qT).invert().multiply(qD);neck.quaternion.copy(q0).slerp(qR,.46);head.quaternion.copy(neck.quaternion).invert().multiply(qR);neck.position.y=m.cuello+.25*c.sube
+    // ── Piernas ──
+    let techo=Infinity
+    for(const f of limbs){
+      const {s}=f,o=c.pies[s<0?0:1],w=o.w*e
+      let x=f.x,z=f.z,h=f.h+c.salto,pitch=f.giro+.46*min(1.2,c.talones)*(1-mueve)+(c.salto>.004?.45*min(1,c.salto/.05):0),a=f.a,dedo=0
+      if(tr>.01){const l=max(0,sin(TAU*(trote+(s>0?.5:0))));h+=tr*.105*l;z-=tr*.055*l;pitch+=tr*.95*l;f.tr2=l}
+      if(w>.001){x=mez(x,s*.098*m.ancho+s*o.x,w);z=mez(z,o.z,w);h=mez(h,o.y*kL,w);pitch=mez(pitch,o.punta,w);a=mez(a,s*(p.puntas+o.gira),w);dedo=o.dedos*w}
+      const cs=cos(pitch),sn=sin(pitch),rueda=sn>0?.098*sn+.072*(1-cs):H*sn-.086*(1-cs),alto=sn>0?.0245+.098*cs+.072*sn:H*cs-.086*sn
+      f.tx=x+sin(a)*rueda;f.tz=z+cos(a)*rueda;f.ty=h+alto;f.ta=a;f.tp=pitch
+      const suelo=f.planta||f.k>=0||h<.004;f.punta=(suelo&&h<.02?lim(pitch,0,.95):f.punta*exp(-dt*24))+dedo
+      // La cadera cede antes de que la pierna se quede corta.
+      v1.set(s*.092,0,0).applyQuaternion(hip.quaternion);const lx=f.tx-hip.position.x-v1.x,lz=f.tz-hip.position.z-v1.z,al=(A+B)*kL*(.992-.012*mueve*(1-corre)),r=al*al-lx*lx-lz*lz
+      techo=min(techo,f.ty+sqrt(max(.03,r))-v1.y)
+    }
+    if(hip.position.y>techo)hip.position.y=techo
+    invH.copy(hip.quaternion).invert()
+    if(silla)sentar(t,dt,state,n1,resp)
+    else if(agua<.5)for(const f of limbs){
+      v1.set(f.tx,f.ty,f.tz).sub(hip.position).applyQuaternion(invH)
+      v2.set(sin(f.ta)*.55+f.s*(.10+.12*p.ancho*8),.10,1).applyQuaternion(invH)
+      alcanzar(qa,qb,f.leg.position,v1,v2,A*kL,B*kL,-1);f.leg.quaternion.copy(qa);f.knee.quaternion.copy(qb)
+      giro(qD,f.tp,f.ta,0);f.foot.quaternion.copy(hip.quaternion).multiply(qa).multiply(qb).invert().multiply(qD)
+    }
+    // ── Brazos: el balanceo y, encima, las manos que van a algún sitio ──
+    const paso1=rampa(.1,1.2,v),AMP=(.36+.64*paso1)*p.brazos
+    for(const f of limbs){
+      const {s,arm,elbow,hand}=f,o=s<0?0:1,u=fract(fase+(s>0?.5:0)),M=c.manos[o],q=max(0,-s*W)*cu
+      arm.position.set(s*m.hombroX,m.hombroY+p.hombros+R.hombro*p.rebote+.0035*resp*aire+c.sube+(s<0?c.subeD:c.subeI),0)
+      const b=andar.brazoPaso(s,u,corre,Z,AMP)
+      let ax=.045+b.x+.018*resp-(.03+.13*q)*e-1.1*empuje*(.4+.6*mueve)+.02*s*n1,ay=b.y,az=s*(.115+p.abre+.030*q+.05*abs(ladea)+.02*n2)+b.z+.05*ladea,ex=-.205-p.codo-(.09+.20*q)*e+b.codo,ez=-s*(.061+.06*q)+b.dentro,wx=.048+b.muneca+.05*e,wz=s*.061
+      if(brinco>.01){ax+=brinco*.45*b.x;az+=s*brinco*.12;ex-=brinco*.18}
+      if(tr>.01){const l=sin(TAU*(trote+(s>0?0:.5)));ax=mez(ax,.18+.62*l,tr);ex=mez(ex,-1.42+.24*l,tr);az=mez(az,s*.16,tr);ez=mez(ez,-s*.12,tr)}
       if(cocina==='caja'||cocina==='pizzeria'||cocina==='barra'){
-        // La mano derecha acompaña la mercancía sobre el mostrador.
-        const k=s===-1?state.pasar||0:bus
-        ax=-.41-.94*k;ex=-.45-.055*k;az=.16+.093*k;ay=s*.115*k
+        // Las manos descansan sobre el mostrador; la derecha acompaña la mercancía.
+        const k=s===-1?state.pasar||0:bus;ax=-.41-.94*k+.02*n1;ex=-.45-.055*k;az=s*(.16+.093*k);ay=s*.115*k;ez=0;wx=.10
       }
-      // Brazada de pecho. Las manos se juntan delante, abren y vuelven al pecho.
-      const recovery=.5-.5*cos(swimPhase-.728);
-      ax=mix(ax,-2.734+1.261*paddle,water);
-      ay=mix(ay,s*(.126+1.578*recovery),water);
-      az=mix(az,-.091+.331*paddle,water);
-      ex=mix(ex,-.123-1.383*recovery,water);
-      ez=mix(ez,-.604*recovery,water);
-      const juega=state.pala;
+      giro(arm.quaternion,ax,ay,az);giro(elbow.quaternion,ex,0,ez);giro(hand.quaternion,wx,0,wz)
+      const w=suave(M.w)
+      if(w>.0005&&agua<.5){
+        if(M.k)M.P.addScaledVector(v3.set(s,0,.6),M.k*sin(PI*w))
+        alcanzar(qa,qb,arm.position,M.P,M.polo,La,Lb,1);palma(qh,s,M.F,M.N);qh.premultiply(qR.copy(qa).multiply(qb).invert());muneca(qh)
+        // El hombro llega antes que el codo y el codo antes que la muñeca.
+        arm.quaternion.slerp(qa,suave(w*1.10));elbow.quaternion.slerp(qb,suave(w*1.03));hand.quaternion.slerp(qh,suave(w*w))
+      }
+      const juega=state.pala
       if(juega){
-        // La pala en la derecha; la otra mano equilibra.
-        const {carga:k,gesto:q,rev}=juega,d=rev?-1:1;
-        if(s<0){ax=-.82-.08*k-.42*q;ay=d*(-.62*k+.72*q)-(rev?.5*(1-q):0);az=(rev?.02:.34)+(rev?.05:.5)*k;ex=-1.02+.25*k+.3*q;ez=0;wx=0;wz=0}
-        else{ax=-.62;az=.42+.2*k;ex=-1.05}
+        const {carga:k,gesto:z,rev}=juega,d=rev?-1:1
+        if(s<0){giro(arm.quaternion,-.82-.08*k-.42*z,d*(-.62*k+.72*z)-(rev?.5*(1-z):0),-((rev?.02:.34)+(rev?.05:.5)*k),'YZX');giro(elbow.quaternion,-1.02+.25*k+.3*z,0,0,'ZXY');hand.quaternion.identity()}
+        else{giro(arm.quaternion,-.62,-.035,.42+.2*k,'YZX');giro(elbow.quaternion,-1.05,0,0,'ZXY')}
       }
-      arm.rotation.set(ax,ay,s*az,'YZX');
-      elbow.rotation.set(ex,0,s*ez,'ZXY');
-      hand.rotation.set(wx-.404*water,wy,s*wz);
-      const o=s<0?0:1;agarres[o]=state.agarre?.[o]??(juega&&s<0?1:0);abiertas[o]=max(.9*wave,.5*tell*(.5+.5*beat));
+      const flota=.05*soplo(t*1.3,semilla+s*3)
+      agarres[o]=state.agarre?.[o]??(juega&&s<0?1:mez(.02+flota+.10*mueve*(1-p.energia*.3)+.45*corre+.5*tr,M.agarre,w));abiertas[o]=M.abre*w;dedos.indice[o]=M.indice*w;dedos.pulgar[o]=M.pulgar*w
     }
-    if(state.silla){
-      // La altura del asiento se mide desde el origen del personaje.
-      // El muslo va sobre la banqueta y ambas rodillas quedan bajo el tablero.
-      hip.position.set(0,state.silla/tall+.078,.006);
-      body.rotation.x+=.105+.022*breath;
-      for(const {leg,knee,foot,arm,elbow,s} of limbs){
-        const vaiven=child?.173*sin(3.21*t+seed+s*1.1):.019*drift;
-        leg.rotation.set(-1.543,s*.08,s*.046);
-        knee.rotation.set(1.524+vaiven,0,0);
-        foot.rotation.set(.122-vaiven*.61,0,0);
-        const mano=s===1?state.charla||0:0;
-        arm.rotation.set(-.64-.256*mano,-s*.128,s*.156);
-        elbow.rotation.set(-.913-.711*mano,0,0);
-      }
+    if(agua>=.5)nadar(t,dt,state,v,resp)
+    // ── El pelo va detrás ──
+    const cimaV=dt>0?(hip.position.y-hipA)/dt:0,latN=dt>0?(hip.position.x+.6*(sin(hip.rotation.z)+sin(body.rotation.z))*-1-latA)/dt:0;hipA=hip.position.y;latA=hip.position.x-.6*(sin(hip.rotation.z)+sin(body.rotation.z))
+    if(listo&&dt>.002){const gy2=lim(cimaV-velA,-1.2,1.2),gl=lim(latN-latV,-1.2,1.2),ga=lim(v-vA,-.6,.6);pelo[0].v+=-1.5*gy2*0+1.35*ga+.9*abs(gy2)*(gy2<0?-1:1)*-1;pelo[1].v+=1.7*gl-.55*turn*dt*6;pelo[2].v+=1.1*ga-1.2*gy2;pelo[3].v+=1.4*gl-.7*turn*dt*6}
+    velA=cimaV;latV=latN;vA=v
+    const cabP=desHx,caeX=lim(pelo[0].va(-.62*cabP,dt),-.7,.7),caeZ=lim(pelo[1].va(-.60*desHz,dt),-.6,.6),punX=lim(pelo[2].va(-.30*cabP,dt),-.8,.8),punZ=lim(pelo[3].va(-.25*desHz,dt),-.7,.7)
+    cuerpo.H.melena1.rotation.set(caeX-.55*agua,.10*(hy-mira),caeZ);cuerpo.H.melena2.rotation.set(punX,0,punZ);cuerpo.H.pelo.rotation.set(.8*(punX+.30*cabP)+.03*resp,0,1.15*(punZ+.25*desHz))
+    // ── La cara: el mismo motor de gestos que Anahí. Quien no habla se refresca uno de cada tres cuadros ──
+    debeCara+=dt;turnoCara++;if(saltoMirada)paloma=1
+    if(cuerpo.cerca&&cuerpo.gesto&&(voz||saluda||turnoCara%3===0||!listo)){
+      const real=hy+c.hy
+      Object.assign(cara,{t:t+semilla,reloj:tiempo,voz,saludo:saluda*.62,nado:agua*.5,quieta:1-agua,bosteza:c.bosteza,orienta:lim((gy-real)/.40),cabeceo:.35*gp,adelanto:gp-hp,mirando:atento>.2||mw>.3||abs(gy)>.05,
+        ceja:c.ceja+(voz?.reaccion||0)*.6,reconoce:saluda>.3||state.contento>.3,comparte:lim(c.contenta*.62+.3*(voz?.escucha||0)+(state.contento||0),0,1.3),correr:.5*corre+.35*fatiga*(1-corre),rie:c.risa,cierra:c.cierra,tararea:c.tararea*(.55+.45*sin(t*3.1)),aprieta:c.aprieta,hincha:c.hincha,saca:c.saca,parpadea:paloma})
+      cuerpo.gesto.update(min(.1,debeCara),cara);debeCara=0;paloma=0
     }
-    cuerpo.repartir(agarres,abiertas,initialized?1-exp(-dt*14):1);cuerpo.opacidad();
-    initialized=true;
+    mesh.rotation.y=c.vuelta
+    if(state.antes)state.antes()
+    asienta(listo?1-exp(-dt*14):1);cuerpo.opacidad();listo=true
   }
-  update(0,0);
-  initialized=false;
-  return {root,update,tipo,cuerpo,manos:limbs.map(l=>l.hand),altura:tall*(g.m.cadera+g.m.cabezaY-.01)};
+  // Reparte las articulaciones entre sus ayudas. Quien cambie un brazo después de update, que la llame.
+  function asienta(k=0){cuerpo.repartir(agarres,abiertas,k,dedos)}
+  // ── Sentarse: los pies buscan el suelo; si no llegan, cuelgan ──
+  // `sentado` va de 0 (de pie) a 1: la cadera busca la silla y el pecho hace contrapeso.
+  function sentar(t,dt,state,n1,resp){
+    const s0=state.sentado??1,k=suave(s0),alto=state.silla/tall+.078,W=.5+.5*soplo(t*.7,semilla),baja=sin(PI*lim(s0,0,1))
+    hip.position.set(mez(hip.position.x,.006*n1,k),mez(hip.position.y,alto,k),mez(hip.position.z,.006,k)-.045*baja);hip.rotation.set(mez(hip.rotation.x,-.06,k)+.20*baja,mez(hip.rotation.y,0,k),mez(hip.rotation.z,.02*n1,k));invH.copy(hip.quaternion).invert()
+    body.rotation.x+=(.125+.012*resp)*k+.42*baja
+    for(const f of limbs){
+      const {s,leg,knee,foot}=f,cruzado=state.cruza&&s===(id%2?1:-1)
+      v1.set(s*.105*m.ancho,H+(state.suelo||0),(.245+.05*(s>0?W:1-W))*k).sub(hip.position).applyQuaternion(invH);const largo=v1.distanceTo(leg.position),llega=largo<(A+B)*kL
+      if(k>.98&&!llega||cocina==='conduce'){
+        const vaiven=nino?.24*sin(3.0*t+semilla+s*1.25):.03*n1;giro(leg.quaternion,-1.49,s*.10,s*.05);giro(knee.quaternion,1.42+vaiven,0,0);giro(foot.quaternion,.16-vaiven*.5,0,0)
+      }else{
+        v2.set(s*.16,.9,1).applyQuaternion(invH);alcanzar(qa,qb,leg.position,v1,v2,A*kL,B*kL,-1);leg.quaternion.copy(qa);knee.quaternion.copy(qb);giro(qD,0,s*p.puntas,0);foot.quaternion.copy(hip.quaternion).multiply(qa).multiply(qb).invert().multiply(qD)
+      }
+      f.punta=0
+      // Sin nada entre manos, reposan en el regazo o al volante.
+      const M=c.manos[s<0?0:1]
+      if(M.w<.98&&!state.manosFuera){const w=(1-M.w)*k;if(cocina==='conduce')c.libre(s,w,[-.10,-.18+.02*sin(t*3+s),.88],[-.55,.62,.45],[-.6,-.2,-.6],[.7,-1,0],{agarre:.9});else c.frente(s,w,.095,.030,.115,[-.30,-.25,.90],[-.1,-1,0],[.9,-.5,-.3],{agarre:.25})}
+    }
+  }
+  // ── Braza: abrir, recoger bajo el pecho y deslizar ──
+  function nadar(t,dt,state,v,resp){
+    const q=fract(t*(.41+.02*(i%4))+i*.37),sf=q*TAU,abre=rampa(0,.20,q)*(1-rampa(.24,.42,q)),recoge=rampa(.24,.42,q)*(1-rampa(.46,.68,q)),aireo=rampa(.16,.38,q)*(1-rampa(.48,.70,q)),dobla=rampa(.36,.56,q)*(1-rampa(.58,.70,q)),patada=rampa(.58,.68,q)*(1-rampa(.70,.84,q))
+    const inclina=1.10-.17*aireo+.05*v,hx=lim(miraX,-.3,.3),cabeza=.10-.10*aireo+.19*hx
+    // Se controla la altura de la cara: el agua queda siempre por debajo de la barbilla.
+    const y=(.5+(nino?.261:.284)+.020*aireo-.012*recoge)/tall-m.cuello*cos(inclina)-(m.cabezaY-m.cuello)*cos(cabeza)
+    hip.position.set(0,y,-.207+.02*patada);hip.rotation.set(0,0,0);body.position.y=0;body.rotation.set(inclina,.05*sin(sf)+.12*miraY,.05*cos(sf));body.scale.y=1
+    giro(neck.quaternion,cabeza-inclina,.12*miraY,0);giro(head.quaternion,0,.72*miraY,.04*sin(sf))
+    for(const f of limbs){
+      const {s,arm,elbow,hand,leg,knee,foot}=f
+      giro(leg.quaternion,1.22-.62*dobla+.06*sin(sf*2+s),0,s*(.06+.42*dobla+.16*patada),'ZXY');giro(knee.quaternion,.12+1.35*dobla+.10*(1-dobla)*abs(sin(sf)),0,0);giro(foot.quaternion,mez(.85,-.10,dobla),s*.5*dobla,0,'XZY');f.punta=0
+      giro(arm.quaternion,-2.72+.70*abre+1.35*recoge,s*(.10+.75*recoge),s*(-.06+1.12*abre+.18*recoge),'YZX');giro(elbow.quaternion,-.10-.35*abre-1.75*recoge,0,s*-.45*recoge,'ZXY');giro(hand.quaternion,-.20*abre,s*(.2-.5*abre),0)
+      arm.position.set(s*m.hombroX,m.hombroY+.02*(1-recoge),0);agarres[s<0?0:1]=.05;abiertas[s<0?0:1]=0;dedos.indice[s<0?0:1]=0
+    }
+  }
+  update(0,0);listo=false
+  return {root,update,asienta,tipo:p.tipo,porte:p,cuerpo,director,manos:limbs.map(l=>l.hand),altura:tall*(m.cadera+m.cabezaY-.01),get estado(){return {anda,fase,corre,peso:peso.x,quieto:!anda}}}
 }

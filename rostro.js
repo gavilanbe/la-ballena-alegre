@@ -115,14 +115,14 @@ export function crearRostro(cabeza,datos,material,rasgos={}){
    const a=PI*(c/30-.5),u=sin(a),f=cos(a),x=X(u*.985),y1=alza(u,f)+.0016,y0=cae(u,f)-.0014
    for(let r=0;r<8;r++){const v=r/7,y=mez(y0,y1,v);pon(boca.fondo.i+c*8+r,x,y,cara(x,y)-.0042-hondo*sin(PI*v)**.55*f**.5,(1-v)*f*.8,0,0,.8)}
    // Dientes de arriba, en arco y algo por detrás del labio.
-   const q=dent*paso(1,.80,abs(u)),d=min(.0165,(y1-y0)*.60)*q*(1-.24*u*u),yb=y1-.0016-d,guarda=dent<.02?.012:0
+   const q=dent*paso(1,.80,abs(u)),d=min(.0165,(y1-y0)*.60)*q*(1-.24*u*u),yb=y1-.0016-d,guarda=dent<.02?.018:0
    for(let r=0;r<4;r++){const v=[1,1,.35,0][r],y=mez(y1,yb,v);pon(boca.arriba.i+c*4+r,x,y+(r?0:.001),cara(x,y)-[.0110,.0056,.0048,.0062][r]-.0035*u*u-guarda,r===3?.25:1,0,0,1)}
   }
   alisa(boca.fondo);alisa(boca.arriba)
   const dq=paso(.020,.034,h)*(1-paso(.2,.6,redonda))
   for(let c=0;c<23;c++){
    const a=PI*(c/22-.5),u=sin(a)*.70,f=sqrt(1-u*u),x=X(u),y=cae(u,f),d=.0062*dq*cos(a)**.5+.0001
-   for(let r=0;r<4;r++){const v=[-.3,.55,1,1][r];pon(boca.abajo.i+c*4+r,x,y+d*v,cara(x,y)-[.0085,.0072,.0080,.0130][r]-.004*u*u,[.2,.9,1,.5][r],0,0,.92)}
+   for(let r=0;r<4;r++){const v=[-.3,.55,1,1][r];pon(boca.abajo.i+c*4+r,x,y+d*v,cara(x,y)-[.0085,.0072,.0080,.0130][r]-.004*u*u-(dq<.02?.016:0),[.2,.9,1,.5][r],0,0,.92)}
   }
   alisa(boca.abajo)
   const lq=max(paso(.006,.020,h),saca),aw=w*.60*(1-.2*redonda)
