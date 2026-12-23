@@ -47,7 +47,7 @@ export function crearCarne(nombre,{tubos=[],bolas=[],laminas=[],puas=[]},{roza=.
  // Un punto de la piel de un tubo, por si hay que apoyar algo encima.
  function piel_(t,u,ang,v,nv){const s=u*(t.n-1),i=min(t.n-2,s|0),f=s-i,j=i+1,L=(A,k)=>A[i*3+k]*(1-f)+A[j*3+k]*f,r=k=>t.R[i*4+k]*(1-f)+t.R[j*4+k]*f,cs=cos(ang),sn=sin(ang),a=r(0),h=sn>0?r(1):r(2)
   for(let k=0;k<3;k++){v[k]=L(t.P,k)+L(t.S,k)*a*cs+L(t.N,k)*h*sn;nv[k]=L(t.S,k)*cs*h+L(t.N,k)*sn*a}const w=1/(hypot(nv[0],nv[1],nv[2])||1);nv[0]*=w;nv[1]*=w;nv[2]*=w}
- const pp=[0,0,0],pn=[0,0,0]
+ const pp=[0,0,0],pn=[0,0,0] // `suave`: el pelo toma la luz de la piel de la que sale, y se lee como manto y no como púas
  function amolda(){
   for(const t of tubos)amoldaTubo(t)
   for(const b of bolas){const {x,y,z,r,ry,g}=b.q,d=b.dir,cg=cos(g),sg=sin(g);let v=b.ini*3;for(let i=0;i<d.length;i+=3){const X=d[i]*cg+d[i+2]*sg,Z=d[i+2]*cg-d[i]*sg;pos[v]=x+X*r;pos[v+1]=y+d[i+1]*r*ry;pos[v+2]=z+Z*r;nor[v]=X;nor[v+1]=d[i+1];nor[v+2]=Z;v+=3}}
@@ -57,8 +57,8 @@ export function crearCarne(nombre,{tubos=[],bolas=[],laminas=[],puas=[]},{roza=.
   for(const p of puas){const t=por[p.tubo];let v=p.ini*3;const K=p.q.k,B=p.q.tumba
    for(const [u,ang,L,an_,,,tb=0,de=0] of p.lista){piel_(t,u,ang,pp,pn);const i=min(t.n-1,u*(t.n-1)|0),tx=t.S[i*3+1]*t.N[i*3+2]-t.S[i*3+2]*t.N[i*3+1],ty=t.S[i*3+2]*t.N[i*3]-t.S[i*3]*t.N[i*3+2],tz=t.S[i*3]*t.N[i*3+1]-t.S[i*3+1]*t.N[i*3],q=tb+B
     let dx=pn[0]*cos(q)-tx*sin(q),dy=pn[1]*cos(q)-ty*sin(q),dz=pn[2]*cos(q)-tz*sin(q);const ax=pn[1]*tz-pn[2]*ty,ay=pn[2]*tx-pn[0]*tz,az=pn[0]*ty-pn[1]*tx,w=an_*K;if(de){pp[0]+=dx*L*K*de;pp[1]+=dy*L*K*de;pp[2]+=dz*L*K*de}const Lq=L*(1-de)
-    for(let e=0;e<3;e++){const c=cos(e*TAU/3)*w,s=sin(e*TAU/3)*w;pos[v]=pp[0]+ax*c+tx*s;pos[v+1]=pp[1]+ay*c+ty*s;pos[v+2]=pp[2]+az*c+tz*s;nor[v]=dx*.5+ax*c/w*.8;nor[v+1]=dy*.5+ay*c/w*.8;nor[v+2]=dz*.5+az*c/w*.8;v+=3}
-    pos[v]=pp[0]+dx*Lq*K;pos[v+1]=pp[1]+dy*Lq*K;pos[v+2]=pp[2]+dz*Lq*K;nor[v]=dx;nor[v+1]=dy;nor[v+2]=dz;v+=3}}
+    const S=p.suave;for(let e=0;e<3;e++){const c=cos(e*TAU/3)*w,s=sin(e*TAU/3)*w;pos[v]=pp[0]+ax*c+tx*s;pos[v+1]=pp[1]+ay*c+ty*s;pos[v+2]=pp[2]+az*c+tz*s;if(S){nor[v]=pn[0];nor[v+1]=pn[1];nor[v+2]=pn[2]}else{nor[v]=dx*.5+ax*c/w*.8;nor[v+1]=dy*.5+ay*c/w*.8;nor[v+2]=dz*.5+az*c/w*.8}v+=3}
+    pos[v]=pp[0]+dx*Lq*K;pos[v+1]=pp[1]+dy*Lq*K;pos[v+2]=pp[2]+dz*Lq*K;if(S){nor[v]=pn[0];nor[v+1]=pn[1]+.25;nor[v+2]=pn[2]}else{nor[v]=dx;nor[v+1]=dy;nor[v+2]=dz}v+=3}}
   ap.needsUpdate=an.needsUpdate=true}
  return {malla,por,amolda,piel:(id,u,ang,v,n)=>piel_(por[id],u,ang,v,n),
   // Poner los nudos de un tubo: [x,y,z, ancho, alto, (vientre)] por nudo, y hacia dónde queda su lado.
