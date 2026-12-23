@@ -8,8 +8,10 @@
 //  lleva(o,G,k)      cuelga lo que lleva; k es el número de persona dentro del grupo
 //  hace(c,t,dt,J,o)  el gesto continuo, encima del andar (canales de gestos.js)
 //  tick(o,dt,G)      lo que pasa por el camino
+//  quien(G,enUso)    en vez de `gente`, cuando no puede ir cualquiera: {ids, …} o null
+//  quita(o,G)        al marcharse
 import * as X from './ajuar.js'
-const {sin,cos,PI,max,min,abs,random}=Math
+const {sin,cos,PI,max,min,abs,random,atan2}=Math
 const sv=u=>(u=max(0,min(1,u)),u*u*(3-2*u)),mez=(a,b,f)=>a+(b-a)*f,pulso=(u,a,b,c,d)=>sv((u-a)/(b-a))*(1-sv((u-c)/(d-c)))
 const TODOS=['joven','mayor','abuelo'],CRIOS=['nino'],MAYORES=['joven','mayor']
 // Lo que cuelga de una mano se balancea: un péndulo que nota los pasos y los cambios de paso.
@@ -55,6 +57,11 @@ export const RECADOS=[
   lleva(){},hace(c,t,dt,J,o){if(o.k)c.libre(-1,1,[.40,-.52,.36],[.50,-.10,.85],[-.2,-1,.1],[1,-.5,-.6],{agarre:.35});else c.libre(1,1,[.12,-.56,.40],[-.75,.05,.62],[-.2,-.9,-.3],[1,-.4,-.7],{agarre:.5});c.tx+=.05;c.contenta+=.3}},
  // Una pareja que habla sin parar.
  {id:'paseo',peso:1.4,lugar:'ambos',hora:['dia','tarde','noche'],gente:[TODOS,TODOS],junto:'lado',v:1.12,carril:.8,charla:true,lleva(){},hace(c){c.contenta+=.3}},
+ // El perro saca a pasear a su gente. Quién va con quién lo saben ellos (perros/).
+ {id:'perro',peso:2.6,lugar:'ambos',hora:['dia','tarde'],quien:(G,enUso)=>G.M.perros?.saca(enUso),v:1.06,carril:.8,ocupa:[1,0],
+  lleva(o,G){G.M.perros.ata(o,o.con)},quita(o,G){G.M.perros.suelta(o)},
+  hace(c,t,dt,J,o){const d=o.can,l=d?.correa?.tensa_||0;c.libre(-1,1,[.20+.06*l,-.62+.10*l,.46+.16*l],[-.10,-.25,.96],[-.95,.1,.1],[1,-.5,-.5],{agarre:.95});c.tx+=.05*l;c.contenta+=.35},
+  tick(o,dt){const d=o.can;if(d)o.mirada=d.nariz>0||d.quieta?[max(-1.1,min(1.1,atan2(sin(atan2(d.G.p.x-o.p.x,d.G.p.z-o.p.z)-o.actor.root.rotation.y),cos(atan2(d.G.p.x-o.p.x,d.G.p.z-o.p.z)-o.actor.root.rotation.y)))),-.5]:null}},
  // Un helado por la calle, que se derrite más deprisa de lo que se come.
  {id:'helado',peso:1.3,lugar:'ambos',hora:['dia','tarde'],gente:[['nino','joven','mayor']],v:1.0,carril:.9,ocupa:[1,0],
   lleva(o,G){o.hel=G.cuelga(o,X.cucurucho(o.i),0,-.02,-.066,.012);o.hel.rotation.set(PI/2,0,0);o.lame=2;o.lk=-1},

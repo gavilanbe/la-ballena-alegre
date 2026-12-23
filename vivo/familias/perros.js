@@ -1,0 +1,27 @@
+// Los perros del camping: cada uno se gana acariciándolo. Quiénes son: perros/fichas.js.
+import {PERROS} from '../perros/fichas.js'
+import {RAZAS} from '../bichos/perro.js'
+import {COLOR as C,cielo,suelo,sol,pino,nube,seto,caravana} from '../fondos.js'
+import {monigote} from '../monigotes.js'
+const por=Object.fromEntries(PERROS.map(p=>[p.id,p]))
+// Los retratos, en una cuadrícula de 64. La nariz y los ojos son iguales; lo demás, de cada cual.
+const nariz=(d,x,y,k=1)=>d.forma(`M${x-5.4*k} ${y-2.6*k}Q${x} ${y-5.2*k} ${x+5.4*k} ${y-2.6*k}Q${x+4*k} ${y+3.4*k} ${x} ${y+3.8*k}Q${x-4*k} ${y+3.4*k} ${x-5.4*k} ${y-2.6*k}Z`,'#3a3238'),boca=(d,x,y,k=1)=>d.linea(`M${x} ${y}L${x} ${y+4*k}M${x-7*k} ${y+4.4*k}Q${x-3*k} ${y+8*k} ${x} ${y+4*k}Q${x+3*k} ${y+8*k} ${x+7*k} ${y+4.4*k}`,{g:1.7}),lengua=(d,x,y,k=1)=>d.forma(`M${x-3.4*k} ${y}L${x+3.4*k} ${y}Q${x+4*k} ${y+9*k} ${x} ${y+9*k}Q${x-4*k} ${y+9*k} ${x-3.4*k} ${y}Z`,'#ef8f98'),ojos=(d,a,b,y,r=2.5)=>d.punto(a,y,r).punto(b,y,r),collar=(d,y,w,c)=>d.forma(`M${32-w} ${y}Q32 ${y+7} ${32+w} ${y}L${32+w-1} ${y+5.6}Q32 ${y+12.6} ${33-w} ${y+5.6}Z`,c).ovalo(32,y+11.2,3.4,3.6,'#f2c14a')
+export const RETRATOS={
+ canela(d){d.forma('M17 60Q15 46 22 42L42 42Q49 46 47 60Z','#ecc67c');collar(d,46,12.6,RAZAS.canela.collar);d.forma('M32 7Q48 7 49 24Q49 33 43 38Q42 48 32 48Q22 48 21 38Q15 33 15 24Q16 7 32 7Z','#f0cb84').forma('M32 27Q41 27 42 37Q41 46 32 46Q23 46 22 37Q23 27 32 27Z','#fae6b8',{linea:false});d.forma('M17 13Q7 13 7 27Q8 39 13 40Q19 38 19 25Z','#cf9a4a').forma('M47 13Q57 13 57 27Q56 39 51 40Q45 38 45 25Z','#cf9a4a');ojos(d,25,39,24.5);nariz(d,32,33);boca(d,32,36.6);lengua(d,32,42.4,.9)},
+ copito(d){d.forma('M19 60Q17 48 24 45L40 45Q47 48 45 60Z','#fffdf6');collar(d,47,11,RAZAS.copito.collar);d.forma('M17 22L15 3L29 12Z','#fffdf6').forma('M47 22L49 3L35 12Z','#fffdf6').forma('M19 18L18 8L25.5 13Z','#f3b3ab',{linea:false}).forma('M45 18L46 8L38.5 13Z','#f3b3ab',{linea:false})
+  d.forma('M32 9L37 13L43 12L44 18L50 21L47 27L51 33L46 36L46 43L40 43L37 50L32 47L27 50L24 43L18 43L18 36L13 33L17 27L14 21L20 18L21 12L27 13Z','#fffdf6');ojos(d,25.4,38.6,25,2.7);nariz(d,32,32.5,1.05);boca(d,32,36);d.linea('M24 34L17 38M25 39L20 44M40 34L47 38M39 39L44 44',{g:1.2})},
+ fuet(d){d.forma('M20 60Q19 49 25 46L39 46Q45 49 44 60Z','#93502c');collar(d,47,10,RAZAS.fuet.collar);d.forma('M32 9Q45 9 45 23Q44 31 40 37Q39 50 32 50Q25 50 24 37Q20 31 19 23Q19 9 32 9Z','#93502c').forma('M32 30Q38 31 38.5 40Q38 49 32 49Q26 49 25.5 40Q26 31 32 30Z','#d79a5e',{linea:false});d.forma('M20 12Q7 14 7 33Q8 49 14 49Q21 45 21 28Z','#6b351f').forma('M44 12Q57 14 57 33Q56 49 50 49Q43 45 43 28Z','#6b351f');d.ovalo(26,18.6,2.6,1.7,'#d79a5e',{linea:false}).ovalo(38,18.6,2.6,1.7,'#d79a5e',{linea:false});ojos(d,26,38,24);nariz(d,32,39,.92);boca(d,32,42,.75)},
+ bimba(d){d.forma('M18 60Q16 48 23 44L41 44Q48 48 46 60Z','#fffaf0');collar(d,46.5,12,RAZAS.bimba.collar);d.forma('M32 8Q47 8 47 24Q47 33 42 38Q41 49 32 49Q23 49 22 38Q17 33 17 24Q17 8 32 8Z','#c98444').forma('M32 9Q35.5 16 35.5 25Q42 28 42 38Q41 48 32 48Q23 48 22 38Q22 28 28.5 25Q28.5 16 32 9Z','#fffaf0',{linea:false});d.forma('M19 12Q7 13 7 30Q7 45 13 46Q20 43 20 27Z','#a5622f').forma('M45 12Q57 13 57 30Q57 45 51 46Q44 43 44 27Z','#a5622f');ojos(d,24.6,39.4,24.5,2.7);nariz(d,32,34.5);boca(d,32,38)},
+ pelut(d){d.forma('M12 60Q12 46 20 43L44 43Q52 46 52 60Z','#b08d5c');d.forma('M32 5L38 8L45 8L47 14L54 18L52 25L57 32L52 37L53 44L46 46L43 53L37 50L32 56L27 50L21 53L18 46L11 44L12 37L7 32L12 25L10 18L17 14L19 8L26 8Z','#bd9a67');d.forma('M14 17Q5 21 6 35Q8 42 13 40Q17 33 17 23Z','#6f5b48').forma('M50 17Q59 21 58 35Q56 42 51 40Q47 33 47 23Z','#6f5b48')
+  d.linea('M22 11Q20 20 21 27M27 9Q25 19 26 28M32 8L32 27M37 9Q39 19 38 28M42 11Q44 20 43 27',{g:1.5});nariz(d,32,35,1.12);lengua(d,32,42,1);d.linea('M25 41Q28 45 32 42Q36 45 39 41M20 44L17 49M44 44L47 49',{g:1.5});d.punto(26,29.5,1.8).punto(38,29.5,1.8)},
+ trasto(d){d.forma('M19 60Q17 48 24 44L40 44Q47 48 45 60Z','#8b7d71').forma('M27 46Q32 42 37 46L36 60L28 60Z','#fbf4e6',{linea:false});collar(d,46.5,11.4,RAZAS.trasto.collar);d.forma('M44 20L50 2Q55 3 53 11L48 25Z','#5f554e').forma('M46.5 18L50.5 7L51 12L48 21Z','#d8a9a0',{linea:false});d.forma('M32 9Q46 9 46 24Q46 32 41 37Q41 47 32 48Q23 47 23 37Q18 32 18 24Q18 9 32 9Z','#8b7d71').forma('M32 10Q35 17 35 25Q42 29 41 37Q41 47 32 47.500Q23 47 23 37Q22 29 29 25Q29 17 32 10Z','#fbf4e6',{linea:false});d.forma('M20 12Q9 12 8 26Q9 37 14 37Q20 34 21 24Z','#5f554e');ojos(d,25,39.4,24.5,2.7);nariz(d,32,33.5);boca(d,32,37);d.linea('M24 39L18 43M25 43L21 48M40 39L46 43M39 43L43 48',{g:1.4})}
+}
+export default {
+ id:'perros',titulo:'Los perros del camping',donde:'En las parcelas',picto:'perro',semilla:61,sobres:2,gesto:'viva',
+ piezas:PERROS.map(p=>p.id),nombre:k=>RAZAS[k].nombre,pista:k=>por[k].donde,icono:(d,k)=>RETRATOS[k](d),
+ busca:(M,k)=>M.perros.donde(k),insignia:d=>RETRATOS.canela(d),
+ dibujo(d){cielo(d,C.cielo,.56);sol(d,282,34,15);nube(d,120,36,.9);pino(d,34,196,150);caravana(d,238,150,1.15);suelo(d,C.hierba,.62);seto(d,70,166,90,26)
+  monigote(d,'yo',{x:152,y:212,h:112,cara:'risa',mi:[-34,-30],md:[34,-34]})
+  for(const [k,x,y,q] of [['copito',58,178,.95],['pelut',98,196,1.05],['fuet',206,184,.92],['canela',246,190,1.12],['bimba',290,186,.95],['trasto',18,196,.98]])d.en(x-32*q,y-32*q,q,d=>RETRATOS[k](d))},
+ musica:{aire:'rumba',ritmo:126,acordes:'G C D7 G',timbre:'silbido',melodia:'D5 .5, G5 .5, B5 1, A5 .5, G5 .5, E5 1, C6 .5, B5 .5, A5 1, F#5 .5, A5 .5, G5 2'}
+}

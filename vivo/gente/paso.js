@@ -82,7 +82,7 @@ export function crearPaso(K,M,gentio){
   const q=o.p,g=o.actor.root.rotation.y,fx=sin(g),fz=cos(g),largo=o.rec.bici?6.5:2.8;let quiere=0,freno=1
   const mira=(x,z,r)=>{const dx=x-q.x,dz=z-q.z,f=dx*fx+dz*fz,l=-dx*fz+dz*fx;if(f>-.2&&f<largo&&abs(l)<r){const k=1-max(0,f)/largo;quiere+=(l>=0?-1:1)*(r-abs(l)+.25)*min(1,k*2.2);freno=min(freno,lim(.45+f/largo,.3,1));return f}return null}
   if(K.modo==null||!K.modo){const f=mira(K.p.x,K.p.z,o.rec.bici?1.15:.95)
-   if(f!=null){if(o.rec.bici&&!(o.avisa>0)&&f>1.5){o.avisa=6;o.rin=.55;G.suena(o,'bicibell',{hasta:22,fuerza:.8})}
+   if(f!=null){if(o.rec.bici&&!(o.avisa>0)&&f>1.5){o.avisa=6;o.rin=.55;G.suena(o,'riinriin',{hasta:22,fuerza:.8})}
     if(o.d<.95&&o.vel<.5&&!(o.cede>0)&&!(o.cedio>0)){o.cede=.7;o.cedio=4;if(o.rec.aparta&&random()<.8)G.dice(o,o.rec.aparta[random()*o.rec.aparta.length|0],{dur:1.7})}}}
   o.avisa=max(0,(o.avisa||0)-dt);o.cede=max(0,(o.cede||0)-dt);o.cedio=max(0,(o.cedio||0)-dt)
   for(const b of K.gente)if(abs(b.p.x-q.x)<largo&&abs(b.p.z-q.z)<largo)mira(b.p.x,b.p.z,.7)
@@ -104,7 +104,8 @@ export function crearPaso(K,M,gentio){
    // Con quien se va, se habla: uno mira al otro a ratos.
    const p=o.pareja;if(p){o.turnoVoz=(o.turnoVoz??2*random())-dt;if(o.turnoVoz<0){o.turnoVoz=1.8+3*random();o.leMira=random()<(o.hablando?.8:.5)}
     const a=vuelta(atan2(p.p.x-o.p.x,p.p.z-o.p.z)-o.actor.root.rotation.y);o.vista=o.leMira?[lim(a,-1.15,1.15),-.02]:[.12*sin(o.t*.6),.03];o.pose.action=o.hablando?'talk':'idle'}
-   else o.vista=[.35*sin(o.t*.37+o.i),.04]},
+   else o.vista=o.mirada||[.35*sin(o.t*.37+o.i),.04]},
+  quita(o,G){o.rec.quita?.(o,G)},
   replica(o){return o.rec.replica?.[0]}
  }
  // ── La bici ──
@@ -127,9 +128,9 @@ export function crearPaso(K,M,gentio){
    // Los abuelos van con quien vinieron.
    const par=ya[0]&&rec.id==='brazo'&&PAREJAS.find(p=>p[0]===ya[0])?.[1];ya.push(par||L[random()*L.length|0].id)}return ya}
  function sale(rec,e,s,sem,viene=false){
-  const ids=reparto(rec);if(!ids)return null
+  const con=rec.quien?.(G,enUso),ids=rec.quien?con?.ids:reparto(rec);if(!ids)return null
   const a=N[e.a],b=N[e.b],g=atan2(b.x-a.x,b.z-a.z),lugar=e.playa||rec.lugar==='playa'?'playa':'calle',grupo=[]
-  ids.forEach((id,k)=>{const o={rec,k,ruta:{e,s,prox:null},rastro:[],desvio:0};if(k)o.guia=grupo[0];const c=(rec.carril??1)*lim(e.w/2-.62,.12,1.45),at=rec.junto==='fila'?(rec.sep||1)*k:0,l=rec.junto==='lado'&&k?-(rec.sep||.74):0,x=a.x+sin(g)*(s-at)-cos(g)*(c+l),z=a.z+cos(g)*(s-at)+sin(g)*(c+l);o.ladoGuia=-1
+  ids.forEach((id,k)=>{const o={rec,k,con:con?.d,ruta:{e,s,prox:null},rastro:[],desvio:0};if(k)o.guia=grupo[0];const c=(rec.carril??1)*lim(e.w/2-.62,.12,1.45),at=rec.junto==='fila'?(rec.sep||1)*k:0,l=rec.junto==='lado'&&k?-(rec.sep||.74):0,x=a.x+sin(g)*(s-at)-cos(g)*(c+l),z=a.z+cos(g)*(s-at)+sin(g)*(c+l);o.ladoGuia=-1
    const q={n:n+k,id,x,z,a:g,sem:sem??random()*4|0,lugar,oficio:'pasea',pasa:true},v=gentio.sube(q,{suelta:true,...o});grupo.push(v);vivos.push(v)})
   if(rec.charla){grupo[0].pareja=grupo[1];grupo[1].pareja=grupo[0]}
   grupo[0].viene=viene;grupo[0].ruta.prox=sigue(e,grupo[0]);return grupo}

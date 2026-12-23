@@ -55,6 +55,8 @@ export function organizar(lista){
   }
   const fase=a.picnic?.fase||0
   alex.entrega=0;alex.parada=false
+  // Con un recado a medias no se entretiene a nadie (vivo/ratos.js lo mira).
+  alex.recado=!fase;dani.recado=!a.colada||!!a.colada.seca&&!a.colada.recogida
   if(!fase){
    // La entrega requiere llegar a la parcela. Un cambio de luz o de
    // grabación nunca mueve la bolsa si sigue en el supermercado.
@@ -109,7 +111,7 @@ export function organizar(lista){
   }
   const marcas=paradas[ahora]
   for(const [i,b] of pareja.entries()){
-   b.encuentroParque=false;b.apartar=0;b.charla=0
+   b.encuentroParque=false;b.apartar=0;b.charla=0;b.recado=!!pendiente
    if(!pendiente)continue
    b.breakIn=40
    if(!b.enSitio&&llegar(b,marcas[i]))b.enSitio=true

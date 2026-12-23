@@ -72,7 +72,7 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
    // Buscarlo como desde el cuaderno: se va a donde suele pasar y pasa.
    const va=await ev(id=>{limpio();const f=V.ratos.por[id],tarde=f.hora==='tarde';if(tarde!==(K.dia>.5)){K.anochecer(tarde);anda(200)}
     // Como quien pulsa «Buscar» y sigue la flecha: aparece a unos metros y va andando hacia allí.
-    window.monta=()=>{if(id==='cambio')for(let i=1;i<9;i++)V.V.cromos[i]=3
+    window.monta=()=>{f.ensayo?.(M)
      for(let v=0;v<7;v++){V.ratos.pide(id);let q=f.donde?.(M);if(!q)continue;let ok=false
       for(const d of [16,13,20,10])for(let i=0;i<20&&!ok;i++){const a=((i*7+v*3)%20)/20*6.283,x=q.x+Math.sin(a)*d,z=q.z+Math.cos(a)*d;if(M.choca({x,z,y:0},M.suelo(x,z)+.4,.3)||K.bajoTecho(x,z))continue;test.resetPose(x,z,a+Math.PI,0);ok=M.seVe(q.x,q.z,.8,.2)}
       const n=hasta(300,()=>{if(V.ratos.va?.f.id===id)return true;q=q.b?.p||q;const g=Math.atan2(q.x-K.p.x,q.z-K.p.z);K.guinada+=M.vuelta(g-K.guinada)*.2;test.setKeys(M.dist(q)>3?{KeyW:true}:{});return false});test.setKeys({});if(n>=0)return v*300+n;V.ratos.limpiar()}return -1}

@@ -1,13 +1,14 @@
-// Carne: cuerpos blandos hechos de tubos, bolas, láminas y púas en una sola malla.
+// Carne: cuerpos blandos hechos de tubos, bolas, láminas, púas y mechones en una sola malla.
 // En cada fotograma se dice por dónde va la espina y cómo de gorda es, y la piel se amolda:
 // nada de piezas rígidas girando. Los ejes: +z delante, +y arriba, +x a su izquierda.
 import * as T from 'three'
-const {sin,cos,min,max,abs,PI,sqrt,hypot}=Math,TAU=2*PI,tinta=new T.Color()
+const {sin,cos,min,max,abs,PI,sqrt,hypot}=Math,TAU=2*PI,tinta=new T.Color(),tinta2=new T.Color(),ANCHO=[.62,1,.88,.52,0]
 const nudo=()=>({x:0,y:0,z:0,a:.01,b:.01,c:.01,lx:1,ly:0,lz:0})
 // tubos: {k nudos, n anillos, m lados, puntas:[cuánto se redondea cada extremo], pinta(u,ang,x,y)}
 //   ang: 0 su izquierda · PI/2 el lomo · PI su derecha · 3PI/2 la barriga
 // bolas: {n, pinta(x,y,z)} · laminas: {nu, nv, forma(u,v)→[fuera,delante], pinta(u,v)} · puas: {tubo, lista:[[u,ang,largo,ancho,color,punta,tumba,desde]]}
-export function crearCarne(nombre,{tubos=[],bolas=[],laminas=[],puas=[]},{roza=.8,radio=.6}={}){
+// mechones: {tubo, lista:[[u,ang,largo,medio ancho,raíz,punta,rumbo (1 delante, -1 atrás),vuelo]]} · pelo largo que cae por su peso
+export function crearCarne(nombre,{tubos=[],bolas=[],laminas=[],puas=[],mechones=[]},{roza=.8,radio=.6}={}){
  const I=[],C=[];let V=0;const tono=c=>{tinta.set(c);C.push(tinta.r,tinta.g,tinta.b)}
  const caps=(u,[p,q])=>{let k=1,d=0;if(p&&u<p){const e=1-u/p;k=sqrt(max(0,1-e*e));d=-e}if(q&&u>1-q){const e=1-(1-u)/q;k=sqrt(max(0,1-e*e));d=e}return [k,d]}
  for(const t of tubos){
@@ -28,10 +29,11 @@ export function crearCarne(nombre,{tubos=[],bolas=[],laminas=[],puas=[]},{roza=.
   const P=(i,j)=>l.pl.slice((j*(nu+1)+i)*2,(j*(nu+1)+i)*2+2);let area=0;for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const o=P(i,j),p=P(i+1,j),q=P(i,j+1);area+=(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0])}
   for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=V+j*(nu+1)+i,c=a+nu+1;if(area*(l.s||1)<0)I.push(a,a+1,c,a+1,c+1,c);else I.push(a,c,a+1,a+1,c,c+1)}V+=(nu+1)*(nv+1)}
  for(const p of puas){p.ini=V;p.q={k:1,tumba:0};for(const [, , , ,c,c2] of p.lista){tono(c);tono(c);tono(c);tono(c2||c);I.push(V,V+1,V+3,V+1,V+2,V+3,V+2,V,V+3);V+=4}}
+ for(const p of mechones){p.ini=V;p.q={k:1,gx:0,gy:-1,atras:0,mece:0,abre:0};for(const [, , , ,c,c2] of p.lista){for(let r=0;r<5;r++){tinta.set(c).lerp(tinta2.set(c2||c),r/4);for(let e=0;e<(r<4?2:1);e++)C.push(tinta.r,tinta.g,tinta.b)}for(let r=0;r<3;r++){const a=V+r*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}I.push(V+6,V+7,V+8);V+=9}}
  const pos=new Float32Array(V*3),nor=new Float32Array(V*3),g=new T.BufferGeometry(),A=(n,a)=>{const b=new T.BufferAttribute(a,3).setUsage(T.DynamicDrawUsage);g.setAttribute(n,b);return b},ap=A('position',pos),an=A('normal',nor)
  g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.boundingSphere=new T.Sphere(new T.Vector3(0,.1,0),radio)
  const malla=new T.Mesh(g,piel(roza));malla.name=nombre;malla.castShadow=malla.receiveShadow=true
- const por={};for(const o of [...tubos,...bolas,...laminas,...puas])if(o.id)por[o.id]=o
+ const por={};for(const o of [...tubos,...bolas,...laminas,...puas,...mechones])if(o.id)por[o.id]=o
  function amoldaTubo(t){
   const {n,m,q,W,D,ix,P,S,N,R,cap,cd}=t,co=lados(m)
   for(let i=0;i<n;i++){let x=0,y=0,z=0,a=0,b=0,c=0,sx=0,sy=0,sz=0,tx=0,ty=0,tz=0
@@ -59,12 +61,21 @@ export function crearCarne(nombre,{tubos=[],bolas=[],laminas=[],puas=[]},{roza=.
     let dx=pn[0]*cos(q)-tx*sin(q),dy=pn[1]*cos(q)-ty*sin(q),dz=pn[2]*cos(q)-tz*sin(q);const ax=pn[1]*tz-pn[2]*ty,ay=pn[2]*tx-pn[0]*tz,az=pn[0]*ty-pn[1]*tx,w=an_*K;if(de){pp[0]+=dx*L*K*de;pp[1]+=dy*L*K*de;pp[2]+=dz*L*K*de}const Lq=L*(1-de)
     const S=p.suave;for(let e=0;e<3;e++){const c=cos(e*TAU/3)*w,s=sin(e*TAU/3)*w;pos[v]=pp[0]+ax*c+tx*s;pos[v+1]=pp[1]+ay*c+ty*s;pos[v+2]=pp[2]+az*c+tz*s;if(S){nor[v]=pn[0];nor[v+1]=pn[1];nor[v+2]=pn[2]}else{nor[v]=dx*.5+ax*c/w*.8;nor[v+1]=dy*.5+ay*c/w*.8;nor[v+2]=dz*.5+az*c/w*.8}v+=3}
     pos[v]=pp[0]+dx*Lq*K;pos[v+1]=pp[1]+dy*Lq*K;pos[v+2]=pp[2]+dz*Lq*K;if(S){nor[v]=pn[0];nor[v+1]=pn[1]+.25;nor[v+2]=pn[2]}else{nor[v]=dx;nor[v+1]=dy;nor[v+2]=dz}v+=3}}
+  for(const p of mechones){const t=por[p.tubo],{k:K,gx,gy,atras,mece,abre}=p.q;let v=p.ini*3,n=0
+   for(const [u,ang,l0,an_,,,ru=-1,vu=.3] of p.lista){
+    piel_(t,u,ang,pp,pn);n++;const i=min(t.n-1,u*(t.n-1)|0),tx=t.S[i*3+1]*t.N[i*3+2]-t.S[i*3+2]*t.N[i*3+1],ty=t.S[i*3+2]*t.N[i*3]-t.S[i*3]*t.N[i*3+2],tz=t.S[i*3]*t.N[i*3+1]-t.S[i*3+1]*t.N[i*3]
+    // Hacia dónde se peina: a lo largo del cuerpo, y lo que el peso tire de él sin salirse de la piel.
+    const gn=gx*pn[0]+gy*pn[1],a=ru*.8-atras,Gx=gx-gn*pn[0],Gy=gy-gn*pn[1],Gz=-gn*pn[2];let fx=tx*a+Gx*1.2,fy=ty*a+Gy*1.2,fz=tz*a+Gz*1.2;let h=hypot(fx,fy,fz)||1;fx/=h;fy/=h;fz/=h
+    const wx=pn[1]*fz-pn[2]*fy,wy=pn[2]*fx-pn[0]*fz,wz=pn[0]*fy-pn[1]*fx,L=l0*K,V0=an_*(.10+.07*(n%4))
+    for(let r=0;r<5;r++){const s=r/4,al=V0+(vu+abre)*L*sin(PI*min(1,s*.86))*.5,w=an_*ANCHO[r],m=mece*L*s*s*sin(n*1.7),q=L*.30*s*s*max(0,1-abs(gn))*0+L*s
+     const x=pp[0]+fx*q+pn[0]*al+wx*m+gx*L*.16*s*s,y=pp[1]+fy*q+pn[1]*al+wy*m+gy*L*.16*s*s,z=pp[2]+fz*q+pn[2]*al+wz*m
+     for(let e=0;e<(r<4?2:1);e++){const c=r<4?(e?-1:1):0;pos[v]=x+wx*w*c;pos[v+1]=y+wy*w*c;pos[v+2]=z+wz*w*c;nor[v]=pn[0]+wx*.42*c+fx*(s-.35)*.5;nor[v+1]=pn[1]+wy*.42*c+fy*(s-.35)*.5;nor[v+2]=pn[2]+wz*.42*c+fz*(s-.35)*.5;v+=3}}}}
   ap.needsUpdate=an.needsUpdate=true}
  return {malla,por,amolda,piel:(id,u,ang,v,n)=>piel_(por[id],u,ang,v,n),
   // Poner los nudos de un tubo: [x,y,z, ancho, alto, (vientre)] por nudo, y hacia dónde queda su lado.
   tubo(id,L,lado){const q=por[id].q;for(let i=0;i<q.length;i++){const o=q[i],l=L[i];o.x=l[0];o.y=l[1];o.z=l[2];o.a=l[3];o.b=l[4]??l[3];o.c=l[5]??o.b;if(lado){o.lx=lado[0];o.ly=lado[1];o.lz=lado[2]}}},
   bola(id,x,y,z,r,ry=1,g=0){const q=por[id].q;q.x=x;q.y=y;q.z=z;q.r=r;q.ry=ry;q.g=g},
-  lamina(id,o){Object.assign(por[id].q,o)},pua(id,o){Object.assign(por[id].q,o)}}
+  lamina(id,o){Object.assign(por[id].q,o)},pua(id,o){Object.assign(por[id].q,o)},mechon(id,o){Object.assign(por[id].q,o)}}
 }
 const mats=new Map(),piel=r=>{if(!mats.has(r))mats.set(r,new T.MeshStandardMaterial({vertexColors:true,roughness:r,side:T.DoubleSide}));return mats.get(r)}
 const tabla=new Map(),lados=m=>{if(!tabla.has(m)){const a=new Float32Array(m*2);for(let i=0;i<m;i++){a[i*2]=cos(i/m*TAU);a[i*2+1]=sin(i/m*TAU)}tabla.set(m,a)}return tabla.get(m)}

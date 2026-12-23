@@ -2,5 +2,6 @@
 // familias/ y ponerla en esta lista. Cómo se escribe una ficha: COMO-ANADIR.md.
 import bichos from './familias/bichos.js'
 import conchas from './familias/conchas.js'
+import perros from './familias/perros.js'
 import ratos from './familias/ratos.js'
-export const FAMILIAS=[bichos,conchas,ratos]
+export const FAMILIAS=[bichos,perros,conchas,ratos]

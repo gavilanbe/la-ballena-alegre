@@ -10,7 +10,7 @@ export const RAZAS={
  // Terrier blanco: patas cortas, barbas y dos orejas de punta.
  copito:{nombre:'Copito',h:.172,L:.255,R:.080,w:.050,c:.072,hl:.036,hr:.037,cuello:.030,pata:.0225,oreja:'punta',ot:1,cola:'zanahoria',ct:.105,cr:.018,collar:'#d6424f',brio:1.25,voz:1.35,
   cuerpo:(u,a)=>mezcla('#fbf8f0','#e9e0cf',(lomo(a)<-.3?.7:.15)+.25*mota(u,a)),cara:(u,a)=>mezcla('#fdfbf5','#ece3d3',.2+.3*mota(u,a)),patas:u=>u>.86?'#efe7d8':'#fbf8f0',orejas:(u,d)=>d?'#f0b9b0':'#fbf7ee',punta:'#fbf8f0',
-  pelo:{n:290,l:.038,g:.0150,c:['#fffdf8','#f8f3e9','#fbf8f0'],falda:.046},barba:{n:210,l:.034,g:.0130,c:['#ffffff','#f8f3e8','#fdfaf3']}},
+  pelo:{n:190,l:.046,g:.0185,vuelo:.55,c:[['#ece3d2','#fffdf8'],['#f1e9da','#ffffff'],['#e6dccb','#fbf7ee']],falda:1.35},barba:{n:130,l:.034,g:.0135,vuelo:.75,c:[['#efe6d6','#ffffff'],['#f3ecdf','#fffdf8']]}},
  // Salchicha: largo como un día sin pan.
  fuet:{nombre:'Fuet',h:.128,L:.455,R:.064,w:.040,c:.056,hl:.072,hr:.026,cuello:.030,pata:.0190,oreja:'caida',ot:1.18,cola:'fina',ct:.190,cr:.0135,collar:'#2f8fc4',brio:1.15,voz:1.1,
   cuerpo:(u,a)=>lomo(a)<-.62&&u>.72?'#c98a4f':mezcla('#8d4a28','#6f3620',(lomo(a)>.4?.7:.1)+.3*mota(u,a)),cara:(u,a)=>u>.66&&lomo(a)<.35?'#cf9257':lomo(a)<-.45?'#c98a4f':mezcla('#8d4a28','#713821',.4*mota(u,a)),patas:u=>u>.58?'#cf9257':'#8d4a28',orejas:()=>'#64301c',punta:'#8d4a28',cejas:'#d89c60'},
@@ -20,11 +20,11 @@ export const RAZAS={
  // Trasto: de padre desconocido y madre muy suya. Una oreja sí y otra no.
  trasto:{nombre:'Trasto',h:.232,L:.315,R:.076,w:.047,c:.068,hl:.050,hr:.033,cuello:.045,pata:.0215,oreja:'mixta',ot:1,cola:'gancho',ct:.190,cr:.0165,collar:'#f0a72c',brio:1.2,voz:1.05,
   cuerpo:(u,a)=>lomo(a)<-.45||u>.80&&lomo(a)<.05?'#f4ede0':mezcla('#8f8276','#5f554e',(lomo(a)>.5?.8:.2)+.4*mota(u,a)),cara:(u,a)=>abs(cos(a))<.24&&lomo(a)>0&&u>.35||u>.74?'#f2eadb':lomo(a)<-.4?'#f2eadb':mezcla('#86796d','#5f554e',.3+.5*mota(u,a)),patas:u=>u>.66?'#f6f0e4':'#867a6e',orejas:(u,d)=>d?'#c9a39a':'#574d47',punta:'#f4ede0',cejas:'#cbbfae',
-  pelo:{n:210,l:.036,g:.0135,c:['#81756a','#746960','#8d8176','#6a5f58'],falda:.028},barba:{n:120,l:.032,g:.0090,c:['#f4ede0','#e2d7c6','#cfc2b0'],solo:.55}},
+  pelo:{n:130,l:.040,g:.0165,vuelo:.62,c:[['#6a6058','#8d8177'],['#615750','#80746a'],['#746960','#978b80']],falda:1.2},barba:{n:64,l:.032,g:.0105,vuelo:.8,c:[['#dccfbc','#f7f0e3'],['#cfc2b0','#efe6d6']],solo:.55}},
  // Pelut, pastor catalán: un felpudo con patas.
  pelut:{nombre:'Pelut',h:.285,L:.370,R:.104,w:.062,c:.088,hl:.046,hr:.044,cuello:.042,pata:.0310,oreja:'caida',ot:.95,cola:'pluma',ct:.200,cr:.034,collar:'#7a5ab0',brio:.95,voz:.62,
   cuerpo:(u,a)=>mezcla('#b7935f','#6f5b48',(lomo(a)>.35?.75:.2)+.35*mota(u,a)),cara:(u,a)=>u>.70?mezcla('#d9c39a','#b7935f',.3*mota(u,a)):mezcla('#a98657','#6f5b48',.3+.5*mota(u,a)),patas:u=>mezcla('#a98657','#d9c39a',u),orejas:()=>'#5d4b3c',punta:'#8a7156',
-  pelo:{n:460,l:.078,g:.0250,c:['#b08d5c','#a78557','#bb9866','#9d7d54','#b5925f'],falda:.090},barba:{n:260,l:.056,g:.0200,c:['#c9a873','#bd9a67','#c3a16d'],flequillo:true}},
+  pelo:{n:230,l:.104,g:.0270,vuelo:.34,c:[['#8a6c47','#c19c66'],['#7f6342','#b48f5b'],['#94754d','#cba872'],['#86683f','#bb965f']],falda:1.25},barba:{n:128,l:.068,g:.0195,vuelo:.42,c:[['#97784f','#d0ae78'],['#8c6f49','#c5a26c']],flequillo:true}},
  // Beagle: la nariz primero y el resto detrás.
  bimba:{nombre:'Bimba',h:.222,L:.310,R:.078,w:.048,c:.066,hl:.052,hr:.034,cuello:.046,pata:.0225,oreja:'caida',ot:1.12,cola:'tiesa',ct:.175,cr:.0155,collar:'#e5503c',brio:1.1,voz:.95,
   cuerpo:(u,a)=>lomo(a)<-.30||u>.86?'#fbf6ea':lomo(a)>.10+.35*sin(u*7)&&u>.12&&u<.80?'#2f2a2c':'#c07a3c',cara:(u,a)=>u>.66||lomo(a)<-.42||abs(cos(a))<.20&&lomo(a)>0&&u>.40?'#fbf6ea':mezcla('#c17b3d','#a9652f',.4*mota(u,a)),patas:u=>u>.30?'#fbf6ea':'#c07a3c',orejas:()=>'#a05d2b',punta:'#fbf6ea',cejas:'#d79a5c'}
@@ -35,17 +35,18 @@ const mezclaP=(A,B,k)=>A.map((v,i)=>mz(v,B[i],k))
 export function perro(id){
  const r=RAZAS[id],{h,L,R,w,c,hl,hr,cuello}=r,colaG={zanahoria:[1.15,.25],fina:[.25,.42],nutria:[.10,.55],gancho:[1.0,1.35],pluma:[.10,.60],tiesa:[1.05,.45]}[r.cola]
  const largos=[],cara=[],plum=[]
- if(r.pelo)for(let i=0;i<r.pelo.n;i++){const u=.04+.92*fr(i*.618),a=fr(i*.7548)*TAU,b=lomo(a)<-.2?r.pelo.falda/r.pelo.l:0;largos.push([u,a,r.pelo.l*(.75+.5*ruido(i,1))*(1+.9*b),r.pelo.g*(.8+.5*ruido(i,2)),r.pelo.c[i%r.pelo.c.length],r.pelo.c[(i*7+1)%r.pelo.c.length],lomo(a)<-.2?.62:1.34-.12*ruido(i,6)])}
- if(r.barba)for(let i=0;i<r.barba.n;i++){const u=.08+.80*fr(i*.618),a=fr(i*.7548)*TAU,l=lomo(a),B=r.barba,ojos=u>.42&&u<.74&&l>.05&&l<.93&&!(B.flequillo&&u<.52);if(ojos||B.solo&&u<B.solo&&l>-.5)continue
+ // El pelo largo va en mechones: caen por su peso, y el viento, la carrera y las sacudidas los mueven.
+ if(r.pelo)for(let i=0;i<r.pelo.n;i++){const P=r.pelo,u=.05+.90*fr(i*.618),a=fr(i*.7548)*TAU,l=lomo(a),[c,c2]=P.c[i%P.c.length];if(l<-.80)continue;largos.push([u,a,P.l*(.8+.4*ruido(i,1))*(l<.25?P.falda:1)*(u>.9?.7:1),P.g*(.8+.4*ruido(i,2)),c,c2,-1,P.vuelo*(.7+.6*ruido(i,6))])}
+ if(r.barba)for(let i=0;i<r.barba.n;i++){const B=r.barba,u=.08+.80*fr(i*.618),a=fr(i*.7548)*TAU,l=lomo(a),[c,c2]=B.c[i%B.c.length],ojos=u>(B.flequillo?.54:.44)&&u<.72&&l>.02&&l<.94;if(ojos||B.solo&&u<B.solo&&l>-.5||u>.80&&l>.2)continue
   // El flequillo cae hacia delante; las barbas, hacia abajo; lo demás, hacia la nuca.
-  const fle=B.flequillo&&u>.36&&u<=.52&&l>.2,ba=u>.66&&l<.1;cara.push([u,a,B.l*(.7+.5*ruido(i,3))*(u>.7&&l>0?.45:ba?1.05:1),B.g*(.8+.4*ruido(i,4)),B.c[i%B.c.length],B.c[(i*5+1)%B.c.length],fle?-1.05:ba?.18:1.20])}
- if(r.cola==='pluma')for(let i=0;i<90;i++)plum.push([.06+.90*fr(i*.618),fr(i*.7548)*TAU,.078,.0165,r.pelo.c[i%5],r.pelo.c[(i+2)%5],-1.12])
+  const fle=B.flequillo&&u>.30&&u<=.54&&l>.1,ba=u>.64&&l<.25;cara.push([u,a,B.l*(.75+.45*ruido(i,3))*(u>.7&&l>0?.55:ba?1.1:1),B.g*(.8+.4*ruido(i,4)),c,c2,fle?1.1:ba?-.25:-.9,B.vuelo*(fle?1.3:.7+.6*ruido(i,5))])}
+ if(r.cola==='pluma')for(let i=0;i<46;i++){const [c,c2]=r.pelo.c[i%r.pelo.c.length];plum.push([.05+.90*fr(i*.618),fr(i*.7548)*TAU,.092*(.8+.4*ruido(i,7)),.0205,c,c2,1.1,.35])}
  const pataT=i=>({id:'p'+i,k:6,n:20,m:11,puntas:[.10,.14],pinta:u=>r.patas(u)})
  const cu=crearCarne(r.nombre,{tubos:[{id:'cuerpo',k:8,n:34,m:20,puntas:[.13,.02],pinta:r.cuerpo},{id:'cabeza',k:8,n:30,m:22,puntas:[.14,.10],pinta:r.cara},{id:'mand',k:4,n:11,m:12,puntas:[.12,.20],pinta:(u,a)=>lomo(a)>.45?'#7c2f38':r.cara(.8,PI*1.5)},{id:'lengua',k:5,n:13,m:9,puntas:[.05,.22],pinta:(u,a)=>abs(cos(a))<.16&&lomo(a)>0?'#d9707c':ROSA},
    {id:'cola',k:8,n:24,m:11,puntas:[.02,.12],pinta:(u,a)=>u>.76?r.punta:r.cuerpo(.02,a)},{id:'collar',k:3,n:6,m:20,puntas:[.02,.02],pinta:()=>r.collar},...[0,1,2,3].map(pataT),
    ...[-1,1].map(s=>({id:'oreja'+s,k:5,n:15,m:11,puntas:[.04,.13],pinta:(u,a)=>r.orejas(u,r.oreja==='punta'||r.oreja==='mixta'&&s>0?sin(a)<-.30&&abs(cos(a))<.86&&u<.88:false)}))],
   bolas:[...[-1,1].flatMap(s=>[{id:'ojo'+s,n:16,pinta:iris},{id:'ceja'+s,n:9,pinta:()=>r.cejas||r.cara(.5,PI/2)},{id:'muslo'+s,n:13,pinta:(x,y,z)=>r.cuerpo(.10+.1*z,y>0?PI*.35:-.2)}]),{id:'nariz',n:12,pinta:(x,y,z)=>x*.3+y*.8+z*.5>.90?'#8b8790':NEGRO},{id:'boca',n:9,pinta:()=>'#54202a'},{id:'medalla',n:8,pinta:(x,y)=>y>.3?'#fff0a8':'#e8b23a'}],
-  puas:[...(largos.length?[{id:'pelo',suave:true,tubo:'cuerpo',lista:largos}]:[]),...(cara.length?[{id:'barba',suave:true,tubo:'cabeza',lista:cara}]:[]),...(plum.length?[{id:'pluma',suave:true,tubo:'cola',lista:plum}]:[])]},{roza:.9,radio:.8})
+  mechones:[...(largos.length?[{id:'pelo',tubo:'cuerpo',lista:largos}]:[]),...(cara.length?[{id:'barba',tubo:'cabeza',lista:cara}]:[]),...(plum.length?[{id:'pluma',tubo:'cola',lista:plum}]:[])]},{roza:.9,radio:.8})
  const rabo=new Cadena(7,24,.55),orej=new Cadena(4,12,.28),orejY=new Cadena(4,11,.26),E=Array.from({length:8},()=>[0,0,0,0,0,0]),W={}
  // Dónde queda cada nudo del lomo (alto, delante), la cabeza y los pies en cada postura. u va de la grupa al cuello.
  const lomoDe={
@@ -74,7 +75,7 @@ export function perro(id){
     q[1]+=sin(F*2-i*.5)*.0045*v*(1-ga)+ga*v*h*(.10*sin(F+.5-i*.32)+.13*cos(F)*exp(-(((i-3)/1.8)**2)))+mk*.018*exp(-(((1-u-(s.mano??.4))/.24)**2));q[2]-=ga*v*L*.055*cos(F)*(i-3.5)/3.5
     q[3]=R*k*(1+(i>1&&i<7?re:0));q[4]=q[3]*.98;q[5]=q[3]*(i>3&&i<7?1.10:i>0&&i<4?.94:1)}
    // ── La cabeza ──
-   const hb=hu*W.pie,co=[E[7][0]+sin(g)*c*.35,mz(C[0],c*.72+.012*sin(t*9)*hb,hb)+.006*sin(F*2+1)*v-(s.baja||0)*c,mz(C[1],L*.5+cuello*1.2+c*.6,hb)-(1-cos(g))*c*.4+(s.avanza||0)],H=(s.alza||0)-.75*hb+(W.panza?.15*W.panza:0)+.035*sin(F*2+.6)*v+ja*.02*sin(t*15),Rr=(s.ladea||0)+sac*.75*sin(t*38+.6)
+   const hb=hu*W.pie,co=[E[7][0]+sin(g)*c*.35,mz(mz(C[0],c*.80,s.apoya||0),c*.72+.012*sin(t*9)*hb,hb)+.006*sin(F*2+1)*v-(s.baja||0)*c,mz(C[1],L*.5+cuello*1.2+c*.6,hb)-(1-cos(g))*c*.4+(s.avanza||0)+(s.apoya||0)*c*.55],H=(s.alza||0)*(1-(s.apoya||0))-.75*hb+(W.panza?.15*W.panza:0)+.035*sin(F*2+.6)*v+ja*.02*sin(t*15),Rr=(s.ladea||0)+sac*.75*sin(t*38+.6)
    const k=(x,y,z)=>gira(co,[x*c,y*c,z*c],g,H,Rr),La=gira([0,0,0],[1,0,0],g,H,Rr),Ar=gira([0,0,0],[0,1,0],g,H,Rr),bo=lim((s.boca||0)+ja*(.55+.10*sin(t*15)),0,1.2)
    {const n=k(0,-.30,-.55);E[7][0]=n[0];E[7][1]=n[1];E[7][2]=n[2];for(let j=0;j<3;j++)E[6][j]=mz(E[6][j],(E[5][j]*1.1+E[7][j]*.9)/2+(j===1?.10*R:0),.62)}
    cu.tubo('cuerpo',E.map(q=>[q[0],q[1],q[2],q[3],q[4],q[5]]))
@@ -107,8 +108,8 @@ export function perro(id){
    cu.tubo('cola',col,[1,0,0])
    // El collar, en mitad del cuello
    {const a=E[6],b=E[7],p=mezclaP(a,b,.42),d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=hypot(...d.slice(0,3))||1,ra=mz(a[3],b[3],.42)*1.07,f=.012+.05*R;cu.tubo('collar',[-1,0,1].map(j=>con([p[0]+d[0]/l*f*j,p[1]+d[1]/l*f*j,p[2]+d[2]/l*f*j],ra,ra,ra*1.04)));const ab=[0,-d[2]/l,d[1]/l],sg=ab[1]>0?-1:1;this.enganche=[p[0],p[1]+(-sg)*ab[1]*ra*.9,p[2]+(-sg)*ab[2]*ra*.9];cu.bola('medalla',p[0]+sin(t*3)*.002*v,p[1]+sg*ab[1]*ra*1.10-.010,p[2]+sg*ab[2]*ra*1.10,.0125*(R/.08),1.15,0)}
-   this.co=co;this.hocico=k(0,-.12,zN+.05);this.nuca=k(0,.9,-.1);this.lomo=u=>{const f=lim(1-u,0,1)*6.2,i=min(6,f|0),e=f-i;return [mz(E[i][0],E[i+1][0],e),mz(E[i][1]+E[i][4],E[i+1][1]+E[i+1][4],e),mz(E[i][2],E[i+1][2],e)]}
-   for(const n of ['pelo','barba','pluma'])if(cu.por[n])cu.pua(n,{k:1+.25*sac,tumba:n==='pluma'?0:.03*sin(t*2.1)+.45*sac*sin(t*38)+.05*v})
+   this.co=co;this.dientes=k(0,-.36,.60+hl/c*.72);this.cabeza=[g,H,Rr];this.hocico=k(0,-.12,zN+.05);this.nuca=k(0,.9,-.1);this.lomo=u=>{const f=lim(1-u,0,1)*6.2,i=min(6,f|0),e=f-i;return [mz(E[i][0],E[i+1][0],e),mz(E[i][1]+E[i][4],E[i+1][1]+E[i+1][4],e),mz(E[i][2],E[i+1][2],e)]}
+   if(r.pelo){const q=sv(W.panza)*PI*.94*(this.rueda||1),me2=.05*sin(t*2.1)+.10*v*sin(F*2)+.55*sac*sin(t*38);for(const n of ['pelo','barba','pluma'])if(cu.por[n])cu.mechon(n,{gx:-sin(q),gy:-cos(q),atras:.25*v+.9*ga,mece:me2,abre:.9*sac+.35*ga*(.5+.5*sin(F*2))})}
    cu.amolda()},
   // Lo que cuelga se entera de los tirones: giro y sube, del cuerpo.
   tira(giro,sube,dt){orej.va(lim(giro,-1.6,1.6),dt);orejY.va(lim(sube,-1.6,1.6),dt)}}

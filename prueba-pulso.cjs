@@ -9,6 +9,7 @@ require('./banco-prueba.cjs')(async({start,p,ev,key,assert})=>{
   const avanzar=n=>t.sim(Math.round(n*hz),dt)
   let eventos=[]
   const fx=t.audio.fx
+  t.vivo.M.sonar=()=>{} // Los perros, las bicis y los pasos de quien pasa por la calle, aparte: aquí cuenta lo de quien juega.
   const ir=(x,z,a=Math.PI/2)=>{
    t.setKeys({});t.resetPose(x,z,a);avanzar(.58);eventos=[]
   }

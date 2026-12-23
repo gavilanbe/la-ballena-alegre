@@ -4,6 +4,7 @@
 import * as T from 'three'
 import pelota from './ratos/pelota.js'
 import pompas from './ratos/pompas.js'
+import palo from './ratos/palo.js'
 import megafonia from './ratos/megafonia.js'
 import globos from './ratos/globos.js'
 import gaviota from './ratos/gaviota.js'
@@ -12,7 +13,7 @@ import cometa from './ratos/cometa.js'
 import cambio from './ratos/cambio.js'
 import guitarra from './ratos/guitarra.js'
 import tormenta from './ratos/tormenta.js'
-export const RATOS=[pelota,cambio,pompas,globos,gaviota,flotador,cometa,guitarra,tormenta,megafonia]
+export const RATOS=[pelota,palo,cambio,pompas,globos,gaviota,flotador,cometa,guitarra,tormenta,megafonia]
 const {random,sin,cos,atan2,abs,max,exp}=Math
 
 // ocupado(): hay un plan entre manos que no admite distracciones. reserva(): vecinos que no se tocan.
@@ -23,7 +24,7 @@ export function crearRatos(K,M,{V,ocupado,reserva}){
  const cabe=()=>!K.modo&&!K.panel&&!K.ocupada&&!M.absorto&&!M.celebrando&&!M.hablaCon()&&!M.nocheEn&&K.enSuelo&&!K.enAgua&&!ocupado()
  // Quién anda cerca y sin nada que hacer: [vecino, distancia], de cerca a lejos.
  function gente({de=5,a=22,vale=()=>true,visto=false}={}){
-  const no=reserva();return K.gente.map(b=>[b,M.dist(b.p)]).filter(([b,d])=>d>de&&d<a&&!b.wet&&M.libre(b.i)&&!no.includes(b.i)&&(!visto||M.enPantalla(b.p.x,b.p.z))&&vale(b)).sort((p,q)=>p[1]-q[1])}
+  const no=reserva();return K.gente.map(b=>[b,M.dist(b.p)]).filter(([b,d])=>d>de&&d<a&&!b.wet&&!b.recado&&M.libre(b.i)&&!no.includes(b.i)&&(!visto||M.enPantalla(b.p.x,b.p.z))&&vale(b)).sort((p,q)=>p[1]-q[1])}
  function empieza(f,datos={}){
   const s=va={f,t:0,veces:veces(f.id),plan:{id:'rato '+f.id,de:null},...datos}
   // Vivirlo de verdad: se apunta en el cuaderno. La tarjeta solo sale la primera vez.
