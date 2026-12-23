@@ -10,6 +10,7 @@ import {ponerFlecha} from './tablilla.js'
 import extra from './extra.json'
 import copas from './copas.json'
 import {plantarModelos,ALTO,VUELO,SETO,MATA} from './arboles.js'
+import {plantarPalmeras,palmera} from './palmeras.js'
 import {plantarCrasas} from './crasas.js'
 import {poniente,levante} from './zonas.js'
 import * as T from 'three'
@@ -64,7 +65,7 @@ function line(p,w,c,y=.06,dots=true){
 function sign(x,z,y,w,h,t,a=0,color='#144f50',ink='#fff2d6'){signs.push({x,z,y,w,h,t,a,color,ink})}
 const cream='#f9efd6',red='#b55333',roof='#c97854',chalk='#fffaf0',glass='#396465',wood='#754d34',light='#ead6af',iron='#425957',sand='#f3d9a8'
 const {adelfa,orilla}=jardines({obj,geo,frame})
-plantarModelos(geo);plantarCrasas(geo)
+plantarModelos(geo);plantarCrasas(geo);plantarPalmeras(geo)
 export const formas=geo
 area('Terreno y playa')
 poly([[-65,-120],[700,-120],[700,530],...shoreline.slice().reverse(),[-65,530]],'#b2b77b',-.09)
@@ -220,19 +221,11 @@ function parasol(x,z,c){
  post(x,z,.08,2.4,.085,wood);obj('cap',x,2.57,z,3.45,.84,3.45,c);post(x,z,2.8,.26,.12,cream)
  for(let j=0;j<4;j++)box(x,2.18,z,3.3,.06,.06,wood,j*pi*.25)
 }
+// Washingtonias en la torre, el bar y las avenidas de levante; datileras alrededor del restaurante y la piscina.
+let palmas=0
 function palm(x,z,h){
- obj('stem',x,h/2,z,.49,h,.49,'#946d49')
- let before=seed
- for(let j=0;j<h-.51;j+=.26)obj('cyl',x,j+.14,z,.51-.15*j/h,.053,.51-.15*j/h,'#775234',j)
- obj('leaf',x,h-.24,z,.99,1.19,.99,'#826238')
- const alta=sin(x*21+z*13)>.05
-  for(let j=0;j<23;j++){
-   const a=j*2.399+x,b=j/23,k=b<(alta?.28:.19)?0:b<.63?1:2
-   const R=(k===0?1.99:k===1?3.29:2.97)*(.97+.136*cos(j*321+z))*(alta?.87:1)
-   const green=[['#8eaa43','#9fb947'],['#638547','#779540'],['#516f39','#777536']][k][j%2]
-   obj('palma'+k,x,h-.18*b,z,R,.84+.172*sin(j*4.2+x),.92+.19*cos(j*17),green,a,.312*sin(j+z),.078*cos(j*9+x))
-  }
-  seed=before
+ const n=palmas++,clase=x>330||z<240?'washingtonia':'datilera'
+ for(const e of palmera({x,z,alto:h-.15,clase,s:clase==='datilera'?.94+.12*sin(x*3.1+z):1+.10*sin(x*2.3+z),a:x*7.3+z*3.1,n,faldas:h>5.4&&n%3?2:1,frutos:n%2===0}))obj(e.g,e.x,e.y,e.z,e.w,e.h,e.w,e.c,-e.a)
 }
 for(let [x,z] of [[302,408],[339,424],[284,441],[235,440],[227.9,379],[269,373],[230.2,403.2],[547,301],[567.7,331.4],[223,186],[216.2,188.7]])palm(x,z,rr(4,8))
 area('Instalaciones deportivas')
@@ -765,7 +758,7 @@ for(let id of [0,1,24,27,38,19]){
   const [x,z]=p[j-1],[u,v]=p[j];let a=atan(v-z,u-x)
   for(let i=12;i<Math.hypot(u-x,v-z);i+=27){
    let X=x+i*cos(a)-4.5*sin(a),Z=z+i*sin(a)+4.5*cos(a)
-   if(clear(X,Z,.25)){post(X,Z,0,3.8,.096,iron);obj('leaf',X,3.96,Z,.49,.59,.49,cream)}
+   if(clear(X,Z,.25)){post(X,Z,0,3.8,.096,iron);obj('ball',X,3.96,Z,.44,.46,.44,cream)}
   }
  }
 }

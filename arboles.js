@@ -312,32 +312,54 @@ export function laminas(){
   for(let y=2,j=0;y<fin;y+=8.5,j++)hoja(x,y,rnd(19,25),PI+(j%2?1:-1)*rnd(.35,.75),v+rnd(-.1,.14))
  }
  c.restore()
- // Las reducciones se calculan aquí para conservar la superficie dibujada:
- // con el promedio normal las agujas desaparecerían al alejarse.
- let w=n*3,h=n,src=c.getImageData(0,0,w,h).data
- const niveles=[];let dato=new Uint8Array(w*h*4)
+ return {value:reducir(cv)}
+}
+
+// Las reducciones se calculan aquí para conservar la superficie dibujada:
+// con el promedio normal las agujas desaparecerían al alejarse.
+export function reducir(cv){
+ let w=cv.width,h=cv.height
+ const src=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,niveles=[];let dato=new Uint8Array(w*h*4)
  // El lienzo empieza por arriba; la textura, por abajo.
  for(let y=0;y<h;y++)dato.set(src.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4)
  // El verde fuera del dibujo toma un tono medio para no ribetear de negro.
  for(let i=0;i<dato.length;i+=4){const r=dato[i];dato[i+1]=r>8?min(255,dato[i+1]*255/r):128;dato[i+3]=255}
- const cubre=(d,e)=>{let k=0;for(let i=0;i<d.length;i+=4)if(d[i]*e>127)k++;return k*4/d.length}
- const meta=cubre(dato,1)
+ // Cuántos puntos hay de cada valor: con eso se sabe de una vez cuánto hay que subir cada reducción.
+ const cuenta=d=>{const n=new Uint32Array(256);for(let i=0;i<d.length;i+=4)n[d[i]]++;return n}
+ const n0=cuenta(dato);let lleno=0;for(let k=128;k<256;k++)lleno+=n0[k];const meta=lleno/(w*h)
  niveles.push({data:dato,width:w,height:h})
- while(w>3||h>1){
+ while(w>1||h>1){
   const W=max(1,w>>1),H=max(1,h>>1),b=new Uint8Array(W*H*4),sx=w/W,sy=h/H
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(let q=0;q<4;q++){
    const x0=x*sx|0,y0=y*sy|0,x1=min(w-1,x0+1),y1=min(h-1,y0+1)
    b[(y*W+x)*4+q]=(dato[(y0*w+x0)*4+q]+dato[(y0*w+x1)*4+q]+dato[(y1*w+x0)*4+q]+dato[(y1*w+x1)*4+q])/4
   }
-  let lo=1,hi=4;for(let i=0;i<9;i++){const e=(lo+hi)/2;cubre(b,e)<meta?lo=e:hi=e}
-  const s=b.slice();for(let i=0;i<s.length;i+=4)s[i]=min(255,s[i]*hi)
+  const n=cuenta(b);let suma=0,k=255;for(;k>31&&(suma+=n[k])<meta*W*H;k--);
+  const alza=min(4,max(1,127.5/max(1,k))),s=b.slice();for(let i=0;i<s.length;i+=4)s[i]=min(255,s[i]*alza)
   niveles.push({data:s,width:W,height:H});dato=b;w=W;h=H
-  if(w===1&&h===1)break
  }
- const t=new T.DataTexture(niveles[0].data,n*3,n);t.mipmaps=niveles;t.generateMipmaps=false
+ const t=new T.DataTexture(niveles[0].data,cv.width,cv.height);t.mipmaps=niveles;t.generateMipmaps=false
  t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;t.needsUpdate=true
- return {value:t}
+ return t
 }
+
+// Que ninguna rama tape a quien juega: lo que se cruza entre la cámara y el personaje se abre en un hueco
+// de borde suave, y lo que roza la lente se deshace. `ventana` es el pecho del personaje y cuánto se abre;
+// solo la enciende la cámara de seguimiento, así que fotos, vistas y escenas salen enteras.
+export const asoma={ventana:{value:new T.Vector4()},hueco:{value:.95}}
+export const ASOMA=`uniform vec4 ventana;uniform float hueco;
+void asomar(vec3 v){
+ if(ventana.w<.01)return;
+ vec3 q=-(viewMatrix*vec4(ventana.xyz,1.)).xyz;
+ float falta=q.z-v.z,k=smoothstep(.30,.95,v.z);
+ if(falta>.25){
+  vec2 a=(v.xy/v.z-q.xy/q.z)*q.z;
+  k*=mix(1.,smoothstep(hueco*.62,hueco*1.12,length(a*vec2(1.,.66))),smoothstep(.25,.85,falta));
+ }
+ k=mix(1.,k,ventana.w);
+ if(k<.996&&k<=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;
+}
+`
 
 const comunCopa='attribute vec4 penacho;varying vec4 vPenacho;varying vec2 vLamina;\n'
 // La copa parte del material del camping, con su sol y su niebla.
@@ -348,7 +370,7 @@ export function materialCopa(mat,lamina,viento,vientoGLSL){
  Object.assign(m,{blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.ZeroFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor})
  m.onBeforeCompile=s=>{
   mat.userData.sol(s)
-  Object.assign(s.uniforms,{lamina,viento})
+  Object.assign(s.uniforms,{lamina,viento},asoma)
   s.vertexShader=vientoGLSL+comunCopa+'uniform float viento;varying vec3 vMundo;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
    vPenacho=penacho;vLamina=uv;
    vec3 mundo=(instanceMatrix*vec4(transformed,1.)).xyz;
@@ -361,8 +383,9 @@ export function materialCopa(mat,lamina,viento,vientoGLSL){
    gl_Position=projectionMatrix*mvPosition;`)
    // La niebla y la distancia usan la misma posición movida.
    .replace('vViewPosition = - mvPosition.xyz;','vViewPosition=-mvPosition.xyz;')
-  s.fragmentShader='varying vec4 vPenacho;varying vec2 vLamina;varying vec3 vMundo;uniform sampler2D lamina;\n'+s.fragmentShader
+  s.fragmentShader='varying vec4 vPenacho;varying vec2 vLamina;varying vec3 vMundo;uniform sampler2D lamina;\n'+ASOMA+s.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
+   asomar(vViewPosition);
    vec4 dibujo=vec4(1.,.3,0.,1.);
    if(vPenacho.y>.5){
     dibujo=texture2D(lamina,vLamina);
@@ -413,13 +436,29 @@ export function sombraCopa(lamina,claros,sol){
 export function materialMadera(mat,trama){
  const m=new T.MeshLambertMaterial()
  m.onBeforeCompile=s=>{
-  mat.userData.sol(s);Object.assign(s.uniforms,{trama},mat.userData.pasos)
+  mat.userData.sol(s);Object.assign(s.uniforms,{trama},mat.userData.pasos,asoma)
   s.vertexShader='varying vec2 vCorteza;varying vec3 vMundo;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
    vMundo=(instanceMatrix*vec4(transformed,1.)).xyz;vCorteza=uv;`)
-  s.fragmentShader=mat.userData.declaraciones+`varying vec2 vCorteza;varying vec3 vMundo;uniform sampler2D trama;
+  s.fragmentShader=mat.userData.declaraciones+ASOMA+`varying vec2 vCorteza;varying vec3 vMundo;uniform sampler2D trama;
   vec2 azarC(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5);}
+  // Palmeras: el fuste con sus anillos y grietas, y los tacones de las hojas cortadas.
+  vec3 cortezaPalma(vec3 tinte,vec2 c,vec3 m,float lejos){
+   if(c.x>-2.5){
+    float a=-(c.x+1.),y=c.y;vec4 v=texture2D(trama,vec2(a*2.,y*.29)),w=texture2D(trama,vec2(a*6.,y*.12));
+    float t=fract(y*6.4+(v.r-.5)*1.1),aro=smoothstep(0.,.20,t)*(1.-.30*smoothstep(.55,1.,t)),raja=smoothstep(.36,.56,w.g);
+    return tinte*mix((.42+.62*aro)*(.66+.42*raja)*(.80+.42*v.b),.86,lejos);
+   }
+   float u=abs(-(c.x+3.)-.5)*2.,f=texture2D(trama,vec2(c.x*2.3,m.y*1.7+c.y*.2)).g;
+   if(c.y>1.5)return mix(tinte*1.75,vec3(.50,.40,.27),.45)*(.72+.45*f)*(1.-.45*smoothstep(2.4,3.,c.y));
+   return tinte*(.40+.85*c.y)*(.72+.52*f)*(1.-.25*u*u);
+  }
   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   asomar(vViewPosition);
    float lejosC=smoothstep(9.,34.,length(vViewPosition));
+   if(vCorteza.x<-.5){
+    vec3 tallo=cortezaPalma(diffuseColor.rgb,vCorteza,vMundo,lejosC);
+    diffuseColor.rgb=mix(tallo,vec3(.40,.31,.21),.30*(1.-smoothstep(0.,.40,vMundo.y)))*(.72+.28*smoothstep(0.,.55,vMundo.y))*sombraPasos(vMundo);
+   }else{
    vec4 veta=texture2D(trama,vec2(vCorteza.x*.42,vCorteza.y*.13));
    float placa=1.,tonoC=.5;
    if(lejosC<.99){
@@ -437,7 +476,8 @@ export function materialMadera(mat,trama){
    // El pie recoge polvo claro y la copa le quita luz a las ramas altas.
    piel=mix(piel,vec3(.42,.32,.21),.38*(1.-smoothstep(.0,.55,vMundo.y+.2*veta.g)));
    luzC*=.7+.3*smoothstep(0.,.7,vMundo.y);
-   diffuseColor.rgb=piel*max(.2,luzC)*sombraPasos(vMundo);`)
+   diffuseColor.rgb=piel*max(.2,luzC)*sombraPasos(vMundo);
+   }`)
  }
  m.customProgramCacheKey=()=>'madera-pinar'
  return m

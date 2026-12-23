@@ -90,9 +90,9 @@ export function instalarTerraza({box,frame,obj,post,geo,palm}){
   box(px+s*.558,.149,pz,.064,.053,1.224,'#cab995')
   box(px,.149,pz+s*.582,1.124,.053,.059,'#cab995')
  }
- for(let j=0;j<22;j++){
-  const a=j*2.4
-  obj('leaf',px+.39*cos(a),.183,pz+.428*sin(a),.182,.16+.148*cos(j*5),.136,j%3?'#5c7935':'#829437',a)
+ for(let j=0;j<6;j++){
+  const a=j*1.047+.3,h=.30+.10*sin(j*2.3)
+  obj('copa.mata'+j%2,px+.37*cos(a),.12,pz+.40*sin(a),.42/1.3,h/1.2,.42/1.3,j%3?'#5f7d3a':'#6f8c42',a*3)
  }
 }
 

@@ -2,11 +2,13 @@
 // más de un metro, unas azuladas y otras con el canto amarillo, con las hojas
 // de fuera dobladas por la punta. Las chumberas son una licencia.
 import * as T from 'three'
+import {esPalma} from './palmeras.js'
+import {asoma,ASOMA} from './arboles.js'
 const {sin,cos,abs,min,max,PI,sqrt,pow,floor}=Math,tau=2*PI,oro=2.39996
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clip=x=>max(0,min(1,x)),mix=(a,b,t)=>a+(b-a)*t
 function sorteo(s){return (a=0,b=1)=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return a+(b-a)*s/4294967296}}
 export const esCrasa=g=>g.startsWith('crasa.')
-export const AZUL=0,JASPE=1,SECA=2,PENCA=3,HIGO=4,FLOR=5,ESCAMA=6,PIEDRA=7,CASCARA=8,PINON=9
+export const AZUL=0,JASPE=1,SECA=2,PENCA=3,HIGO=4,FLOR=5,ESCAMA=6,PIEDRA=7,CASCARA=8,PINON=9,ESPADA=10
 
 // piel: dos medidas propias de cada pieza, el dibujo que lleva y su sombra.
 function lienzo(){
@@ -174,6 +176,40 @@ export function canto(semilla,plana=false,detalle=2){
  }
  return L.cerrar()
 }
+// Bolo del roquedo: un bloque cortado por planos al azar, con las aristas ya romas.
+function bolo(semilla,cerca){
+ const g=new T.IcosahedronGeometry(1,cerca?4:1),a=g.attributes.position,L=lienzo(),mapa=new Map(),r=sorteo(semilla),f=[r(0,6),r(0,6)]
+ const cortes=Array.from({length:12},(_,i)=>{const h=1-2*(i+.5)/12,t=i*oro+r(-.5,.5),s=sqrt(1-h*h);return [V(cos(t)*s,h+r(-.22,.22),sin(t)*s).normalize(),r(.40,.56)]})
+ for(let i=0;i<a.count;i++){
+  const q=V().fromBufferAttribute(a,i).normalize(),k=q.toArray().map(x=>Math.round(x*1e4)).join()
+  if(!mapa.has(k)){
+   let s=0;for(const [n,d] of cortes){const c=q.dot(n);if(c>0)s+=pow(c/d,13)}
+   const p=q.clone().multiplyScalar(min(.66,pow(s,-1/13))*(1+.018*sin(q.x*9+f[0])*sin(q.z*8+q.y*6+f[1])))
+   mapa.set(k,L.v(p,p.x*2.2+p.y,p.z*2.2+p.y*3.4,PIEDRA+.8*r(),.50+.56*clip(q.y*.62+.52)))
+  }
+  L.ix.push(mapa.get(k))
+ }
+ return L.cerrar()
+}
+// Hoja de espada: tiesa, en canal y con la punta seca. Dos caras, porque se ve por detrás.
+function espada(L,{giro,alza,dobla,largo,ancho,y=0,r=.03,tono,cerca}){
+ const n=cerca?4:2,c=cos(giro),s=sin(giro),lado=V(-s,0,c),p=V(c*r,y,s*r),A=[[],[]];let e=alza
+ for(let i=0;i<=n;i++){
+  const t=i/n,arr=V(-c*sin(e),cos(e),-s*sin(e)),w=ancho*(t<.3?.72+.28*t/.3:pow(max(0,1-(t-.3)/.7),.8))+.0015,k=clip(.34+.55*t+.35*clip(p.y*1.4))
+  for(const m of [0,1])A[m].push([-1,0,1].map(u=>L.v(p.clone().addScaledVector(lado,u*w).addScaledVector(arr,(abs(u)*.42-.12)*w-m*.003),u,t,ESPADA+.8*tono,m?k*.72:k)))
+  p.addScaledVector(V(c*cos(e),sin(e),s*cos(e)),largo/n);e-=dobla*(.4+1.2*t)/n
+ }
+ for(let i=0;i<n;i++)for(let j=0;j<2;j++){
+  const [a,b]=[A[0][i],A[0][i+1]],[d,f]=[A[1][i],A[1][i+1]]
+  L.tri(a[j],a[j+1],b[j]);L.tri(b[j],a[j+1],b[j+1]);L.tri(d[j],f[j],d[j+1]);L.tri(f[j],f[j+1],d[j+1])
+ }
+}
+// Yuca: un erizo de espadas. Mide medio metro de radio; la tumbada sirve de lirio al pie de los setos.
+function yuca(semilla,cerca,n=40,baja=-.42){
+ const L=lienzo(),r=sorteo(semilla);if(!cerca)n=n*.55|0
+ for(let i=0;i<n;i++){const k=i/(n-1);espada(L,{cerca,giro:i*oro+r(-.2,.2),alza:mix(1.50,baja,pow(k,.92))+r(-.1,.1),dobla:mix(.02,.42,k)*r(.3,1.5),largo:mix(.44,.56,sin(k*PI))*r(.88,1.12),ancho:r(.017,.024)*(cerca?1:1.5),y:mix(.10,-.04,k),r:mix(.008,.045,k),tono:r()})}
+ return L.cerrar()
+}
 // Piñón con su cáscara y el blanco de dentro.
 export function pinon(dentro){
  const L=lienzo(),m=giro(0,0,PI/2)
@@ -190,14 +226,19 @@ export function plantarCrasas(geo){
  for(let i=0;i<3;i++){pon('azul'+i,c=>pita(311+i*17,AZUL,c));pon('jaspe'+i,c=>pita(521+i*23,JASPE,c))}
  for(let i=0;i<2;i++)pon('chumbera'+i,c=>chumbera(77+i*36,c))
  pon('quiote',quiote)
+ for(let i=0;i<3;i++)pon('bolo'+i,c=>bolo(131+i*47,c))
+ pon('yuca',c=>yuca(61,c));pon('lirio',c=>yuca(83,c,17,.72))
 }
 const color=h=>{const c=new T.Color(h);return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`}
 export function materialCrasa(mat){
  const m=new T.MeshLambertMaterial()
  m.onBeforeCompile=s=>{
-  mat.userData.sol(s)
-  s.vertexShader='attribute vec4 piel;varying vec4 vPiel;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPiel=piel;')
-  s.fragmentShader=`varying vec4 vPiel;
+  mat.userData.sol(s);Object.assign(s.uniforms,asoma)
+  s.vertexShader='attribute vec4 piel;varying vec4 vPiel;varying vec3 vGrano;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPiel=piel;vGrano=position;')
+  s.fragmentShader=ASOMA+`varying vec4 vPiel;varying vec3 vGrano;
+  float azarR(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5);}
+  float nube(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(1.,0.);
+   return mix(mix(mix(azarR(i),azarR(i+e.xyy),f.x),mix(azarR(i+e.yxy),azarR(i+e.xxy),f.x),f.y),mix(mix(azarR(i+e.yyx),azarR(i+e.xyx),f.x),mix(azarR(i+e.yxx),azarR(i+e.xxx),f.x),f.y),f.z);}
   float azarP(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
   float granoQ(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(azarP(i),azarP(i+vec2(1,0)),f.x),mix(azarP(i+vec2(0,1)),azarP(i+vec2(1,1)),f.x),f.y);}
   vec3 pintarCrasa(vec4 q){
@@ -241,15 +282,22 @@ export function materialCrasa(mat){
     return mix(c,${color('#2f1a10')},t);
    }
    if(tipo<7.5){
-    float g=granoQ(vec2(u,t)*2.1),h=granoQ(vec2(u,t)*17.);
-    vec3 c=mix(${color('#8f8b84')},${color('#c9bda6')},g);
-    c=mix(c,${color('#e9e2d2')},.32*smoothstep(.66,.9,h));
-    return mix(c,${color('#5f5a55')},.30*(1.-smoothstep(.1,.34,h)));
+    // En el volumen, no en la superficie: así ninguna cara sale estirada.
+    vec3 p=vGrano;float g=nube(p*3.1),h=nube(p*8.3),f=nube(p*vec3(25.,31.,25.)),r=abs(nube(p*3.7+9.)-.5);
+    vec3 c=mix(${color('#a0968a')},${color('#dccbab')},smoothstep(.22,.74,g*.7+h*.3));
+    c=mix(c,${color('#c79e80')},.34*smoothstep(.52,.8,h)*(1.-g))*(.84+.30*f);
+    return mix(c,${color('#6b5f52')},.42*(1.-smoothstep(.0,.034,r))*smoothstep(.35,.6,h));
    }
    if(tipo<8.5)return mix(${color('#5b3526')},${color('#8a5638')},granoQ(vec2(u*9.,t*6.)));
+   if(tipo>9.5){
+    vec3 c=mix(${color('#3c6334')},${color('#7d9c4b')},clamp(.55*tono+.5*granoQ(vec2(u*3.+tono*20.,t*1.6)),0.,1.));
+    c=mix(c,${color('#b9c67c')},.45*smoothstep(.72,1.,abs(u))+.25*(1.-smoothstep(.0,.18,abs(u))));
+    return mix(c,${color('#8a6a3f')},smoothstep(.86,1.,t+.10*(tono-.5)));
+   }
    return mix(${color('#f7e9c4')},${color('#fff8e2')},t);
   }
   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   asomar(vViewPosition);
    diffuseColor.rgb*=pintarCrasa(vPiel)*vPiel.w;`)
  }
  m.customProgramCacheKey=()=>'crasas'
@@ -257,28 +305,44 @@ export function materialCrasa(mat){
 }
 // Matas y pitas de los aseos: se levantan con el edificio y van aparte del inventario.
 // Racimos rosas sobre las hojas de fuera de la adelfa.
+const ROSAS=['#f29ab4','#f8bccb','#e87c9e','#fbd9e0']
+// Cada mata puede traer su tono de flor (`petalos`) y su tamaño (`flor`).
 function florecer(scene,geo,matas){
  const pet=[];for(let i=0;i<5;i++){const a=i*Math.PI*.4,p=(r,b,y)=>[Math.cos(a+b)*r,Math.sin(a+b)*r,y];const o=[0,0,0],l=p(.75,-.42,.2),t=p(1,0,.3),r=p(.75,.42,.2);pet.push(...o,...l,...t,...o,...t,...r)}
  const flor=new T.BufferGeometry();flor.setAttribute('position',new T.Float32BufferAttribute(pet,3));flor.computeVertexNormals()
- const n=matas.reduce((s,e)=>s+e.flores,0),o=new T.InstancedMesh(flor,new T.MeshLambertMaterial({color:'#fff',emissive:'#7a3a4c',emissiveIntensity:.55,side:T.DoubleSide}),n),d=new T.Object3D(),c=new T.Color();let k=0
+ const n=matas.reduce((s,e)=>s+e.flores,0),petalo=new T.MeshLambertMaterial({color:'#fff',emissive:'#75392f',emissiveIntensity:.55,side:T.DoubleSide}),o=new T.InstancedMesh(flor,petalo,n),d=new T.Object3D(),c=new T.Color();let k=0
+ petalo.onBeforeCompile=s=>{Object.assign(s.uniforms,asoma);s.fragmentShader=ASOMA+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n asomar(vViewPosition);')}
  for(const e of matas){const p=geo[e.g].attributes.position,cand=[];let alto=0;for(let i=0;i<p.count;i++)alto=Math.max(alto,p.getY(i))
   // El punto más salido de cada sector: la cáscara de la mata.
   const cel={};for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=Math.hypot(x,z,y-alto*.4);if(y<alto*.3)continue;const id=Math.round(Math.atan2(z,x)*6)+','+Math.round(y/alto*11);if(!cel[id]||cel[id][3]<r)cel[id]=[x,y,z,r]}
   cand.push(...Object.values(cel));const co=Math.cos(e.a||0),se=Math.sin(e.a||0)
   for(let i=0;i<e.flores;i++){const q=cand[Math.floor(i/3)*7%cand.length],j=i%3,X=q[0]*e.w*.9,Y=q[1]*e.h*.93,Z=q[2]*e.w*.9,l=Math.hypot(X,Y-alto*e.h*.4,Z)||1,nx=X/l,ny=(Y-alto*e.h*.4)/l,nz=Z/l,u=[0,.09,-.08][j],v=[.02,-.06,.08][j]
    const wx=X+nx*.03-nz*u,wy=Y+ny*.03+v,wz=Z+nz*.03+nx*u
-   d.position.set(e.x+wx*co+wz*se,e.y+wy,e.z-wx*se+wz*co);d.lookAt(d.position.x+nx*co+nz*se,d.position.y+ny+.3,d.position.z-nx*se+nz*co);d.rotateZ(i*2.4);d.scale.setScalar(.075+.025*(i%4)/3);d.updateMatrix();o.setMatrixAt(k,d.matrix);o.setColorAt(k++,c.set(['#f29ab4','#f8bccb','#e87c9e','#fbd9e0'][(i+j)%4]))}
+   d.position.set(e.x+wx*co+wz*se,e.y+wy,e.z-wx*se+wz*co);d.lookAt(d.position.x+nx*co+nz*se,d.position.y+ny+.3,d.position.z-nx*se+nz*co);d.rotateZ(i*2.4);d.scale.setScalar((e.flor||1)*(.075+.025*(i%4)/3));d.updateMatrix();o.setMatrixAt(k,d.matrix);const pt=e.petalos||ROSAS;o.setColorAt(k++,c.set(pt[(i+j)%pt.length]))}
  }
- o.name='Adelfa';o.receiveShadow=true;o.computeBoundingSphere();o.matrixAutoUpdate=false;scene.add(o)
+ o.name='Flores';o.receiveShadow=true;o.computeBoundingSphere();o.matrixAutoUpdate=false;scene.add(o)
 }
-export function plantarJardin(scene,geo,lista){
+// Lo que se planta fuera del inventario general: macizos, setos, pitas y palmeras. Cada fila: {g,x,y,z,w,h,d?,a,c}.
+export function plantarJardin(scene,geo,lista,nombre='Jardín de los aseos'){
  const conFlor=lista.filter(e=>e.flores);if(conFlor.length)florecer(scene,geo,conFlor)
- const {copa,sombra,crasa}=scene.userData.arboleda,m=new T.Matrix4(),q=new T.Quaternion(),Y=V(0,1,0),c=new T.Color(),grupos={}
+ const A=scene.userData.arboleda,m=new T.Matrix4(),q=new T.Quaternion(),t=new T.Quaternion(),Y=V(0,1,0),eje=V(),c=new T.Color(),grupos={}
  for(const e of lista)(grupos[e.g]??=[]).push(e)
  for(const [g,filas] of Object.entries(grupos)){
-  const planta=esCrasa(g),o=new T.InstancedMesh(geo[g],planta?crasa:copa,filas.length)
-  filas.forEach((e,i)=>{o.setMatrixAt(i,m.compose(V(e.x,e.y,e.z),q.setFromAxisAngle(Y,e.a||0),V(e.w,e.h,e.w)));o.setColorAt(i,c.set(e.c||'#fff'))})
-  o.name='Jardín de los aseos';o.castShadow=o.receiveShadow=true;if(!planta)o.customDepthMaterial=sombra
-  o.renderOrder=planta?0:14;o.computeBoundingSphere();o.matrixAutoUpdate=false;scene.add(o)
+  const palma=esPalma(g),planta=esCrasa(g),leno=g[0]!=='c',o=new T.InstancedMesh(geo[g],planta?A.crasa:g.startsWith('madera.')?A.madera:palma?A.palma:g[0]==='c'?A.copa:A.base,filas.length)
+  filas.forEach((e,i)=>{
+   q.setFromAxisAngle(Y,e.a||0)
+   // Un fuste vencido gira alrededor de su cogollo hasta que el pie cae en su sitio.
+   if(e.px!=null){eje.set(e.x-e.px,e.y-(e.py||0),e.z-e.pz).normalize();q.premultiply(t.setFromUnitVectors(Y,eje))}
+   o.setMatrixAt(i,m.compose(V(e.x,e.y,e.z),q,V(e.w,e.h,e.d??e.w)));o.setColorAt(i,c.set(e.c||'#fff'))})
+  o.name=nombre;o.castShadow=o.receiveShadow=true;if(!planta&&!leno)o.customDepthMaterial=palma?A.sombraPalma:A.sombra
+  o.renderOrder=planta||leno?0:14;o.computeBoundingSphere();o.matrixAutoUpdate=false;scene.add(o)
+  if(geo[g].userData.lejos)(scene.userData.jardines??=[]).push({o,cerca:geo[g],lejos:geo[g].userData.lejos})
+ }
+}
+// De lejos, cada jardín pasa entero a sus piezas sencillas.
+export function alejarJardines(scene,camera){
+ for(const {o,cerca,lejos} of scene.userData.jardines||[]){
+  const s=o.boundingSphere,d=s.center.distanceTo(camera.position)-s.radius,g=d>(o.geometry===lejos?44:50)?lejos:cerca
+  if(o.geometry!==g)o.geometry=g
  }
 }

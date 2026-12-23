@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {crearBici,biciLejana} from './bici.js'
+import {VERDES} from './macizos.js'
 import {cierreAgua,arcosAgua,duchasAgua,bancosDeAgua,aparcabicis,hamacasAgua,brezos,quitasoles,flotadores} from './recinto.js'
 const {cos,sin,atan2,PI,hypot}=Math,tau=2*PI
 const verde='#214f44',blanco='#fff6df',cromo='#bfd0cf',tinta='#163d44',som='#7f8275',hierro='#758c91',borde='#cab896'
@@ -73,7 +74,7 @@ function malla(scene){
 }
 // Dónde han caído las toallas de la hierba: ahí se tumba gente (vivo/estampas/piscina.js).
 export const toallasAgua=[]
-export function solana(scene,{v,b,cy,disc,stone,rocky,post,bar,line,ellipse,poly,obj,face,finish,palm,flowers,wall}){
+export function solana(scene,{v,b,cy,disc,post,bar,obj,face,finish,palm,flowers,cesped,jardin,wall}){
  let seed=176
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const pick=a=>a[Math.floor(rnd()*a.length)]
@@ -82,8 +83,7 @@ export function solana(scene,{v,b,cy,disc,stone,rocky,post,bar,line,ellipse,poly
   const p=local(x,z,a)(u,y,r);b(p.x,y,p.z,w,h,d,c,a,pitch,roll)
  }
  const anillo=new T.TorusGeometry(.5,.081,6,28)
- const jardin=['#467338','#547537','#769344','#759440','#91a641']
- const caliza=['#ddcba2','#e1cfa7','#decea6','#dfc8a4','#dcc7a1']
+ const caliza=['#ddcba2','#e6d6b0','#d6c49c','#e0c9a6','#d9c094','#e3d3ae','#cfbd97']
  for(const [[x,z],[u,w]] of cierreAgua){
   const ang=atan2(w-z,u-x),l=hypot(u-x,w-z),n=Math.ceil(l/2.97),f=local(x,z,ang),q=marco(x,z,ang)
   q(l/2,.169,0,l+.02,.235,.164,z>444?'#b68559':borde)
@@ -98,32 +98,58 @@ export function solana(scene,{v,b,cy,disc,stone,rocky,post,bar,line,ellipse,poly
  }
  malla(scene);finish('zócalo de la cerca y tensores')
  // Acceso desde el lateral del escenario, con los dos muretes de la 97.
- const piedra=(x,z,l,w,a)=>{
-  const m=marco(x,z,a),cols=Math.round(l/.84),filas=Math.round(w/.61)
-  for(let j=0;j<filas;j++)for(let i=0;i<cols;i++){
-   m((i+.5-cols/2)*l/cols,.145,(j+.5-filas/2)*w/filas,l/cols-.009,.039,w/filas-.009,pick(caliza))
+ // Losa irregular de las fotos 31 y 40: cada piedra es la celda de su centro, y entre ellas asoma el mortero.
+ const azarLosa=(i,j,k)=>{const s=sin(i*127.1+j*311.7+k*74.7)*43758.5;return s-Math.floor(s)}
+const piedra=(x,z,l,w,a,baja=0)=>{
+  for(let i=Math.round(l/.84)*Math.round(w/.61);i--;)rnd()
+  const m=marco(x,z,a),P=local(x,z,a),nx=Math.round(l/.66),nz=Math.round(w/.60),junta=.011
+  m(0,.140-baja,0,l,.032,w,'#b09b78')
+  const centro=(i,j)=>[(i+.5+.80*(azarLosa(i,j,1)-.5)-nx/2)*l/nx,(j+.5+.80*(azarLosa(i,j,2)-.5)-nz/2)*w/nz]
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+   const s=centro(i,j);let c=[[-l/2,-w/2],[l/2,-w/2],[l/2,w/2],[-l/2,w/2]]
+   for(let e=-2;e<=2;e++)for(let k=-2;k<=2;k++){
+    if(!e&&!k||i+e<0||j+k<0||i+e>=nx||j+k>=nz)continue
+    const t=centro(i+e,j+k),dx=t[0]-s[0],dz=t[1]-s[1],d=hypot(dx,dz),lado=p=>((p[0]-(s[0]+t[0])/2)*dx+(p[1]-(s[1]+t[1])/2)*dz)/d+junta,o=[]
+    for(let q=0;q<c.length;q++){const A=c[q],B=c[(q+1)%c.length],g=lado(A),h=lado(B);if(g<=0)o.push(A);if(g*h<0)o.push([A[0]+(B[0]-A[0])*g/(g-h),A[1]+(B[1]-A[1])*g/(g-h)])}
+    c=o
+   }
+   const y=.1645-baja+.004*azarLosa(i,j,3),tono=caliza[Math.floor(azarLosa(i,j,4)*caliza.length)],V=c.map(p=>P(p[0],y,p[1]))
+   for(let q=1;q<V.length-1;q++)face(tono,V[0],V[q+1],V[q])
   }
  }
  piedra(233.72,410.76,21.59,3.98,-.127)
- piedra(246.64,408.3,5.22,4.59,-.106)
+ piedra(246.64,408.3,5.22,4.59,-.106,.009)
  piedra(285.83,402.61,12.88,4.96,.005)
  for(const [[x,z],[u,w]] of bancosDeAgua){
   const ang=atan2(w-z,u-x),l=hypot(u-x,w-z),f=local(x,z,ang),q=marco(x,z,ang)
   q(l/2,.247,0,l,.27,.831,'#b7a688');q(l/2,.395,0,l,.052,.86,'#dfcbab')
   q(l/2,.427,0,l-.11,.023,.661,'#736343')
-  for(let i=.4;i<l;i+=.568){
-   let p=f(i,.658+sin(i)*.037,0)
-   obj(rocky,p.x,p.y,p.z,.94,.772,.894,pick(jardin),rnd(),0,.07)
-   for(let j=0;j<6;j++){
-    const s=f(i+(rnd()-.5)*.49,.746+.19*rnd(),(j%2?1:-1)*rnd()*.426)
-    obj(stone,s.x,s.y,s.z,.375,.264,.307,pick(jardin),rnd(),.23)
-   }
+  for(let i=.4;i<l;i+=.568)for(let j=0;j<32;j++)rnd()
+  // Fotos 31 y 99: al norte del paseo, un seto bajo y claro; al sur, matas sueltas y hierba para que se
+  // vea el agua; y contra la terraza, el seto alto y hondo con lirios al pie.
+  const cual=x<226?'sur':x<240?'norte':'terraza',e=t=>f(t,0,0)
+  if(cual==='terraza'){
+   const A=e(.35),B=e(l-.35);jardin.seto(A.x,A.z,B.x,B.z,.92,.70,{y:.41,tonos:VERDES.hondo})
+   for(let t=.5;t<l-.3;t+=.56){const p=f(t,0,.64+.05*sin(t*7));jardin.yuca(p.x,.13,p.z,.38+.06*sin(t*3),{lirio:true,h:.60+.12*sin(t*5)})}
+  }else if(cual==='norte'){
+   const A=e(2.1),B=e(l-.5);jardin.seto(A.x,A.z,B.x,B.z,.60,.72,{y:.41,tonos:VERDES.claro})
+  }else for(let t=1.7;t<l-.6;t+=1.15){
+   const p=f(t,0,.05*sin(t*4)),k=.5+.5*sin(t*2.9)
+   jardin.mata(p.x,p.z,.74+.16*k,.36+.18*k,VERDES.pardo[Math.round(t*7)%3],{y:.40})
+   for(const d of [-.42,.44]){const q=f(t+d,0,.22*sin(t*9+d*7));jardin.hierba(q.x,q.z,.22+.10*k,{y:.42})}
   }
  }
  for(const [x,z,r] of [[224.21,413.38,1.19],[229.52,410.04,1.16],[236.91,412.06,.96],[242.28,411.32,.81],[280.72,406.22,1.21],[282.13,400.03,1.06],[291.04,406.75,1.08]]){
-  palm(x,.148,z,r,1.31);wall(x,z,.44,.44,0,r+.52)
+  // En las cabeceras del paseo, los palmitos de varios pies; a la puerta del restaurante, palmas de un pie.
+  if(x<250)palm(x,.40,z,r,1.31,'palmito');else palm(x,.148,z,r*.92,1.42,'abanico')
+  wall(x,z,.44,.44,0,r+.52)
  }
  for(const [x,z] of [[230.3,409.87],[232.28,409.53],[237.26,408.73],[240.46,408.23],[250.08,410.65],[252.34,410.38],[276.19,408.25]])flowers(x,.712,z,10)
+ for(const [x,z,rx,rz] of [[282.2,399.05,2.5,1.35]]){
+  cesped(x,z,rx,rz)
+  const n=11,p=k=>{const q=k*tau/n+.2;return [x+cos(q)*(rx+.10),z+sin(q)*(rz+.10)]}
+  for(let k=0;k<n;k++){const [u,w]=p(k),[U,W]=p(k+1);post(u,w,.12,.33,.022,verde);bar(v(u,.43,w),v(U,.43,W),.016,verde);bar(v(u,.28,w),v(U,.28,W),.011,verde)}
+ }
  finish('jardineras del paso entre la terraza y el escenario')
  // El letrero no ocupa el paso. La lectura desde la terraza corresponde a la 176.
  const giro=-.46,q=marco(249.24,409.44,giro)

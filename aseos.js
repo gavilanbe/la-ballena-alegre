@@ -834,7 +834,7 @@ export function crearAseos(scene) {
       for(let j=0;j<3;j++) {
         const xx=s*(2.137+.244*j)
         pipe(xx,.733,7.551,.063,1.412,teak)
-        add(stone,xx,1.281+j*.121,7.551,.73,.975+.27*sin(j),.731,['#597839','#67833d','#7d9845'][j])
+        const q=punto(xx,7.551);jardin.push({g:'copa.mata'+j%2,x:q.x,y:sueloJardin(q.x,q.z)+.72+j*.05,z:q.z,w:.92/1.3,h:(1.16+.22*sin(j*2))/1.2,a:j*2.1,c:['#5a7a38','#668a42','#4e6e33'][j]})
       }
       agave(s*7.44,7.18,.85)
     }

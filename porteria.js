@@ -1,6 +1,8 @@
 import {malla,oesteA,oesteB,torreA,torreB,norteA,norteB,izq,der,paso} from './perimetro.js'
 import * as T from 'three'
 import {escalonar} from './detalle.js'
+import {formas} from './model.js'
+import {macizo,ADELFA} from './macizos.js'
 
 // Frente de la torre y control de acceso. El vuelo de julio de 2005 delimita
 // los jardines y el aparcamiento. 68 y 137 muestran las barreras, la acera y
@@ -15,7 +17,7 @@ export function crearPorteria(scene){
  const verde=0x225d50,esmalte=0x326e58,borde=0x558568,sombra=0x1b403e,metal=0xa8aca1,bronce=0xbb8954,
        zocalo=0xbcab91,caliza=0xebddbd,marfil=0xfff3d9,teja=0xab5e42
  const cubo=new T.BoxGeometry(),tubo=new T.CylinderGeometry(.5,.5,1,8),
-       forma=new T.SphereGeometry(.5,12,8),mata=new T.DodecahedronGeometry(.5),
+       forma=new T.SphereGeometry(.5,12,8),
        tapa=new T.CylinderGeometry(.24,.5,1,8)
  const mat=new T.MeshLambertMaterial({vertexColors:true})
  const v=new T.Vector3(),rgb=new T.Color(),up=new T.Vector3(0,1,0),q=new T.Quaternion(),m=new T.Matrix4(),norm=new T.Matrix3(),f=new T.Matrix4()
@@ -498,21 +500,11 @@ export function crearPorteria(scene){
  tela.setIndex(carasTela);tela.computeVertexNormals()
  poner('Jardín de las banderas',tela,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
  // Seto de hoja perenne detrás del cierre y adelfas en los márgenes de recepción.
+ const jardin=macizo()
  function seto(x,z,X,Z,h,flores=false){
-  const n=Math.ceil(hypot(X-x,Z-z)/.713),a=atan2(Z-z,X-x)
-  for(let i=0;i<n;i++){
-   const u=(i+.5)/n,x1=x+(X-x)*u,z1=z+(Z-z)*u
-   marco(x1,z1,a)
-   const altura=h*(1+.133*cos(i*.66)+.058*sin(i*3))
-   pieza(mata,0,.444*altura,0,1.371,altura*1.177,1.028,0x446630)
-   for(let j=0;j<3;j++){
-    const l=sin(i*4.29+j*17.67),r=cos(j*32.52+i*12.7)
-    pieza(mata,.219*l,altura*(.698+.119*r),.319*r,.964,.611*altura,.656,[0x658442,0x77994c,0x587336][(j+i)%3])
-    if(flores&&l>.26)for(let k=0;k<4;k++){
-     pieza(mata,.188*l+.066*cos(2.41*k),altura*(.83+.064*k),r*.44,.114,.125,.129,k===2?0xf9c8b3:0xdc715c)
-    }
-   }
-  }
+  if(!flores)return jardin.seto(x,z,X,Z,h*1.06,1.12,{y:.01})
+  const n=Math.ceil(hypot(X-x,Z-z)/1.05)
+  for(let i=0;i<n;i++){const u=(i+.5)/n;jardin.mata(x+(X-x)*u,z+(Z-z)*u+.12*sin(i*2.1),1.5+.2*sin(i*1.7),h*(1.18+.16*sin(i*2.9)),i%2?'#5f7f45':'#557440',{flores:26,petalos:ADELFA})}
  }
  seto(168,156.61,181.6,156.42,1.47)
  seto(197.49,156.295,217.2,156.918,1.153)
@@ -522,8 +514,9 @@ export function crearPorteria(scene){
  seto(241.43,166.74,243.2,177.89,1.31)
  seto(243.33,189.26,243.33,195.39,1.287,true)
  seto(228.15,188.13,226.97,193.02,1.052,true)
+ jardin.plantar(scene,formas,'Setos y adelfas de recepción')
  terminar('Mástiles, setos y adelfas')
- for(const g of [cubo,tubo,forma,mata,tapa])g.dispose()
+ for(const g of [cubo,tubo,forma,tapa])g.dispose()
  return {walls,update(t,dt,camera){
   palas.visible=!camera||camera.position.distanceToSquared(palas.position)<26**2
   if(palas.visible)palas.rotation.z=t*9.85

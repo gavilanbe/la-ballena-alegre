@@ -1192,26 +1192,12 @@ export function crearEdificios(scene){
   for(const [x,z,w,d] of [[239.755,218.288,2.114,4.172],[243.437,226.399,4.404,1.172]]){
     for(let j=0;j<3;j++)box(x,.161+.182*j,z,w,.16,d,0x684433);
     box(x,.602,z,w-.19,.041,d-.194,wood);
-    for(let i=0;i<22;i++){
-      const a=(rnd()-.5)*(w-.233),b=(rnd()-.5)*(d-.195),y=.73+rnd()*.467;
-      const tono=pick([grass,0x758139,0x8f9b37]),giro=rnd(),flor=pick([white,0xf5a4ae,red]);
-      const X=x+a*.923,Z=z+b*.837,H=.693+(y-.73)*.612;
-      obj('leaf',X,H,Z,.617,.602,.613,0x425d36,giro);
-      // Hojas lanceoladas y dos corimbos al final del tallo.
-      for(let j=0;j<7;j++){
-        const theta=6.28*giro+j*2.39,dist=.131+.049*cos(j);
-        obj('leaf',X+dist*cos(theta),H+.132+.074*sin(theta*4.),Z+dist*sin(theta),
-          .482,.069,.156,j%2?tono:0x688039,theta,0,.49+.357*sin(j+i));
-      }
-      const Y=H+.39+.044*cos(i*2.4);
-      obj('round',X,H+.17,Z,.017,.441,.017,0x518041);
-      for(let c=0;c<5;c++){
-        const ang=1.257*c+giro*3;
-        obj('bulb',X+.059*cos(ang),Y+.014*sin(ang),Z+.059*sin(ang),.102,.067,.095,flor,ang,0,.33);
-      }
-      obj('bulb',X,Y+.03,Z,.067,.076,.056,0xffbe40);
-      obj('bulb',X-.087,Y-.078,Z+.027,.09,.133,.084,flor);
-
+    for(let i=0;i<132;i++)rnd();
+    // Geranios al tresbolillo: hoja redonda y los ramilletes por encima, cada mata de un color.
+    const nx=Math.round(w/.72),nz=Math.round(d/.72);
+    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+      const k=i*3+j*7,u=(i+.5+.16*sin(k*2.1))/nx-.5,v=(j+.5+.16*cos(k*1.7))/nz-.5;
+      jardin.push({g:'copa.mata'+(i+j)%2,x:x+u*(w-.25),y:.58,z:z+v*(d-.25),w:(.80+.10*sin(k))/1.3,h:(.50+.10*cos(k*1.3))/1.2,a:k,c:['#4f7a38','#5d8840','#6a9147'][k%3],flores:15,petalos:[['#e4483f','#ef6a5a'],['#f4f0e6','#ffe9e2'],['#f0a0ac','#f7bcc4']][(i+j)%3],flor:.62});
     }
     hit(x,z,w,d,1.369);
   }

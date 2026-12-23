@@ -3,7 +3,8 @@ import {duchasAgua} from './recinto.js'
 import {solarium} from './acabados.js'
 import {escalonar} from './detalle.js'
 import * as T from 'three'
-import {poolOutline,slide,border} from './model.js'
+import {poolOutline,slide,border,formas} from './model.js'
+import {macizo,LANTANA} from './macizos.js'
 
 // Complejo acuático. Posiciones del vuelo de julio, acabados según el folleto
 // de 2004, la antigua web de La Ballena y las imágenes 97, 107, 176–182.
@@ -79,7 +80,7 @@ export function crearPiscina(scene){
     scene.add(m);parts.push(m)
     P=[];K=[];I=[]
   }
-  const box=new T.BoxGeometry(),stone=new T.IcosahedronGeometry(.5),rocky=new T.DodecahedronGeometry(.5)
+  const box=new T.BoxGeometry(),stone=new T.IcosahedronGeometry(.5),globo=new T.SphereGeometry(.5,14,9)
   const cy=new T.CylinderGeometry(.5,.5,1,8), disc=new T.CylinderGeometry(.5,.5,1,20)
   const M=new T.Matrix4(),axis=new T.Quaternion(),euler=new T.Euler()
   function obj(g,x,y,z,w,h,d,c,a=0,pitch=0,roll=0,shade=.18){
@@ -96,8 +97,10 @@ export function crearPiscina(scene){
   function line(a,e,width,h,c) {
     b((a.x+e.x)/2,(a.y+e.y)/2,(a.z+e.z)/2,a.distanceTo(e),h,width,c,atan2(e.z-a.z,e.x-a.x),0,Math.asin((e.y-a.y)/a.distanceTo(e)))
   }
+  // Los bolos y las plantas van con el follaje del pinar. Cada pieza gasta los mismos sorteos que la antigua.
+  const jardin=macizo(),gasta=n=>{while(n--)rnd()},tinte=new T.Color(),cal=new T.Color('#fff6e6')
   function rock(x,y,z,w,h,d,c=pick(strata)){
-    obj(rocky,x,y,z,w*1.155,h*1.23,d*1.179,c,rnd()*pi,.54*rnd(),.19,.41)
+    jardin.bolo(x,y,z,w*1.22,h*1.28,d*1.24,rnd()*pi*2,'#'+tinte.set(c).lerp(cal,.62).getHexString());gasta(1)
   }
   function poly(p,c,y){
     put(new T.ShapeGeometry(new T.Shape(p.map(([x,z])=>new T.Vector2(x,-z)))).rotateX(-pi/2).translate(0,y,0),c)
@@ -425,57 +428,22 @@ export function crearPiscina(scene){
   }
   finish('pasarela e isleta')
 
-  function palm(x,y,z,H,L,slant=.12){
-    const leaves=H>2.9?23:19
-    const rad=Math.min(.276,.106+.072*H)
-    const head=v(x+slant,y+H,z)
-    bar(v(x,y,z),head,rad*2.35,'#986d49',rad*1.69,8)
-    const cut=Math.ceil(H/.173)
-    for(let j=0;j<cut;j++){
-      const h=j/cut,cx=x+h*slant
-      for(let k=0;k<4;k++){
-        const a=pi*k*.5+pi*j*.228
-        const p=(u,r,h0)=>v(cx+cos(a+u)*r*rad,y+H*h+h0,z+sin(a+u)*r*rad)
-        face(j%2?'#b58158':'#c3a572',p(-.655,1.104,.036),p(0,1.42,.156),p(.655,1.104,.036),p(0,1.119,-.053))
-      }
-    }
-    for(let j=0;j<leaves;j++){
-      const a=2.399*j+.53*sin(x*2+z),dir=v(cos(a),0,sin(a)),side=v(-sin(a),0,cos(a))
-      const rising=j/leaves
-      const l=L*(.932+rnd()*.205)
-      const reach=l*(1-.59*rising*rising)
-      const arch=l*(.37+.955*rising)
-      const col=green[(j+floor(rnd()*3))%green.length],light=j<4?'#7d883e':pick(green)
-      const pt=(t,w,bend=0)=>head.clone().addScaledVector(dir,reach*t)
-        .addScaledVector(up,t*arch-.731*l*t*t+bend).addScaledVector(side,w)
-      const stem=pt(0,0,-.106)
-      face(col,stem,pt(.53,0),pt(.14,.059))
-      for(let k=1;k<=6;k++){
-        const f=k/7,g=(k+1)/7
-        const w=.179*l*sin(pi*f*.922)
-        const end=pt(g,0),left=pt(g+.008,w,-.24*w),right=pt(g+.008,-w,-.32*w)
-        const mid=pt(f,0)
-        face(col,mid,pt(f+.036,w*.67,-.166*w),left,end)
-        face(light,mid,end,right,pt(f+.027,-w*.68,-.135*w))
-      }
-    }
+  // `H`, hasta el cogollo; `L`, el largo de la hoja. Especies según la foto 101.
+  let palmas=0
+  function palm(x,y,z,H,L,clase='joven'){
+    const n=palmas++,rad=Math.min(.276,.106+.072*H)
+    gasta(53)
+    jardin.palma({x,y,z,n,a:n*2.1+x,clase,alto:clase==='palmito'?0:H,s:clase==='joven'?L/2.35:clase==='abanico'?L/1.36:H*1.12,gordo:clase==='joven'?1.18:.96})
+    // Hierba alta alrededor del pie.
+    if(y<.3)for(let j=0;j<7;j++){const a=j*2.4+n,d=.34+.16*((j*3)%5)/4;jardin.hierba(x+cos(a)*d,z+sin(a)*d,.20+.11*((j*5)%7)/6,{y:y-.02})}
     wall(x,z,rad*1.78,rad*1.78,0,y+H)
   }
-  function yucca(x,y,z,r){
-    for(let j=0;j<19;j++){
-      const a=j*2.41,reach=r*(.128+.812*j/19)
-      const p=v(x,y,z),e=v(x+reach*cos(a),y+r*(1.025-.784*j/19+.186*rnd()),z+reach*sin(a))
-      const L=p.clone().lerp(e,.331).add(v(-.067*r*sin(a),.111*r,.067*r*cos(a)))
-      const R=p.clone().lerp(e,.316).add(v(.067*r*sin(a),.114*r,-.067*r*cos(a)))
-      face(pick(green),p,L,e,R)
-    }
-  }
+  function yucca(x,y,z,r){gasta(38);jardin.yuca(x,y,z,r*.80,{h:r*.94})}
+  // Lantana: una mata abierta con ramilletes naranjas y amarillos.
   function flowers(x,y,z,n){
-    for(let j=0;j<n;j++){
-      const u=x+rnd()*.941-.474,w=z+rnd()*.75-.38,h=.35+.26*rnd()
-      obj(stone,u,y+h*.415,w,.54,h,.473,pick(green))
-      obj(stone,u,y+h*.856,w,.11,.096,.112,pick(['#eaa132','#ffa43b','#f2ca59','#fff3ad']))
-    }
+    gasta(n*5)
+    const m=Math.max(1,Math.round(n/6))
+    for(let j=0;j<m;j++){const u=(j+.5)/m-.5;jardin.mata(x+u*.95,z+.16*sin(j*2.7+x),.86,.62+.10*sin(j*3+z),['#6f8f3f','#64853a','#7b9a45'][j%3],{y:y-.05,flores:20,petalos:LANTANA,flor:.72})}
   }
   poly([[316.364,410.84],[325.813,409.16],[326.003,413.481],[323.06,414.37],[317.011,413.19]],'#e4c799',.14)
   const bank=[[325.528,409.16],[343.191,410.73],[342.07,415.1],[339.97,417.17],[335.8,417.257],[331.04,416.813],[328.61,416.145],[326.813,415.236],[325.169,414.082],[324.66,412.113],[324.731,410.273]]
@@ -488,20 +456,29 @@ export function crearPiscina(scene){
   }
   for(let i=0;i<35;i++){
     const x=313.38+i*.915,z=443.88-Math.max(0,x-337)*.94
-    obj(rocky,x,.494,z,1.422,.942+.211*sin(4*i),1.351,pick(green),i*.316,.035,0,.53)
+    pick(green)
+    // Pitosporos de la foto 101: un frente espeso, más alto por unos sitios que por otros.
+    const tono=['#4f7034','#5a7a3a','#476831','#53743a'][(i*5)%4],u=i+1<35?x+.915:x+.8,w=443.88-Math.max(0,u-337)*.94
+    if(i%2===0)jardin.seto(x-.3,z,u+.9,w,1.16+.20*sin(i*.83),1.30,{y:.02,tonos:[tono]})
+    if(i%3===1)jardin.mata(x,z+.16*sin(i*2.3),1.75+.35*sin(i*1.7),1.42+.22*sin(i*1.31),tono,{y:.02,a:i*1.9})
   }
-  // Palmeras bajas del jardín de la foto 179.
+  // Rodal de hierba con el borde irregular que deja la solera.
+  function cesped(x,z,rx,rz){
+    const borde=(q,k)=>k*(1+.055*sin(q*3+x)+.04*sin(q*7+z)),aro=(k,n=40)=>Array.from({length:n},(_,i)=>{const q=i*TAU/n;return [x+cos(q)*rx*borde(q,k),z+sin(q)*rz*borde(q,k)]})
+    poly(aro(1),'#93a75a',.153)
+    for(let i=0,n=Math.round((rx+rz)*21);i<n;i++){const q=i*TAU/n+.03*sin(i*7),k=.965+.05*sin(i*3.7);jardin.hierba(x+cos(q)*rx*borde(q,k),z+sin(q)*rz*borde(q,k),.062+.045*((i*5)%7)/6,{y:.146,c:['#a3bf62','#b1cb6e','#98b459'][i%3]})}
+  }
+  // Palmeras bajas del jardín de la foto 101.
   for(let [x,z,r,d] of [[321.702,415.022,2.423,1.244],[332.4,437.073,1.86,1.326],[337.68,425.35,1.524,3.208],[308.3,417,1.91,1.713],[278.63,412.505,1.362,1.524],[284.04,432.44,2.769,1.77]]){
-    ellipse(x,z,r,d,.154,'#7e993f')
-    ellipse(x-.133,z-.056,r*.784,d*.756,.158,'#68833b')
+    cesped(x,z,r,d)
   }
-  for(const params of [[320.941,.152,415.02,1.02,1.83,-.08],[322.141,.152,415.144,.69,1.39,.214],
-    [332.32,.137,437.058,1.644,2.145,.052],[333.127,.137,436.62,.889,1.317,-.185],
-    [336.97,.116,424.741,1.382,2.177],[337.67,.116,426.698,.977,1.237],
-    [307.85,.165,416.703,1.088,1.514],[308.826,.165,417.3,.642,.96],
+  for(const params of [[320.941,.152,415.02,1.02,1.83],[322.141,.152,415.144,.69,1.39,'abanico'],
+    [332.32,.137,437.058,1.644,2.145],[333.127,.137,436.62,.889,1.317,'abanico'],
+    [336.97,.116,424.741,1.382,2.177],[337.67,.116,426.698,.977,1.237,'abanico'],
+    [307.85,.165,416.703,1.088,1.514,'abanico'],[308.826,.165,417.3,.642,.96,'palmito'],
     [278.3,.156,412.393,1.317,1.691],[308.44,.124,442.876,1.683,1.967],
-    [221.245,.124,432.71,1.726,2.511],[245.82,.124,440.429,.991,1.665],
-    [341.14,.122,435.974,1.482,1.952],[320.87,.824,426.666,.651,1.293]]){
+    [221.245,.124,432.71,1.726,2.511],[245.82,.124,440.429,.991,1.665,'abanico'],
+    [341.14,.122,435.974,1.482,1.952],[320.87,.824,426.666,.651,1.293,'palmito']]){
     palm(...params)
   }
   for(const [x,y,z,s] of [[318.169,.59,427.535,.924],[319.259,.596,426.476,.863],[321.757,.668,429.697,.763],[321.896,.632,427.658,.7],[317.938,.49,428.35,.719],
@@ -541,13 +518,12 @@ export function crearPiscina(scene){
   bar(buoyA,buoyB,.018,ivory)
   for(let j=0;j<19;j++){
     const u=buoyA.clone().lerp(buoyB,j/18)
-    obj(stone,u.x,.224,u.z,.152,.162,.148,ivory)
+    obj(globo,u.x,.224,u.z,.158,.172,.158,j%3===1?'#e2574a':ivory)
   }
   for(const [x,z] of [[340,439.51],[331.54,442.27],[321.75,442.67],[312.427,443.343],[304.68,442.762],[290.448,443.107],[273.331,442.02],[253.233,441.961],[229.35,442.673],[345.489,422.784],[330.917,410.778],[263.43,411.653]]){
     post(x,z,.111,3.047,.069,iron)
     obj(disc,x,3.175,z,.177,.184,.174,steel)
-    obj(rocky,x,3.383,z,.44,.468,.44,'#eff0dc')
-    obj(stone,x-.112,3.451,z-.12,.114,.095,.081,ivory)
+    obj(globo,x,3.383,z,.42,.42,.42,'#f3f2e2')
     wall(x,z,.086,.086,0,3.452)
   }
 
@@ -577,7 +553,8 @@ export function crearPiscina(scene){
     wall(x,z,.109,.109,0,2.597)
   }
   finish('duchas de pie, papeleras y luminarias')
-  const recinto=solana(scene,{v,b,cy,disc,stone,rocky,post,bar,line,ellipse,poly,obj,face,finish,palm,flowers,wall})
+  const recinto=solana(scene,{v,b,cy,disc,post,bar,obj,face,finish,palm,flowers,cesped,jardin,wall})
+  jardin.plantar(scene,formas,'Jardines de la piscina')
   // Sólo las gotas de la salida y el agua que desciende por el canal.
   // El agua de los vasos se renderiza una única vez, en ambiente.js.
   const strokes=new T.BufferGeometry(),nTraces=35,nFoam=64

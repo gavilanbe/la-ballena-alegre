@@ -103,19 +103,6 @@ export function jardines({obj,geo,frame}){
   rama([[.44,-.055,.019,.182,.087],[.56,-.042,.078,.147,.072],[.63,-.044,.149,.106,.064],
     [.761,-.042,.167,.063,.04],[.865,-.032,.237,.016,.018]])
  })
- for(let k=0;k<3;k++){
-  const curvar=t=>[2.26,1.58,.81][k]*t-[.49,1.57,2.24][k]*t*t
-  geo['palma'+k]=formaLibre((tri,dos)=>{
-   const hoja=(t,l=0)=>[t,curvar(t)-Math.abs(l)*.22,l]
-   for(let j=0;j<12;j++){
-    const t=j/12,u=t+1/12,d=.039+.449*sin((t+.04)*Math.PI)**.76
-    for(let sign of [-1,1]){
-     const a=hoja(t),b=hoja(u),c=hoja(t+.078,d*sign),m=hoja(t+.137,d*.94*sign)
-     dos(a,b,c);dos(c,b,m)
-    }
-   }
-  })
- }
  for(let k=0;k<2;k++)geo['penca'+k]=formaLibre((tri,dos)=>{
   const fila=(x,y,w)=>[[x+.042,y,-w],[x,y,0],[x+.042,y,w]]
   const r=[fila(0,0,.048),fila(-.069,.38,.115),fila(-.014,.73,.081)]

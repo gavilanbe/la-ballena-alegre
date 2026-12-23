@@ -64,6 +64,7 @@ import {prepararFila,escucharFila,verFila,anticiparFila} from './primera-fila.js
 import {verbena} from './verbena.js'
 import {techo,topeSalto,limiteDintel} from './entradas.js'
 import {accesos} from './recorridos.js'
+import {asoma} from './arboles.js'
 import {compras} from './compras.js'
 import {mundoSuper,dentroSuper,localSuper,secciones} from './surtido.js'
 let mercado
@@ -3738,7 +3739,15 @@ function tick(delta,skip=false){
   if(!mode&&!skip){etiquetas(camera,p,active||!ground?[]:posibles,near,act,t);if(t<=noticia)situarPremio()}
  }
  if(active?.retrato)charla.exponer()
- if(!DEBUG||!skip){shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)}
+ if(!DEBUG||!skip){shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);abrirRamas(dt);renderer.render(scene,camera);asoma.ventana.value.w=0}
+}
+// El follaje que tapa a quien juega se abre; en una charla, el hueco abarca a las dos personas.
+let ramasAbiertas=0
+function abrirRamas(dt){
+ const si=started&&!mode&&!creador.visible&&player.root.visible,k=interlocutor?suave(encuentro):0,q=interlocutor?.p||p
+ ramasAbiertas=mix(ramasAbiertas,si?1:0,1-exp(-9*dt))
+ asoma.ventana.value.set(mix(p.x,(p.x+q.x)/2,k),p.y+.84,mix(p.z,(p.z+q.z)/2,k),ramasAbiertas)
+ asoma.hueco.value=mix(.95,Math.max(.95,p.distanceTo(q)*.5+.6),k)
 }
 let proximaRadio=0
 function frame(ms){

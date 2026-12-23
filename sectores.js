@@ -4,6 +4,7 @@ import {modelarTerreno} from './modelar-terreno.js'
 import * as T from 'three'
 import {esArbol} from './arboles.js'
 import {esCrasa} from './crasas.js'
+import {esPalma} from './palmeras.js'
 import {parts} from './model.js'
 
 // Las posiciones y colores permanecen en bloques contiguos. El recorrido
@@ -76,12 +77,12 @@ export function organizar(scene,mat,arboleda,renderer){
     stem:new T.CylinderGeometry(.31,.5,1,5,1,true),cap:new T.CylinderGeometry(.16,.5,1,5,1,true),
     cyl:new T.CylinderGeometry(.5,.5,1,5),dome:new T.CylinderGeometry(.13,.5,1,12)}
  for(const v of groups.values()){
-  const m=new T.InstancedMesh(v.shape,v.pine?arboleda.copa:v.tree?arboleda.madera:esCrasa(v.g)?arboleda.crasa:v.shape.attributes.nivelLocal?terreno:fino.has(v.g)?briznas:mat,v.count)
+  const m=new T.InstancedMesh(v.shape,v.pine?esPalma(v.g)?arboleda.palma:arboleda.copa:v.tree?arboleda.madera:esCrasa(v.g)?arboleda.crasa:v.shape.attributes.nivelLocal?terreno:fino.has(v.g)?briznas:mat,v.count)
   // Las superficies opacas de mayor tamaño llenan antes el búfer de profundidad.
   m.renderOrder=v.pine?14:v.g==='broteN5'||v.g==='brote'?10:v.g==='leaf'?7:v.big?4:0
   m.castShadow=v.cast;m.receiveShadow=true;m.userData.campo=true
   m.name='Camping · '+v.name
-  if(v.pine)m.customDepthMaterial=arboleda.sombra
+  if(v.pine)m.customDepthMaterial=esPalma(v.g)?arboleda.sombraPalma:arboleda.sombra
   const limits=[],qty=[]
   let index=0
   for(const [cut,rows] of Array.from(v.levels).sort((a,b)=>b[0]-a[0])){

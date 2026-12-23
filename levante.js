@@ -167,7 +167,6 @@ export function levante(api){
  palm(567.36,312.7,6.88)
  for(let j=0;j<5;j++)shrub(565.68-.5*j,313.31-.43*j,.662+j*.089,1.434)
  reserve(566.5,312,6.7,7)
- for(let j=0;j<12;j++)post(567.36,312.7,.26+j*.24,.067,.55,'#87573b')
  for(let [x,z] of [[529.51,302],[531.3,295],[532,287],[534,284],[547,312.52],[565.24,317],[567,316.34],[564.28,314.23]])agave(x,z,.93)
  // Puntos de agua, contenedores y alumbrado. No se asignan números de parcela.
  // Los siete avances de lona y plástico se construyen completos en parcelas.js.

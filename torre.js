@@ -2,6 +2,8 @@ import {deposito} from './acabados.js'
 import {brisa} from './brisa.js'
 import {escalonar,visibilidad} from './detalle.js'
 import * as T from 'three'
+import {formas} from './model.js'
+import {macizo} from './macizos.js'
 
 // Depósito de Mitjans. Escala estimada de la planta, proporciones de alzados
 // y rotulación según las fotos 67, 142, 143 y 146 de oeleboele (2005).
@@ -233,77 +235,20 @@ export function crearTorre(scene) {
   }
   patch(0,.076,0,3.98,3.62,'#718f4d')
   patch(0,.08,0,3.57,3.16,'#5d7d48')
+  // Foto 74: arbustos redondos, washingtonias con la hoja seca colgando y palmitos en el césped. Se plantan
+  // con el follaje del pinar; aquí cada uno gasta los sorteos de su versión antigua.
+  const jardin=macizo({x:188.5,z:158.3,a:.08}),gasta=n=>{while(n--)rnd()}
   function shrubs(x,z,h,w) {
-    patch(x,.082,z,w*1.35,w*1.12,'#617e3f')
-    sphere(x,h*.43,z,w,h*.53,.88*w,'#517538')
-    for(let j=0;j<12;j++){
-      const a=2.4*j, r=.46+.24*rnd()
-      const y=.43+.19*sin(j*4.1)
-      sphere(x+w*cos(a)*r,y*h,z+w*sin(a)*r*.9,.52*w,h*(.35+.15*rnd()),w*.46,
-        ['#6b8d39','#7c9a41','#486f38','#597d33'][j%4])
-    }
-    sphere(x,h*.8,z,.65*w,h*.34,.67*w,'#8ba94c')
+    gasta(37)
+    jardin.arbusto(x,z,w*2,h*1.18,.07)
   }
   for(const a of [[-12.6,-2.16,2.02,2.05],[-9.14,-2.74,2.5,2.11],[-6.3,-3.6,1.67,1.57],[-4.7,-3.31,1.41,1.09],[-2.9,-3.69,.99,1.04],[3.4,-3.24,1.64,1.3],[-2.61,1.67,1.39,.9],[-2.13,3.2,.96,.89]]) shrubs(...a)
-  // Washingtonias agrupadas, con estípites anillados y hojas en abanico.
+  let palmas=0
   function palm(x,z,h,size,leanX=0,leanZ=0) {
-    const radius=h>5?.23:.15
-    patch(x,.084,z,1.3,1.02,'#647f42')
-    patch(x,.088,z,h>8?.71:.48,h>8?.66:.43,'#967145')
-    if(h>8)for(let k=0;k<8;k++){
-      const a=k*2.39+h
-      bar(v(x,.344,z),v(x+cos(a)*(.44+.08*sin(k)),.094,z+.43*sin(a)),.067,
-        k%3===0?'#ab8661':'#856441',.012,5)
-    }
-    const trunk=t=>v(x+leanX*t,h*t,z+leanZ*t)
-    const head=trunk(1)
-    bar(trunk(0),head,radius*1.19,'#9b7955',radius*.83,9)
-    // Anillos de cicatrices de poda en la base y parte alta del fuste.
-    const n=Math.floor(h/.24)
-    for(let i=0;i<n;i++) {
-      const t=i/n, ctr=trunk(t)
-      const r=radius*(1.34-.31*t)
-      const m=(i%3===0?5:3)
-      for(let j=0;j<m;j++) {
-        const a=pi*(2*j/m+t*5)
-        function p(delta,r_,dy) {
-          return v(ctr.x+cos(a+delta)*r_,ctr.y+dy,ctr.z+sin(a+delta)*r_)
-        }
-        face(i%2?'#b6996e':'#c6ac80',p(-.52,r,.01),p(0,r*1.18,.18),p(.52,r,.01),p(0,r*.98,-.07))
-      }
-    }
-    sphere(head.x,h-.24*size,head.z,.49*size,.96*size,.49*size,'#876438')
-    for(let j=0;j<12;j++){
-      const a=j*2.4, dir=(r,h)=>v(head.x+r*cos(a)*size,head.y+h*size,head.z+r*sin(a)*size)
-      const root=dir(.12,-.32), tip=dir(.24+.08*sin(4*j),1.25+.46*sin(j))
-      const A=dir(.35,.68), B=A.clone().add(v(-.28*sin(a)*size,0,.28*cos(a)*size))
-      face(j%2?'#9abb39':'#88a835',root,A,tip,B)
-    }
-    for(let i=0;i<31;i++) {
-      const alpha=i*2.39996+.26*rnd(), u=cos(alpha), w=sin(alpha)
-      const incline=-1.14+i/30*2.72
-      const L=size*(1.73+.53*rnd())
-      const color=i<5?['#957139','#967e42','#77633a']:i<14?
-        ['#446d36','#557930','#628733']:i<23?['#8fa938','#728f34','#729d39']:['#b5cb4e','#8fa33a','#9bc351']
-      const pt=(d,y,b=0)=>v(head.x+d*u-b*w,head.y+y,head.z+d*w+b*u)
-      const jx=L*.44*cos(incline)+.128*size, jy=L*.44*sin(incline)+.18*size
-      const joint=pt(jx,jy)
-      const base=pt(.13*size,-.19*size)
-      face(color[0],base,pt(.13*size,-.19*size,.105*size),pt(jx,jy,.058*size),joint)
-      face(color[1],base,pt(.13*size,-.083*size),pt(jx,jy+.053*size),joint)
-      const bend=incline-.68, span=L*.38
-      function ray(t,dist,fold) {
-        const len=L*dist*(1-.41*t*t)
-        const y=jy+len*sin(bend)-dist*dist*L*.51+fold*.06*size
-        return pt(jx+len*cos(bend),y,t*span)
-      }
-      for(let k=0;k<6;k++){
-        const a=k/3-1, b=(k+1)/3-1, left=ray(a,.35,k%2), right=ray(b,.35,(k+1)%2)
-        const tip=ray((a+b)*.5,.63+.195*rnd(),0)
-        face(color[k%2],joint,left,right)
-        face(color[k%2+1],left,tip,right)
-      }
-    }
+    gasta(274)
+    const n=palmas++,alta=h>5
+    jardin.palma({x,y:.05,z,n,a:n*1.9,clase:alta?'washingtonia':'palmito',alto:alta?h-.1:0,s:alta?size*1.06:h*.62+.18,inclina:alta?[leanX,leanZ]:null,faldas:n%3===1?1:2})
+    for(let j=0;j<11;j++){const a=j*2.4+n,d=(alta?.34:.62)+.22*((j*5)%7)/6;jardin.hierba(x+cos(a)*d,z+sin(a)*d,.17+.13*((j*3)%5)/4,{y:.06})}
   }
   palm(-4.69,-1.47,14.18,1.14,-.96,-.3)
   palm(-4.17,-.37,12.79,1.15,.42,.49)
@@ -321,6 +266,8 @@ export function crearTorre(scene) {
     face(c,v(x-.038,.071,z),v(x,.071,z+.07),v(x+len*.44,len+.071,z+.01))
     face(c,v(x,.071,z-.022),v(x+.05,.071,z),v(x+len*.99,len*.84+.071,z-.02))
   }
+
+  jardin.plantar(scene,formas,'Jardín de la torre')
 
   // Remate interior del jardín. Losas de paso irregulares en el lado de servicio.
   for(let i=0;i<6;i++){
