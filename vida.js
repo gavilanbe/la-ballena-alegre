@@ -31,58 +31,7 @@ export function vida(scene){
  '¿Qué te pongo? Acabo de meter los refrescos en la nevera.'
  ]
  const paseantes=crearPaseantes(scene,say)
- // Pequeños objetos que se recogen.
- const picked=[],m=new T.Object3D(),color=new T.Color()
- const shell=new T.IcosahedronGeometry(1,0),shellMat=new T.MeshStandardMaterial({flatShading:true})
- // Una valva de vieira, esmaltada por dentro y con costillas al exterior.
- // El tesoro de la bolsa es en cambio una caracola espiral rosada.
- function vieira(){
-  const p=[],tintes=[]
-  const perfil=(j,k,signo)=>{
-   let a=(j-22)*.0519,u=k/6,r=.537*u
-   const cresta=.5-.5*cos(j*PI*.5)
-   const cola=.92+.085*cos(a*1.969)+.038*cresta
-   return [sin(a)*r*cola,cos(a)*r*cola-.201,signo*(.036+.113*sin(u*PI))*(1-.89*a*a*.56)*(.27+.77*u)+cresta*.046*u]
-  }
-  function cara(t,a,b,c){
-   p.push(...a,...b,...c)
-   color.setHex(t)
-   for(let j=0;j<3;j++)tintes.push(color.r,color.g,color.b)
-  }
-  for(let j=0;j<44;j++){
-   for(let signo of [-1,1])for(let k=0;k<6;k++){
-    const a=perfil(j,k,signo),b=perfil(j+1,k,signo),c=perfil(j+1,k+1,signo),d=perfil(j,k+1,signo)
-    const tintes=signo===1?[0xc46b40,0xffa456,0xffd498,0xffefcb]:[0xf9dfbf,0xffefdd,0xfff6e5,0xf5c1a8]
-    const tinta=k===5?0xffe6c6:k===1?0xf9a05f:tintes[j%4]
-    cara(tinta,a,b,c);cara(tinta,a,c,d)
-   }
-   const a=perfil(j,6,1),b=perfil(j+1,6,1),c=perfil(j+1,6,-1),d=perfil(j,6,-1)
-   cara(0xd27553,a,b,c);cara(0xd27553,a,c,d)
-  }
-  for(let j of [0,44])for(let k=0;k<6;k++){
-   const a=perfil(j,k,1),b=perfil(j,k,-1),c=perfil(j,k+1,-1),d=perfil(j,k+1,1)
-   cara(0xe1825b,a,b,c);cara(0xffc48b,a,c,d)
-  }
-  const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('color',new T.Float32BufferAttribute(tintes,3));geo.computeVertexNormals()
-  const concha=new T.Mesh(geo,new T.MeshStandardMaterial({roughness:.36,vertexColors:true,side:T.DoubleSide}))
-  concha.name='El rumor de las olas · vieira'
-  return concha
- }
- function prize(x,z,type){
- const obj=type?vieira():new T.InstancedMesh(shell,shellMat,27)
- scene.add(obj);obj.position.set(x,floorAt(x,z)+.22,z)
- if(!type){
-  for(let j=0;j<obj.count;j++){
-   obj.setColorAt(j,color.setHex([0x92502c,0xcc7633,0x743c26][j%3]))
-   let a=j*2.4,r=Math.sin(.21+.106*j)*.14;m.position.set(cos(a)*r,j*.019-.24,sin(a)*r);m.rotation.set(.21,a,.48);m.scale.set(.109,.13,.115)
-   m.updateMatrix();obj.setMatrixAt(j,m.matrix)
-  }
-  obj.computeBoundingSphere()
- }
- obj.userData.base=obj.position.y+.27;picked.push(obj)
- }
- prize(347,539,true);prize(78.1,262.47,false)
+ const m=new T.Object3D()
  const ball=new T.Mesh(new T.IcosahedronGeometry(.26,1),new T.MeshStandardMaterial({color:0xfff6cf,flatShading:true}))
  scene.add(ball)
  const black=new T.MeshLambertMaterial({color:0x1e4758})
@@ -102,11 +51,6 @@ export function vida(scene){
  scene.add(speck)
  function update(t,dt,camera,p,yaw,action,swim,phase){
  const friend=paseantes(t,dt,camera,p,action)
- for(let i=0;i<picked.length;i++){
-  const r=picked[i]
-  r.rotation.y=t*1.1;r.position.y=r.userData.base+.081*sin(t*3)
-  r.visible=!action?.historia&&p.distanceToSquared(r.position)<60*60&&action?.prize!==i
- }
  let kick=action?.type==='goal'?clamp((action.t-.32)/1.49,0,1):0
  ball.position.set(555-4.81*kick,.342+Math.sin(kick*PI)*4.16,43-30*kick)
  ball.rotation.x=-kick*63;ballShadow.position.set(ball.position.x,.126,ball.position.z)
@@ -114,6 +58,6 @@ export function vida(scene){
  return friend
  }
  update.campers=paseantes.campers
- update.tesoros=picked
+ update.tesoros=[]
  return update
 }

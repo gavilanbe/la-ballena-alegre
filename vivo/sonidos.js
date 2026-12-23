@@ -197,6 +197,7 @@ export const SONIDOS={
  radioGol:S(2.9,.19,k=>{k.aire(0,620,1050,2.8,.95,0,.55,.10,1.1);k.aire(.1,1500,1900,2.4,.35,0,.8,.2,1.3);const f=262;for(let h=1;h<10;h++){const F=f*h,g=exp(-(((F-500)/170)**2))+.5*exp(-(((F-900)/210)**2))+.06/h;if(g>.04){k.tono(.02,F*.80,F*1.12,1.30,.30*g,0,.02,1,1,.012,6);k.tono(1.26,F*1.12,F*1.02,.66,.26*g,0,.03,1.6,1,.018,6.6)}}habla(k,1.98,4,{f:285,prisa:.15,v:.6})}),
  radioParte:S(2.7,.15,k=>{const t=habla(k,.02,6,{f:112,prisa:.155,hueco:.03});habla(k,t+.34,5,{f:106,prisa:.17,hueco:.04})}),
  sintoniza:S(.30,.12,k=>{k.pestillo(.001,.8);k.tono(.03,96,110,.2,.30,0,.02,2.4)}),
+ pincha:S(.34,.13,k=>{k.tono(.001,2600,3300,.045,.55,0,.001,4,1);k.aire(.001,4200,2600,.03,.3,0,1.6,.0006,5);const f=k.r(540,600);for(const [h,g] of [[1,.5],[2,.34],[3,.16]])k.tono(.045,f*h,f*h*1.5,.13,g,0,.010,2,1,.02,14)}),
  // La cámara que cuelga del pino: el coscorrón, la rama, el vaho y la manga en el cristal.
  coco:S(.26,.20,k=>{k.madera(.001,470,.75);k.golpe(.001,230,.55,0,.7);k.tono(.004,980,640,.07,.22,0,.001,4,1)}),
  astilla:S(.55,.13,k=>{k.madera(.001,760,.6);k.aire(.0,2600,1100,.05,.5,0,1.2,.0008,5);k.madera(.05,1120,.28);k.granos(.04,.42,16,2700,.30)}),

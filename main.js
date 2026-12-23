@@ -186,8 +186,8 @@ function gameItems(){
  }
  spot(374.84,141.12,3.1,'Comparar el acceso al tenis','cotejo',{num:132})
  spot(221.6,400.4,2.3,'Ver el escenario en 2005','cotejo',{num:98})
- spot(78.1,262.47,5.6,'Recoger la piña','prize',{stamp:4,prize:1,msg:'Una piña para llevar a casa.'})
- spot(347,539,7.15,'Recoger la concha','prize',{stamp:32,prize:0,msg:'Todavía suena el mar.'})
+ spot(81,264,3.4,'Recoger la piña','prize',{stamp:4,prize:1,msg:'Una piña para llevar a casa.'})
+ spot(347,539,3.4,'Recoger la concha','prize',{stamp:32,prize:0,msg:'Todavía suena el mar.'})
  accesos(spot,extras)
  spot(578.61,329,5.1,'Pedir un refresco','bar',{stamp:11,fx:'water',pose:'drink',msg:'Un refresco en la barra verde.'})
  spot(268.1,391,5.1,'Sentarse a comer','meal',{pose:'meal',msg:'¡Hoy hay paella!'})
@@ -1305,7 +1305,9 @@ function cargarVerano(doc){
 }
 
 
+const sellado=id=>prefs.stamps.includes(id)||grabado(id)
 function nuevasAcciones(e){
+ if(e.type==='prize'){if(montada)montar(false);if(vivo.recuerdos.cuento.empieza(e.stamp))return true}
  if(e.type==='caraB'){if(montada)montar(false);extraJulio(true);return true}
  if(e.type==='bici'){
   if(guide===20)guide=0
@@ -1743,6 +1745,7 @@ function prepararVivo(){
   // La noche cerrada, solo mientras haga falta (un plan la pide y la devuelve).
   noche(si){nocturno.pide(si)},get oscuro(){return nocturno.valor},
   // Los recuerdos (vivo/recuerdos/): qué hay por el camping, qué lleva ya y si ahora se puede coger.
+  sellado,premiar(e){active={...e,t:0,duration:0};endAction()},
   hallazgos,capa:capaJuego,tiene:id=>bolsa.has(id),chapas,recoger,cometaDesde:v=>juguetes.cometaDesde(v),get juega(){return started&&!mode&&!active&&!equipoN5.activa&&!free&&!carrera},
   get iman(){return !!partida.iman&&bolsa.size>=4&&chapas()>=4},get sinObjetos(){return !mode&&!!prefs.sinObjetos},get velocidad(){return hypot(vel.x,vel.z)},
   cargarPagina:(n,cual)=>album(n,cual)
@@ -1934,7 +1937,7 @@ function nombreAccion(e){
  if(e.type==='water'&&e.fuente.id==='N5'&&historia&&!partida.gotasN5)return 'Escuchar la fuente'
  if(e.type==='sonarN5')return grabado(0)?'Repetir el timbre':montada?'Tocar el timbre':'Subir y grabar'
  if(e.type==='bell'&&grabado(2)&&historia&&!partida.automaticaN5)return 'Repetir la campanilla'
- if(e.type==='prize'&&e.stamp===32&&grabado(32))return 'Escuchar la concha'
+ if(e.type==='prize'&&sellado(e.stamp))return e.stamp===32?'Escuchar la concha':'Oler la piña'
  return e.label
 }
 function accionesCerca(){
@@ -2002,7 +2005,6 @@ function act(fijado){
  proximity()
  let e=fijado||near
  if(!e){salute=t;audio.fx('wave');return}
- if(e.type==='prize'&&e.stamp===32&&grabado(32)){audio.fx('shell');toast('El rumor del mar · En tu cinta',2);return}
  if(fijado&&!posibles.includes(e)&&(e.historia||e.type!=='talk'))return
  elegida=null
  if(visita&&e.historia!==visita)visita=null

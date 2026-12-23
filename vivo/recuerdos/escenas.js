@@ -72,7 +72,11 @@ export function crearEscenas(K,M){
    avanzar(dt){s.dt=dt;s.t+=dt;s.T+=dt;const p=pasos[n];if(!p)return 'idle'
     if(n)K.rumbo+=M.vuelta((s.mira??g)-K.rumbo)*(1-exp(-12*dt));esc.ensenaSi(p.pide&&!p.calla?.(s)?p.pide:null,dt,p.tras??.7,p.con)
     cuerpo.pon(p.hace?.(s.t,dt,s),dt,p.v);E.tick?.(dt,s);if(pasos[n]===p&&(p.hasta?p.hasta(s.t,s):s.t>=p.dur))paso(n+1);return 'idle'},
-   encuadrar(a,dt){const p=pasos[n]||pasos[pasos.length-1];p.sigue?.(s.t,dt,s);E.sigue?.(dt,s);let i=n;while(i>0&&!pasos[i]?.toma)i--;const c=pasos[i]?.toma?.(s.t,s,s.alta);if(c)M.camara(c.ojo,c.mira,{fov:c.fov,dt,k:c.k??5})},
+   encuadrar(a,dt){const p=pasos[n]||pasos[pasos.length-1];p.sigue?.(s.t,dt,s);E.sigue?.(dt,s);let i=n;while(i>0&&!pasos[i]?.toma)i--;const c=pasos[i]?.toma?.(s.t,s,s.alta)
+    // De camino, si el plano queda al otro lado, la cámara no le pasa por encima: la sigue desde donde estaba y corta al llegar.
+    if(c&&!n){const [ax,,az]=M.ojo.toArray();s.tras??=llega>.42&&abs(M.vuelta(atan2(ax-B.x,az-B.z)-atan2(c.ojo[0]-B.x,c.ojo[2]-B.z)))>1.45?[ax,M.ojo.y,az]:0
+     if(s.tras){if(s.t<llega*.62){const f=.16*sv(s.t/llega),[x,y,z]=s.tras;M.camara([mz(x,K.p.x,f),y-.25*f,mz(z,K.p.z,f)],[K.p.x,K.p.y+.95,K.p.z],{fov:46,dt,k:7});return}s.tras=0;M.ojoNuevo=true}}
+    if(c)M.camara(c.ojo,c.mira,{fov:c.fov,dt,k:c.k??5})},
    cerrar(){va=null;esc.cerrar();cuerpo.quita();K.lente();K.p.y=M.suelo(K.p.x,K.p.z);E.fin?.(s,fuera)}}
   M.desdeAqui();K.motor(motor,'');esc.abrir({pulsa,tecla:c=>{if(['Space','Enter','KeyE'].includes(c))pulsa();else pasos[n]?.pulsaTecla?.(c,s)}});paso(0);return s}
  return {corre,get va(){return va},limpiar(){if(va)K.soltar()}}

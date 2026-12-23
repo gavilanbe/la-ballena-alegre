@@ -2,9 +2,11 @@
 // el borde no se ve. `tinte` oscurece o tiñe (un número o [r,g,b]). alto(u,ángulo) da la altura desde el centro (u=0) hasta el borde (u=1).
 import * as T from 'three'
 const {sin,cos,PI}=Math,R=new T.Raycaster(),baja=new T.Vector3(0,-1,0),v=new T.Vector3(),c=new T.Color();let L=null
+// A qué altura se ve el suelo: el que se pinta va a veces un dedo por debajo del que se pisa.
+function toca(K,x,z){if(!L){L=[];K.scene.traverse(o=>{if(o.isInstancedMesh&&/^Camping · base/.test(o.name))L.push(o)})}R.set(v.set(x,3,z),baja);R.far=4.5;return R.intersectObjects(L,false)[0]}
+export const pisoVisto=(K,x,z)=>toca(K,x,z)?.point.y??K.M?.suelo(x,z)??0
 export function bulto(K,x,z,alto,{r=.3,N=30,A=8,ancho=1,giro=0,tinte=null}={}){
- if(!L){L=[];K.scene.traverse(o=>{if(o.isInstancedMesh&&/^Camping · base/.test(o.name))L.push(o)})}
- R.set(v.set(x,3,z),baja);R.far=4.5;const q=R.intersectObjects(L,false)[0];if(!q)return null
+ const q=toca(K,x,z);if(!q)return null
  const o=q.object,piso=q.point.y,nivel=o.geometry.attributes.nivelLocal,terreno=L.find(o=>o.geometry.attributes.nivelLocal)?.material;if(!terreno)return null
  // De qué color es el suelo ahí: el de su pieza por el de su vértice.
  c.set(1,1,1);if(o.instanceColor)o.getColorAt(q.instanceId,c);const col=o.geometry.attributes.color;if(col)c.multiply(new T.Color().fromBufferAttribute(col,q.face.a));else if(o.material.color)c.multiply(o.material.color)

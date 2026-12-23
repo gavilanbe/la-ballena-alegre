@@ -1072,7 +1072,8 @@ export function crearPersonaje() {
     if(nextLook<0)nextLook=t+1.6;
     if(t>nextLook){glance=sin(t*6.2)*.299;nextLook=t+2.32+cos(t*3.1)*.86}
     const quieta=ease((restTime-1.42)/.73),mirando=state.focus||conversa||!!pose;
-    const extraGaze=mirando?0:glance*quieta*(1-atril.c.miraW);
+    // Si le están marcando la cara o la vista, no se distrae mirando a los lados.
+    const extraGaze=mirando||state.encargo?.cara||state.encargo?.vista?0:glance*quieta*(1-atril.c.miraW);
     const retocar=state.reposo&&!pose&&!conversa&&!state.focus&&action==='idle'&&
        !(state.greeting>=0||state.cameraTime>=0)&&!swim&&grounded&&(!trajePuesto?state.tarde<.63:root.position.z>401);
     // Quieta y sin nada entre manos, o escuchando, descansa sobre una pierna.
