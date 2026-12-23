@@ -22,6 +22,7 @@ import {crearPasar} from './pasar.js'
 import {crearFauna} from './bichos/fauna.js'
 import {crearHallazgos} from './hallazgos.js'
 import {crearRatos} from './ratos.js'
+import {crearTiempo} from './tiempo.js'
 const {hypot,exp,sin,min,max}=Math
 const mez=(a,b,f)=>a+(b-a)*f,hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt))
 for(const p of PLANES)if(p.musica)musica(p.id,p.musica)
@@ -42,6 +43,7 @@ export function crearVivo(K){
  const petanca=M.petanca=crearPetanca(K,M),conga=M.conga=crearConga(K,M),megafono=M.megafono=crearMegafonia(K,M,bocas)
  M.retratoGrupo=crearFotoGrupo(K,M);M.pasar=crearPasar(K,M)
  const fauna=M.fauna=crearFauna(K,M),hallazgos=crearHallazgos(K,M,{V,guardar,suceso,celebra:r=>cola.push(()=>fiesta.empezar(r))})
+ const tiempo=M.tiempo=crearTiempo(K,M)
  // Lo que pasa solo. Con un plan entre manos, únicamente si es de los que se hacen paseando.
  const ratos=M.ratos=crearRatos(K,M,{V,ocupado:()=>lista.some(r=>r.activa&&!r.plan.paseo),reserva:()=>lista.flatMap(r=>r.activa&&r.plan.reserva?.(M,r.e)||[])})
  Object.defineProperty(M,'celebrando',{get:()=>!!fiesta.activa})
@@ -163,7 +165,7 @@ export function crearVivo(K){
  function tick(dt){
   M.avanzar(dt);if(!K.empezada){if((revisa-=dt)<0){revisa=.5;puestos()}bocas.avanzar(0);globos.avanzar(0);return}
   if(!empezado){empezado=true;ponerYo(K.nombre());for(const r of lista){if(!r.lista){r.lista=true;r.plan.preparar?.(M,r.e,r)}if(r.e.estado===2)r.plan.restaurar?.(M,r.e,r);else if(r.e.estado===1)reanudar(r)}puestos(true)}
-  fauna.tick(dt);hallazgos.tick(dt);ratos.tick(dt);petanca.avanza(dt);megafono.avanzar(dt)
+  fauna.tick(dt);hallazgos.tick(dt);ratos.tick(dt);tiempo.tick(dt);petanca.avanza(dt);megafono.avanzar(dt)
   if(M.nocheEn&&!lista.some(r=>r.activa)&&!fiesta.activa&&M.dist(M.nocheEn)>62)M.cierraNoche(null)
   if(cine!==!!K.activo?.motor?.cine)document.body.classList.toggle('cine',cine=!cine)
   if((revisa-=dt)<0){revisa=.5;puestos()}
@@ -188,7 +190,7 @@ export function crearVivo(K){
  }
  // Otra partida: todo lo de los planes vuelve a su sitio.
  function cargar(){
-  ratos.limpiar();pong.limpiar();petanca.limpiar();M.pasar.quita();M.retratoGrupo.limpiar();cortar();nota.abrir(null);seguido=flecha=visita=null;tope=null;cola.length=M.cola.length=M.vivos.length=0;M.cuerpo(null)
+  ratos.limpiar();tiempo.limpiar();pong.limpiar();petanca.limpiar();M.pasar.quita();M.retratoGrupo.limpiar();cortar();nota.abrir(null);seguido=flecha=visita=null;tope=null;cola.length=M.cola.length=M.vivos.length=0;M.cuerpo(null)
   for(const r of lista){if(r.activa){r.activa=false;r.plan.acabar?.(M,r.e,r,false)}r.plan.limpiar?.(M,r.e,r);r.conGlobo=false;globos.quitar(r.plan.id)}
   for(const [i] of dueno)M.soltar(i,true);dueno.clear()
   const n=leerVivo(K.partida.vivo)||vacio();for(const k of Object.keys(V))delete V[k];Object.assign(V,n);K.partida.vivo=V
@@ -201,7 +203,7 @@ export function crearVivo(K){
  function jugarPong(m){const r=por.pong;if(!r.activa&&r.e.estado!==2){pong.entrar(m);empezar(r)}else pong.entrar(m)}
  // En la calle de petanca: con Biel si anda por allí; si no, a ver quién se acerca más.
  function jugarPetanca(u){const pista=[23.18,26.58,29.98].findIndex(q=>Math.abs(q-u)<.2),b=K.gente[15];petanca.entrar({pista:max(0,pista),rival:null})}
- return {M,V,K,tick,ratos,fauna,petanca,conga,megafono,jugarPetanca,hallazgos,
+ return {M,V,K,tick,ratos,tiempo,fauna,petanca,conga,megafono,jugarPetanca,hallazgos,
   // La foto recién hecha: dice si se la ha quedado el cuaderno.
   foto:(cuadro,marco)=>hallazgos.camara.dispara(cuadro,marco),get tope(){return tope},cargar,pong,jugarPong,recoloca(){flecha=null},por,lista,fiesta,cromos,bocas,globos,nota,dueno,paginas,empezar,cumplir,dejar,pedir,sigue,
   get dialogo(){return dialogo},get seguido(){return seguido},get cola(){return cola.length},

@@ -3695,7 +3695,7 @@ function tick(delta,skip=false){
  if(started){
   audio.update(t,dt,{...motion,x:p.x,y:p.y,z:p.z,yaw:mode?camYaw:yaw,tarde:day,
    tipo:active?.type,juego:active?.ride?.tipo,accionId:active?.ride?.id,sale:active?.sale,
-   progreso:active?active.t/active.duration:0,cano:caudal.estado,grifo:grifo.estado,ducha:ducha.estado})
+   progreso:active?active.t/active.duration:0,cano:caudal.estado,grifo:grifo.estado,ducha:ducha.estado,lluvia:vivo.tiempo.llueve,cubierto:vivo.tiempo.llueve>0&&vivo.tiempo.cubierto()})
   if(active?.ride)ayudaParque(active,prefs,mobile())
   if(!mode&&!equipoN5.activa&&t>now){now=t+.109;proximity()}
   $('helpkeys').hidden=t-early>18||!!carrera||!!active||usadas.has(montada?'bici':'pie')

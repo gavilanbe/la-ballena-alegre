@@ -10,7 +10,9 @@ import gaviota from './ratos/gaviota.js'
 import flotador from './ratos/flotador.js'
 import cometa from './ratos/cometa.js'
 import cambio from './ratos/cambio.js'
-export const RATOS=[pelota,cambio,pompas,globos,gaviota,flotador,cometa,megafonia]
+import guitarra from './ratos/guitarra.js'
+import tormenta from './ratos/tormenta.js'
+export const RATOS=[pelota,cambio,pompas,globos,gaviota,flotador,cometa,guitarra,tormenta,megafonia]
 const {random,sin,cos,atan2,abs,max,exp}=Math
 
 // ocupado(): hay un plan entre manos que no admite distracciones. reserva(): vecinos que no se tocan.
@@ -54,7 +56,7 @@ export function crearRatos(K,M,{V,ocupado,reserva}){
   const k=ojo.k*ojo.k*(3-2*ojo.k);ojo.a.lookAt(ojo.p,ojo.m,C.up);ojo.q.setFromRotationMatrix(ojo.a);C.position.lerp(ojo.p,k);C.quaternion.slerp(ojo.q,k)}
  return {tick,encuadra,por,lista:RATOS,acaba,limpiar(){acaba();for(const q of [...llevan])deja(q);espera=22;busca=null},
   // Para el cuaderno: ir a donde suele pasar y que pase al llegar.
-  pide(id){busca=id},
+  pide(id){busca=id},get pedido(){return busca},
   // Para las pruebas: que empiece ya, si aquí cabe.
   prueba(id,datos){acaba();const q=datos||por[id].busca(M,{gente});return q?empieza(por[id],q):null},
   get va(){return va},set espera(s){espera=s},get espera(){return espera}}

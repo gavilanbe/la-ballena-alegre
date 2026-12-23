@@ -13,6 +13,7 @@ const {hypot,atan2,sin,cos,min,max,abs,exp,PI,random,round}=Math
 export const suave=u=>(u=u<0?0:u>1?1:u)*u*(3-2*u),lim=(v,a,b)=>max(a,min(b,v)),mez=(a,b,f)=>a+(b-a)*f,vuelta=a=>atan2(sin(a),cos(a))
 export const hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt)),entre=(a,b)=>a+(b-a)*random()
 export const elige=l=>l[random()*l.length|0]
+const TAU_=2*PI
 // Un muelle con masa: sobrepasa y se asienta.
 export class Bote{constructor(x=0,w=14,z=.42){this.x=x;this.v=0;this.w=w;this.z=z;this.m=x}va(m,dt){this.m=m;const n=max(1,Math.ceil(dt*90)),h=dt/n;for(let i=0;i<n;i++){this.v+=((this.m-this.x)*this.w*this.w-2*this.z*this.w*this.v)*h;this.x+=this.v*h}return this.x}pon(x){this.x=this.m=x;this.v=0;return this}}
 export const mate=new T.MeshStandardMaterial({vertexColors:true,roughness:.84,side:T.DoubleSide}),lustre=new T.MeshStandardMaterial({vertexColors:true,roughness:.30,metalness:.02})
@@ -85,6 +86,8 @@ export function crearMundo(K){
    return k},
   // ¿Se ve desde los ojos de quien juega un punto que está a `alto` del suelo?
   seVe(x,z,alto=.9,r=.05){const y0=K.p.y+1.12,d=hypot(x-K.p.x,z-K.p.z),y1=floorAt(x,z)+alto;for(let s=.3;s<d-.18;s+=.17){const u=s/d;punto.set(K.p.x+(x-K.p.x)*u,0,K.p.z+(z-K.p.z)*u);if(resolve(punto,y0+(y1-y0)*u,r))return false}return true},
+  // ¿Hay sitio llano y sin nada en un corro de radio r?
+  claro(x,z,r=2,y=floorAt(x,z)){for(let q=0;q<=r+.01;q+=.55)for(let n=max(1,round(q*TAU_/.6)),i=0;i<n;i++){const a=i/n*TAU_;punto.set(x+sin(a)*q,0,z+cos(a)*q);if(abs(floorAt(punto.x,punto.z)-y)>.2||resolve(punto,y+.45,.24))return false}return true},
   // ── Tiempo ──
   luego(s,f){const e={s,f};M.cola.push(e);return e},cola:[],
   // Algo que dura: f(u de 0 a 1, dt, segundos) en cada fotograma y `al` cuando acaba. Se para con .fin=true.

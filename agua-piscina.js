@@ -8,6 +8,7 @@ const {PI,sin,cos,min,max,abs,hypot,sqrt,exp,random}=Math,TAU=PI*2
 // La física ya necesita las sombrillas de ambiente.js: es ella quien nos da el contorno.
 let vaso=()=>0
 export const conVasos=f=>{vaso=f}
+export const hayVaso=(x,z)=>vaso(x,z)>0
 const sat=u=>max(0,min(1,u)),suave=u=>(u=sat(u))*u*(3-2*u),mix=(a,b,f)=>a+(b-a)*f
 export const NIVEL=.18
 const GIRO=.062
@@ -148,7 +149,7 @@ export function crearVasos(scene,uniforms,{palette,output}){
    col=mix(col,vec3(.80,.95,.96),junta*.55);
    float luz=mix(.70+.26*max(0.,dot(vN,normalize(sun))),1.,suelo);
    luz*=1.-.16*(1.-exp(-honda*.6));
-   float red=caustica(vPos.xz+vec2(vPos.y*.6*(1.-suelo))+golpe.xy*.16,t)*(1.-dusk*.72);
+   float red=caustica(vPos.xz+vec2(vPos.y*.6*(1.-suelo))+golpe.xy*.16,t)*(1.-dusk*.72)*(1.-.92*nublo);
    col*=luz*(.80+.09*red);
    col+=vec3(.42,.46,.36)*smoothstep(.34,1.05,red)*mix(.45,1.,suelo)*exp(-honda*.12);
    // Su sombra en el fondo, movida por el agua.
@@ -164,11 +165,16 @@ export function crearVasos(scene,uniforms,{palette,output}){
     foco+=exp(-pow(length(vPos.xz-vec2(296.,421.6))-7.,2.)*.12)*.55+exp(-pow(length(vPos.xz-vec2(326.,428.))-6.,2.)*.05)*.45;
     col+=vec3(.36,.66,.60)*foco*dusk*(.5+.35*red);
    }
+   if(nublo>0.)col=mix(col,mix(col,vec3(dot(col,vec3(.3,.45,.25))),.30)*vec3(.54,.62,.66),nublo);
    vec3 fin=mix(srgb(clamp(col,0.,1.)),haze,smoothstep(68.,185.,len));
    gl_FragColor=vec4(nocturno(fin),1.);
    ${output}
   }`}),'Vasos de las piscinas')
  const lamina=malla(S,new T.ShaderMaterial({uniforms:todos,side:T.DoubleSide,transparent:true,depthWrite:false,vertexShader:vertice,fragmentShader:palette+comun+`
+  uniform float cortina;
+  float azar(vec2 p){return fract(sin(dot(p,vec2(41.7,289.3)))*43758.5453);}
+  // Los aros de la lluvia.
+  vec2 llueve(vec2 p,float k,float s,float t){vec2 g=floor(p*k),f=fract(p*k)-.5;float h=azar(g+s),q=t*(1.1+.5*h)+h*7.,a=fract(q),on=step(azar(g+s+floor(q)),.25+.6*cortina);vec2 d=f-.42*(vec2(azar(g+3.1+s),azar(g+7.7+s))-.5);float r=length(d);return on*d/max(r,.01)*sin(46.*(r-.42*a))*smoothstep(.09,0.,abs(r-.42*a))*(1.-a);}
   void main(){
    float t=clockS;vec2 p=vPos.xz;vec3 rayo=vPos-cameraPosition;float len=length(rayo);vec3 dir=rayo/len;
    vec3 golpe=ondas(p,t);
@@ -177,6 +183,7 @@ export function crearVasos(scene,uniforms,{palette,output}){
    float corro=length(p-vec2(309.,440.34));
    float hierve=corro<2.2?spa:0.;
    mansa+=hierve*(noise2(p*17.+vec2(3.,-4.)*t)*1.6+noise2(p*31.-5.*t));
+   if(cortina>.01&&lejos>.3)mansa+=(llueve(p,3.4,0.,t)+llueve(p+.17,2.3,5.,t)+llueve(p+.4,4.9,9.,t))*min(1.,cortina*1.5)*lejos;
    vec3 n=normalize(vec3(mansa.x*.30+golpe.x*.55,1.,mansa.y*.30+golpe.y*.55));
    if(cameraPosition.y<.18){
     // Desde dentro: ventana de luz arriba y espejo azul alrededor.
@@ -189,13 +196,13 @@ export function crearVasos(scene,uniforms,{palette,output}){
     float F=.025+.86*pow(1.-clamp(dot(-dir,n),0.,1.),4.2);
     F=min(F,.72);
     vec3 cielo=sky(normalize(r));
-    vec3 tinte=srgb(mix(vec3(.10,.62,.86),vec3(.10,.26,.48),dusk));
+    vec3 tinte=srgb(mix(vec3(.10,.62,.86),vec3(.10,.26,.48),dusk))*(1.-.38*nublo);
     float alfa=F+.13*(1.-F);
     vec3 c=mix(tinte,cielo,F/alfa);
     // El sol se parte en chispas en la cara de cada onda.
     vec3 h=normalize(normalize(sun)-dir);
     float chispa=smoothstep(.9905,.9975,dot(normalize(vec3(n.x*1.7,n.y,n.z*1.7)),h));
-    chispa*=.35+.65*smoothstep(-.1,.3,noise2(p*21.+3.*t).x);
+    chispa*=(.35+.65*smoothstep(-.1,.3,noise2(p*21.+3.*t).x))*(1.-nublo);
     c=mix(c,mix(vec3(1.),vec3(1.,.78,.5),dusk),chispa);alfa=max(alfa,chispa*.95);
     float cresta=smoothstep(.17,.36,mansa.x+.5*mansa.y)*.16*lejos;
     c=mix(c,vec3(.75,.95,1.),cresta);alfa=max(alfa,cresta+.1);

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {shoreline} from './model.js'
 import {crearVasos} from './agua-piscina.js'
 import {cieloDeNoche} from './noche.js'
+import {cieloDeTormenta} from './tormenta.js'
 
 const {PI,sin,cos}=Math, tau=2*PI
 const attr=(a,n=3)=>new T.Float32BufferAttribute(a,n)
@@ -18,7 +19,7 @@ const palette=`
  uniform vec3 haze;
  uniform vec3 sun;
  vec3 srgb(vec3 x){return mix(x/12.92,pow(max((x+.055)/1.055,vec3(0.)),vec3(2.4)),step(.04045,x));}
-${cieloDeNoche}
+${cieloDeNoche}${cieloDeTormenta}
  vec3 sky(vec3 d){
   float y=max(d.y,0.);
   float a=1.-clamp(dot(d,sun),0.,1.);
@@ -32,6 +33,8 @@ ${cieloDeNoche}
   c+=mix(vec3(.19,.142,.08),vec3(.415,.155,.052),dusk)*exp(-a*4.)*smoothstep(.0,.118,y);
   c+=vec3(.54,.42,.21)*exp(-a*84.)+vec3(.87,.75,.49)*exp(-a*1100.);
   c=mix(c,vec3(1.,1.,.94),1.-smoothstep(.00047,.00057,a));
+  if(nublo>0.)c=mix(c,mix(haze,encapotado(d,y),1.-exp(-y*7.5)),nublo);
+  if(arco>0.)c=conArco(c,d,y);
   return noche>0.?mix(c,cieloNoche(d,y,a),noche):c;
  }
 `
@@ -178,6 +181,7 @@ function cielo(scene,uniforms){
      vec3 lit=mix(vec3(1.,1.,.991),vec3(1.,.845,.626),dusk);
      vec3 c=mix(base,lit,smoothstep(.04,.81,l));
      c+=oro*mix(vec3(.096,.042,-.031),vec3(.186,.021,-.078),dusk);
+     if(nublo>0.)c=mix(c,mix(vec3(.150,.185,.235),vec3(.34,.38,.42),smoothstep(.04,.95,l))*mix(vec3(1.),vec3(1.22,.96,1.),dusk)+rayo*.25,nublo);
      c=mix(c,vec3(.050,.075,.205)*(.35+1.15*smoothstep(.04,.95,l))+oro*vec3(.05,.065,.12),noche);
      float contrast=(.49+.51*smoothstep(.008,.248,d.y))*vLight.z;
      gl_FragColor=vec4(mix(sky(d),c,contrast),1.);
@@ -340,9 +344,11 @@ function agua(scene,uniforms){
       flake=0.;
      }
      }
-    c+=flake*mix(vec3(.679,.74,.622),vec3(.881,.511,.327),dusk)*(.85+.5*flare);
+    c+=flake*(1.-.94*nublo)*mix(vec3(.679,.74,.622),vec3(.881,.511,.327),dusk)*(.85+.5*flare);
     vec3 color=srgb(c);
      if(noche>0.)color=mix(color,color*vec3(.10,.165,.38)+flake*(.05+.95*flare)*vec3(.36,.42,.56),noche);
+     // Con el cielo encapotado el mar se pone de plomo y solo la espuma sigue clara.
+     if(nublo>0.){float gris=dot(color,vec3(.30,.45,.25));color=mix(color,mix(color,vec3(gris),.62)*mix(vec3(.62,.76,.84),vec3(.80,.70,.80),dusk)*mix(.72,1.,smoothstep(.5,.95,gris))+rayo*.12,nublo);}
      color=mix(color,haze,fog);
     gl_FragColor=vec4(color,alpha);
     ${output}
@@ -396,8 +402,10 @@ function agua(scene,uniforms){
 export function crearAmbiente(scene){
  const uniforms={
   dusk:{value:0},noche:scene.userData.noche||{value:0},clockS:{value:0},haze:{value:new T.Color('#c4e6df')},
-  sun:{value:new T.Vector3(-45,70,-38).normalize()},noiseMap:{value:ondas()}
+  sun:{value:new T.Vector3(-45,70,-38).normalize()},noiseMap:{value:ondas()},...(scene.userData.tiempo||{nublo:{value:0},rayo:{value:0},arco:{value:0},nubeT:{value:0},eje:{value:new T.Vector3(0,-1,0)}})
  }
+ // Para quien quiera reflejar el cielo (los charcos).
+ scene.userData.cielo={uniforms,palette,output}
  const birds=gaviotas(scene,uniforms)
  const projectionView=new T.Matrix4(),frustum=new T.Frustum()
  const sky=cielo(scene,uniforms),mar=agua(scene,uniforms),sails=veleros(scene,uniforms),arena=playa(scene,uniforms)

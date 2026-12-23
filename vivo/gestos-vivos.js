@@ -56,6 +56,11 @@ Object.assign(GESTOS,{
   const s=q.s,w=c.peso,r=abs(sin(t*13))*tramo(t,1.0,1.2,D-.5,D-.2)
   c.cabeza(s,w,[.012,-.150,.292],[-.05,.96,-.05],[-.92,.05,-.3],[.9,-.8,.2],{agarre:1,indice:1,arco:.05})
   c.sube+=.018*w+.012*r;c.baja+=.030*w;c.tx+=.09*w;c.hx+=.05*w;c.aprieta+=.7*w*(1-r);c.risa+=.7*r;c.ceja+=.6*w}},
+ // La cara al cielo, las manos abiertas y la lengua fuera, a ver si cae alguna gota.
+ lluvia:{dura:[3.4,4.2],manos:2,entra:.26,sale:.34,hace(c,t,D,q){
+  const w=tramo(t,.05,.60,D-.60,D-.08),n=sin(t*2.1),l=tramo(t,1.0,1.25,D-1.1,D-.8)
+  for(const s of [-1,1])c.libre(s,w,[.78,-.60+.05*n,.20],[.70,.20+.06*sin(t*2.7+s),.62],[.05,1,-.10],[.9,-.7,-.2],{agarre:.04,abre:.7})
+  c.hx-=.44*w;c.tx-=.07*w;c.hz+=.07*n*w;c.ty+=.10*sin(t*1.3)*w;c.cierra+=1.05*tramo(t,.45,.7,D-.8,D-.45);c.contenta+=1*w;c.saca+=.95*l;c.risa+=.22*w*(1-l);c.talones+=.30*w;c.ceja+=.5*w;c.lado+=.012*n*w}},
  // Una reverencia de artista.
  reverencia:{dura:[2.0,2.2],manos:2,entra:.12,sale:.22,hace(c,t,D,q){
   const s=q.s,b=tramo(t,.30,.72,1.12,1.62),ab=tramo(t,.04,.34,1.2,1.7)

@@ -22,7 +22,7 @@ float sombraSol(vec2 size,float bias,float radius,vec4 coord){
 `
 const iluminacion=T.ShaderChunk.lights_fragment_begin.replace('getShadow( directionalShadowMap[ i ],','sombraSol(')
 export function filtroSolar(renderer,sol){
- const profundidad={value:null}
+ const profundidad={value:null},yo={ajustar,aplicar,mojar:null}
  function ajustar(n){
   sol.shadow.mapSize.set(n,n)
   if(!renderer.isWebGLRenderer)return
@@ -35,7 +35,8 @@ export function filtroSolar(renderer,sol){
  function aplicar(shader){
   shader.uniforms.mapaSol=profundidad
   shader.fragmentShader=bloque+shader.fragmentShader.replace('#include <lights_fragment_begin>',iluminacion)
+  yo.mojar?.(shader)
  }
- return {ajustar,aplicar}
+ return yo
 }
 

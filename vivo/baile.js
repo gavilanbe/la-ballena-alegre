@@ -45,6 +45,6 @@ export function crearCompas(M,{capas,tiempo,vuelta,vez}){
  const o={t0:0,prox:0,n:0,suena:0,vol:1,on:false}
  return {o,get b(){return (M.t-o.t0)/tiempo},
   empieza(retraso=.05){o.t0=o.prox=M.t+retraso;o.n=0;o.on=true},para(){o.on=false},
-  // `cuantas` capas suenan; se nota en la siguiente vuelta.
-  avanza(cuantas,vol=1){if(!o.on)return;while(o.prox<M.t+.12){const d=max(0,o.prox-M.t);for(let i=0;i<min(cuantas,capas.length);i++){const id=vez?.(i,o.n)||capas[i];if(vol>0)M.sonar(id,{delay:d,fuerza:vol*(cuantas>2&&i>1?1.5:cuantas>1&&i?1.15:1)})}o.prox+=vuelta;o.n++}}}
+  // `cuantas` capas suenan; se nota en la siguiente vuelta. `mas`: lo que haya que decirle al sonido (pan…).
+  avanza(cuantas,vol=1,mas){if(!o.on)return;while(o.prox<M.t+.12){const d=max(0,o.prox-M.t);for(let i=0;i<min(cuantas,capas.length);i++){const id=vez?.(i,o.n)||capas[i];if(vol>0)M.sonar(id,{delay:d,fuerza:vol*(cuantas>2&&i>1?1.5:cuantas>1&&i?1.15:1),...mas})}o.prox+=vuelta;o.n++}}}
 }

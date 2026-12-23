@@ -48,6 +48,17 @@ const B=CONGA.tiempo,enTiempos=(k,quien,frase,v,p=0,t0=0)=>{let b=t0;for(const q
 // Un «¡eh!» de grupo: cinco gargantas con la misma vocal.
 const eh=(k,t,v=1)=>{for(const [f,p,q] of [[185,-.3,1],[233,.25,.9],[294,-.1,.8],[349,.35,.6],[415,-.4,.45]]){const a=f*k.r(.985,1.015),t0=t+k.r(0,.016);for(let h=1;h<8;h++){const F=a*h,g=exp(-(((F-520)/210)**2))+.42*exp(-(((F-1850)/330)**2))+.10/h;if(g>.05)k.tono(t0,F*1.07,F*.93,.19,.26*g*q*v,p,.013,2.3,1,.006,7)}k.aire(t0,1700,1200,.09,.10*q*v,p,1.6,.008,4)}}
 
+// La rumba de la guitarra. Cada ficha es un compás de cuatro golpes: el rato decide cuál va detrás.
+export const RUMBA={ritmo:106,tiempo:60/106,vuelta:240/106}
+const Q=RUMBA.tiempo,ras=(k,t,a,v,{sube=0,d=.3,abre=.010}={})=>ACORDE[a].forEach((m,j,A)=>INSTRUMENTOS.guitarra(k,t+(sube?A.length-1-j:j)*abre,m,d,v*(sube&&j<2?.35:1)*.42,-.12))
+const tapa=(k,t,v)=>{k.aire(t,1700,640,.045,.60*v,-.1,1.1,.0009,6);k.tono(t,152,104,.055,.42*v,-.1,.0015,7);k.aire(t+.001,3500,2300,.018,.20*v,.1,1.4,.0008,6)}
+const punteo=(k,frase,v=.60,t0=0)=>{let b=t0;for(const q of frase.split(',')){const [n,d]=q.trim().split(/\s+/);if(n!=='-')INSTRUMENTOS.guitarra(k,.004+b*Q,midi(n),+d*Q*1.1,v,.16);b+=+d}}
+// Dos acordes por compás, con el rasgueo de la rumba: abajo, arriba, y la mano que tapa las cuerdas.
+const rumbea=(k,a,frase)=>{a.forEach((ac,i)=>{const T=.004+i*2*Q,x=ACORDE[ac][0];INSTRUMENTOS.bajo(k,T,x,.5,.34);INSTRUMENTOS.bajo(k,T+1.5*Q,x+7,.25,.18)
+ ras(k,T,ac,1);ras(k,T+.5*Q,ac,.42,{sube:1,d:.16});ras(k,T+.75*Q,ac,.40,{d:.08});tapa(k,T+Q,.9);ras(k,T+1.5*Q,ac,.74,{sube:1,d:.22});tapa(k,T+1.75*Q,.38)});punteo(k,frase)}
+// «¡Olé!» entre unos cuantos: la o se cierra y la e se abre.
+const ole=(k,t,v=1)=>{for(const [f,p,q] of [[175,-.3,1],[220,.25,.9],[277,-.1,.8],[330,.35,.62],[415,-.42,.5]]){const a=f*k.r(.985,1.015),t0=t+k.r(0,.022);for(const [u,d,f1,w1,f2,w2,ini,fin,g0] of [[0,.17,450,150,860,220,.92,1.0,.8],[.175,.50,500,170,1880,320,1.16,.98,1]])for(let h=1;h<9;h++){const F=a*h,g=exp(-(((F-f1)/w1)**2))+.40*exp(-(((F-f2)/w2)**2))+.09/h;if(g>.05)k.tono(t0+u,F*ini,F*fin,d,.24*g*q*v*g0,p,.022,1.7,1,.006,6.5)}}}
+
 // ── Las fichas ──
 const S=(dura,vol,hace)=>({dura,vol,hace})
 export const SONIDOS={
@@ -63,6 +74,24 @@ export const SONIDOS={
  congaAire2:S(CONGA.vuelta+.30,.20,k=>{enTiempos(k,'marimba','E5 .5, E5 .5, G5 .5, E5 .5, F5 .5, C5 .5, A5 1, G5 .5, F5 .5, D5 .5, F5 .5, E5 .5, G5 .5, C5 1',.62,.12);enTiempos(k,'acordeon','E5 .5, E5 .5, G5 .5, E5 .5, F5 .5, C5 .5, A5 .9, G5 .5, F5 .5, D5 .5, F5 .5, E5 .5, G5 .5, C5 .8',.40,-.10)}),
  congaCoro:S(CONGA.vuelta+.30,.20,k=>{for(let c=0;c<2;c++){const T=.004+c*4*B;for(const q of [0,1,2])INSTRUMENTOS.palmada(k,T+q*B,0,0,.42,q%2?.3:-.3);eh(k,T+3*B)}}),
  maraca:S(.10,.10,k=>{k.aire(.001,k.r(4300,4900),3500,.045,.8,0,1.4,.008,3);k.aire(.03,3700,3000,.03,.3,0,1.4,.006,4)}),
+ // La rumba al fresco (ver RUMBA): cuatro compases tocados, el corte en dos mitades y el remate
+ rumbaA:S(RUMBA.vuelta+.5,.23,k=>rumbea(k,['Am','G'],'E5 .75, D5 .25, C5 .5, B4 .5, D5 .75, C5 .25, B4 1')),
+ rumbaB:S(RUMBA.vuelta+.5,.23,k=>rumbea(k,['F','E'],'C5 .75, B4 .25, A4 .5, C5 .5, B4 .5, G#4 .5, E4 1')),
+ rumbaC:S(RUMBA.vuelta+.5,.23,k=>rumbea(k,['Am','G'],'A4 .5, C5 .5, E5 .5, A5 .5, G5 .5, D5 .5, B4 1')),
+ rumbaD:S(RUMBA.vuelta+.5,.23,k=>rumbea(k,['F','E'],'F5 .5, E5 .25, D5 .25, C5 .5, D5 .5, E5 .5, B4 .25, G#4 .25, E4 1')),
+ rumbaCajon:S(RUMBA.vuelta+.2,.16,k=>{for(const [q,m,v] of [[0,0,.8],[.75,1,.32],[1,1,.62],[1.75,0,.40],[2.5,0,.62],[3,1,.72],[3.5,1,.34],[3.75,1,.24]])INSTRUMENTOS.cajon(k,.004+q*Q,m,0,v)}),
+ rumbaPalmas:S(RUMBA.vuelta+.2,.10,k=>{for(const [q,v] of [[.5,.42],[1,.85],[1.5,.42],[2.5,.62],[3,.9],[3.5,.5]])for(const [d,p] of [[0,-.35],[.007,.3],[.013,.05]])INSTRUMENTOS.palmada(k,.004+q*Q+d*k.r(.6,1.4),0,0,.42*v*k.r(.8,1.1),p)}),
+ rumbaOye:S(RUMBA.vuelta+.3,.23,k=>{ras(k,.004,'Am',1.15,{d:.12});tapa(k,.004+.42*Q,.9);for(const q of [1,2,3])k.golpe(.004+q*Q,88,.30,.1,.7)}),
+ rumbaTuya:S(RUMBA.vuelta+.3,.23,k=>{for(const q of [0,1,2,3])k.golpe(.004+q*Q,88,q?.36:.46,.1,.75);tapa(k,.004+3.25*Q,.30);ras(k,.004+3.5*Q,'E',.62,{sube:1,d:.2})}),
+ rumbaFinA:S(RUMBA.vuelta+.4,.25,k=>{[['Am',.7],['Am',.8],['G',.9],['G',1]].forEach(([a,v],i)=>{const T=.004+i*Q;ras(k,T,a,v,{d:.24});INSTRUMENTOS.bajo(k,T,ACORDE[a][0],.4,.34*v);INSTRUMENTOS.cajon(k,T,0,0,.36*v);tapa(k,T+.5*Q,.5*v)})}),
+ rumbaFinB:S(RUMBA.vuelta+1.7,.27,k=>{[['F',.9],['F',.7],['F',1],['E',.8],['E',1.05]].forEach(([a,v],i)=>{const T=.004+i*.5*Q;ras(k,T,a,v,{d:.16,sube:i%2});INSTRUMENTOS.cajon(k,T,i%2,0,.42*v);if(!(i%2))INSTRUMENTOS.bajo(k,T,ACORDE[a][0],.3,.36)});const T=.004+3*Q;ras(k,T,'Am',1.5,{d:1.1,abre:.017});INSTRUMENTOS.bajo(k,T,45,1.2,.6);INSTRUMENTOS.cajon(k,T,0,0,.8);INSTRUMENTOS.palmada(k,T,0,0,.6,.2);ole(k,T+.05,.9)}),
+ // La tormenta
+ trueno:S(4.8,.40,k=>{k.aire(.0,900,190,.30,.8,.1,1.0,.002,3.2);for(const [t,v] of [[.05,.9],[.17,.6],[.33,.8],[.55,.45]]){k.aire(t,k.r(240,420),90,k.r(.20,.34),v,k.r(-.4,.4),1.3,.004,3.4);k.tono(t,k.r(66,88),36,.55,.75*v,0,.006,2.6,2)}k.aire(.10,120,44,4.4,1.1,-.2,1.9,.10,2.7,3.1);k.aire(.35,82,40,4.2,1.0,.25,2.1,.30,2.4,2.3);k.tono(.12,52,30,3.4,.60,0,.05,3.0,2,.10,5)}),
+ truenoLejos:S(5.0,.24,k=>{k.aire(.05,92,40,4.6,1.0,-.35,2.2,.55,2.1,2.6);k.aire(.7,70,38,4.0,.9,.35,2.4,.45,2.3,1.9);k.tono(.2,46,29,3.6,.55,0,.3,2.6,2,.12,4.2)}),
+ goterones:S(.9,.12,k=>{for(let i=0;i<9;i++){const t=.03+.09*i+k.r(-.03,.03),f=k.r(620,1500),p=k.r(-.6,.6);k.tono(t,f*1.5,f*.7,.030,.7*k.r(.5,1),p,.0008,6);k.aire(t,k.r(2200,3800),1300,.028,.5,p,1.2,.0008,6)}}),
+ cajaGuitarra:S(.26,.30,k=>{k.tono(.001,232,178,.13,.85,0,.0014,6,3);k.tono(.001,418,392,.08,.42,.1,.0012,7);k.tono(.001,96,84,.16,.40,0,.002,6);k.aire(.0,1300,520,.05,.55,0,1.1,.0008,6)}),
+ palmasCorro:S(.24,.16,k=>{for(const [t,p,v] of [[0,-.4,.7],[.008,.35,.62],[.017,-.1,.5],[.026,.5,.36]])INSTRUMENTOS.palmada(k,.001+t,0,0,v,p)}),
+ olele:S(.85,.20,k=>ole(k,.004,1)),
  // La megafonía: alguien habla muy lejos del micro.
  megavoz:S(1.05,.17,k=>{let t=.01;for(let i=0;i<5;i++){const d=k.r(.11,.20),f=k.r(205,250)*(i===4?.86:1),q=k.r(.75,1.25);for(let h=1;h<9;h++){const F=f*h,g=exp(-(((F-640*q)/230)**2))+.6*exp(-(((F-1250*q)/260)**2));if(g>.06)k.tono(t,F*.95,F*1.03,d,.34*g,0,.02,1.2,1,.012,9)}k.aire(t,1500,1100,d,.09,0,2.2,.01,2);t+=d+k.r(.015,.05)}}),
  micro:S(.30,.16,k=>{k.pestillo(0,.5);k.golpe(.012,190,.7,0,.7);k.aire(.01,900,420,.09,.5,0,1.1,.003,4)}),

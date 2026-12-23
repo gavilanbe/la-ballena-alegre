@@ -144,6 +144,15 @@ function chapoteo(tipo,r){
  }
  return d
 }
+// La lluvia: un siseo ancho con miles de golpecitos encima. En un techo suena más grave y a tambor; en las hojas, más suelta.
+function chaparron(tipo,r){
+ const techo=tipo==='lluviaTecho',hojas=tipo==='lluviaHojas',n=floor(F*(techo?4.6:5.3))+fundido
+ const d=ruido(n,r,techo?170:hojas?1500:760,techo?1350:hojas?6900:5200),fino=ruido(n,r,techo?900:2600,techo?3200:8800),onda=rachas(n,r,.35,1.4)
+ for(let i=0;i<n;i++)d[i]=(d[i]*(techo?.42:.64)+fino[i]*(techo?.08:.19))*(.80+.30*onda[i])
+ const gotas=techo?1500:hojas?1300:1700
+ for(let j=0;j<gotas;j++){const t=r()*(n/F-.06),hz=techo?r(210,760):hojas?r(1500,4200):r(1100,5200);vibracion(d,t,r(.006,techo?.030:.015),hz,hz*r(.7,.95),(techo?2.3:1.5)*r(.10,1)**2.2,.0009,5.5)}
+ return d
+}
 // Objetos de la terraza, con parciales inarmónicos y ataques breves.
 // El pequeño segundo impacto distingue una taza de un cristal.
 function menaje(tipo,r){
@@ -243,7 +252,8 @@ const tipos={
  papel,
  brisa:aire,pino:aire,sala:aire,rompiente:mar,espuma:mar,fuente:agua,vaso:agua,chorro:agua,
  gota:chapoteo,salpicadura:chapoteo,taza:menaje,vasoBar:menaje,teclas:menaje,billar:menaje,
- cigarra:insecto,grillo:insecto
+ cigarra:insecto,grillo:insecto,
+ lluvia:chaparron,lluviaTecho:chaparron,lluviaHojas:chaparron
 }
 export function muestra(ctx,nombre,ciclo){
  if(muestras.has(nombre))return muestras.get(nombre)
@@ -519,6 +529,13 @@ export function crearPaisaje(ctx,salida){
    plano('duchaPlato','chorro',(.010+.030*lluvia.plato)*cae,en,1.16,true)
    plano('duchaPelo','vaso',.030*lluvia.cuerpo*cae,en,1.24,true)
   }
+  // Un chaparrón (vivo/tiempo.js): fuera cae por todas partes; a cubierto se oye encima y, más lejos, la calle.
+  const cae=estado.lluvia||0,resguardo=estado.cubierto?1:0
+  if(cae>.004){const l=cae**.8*(.95+.05*sin(t0*.9))
+   plano('lluviaI','lluvia',.030*l*(1-.45*resguardo),-.72,.97);plano('lluviaD','lluvia',.029*l*(1-.45*resguardo),.74,1.06,false,.47)
+   if(arb>.05)plano('lluviaHojas','lluviaHojas',.017*l*arb*(1-.5*resguardo),.2,1)
+   if(resguardo||grupo)plano('lluviaTecho','lluviaTecho',.031*l,-.08,grupo?.94:1.05,true)
+  }
   if(nada){
    plano('nadoI','vaso',.0174,-.511,.681)
    plano('nadoD','vaso',.0168,.545,.791)
@@ -561,7 +578,7 @@ export function crearPaisaje(ctx,salida){
     detalle(nombre,u,v,h,tasa,nivel,radio,max(0,inicio-ahora),sala)
    }
   }
-  natura(tarde,arb,mar)
+  if(cae<.05)natura(tarde,arb,mar)
   for(const a of eventos)foco(a)
   for(const [id,a] of bucles)if(a.tick!==tick){
    apunta(a.g,0,.136)
