@@ -9,10 +9,10 @@ const {PI,sin,cos,hypot,min,max,exp,atan2}=Math
 const TAU=2*PI,suave=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 const coral=0xff6147,carmesi=0xcf3b3e,fresa=0xff8971,turquesa=0x0fbdb6,
   azul=0x14647b,miel=0xffc72b,vainilla=0xffefbf,blanco=0xfff9df,negro=0x292538
-const tela=new T.MeshStandardMaterial({vertexColors:true,roughness:.83,side:T.DoubleSide})
-const plastico=new T.MeshStandardMaterial({vertexColors:true,roughness:.27,metalness:.016})
+export const tela=new T.MeshStandardMaterial({vertexColors:true,roughness:.83,side:T.DoubleSide})
+export const plastico=new T.MeshStandardMaterial({vertexColors:true,roughness:.27,metalness:.016})
 const col=new T.Color()
-function coser(padre,nombre,dibujo,material=tela){
+export function coser(padre,nombre,dibujo,material=tela){
  const mesh=new T.Mesh(geometriaAccesorio(nombre,dibujo),material)
  mesh.name=nombre;mesh.receiveShadow=true;padre.add(mesh)
  return mesh
@@ -21,7 +21,7 @@ function coser(padre,nombre,dibujo,material=tela){
 // La vela está arqueada por el viento. La pieza central y los bordes
 // comparten vértices para que las costuras se vean por delante y por detrás.
 const fondo=-.55,alto=.365,lado=.435
-function rombo({sumar,tubo,bola}){
+export function rombo({sumar,tubo,bola}){
  const centro=[0,0,-.078],puntas=[[0,alto,0],[lado,0,0],[0,fondo,.026],[-lado,0,0]]
  const color=[coral,carmesi,coral,fresa]
  function p(i,k){const v=puntas[i%4];return [v[0]*k,v[1]*k,centro[2]*(1-k)+v[2]*k]}
@@ -68,7 +68,7 @@ const lazo=(a,b)=>({bola,sumar})=>{
  }
  bola(azul,0,0,0,.015)
 }
-function patoCuerpo({sumar,bola,tubo}){
+export function patoCuerpo({sumar,bola,tubo}){
  // Cámara de aire con soldadura exterior, parche y válvula de inflado.
  const aro=(r,d,c,y,giro=0,arc=TAU)=>{
   const g=new T.TorusGeometry(r,d,12,max(3,Math.ceil(44*arc/TAU)),arc).rotateZ(giro).rotateX(PI/2).scale(1,.943,1.105)
@@ -88,8 +88,8 @@ function patoCuerpo({sumar,bola,tubo}){
  }
  bola(miel,0,.056,-.194,.075,.061,.079)
  bola(0xffdc4d,0,.098,-.237,.054,.054,.044)
- tubo(azul,.012,[.102,.058,-.152],[.104,.078,-.151])
- bola(blanco,.104,.079,-.151,.011,.004,.011)
+ tubo(azul,.013,[.142,0,-.180],[.164,0,-.206])
+ tubo(blanco,.0095,[.164,0,-.206],[.183,0,-.229])
  bola(miel,0,.074,.174,.104,.086,.091)
  // Pañuelo de marinero.
  bola(azul,0,.11,.182,.101,.031,.096)
@@ -98,7 +98,7 @@ function patoCuerpo({sumar,bola,tubo}){
  tubo(coral,.016,[-.066,.095,.113],[-.103,.061,.067])
  tubo(fresa,.014,[-.065,.095,.113],[-.07,.049,.048])
 }
-function patoCabeza({sumar,bola,tubo}){
+export function patoCabeza({sumar,bola,tubo}){
  const esfera=(c,x,y,z,w,h,d)=>sumar(new T.SphereGeometry(1,24,16).scale(w,h,d),c,x,y,z)
  esfera(0xffd134,0,.082,.006,.118,.112,.117)
  esfera(0xff9a19,0,.041,.116,.078,.026,.057)
@@ -115,7 +115,7 @@ function patoCabeza({sumar,bola,tubo}){
  bola(coral,0,.218,-.019,.024)
  bola(0xffaf14,0,.191,.061,.01,.01,.004)
 }
-function ojos({bola}){
+export function ojos({bola}){
  for(let s of [-1,1]){
   bola(negro,.063*s,0,.096,.014,.021,.014)
   bola(blanco,.062*s,.008,.108,.005)
@@ -187,13 +187,15 @@ function alturaLibre(){
 }
 function montarCometa(scene){
  const libre=alturaLibre()
- let holgura=1
+ let holgura=1,suelta=0
  const grupo=new T.Group();grupo.name='Cometa de Anahí';grupo.visible=false;scene.add(grupo)
  const vela=coser(grupo,'Vela de rombos',rombo),rollo=coser(grupo,'Carrete',carrete)
  const linea=hilo(grupo,18,.005,0xffefd1),cola=hilo(grupo,28,.012,[0xff6047,0xffdf71,0xfffaf3])
  const lazos=Array.from({length:5},(_,k)=>coser(grupo,'Lazo '+k,lazo(k%2?turquesa:coral,k%2?vainilla:miel)))
  const ancla=rollo.position,nudo=new T.Vector3(),viento=new T.Vector3(),objetivo=new T.Vector3()
  let hebilla=null,tirante=null,previo=null,rumbo=0,velocidad=0
+ // Si la acaba de soltar, sigue desde donde está en vez de aparecer a su espalda.
+ volar.desde=null
  function volar(t,dt,p,a,v,mostrar,raiz){
   const inicia=!grupo.visible||previo!==raiz||vela.position.distanceToSquared(p)>36
   grupo.visible=!!mostrar
@@ -222,7 +224,7 @@ function montarCometa(scene){
   holgura=inicia?libreAhora:holgura+(libreAhora-holgura)*(1-exp(-dt*(holgura>libreAhora?18:1.55+3*u)))
   const largo=.61+.39*holgura
   objetivo.set(vx*largo,max(1.412,min(tope,1.694+holgura*(.49+.58*u+.23*vientoMar)+.069*sin(t*2.7))),vz*largo)
-  if(inicia)viento.copy(objetivo);else viento.lerp(objetivo,1-exp(-9*dt))
+  if(inicia){suelta=volar.desde?1:0;if(suelta)viento.copy(volar.desde).sub(p);else viento.copy(objetivo);volar.desde=null}else viento.lerp(objetivo,1-exp(-(9-6.6*suelta)*dt));suelta*=exp(-1.1*dt)
   viento.y=min(viento.y,max(1.412,tope+.053))
   vela.position.copy(viento).add(p)
   vela.rotation.set(-.178-.12*u+.079*sin(t*3.09),rumbo-.242+.162*rafaga,
@@ -352,8 +354,10 @@ function montarPato(scene){
 }
 export function crearJuguetes(scene){
  const volar=montarCometa(scene),flotar=montarPato(scene)
- return function actualizar(t,dt,p,bearing,vel,cometa,pato,raiz){
+ function actualizar(t,dt,p,bearing,vel,cometa,pato,raiz){
   volar(t,dt,p,bearing,vel,cometa,raiz)
   flotar(t,dt,p,bearing,vel,pato)
  }
+ actualizar.cometaDesde=v=>{volar.desde=v.clone()}
+ return actualizar
 }

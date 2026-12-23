@@ -61,6 +61,8 @@ const rumbea=(k,a,frase)=>{a.forEach((ac,i)=>{const T=.004+i*2*Q,x=ACORDE[ac][0]
 // «¡Olé!» entre unos cuantos: la o se cierra y la e se abre.
 const ole=(k,t,v=1)=>{for(const [f,p,q] of [[175,-.3,1],[220,.25,.9],[277,-.1,.8],[330,.35,.62],[415,-.42,.5]]){const a=f*k.r(.985,1.015),t0=t+k.r(0,.022);for(const [u,d,f1,w1,f2,w2,ini,fin,g0] of [[0,.17,450,150,860,220,.92,1.0,.8],[.175,.50,500,170,1880,320,1.16,.98,1]])for(let h=1;h<9;h++){const F=a*h,g=exp(-(((F-f1)/w1)**2))+.40*exp(-(((F-f2)/w2)**2))+.09/h;if(g>.05)k.tono(t0+u,F*ini,F*fin,d,.24*g*q*v*g0,p,.022,1.7,1,.006,6.5)}}}
 
+// Alguien que habla sin que se entienda qué: sílabas con su vocal. Devuelve cuándo acaba.
+const habla=(k,t,n,{f=200,prisa=.12,sube=0,v=1,hueco=.03}={})=>{for(let i=0;i<n;i++){const d=prisa*k.r(.7,1.25),F0=f*(1+sube*i/n)*k.r(.92,1.08)*(i===n-1&&!sube?.86:1),q=k.r(.72,1.3);for(let h=1;h<9;h++){const F=F0*h,g=exp(-(((F-620*q)/220)**2))+.62*exp(-(((F-1420*q)/280)**2));if(g>.06)k.tono(t,F*.96,F*1.03,d,.34*g*v,0,.012,1.3,1,.012,9)}k.aire(t,1700,1200,d*.6,.10*v,0,2,.008,2);t+=d+hueco*k.r(.4,1.6)}return t}
 // ── Las fichas ──
 const S=(dura,vol,hace)=>({dura,vol,hace})
 export const SONIDOS={
@@ -179,6 +181,27 @@ export const SONIDOS={
  rana:S(.62,.13,k=>{for(const [t,g] of [[.004,.8],[.30,1]]){for(let i=0;i<9;i++){const q=t+i*.021,f=k.r(300,330)*(1+.02*i);k.tono(q,f,f*.86,.020,.55*g*sin(PI*(i+1)/10),0,.002,2,2);k.tono(q,f*2.7,f*2.4,.016,.22*g,0,.002,2.4)}}}),
  // La urraca: una carraca corta y áspera. Y el pico en la chapa.
  urraca:S(.66,.105,k=>{for(let i=0;i<6;i++){const t=.004+i*.092,f=k.r(1220,1400);k.tono(t,f,f*.78,.058,.36,0,.003,2.6,1,.075,46);k.tono(t,2.1*f,1.7*f,.045,.12,0,.003,3,1,.05,46);k.aire(t,k.r(2500,2900),1650,.060,.60,0,1.5,.003,3.2)}}),
+ // Los tesoros: el carrete, la caracola (tirón, salida, la pedorreta y el toque bueno) y el ferri que contesta.
+ trinquete:S(.09,.13,k=>{k.pestillo(0,.55);k.madera(.001,1480,.26);k.tono(.001,2650,2300,.018,.20,0,.0006,6)}),
+ tirona:S(.36,.17,k=>{k.aire(0,240,520,.17,.95,0,2.6,.02,2.4);k.tono(0,88,150,.15,.46,0,.012,2.4,1);k.granos(.05,.22,15,1500,.42)}),
+ descorcha:S(.42,.24,k=>{k.tono(.001,190,640,.075,.95,0,.002,4.0,1);k.aire(0,760,300,.10,.85,0,1.4,.001,5);k.golpe(.004,118,.6,0,.8);k.granos(.02,.30,20,1700,.42);k.gotas(.05,.28,7,1800,.2,.4)}),
+ pedorreta:S(.78,.17,k=>{let t=.004;while(t<.58){const u=t/.58,f=(236-92*u)*k.r(.88,1.12);k.tono(t,f*1.25,f*.8,.026,.74*(1-.5*u),k.r(-.08,.08),.002,3,1);k.tono(t,f*2.7,f*1.9,.017,.30*(1-.5*u),0,.002,4);k.aire(t,980,520,.020,.55*(1-.4*u),0,1.2,.001,4);t+=(.020+.015*u)*k.r(.85,1.15)}k.gotas(.08,.5,10,1700,.24,.4)}),
+ bocina:S(2.5,.25,k=>{const D=2.05;for(const [h,g] of [[1,.60],[2,.47],[3,.31],[4,.18],[5,.11],[6,.065],[7,.04]])k.tono(.004,h*160,h*196,D,g*.60,h%2?-.05:.05,.12,.85,4,.0055,5.1);k.aire(0,520,640,D*.96,.24,0,2.2,.09,1.1);k.aire(0,1700,1200,.16,.32,0,1.2,.01,3)}),
+ inspira:S(1.1,.09,k=>{k.aire(0,520,1650,.95,.9,0,1.5,.35,.9);k.aire(.05,1500,2900,.85,.22,0,2,.4,1)}),
+ hipido:S(.20,.14,k=>{k.tono(.001,520,980,.075,.8,0,.004,3,1);k.tono(.001,1040,1960,.05,.25,0,.004,4,1);k.aire(0,1500,2600,.05,.25,0,1.4,.004,4)}),
+ barco:S(3.5,.24,k=>{for(const [f,g] of [[73.4,.55],[110,.44],[146.8,.28],[220,.16],[293.6,.08]]){k.tono(.01,f*.985,f,2.8,g*.55,-.06,.18,.5,1,.002,3.1);k.tono(.01,f*1.006,f*1.006,2.8,g*.40,.10,.24,.5)}k.aire(0,240,200,2.8,.5,0,1.4,.22,1);k.aire(0,900,700,2.6,.09,0,1.2,.2,1)}),
+ // La radio del cajón: el mar de fondo, el silbido al pasar de una emisora a otra, el partido y el parte.
+ estatica:S(2.0,.055,k=>{k.aire(0,2050,1850,1.95,.85,0,.6,.22,1);k.granos(.05,1.8,62,3000,.34);k.aire(.5,900,1100,.7,.25,0,1.4,.2,1.6)}),
+ silboOnda:S(.17,.045,k=>{k.tono(0,930,970,.155,.55,0,.035,1.1,1,.022,13);k.tono(0,1860,1940,.14,.12,0,.035,1.2,1,.022,13)}),
+ radioFutbol:S(2.45,.17,k=>{k.aire(0,600,760,2.4,.42,0,.6,.25,1);k.granos(.1,2.1,40,1500,.10);habla(k,.03,15,{f:196,prisa:.108,sube:.42,v:.85,hueco:.016})}),
+ radioGol:S(2.9,.19,k=>{k.aire(0,620,1050,2.8,.95,0,.55,.10,1.1);k.aire(.1,1500,1900,2.4,.35,0,.8,.2,1.3);const f=262;for(let h=1;h<10;h++){const F=f*h,g=exp(-(((F-500)/170)**2))+.5*exp(-(((F-900)/210)**2))+.06/h;if(g>.04){k.tono(.02,F*.80,F*1.12,1.30,.30*g,0,.02,1,1,.012,6);k.tono(1.26,F*1.12,F*1.02,.66,.26*g,0,.03,1.6,1,.018,6.6)}}habla(k,1.98,4,{f:285,prisa:.15,v:.6})}),
+ radioParte:S(2.7,.15,k=>{const t=habla(k,.02,6,{f:112,prisa:.155,hueco:.03});habla(k,t+.34,5,{f:106,prisa:.17,hueco:.04})}),
+ sintoniza:S(.30,.12,k=>{k.pestillo(.001,.8);k.tono(.03,96,110,.2,.30,0,.02,2.4)}),
+ // La cámara que cuelga del pino: el coscorrón, la rama, el vaho y la manga en el cristal.
+ coco:S(.26,.20,k=>{k.madera(.001,470,.75);k.golpe(.001,230,.55,0,.7);k.tono(.004,980,640,.07,.22,0,.001,4,1)}),
+ astilla:S(.55,.13,k=>{k.madera(.001,760,.6);k.aire(.0,2600,1100,.05,.5,0,1.2,.0008,5);k.madera(.05,1120,.28);k.granos(.04,.42,16,2700,.30)}),
+ vaho:S(.75,.10,k=>{k.aire(0,760,430,.56,.95,0,.9,.09,1.3);k.aire(0,2500,1500,.50,.24,0,1,.11,1.6)}),
+ friega:S(.17,.08,k=>{k.tono(.001,1480,2050,.10,.42,0,.022,1.5,1,.018,38);k.tono(.001,2960,4100,.08,.12,0,.022,1.6,1,.018,38);k.aire(0,2600,3200,.11,.40,0,2.4,.02,2)}),
  // Las chapas: una lengüeta para su nota (Mi5), el brinco, en la cabeza y entre los dientes.
  kalimba:S(1.05,.20,k=>INSTRUMENTOS.kalimba(k,.003,76,1,1)),
  salta:S(.30,.13,k=>{k.pestillo(0,.7);k.tono(.004,900,2300,.10,.34,0,.002,3);k.metal(.012,4700,.13,.42);k.aire(.002,1900,3600,.09,.30,0,1.4,.002,3)}),
@@ -249,3 +272,5 @@ vuelta('sobremesa1','Am F C')
 vuelta('sobremesa2','G Am F','- 3, E5 1.5, D5 1.5, C5 3')
 vuelta('sobremesa3','C G Am','E5 2, G5 1, F5 1.5, E5 1.5, C5 3')
 vuelta('sobremesa4','Dm Em Am','- 1, D5 1, F5 1, E5 1.5, B4 1.5, C5 3')
+// La sardana que siempre pilla la radio.
+musica('sardana',{aire:'marcha',ritmo:112,timbre:'acordeon',acordes:'G D7 G',melodia:'D5 .5, G5 .5, B5 .75, A5 .25, G5 .5, B5 .5, D5 1, D5 .5, F#5 .5, A5 .75, G5 .25, F#5 .5, E5 .5, G5 1'})

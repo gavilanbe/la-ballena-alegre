@@ -211,7 +211,7 @@ export function crearExpresion(cabeza,rostro=null){
   curva=interp(curva,sonrisaBase*(1-circular)*(habla?.32:pose==='calma'?.57:1),22)
   sesgo=interp(sesgo,(1-circular)*(.0009+.0011*mirada+.002*saluda+.0026*amistad+.0038*orgullo+(guino?.004:0)+.0095*(estado.sesga||0)),16)
   const mastica=.0038*masticar*sin(reloj*18)
-  if(rostro){rostro.sonrisa(apertura,redonda,risa,curva,mastica,sesgo,conversacion,estado.aprieta||0,estado.saca||0);rostro.carne[0]=limitar(apertura*(1-.35*redonda)+.30*masticar*(.5+.5*sin(reloj*18)));rostro.carne[1]=limitar(sopla+.55*beber+.7*masticar+(estado.hincha||0))}
+  if(rostro){rostro.sonrisa(apertura,redonda,risa,curva,mastica,sesgo,conversacion,estado.aprieta||0,estado.saca||0);rostro.carne[0]=limitar(apertura*(1-.35*redonda)+.30*masticar*(.5+.5*sin(reloj*18)));rostro.carne[1]=limitar(sopla+.55*beber+.7*masticar+(estado.hincha||0))+Math.max(0,(estado.hincha||0)-1)}
   else dibujarBoca(apertura,redonda,risa,curva,mastica,sesgo)
   // Los ojos anticipan el giro de la cabeza. No se pierde el contacto visual
   // al escuchar a un vecino, beber o posar para la cámara.

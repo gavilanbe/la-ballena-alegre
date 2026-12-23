@@ -10,7 +10,7 @@ export function crearEscena(K,{clase='',salir}){
  const lee=e=>{raton.x=e.clientX/innerWidth*2-1;raton.y=1-e.clientY/innerHeight*2;raton.tactil=e.pointerType==='touch';raton.visto=true}
  const empieza=()=>{desde=K.t;if(quiere==='toca')pista(null)},acaba=()=>{if(quiere==='manten'&&desde&&K.t-desde>.45)pista(null);desde=0}
  const suelta=e=>{if(dedo===null)return;dedo=null;raton.abajo=false;acaba();al.suelta?.(raton,e)}
- // 'toca', 'manten' (se va al mantener de verdad) o 'acaricia' (la quita el juego). null: fuera.
+ // 'toca', 'manten' (se va al mantener de verdad) o 'acaricia' y 'desliza' (las quita el juego). null: fuera.
  function pista(q,{tecla='espacio'}={}){if(q===quiere)return;quiere=q;if(q){ensena.dataset.q=q;ensena.lastChild.textContent=tecla;ensena.hidden=false;ensena.classList.remove('adios');desde=0}else{ensena.classList.add('adios');const e=ensena;setTimeout(()=>{if(!quiere)e.hidden=true},260)}}
  el.firstChild.onclick=e=>{e.stopPropagation();salir()};el.firstChild.onpointerdown=e=>e.stopPropagation()
  el.oncontextmenu=e=>e.preventDefault()

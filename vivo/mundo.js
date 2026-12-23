@@ -41,7 +41,12 @@ export function crearMundo(K){
   sonar(id,o={}){
    if(DEBUG&&!haySonido(id))console.error('No existe el sonido '+id)
    if(o.x!=null){punto.set(o.x,o.y??K.p.y,o.z);const s=perspectiva(K.p,punto,K.guinada);o={...o,pan:s.pan,ambiente:s.ambiente*(o.fuerza??1)};delete o.x;delete o.z}
+   else if(o.fuerza!=null)o={...o,ambiente:(o.ambiente??1)*o.fuerza}
    K.audio.fx(id,o)},
+  // Lo mismo, con mando para lo que dura: pon(volumen, agudos en hercios, segundos) y corta().
+  suena(id,o={}){const m={vol:o.vol??1,agudos:o.agudos,pon(){},corta(){}};M.sonar(id,{...o,mando:m});return m},
+  // De qué lado y con cuánta fuerza llega lo que suena en un sitio.
+  oido:o=>{punto.set(o.x,o.y??K.p.y,o.z);const s=perspectiva(K.p,punto,K.guinada);return {pan:s.pan,vol:s.ambiente}},
   // ── Cosas del mundo ──
   prop(nombre,dibujar,material=mate,sombra=true){const m=new T.Mesh(geometriaAccesorio(nombre,dibujar),material);m.name=nombre;m.castShadow=m.receiveShadow=sombra;return m},
   // Una lámina de papel dibujada a ceras por delante y en blanco (o con otro dibujo) por detrás.

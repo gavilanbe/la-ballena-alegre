@@ -153,6 +153,8 @@ export function crearGentio(K,M){
  const yo={tick,limpiar,vivos,plazas,G,sube,baja,avanza,viste,censo,elige,get sitio(){return sitio},
   sombrea,
   // Un asiento que ya tiene a alguien.
+  // Los de fondo que andan cerca lo celebran, cada uno sin moverse de donde está. Si se da `dice`, lo suelta el más cercano.
+  jalea({x,z},r=9,{gesto=['viva','aplaude'],dur=1.6,dice}={}){const L=vivos.filter(o=>!o.fuera&&o.f.contesta!==false&&hypot(o.p.x-x,o.p.z-z)<r).sort((a,b)=>hypot(a.p.x-x,a.p.z-z)-hypot(b.p.x-x,b.p.z-z));L.forEach((o,i)=>M.luego(.06+.11*i,()=>{if(!o.fuera)G.gesto(o,M.elige(gesto),dur)}));if(dice&&L[0]){boca(L[0]);M.dice(L[0].boca,dice,{dur})}return L.length},
   ocupado:(x,z,r=.55)=>vivos.some(o=>hypot(o.p.x-x,o.p.z-z)<r),
   apaga(si){apagado=si;if(si)limpiar();lejanos?.ve(!si)}}
  const paso=yo.paso=crearPaso(K,M,yo);OFICIOS.pasea=paso.pasea

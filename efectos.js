@@ -1071,6 +1071,12 @@ export function crearEfectos(ctx,salida,enJuego=false,voces=salida){
     eco=ctx.createGain();eco.gain.value=op.reflejo
     salidaVoz.connect(retardo).connect(eco).connect(voces)
    }
+  }else if(op.mando){
+   // Con mando a distancia: quien lo ha puesto le sube, le baja o le tapa los agudos mientras suena.
+   filtro=ctx.createBiquadFilter();filtro.type='lowpass';filtro.Q.value=-.6;filtro.frequency.value=op.mando.agudos||17000
+   nivel.connect(filtro).connect(salida);const llena=nivel.gain.value;nivel.gain.value=llena*(op.mando.vol??1)
+   op.mando.pon=(k,agudos,s=.05)=>{if(!activos.has(v)||v.sale)return;nivel.gain.setTargetAtTime(llena*k,ctx.currentTime,s);if(agudos)filtro.frequency.setTargetAtTime(agudos,ctx.currentTime,s)}
+   op.mando.corta=()=>{if(activos.has(v))fundir(v,ctx.currentTime)}
   }else nivel.connect(salida)
   const v={id,src,nivel,a,voz,sale:false}
   activos.add(v)

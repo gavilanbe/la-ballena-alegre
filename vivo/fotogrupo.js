@@ -5,12 +5,12 @@ import {crearEscena} from './escena.js'
 import {estampa,dibujar} from './lapices.js'
 import {SITIOS} from './dibujos.js'
 import {busto} from './monigotes.js'
+import {retrata,fogonazo,sinFogonazo} from './revelado.js'
 const {sin,cos,min,max,abs,hypot,atan2,exp,PI,random}=Math,mez=(a,b,f)=>a+(b-a)*f,sua=u=>(u=u<0?0:u>1?1:u)*u*(3-2*u)
 const CLAVE='laBallena.grupo.1';let guardada
 export const fotoGrupo=()=>{if(guardada===undefined)try{guardada=localStorage.getItem(CLAVE)}catch{guardada=null}return typeof guardada==='string'&&guardada.startsWith('data:image/jpeg')?guardada:null}
 export function crearFotoGrupo(K,M){
  const esc=crearEscena(K,{clase:'jFoto',salir:()=>K.soltar()}),v1=new T.Vector3(),ray=new T.Raycaster(),pt=new T.Vector2(),plano=new T.Plane(new T.Vector3(0,1,0),0)
- const blanco=document.createElement('div');blanco.id='fogonazo';blanco.hidden=true;document.body.append(blanco)
  let s=null,tripode=null,papel=null
  const NUM=['¡Uno!','¡Dos!','¡Tres!','¡Cuatro!','¡Cinco!'],POSES=['viva','fuerza','puno','mofletes','aplaude','jarras','reverencia','grita']
  function trasto(){return tripode||=(()=>{const g=new T.Group();g.name='Trípode';g.add(M.prop('Patas del trípode',({tubo,sumar})=>{for(let i=0;i<3;i++){const a=i*2*PI/3+PI/6;tubo('#4b4f55',.014,[sin(a)*.03,1.02,cos(a)*.03],[sin(a)*.36,.012,cos(a)*.36],7);sumar(new T.SphereGeometry(.018,8,6),'#23262b',sin(a)*.36,.016,cos(a)*.36)}sumar(new T.CylinderGeometry(.020,.020,.22,10),'#6a7077',0,1.06,0);sumar(new T.CylinderGeometry(.05,.05,.022,14),'#33373d',0,1.17,0)}))
@@ -23,16 +23,6 @@ export function crearFotoGrupo(K,M){
  function rumbo(){const k=esc.teclas,ex=(k.ArrowRight||k.KeyD?1:0)-(k.ArrowLeft||k.KeyA?1:0),ey=(k.ArrowUp||k.KeyW||k.Space?1:0)-(k.ArrowDown||k.KeyS?1:0),r=esc.raton
   if(ex||ey){const c=K.camera.getWorldDirection(v1),g=atan2(c.x,c.z);return g+atan2(-ex,ey)}
   if(r.abajo&&s.t>.25){pt.set(r.x,r.y);ray.setFromCamera(pt,K.camera);plano.constant=-K.p.y;if(ray.ray.intersectPlane(plano,v1)&&M.dist(v1)>.2)return atan2(v1.x-K.p.x,v1.z-K.p.z);return atan2(s.hueco[0]-K.p.x,s.hueco[1]-K.p.z)}return null}
- // Retrata lo que ve el trípode: apaisado, con flash y con la fecha en naranja, como salían aquellas.
- const SEG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg'}
- function fecha(x,txt,X,Y,h){const w=h*.52,g=h*.13;x.save();x.transform(1,0,-.10,1,X,Y);x.strokeStyle='#ff9a3c';x.lineCap='round';x.lineWidth=g;x.shadowColor='#ff5a1e';x.shadowBlur=h*.35;let u=0;for(const c of txt){if(c===' '){u+=w*.75;continue}if(c==="'"){x.beginPath();x.moveTo(u+g,0);x.lineTo(u+g*.6,h*.2);x.stroke();u+=w*.5;continue}const m=h/2,k={a:[0,0,w,0],b:[w,0,w,m],c:[w,m,w,h],d:[0,h,w,h],e:[0,m,0,h],f:[0,0,0,m],g:[0,m,w,m]};for(const q of SEG[c]){const [a,b,e,f]=k[q],r=g*.55,l=Math.hypot(e-a,f-b),p=(e-a)/l*r,s=(f-b)/l*r;x.beginPath();x.moveTo(u+a+p,b+s);x.lineTo(u+e-p,f-s);x.stroke()}u+=w+g*1.9}x.restore();return u}
- function retrata(){const R=K.renderer,C=K.camera,a=C.clone(),t=R.getSize(new T.Vector2()),pr=R.getPixelRatio(),c=document.createElement('canvas'),x=c.getContext('2d'),[o,m,f]=s.foto;c.width=1200;c.height=800;tripode.visible=false
-  try{C.clearViewOffset();C.position.set(...o);C.up.set(0,1,0);C.lookAt(...m);C.fov=f;C.aspect=1.5;C.updateProjectionMatrix();C.updateMatrixWorld()
-   R.setDrawingBufferSize(1200,800,1);const pinta=()=>R.render(K.scene,C),q=K.scene.userData.flash;q?q(new T.Vector3(...o),new T.Vector3(...m),pinta):pinta();x.drawImage(R.domElement,0,0)}finally{C.copy(a);C.updateProjectionMatrix();R.setDrawingBufferSize(t.x,t.y,pr)}
-  // El flash quema un poco el centro y las esquinas se quedan cortas.
-  let g=x.createRadialGradient(600,430,120,600,430,560);g.addColorStop(0,'rgba(255,240,214,.16)');g.addColorStop(1,'rgba(255,240,214,0)');x.globalCompositeOperation='screen';x.fillStyle=g;x.fillRect(0,0,1200,800)
-  g=x.createRadialGradient(600,420,380,600,420,790);g.addColorStop(0,'rgba(20,16,46,0)');g.addColorStop(1,'rgba(20,16,46,.62)');x.globalCompositeOperation='source-over';x.fillStyle=g;x.fillRect(0,0,1200,800);fecha(x,"31 8 '05",964,726,34)
-  return c}
  // La copia: cae sobre la pantalla, se rotula y se va al cuaderno.
  function copia(c,bien,fin){
   papel?.remove();const el=papel=document.createElement('div');el.className='copiaGrupo'+(bien?'':' mal');el.innerHTML='<div></div><b></b><canvas></canvas>';el.firstChild.append(c);const [f,b,w]=el.children,q=estampa(dibujar(d=>SITIOS.ballena(d,32,36,.92),{w:64,h:64,semilla:9}),{escala:2,fondo:false});w.width=q.width;w.height=q.height;w.getContext('2d').drawImage(q,0,0);b.textContent=bien?'Verano de 2005':'';w.hidden=!bien;document.body.append(el)
@@ -41,7 +31,7 @@ export function crearFotoGrupo(K,M){
   if(bien){M.luego(1.0,()=>M.sonar('lapiz'));an(b,[{clipPath:'inset(-20% 100% -20% 0)'},{clipPath:'inset(-20% 0 -20% 0)'}],{duration:520,delay:1000,easing:'linear'});M.luego(1.55,()=>M.sonar('pegatina'));an(w,[{scale:2.6,opacity:0},{scale:.9,opacity:1,offset:.6},{scale:1}],{duration:260,delay:1550})}
   M.luego(bien?4.2:1.9,()=>{if(papel!==el)return;M.sonar('hojaVuela');const m=document.getElementById('more').getBoundingClientRect(),r=el.getBoundingClientRect(),X=m.left+m.width/2-r.left-r.width/2,Y=m.top+m.height/2-r.top-r.height/2,a=an(el,bien?[{translate:'-50% -50%',scale:1},{translate:`calc(-50% + ${X}px) calc(-50% + ${Y}px)`,rotate:'24deg',scale:.06}]:[{translate:'-50% -50%'},{translate:'-130vw 40vh',rotate:'-70deg'}],{duration:430,easing:'cubic-bezier(.5,-.2,.8,.5)',fill:'forwards'});const x=()=>{if(papel===el){el.remove();papel=null}};if(a)a.onfinish=x;else x();fin?.()})}
  function dispara(){
-  M.sinGlobo('hueco');const bien=s.llego,c=retrata();M.sonar('flash');M.sonar('pic');blanco.hidden=false;blanco.getAnimations().forEach(a=>a.cancel());blanco.animate([{opacity:1},{opacity:.95,offset:.12},{opacity:0}],{duration:K.prefs.quieto?260:620,easing:'ease-out'}).onfinish=()=>{blanco.hidden=true}
+  M.sinGlobo('hueco');tripode.visible=false;const bien=s.llego,[o,m,f]=s.foto,c=retrata(K,{ojo:o,mira:m,fov:f});M.sonar('flash');M.sonar('pic');fogonazo(K.prefs.quieto)
   s.fase='papel';s.t=0;s.bien=bien;if(bien){const q=document.createElement('canvas');q.width=960;q.height=640;q.getContext('2d').drawImage(c,0,0,960,640);guardada=q.toDataURL('image/jpeg',.84);try{localStorage.setItem(CLAVE,guardada)}catch{}}
   M.luego(.45,()=>{if(!s)return;copia(c,bien,()=>{if(!s)return;if(bien){const f=s.alAcabar;K.soltar();f?.()}else otra()})})}
  function otra(){s.intento++;s.fase='mira';s.t=0;s.llego=false;K.p.set(s.yo[0],M.suelo(s.yo[0],s.yo[1]),s.yo[1]);K.rumbo=s.g+PI;for(const o of s.gente)pon(o,true);M.dice(s.quien,'¡Otra, otra!',{dur:1.3})}
@@ -73,5 +63,5 @@ export function crearFotoGrupo(K,M){
  return {motor,get s(){return s},pulsa,
   // {x,z,g (hacia dónde miran), gente, hueco:[x,z], yo:[x,z], tripode:[x,z], ojo:{x,y,z}, foto:[ojo,mira,fov], lente(alto,fase), quien, alAcabar, alDejar}
   empieza(o){s={fase:'coloca',t:0,n:9,p:0,intento:0,dur:6.2,...o};const g=trasto();M.poner(g,o.tripode[0],o.tripode[1],0,o.g+PI);K.p.set(o.yo[0],M.suelo(...o.yo),o.yo[1]);K.rumbo=o.g+PI;coloca();K.motor(motor,'');esc.abrir({pulsa,tecla:t=>{if(t==='Space'||t==='Enter'||t==='KeyE'||s?.llego)pulsa()}});M.ojoNuevo=true},
-  limpiar(){papel?.remove();papel=null;blanco.hidden=true;if(tripode)M.quitar(tripode)}}
+  limpiar(){papel?.remove();papel=null;sinFogonazo();if(tripode)M.quitar(tripode)}}
 }

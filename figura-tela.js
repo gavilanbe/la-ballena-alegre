@@ -202,9 +202,9 @@ export const mejilla=`
  vec3 H=transformed-vec3(0.,ALTO,0.);
  {vec2 u=(vec2(abs(H.x),H.y)-vec2(.145,-.073))/vec2(.079,.042);
   float g=(1.-smoothstep(0.,1.,dot(u,u)))*smoothstep(.125,.176,H.z)*step(-.4,H.y)*sonrojo;transformed.y+=.0060*g;transformed.z+=.0040*g;}
- // carne: x baja la quijada al abrir la boca; y hincha los carrillos.
+ // carne: x baja la quijada al abrir la boca; y hincha los carrillos (de 1 en adelante, a reventar).
  if(carne.x+carne.y>.001&&H.y>-.34){vec3 q=(H-vec3(0.,-.204,.112))/vec3(.122,.074,.120);float w=exp(-dot(q,q))*carne.x;transformed.y-=.0175*w;transformed.z-=.0040*w;
-  q=(vec3(abs(H.x),H.yz)-vec3(.112,-.112,.142))/vec3(.064,.054,.080);w=exp(-dot(q,q))*carne.y;transformed+=vec3(sign(H.x)*.0150,.0010,.0110)*w;}
+  q=(vec3(abs(H.x),H.yz)-vec3(.112,-.112,.142))/(vec3(.064,.054,.080)*(1.+.20*max(0.,carne.y-1.)));w=exp(-dot(q,q))*carne.y;transformed+=vec3(sign(H.x)*.0150,.0010,.0110)*w;}
 `
 // Hacia dónde queda la cámara, en los ejes de la cara.
 export const mira='vVista=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz-transformed;'

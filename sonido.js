@@ -302,7 +302,8 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
   }
   if(id==='pic')efectos.fx('carrete',{delay:.268,pan:-.102})
   if(id==='bis')return
-  if(id.startsWith('musica-'))apartar((s.dura||3.6)+(s.delay||0))
+  if(s.aparta)apartar(s.aparta)
+  else if(id.startsWith('musica-'))apartar((s.dura||3.6)+(s.delay||0))
   efectos.fx(id,s)
  }
  const voz=i=>{if(ponerVoz(i))efectos?.olvidar()}

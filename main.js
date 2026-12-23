@@ -30,6 +30,7 @@ import {avanzarRecreo,iniciarRecreo,jugar,otraAccion,bajarse,indicador as ayudaP
 import {tocon} from './tocon.js'
 import {rutasJulio,rutaDe,nombreDe,mostrarJulios,sobreFinal,controlesFinal,escuchaSecreta} from './julios.js'
 import {partitura,recordarJuego,corte} from './partitura.js'
+import {primeraFoto} from './vivo/recuerdos/tesoros/camara.js'
 import {mesaCinta} from './montaje.js'
 import {cuaderno,familiar,matasellos} from './cuaderno.js'
 import {ilustrarAccion,ilustrarGesto,pictoAccion,girar,huecosHUD,rotularSitio,apuntarMeta,velocidad,golpeImpulso,contar,ayudaTeclas} from './hud.js'
@@ -1414,7 +1415,7 @@ function fichaSello(id){
 function fichaChapa(h){
  elegidaChapa=h
  const tuyo=bolsa.has(h.id),esTesoro=h.tipo==='tesoro',equipable=['flotador','cometa'].includes(h.simbolo),k=h.simbolo==='cometa'?'cometa':'pato'
- ponerFicha({arte:(esTesoro?figura(h.simbolo):'<img alt="" src="'+iconoHallazgo(h)+'">'),nombre:h.nombre,lugar:here(h.zona).title,texto:tuyo&&!esTesoro?'':h.pista,
+ ponerFicha({arte:(esTesoro?tuyo&&h.simbolo==='camara'&&primeraFoto()?'<img alt="" class="estreno" src="'+primeraFoto()+'">':figura(h.simbolo):'<img alt="" src="'+iconoHallazgo(h)+'">'),nombre:h.nombre,lugar:here(h.zona).title,texto:tuyo&&!esTesoro?'':h.pista,
   botones:!tuyo?botonesDestino():esTesoro?mando('equipar',equipable?(partida[k]?'cerrar':'ok'):h.simbolo==='radio'?'radio':h.simbolo==='camara'?'camara':'concha',equipable&&partida[k]?'Guardar':usos[h.simbolo]):''})
  $('ficha').classList.toggle('falta',!tuyo)
  if(!tuyo)seguirDestino(h)
@@ -1742,7 +1743,7 @@ function prepararVivo(){
   // La noche cerrada, solo mientras haga falta (un plan la pide y la devuelve).
   noche(si){nocturno.pide(si)},get oscuro(){return nocturno.valor},
   // Los recuerdos (vivo/recuerdos/): qué hay por el camping, qué lleva ya y si ahora se puede coger.
-  hallazgos,capa:capaJuego,tiene:id=>bolsa.has(id),chapas,recoger,get juega(){return started&&!mode&&!active&&!equipoN5.activa&&!free&&!carrera},
+  hallazgos,capa:capaJuego,tiene:id=>bolsa.has(id),chapas,recoger,cometaDesde:v=>juguetes.cometaDesde(v),get juega(){return started&&!mode&&!active&&!equipoN5.activa&&!free&&!carrera},
   get iman(){return !!partida.iman&&bolsa.size>=4&&chapas()>=4},get sinObjetos(){return !mode&&!!prefs.sinObjetos},get velocidad(){return hypot(vel.x,vel.z)},
   cargarPagina:(n,cual)=>album(n,cual)
  })

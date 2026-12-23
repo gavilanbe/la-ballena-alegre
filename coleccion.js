@@ -33,8 +33,8 @@ const piezas=[
  ['A la sombra','palmera','#087767',428.52,397.72,'Recorre el paso entre las dos hileras de casetas de playa.'],
  ['Vuelo salado','gaviota','#137F9B',456.28,469.87,'Al salir por el paso de playa al este de la Murtra, sigue las tablas.'],
  ['Cometa de rombos','cometa','#D95531',413.62,509.91,'Desde la pasarela de la Murtra, cruza la arena hacia el sureste.'],
- ['Caracola rosada','caracola','#DF684E',168.48,532.77,'Busca junto al mar, al este del espigón de piedra.'],
- ['Cámara de carrete','camara','#376D86',281.31,363.27,'Sigue desde las cocinas del restaurante hacia los pinos del norte.'],
+ ['Caracola rosada','caracola','#DF684E',169.9,541.15,'Busca donde rompen las olas, al este del espigón de piedra.'],
+ ['Cámara de carrete','camara','#376D86',290.38,347.28,'Sigue desde las cocinas del restaurante hacia los pinos del norte y mira hacia arriba.'],
  ['Radio de bolsillo','radio','#DA8B17',49.17,284.06,'En las parcelas de poniente, busca una calle al sur de la piña, cerca de las caravanas.'],
  ['Pato hinchable','flotador','#E9AD1C',336.54,438.46,'En la piscina de formas curvas, sigue el césped junto a la valla de la playa.']
 ]
@@ -281,6 +281,11 @@ let molde=null
 export const chapa3D=h=>(molde||=moldeChapa())(h)
 
 // Pequeños objetos de veraneo. El montaje se hornea en una malla por tesoro.
+// El mismo molde para todos los que hagan falta.
+const moldes=new Map()
+// Las cuatro emisoras, por dónde caen en el dial y de qué color van.
+export const DIAL=[[.12,'#3f9b52'],[.37,'#2f78b8'],[.60,'#9a8f86'],[.84,'#d8492f']]
+export const modelo3D=(h,op)=>{const n=h.simbolo+(op?JSON.stringify(op):'');if(!moldes.has(n))moldes.set(n,objeto3D({...h,...op}));return moldes.get(n).clone()}
 export function objeto3D(h){
  const piezas=[],oro='#f3b63e',negro='#202d3b',metal='#d3d9d4',rojo='#eb5631'
  function pieza(g,c,x=0,y=0,z=0,a=0,b=0,d=0){
@@ -342,8 +347,8 @@ export function objeto3D(h){
     const radius=.198*k*(1+.043*cos(u*164+b*.7)+.185*flare*flare)
     const r=.238*k+radius*cos(b)
     xyz.push(r*cos(a)+.045,r*sin(a)+.016,radius*sin(b)*1.02+.185*(1-u))
-    const color=new T.Color('#ffd4ad').lerp(new T.Color('#bc4c43'),.88*max(0,sin(u*92+sin(b*5)*.81))**2)
-    color.lerp(new T.Color('#fff6de'),flare*.91)
+    const color=new T.Color('#ffb79c').lerp(new T.Color('#c8413f'),.88*max(0,sin(u*92+sin(b*5)*.81))**2)
+    color.lerp(new T.Color('#fff0dc'),flare**1.6*.86)
     col.push(color.r,color.g,color.b)
     if(j&&l){
      const i=j*(m+1)+l
@@ -367,7 +372,7 @@ export function objeto3D(h){
     .045+r*cos(t)+(x-.045-r*cos(final))*(1-u)**1.68,
     .016+r*sin(t)+(y-.016-r*sin(final))*(1-u)**1.68,z*(1-u)**1.68
    ])
-   const color=new T.Color('#f78875').lerp(new T.Color('#431d23'),min(1,u*2.7))
+   const color=new T.Color('#ff8178').lerp(new T.Color('#4d1a26'),min(1,u*2.7))
    for(let l=1;l<nuevo.length;l++){
     interior.push(...previo[l-1],...previo[l],...nuevo[l],...previo[l-1],...nuevo[l],...nuevo[l-1])
     for(let i=0;i<6;i++)tonos.push(color.r,color.g,color.b)
@@ -399,27 +404,26 @@ export function objeto3D(h){
   bola(.015,-.067,.257,.012,.012,.007,azul)
   cubo(-.044,-.029,-.118,.441,.204,.014,negro)
   cubo(.001,.119,-.12,.093,.047,.03,negro)
-  hilo([[-.296,.124,0],[-.376,.093,.062],[-.421,-.106,.151],[-.381,-.305,.164],[-.332,-.218,.118],[-.329,.046,.058],[-.306,.104,0]],'#524735',.013,32)
+  if(!h.suelta)hilo([[-.296,.124,0],[-.376,.093,.062],[-.421,-.106,.151],[-.381,-.305,.164],[-.332,-.218,.118],[-.329,.046,.058],[-.306,.104,0]],'#524735',.013,32)
   break
  case 'radio':
+  // El dial va de lado a lado. Con `suelta`, la aguja, la antena, el cono y la ruleta se ponen aparte y se mueven.
   cubo(0,-.066,0,.638,.405,.216,'#1b666b',.049)
   cubo(0,-.066,.099,.612,.371,.038,'#f4dfb2',.025)
-  cubo(0,-.066,.118,.575,.332,.016,'#77c3b9',.018)
-  boton(-.104,-.066,.139,.149,.024,negro)
-  aro(-.104,-.066,.159,.143,.012,marfil)
-  for(let j=-7;j<=7;j++)cubo(-.104,-.066+j*.018,.162,2*sqrt(.019-j*j*.000324),.008,.012,metal,.003)
-  cubo(.16,.026,.13,.193,.087,.022,negro)
-  for(let j=0;j<15;j++)cubo(.081+j*.011,.04,.143,.004,j%3===0?.033:.017,.009,marfil,.001)
-  cubo(.202,.021,.15,.006,.064,.01,rojo)
-  for(let x of [.109,.219]){
-   boton(x,-.102,.141,.051,.035,negro);boton(x,-.102,.167,.043,.029,marfil)
-   cubo(x-.008,-.083,.183,.007,.027,.005,rojo,.001,0,0,.42)
-  }
-  cubo(.162,-.197,.141,.174,.02,.012,marfil)
+  cubo(0,.052,.117,.560,.112,.014,'#1d2b3a',.012)
+  if(!h.suelta){cubo(0,.052,.1255,.536,.092,.004,'#f7e7bb',0);cubo(.16,.052,.131,.010,.088,.010,rojo,.002)}
+  for(let j=0;j<=26;j++)cubo(-.234+j*.018,.078,.128,.0035,j%13===0?.030:j%2?.012:.019,.003,'#4a3a33',0)
+  for(const [p,c] of DIAL)cubo(-.234+.468*p,.026,.1285,.046,.013,.004,c,0)
+  cubo(-.112,-.149,.119,.330,.176,.012,'#77c3b9',.018)
+  boton(-.112,-.149,.126,.081,.010,negro);aro(-.112,-.149,.131,.084,.008,marfil)
+  if(!h.suelta)boton(-.112,-.149,.132,.070,.006,'#3b3440')
+  for(let j=-4;j<=4;j++)for(const s of [-1,1])cubo(-.112+s*.1235,-.149+j*.017,.127,.044,.006,.006,'#3f8f89',.002)
+  boton(.196,-.149,.131,.056,.024,negro);boton(.196,-.149,.150,.046,.026,marfil);cubo(.196,-.122,.164,.007,.026,.004,rojo,.001)
+  cubo(.196,-.226,.121,.098,.018,.010,'#a4723d',.004)
   hilo([[-.247,.111,0],[-.239,.241,0],[-.179,.256,0],[.179,.256,0],[.239,.241,0],[.247,.111,0]],negro,.014)
   cubo(0,.271,0,.309,.035,.034,'#a4723d',.014)
-  hilo([[.248,.101,-.06],[.415,.417,-.061]],metal,.009)
-  bola(.415,.417,-.061,.018,.018,.018,negro)
+  boton(.248,.135,-.060,.017,.030,metal,0)
+  if(!h.suelta){hilo([[.248,.101,-.06],[.415,.417,-.061]],metal,.009);bola(.415,.417,-.061,.018,.018,.018,negro);boton(.322,-.01,0,.062,.022,'#e9dcc0',0);}
   for(let j=0;j<4;j++)cubo(-.116+j*.075,.145,.024,.062,.032,.066,j===0?rojo:marfil)
   break
  case 'flotador':
