@@ -59,6 +59,8 @@ export function crearMundo(K){
   // De dónde colgar cosas: la mano (0 derecha, 1 izquierda) y el pecho de un vecino o de quien juega.
   mano:(q,s=0)=>q==='yo'?K.player.limbs[s].wrist:(typeof q==='number'?K.gente[q]:q).actor.manos[s],
   pecho(q){let o=M.mano(q);for(let i=0;i<3;i++)o=o.parent;return o},
+  // La cabeza de un vecino: gorros, gafas, prismáticos…
+  cabezaDe:q=>(typeof q==='number'?K.gente[q]:q).actor.cabeza,
   // Algo sujeto con las dos manos: se pone entre ellas en cada fotograma.
   entreManos(q,o,{alto=0,lejos=0,tumba=0,gira=0}={}){
    const P=M.pecho(q),a=M.mano(q,0),b=M.mano(q,1);if(o.parent!==P)P.add(o);P.updateWorldMatrix(true,true)

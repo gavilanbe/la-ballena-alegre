@@ -1720,14 +1720,14 @@ function prepararVivo(){
   soltar(){if(active?.type==='vivo'){resetActions();proximity()}},frenar(){vel.set(0,0,0);keys={};stick.x=stick.y=0},
   // Andar mandado por un plan: a tantos metros por segundo, para que muevan las piernas.
   anda(v,dt){motion.speed=v;motion.walked=v*dt},
-  lente:()=>fov(58),techoHUD:()=>vivo?.pong.abierto?vivo.pong.techo:mobile()?92:70,montarse(si){if(montada!==si)montar(si)},
+  marcoFoto:()=>marcoFoto(prefs.formato),lente:()=>fov(58),techoHUD:()=>vivo?.pong.abierto?vivo.pong.techo:mobile()?92:70,montarse(si){if(montada!==si)montar(si)},
   avisa:(texto,n)=>toast(texto,n),
   anuncio({plan,e,record,oro}){premio(record?'¡Tu mejor marca!':plan.titulo,(plan.escribe&&e.marca!=null?plan.escribe(e.marca):'¡Otra vez!')+(oro?' · Un sobre':''),'<canvas id="pegaAviso"></canvas>');vivo.paginas.pegatina($('pegaAviso'),plan)},
   cerrar:()=>close(),abrirPagina(n,cual){if(!panel&&started&&!active)album(n,cual)},abrirSobre(){close();vivo.fiesta.sobre()},
   anochecer(si){if(!!dusk!==si){light();if(historia)partida.luzManual=true}},
   // La noche cerrada, solo mientras haga falta (un plan la pide y la devuelve).
   noche(si){nocturno.pide(si)},get oscuro(){return nocturno.valor},
-  cargarPagina:n=>album(n)
+  cargarPagina:(n,cual)=>album(n,cual)
  })
 }
 function prepararVerano(){
@@ -3132,8 +3132,12 @@ function situar(dt){
 function snapshot(){
  const encargo=paseo.postal(partida,bolsa,p,save)
  ritmo.restaurar()
- ensenarCopia(postal(revelarCuadro(renderer,scene,camera,marcoFoto(prefs.formato)),prefs,mode===4?'La torre':mode===5?actualN.codigo:closest.title,partida,corte(partida).sonidos))
- audio.fx('pic');toast('¡Postal lista!',1.7,true)
+ const marco=marcoFoto(prefs.formato),cuadro=revelarCuadro(renderer,scene,camera,marco)
+ audio.fx('pic')
+ // Un bicho bien cogido va al cuaderno; lo demás, a la postal.
+ if(vivo.foto(cuadro,marco))return toast('')
+ ensenarCopia(postal(cuadro,prefs,mode===4?'La torre':mode===5?actualN.codigo:closest.title,partida,corte(partida).sonidos))
+ toast('¡Postal lista!',1.7,true)
 }
 // La copia recién hecha se asoma un momento y se va a la mochila
 let copiaRecien
@@ -3660,7 +3664,7 @@ function tick(delta,skip=false){
  if(baseMar)contactoMar.position.set(baseMar.x,baseMar.y+.017,baseMar.z)
  position(dt)
  mercado.colocar(t,dt,p,camera)
- if(active?.deporte)motorDe(active).encuadrar(active,dt,player)
+ if(active?.deporte){player.root.visible=true;motorDe(active).encuadrar(active,dt,player)}
  if(!mode&&active?.publico){
   if(!prefs.quieto&&!skip)anticiparFila(renderer,scene,camera,active)
   verFila(camera,active,prefs.quieto,fov)

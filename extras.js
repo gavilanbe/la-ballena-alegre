@@ -108,7 +108,8 @@ export function crearExtra(i=0,cocina=false){
     let voz=state.voz||null
     if(!voz&&action==='talk'&&!nada){parla(t+semilla,propia);voz=propia}
     const mano0=state.ocupada||state.agarre,bandeja=state.vasos!==undefined&&id===23
-    const actua=director.avanza(dt,c,{t,quieto:quieto&&!silla,anda:mueve>.5,sentado:silla,ocupadas:state.pala||bandeja?[1,1]:[mano0?.[0]>.3||cocina&&cocina!==true&&state.pasar>.04,mano0?.[1]>.3],accion:nada?'swim':action,reloj:tiempo,voz,ladoMira:lookYaw>=0?1:-1,libre:!silla&&detalle>.02&&!state.sereno,ocupado:!!state.pala||state.bus>.1})
+    const enc=state.encargo?.mano,coge=s=>!!enc&&(enc(s)?.k||0)>.3
+    const actua=director.avanza(dt,c,{t,quieto:quieto&&!silla,anda:mueve>.5,sentado:silla,ocupadas:state.pala||bandeja?[1,1]:[coge(-1)||mano0?.[0]>.3||cocina&&cocina!==true&&state.pasar>.04,coge(1)||mano0?.[1]>.3],accion:nada?'swim':action,reloj:tiempo,voz,ladoMira:lookYaw>=0?1:-1,libre:!silla&&detalle>.02&&!state.sereno,ocupado:!!state.pala||state.bus>.1})
     if(state.gesto)c.contenta+=state.gesto.contenta||0
     if(state.encargo)encargar(c,state.encargo)
     state.suceso=c.suceso||''
@@ -307,5 +308,5 @@ export function crearExtra(i=0,cocina=false){
     }
   }
   update(0,0);listo=false
-  return {root,update,asienta,tipo:p.tipo,porte:p,cuerpo,director,manos:limbs.map(l=>l.hand),altura:tall*(m.cadera+m.cabezaY-.01),get estado(){return {anda,fase,corre,peso:peso.x,quieto:!anda}}}
+  return {root,update,asienta,tipo:p.tipo,porte:p,cuerpo,director,manos:limbs.map(l=>l.hand),cabeza:head,altura:tall*(m.cadera+m.cabezaY-.01),get estado(){return {anda,fase,corre,peso:peso.x,quieto:!anda}}}
 }

@@ -8,5 +8,6 @@ import rayuela from './planes/rayuela.js'
 import escondite from './planes/escondite.js'
 import castillo from './planes/castillo.js'
 import hielo from './planes/hielo.js'
+import naturalista from './planes/naturalista.js'
 import pong from './planes/pong.js'
-export const PLANES=[latas,correo,farolillos,luciernagas,rayuela,escondite,castillo,hielo,pong]
+export const PLANES=[latas,correo,farolillos,luciernagas,rayuela,escondite,castillo,naturalista,hielo,pong]

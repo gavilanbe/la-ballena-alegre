@@ -3,7 +3,7 @@
 const ent=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b
 const claves=o=>o&&typeof o==='object'&&!Array.isArray(o)?Object.entries(o).filter(([k])=>/^[a-zA-Z0-9]{1,24}$/.test(k)).slice(0,80):[]
 const simple=v=>typeof v==='boolean'||typeof v==='string'&&v.length<=60||typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<1e7||Array.isArray(v)&&v.length<=160&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<1e7)
-export const vacio=()=>({v:1,planes:{},bichos:{},conchas:{},cromos:{},sobres:0,pong:{},visto:false})
+export const vacio=()=>({v:1,planes:{},hallado:{},cromos:{},sobres:0,pong:{},visto:false})
 export function leerVivo(o){
  if(!o||typeof o!=='object'||o.v!==1)return null
  const r=vacio()
@@ -15,7 +15,9 @@ export function leerVivo(o){
   const d=Object.fromEntries(claves(e.datos).filter(([,v])=>simple(v)));if(Object.keys(d).length)q.datos=d
   r.planes[k]=q
  }
- for(const g of ['bichos','conchas','cromos'])for(const [k,n] of claves(o[g]))if(ent(n,1,9999))r[g][k]=n
+ for(const [k,n] of claves(o.cromos))if(ent(n,1,9999))r.cromos[k]=n
+ // Lo hallado, por familias (familias.js): {conchas:{vieira:2}}
+ for(const [g,q] of claves(o.hallado)){const L=claves(q).filter(([,n])=>ent(n,1,9999));if(L.length)r.hallado[g]=Object.fromEntries(L)}
  r.sobres=ent(o.sobres,0,999)?o.sobres:0
  for(const [k,n] of claves(o.pong))if(ent(n,0,9999))r.pong[k]=n
  r.visto=o.visto===true

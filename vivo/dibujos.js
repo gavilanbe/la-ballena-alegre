@@ -26,7 +26,7 @@ export const BICHOS={
   d.linea('M-11 0Q0 9 11 0').linea('M-9 22L-12 28M9 22L12 28')}),
  murcielago:suelto(d=>{for(const s of [-1,1])d.forma(`M${s*4} -4Q${s*16} -24 ${s*34} -16Q${s*28} -8 ${s*30} 4Q${s*23} -2 ${s*19} 8Q${s*13} 1 ${s*8} 10Z`,'#6a5a86',{ang:s*.5}).linea(`M${s*7} -4Q${s*20} -14 ${s*34} -16M${s*7} -2Q${s*18} -6 ${s*30} 4M${s*7} 0L${s*19} 8`,{g:1.1});d.forma('M-7 -4L-9 -19L-2 -11L2 -11L9 -19L7 -4Q9 10 0 14Q-9 10 -7 -4Z','#54466e').punto(-3,-6,1.8,'#fff').punto(3,-6,1.8,'#fff').linea('M-2 0L-1 3L0 0L1 3L2 0',{c:'#fff',g:1.4})})
 }
-export const NOMBRES_BICHOS={lagartija:'Lagartija',ardilla:'Ardilla',abubilla:'Abubilla',cotorra:'Cotorra',gaviota:'Gaviota',cangrejo:'Cangrejo',erizo:'Erizo',mariposa:'Macaón',libelula:'Libélula',caracol:'Caracol',rana:'Ranita',murcielago:'Murciélago'}
+export const NOMBRES_BICHOS={lagartija:'Lagartija',ardilla:'Ardilla',abubilla:'Abubilla',cotorra:'Cotorra',gaviota:'Gaviota',cangrejo:'Cangrejo',erizo:'Erizo',mariposa:'Mariposa',libelula:'Libélula',caracol:'Caracol',rana:'Ranita',murcielago:'Murciélago'}
 
 export const CONCHAS={
  vieira:suelto(d=>{d.forma('M-7 20L-9 13Q-34 -4 -18 -21Q0 -34 18 -21Q34 -4 9 13L7 20Z','#f2a27e',{ang:1.5}).linea('M-2 15L-19 -20M-1 15L-8 -26M1 15L8 -26M2 15L19 -20M-4 14L-25 -8M4 14L25 -8',{g:1.3})}),

@@ -81,10 +81,17 @@
 @media(hover:hover){.hojitas button:hover{rotate:0deg;translate:0 -3px}}
 .hojitas .oroMini{position:absolute;right:-8px;top:-11px;width:40px;aspect-ratio:1}
 .hojitas .va{background:#fff6d6}
-.especies{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;padding:14px 12px 20px}
-.especies button{display:grid;justify-items:center;padding:3px 4px 8px;border:0;border-radius:9px;background:#0000;color:#34365a;font:400 20px/1 Mano,cursive}
+.especies{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:13px 11px;padding:14px 12px 20px}
+.especies button{display:grid;justify-items:center;gap:1px;padding:3px 4px 8px;border:0;border-radius:9px;background:#0000;color:#34365a;font:400 22px/1 Mano,cursive}
+.especies button:not(.hecha){color:#8a90a8}
 .especies button[aria-pressed=true]{background:#fff0b8}
 .especies canvas{width:92px;height:92px}
+.deFotos button{align-content:start}
+.deFotos button.hecha{padding:7px 7px 6px;border-radius:2px;background:#fdfcf6;box-shadow:0 0 0 1px #34365a1c,0 4px 9px #0a1a2b38;rotate:var(--g,0deg)}
+.deFotos img{display:block;width:100%;aspect-ratio:1;border-radius:1px}
+.deFotos button.hecha span{padding-top:3px}
+.deFotos button.hecha[aria-pressed=true]{background:#fdfcf6;box-shadow:0 0 0 3.5px var(--azul),0 7px 13px #0a1a2b40;rotate:0deg}
+#ficha .fotoFicha{object-fit:cover;width:auto;height:86%;max-width:86%;aspect-ratio:1/1.09;box-sizing:border-box;margin:auto;border:10px solid #fdfcf6;border-bottom-width:28px;border-radius:2px;box-shadow:0 7px 16px #0a1a2b45;rotate:-2deg}
 .albumCromos{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:9px;padding:12px 10px 18px}
 .albumCromos button{position:relative;display:block;padding:0;border:0;aspect-ratio:132/176;border-radius:6px;background:#e9e1cd;box-shadow:inset 0 0 0 2px #cfc4a8;color:#b3a686;font:900 23px/1 Rotulo,Arial,sans-serif}
 .albumCromos button canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 3px #0a1a2b45)}
@@ -103,3 +110,29 @@
 /* Lo que pone en una carta, con su letra */
 .dicho.carta p{max-width:300px;padding:12px 17px 13px;border-radius:3px;background:#fff6dd repeating-linear-gradient(0deg,#0000 0 21px,#7fa8cf52 21px 22px);font:400 24px/22px Mano,cursive;rotate:-1.2deg}
 .dicho.carta{max-width:min(320px,76vw)}
+
+/* Lo que se acaba de encontrar */
+#tarjeta{--a:min(24vw,196px);position:fixed;z-index:6;right:max(5vw,env(safe-area-inset-right));bottom:max(13vh,env(safe-area-inset-bottom));display:grid;justify-items:center;width:var(--a);padding:calc(var(--a)*.06) calc(var(--a)*.04) calc(var(--a)*.055);border-radius:2px;background:#fffaf0 repeating-linear-gradient(0deg,#9fc3de4d 0 1px,#0000 1px 13px);background-image:repeating-linear-gradient(0deg,#9fc3de4d 0 1px,#0000 1px 13px),repeating-linear-gradient(90deg,#9fc3de4d 0 1px,#0000 1px 13px);color:#34365a;box-shadow:0 9px 20px #0a1a2b52;rotate:-3deg;pointer-events:none}
+#tarjeta[hidden]{display:none}
+#tarjeta canvas{width:74%;aspect-ratio:1}
+#tarjeta b{font:400 calc(var(--a)*.155)/1 Mano,cursive;white-space:nowrap}
+#tarjeta em{position:absolute;right:-7%;top:-6%;padding:.16em .46em .20em;border-radius:.34em;background:#ffd84a;color:#22254a;font:900 calc(var(--a)*.105)/1 Rotulo,Arial,sans-serif;rotate:8deg;box-shadow:0 3px 7px #0a1a2b40}
+#tarjeta em.mas{background:#fffdf6}
+@media(orientation:portrait){#tarjeta{--a:min(43vw,190px);right:auto;left:calc(50% - var(--a)/2);bottom:max(9vh,env(safe-area-inset-bottom))}}
+#enfoca{position:fixed;left:0;top:0;z-index:3;pointer-events:none;--c:#fff;--g:3px}
+#enfoca[hidden],body:not(.shooting) #enfoca{display:none}
+#enfoca i{position:absolute;width:24%;height:24%;max-width:30px;max-height:30px;border:solid var(--c);border-width:var(--g) 0 0 var(--g);border-top-left-radius:6px;filter:drop-shadow(0 1px 2px #000a)}
+#enfoca i:nth-child(2){right:0;rotate:90deg}#enfoca i:nth-child(3){right:0;bottom:0;rotate:180deg}#enfoca i:nth-child(4){bottom:0;rotate:-90deg}
+#enfoca.bien{--c:#ffd21a;--g:4.5px}
+.polaroid{--a:min(64vw,330px,46vh);position:fixed;z-index:9;left:50%;top:47%;width:var(--a);padding:calc(var(--a)*.055) calc(var(--a)*.055) calc(var(--a)*.04);background:linear-gradient(170deg,#fffefa,#f6f3e8);border-radius:3px;color:#34365a;text-align:center;translate:-50% -50%;rotate:-3deg;box-shadow:0 24px 50px #04101c99,0 2px 4px #0005;cursor:pointer;touch-action:manipulation}
+.polaroid div{overflow:hidden;background:#cfc9b4;box-shadow:inset 0 0 0 1px #0002}
+.polaroid canvas{display:block;width:100%;aspect-ratio:1}
+.polaroid b{display:block;padding:.22em 0 .10em;font:400 calc(var(--a)*.142)/1 Mano,cursive}
+.polaroid em{position:absolute;right:-6%;top:-5%;padding:.16em .5em .2em;border-radius:.34em;background:#ffd84a;color:#22254a;font:900 calc(var(--a)*.082)/1 Rotulo,Arial,sans-serif;rotate:8deg;box-shadow:0 3px 7px #0a1a2b40}
+/* En el móvil las pestañas del cuaderno se quedan con toda la cabecera */
+@media(max-width:560px){
+ .cab:has([data-ver])>i{display:none}
+ .cab:has([data-ver])>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .cab:has([data-ver]) .pestanas{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+ .cab:has([data-ver]) .pestanas button{flex:1 0 auto}
+}

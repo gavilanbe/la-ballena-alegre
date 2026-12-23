@@ -106,7 +106,7 @@ export default {
  icono:d=>O.hielo(d,32,33,1.08),
  paso:(d,i)=>i?d.en(32,34,1,d=>{d.forma('M-15 -12L15 -12L10 26L-10 26Z','#ff7a94').ovalo(0,-13,16,9,'#ffb3c0').linea('M4 -16L11 -31',{g:3,c:'#2fae9f'})}):O.hielo(d,32,34,.95),
  dibujo:d=>{cielo(d,C.cielo,.42);sol(d,272,40);pino(d,70,206,1.5);suelo(d,'#f3e2bd',.62);d.cera('M10 206Q80 188 176 204Q170 226 90 230Q20 228 10 206Z','#7d8a78',{base:.3})
-  monigote(d,'yo',{x:132,y:214,h:114,cara:'esfuerzo',mi:[-22,-44],md:[22,-44]});d.forma('M104 146L160 146L160 174L104 174Z','#bfe8fa').linea('M104 146L112 138L168 138L160 146M168 138L168 166L160 174');d.linea('M112 182L110 190M134 180L133 190M152 182L154 191',{c:'#3aa0d8',g:2.2})
+  monigote(d,'yo',{x:132,y:214,h:114,cara:'cerrada',mi:[-22,-44],md:[22,-44]});d.forma('M104 146L160 146L160 174L104 174Z','#bfe8fa').linea('M104 146L112 138L168 138L160 146M168 138L168 166L160 174');d.linea('M112 182L110 190M134 180L133 190M152 182L154 191',{c:'#3aa0d8',g:2.2})
   monigote(d,AINA,{x:262,y:212,h:122,cara:'grito',mi:[-30,-60],md:[26,-62]});d.forma('M206 176L234 176L230 214L210 214Z','#fff6e6').forma('M196 142Q220 118 244 142Z','#ef5a48').linea('M220 142L220 176')},
  musica:{aire:'rumba',ritmo:116,acordes:'G C D G',timbre:'marimba',melodia:'D5 .5, G5 .5, B5 .5, A5 .5, G5 1, E5 .5, G5 .5, A5 .5, G5 .5, F#5 .5, A5 .5, G5 2'},
  siempre:true,preparar(M){j=montar(M)},

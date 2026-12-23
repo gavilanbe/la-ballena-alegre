@@ -38,7 +38,8 @@ export function crearCelebracion(K,M,{abrirSobre,cerrar}){
    xm.save();xm.translate(v.x,v.y);xm.rotate(v.a);xm.strokeStyle=v.c;xm.lineWidth=3.4;xm.lineCap='round';xm.beginPath();xm.arc(0,0,v.l*.6,0,2.2);xm.stroke();xm.restore();return true})
  }
  // De qué lado y de qué distancia se ve mejor la fiesta: de frente, con sitio para la hoja.
- function colocar(){const f=r.plan.frente,b=f!=null?(typeof f==='function'?f(M,r.e):f)+PI-.30:K.rumbo+PI+.42;giro=M.despejado(K.p.x,K.p.z,b,2.9);dist=2.75;M.desdeAqui()}
+ function colocar(){const f=r.plan.frente,b=f!=null?(typeof f==='function'?f(M,r.e):f)+PI-.30:K.rumbo+PI+.42;let c=b;for(const o of K.gente){const d=M.dist(o.p);if(d>2.6||o.wet)continue;const l=Math.atan2(o.p.x-K.p.x,o.p.z-K.p.z)+PI,q=M.vuelta(c-l);if(Math.abs(q)<1.15)c=l+(q<0?-1:1)*1.35}
+  giro=M.despejado(K.p.x,K.p.z,c,2.9);dist=2.75;M.desdeAqui()}
  const suena=(s,f)=>guion.push([s,f])
  function empezar(nuevo){
   r=nuevo;const {plan,e}=r;t=0;i=0;guion=[];u=-1;listo=false;virutas=[];saliendo=0;fase='fiesta';con=null

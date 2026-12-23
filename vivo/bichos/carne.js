@@ -24,7 +24,9 @@ export function crearCarne(nombre,{tubos=[],bolas=[],laminas=[],puas=[]},{roza=.
   for(let i=0;i<m;i++)for(let j=0;j<n;j++){const a=V+i*(n+1)+j,c=a+n+1;I.push(a,c,a+1,a+1,c,c+1)}V+=(m+1)*(n+1)}
  for(const l of laminas){const {nu,nv}=l;l.ini=V;l.q={x:0,y:0,z:0,s:l.s||1,k:1,alza:0,barre:0,curva:0,cabecea:0,codo:0};l.pl=[]
   for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const [a,b]=l.forma(i/nu,j/nv);l.pl.push(a,b);tono(l.pinta(i/nu,j/nv,a,b))}
-  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=V+j*(nu+1)+i,c=a+nu+1;if(l.s<0)I.push(a,a+1,c,a+1,c+1,c);else I.push(a,c,a+1,a+1,c,c+1)}V+=(nu+1)*(nv+1)}
+  // Hacia arriba queda siempre el haz, se dibuje la lámina en el sentido que se dibuje.
+  const P=(i,j)=>l.pl.slice((j*(nu+1)+i)*2,(j*(nu+1)+i)*2+2);let area=0;for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const o=P(i,j),p=P(i+1,j),q=P(i,j+1);area+=(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0])}
+  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=V+j*(nu+1)+i,c=a+nu+1;if(area*(l.s||1)<0)I.push(a,a+1,c,a+1,c+1,c);else I.push(a,c,a+1,a+1,c,c+1)}V+=(nu+1)*(nv+1)}
  for(const p of puas){p.ini=V;p.q={k:1,tumba:0};for(const [, , , ,c,c2] of p.lista){tono(c);tono(c);tono(c);tono(c2||c);I.push(V,V+1,V+3,V+1,V+2,V+3,V+2,V,V+3);V+=4}}
  const pos=new Float32Array(V*3),nor=new Float32Array(V*3),g=new T.BufferGeometry(),A=(n,a)=>{const b=new T.BufferAttribute(a,3).setUsage(T.DynamicDrawUsage);g.setAttribute(n,b);return b},ap=A('position',pos),an=A('normal',nor)
  g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.boundingSphere=new T.Sphere(new T.Vector3(0,.1,0),radio)

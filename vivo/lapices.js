@@ -114,7 +114,7 @@ export function contornear(x,d,{c=null,k=1,escala=1}={}){
   for(const s of o.lineas||[]){y.strokeStyle=c||s.c;y.globalAlpha=s.a
    // La presión del lápiz cambia: tramos con distinto grosor
    const p=s.p;for(let i=0;i<p.length-1;i+=3){y.lineWidth=s.g*k*(.84+.30*sin(i*.21+s.f)+(i<3||i>p.length-5?-.12:0));y.beginPath();y.moveTo(...p[i]);for(let j=i+1;j<=min(p.length-1,i+3);j++)y.lineTo(...p[j]);y.stroke()}}
-  if(o.punto){y.globalAlpha=1;y.fillStyle=o.c===TINTA&&c||o.c;y.beginPath();y.arc(...o.punto,0,2*PI);y.fill()}
+  if(o.punto){y.globalAlpha=1;y.fillStyle=c&&!/^#ff[ef]/i.test(o.c)?c:o.c;y.beginPath();y.arc(...o.punto,0,2*PI);y.fill()}
  }
  x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(l,0,0);x.restore();return l
 }

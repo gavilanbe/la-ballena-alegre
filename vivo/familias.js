@@ -1,0 +1,5 @@
+// Las colecciones del cuaderno, en el orden de las pestañas. Añadir una es escribir su ficha en
+// familias/ y ponerla en esta lista. Cómo se escribe una ficha: COMO-ANADIR.md.
+import bichos from './familias/bichos.js'
+import conchas from './familias/conchas.js'
+export const FAMILIAS=[bichos,conchas]
