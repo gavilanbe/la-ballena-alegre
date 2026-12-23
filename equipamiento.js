@@ -123,12 +123,11 @@ export function equiparPistas({area,frame,obj,slab,box,sign}){
    for(const t of u===calles[0]?[-1,1]:[1])post(u+t*(w/2+.069),v+k*d/2,.016,.337,.196,'#855934')
   }
   obj('aro',u,.124,aro,.831,.831,.133,rojo,0,PI/2)
-  // Contadores de madera al fondo. Trece cuentas por color y placa de pista.
+  // Contadores de madera al fondo, con su placa. Las cuentas se mueven: vivo/petanca/pista.js.
   for(const s of [-1,1]){
    post(u+s*.454,.52,0,1.148,.082,pino)
    const Y=.748+s*.088
    box(u,Y,.52,.9,.018,.021,metal)
-   for(let j=0;j<13;j++)obj('ball',u+s*(.393-j*.051),Y,.52,.049,.071,.071,s<0?rojo:'#23698a')
   }
   box(u,1.074,.52,1.051,.28,.128,verde)
   box(u,1.245,.52,1.124,.068,.181,pino)

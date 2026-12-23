@@ -18,7 +18,8 @@ export function crearPinaza(scene){
  const pinar=scene.userData.pinar
  pinar.campo.value=tex
  const puestos=new Array(LADO*LADO).fill(null)
- let ci=1e9,cj=1e9,sucio=false
+ // `encima(x,z)`: lo que alguien ha dejado además de lo que cae de los pinos.
+ let ci=1e9,cj=1e9,sucio=false,encima=null
  function trozo(i,j){
   const k=clave(i,j);let q=trozos.get(k)
   if(q)return q
@@ -26,7 +27,7 @@ export function crearPinaza(scene){
   let hay=0
   for(let v=0;v<N;v++)for(let u=0;u<N;u++){
    const x=(i*N+u+.5)*CELDA,z=(j*N+v+.5)*CELDA,n=v*N+u
-   q.h[n]=grosor(x,z);hay=max(hay,q.h[n])
+   q.h[n]=grosor(x,z)+(encima?encima(x,z):0);hay=max(hay,q.h[n])
    // La cota se lee cada dos celdas; el terreno no cambia más deprisa.
    q.y[n]=u%2?q.y[n-1]:v%2?q.y[n-N]:floorAt(x,z)
   }
@@ -166,7 +167,7 @@ export function crearPinaza(scene){
   malla.colocar(p,visible&&hay>.006,ligero)
   if(sucio){tex.needsUpdate=true;sucio=false}
  }
- return {actualizar,arar,pisar,alto,litros,recorrer,verter,asentar,rehacer,lee,pon,malla:malla.m,get trozos(){return trozos.size}}
+ return {actualizar,arar,pisar,alto,litros,recorrer,verter,asentar,rehacer,lee,pon,set encima(f){encima=f},malla:malla.m,get trozos(){return trozos.size}}
 }
 
 // ——— La alfombra con volumen ———

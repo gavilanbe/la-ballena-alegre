@@ -38,28 +38,33 @@ require('./banco-prueba.cjs')(async({p,ev,key,sim,assert})=>{
  }
  await sim(35);await foto('acceso')
  assert.equal(await ev(()=>test.get().closest),'Petanca')
- await entrar('petanca')
- await foto('petanca')
- await mover('#direccionPista',.39);await mover('#fuerzaPista',.63)
- assert(await p.inputValue('#direccionPista')<0)
- assert(await p.inputValue('#fuerzaPista')>50)
- for(let i=0;i<3;i++){
-  await tiro();await sim(42)
-  assert.equal(await fase(),'vuelo')
-  if(!i)await foto('bola')
-  await sim(97)
- }
- assert.equal(await fase(),'fin')
- await foto('medida')
- const records=()=>ev(()=>JSON.parse(localStorage.getItem('laBallena.verano.5')).deportes)
- assert(Number.isInteger((await records()).petanca))
- await tiro();await sim(2);assert.equal(await fase(),'listo')
- await tiro();await sim(31);await salir()
+ // La petanca: a solas, a ver quién se queda más cerca. La calle del medio está llena de pinaza.
+ const petanca=()=>ev(()=>{const P=test.vivo.petanca,s=P.s;return {modo:P.modo,que:P.que,bolas:s?.bolas.length,quedan:s?.quedan[0],quietas:s?.quietas,r:s?.bolas.length?s.punto().r:null}})
+ const hasta=async(modo,n=60)=>{for(let i=0;i<n;i++){if((await petanca()).modo===modo)return;await sim(6)}assert.fail('No llega a «'+modo+'»: '+JSON.stringify(await petanca()))}
+ await ir(calles[1],17.4)
+ assert(!(await ev(()=>{const e=test.proxima();return e?.type==='petanca'})),'Con pinaza no se juega en la calle del medio')
  for(const u of [calles[0],calles[2]]){
-  await ir(u,17.4);await entrar('petanca')
-  assert.equal(await p.textContent('#pistaNumero'),'Pista '+(1+calles.indexOf(u)))
-  await salir()
+  await ir(u+(u>calles[1]?.8:0),14.6);assert.equal(await ev(()=>test.proxima()?.type),'petanca')
+  await click('#act');await hasta('apunta');await foto('petanca-'+(1+calles.indexOf(u)))
+  if(u===calles[2]){await (movil?click('.jPetanca .volverAca'):key('Escape'));await sim(4);assert.equal((await petanca()).modo,'');break}
+  // Tres bolas: señalar un poco antes del boliche, mantener y soltar en su punto.
+  const sitio=()=>ev(()=>{const P=test.vivo.petanca,[x,z]=P.s.resuelve(P.s.boliche.p.x,P.s.boliche.p.z+.1);P.apuntaA(x,z);return true})
+  for(let i=0;i<3;i++){
+   await hasta('apunta');await sitio();await sim(12)
+   await p.keyboard.down('e');await sim(18);assert.equal((await petanca()).que,'carga');if(!i)await foto('carga')
+   await p.keyboard.up('e');await sim(6);assert.equal((await petanca()).modo,'suelta');await hasta('corre');if(!i)await foto('bola')
+   assert.equal((await petanca()).bolas,i+1)
+  }
+  await hasta('cuenta');await sim(60);await foto('medida')
+  const {r}=await petanca();assert(r<.6,'Con buena puntería queda cerca: '+r)
+  const cm=(await ev(()=>JSON.parse(localStorage.getItem('laBallena.verano.5')).deportes)).petanca
+  assert(Number.isInteger(cm)&&Math.abs(cm-r*100)<=1,'Se guarda la mejor marca: '+cm)
+  // Las bolas no se hunden ni se quedan flotando, y ninguna se mete dentro de otra.
+  const mal=await ev(()=>{const {bolas,boliche}=test.vivo.petanca.s,L=[...bolas,boliche],R=o=>o.boliche?.050:.070;return L.filter(o=>Math.abs(o.p.y-.107-R(o))>.02).length+L.flatMap((a,i)=>L.slice(i+1).filter(b=>a.p.distanceTo(b.p)<R(a)+R(b)-.012)).length})
+  assert.equal(mal,0,'Las bolas descansan en la arena sin pisarse')
+  await hasta('apunta');await key('Escape');await sim(4);assert.equal((await petanca()).modo,'')
  }
+ const records=()=>ev(()=>JSON.parse(localStorage.getItem('laBallena.verano.5')).deportes)
  const rutas=[[[19.46,20],[19.4,8],[19.67,0],[16,.73],[15.27,3],[8,10.43]],
   ...calles.map(u=>[[19.42,20],[u,18],[u,grava.aro],[u,1.44]])].map(r=>r.map(a=>campo(...a)))
  const pasos=await ev(datos=>{

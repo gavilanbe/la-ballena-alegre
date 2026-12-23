@@ -116,7 +116,7 @@ export default {
   r.da=M.sitio({x:CARRO.x-1.0,z:CARRO.z,r:2.0,prio:-3,texto:'Picar el hielo',icono:'hielo',permite:()=>r.activa&&e.n===1,usa:()=>{r.pon(1);const m=crearPica(M,r);M.paso(null);M.K.motor(m,'');m.abrir()}})},
  tick(dt,M,e,r){
   secar(dt);const {K}=M;if(e.n!==1||K.activo)return
-  if(K.enBici)K.montarse(false);M.paso(4.1);const m=e.datos.m??1,so=M.sombra(K.p.x,K.p.z),corre=K.motion.speed>3?1.25:1;e.so=undefined;r.so=M.hacia(r.so??so,so,4,dt)
+  M.absorto=true;if(K.enBici)K.montarse(false);M.paso(4.1);const m=e.datos.m??1,so=M.sombra(K.p.x,K.p.z),corre=K.motion.speed>3?1.25:1;e.so=undefined;r.so=M.hacia(r.so??so,so,4,dt)
   e.datos.m=max(0,m-dt*mez(.0165,.0036,r.so)*corre*(K.dia>.5?.5:1));j.b.visible=true;j.b.queda(e.datos.m);llevar(M,dt)
   const al=1-r.so;pon({aprieta:.35+.3*al,ceja:.25*al,tuerce:.35*al,pasma:m<.3?.4:0},6,dt)
   if((r.gota=(r.gota??.3)-dt*(1+3.2*al))<0){r.gota=.75;const g=K.rumbo,x=K.p.x+sin(g)*.36+(random()-.5)*.2,z=K.p.z+cos(g)*.36+(random()-.5)*.2;M.motas({x,y:K.p.y+.52,z},{n:1+(al>.5?1:0),color:'#dff4fd',vel:.05,sube:0,cae:7,roza:.2,dur:.42,tam:.011,crece:1,suave:.2,ancho:.12,alfa:.95});M.luego(.36,()=>gota(x,z,.035+.03*random()))}

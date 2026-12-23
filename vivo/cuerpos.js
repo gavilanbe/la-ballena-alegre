@@ -1,8 +1,10 @@
 // Bolas y botes con peso: chocan, se apilan, ruedan y se caen. No sabe nada del juego.
+// Una bola puede llevar `frena` (lo que la para el suelo al rodar, en m/s²) y `entre` (cuánto rebota con otra);
+// `cuesta(x,z,v)` escribe en v hacia dónde tira el terreno.
 import * as T from 'three'
 const {hypot,min,max,abs,sqrt,exp,cos,sin,PI,sign}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const a1=V(),a2=V(),a3=V(),a4=V(),a5=V(),n1=V(),rel=V(),ra=V(),rb=V(),imp=V(),pt=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),EJE=V(0,1,0)
-export function crearCuerpos({g=9.8,suelo=()=>0,cajas=[],choque=()=>{}}={}){
+export function crearCuerpos({g=9.8,suelo=()=>0,cajas=[],choque=()=>{},cuesta}={}){
  const lista=[],ANILLO=Array.from({length:12},(_,i)=>[cos(i*PI/6),sin(i*PI/6)])
  function base(o){return Object.assign({p:V(),q:new T.Quaternion(),v:V(),w:V(),im:1/o.m,duerme:false,calma:0,sonado:-1,rebota:.32,roza:.42,t:0},o)}
  const bola=o=>{const b=base({tipo:'bola',...o});b.ii=[2.5/(o.m*o.r*o.r),2.5/(o.m*o.r*o.r),2.5/(o.m*o.r*o.r)];lista.push(b);return b}
@@ -13,20 +15,23 @@ export function crearCuerpos({g=9.8,suelo=()=>0,cajas=[],choque=()=>{}}={}){
  function empuja(b,J,r,s){b.v.addScaledVector(J,s*b.im);a5.crossVectors(r,J).multiplyScalar(s);b.w.add(gira(b,a5,a4))}
  // Contacto de `a` con `b` (o con algo fijo si b es null). La normal va hacia `a`.
  function toca(a,b,n,q,hondo){
-  if(b&&b.duerme&&!a.duerme){if(a.v.lengthSq()+a.w.lengthSq()*.004>.012)despierta(b);}
+  if(b&&b.duerme&&!a.duerme){if(a.v.lengthSq()+a.w.lengthSq()*.004>.012)despierta(b)}
+  else if(b&&a.duerme&&!b.duerme){if(b.v.lengthSq()+b.w.lengthSq()*.004<=.012)return;despierta(a)}
   ra.subVectors(q,a.p);velEn(a,ra,rel);const fb=b&&!b.duerme;if(b){rb.subVectors(q,b.p);if(fb)rel.sub(velEn(b,rb,a1))}
   const vn=rel.dot(n),k=(o,r)=>{a2.crossVectors(r,n);gira(o,a2,a3);a2.crossVectors(a3,r);return o.im+a2.dot(n)},den=k(a,ra)+(fb?k(b,rb):0)
   if(vn<0){
-   const e=vn<-.45?min(a.rebota,b?b.rebota:1):0,j=-(1+e)*vn/den;imp.copy(n).multiplyScalar(j);empuja(a,imp,ra,1);if(fb)empuja(b,imp,rb,-1)
+   const e=vn<-.45?b?min(a.entre??a.rebota,b.entre??b.rebota):a.rebota:0,j=-(1+e)*vn/den;imp.copy(n).multiplyScalar(j);empuja(a,imp,ra,1);if(fb)empuja(b,imp,rb,-1)
    rel.addScaledVector(n,-vn);const vt=rel.length();if(vt>1e-4){imp.copy(rel).multiplyScalar(-min(a.roza*j,vt/(den*1.6))/vt);empuja(a,imp,ra,1);if(fb)empuja(b,imp,rb,-1)}
    if(vn<-.55)choque(a,b,-vn,q)}
   const c=max(0,hondo-.0012)*.42;if(c){const s=fb?.5:1;a.p.addScaledVector(n,c*s);if(fb)b.p.addScaledVector(n,-c*s)}
  }
  const enCaja=(c,p,s)=>{const x=p.x-c.x,z=p.z-c.z,C=cos(c.a),S=sin(c.a);return s.set(x*C-z*S,p.y-c.y,x*S+z*C)},deCaja=(c,v)=>{const {x,z}=v,C=cos(c.a),S=sin(c.a);v.x=x*C+z*S;v.z=z*C-x*S;return v}
- function conMundo(b){
+ const tira=V()
+ function conMundo(b,paso){
   const h=suelo(b.p.x,b.p.z)
   if(b.tipo==='bola'){
-   if(b.p.y-b.r<h)toca(b,null,n1.set(0,1,0),pt.set(b.p.x,h,b.p.z),h-b.p.y+b.r)
+   if(b.p.y-b.r<h){toca(b,null,n1.set(0,1,0),pt.set(b.p.x,h,b.p.z),h-b.p.y+b.r)
+    if(b.frena){const v=hypot(b.v.x,b.v.z);if(cuesta&&v>.12){cuesta(b.p.x,b.p.z,tira);b.v.x+=tira.x*paso;b.v.z+=tira.z*paso}const k=v>1e-5?max(0,1-b.frena*paso/v):0;b.v.x*=k;b.v.z*=k;b.w.multiplyScalar(k)}}
    for(const c of cajas){enCaja(c,b.p,a1);const x=max(-c.w,min(c.w,a1.x)),y=max(-c.h,min(c.h,a1.y)),z=max(-c.d,min(c.d,a1.z)),d=hypot(a1.x-x,a1.y-y,a1.z-z);if(d<b.r&&d>1e-5){n1.set((a1.x-x)/d,(a1.y-y)/d,(a1.z-z)/d);deCaja(c,n1);pt.copy(b.p).addScaledVector(n1,-b.r);toca(b,null,n1,pt,b.r-d)}}
    return}
   const bajo=b.p.y-hypot(b.r,b.h);for(const [c,s] of ANILLO)for(const e of [-1,1]){
@@ -57,7 +62,7 @@ export function crearCuerpos({g=9.8,suelo=()=>0,cajas=[],choque=()=>{}}={}){
    for(let k=0;k<n;k++){
     for(const b of lista){if(b.duerme)continue;b.t+=h;b.v.y-=g*h;b.p.addScaledVector(b.v,h);const w=b.w.length();if(w>45)b.w.multiplyScalar(45/w);if(w>1e-5){q1.setFromAxisAngle(a1.copy(b.w).divideScalar(w),min(w,45)*h);b.q.premultiply(q1).normalize()}b.v.multiplyScalar(exp(-.10*h));b.w.multiplyScalar(exp(-.7*h))}
     for(let i=0;i<lista.length;i++)for(let j=i+1;j<lista.length;j++)par(lista[i],lista[j])
-    for(const b of lista)if(!b.duerme)conMundo(b)
+    for(const b of lista)if(!b.duerme)conMundo(b,h)
    }
    for(const b of lista){if(b.duerme)continue;const e=b.v.lengthSq()+b.w.lengthSq()*.003;b.calma=e<.006?b.calma+dt:0;if(b.calma>.32){b.duerme=true;b.v.set(0,0,0);b.w.set(0,0,0)}}
   }}

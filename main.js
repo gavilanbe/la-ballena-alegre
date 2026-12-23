@@ -177,7 +177,7 @@ function gameItems(){
  spot(256.86,250.15,2.8,'Comparar las indicaciones','cotejo',{num:189})
  spot(placaD.x,placaD.z,3.8,'Mirar la tablilla D','cotejo',{num:106})
  spot(513.85,146.61,3.2,'Examinar el mojón','cotejo',{num:127})
- for(const u of calles)spot(...campo(u,grava.aro),5.95,'Jugar a la petanca','petanca',{pista:u,pin:'info',altura:.67,prio:-.36,permite:p=>Math.abs(desdeCampo(p.x,p.z)[0]-u)<=1.69,pasos:()=>[campo(u,grava.aro)]})
+ for(const u of calles)spot(...campo(u,grava.aro),5.95,'Jugar a la petanca','petanca',{pista:u,pin:'info',altura:.67,prio:-.36,permite:p=>Math.abs(desdeCampo(p.x,p.z)[0]-u)<=1.69&&vivo.petanca.libre(u),pasos:()=>[campo(u,grava.aro)]})
  for(const m of [-8,8]){
   spot(...campo(m,10.43),7,'Entrenar al tenis','tenis',{pista:m,pin:'info',altura:1.08,permite:p=>{const [u,v]=desdeCampo(p.x,p.z);return Math.abs(u)<16.85&&v>0&&v<15.94},pasos:()=>[campo(m,10.43)]})
   const lado=Math.sign(m)
@@ -1709,7 +1709,7 @@ let vivo
 const nocturno=crearNocturno()
 function prepararVivo(){
  vivo=crearVivo({
-  scene,camera,renderer,audio,events,player,motion,prefs,partida,nombres,save,atiende:null,
+  scene,camera,renderer,audio,events,player,motion,prefs,partida,nombres,save,atiende:null,get pinaza(){return pinaza},
   get gente(){return life.campers},get p(){return p},get t(){return t},get dia(){return day},
   get guinada(){return mode?camYaw:yaw},set guinada(v){yaw=v;recentrar=-10},get alzada(){return pitch},set alzada(v){pitch=v},get rumbo(){return bearing},set rumbo(v){bearing=v},
   get foco(){return foco},set foco(v){foco=v;guide=0;now=0},
@@ -2047,7 +2047,8 @@ function act(fijado){
 function ejecutar(e){
  if(e.usa){active=null;near=null;now=0;e.usa(vivo.M,e);return}
  if(e.type==='ping'){active=null;now=0;vivo.jugarPong(e.mesa);return}
- if(e.type==='tenis'||e.type==='petanca'){
+ if(e.type==='petanca'){active=null;now=0;vivo.jugarPetanca(e.pista);return}
+ if(e.type==='tenis'){
   keys={};drag=null;space=false;stick.x=stick.y=0;vel.set(0,0,0);orbitVel=jumpWindow=0
   active={...e,t:0,duration:Infinity,deporte:true}
   bearing=yaw=PI-pista[4];pitch=.23;cameraFloor.copy(p)
@@ -2595,6 +2596,8 @@ function proximity(){
  if(!chosen)chosen=posibles.find(o=>o.historia)
  if(montada&&avisarBici()&&!chosen&&!active)chosen={type:'sonarN5',label:'Grabar el timbre'}
  if(!chosen&&closestDistance<9)chosen={type:'info',label:'Ver historia'}
+ // Con las manos ocupadas en un plan sólo se ofrece lo suyo.
+ if(vivo?.M.absorto){posibles=posibles.filter(e=>e.type==='vivo');chosen=posibles[0]||null}
  near=chosen
  if(carrera){near=chosen=null;posibles=[]}
  let label=active?titulo(active):nombreAccion(chosen)

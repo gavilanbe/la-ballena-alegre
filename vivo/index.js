@@ -14,6 +14,7 @@ import {musica} from './sonidos.js'
 import {leerVivo,vacio} from './guardar.js'
 import {TRASTOS} from './dibujos.js'
 import {crearPong} from './pong/index.js'
+import {crearPetanca} from './petanca/index.js'
 import {crearFauna} from './bichos/fauna.js'
 import {crearHallazgos} from './hallazgos.js'
 const {hypot,exp,sin,min,max}=Math
@@ -33,6 +34,7 @@ export function crearVivo(K){
  const fiesta=crearCelebracion(K,M,{abrirSobre:(capa,fin)=>V.sobres>0?cromos.abrirSobre(capa,fin):null,cerrar:r=>{r.plan.despues?.(M,r.e,r);if(r.plan.de!=null)r.despide=true}})
  // El ping-pong tiene motor propio; la liga es el plan que lo lleva al cuaderno.
  const pong=M.pong=crearPong(K,M,{V,guardar,cromos,alGanar(n,todos){const r=por.pong;if(!r.activa)return;r.e.n=n;nota.poner();guardar();if(todos)M.luego(.5,()=>{K.soltar();r.fin({oro:(V.pong.toques||0)>=20,marca:V.pong.toques||0})})}})
+ const petanca=M.petanca=crearPetanca(K,M)
  const fauna=M.fauna=crearFauna(K,M),hallazgos=crearHallazgos(K,M,{V,guardar,suceso,celebra:r=>cola.push(()=>fiesta.empezar(r))})
  M.halla=hallazgos.halla;M.familia=id=>hallazgos.por[id]
  let seguido=null,dialogo=null,revisa=0,flecha=null,visita=null,golpe=0,golpeT=0,lento=0,factor=1,empezado=false
@@ -149,15 +151,16 @@ export function crearVivo(K){
  function tick(dt){
   M.avanzar(dt);if(!K.empezada){if((revisa-=dt)<0){revisa=.5;puestos()}bocas.avanzar(0);globos.avanzar(0);return}
   if(!empezado){empezado=true;ponerYo(K.nombre());for(const r of lista){if(!r.lista){r.lista=true;r.plan.preparar?.(M,r.e,r)}if(r.e.estado===2)r.plan.restaurar?.(M,r.e,r);else if(r.e.estado===1)reanudar(r)}puestos()}
-  fauna.tick(dt);hallazgos.tick(dt)
+  fauna.tick(dt);hallazgos.tick(dt);petanca.avanza(dt)
   if(M.nocheEn&&!lista.some(r=>r.activa)&&!fiesta.activa&&M.dist(M.nocheEn)>62)M.cierraNoche(null)
   if(cine!==!!K.activo?.motor?.cine)document.body.classList.toggle('cine',cine=!cine)
   if((revisa-=dt)<0){revisa=.5;puestos()}
+  M.absorto=false   // lo pone cada plan mientras tiene las manos ocupadas
   for(const r of lista){
    if(r.activa)r.plan.tick?.(dt,M,r.e,r);else if(r.e.estado===2||r.plan.siempre)r.plan.fondo?.(dt,M,r.e,r)
    if(r.sitio){const b=K.gente[r.plan.de],aqui=dueno.get(b.i)===r.plan.id&&!!b.orden?.espera;r.sitio.x=aqui?b.p.x:0;r.sitio.z=aqui?b.p.z:-999
     const ve=aqui&&!r.activa&&r.e.estado===0&&!dialogo&&ofrece(r);if(ve!==r.conGlobo){r.conGlobo=ve;if(ve)globos.poner(r.plan.id,r.plan.icono,()=>({x:b.p.x,y:b.p.y+b.eyes+.34,z:b.p.z}));else globos.quitar(r.plan.id)}
-    if(aqui)llamar(r,dt)}
+    if(aqui&&!K.activo&&!M.absorto)llamar(r,dt)}
   }
   if(dialogo&&dialogo.b!=='yo'){if(M.dist(dialogo.b.p)>7)cortar();else{turno.x=dialogo.b.p.x;turno.z=dialogo.b.p.z}}
   // La flecha: al plan que se sigue, salvo que la hayan apagado.
@@ -173,7 +176,7 @@ export function crearVivo(K){
  }
  // Otra partida: todo lo de los planes vuelve a su sitio.
  function cargar(){
-  pong.limpiar();cortar();nota.abrir(null);seguido=flecha=visita=null;tope=null;cola.length=M.cola.length=M.vivos.length=0;M.cuerpo(null)
+  pong.limpiar();petanca.limpiar();cortar();nota.abrir(null);seguido=flecha=visita=null;tope=null;cola.length=M.cola.length=M.vivos.length=0;M.cuerpo(null)
   for(const r of lista){if(r.activa){r.activa=false;r.plan.acabar?.(M,r.e,r,false)}r.plan.limpiar?.(M,r.e,r);r.conGlobo=false;globos.quitar(r.plan.id)}
   for(const [i] of dueno)M.soltar(i);dueno.clear()
   const n=leerVivo(K.partida.vivo)||vacio();for(const k of Object.keys(V))delete V[k];Object.assign(V,n);K.partida.vivo=V
@@ -184,7 +187,9 @@ export function crearVivo(K){
  function close(){K.cerrar()}
  // Desde la mesa: si la liga no había empezado, empieza ahora.
  function jugarPong(m){const r=por.pong;if(!r.activa&&r.e.estado!==2){pong.entrar(m);empezar(r)}else pong.entrar(m)}
- return {M,V,K,tick,fauna,hallazgos,
+ // En la calle de petanca: con Biel si anda por allí; si no, a ver quién se acerca más.
+ function jugarPetanca(u){const pista=[23.18,26.58,29.98].findIndex(q=>Math.abs(q-u)<.2),b=K.gente[15];petanca.entrar({pista:max(0,pista),rival:null})}
+ return {M,V,K,tick,fauna,petanca,jugarPetanca,hallazgos,
   // La foto recién hecha: dice si se la ha quedado el cuaderno.
   foto:(cuadro,marco)=>hallazgos.camara.dispara(cuadro,marco),get tope(){return tope},cargar,pong,jugarPong,recoloca(){flecha=null},por,lista,fiesta,cromos,bocas,globos,nota,dueno,paginas,empezar,cumplir,dejar,pedir,sigue,
   get dialogo(){return dialogo},get seguido(){return seguido},get cola(){return cola.length},

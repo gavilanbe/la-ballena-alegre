@@ -10,7 +10,7 @@ const ALBA=16,CASA={x:242.75,z:198.25,rumbo:-PI/2},PLATO={x:241.75,z:198.05}
 // Sus dos sitios: dónde se tumba, por dónde baja y el camino de uno a otro.
 const SITIOS=[
  {x:229.30,z:215.68,alto:1.076,g:PI,cuelga:1,baja:[229.75,217.05],nombre:'El armario verde'},
- {x:238.52,z:203.79,alto:1.005,g:-PI/2+.32,cuelga:0,baja:[240.15,204.5],nombre:'Las motos'}]
+ {x:238.55,z:204.02,y:1.035,g:1.265,cuelga:0,baja:[240.15,204.5],nombre:'Las motos'}]
 const DE_UNO_A_OTRO=[[232.6,217.0],[236.6,214.4],[240.6,212.6],[240.9,209.0],[240.5,206.2]]
 const RASTRO=[[241.1,198.4],[239.2,198.7],[237.0,199.4],[235.7,202.6],[234.9,206.6],[234.0,210.6],[232.0,214.4],[230.3,216.6]]
 let j=null
@@ -113,9 +113,10 @@ function crearMimos(M,{r,tope=5,cena=false,al}){
  }
 }
 // ── Su vida ──
-const sube=(n,al)=>{const {G,M}=j,q=SITIOS[n];G.salta(q.x,M.suelo(...q.baja)+q.alto,q.z,{dur:.44,arco:.34,al(){descansa(n);al?.()}})}
+const alto=(M,q)=>q.y??M.suelo(...q.baja)+q.alto
+const sube=(n,al)=>{const {G,M}=j,q=SITIOS[n];G.salta(q.x,alto(M,q),q.z,{dur:.44,arco:.34,al(){descansa(n);al?.()}})}
 function descansa(n){const {G}=j,q=SITIOS[n];G.calma();G.ocio=true;G.postura='pan';j.n=n;j.f='arriba';j.t=0;G.meta=q.g;Object.assign(G.C,{cuelga:q.cuelga,barre:q.cuelga?.8:.3,parpa:.5})}
-function coloca(n){const {G,M}=j,q=SITIOS[n];G.ve(true);G.pon(q.x,M.suelo(...q.baja)+q.alto,q.z,q.g,'pan');descansa(n)}
+function coloca(n){const {G,M}=j,q=SITIOS[n];G.ve(true);G.pon(q.x,alto(M,q),q.z,q.g,'pan');descansa(n)}
 function baja(al){const {G}=j,q=SITIOS[j.n];j.f='baja';j.t=0;G.calma();G.ocio=false;G.postura='arquea';G.C.boca=.7;G.C.parpa=.8;j.M.luego(.85,()=>{if(j.f!=='baja')return;G.calma();G.salta(q.baja[0],j.M.suelo(...q.baja),q.baja[1],{dur:.40,arco:.16,al(){G.postura='sienta';G.ocio=true;j.f='espera';j.t=0;j.lejos=0;al?.()}})})}
 // Al susto: se eriza, bufa y sale pitando al otro sitio. Con tiza en las patas, por si acaso.
 function huye(M,r){

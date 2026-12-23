@@ -16,7 +16,7 @@
 /* La nota: un trozo de cuaderno pegado con celo */
 #nota{position:absolute;right:calc(var(--borde-x) + 4px);top:calc(var(--safe) + 82px);z-index:2;display:grid;justify-items:center;gap:3px;width:max-content;max-width:236px;padding:15px 13px 11px;border-radius:2px;rotate:2deg;color:#34365a;background:#fffaf0 repeating-linear-gradient(0deg,#9fc3de55 0 1px,#0000 1px 13px);background-size:auto,13px 100%;box-shadow:0 5px 13px #0a1a2b45;clip-path:polygon(0 1.5%,4% 0,97% .8%,100% 3%,99.2% 34%,100% 63%,98.8% 97%,93% 100%,70% 98.4%,44% 100%,20% 98.6%,3% 100%,.4% 95%,1% 60%,0 30%);overflow:visible}
 #nota:before{content:'';position:absolute;left:50%;top:-1px;width:62px;height:14px;translate:-50%;rotate:-3deg;background:#f3e3a5b8;box-shadow:inset 0 0 0 1px #fff3}
-#nota b{font:400 25px/1 Mano,cursive;max-width:196px;text-align:center;text-wrap:balance}
+#nota b{font:400 25px/27px Mano,cursive;max-width:196px;text-align:center;text-wrap:balance}
 #nota .pasos{display:grid;grid-template-columns:repeat(var(--n,5),auto);gap:1px 2px}
 #nota .pasos[hidden],#nota .tira[hidden]{display:none}
 #nota canvas{display:block;width:37px;height:37px}

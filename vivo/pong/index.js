@@ -8,7 +8,8 @@ import {R,SUP,L,W} from './pelota.js'
 import {puesto,DE_PIE} from './mesas.js'
 import {crearPalista} from './postura.js'
 import {hacerPala,hacerRed,hacerEstela,hacerChispas} from './piezas.js'
-import {crearMarcador,olvidaCaras} from './marcador.js'
+import {crearMarcador} from './marcador.js'
+import {olvidaCaras} from '../tanteo.js'
 const {min,max,abs,hypot,sin,cos,PI,atan2,exp}=Math
 const lim=(v,a,b)=>max(a,min(b,v)),mez=(a,b,f)=>a+(b-a)*f,suave=u=>(u=u<0?0:u>1?1:u)*u*(3-2*u),hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt))
 // Mientras se elige, quien va a jugar espera al lado de la mesa, de cuerpo entero.
