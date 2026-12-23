@@ -28,7 +28,9 @@ function planta(ref,i,tipo){
  const lectura=ref.x===227.34||!ref.mesa&&i%6===4
  const mesa=!lectura&&modo!==3,dx=ref.termo&&modo!==2?-.079*ref.side:.18*cos(i*4.27),giro=.131*sin(i)
  const vz=modo===1?1.372:(ref.x===227.1?1.379:1.55)+.13*sin(2.41*i)
- Object.assign(q,{lev,modo,h,baseEje,motor,suelo,mesa,dx,giro,vz,base:suelo?0:-.053})
+ // En C72 el coche cierra el otro lado: la cocinilla deja paso hasta las sillas.
+ const termo=ref.side*(i===72?2.56:2.39)
+ Object.assign(q,{termo,lev,modo,h,baseEje,motor,suelo,mesa,dx,giro,vz,base:suelo?0:-.053})
  if(modo!==3)for(const lado of [-1,1]){
   if(modo===2&&lado<0)continue
   const d=mesa&&ref.termo?1.157+.041*sin(i+2*lado):(mesa?1.219:1.324)+.102*sin(i+2*lado)
@@ -82,7 +84,7 @@ export function cierresParcelas(add){
   for(const b of q.asientos)cuerpo(b.x,b.z,.554,.554,.973,b.a,true)
   if(modo!==2){
    if(!ref.termo&&q.i%3!==1)cuerpo(-(ref.side||1)*2.238,1.119,.757,.42,.562)
-   if(ref.termo)cuerpo(-ref.side*2.39,1.246,.546,1.293,1.074)
+   if(ref.termo)cuerpo(-q.termo,1.246,.546,1.293,1.074)
    if(ref.nevera)cuerpo(ref.side*2.36,.453,.603,.394,.549)
   }
  }

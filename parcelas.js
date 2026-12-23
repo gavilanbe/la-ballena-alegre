@@ -1451,8 +1451,8 @@ export function vestirParcelas(scene,renderer){
   }
   if(modo===2)continue
   if(v.nevera)occlusion(lote,v.side*2.36,apoyo,.453,1.073,.778)
-  if(v.termo)occlusion(lote,-v.side*2.39,apoyo,1.246,1,2.038)
-  if(v.termo)cocina(lote,v.termo,cal,-v.side*2.39,1.246,0,base)
+  if(v.termo)occlusion(lote,-planta.termo,apoyo,1.246,1,2.038)
+  if(v.termo)cocina(lote,v.termo,cal,-planta.termo,1.246,0,base)
   if(v.nevera)hielo(lote,normal?'#377a91':'#cf6341',cal,v.side*2.36,.453,-v.side*.21,base)
  }
  for(let planta of parcelasTienda){

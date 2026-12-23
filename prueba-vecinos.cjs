@@ -120,13 +120,13 @@ require('./banco-prueba.cjs')(async({start,ev,key,p,assert})=>{
   for(const b of vecinos){
    const {actor,f}=b,g=f.mesh,esqueleto=g.skeleton
    perfiles.add(actor.tipo)
-   const mano=hueso(b,'dedos'),tobillo=hueso(b,'tobillo')
+   const mano=hueso(b,'H dedos1D').parent,tobillo=hueso(b,'H puntaD').parent
    let anterior,variacion=0,previa=0,lejos=0,cerca=0,min=3,max=0,cambios=0
    const estado={speed:1.08,walked:.018,grounded:true,detalle:0}
    for(let j=0;j<260;j++){
     estado.detalle=j<42||j>209?0:Math.min(1,(j-42)/60,(209-j)/60)
     actor.update(j/60,1/60,estado)
-    if(j===41)lejos=g.geometry.drawRange.count
+    if(j===41)lejos=g.geometry.index.count
     if(j===140)cerca=g.geometry.index.count
     if(j>41)variacion=Math.max(variacion,Math.abs(mano.scale.x-previa))
     previa=mano.scale.x

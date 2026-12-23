@@ -1,13 +1,12 @@
-// Simular la conversación a 60 Hz. Leer la malla de Anahí y de Mar y los
-// huesos de los demás campistas, además del reloj compartido por los turnos.
+// Simular la conversación a 60 Hz. Leer los labios de Anahí, de Mar y de los
+// demás campistas, además del reloj compartido por los turnos.
 require('./banco-prueba.cjs')(async({p,ev,key,click,start,sim,assert})=>{
  await start()
  await ev(()=>{
   const t=test,h=t.player
   window.medidas={}
-  const boca=(m,anahi)=>{
+  const boca=m=>{
    const a=m.geometry.attributes.position
-   if(anahi){
     // Sus labios son un aro de columnas; en cada una, de la piel hacia dentro.
     const {inicio,columnas,filas,labio}=m.userData.boca,en=(c,k)=>a.getY(inicio+c*filas+k)
     let inversion=0
@@ -16,29 +15,22 @@ require('./banco-prueba.cjs')(async({p,ev,key,click,start,sim,assert})=>{
      inversion=Math.max(inversion,en(columnas-c,labio)-en(c,labio)>0&&s>0?en(columnas-c,labio)-en(c,labio):0)
     }
     return {alto:en(columnas/4,labio)-en(3*columnas/4,labio),inversion}
-   }
-   const f=9,n=24
-   const y=f*n/2
-   let inversion=0
-   for(let j=0;j<=n;j++)for(let k=1;k<f;k++)
-    inversion=Math.max(inversion,a.getY(j*f+k-1)-a.getY(j*f+k))
-   return {alto:a.getY(y+8)-a.getY(y),inversion}
   }
+  const cara=r=>{let m=null;r.traverse(o=>{if(o.userData.boca&&o.visible)m=o});if(!m)throw Error('Sin cara de cerca');return m}
   const piel=h.head.getObjectByName('Expresión de Anahí')
   let caras=0;h.head.traverse(o=>{if(o.name==='Expresión de Anahí')caras++})
   if(caras!==1)throw Error('Malla de expresión duplicada')
   const red=n=>+n.toFixed(5)
   window.muestra=(n=280)=>{
    const e=t.accion(),b=e.vecino,v=e.turno
-   const labio=b.f?.mesh.skeleton.bones.find(o=>o.name==='labio inferior')
-   const mar=labio?null:t.scene.getObjectByName('Expresión de Mar')
+   const suya=cara(b.actor?b.actor.root:t.mar.actor.root)
    let picoYo=0,picoOtro=0,yo=0,otro=0,doble=0,pausas=0,mirada=0,solape=0,mano=0,inversion=0,final=0
    let abre=false
    const gestos=new Set(),golpes=[]
    for(let i=0;i<n;i++){
     const antes=e.golpe;t.sim(1,1/60)
     if(antes!==e.golpe&&e.golpe===0)golpes.push(i)
-    const a=boca(piel,true),c=labio?{alto:-labio.position.y,inversion:0}:boca(mar,false)
+    const a=boca(piel),c=boca(suya)
     if(!Number.isFinite(a.alto+c.alto+h.head.rotation.x))throw Error('Coordenadas de cara')
     if(v.yo.habla&&v.otro.habla)solape++
     if(v.yo.abrir>.18&&v.otro.abrir>.18)solape++
@@ -49,7 +41,7 @@ require('./banco-prueba.cjs')(async({p,ev,key,click,start,sim,assert})=>{
      if(abre&&v.otro.abrir<.08){pausas++;abre=false}
      if(v.otro.abrir>.32)abre=true
     }
-    if(a.alto>.015&&c.alto>(labio?.0084:.016))doble++
+    if(a.alto>.015&&c.alto>.016)doble++
     if(v.yo.intensidad>.33)gestos.add(v.yo.gesto)
     mirada=Math.max(mirada,t.motion.gazePitch)
     mano=Math.max(mano,v.yo.mano)
@@ -65,7 +57,7 @@ require('./banco-prueba.cjs')(async({p,ev,key,click,start,sim,assert})=>{
     if(!Number.isFinite(v))throw Error('Vértice inválido')
     min=Math.min(min,v);max=Math.max(max,v)
    }
-   return [red(boca(piel,true).alto),red(h.head.rotation.x),red(h.head.rotation.z),red(min),red(max)]
+   return [red(boca(piel).alto),red(h.head.rotation.x),red(h.head.rotation.z),red(min),red(max)]
   }
  })
  const escena=async k=>{
