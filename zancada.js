@@ -50,7 +50,7 @@ export function crearZancada(){
 export function trayectoria(p,u,run,pie){
  const q=min(1,u/p.duracion)
  const v=max(0,(u-p.duracion)/(1-p.duracion))
- const salida=.605-.084*p.sube+.047*p.baja-.054*run
+ const salida=.605-.084*p.sube*(1-run)+.047*p.baja-.05*run
  const carga=.214+.058*p.baja-.062*run
  let giro=p.punta*rampa((q-salida)/(1-salida))-p.talon*(1-rampa(q/carga))
  let z=p.entrada-p.apoyo*q,h=0

@@ -1,0 +1,35 @@
+// Piezas sueltas para componer dibujos del cuaderno: pinos, mar, bichos, trastos.
+// Cada pieza se dibuja en su sitio con un tamaño: pino(d,x,y,altura).
+import {monigote} from './monigotes.js'
+const {PI,sin,cos}=Math
+export const COLOR={cielo:'#9ad4f2',tarde:'#ffc98a',noche:'#46518f',arena:'#f0cf8e',tierra:'#ddb27c',hierba:'#8cc063',pino:'#4f9a4c',tronco:'#b0714a',mar:'#4aa9d8',madera:'#d59a5a',rojo:'#ea5140',amarillo:'#ffc931',azul:'#2f68b8',verde:'#3f9f6c',blanco:'#fffdf4',gris:'#9aa0ac',rosa:'#f28ba0',morado:'#8d6cc4',naranja:'#f58a3c'}
+const C=COLOR
+export const cielo=(d,c=C.cielo,hasta=.55)=>d.forma(`M-4 -4L${d.w+4} -4L${d.w+4} ${d.h*hasta+6}Q${d.w/2} ${d.h*hasta-10} -4 ${d.h*hasta+8}Z`,c,{ang:.08,linea:false,junta:4.4})
+export const suelo=(d,c=C.tierra,desde=.5)=>d.forma(`M-4 ${d.h*desde+4}Q${d.w/2} ${d.h*desde-10} ${d.w+4} ${d.h*desde+2}L${d.w+4} ${d.h+4}L-4 ${d.h+4}Z`,c,{ang:.12,linea:false,junta:4.4})
+export const sol=(d,x,y,r=16)=>{d.ovalo(x,y,r,r,C.amarillo);for(let i=0;i<10;i++){const a=i/10*2*PI;d.raya(`M${x+cos(a)*(r+6)} ${y+sin(a)*(r+6)}L${x+cos(a)*(r+13)} ${y+sin(a)*(r+13)}`,C.amarillo,{g:4})}return d}
+export const luna=(d,x,y,r=15)=>d.forma(`M${x} ${y-r}A`.replace('A','')+`C${x-r*1.4} ${y-r} ${x-r*1.4} ${y+r} ${x} ${y+r}C${x-r*.5} ${y+r*.5} ${x-r*.5} ${y-r*.5} ${x} ${y-r}Z`,'#fff0b0')
+export const nube=(d,x,y,k=1)=>d.en(x,y,k,d=>d.forma('M-26 6Q-36 -6 -20 -9Q-16 -22 -1 -17Q14 -25 19 -10Q36 -9 27 6Z',C.blanco,{ang:.1}))
+export const pino=(d,x,y,h=100)=>d.en(x,y,h/118,d=>{d.forma('M-6 1Q-3 -30 -10 -66L-20 -82L-14 -84L-4 -72L2 -88L7 -87L4 -66Q3 -30 9 1Z',C.tronco,{ang:1.4}).forma('M-52 -70Q-58 -98 -30 -100Q-18 -120 4 -113Q24 -122 36 -103Q60 -96 52 -70Q34 -60 16 -69Q0 -58 -18 -68Q-36 -58 -52 -70Z',C.pino,{ang:-.5});for(const [a,b] of [[-32,-84],[-8,-98],[16,-86],[34,-88]])d.linea(`M${a-6} ${b+4}Q${a} ${b-4} ${a+7} ${b+3}`,{g:1.4,a:.6})})
+export const palmera=(d,x,y,h=100)=>d.en(x,y,h/118,d=>{d.forma('M-6 1Q-10 -40 2 -82L10 -80Q2 -40 7 1Z',C.tronco,{ang:.1});for(const [a,b] of [[-44,-74],[-38,-104],[6,-122],[46,-104],[50,-74]])d.forma(`M6 -84Q${a/2} ${b-18} ${a} ${b}Q${a/2+4} ${b+8} 6 -80Z`,C.pino)})
+export const mar=(d,desde=.45,hasta=1)=>{const a=d.h*desde,b=d.h*hasta;d.forma(`M-4 ${a}L${d.w+4} ${a}L${d.w+4} ${b}Q${d.w*.75} ${b-9} ${d.w/2} ${b}Q${d.w*.25} ${b+9} -4 ${b}Z`,C.mar,{ang:.04,linea:false,junta:4.4});for(let i=0;i<5;i++){const x=d.w*(.1+.2*i)+(i%2)*14,y=a+(b-a)*(.25+.5*((i*37)%100)/100);d.linea(`M${x-12} ${y}Q${x-6} ${y-7} ${x} ${y}Q${x+6} ${y-7} ${x+12} ${y}`,{c:'#f4fbff',g:2.4})}return d}
+export const seto=(d,x,y,w=80,h=36)=>d.forma(`M${x-w/2} ${y}Q${x-w/2-4} ${y-h} ${x-w/2+6} ${y-h}Q${x-w/4} ${y-h-6} ${x} ${y-h}Q${x+w/4} ${y-h-7} ${x+w/2-5} ${y-h}Q${x+w/2+4} ${y-h} ${x+w/2} ${y}Z`,'#5cab54',{ang:.8})
+export const tienda=(d,x,y,k=1,c=C.naranja)=>d.en(x,y,k,d=>d.forma('M-44 0L0 -62L44 0Z',c,{ang:1}).forma('M-13 0L0 -40L13 0Z','#6a4a6a').linea('M0 -62L0 -70M-44 0L-54 5M44 0L54 5'))
+export const caravana=(d,x,y,k=1,c=C.blanco)=>d.en(x,y,k,d=>d.forma('M-54 -12Q-58 -58 -34 -60L34 -60Q56 -58 54 -12Z',c).forma('M-54 -26L54 -26L54 -16L-54 -16Z',C.rojo,{ang:.05}).forma('M-40 -50L-8 -50L-8 -32L-40 -32Z','#a8def4').forma('M12 -52L34 -52L34 -14L12 -14Z','#f3e2bd').ovalo(-14,-6,11,11,'#4c5160').ovalo(-14,-6,4,4,C.blanco).linea('M54 -14L70 -12'))
+export const farol=(d,x,y,r,c)=>d.linea(`M${x} ${y-r-7}L${x} ${y-r}`).ovalo(x,y,r,r*1.06,c).linea(`M${x-r*.6} ${y-r*.8}Q${x-r*.2} ${y} ${x-r*.6} ${y+r*.8}M${x+r*.6} ${y-r*.8}Q${x+r*.2} ${y} ${x+r*.6} ${y+r*.8}`,{g:1.2,a:.6})
+export const sobre=(d,x,y,w=34,g=0,c='#fff3d0')=>d.en(x,y,w/34,d=>{const q=(a,b)=>`${(a*cos(g)-b*sin(g)).toFixed(1)} ${(a*sin(g)+b*cos(g)).toFixed(1)}`;d.forma(`M${q(-17,-11)}L${q(17,-11)}L${q(17,11)}L${q(-17,11)}Z`,c).linea(`M${q(-17,-11)}L${q(0,3)}L${q(17,-11)}`).forma(`M${q(9,3)}L${q(14,3)}L${q(14,8)}L${q(9,8)}Z`,C.rojo)})
+export const pina=(d,x,y,h=26)=>d.en(x,y,h/26,d=>{d.forma('M0 -13Q14 -8 12 6Q6 14 0 14Q-6 14 -12 6Q-14 -8 0 -13Z','#a9713f').linea('M-10 -3Q0 4 10 -3M-12 4Q0 12 12 4M-6 -9Q0 -4 6 -9',{g:1.5})})
+export const lata=(d,x,y,w=22,h=28,c=C.rojo,g=0)=>d.en(x,y,1,d=>{const q=(a,b)=>`${(a*cos(g)-b*sin(g)).toFixed(1)} ${(a*sin(g)+b*cos(g)).toFixed(1)}`,X=w/2;d.forma(`M${q(-X,0)}L${q(-X,-h)}Q${q(0,-h-4)} ${q(X,-h)}L${q(X,0)}Q${q(0,4)} ${q(-X,0)}Z`,c,{ang:g+1.5}).linea(`M${q(-X,-h)}Q${q(0,-h+4)} ${q(X,-h)}`,{g:1.4}).raya(`M${q(-X+2,-h*.5)}Q${q(0,-h*.5+4)} ${q(X-2,-h*.5)}`,C.blanco,{g:6})})
+export const pala=(d,x,y,r=16,g=0,c=C.rojo)=>d.en(x,y,1,d=>{const q=(a,b)=>`${(a*cos(g)-b*sin(g)).toFixed(1)} ${(a*sin(g)+b*cos(g)).toFixed(1)}`;d.forma(`M${q(-3.5,r*.8)}L${q(3.5,r*.8)}L${q(4,r*2)}L${q(-4,r*2)}Z`,C.madera).ovalo(0,0,r,r*1.05,c)})
+export const gato=(d,x,y,k=1,c=C.naranja,durmiendo=false)=>d.en(x,y,k,d=>{
+ if(durmiendo){d.forma('M-34 0Q-40 -26 -8 -28Q30 -30 36 -8Q38 0 30 1Z',c,{ang:.2}).raya('M34 -4Q20 8 -12 1',c,{g:8}).ovalo(-22,-14,14,12,c).forma('M-34 -20L-33 -32L-25 -25Z',c).forma('M-18 -26L-10 -31L-10 -20Z',c).linea('M-30 -13Q-27 -10 -24 -13M-20 -13Q-17 -10 -14 -13');return}
+ d.raya('M24 -8Q46 -14 38 -38',c,{g:8}).linea('M22 -4Q50 -12 42 -39M27 -12Q38 -18 34 -36').forma('M-18 0Q-20 -34 2 -36Q26 -34 26 0Z',c).ovalo(-4,-46,19,16,c).forma('M-21 -52L-22 -70L-8 -60Z',c).forma('M2 -61L14 -70L14 -52Z',c).punto(-11,-47,2.4).punto(3,-47,2.4).linea('M-7 -41Q-4 -38 -1 -41M-14 -41L-26 -43M-14 -39L-25 -36M6 -41L18 -43M6 -39L17 -36',{g:1.4});for(const a of [-52,-57])d.linea(`M-6 ${a-2}L-2 ${a-2}`,{g:2});d.linea('M8 -24Q16 -22 22 -24M9 -16Q17 -14 24 -16',{g:2})})
+export const gaviota=(d,x,y,k=1)=>d.en(x,y,k,d=>d.forma('M-4 -2Q-22 -22 -44 -14Q-28 -10 -14 6Z',C.gris).forma('M4 -3Q18 -26 44 -20Q30 -14 18 6Z',C.gris).forma('M-22 6Q-2 -10 20 2Q30 -2 30 5Q14 14 -8 13Z',C.blanco).forma('M29 1L39 5L29 7Z',C.amarillo).punto(24,3,1.6))
+export const luciernaga=(d,x,y,r=6)=>d.ovalo(x,y,r*2.1,r*2,'#fff2a0',{linea:false,g:4}).ovalo(x,y,r*.8,r*.8,'#ffe14a',{linea:{g:1.2}})
+export const pez=(d,x,y,k=1,c=C.naranja)=>d.en(x,y,k,d=>d.forma('M-20 0Q-4 -15 16 0Q-4 15 -20 0Z',c).forma('M-16 0L-30 -10L-28 10Z',c).punto(8,-2,2))
+export const muestras={
+ pinar:d=>{cielo(d);suelo(d);sol(d,270,40);pino(d,60,190,150);pino(d,262,186,130);tienda(d,170,196,1);nube(d,130,44)},
+ playa:d=>{cielo(d,C.cielo,.42);mar(d,.40,.72);suelo(d,C.arena,.70);sol(d,54,38);gaviota(d,220,46);palmera(d,280,190,130);monigote(d,4,{x:150,y:222,h:110,cara:'risa',mi:[-26,-56],md:[26,-56]})},
+ noche:d=>{cielo(d,C.noche,.62);suelo(d,'#7a7a6a',.6);luna(d,270,44);for(const [x,y] of [[70,60],[130,96],[200,70],[240,120]])luciernaga(d,x,y);pino(d,40,196,130);monigote(d,'yo',{x:170,y:226,h:116,cara:'asombro',md:[28,-60],gira:.5})},
+ trastos:d=>{suelo(d,C.hierba,.62);lata(d,60,190);lata(d,86,190,22,28,C.azul);lata(d,73,161,22,28,C.verde);pina(d,130,182);sobre(d,180,90,60,.12);pala(d,240,80,24,.4);farol(d,60,60,20,C.rojo);farol(d,110,66,20,C.amarillo);gato(d,240,214,1.2);gato(d,170,226,.8,C.gris,true);pez(d,130,120)},
+ calle:d=>{cielo(d);suelo(d,'#c9c4bb');seto(d,50,170,110,44);caravana(d,220,180,1.2);monigote(d,16,{x:110,y:222,h:120,cara:'sonrisa',mi:[-30,-50]});sobre(d,72,160,34,-.2)}
+}

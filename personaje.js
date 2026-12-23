@@ -1520,7 +1520,9 @@ export function crearPersonaje() {
           side*=recorte;forward*=recorte;
         }
       }
-      const height=Math.hypot(down,side);
+      // Corriendo, el gemelo topa con el muslo: el pie no se acerca más a la cadera.
+      let height=Math.hypot(down,side);
+      if(onGround&&active>.01&&height<.2)height=lerp(height,.12+.08*Math.exp((height-.2)/.08),active*(1-trans.peso));
       // Al final del balanceo, reservar flexión en la rodilla. La planta
       // mantiene su altura y el paso se recoge antes de bloquear la pierna.
       if(onGround&&active>.01&&height<.4&&trans.peso<1){
