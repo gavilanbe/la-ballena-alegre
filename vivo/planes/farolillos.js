@@ -209,6 +209,6 @@ export default {
  tick(dt){mecer(dt);alumbrar(dt)},
  fondo(dt,M,e){if(!j)return;mecer(dt);alumbrar(dt)},
  objetivo(M,e,r){if(e.n>=6)return j.enciende?null:M.dist({x:POSTES[0][0],z:POSTES[0][1]})>3?{x:POSTES[0][0],z:POSTES[0][1]+.5,nombre:'La luz'}:null;return M.dist(r.gancho)>3.2?{x:r.gancho.x,z:r.gancho.z,nombre:'Ona'}:null},
- acabar(M,e,r,bien){r.gancho?.quitar();r.luz?.quitar();r.gancho=r.luz=null;if(!bien)M.soltar(22);else M.mandar(22,{ruta:null,espera:true})},
- limpiar(M){if(!j)return;j.hechos=0;j.enciende=null;j.faroles.forEach(f=>{M.quitar(f);f.visible=false;f.sono=false})}
+ acabar(M,e,r,bien){if(bien)M.farolillos=j.faroles;r.gancho?.quitar();r.luz?.quitar();r.gancho=r.luz=null;if(!bien)M.soltar(22);else M.mandar(22,{ruta:null,espera:true})},
+ limpiar(M){if(!j)return;M.farolillos=null;j.hechos=0;j.enciende=null;j.faroles.forEach(f=>{M.quitar(f);f.visible=false;f.sono=false})}
 }

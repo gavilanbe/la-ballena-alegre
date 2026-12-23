@@ -216,3 +216,21 @@
 @keyframes toquePalma{0%{scale:.7}40%{scale:1.32 1.16}100%{scale:1}}
 .toque>i{position:absolute;bottom:72px;width:21px;height:21px;border-radius:50%;background:#e8483c;box-shadow:inset -3px -4px 0 #0002,0 0 0 3px #fffaf0}
 .toque[data-de=oye]>i{background:#2f6fd0}
+
+/* El estreno del cuaderno: la tapa gira por el muelle y se queda detrás de la hoja */
+#estreno{--a:min(34vw,300px,46vh);position:fixed;z-index:8;left:67%;top:50%;width:var(--a);aspect-ratio:3/4;translate:-50% -50%;pointer-events:none}
+@media(orientation:portrait){#estreno{--a:min(60vw,290px,40vh);left:50%;top:43%}}
+.conHoja #estreno{display:none}
+#estreno .libro{position:absolute;inset:0;transform-style:preserve-3d;perspective:1500px;rotate:-3deg}
+#estreno :is(.hoja,.tapa){position:absolute;inset:0;border-radius:2% 5% 5% 2%/1.5% 4% 4% 1.5%;transform-style:preserve-3d}
+#estreno :is(.hoja,.tapa)>canvas:first-child{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
+#estreno .hoja{box-shadow:0 0 0 1px #34365a26,2px 3px 0 #f3ecd9,3px 4px 0 1px #34365a26,0 22px 44px #04101c8c}
+#estreno .tapa{transform-origin:0 50%}
+#estreno .tapa>canvas{box-shadow:0 1px 0 #0003}
+#estreno .tapa>i{position:absolute;inset:0;border-radius:inherit;background:#cdb98f linear-gradient(90deg,#0003,#0000 20%);visibility:hidden}
+#estreno .tapa>b{position:absolute;left:50.8%;top:29.5%;translate:-50% -50%;rotate:-1deg;font:400 calc(var(--a)*.155)/1.2 Mano,cursive;color:#34365a;white-space:nowrap}
+#estreno .muelle{position:absolute;left:-9.5%;top:0;width:16.7%;height:100%}
+#estreno .boceto{position:absolute;width:22%;translate:-50% -50%;rotate:var(--g)}
+#estreno .yo{position:absolute;left:53%;top:47%;width:47%;translate:-50% -50%;rotate:-2deg}
+#estreno .cera{position:absolute;width:24%;margin:-28% 0 0 -3%;opacity:0}
+#estreno.abierto .tapa{visibility:hidden}

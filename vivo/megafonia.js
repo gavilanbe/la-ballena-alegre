@@ -1,6 +1,7 @@
 // La megafonía: bocinas en postes que tiemblan al hablar, y un bocadillo que sale de la más cercana.
 // La usa el plan de la última noche y los avisos sueltos que se oyen por el camping.
 import * as T from 'three'
+import {add} from '../fisica.js'
 const {sin,cos,PI,min,max,abs,random}=Math
 export const POSTES=[{x:238.45,z:213.2,g:.45},{x:220.25,z:394.6,g:1.2},{x:246.6,z:258.4,g:-.6}]
 // Una bocina de las de toda la vida: el embudo, el cono de dentro y el motor detrás. Mira hacia +Z.
@@ -14,6 +15,7 @@ export function crearMegafonia(K,M,bocas){
  const v1=new T.Vector3(),v2=new T.Vector3(),vivas=[],puestas=[];let voz=0,hasta=0,habla=null,suelta=null
  for(const q of POSTES){
   const g=new T.Group();g.name='Megafonía';M.poner(g,q.x,q.z,0,q.g)
+  add(q.x,q.z,.16,.16,0,2.7,true)
   g.add(M.prop('Poste de megafonía',({sumar,tubo})=>{sumar(new T.CylinderGeometry(.036,.044,2.76,12),'#2f6b45',0,1.38,0);sumar(new T.CylinderGeometry(.075,.085,.08,14),'#7c7f78',0,.04,0);sumar(new T.SphereGeometry(.042,10,8),'#2f6b45',0,2.77,0);tubo('#5c625a',.012,[0,2.56,-.13],[0,2.56,.13],6);tubo('#33352f',.007,[.03,2.50,.05],[.046,1.9,.01],5);tubo('#33352f',.007,[.046,1.9,.01],[.050,.3,.012],5)}))
   for(const s of [1,-1]){const b=bocina(M);b.position.set(0,2.62,s*.30);b.rotation.set(.12*s,s>0?.2:PI+.2,0,'YXZ');b.quien=q;g.add(b);puestas.push(b)}
  }

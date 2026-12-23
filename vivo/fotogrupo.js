@@ -68,7 +68,7 @@ export function crearFotoGrupo(K,M){
    else{const e=s.lente(alto,f==='papel'?'foto':'corre');M.camara(e[0],e[1],{fov:e[2],dt,k:f==='papel'?1e4:3.4})}
    if(M.farolillos)M.transparenta(M.farolillos,{x:s.x,y:K.p.y+1.1,z:s.z},dt,f==='papel'?.01:1.15);if(tripode)tripode.visible=f!=='papel'},
   cerrar(){esc.cerrar();if(M.farolillos)for(const f of M.farolillos)f.cuerpo.material.opacity=f.humo=1;M.cuerpo(null);K.lente();M.quitar(tripode);const o=s;s=null;if(!o)return;M.sinGlobo('hueco');for(const q of o.gente)M.pose(q.i,null);if(o.fase!=='papel'||!o.bien){papel?.remove();papel=null;o.alDejar?.()}}}
- function pulsa(){if(!s)return;if(s.fase==='mira'&&s.t>.35){s.fase='cuenta';s.t=0;M.globo('hueco',d=>busto(d,'yo',{x:32,y:35,r:19,cara:'risa'}),()=>s&&{x:s.hueco[0],y:M.suelo(...s.hueco)+1.5,z:s.hueco[1]});s.n=9;s.gestos=s.posado=false;s.luz=false;M.sonar('micro',{tono:1.3});return}
+ function pulsa(){if(!s)return;if(s.fase==='mira'&&s.t>.35){s.fase='cuenta';s.t=0;M.globo('hueco',busto('yo','risa'),()=>s&&{x:s.hueco[0],y:M.suelo(...s.hueco)+1.2,z:s.hueco[1]},true);s.n=9;s.gestos=s.posado=false;s.luz=false;M.sonar('micro',{tono:1.3});return}
   if((s.fase==='cuenta')&&s.llego&&s.t-s.tl>.35){s.posado=true;M.gesto('yo',POSES[s.p++%POSES.length],2.2);M.sonar('globito',{tono:1.2,fuerza:.6})}}
  return {motor,get s(){return s},pulsa,
   // {x,z,g (hacia dónde miran), gente, hueco:[x,z], yo:[x,z], tripode:[x,z], ojo:{x,y,z}, foto:[ojo,mira,fov], lente(alto,fase), quien, alAcabar, alDejar}

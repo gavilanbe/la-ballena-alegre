@@ -18,13 +18,15 @@ function mapa(clave,icono){
 export function crearGlobos(K,M){
  const hechos=new Map()
  // `sitio()` da {x,y,z} de la cabeza; `ver` dice si toca enseñarlo.
- function poner(clave,icono,sitio){
+ // Con `siempre` se ve también mientras se juega a algo.
+ function poner(clave,icono,sitio,siempre=false){
   let g=hechos.get(clave);if(g){g.sitio=sitio;g.ver=true;return g}
-  g={clave,icono,sitio,ver:true,k:new Bote(0,15,.36),gira:new Bote(0,9,.3),s:null,fase:Math.random()*6};hechos.set(clave,g);return g
+  if(siempre)mapas.delete(clave)
+  g={clave,icono,sitio,siempre,ver:true,k:new Bote(0,15,.36),gira:new Bote(0,9,.3),s:null,fase:Math.random()*6};hechos.set(clave,g);return g
  }
  function avanzar(dt){
   for(const g of hechos.values()){
-   const q=g.sitio?.(),d=q?hypot(q.x-K.p.x,q.z-K.p.z):1e3,ver=g.ver&&q&&d<72&&!K.modo&&!K.ocupada&&!K.prefs.libre
+   const q=g.sitio?.(),d=q?hypot(q.x-K.p.x,q.z-K.p.z):1e3,ver=g.ver&&q&&d<72&&!K.modo&&(g.siempre||!K.ocupada)&&!K.prefs.libre
    const antes=g.k.x;g.k.va(ver?1:0,dt)
    if(!ver&&g.k.x<.01){g.k.pon(0);if(g.s)g.s.visible=false;if(!g.ver&&g.s){g.s.parent.remove(g.s);g.s.material.dispose();hechos.delete(g.clave)}continue}
    if(!g.s){g.s=new T.Sprite(new T.SpriteMaterial({map:mapa(g.clave.split('|')[0],g.icono),depthWrite:false,fog:false,toneMapped:false}));g.s.center.set(.5,.03);g.s.renderOrder=6;g.s.name='Globo '+g.clave;K.scene.add(g.s)}

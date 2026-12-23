@@ -81,7 +81,7 @@ export default {
  si:M=>PANDA.every(i=>i===13||M.libre(i)||j?.gente),
  pide:[{t:'¿Jugamos al escondite?',g:'botes'},{t:'Tú paras. ¡Cuenta hasta diez!',g:'cuentaOjos',dur:1.6}],otra:[{t:'¿Otra? ¡Ahora sí que no me encuentras!',g:'botes'}],
  recuerda:'¡Cuenta en el pino!',gesto:'viva',alegria:'viva',escribe:m=>m+' s',dato:e=>e.oro?'Por mí y por todos':'',
- icono:d=>{d.forma('M27 58Q29 40 26 26L38 26Q36 40 38 58Z','#a86b3c').ovalo(32,18,21,13,'#6fae4a');d.ovalo(45,44,9,9.5,'#ffd9a0');d.linea(['M39 41Q45 34 51 41','M41.5 46h.1M48.5 46h.1','M42 50Q45 52.5 48 50'])},
+ icono:d=>{d.forma('M27 58Q29 40 26 26L38 26Q36 40 38 58Z','#a86b3c').ovalo(32,18,21,13,'#6fae4a');d.ovalo(45,44,9,9.5,'#ffd9a0');d.linea('M38 41Q45 32 52 41',{g:2.6}).punto(41.6,46,1.5).punto(48.6,46,1.5).linea('M42 49.5Q45 52.5 48 49.5')},
  paso:(d,i,e)=>busto(PANDA[i],e?.datos?.v?.[PANDA[i]]?'risa':'sonrisa')(d),hecho:(e,i)=>!!e.datos?.v?.[PANDA[i]]||e.estado===2&&!e.datos?.v,
  dibujo:d=>{cielo(d,C.cielo,.42);sol(d,276,36);suelo(d,'#f3e2bd',.62);pino(d,86,206,1.45)
   monigote(d,'yo',{x:126,y:214,h:112,cara:'dormida',mi:[-20,-68],md:[8,-70]});monigote(d,13,{x:262,y:206,h:84,cara:'risa',mi:[-8,-60],md:[28,-24]});d.forma('M232 160Q238 150 252 152Q270 146 284 154Q298 152 300 166L300 210L230 210Z','#5fa84f')

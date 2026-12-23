@@ -507,8 +507,7 @@ function start(id){
  prefs.been=true;prefs.last=o.id;save()
  actualizarHUD();cameraFloor.copy(p);updateLocation();audio.ir(p.x,p.z,dusk);toast('')
  if(historia)return
- if(id===19)toast('Arrastra para mirar. Explora a tu aire o reúne 12 recuerdos.',4.5)
- else if(task(id)&&!prefs.stamps.includes(id)){guide=id;toast(task(id)[3],4)}
+ if(id!==19&&task(id)&&!prefs.stamps.includes(id)){guide=id;toast(task(id)[3],4)}
 }
 const lotesN=lots.filter(l=>l.calleN)
 let zonaN,sectorPiscina
@@ -1547,6 +1546,7 @@ function arcadeRef(){
  return {x:e.x,z:e.z,nombre:'Recreativos',zona:v.id}
 }
 function anotarVecino(v){
+ vivo.suceso('charla',v.i)
  const a=partida.amistad
  if(!a.includes(v.i)){
   partida.recuerdos??={};partida.recuerdos[v.i]=[closest.id,day>.55,v.say]
