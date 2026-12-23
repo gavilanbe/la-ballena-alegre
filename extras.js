@@ -71,7 +71,7 @@ export function crearExtra(i=0,cocina=false){
   const andar=crearAndares(),zancada=crearZancada(),semilla=(suelto?i%97:id)*2.39996+.35,pase=1/sqrt(tall*kL)
   const cara={reloj:0,t:0,bote:0,saludo:0,salto:0,ducha:0,tiro:0,muelle:0,tobogan:0,choque:0,subida:0,bajada:0,correr:0,baile:0,vuelo:0,nado:0,paso:0,
     accion:'idle',trepa:0,equilibrio:0,quieta:1,foto:0,bebe:0,come:0,gira:0,orienta:0,cabeceo:0,pose:'',mirando:false,contenta:.25+.5*((i*.618)%1)}
-  const agarres=[0,0],abiertas=[0,0],dedos={indice:[0,0],pulgar:[0,0]},propia={habla:false,abrir:0,redondear:0,acento:0,pausa:0,tono:0,escucha:0,mano:0,pensar:0,respirar:0,asentir:0,reaccion:0,gesto:'',intensidad:0,final:0}
+  const agarres=[0,0],abiertas=[0,0],sueltas=[1,1],dedos={indice:[0,0],pulgar:[0,0]},propia={habla:false,abrir:0,redondear:0,acento:0,pausa:0,tono:0,escucha:0,mano:0,pensar:0,respirar:0,asentir:0,reaccion:0,gesto:'',intensidad:0,final:0}
   const parla=murmullo(id*3+(cocina?1:0))
   let turnoCara=i%3,debeCara=0,fase=fract(i*.618),px=0,pz=0,py=0,mueve=0,corre=0,agua=0,ladea=0,anda=false,parado=0,detalle=0,ultima='',reloj=0,listo=false,mojado=false,brinco=0,fatiga=0,sentado=0
   // El peso cambia de pierna sin prisa.
@@ -253,7 +253,7 @@ export function crearExtra(i=0,cocina=false){
         else{giro(arm.quaternion,-.62,-.035,.42+.2*k,'YZX');giro(elbow.quaternion,-1.05,0,0,'ZXY')}
       }
       const flota=.05*soplo(t*1.3,semilla+s*3)
-      agarres[o]=state.agarre?.[o]??(juega&&s<0?1:mez(.02+flota+.10*mueve*(1-p.energia*.3)+.45*corre+.5*tr,M.agarre,w));abiertas[o]=M.abre*w;dedos.indice[o]=M.indice*w;dedos.pulgar[o]=M.pulgar*w
+      sueltas[o]=state.agarre?.[o]==null?1:0;agarres[o]=state.agarre?.[o]??(juega&&s<0?1:mez(.02+flota+.10*mueve*(1-p.energia*.3)+.45*corre+.5*tr,M.agarre,w));abiertas[o]=M.abre*w;dedos.indice[o]=M.indice*w;dedos.pulgar[o]=M.pulgar*w
     }
     if(agua>=.5&&!state.postura)nadar(t,dt,state,v,resp)
     if(postura||cambio<1)fundir(dt)
@@ -278,7 +278,7 @@ export function crearExtra(i=0,cocina=false){
   }
   function estirar(f,k){f.cede=k;f.elbow.position.y=-La*k;f.hand.position.y=-Lb*k;const n=f.s<0?'D':'I';cuerpo.H['codo'+n].position.y=-La*k;cuerpo.H['giroA'+n].position.y=-Lb*k}
   // Reparte las articulaciones entre sus ayudas. Quien cambie un brazo después de update, que la llame.
-  function asienta(k=0){cuerpo.repartir(agarres,abiertas,k,dedos)}
+  function asienta(k=0){cuerpo.repartir(agarres,abiertas,k,dedos,sueltas)}
   // ── Sentarse: los pies buscan el suelo; si no llegan, cuelgan ──
   // `sentado` va de 0 (de pie) a 1: la cadera busca la silla y el pecho hace contrapeso.
   function sentar(t,dt,state,n1,resp){

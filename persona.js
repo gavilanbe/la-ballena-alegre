@@ -215,11 +215,12 @@ export function vestirPersona(padre,j,look,medidas={}){
  poner(look);padre.add(malla);malla.bind(new T.Skeleton(huesos,inversas),new T.Matrix4());mideLente(malla,j.head,t.u.uLejos)
  const q0=new T.Quaternion(),q1=new T.Quaternion(),q2=new T.Quaternion(),v1=V(),v2=V(),vuelta=q=>2*atan2(q.y,q.w),cerrar={D:.36,I:.36},X=V(1,0,0),Y=V(0,1,0)
  // Reparte cada articulación entre sus ayudas, como en figura.js.
- function repartir(agarre=[0,0],abre=[0,0],k0=1,dedos=null){
+ function repartir(agarre=[0,0],abre=[0,0],k0=1,dedos=null,sueltas=null){
   H.cintura.quaternion.copy(q0).slerp(j.body.quaternion,.5);H.cintura.position.copy(j.body.position).multiplyScalar(.5)
   if(!j.neck)H.cuello.quaternion.copy(q0).slerp(j.head.quaternion,.42)
   for(const [i,l] of j.limbs.entries()){
-   if(bulto)apartaBrazo(l,l.arm,l.elbow,l.hand,j.body,bulto,1-lim((agarre[i]||0)*1.4))
+   // La mano que ya sujeta algo no se mueve: está donde tiene que estar.
+   if(bulto)apartaBrazo(l,l.arm,l.elbow,l.hand,j.body,bulto,(sueltas?.[i]??1)*(1-lim((agarre[i]||0)*1.4)))
    const {s}=l,k=s<0?'D':'I',q=l.arm.quaternion,tw=vuelta(q)
    q2.copy(q).multiply(q1.setFromAxisAngle(Y,-tw*.72));v2.set(0,-1,0).applyQuaternion(q)
    const alza=lim((v2.y+.72)*.62)+.18*lim(v2.x*s),frente=lim(v2.z,-1,1),c=H['clavicula'+k],h=H['hombro'+k]
