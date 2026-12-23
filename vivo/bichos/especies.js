@@ -4,19 +4,9 @@
 //   vuela, come, bola, salto, canta, rapidez… cada especie usa los suyos.
 import * as T from 'three'
 import {crearCarne,ojo,Cadena} from './carne.js'
-const {sin,cos,min,max,abs,PI,exp,sqrt,pow,hypot,atan2}=Math,TAU=2*PI
-export const sv=u=>(u=u<0?0:u>1?1:u)*u*(3-2*u),mz=(a,b,f)=>a+(b-a)*f,lim=(v,a,b)=>max(a,min(b,v))
-const fr=x=>x-Math.floor(x),ruido=(a,b)=>fr(sin(a*127.1+b*311.7)*43758.5)
-const c1=new T.Color(),c2=new T.Color(),mezcla=(a,b,k)=>'#'+c1.set(a).lerp(c2.set(b),lim(k,0,1)).getHexString(T.SRGBColorSpace)
-// Lomo y barriga: 1 arriba, -1 abajo; costado: 1 a los lados.
-const lomo=a=>sin(a),costado=a=>abs(cos(a))
-// Un punto girado alrededor de otro: guiñada, cabeceo y ladeo.
-function gira(o,[x,y,z],g,h=0,l=0){const cl=cos(l),sl=sin(l);let X=x*cl-y*sl,Y=x*sl+y*cl;const ch=cos(h),sh=sin(h),Z=z*ch-Y*sh;Y=Y*ch+z*sh;const cg=cos(g),sg=sin(g);return [o[0]+X*cg+Z*sg,o[1]+Y,o[2]+Z*cg-X*sg]}
-const con=(p,a,b,c)=>[p[0],p[1],p[2],a,b??a,c??b??a]
-// Rodilla entre cadera y pie: se dobla hacia (dx,dy,dz).
-const codo=(a,b,k,dx,dy,dz)=>[(a[0]+b[0])/2+dx*k,(a[1]+b[1])/2+dy*k,(a[2]+b[2])/2+dz*k]
-// El pie de quien anda: apoyado medio ciclo y en el aire el otro medio.
-const pisa=(f,largo,alto,apoyo=.6)=>{f=fr(f);if(f<apoyo){const u=f/apoyo;return [mz(largo/2,-largo/2,u),0]}const u=(f-apoyo)/(1-apoyo);return [mz(-largo/2,largo/2,sv(u)),alto*sin(PI*u)]}
+import {TAU,sv,mz,lim,fr,ruido,mezcla,lomo,costado,gira,con,codo,pisa} from './util.js'
+export {sv,mz,lim}
+const {sin,cos,min,max,abs,PI,exp,sqrt,pow,hypot,atan2}=Math
 
 // ── Lagartija ──
 function lagartija(){

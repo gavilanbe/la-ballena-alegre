@@ -1109,7 +1109,7 @@ export function crearPersonaje() {
       muelle:juego,tobogan:slope,choque:shock,subida:rise,bajada:dive,correr:run*active,baile:yay,vuelo:glide,
       nado:strokeMotion,frio,respirar:mar.aire,paso:brake,accion:action,trepa:climb,equilibrio:balance,quieta,foto:picture,bebe:sip,
       come:meal,gira:turn,orienta:giroOjo,cabeceo:cabezaY,pose,dialogo,mirando,fotoTiempo,
-      trago:sed,sed:bebe,lavado:lav,lava,bano:ban,moja,barco:bar,bota,voz,ceja:(state.amiga?.ceja||0)+K.ceja,arquea:K.arquea,sesga:K.sesga,tuerce:K.tuerce,comparte:state.amiga?.sonrisa,reconoce:state.reconoce,contenta:K.contenta,bosteza:K.bosteza,cierra:K.cierra,saca:K.saca,aprieta:K.aprieta,hincha:K.hincha,rie:K.risa,tararea:K.tararea*(.55+.45*sin(t*3.1)),jadea:max(K.jadea,.95*max(0,at.fatiga-.16)*(1-run)*(1-rest)*(1-water)),bizca:K.bizca,pasma:K.pasma,compas:swing,propia:true,adelanto:cabezaY-cabeceo});
+      trago:sed,sed:bebe,lavado:lav,lava,bano:ban,moja,barco:bar,bota,voz,ceja:(state.amiga?.ceja||0)+K.ceja,arquea:K.arquea,sesga:K.sesga,tuerce:K.tuerce,comparte:state.amiga?.sonrisa,reconoce:state.reconoce,contenta:K.contenta,bosteza:K.bosteza,cierra:K.cierra,saca:K.saca,aprieta:K.aprieta,hincha:K.hincha,rie:K.risa,tararea:K.tararea*(.55+.45*sin(t*3.1)),jadea:max(K.jadea,.95*max(0,at.fatiga-.16)*(1-run)*(1-rest)*(1-water)),bizca:K.bizca,pasma:K.pasma,compas:swing,propia:true,vista:state.encargo?.vista,adelanto:cabezaY-cabeceo});
     foreShift=damp(foreShift,speedBias*.041-.071*brake,12);
     const libre=(1-max(picture,meal,sip,bebe,lava,moja,climb,rest,water,yay,wash,glide));
     if(grounded)brinca=0;else if(vy>3)brinca=1;

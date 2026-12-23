@@ -220,8 +220,8 @@ export function crearExpresion(cabeza,rostro=null){
    mirada=.84*sin(t*4.79);miraY=.69*sin(t*3.1)
   }
   const deriva=quieta*(1-conversacion)*(retrato||mirando?0:1)
-  rapidoX=interp(rapidoX,.012*max(-1,min(1,.84*orienta+.148*gira+.75*mirada*deriva-(n?z*n.asoma*.80*n.ondeaX:0))),51)
-  rapidoY=interp(rapidoY,max(-.009,min(.009,.005*miraY*deriva-.02*cabeceo-.035*(estado.adelanto||0)-.003*nostalgia+.003*trepa-.0073*come-.004*bebe-.002*equilibrio-(trago?.009*trago.vista*sed:0)-(lav?k*(.008*lav.vista-.005*lav.sigue):0)-(n?z*(.006*n.dobla+.0065*n.echa+n.asoma*(.0075+.0025*n.ondeaZ)-.007*n.sube):0))),34)
+  rapidoX=interp(rapidoX,.012*max(-1,min(1,.84*orienta+.148*gira+.75*mirada*deriva+(estado.vista?.[0]||0)-(n?z*n.asoma*.80*n.ondeaX:0))),51)
+  rapidoY=interp(rapidoY,.004*(estado.vista?.[1]||0)+max(-.009,min(.009,.009*(estado.vista?.[1]||0)+.005*miraY*deriva-.02*cabeceo-.035*(estado.adelanto||0)-.003*nostalgia+.003*trepa-.0073*come-.004*bebe-.002*equilibrio-(trago?.009*trago.vista*sed:0)-(lav?k*(.008*lav.vista-.005*lav.sigue):0)-(n?z*(.006*n.dobla+.0065*n.echa+n.asoma*(.0075+.0025*n.ondeaZ)-.007*n.sube):0))),34)
   if(estado.parpadea&&parpadeo>.35){parpadeo=0;segundo=0;siguiente=tiempo+2.4+1.1*sin(t*2.7)}
   else if(tiempo>=siguiente){
    parpadeo=0

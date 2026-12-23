@@ -1,6 +1,7 @@
 // Los bichos sueltos por el camping: dónde vive cada uno, qué hace a su aire y cómo reacciona
 // cuando alguien se acerca. Solo existen los que quedan cerca. Un sitio nuevo es una línea en SITIOS.
 import * as T from 'three'
+import {sombraBlanda} from './util.js'
 import {HACER,gorrion,sv,mz,lim} from './especies.js'
 import {coast} from '../../fisica.js'
 const {sin,cos,min,max,abs,PI,exp,hypot,atan2,random,sqrt,pow}=Math,TAU=2*PI,vuelta=a=>atan2(sin(a),cos(a)),hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt)),entre=(a,b)=>a+(b-a)*random()
@@ -28,7 +29,7 @@ const AVES={gaviota:{v:5.4,f:2.7,susto:3.1,paso:.26,anda:.42,arco:3.4,planea:1,g
 const v1=new T.Vector3(),v2=new T.Vector3(),q1=new T.Quaternion(),m1=new T.Matrix4(),ex=new T.Vector3(),ey=new T.Vector3(),ez=new T.Vector3(),caja=new T.Vector3()
 
 export function crearFauna(K,M){
- const vivos=[],zonas=[];let revisa=0,quieta=0,sombraMat=null,ejes=null
+ const vivos=[],zonas=[];let revisa=0,quieta=0,ejes=null
  for(const [tipo,L] of Object.entries(SITIOS))L.forEach((q,i)=>{const orilla=!q[1];zonas.push({tipo,i,x:q[0],z:orilla?coast(q[0])-(q[2]||4):q[1],orilla,hay:0,luego:0})})
  // ── Troncos: por dónde sube una ardilla ──
  // De cada modelo de pino se mide una vez por dónde va el tronco y cómo es de gordo.
@@ -43,8 +44,7 @@ export function crearFauna(K,M){
  const cercano=(x,z)=>{let q=null,d0=1e9;for(const t of troncos()){const d=hypot(t.x-x,t.z-z);if(d<d0){d0=d;q=t}}return q}
 
  // ── Uno nuevo ──
- function sombra(r){if(!sombraMat){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'#0000008c');g.addColorStop(.45,'#00000054');g.addColorStop(1,'#00000000');x.fillStyle=g;x.fillRect(0,0,64,64);const t=new T.CanvasTexture(c);sombraMat=new T.MeshBasicMaterial({map:t,color:0x000000,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4})}
-  const m=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),sombraMat);m.renderOrder=2;m.scale.set(r*2.0,1,r*2.0);m.name='Sombra de bicho';return m}
+ const sombra=sombraBlanda
  const almacen={}
  function nace(zona,n){
   const {tipo}=zona,b=(almacen[tipo]||=[]).pop()||(()=>{const h=HAZ[tipo](tipo==='mariposa'?(zona.i+n)%4:n),root=new T.Group();root.add(h.carne.malla);root.name='Bicho '+tipo;return {tipo,h,root,sm:sombra(h.talla*(tipo==='gaviota'?.55:tipo==='ardilla'?.42:.72))}})()

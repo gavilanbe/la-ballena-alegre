@@ -71,6 +71,8 @@ export function crearMundo(K){
   pose(i,o){K.gente[i].pose.encargo=o||null},
   // Un punto del mundo visto desde los pies de quien juega: [a su izquierda, arriba, delante].
   enMi(x,y,z){const g=K.rumbo,dx=x-K.p.x,dz=z-K.p.z;return [dx*cos(g)-dz*sin(g),y-K.p.y,dx*sin(g)+dz*cos(g)]},
+  // Hacia dónde tienen que ir los ojos de quien juega para mirar un punto: `vista` de cuerpo().
+  vista(x,y,z){const q=K.player.head;q.worldToLocal(punto.set(x,y,z));const l=max(.05,punto.z);return [lim(atan2(punto.x,l)/.62,-1,1),lim(atan2(punto.y+.02,l)/.55,-1,1)]},
   // Cuánta sombra de árbol cae en un punto: de 0, a pleno sol, a 1.
   sombra(x,z){
    if(!copas){copas=new Map();const A=K.scene.userData.arboleda?.copa,m=new T.Matrix4(),v=new T.Vector3(),e=new T.Vector3();K.scene.traverse(o=>{if(o.isDirectionalLight&&o.castShadow)copas.sol=o;if(!o.isInstancedMesh||o.material!==A)return;o.geometry.boundingBox||o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;if(b.max.y<4)return
