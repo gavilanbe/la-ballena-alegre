@@ -36,6 +36,8 @@ export function crearMundo(K){
  const motas=crearMotas(K,floorAt)
  // El objetivo se lleva aparte: la cámara de paseo vuelve a poner el suyo en cada fotograma.
  const lente=(c,fov,u)=>{if(!fov)return;M.zoom=mez(M.zoom||c.fov,fov,u);if(abs(c.fov-M.zoom)>.004){c.fov=M.zoom;c.updateProjectionMatrix()}}
+ // En un corte de cámara, quien tapa el plano nuevo no se desvanece: ya no está.
+ const corta=()=>{if(M.ojoNuevo)M.corte=K.t;M.ojoNuevo=false}
  let brillo=null,sol=null;const punto4=new T.Quaternion(),punto=new T.Vector3(),ma=new T.Vector3(),mb=new T.Vector3(),M={
   K,T,get p(){return K.p},get t(){return K.t},get dia(){return K.dia},get quieto(){return !!K.prefs.quieto},get tactil(){return K.tactil},
   suelo:floorAt,choca:resolve,camino,suave,lim,mez,hacia,entre,elige,vuelta,
@@ -79,6 +81,13 @@ export function crearMundo(K){
   humor(i,o){const a=i==='yo'?K.player.atril:K.gente[i].actor;a.director.animo?.(o)},
   // Quien esté cerca se entera: mira, y si toca, celebra.
   corro({x,z},r=9,accion='wave',dur=2.4,menos=[]){let n=0;for(const b of K.gente){if(b.wet||b.orden||menos.includes(b.i)||hypot(b.p.x-x,b.p.z-z)>r)continue;n++;const T0=.12+.05*hypot(b.p.x-x,b.p.z-z)+.2*random();mandar(b,{ruta:null,mira:{x,z},espera:T0});M.luego(T0,()=>{if(b.orden){b.orden.accion=accion;b.actor.director.forzar?.(elige(['aplaude','viva','botes']),dur)}});M.luego(T0+dur,()=>soltar(b,[K.p,K.camera.position]))}return n},
+  // Pasa algo digno de verse: quien ande por allí se para, se vuelve y lo mira. `p` {x,y,z} puede ir moviéndose;
+  // `desde`, dónde está el corro si lo que se mira queda lejos (un arcoíris); `menos`, los que ya tienen su papel.
+  mirad(p,{s=4,r=26,asombro=.8,gesto=['puntillas','manos'],desde=p,menos=[]}={}){
+   let n=M.gentio.mirad(p,{s,r,asombro,gesto,desde})
+   for(const b of K.gente){const d=hypot(b.p.x-desde.x,b.p.z-desde.z),en=.15+.035*d+.6*random();if(b.wet||b.orden||menos.includes(b.i)||d>r)continue;n++
+    M.luego(en,()=>{if(b.orden)return;mandar(b,{ruta:null,mira:p,pasmo:true});M.humor(b.i,{sorpresa:asombro});if(random()<.4)M.gesto(b.i,elige(gesto),min(2.4,s))});M.luego(en+s*(.85+.3*random()),()=>{if(b.orden?.pasmo)soltar(b,[K.p,K.camera.position])})}
+   return n},
   // De dónde colgar cosas: la mano (0 derecha, 1 izquierda) y el pecho de un vecino o de quien juega.
   mano:(q,s=0)=>q==='yo'?K.player.limbs[s].wrist:(typeof q==='number'?K.gente[q]:q).actor.manos[s],
   pecho(q){let o=M.mano(q);for(let i=0;i<3;i++)o=o.parent;return o},
@@ -126,10 +135,10 @@ export function crearMundo(K){
   // ── La cámara y el cuerpo de quien juega ──
   mirar(x,z,k=1){K.rumbo=K.rumbo+vuelta(atan2(x-K.p.x,z-K.p.z)-K.rumbo)*k},
   encuadre({x,z,y=1.1,giro,alto=.12,dist=3.2,fov=0,dt=1/60,k=4.2}){const c=K.camera,Y=(K.p.y||0)+y,X=x-sin(giro)*cos(alto)*dist,Z=z-cos(giro)*cos(alto)*dist
-   M.ojo.lerp(punto.set(X,Y+sin(alto)*dist,Z),M.ojoNuevo?1:1-exp(-k*dt));M.foco.lerp(punto.set(x,Y,z),M.ojoNuevo?1:1-exp(-k*1.25*dt));M.ojoNuevo=false
+   M.ojo.lerp(punto.set(X,Y+sin(alto)*dist,Z),M.ojoNuevo?1:1-exp(-k*dt));M.foco.lerp(punto.set(x,Y,z),M.ojoNuevo?1:1-exp(-k*1.25*dt));corta()
    c.position.copy(M.ojo);c.lookAt(M.foco);lente(c,fov,1-exp(-k*dt))},
   // La cámara puesta a mano: dónde está y a qué mira. Llega siempre con suavidad.
-  camara([x,y,z],[a,b,c],{fov=0,dt=1/60,k=6}={}){const C=K.camera,u=M.ojoNuevo?1:1-exp(-k*dt),w=M.ojoNuevo?1:1-exp(-k*1.2*dt);M.ojoNuevo=false;M.ojo.lerp(punto.set(x,y,z),u);M.foco.lerp(punto.set(a,b,c),w);C.position.copy(M.ojo);C.lookAt(M.foco);lente(C,fov,u)},
+  camara([x,y,z],[a,b,c],{fov=0,dt=1/60,k=6}={}){const C=K.camera,u=M.ojoNuevo?1:1-exp(-k*dt),w=M.ojoNuevo?1:1-exp(-k*1.2*dt);corta();M.ojo.lerp(punto.set(x,y,z),u);M.foco.lerp(punto.set(a,b,c),w);C.position.copy(M.ojo);C.lookAt(M.foco);lente(C,fov,u)},
   // Lo mismo, pero dando la vuelta alrededor de alguien: nunca le atraviesa. `s` guarda por dónde va.
   orbita(s,{foco:[a,b,c],ang,dist=2.6,alto=1.1,fov=0,dt=1/60,k=5}){const C=K.camera
    if(!s.orb){s.orb={a:atan2(C.position.x-a,C.position.z-c),d:hypot(C.position.x-a,C.position.z-c),y:C.position.y,f:M.foco.clone()};M.zoom=C.fov;C.getWorldDirection(s.orb.f).multiplyScalar(s.orb.d).add(C.position)}
@@ -142,7 +151,7 @@ export function crearMundo(K){
   mate,lustre,cristal,Bote,enMata,
   // Lo que se cruza entre la cámara y quien juega se vuelve de humo. `L`: objetos con un `cuerpo` de material propio.
   transparenta(L,{x,y,z},dt,r=.62){const C=K.camera.position,dx=x-C.x,dy=y-C.y,dz=z-C.z,n=dx*dx+dy*dy+dz*dz;for(const o of L){const q=(o.cuerpo||o).getWorldPosition(punto);q.y-=.35;const u=((q.x-C.x)*dx+(q.y-C.y)*dy+(q.z-C.z)*dz)/n,a=u>.04&&u<.97&&hypot(C.x+dx*u-q.x,C.y+dy*u-q.y,C.z+dz*u-q.z)<r*(.55+.45*u)?.20:1,m=(o.cuerpo||o).material;m.opacity=o.humo=abs(m.opacity-a)<.01?a:hacia(m.opacity,a,11,dt)}},
-  ojo:new T.Vector3(),foco:new T.Vector3(),ojoNuevo:true,
+  ojo:new T.Vector3(),foco:new T.Vector3(),ojoNuevo:true,corte:-9,get cortando(){return abs(K.t-M.corte)<.034},
   desdeAqui(){M.zoom=K.camera.fov;M.ojo.copy(K.camera.position);K.camera.getWorldDirection(M.foco).multiplyScalar(3).add(M.ojo);M.ojoNuevo=false},
   // Metros libres desde alguien hacia la cámara cuando esta mira con ese rumbo: ni paredes, ni troncos, ni matas por delante de las rodillas.
   alcance(x,z,g,dist,y=K.p.y){let d=.5;for(;d<=dist+.3;d+=.22){punto.set(x-sin(g)*d,0,z-cos(g)*d);if(enMata(punto.x,y+.34+.27*d,punto.z)||resolve(punto,y+.5,.42)||floorAt(punto.x,punto.z)>y+.9)break}return d},

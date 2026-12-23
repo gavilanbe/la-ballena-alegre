@@ -49,8 +49,10 @@ export function crearPaso(K,M,gentio){
   const a=N[e.a],b=N[e.b],ux=(b.x-a.x)/e.l,uz=(b.z-a.z)/e.l,c=carril(o,e)+(o.desvio||0);q.set(a.x+ux*s-uz*c,0,a.z+uz*s+ux*c);return q}
  function mueve(o,dt){
   if(o.fuera)return
-  const q=o.p,r=o.actor.root.rotation,x0=q.x,z0=q.z;o.espera=max(0,(o.espera||0)-dt)
-  if(o.guia)acompana(o,dt)
+  const q=o.p,r=o.actor.root.rotation,x0=q.x,z0=q.z,w=o.pasmo?.ya&&!o.rec.bici&&o.pasmo.p;o.espera=max(0,(o.espera||0)-dt)
+  // Algo que ver: se para y se vuelve hacia allí.
+  if(w){const e=vuelta(atan2(w.x-q.x,w.z-q.z)-r.y);o.vel=hacia(o.vel,0,7,dt);o.giro=hacia(o.giro||0,abs(e)>.45||abs(o.giro)>.3?lim(e*3.2,-3,3):0,9,dt);r.y=vuelta(r.y+o.giro*dt);if(o.vel>.02){q3.set(q.x+sin(r.y)*o.vel*dt,q.y,q.z+cos(r.y)*o.vel*dt);pisa(o,q3,dt)}}
+  else if(o.guia)acompana(o,dt)
   else{
    const R=o.ruta;let e=R.e,a=N[e.a],b=N[e.b],ux=(b.x-a.x)/e.l,uz=(b.z-a.z)/e.l;R.s=max(R.s,(q.x-a.x)*ux+(q.z-a.z)*uz)
    if(R.s>e.l-.35){const s=max(0,R.s-e.l);R.e=R.prox||sigue(e,o);R.s=s;R.prox=sigue(R.e,o);e=R.e}

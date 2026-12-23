@@ -100,7 +100,7 @@ export function crearVivo(K){
 
  // ¿Tapa a quien juega, o a cualquiera de las dos personas que hablan? `q`: dónde está; `b`: quién es, si es del reparto.
  function estorba(q,b){
-  const tras=plano.fin>0?plano.b:null,otro=dialogo?dialogo.b:tras||K.activo?.vecino;if(!dialogo&&!tras&&!K.activo||b&&(b===otro||b===dialogo?.habla))return false
+  const tras=plano.fin>0?plano.b:null,otro=dialogo?dialogo.b:tras||K.activo?.vecino||K.activo?.motor?.vecino;if(!dialogo&&!tras&&!K.activo||b&&(b===otro||b===dialogo?.habla))return false
   const C=K.camera.position,o=otro?.p||K.p,X=(K.p.x+o.x)/2-C.x,Z=(K.p.z+o.z)/2-C.z,n=X*X+Z*Z;if(n>24||n<.1)return false
   const l=Math.sqrt(n),u=((q.x-C.x)*X+(q.z-C.z)*Z)/n,lado=p=>((p.x-C.x)*Z-(p.z-C.z)*X)/l,s=lado(q),a=lado(K.p),c=lado(o)
   // En una charla, el primer plano queda libre de lado a lado: medio cuerpo cortado en el borde distrae.

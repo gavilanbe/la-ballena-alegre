@@ -231,6 +231,12 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
     V.cortar();anda(4)}
    return {charlas,entran,ven,cruces,tapan}})
   assert(c.charlas>=5&&c.cruces>=3,'casi no se ha charlado '+JSON.stringify(c));assert(c.ven===c.entran&&!c.tapan,'en las charlas falta gente o alguien tapa '+JSON.stringify(c));console.log('Charlas ·',c.charlas,'· de fondo,',c.ven,'de',c.entran,'· cruzan por delante',c.cruces,'y tapan',c.tapan)
+  // M.mirad: quien anda por allí se para, se vuelve y mira; al acabar, cada cual sigue con lo suyo.
+  const m=await ev(()=>{limpio();const G=V.gentio;test.resetPose(243,300,0,0);anda(30);G.paso.prueba('pan',243,309,Math.PI);G.paso.prueba('toalla',243,316,Math.PI);anda(20);const p={x:233,y:6,z:311},L=G.vivos.filter(o=>o.rec&&!o.rec.bici&&M.dist(o.p,p)<24),va=G.G.todos,b=K.gente.find(b=>!b.orden&&!b.wet&&Math.hypot(b.p.x-p.x,b.p.z-p.z)>40)
+   G.G.todos=true;const n=M.mirad(p,{s:4,r:26}),miran=new Set(),cara=(q,g)=>Math.abs(M.vuelta(Math.atan2(p.x-q.x,p.z-q.z)-g));for(let i=0;i<40;i++){anda(3);for(const o of L)if(o.vel<.05&&cara(o.p,o.actor.root.rotation.y)<.6&&o.pose.lookPitch<-.1)miran.add(o)}const quietos=miran.size;anda(150);G.G.todos=va
+   const q={x:b.p.x+5,y:b.p.y+5,z:b.p.z+1};M.mirad(q,{s:3,r:8});let vecino=false;for(let i=0;i<30;i++){anda(3);vecino||=!!b.orden?.pasmo&&Math.abs(M.vuelta(Math.atan2(q.x-b.p.x,q.z-b.p.z)-b.yaw))<.5}anda(150)
+   return {n,andan:L.length,quietos,vecino,siguen:L.filter(o=>!o.pasmo&&(o.vel>.3||o.fuera)).length,sueltos:K.gente.filter(b=>b.orden?.pasmo).length}})
+  assert(m.andan>=1&&m.quietos===m.andan&&m.siguen===m.andan&&m.vecino&&!m.sueltos,'M.mirad: '+JSON.stringify(m));console.log('Miran ·',JSON.stringify(m))
  }
  if(parte==='recuerdos'){
   // Hace lo que pide la escena hasta que acaba: tocar, mantener o esperar. `para(v)` la corta donde se diga.

@@ -168,7 +168,7 @@ function ponInterruptor(M,r){
 function encender(M,r){
  const {K}=M,[x,z]=POSTES[0],s={t:0};let dado=false
  const motor={s,cine:true,despeja:0,avanzar(dt){s.t+=dt;const u=suave(s.t/.35);if(!s.plano){K.p.x+=(x+.03-K.p.x)*(1-exp(-9*dt));K.p.z+=(z+.42-K.p.z)*(1-exp(-9*dt))};K.p.y=M.suelo(K.p.x,K.p.z);if(!s.plano)K.rumbo+=M.vuelta(PI-K.rumbo)*(1-exp(-10*dt))
-   if(s.t>1.75&&!dado){dado=true;M.sonar('palanca');K.golpe(.06);j.enciende=K.t;j.hechos=6;K.anochecer(true);M.cierraNoche({x:225.6,z:386})}
+   if(s.t>1.75&&!dado){dado=true;M.sonar('palanca');K.golpe(.06);j.enciende=K.t;j.hechos=6;K.anochecer(true);M.cierraNoche({x:225.6,z:386});M.mirad({x:225.6,y:j.y0+2.6,z:386},{s:4.6,r:26,menos:[22],gesto:['aplaude','viva','manos']})}
    const baja=suave((s.t-1.66)/.10);j.palanca.rotation.x=1.35*baja;const kk=u*(1-suave((s.t-2.15)/.4))
    M.cuerpo({inclina:.10*kk,nuca:s.plano?-.34:0,cara:s.plano?{pasma:.5*(1-suave((s.t-4)/.8)),ceja:.6,contenta:1.4*suave((s.t-3.6)/.8)}:{ceja:.3},mano:q=>q<0?{k:kk,x:-.03,y:1.115-.075*baja,z:.345+.03*baja,rx:-1.35,forma:'pinza',fuera:.8,alza:-.5}:null})
    if(s.t>6.6&&!s.fin){s.fin=true;K.soltar();r.fin({oro:!(r.e.datos.f>0)})}

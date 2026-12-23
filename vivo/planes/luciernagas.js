@@ -118,7 +118,7 @@ function soltarlas(M,r){
  const {K}=M,V=K.camera.aspect<1,YO=V?[247.75,270.5]:[247.0,270.5],ADA=V?[249.65,270.2]:[250.4,270.3],s={t:0},CY=M.suelo(CX,CZ)+4.25,ax=[1,0]
  const pun=enPuntos(d=>SITIOS.ballena(d,30,40,1),NB,{semilla:3}).map(([x,y])=>[(x-34)/32*3.9,-(y-33)/32*3.9]);j.ballena={halos:nube(M,NB,1.15),focos:nube(M,NB,.36),p:pun.map((q,i)=>({q,p:new T.Vector3(),sale:1.75+1.9*(i/NB)+.35*random(),f:random()*6,de:i<8?null:[CX+(random()-.5)*20,M.suelo(CX,CZ)+.5+random()*1.6,CZ+(random()-.5)*15]}))}
  M.dice(14,'Ahora. Ábrelo.',{dur:1.4});M.ir(14,...ADA,{v:1.6,mira:null,al:b=>Object.assign(b.orden,{espera:true,mira:{x:CX,z:CZ}})})
- const motor={s,cine:true,despeja:0,avanzar(dt){
+ const motor={s,cine:true,despeja:0,vecino:M.vecino(14),avanzar(dt){
   s.t+=dt;const d=hypot(YO[0]-K.p.x,YO[1]-K.p.z),lejos=d>.06;if(lejos){const g=atan2(YO[0]-K.p.x,YO[1]-K.p.z),v=min(d,dt*1.9);K.p.x+=sin(g)*v;K.p.z+=cos(g)*v;K.rumbo+=M.vuelta(g-K.rumbo)*(1-exp(-9*dt));K.anda(v/dt,dt)}
   else K.rumbo+=M.vuelta(atan2(CX-K.p.x,CZ-K.p.z)-K.rumbo)*(1-exp(-7*dt))
   if(lejos&&s.t>1.2)s.t=1.2;K.p.y=M.suelo(K.p.x,K.p.z)
@@ -126,7 +126,7 @@ function soltarlas(M,r){
   if(s.t>1.66&&!s.abre){s.abre=true;M.sonar('tarro',{tono:1.2});M.sonar('musica-luciernagas',{dura:7});for(let i=0;i<8;i++)M.sonar('chispita',{delay:.1+.14*i,tono:.8+.09*i,fuerza:.6});j.presas=[]}
   const baja=suave((s.t-3.4)/.9),oh=suave((s.t-2.0)/.7);M.cuerpo({nuca:-.40*oh,inclina:-.05*u,cara:{pasma:.55*oh*(1-suave((s.t-5.2)/.8)),ceja:.6*oh,contenta:1.3*suave((s.t-4.8)/.8)},
    mano:q=>({k:mez(u,q>0?.9:.0,baja),x:q*mez(.075,.13,baja),y:mez(1.02,.66,baja),z:mez(.30,.22,baja),rx:mez(-.9,-.5,baja),forma:'vaso',fuera:.8,alza:-.5,frente:-.4})})
-  if(s.t>2.4&&!s.oh){s.oh=true;M.gesto(14,'puntillas',3);M.humor(14,{sorpresa:.8})}if(s.t>5.2&&!s.oh2){s.oh2=true;M.dice(14,'¡Es la ballena!',{dur:1.8});M.gesto(14,'manos',2.4)}
+  if(s.t>2.4&&!s.oh){s.oh=true;M.mirad({x:CX,y:CY+.6,z:CZ},{s:8.6,r:24,menos:[14]});M.gesto(14,'puntillas',3);M.humor(14,{sorpresa:.8})}if(s.t>5.2&&!s.oh2){s.oh2=true;M.dice(14,'¡Es la ballena!',{dur:1.8});M.gesto(14,'manos',2.4)}
   dibujarBallena(dt,s,[CX,CY,CZ],ax)
   if(s.t>12&&!s.fin){s.fin=true;K.soltar();r.fin({oro:!(r.e.datos.f>0)&&!(r.e.datos.sustos>0)})}
   return 'idle'},

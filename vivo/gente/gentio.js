@@ -102,15 +102,22 @@ export function crearGentio(K,M){
  function manoAlta(o,c){const k=o.hola;if(!(k>.002)||o.pose.postura)return;const s=o.f.manoLibre??1,v=sin(o.t*9.5),m=c.manos[s<0?0:1];m.w*=1-k;donde[0]=.42+.10*v;donde[1]=.55;donde[2]=.42;dedos[0]=.10+.30*v;c.libre(s,k,donde,dedos,OJOS,POLO,MANO)}
  function saluda(o,voz){if(o.f.saluda===false&&!voz)return;if(o.holaT<0||o.holaT>1.2)o.holaT=0;o.saludos++;o.f.alSaludar?.(o,G);if(voz)G.dice(o,voz,{dur:1.7})}
 
+ // Lo que le ha llamado la atención (M.mirad). Se tarda un poco en verlo, y luego no se mira otra cosa.
+ function pasma(o,dt){
+  const w=o.pasmo;if(!w||(w.en-=dt)>0)return null
+  if((w.t-=dt)<=0){o.pasmo=null;return null}
+  if(!w.ya){w.ya=true;o.actor.director.animo?.({sorpresa:w.asombro});if(w.gesto&&!o.pose.postura&&!o.pose.silla)G.gesto(o,w.gesto,min(2.4,w.t))}
+  return w}
+
  // ── En cada fotograma ──
  function avanza(o,dt){
   const {f,pose,actor}=o,r=actor.root,C=K.camera.position,g=r.rotation.y,q=r.position
   const hx=q.x+sin(g)*o.adelanta,hz=q.z+cos(g)*o.adelanta;o.d=hypot(K.p.x-hx,K.p.z-hz);o.dc=hypot(C.x-q.x,C.y-q.y,C.z-q.z)
-  f.mueve?.(o,dt,G);bola.center.set(q.x,q.y+.6,q.z);o.seve=G.todos||o.dc<(K.prefs.eco?46:66)&&marco.intersectsSphere(bola)
+  const w=pasma(o,dt);f.mueve?.(o,dt,G);bola.center.set(q.x,q.y+.6,q.z);o.seve=G.todos||o.dc<(K.prefs.eco?46:66)&&marco.intersectsSphere(bola)
   r.visible=o.seve;actor.sombra.visible=o.seve&&f.mancha!==null&&o.dc<44;o.acum+=dt
   if(!o.seve){if(f.siempre)f.tick?.(o,dt,G),o.acum=0;else o.acum=min(o.acum,.25);return}
   // ── Atender: se tarda un poco en ver a quien llega, y nadie se queda mirando para siempre ──
-  const ty=vuelta(atan2(K.p.x-hx,K.p.z-hz)-g),ve=f.tumbado||abs(ty)<(o.mirando?2.1:1.75),quiere=f.atiende!==false&&K.empezada&&!K.modo&&o.d<(o.mirando?5.6:f.lejos||4.4)&&abs(K.p.y-q.y)<1.4&&(ve||o.d<1.5||o.hola>0)
+  const ty=vuelta(atan2(K.p.x-hx,K.p.z-hz)-g),ve=f.tumbado||abs(ty)<(o.mirando?2.1:1.75),quiere=!w&&f.atiende!==false&&K.empezada&&!K.modo&&o.d<(o.mirando?5.6:f.lejos||4.4)&&abs(K.p.y-q.y)<1.4&&(ve||o.d<1.5||o.hola>0)
   if(quiere){o.fija+=dt;if(o.fija>7+4*o.az(21)&&K.motion.speed<.3){o.harta=9;o.fija=0}}else o.fija=max(0,o.fija-2*dt)
   if(o.harta>0)o.harta-=dt
   o.mirando=quiere&&!(o.harta>0&&!(o.holaT>=0))&&(o.fija>.18+.4*o.az(22)||o.holaT>=0);const antes=o.cerca;o.cerca=hacia(o.cerca,o.mirando?1:0,o.mirando?5:2.4,dt);if(o.cerca<.003)o.cerca=0
@@ -120,14 +127,14 @@ export function crearGentio(K,M){
   if(o.holaT>=0){o.holaT+=dt;if(o.holaT>2.1){o.holaT=-1;o.hola=0}else o.hola=sv(o.holaT/.30)*sv((2.1-o.holaT)/.38)}else o.hola=0
   const post=pose.postura;if(post){post.mira=o.cerca;post.saluda=o.hola*(f.saludoTumbado??1)}
   // ── Los ojos ──
-  const [ly,lp]=o.vista||QUIETA,k=o.cerca>.04&&!f.ciego?1:0,yy=k?ty:ly,hy=q.y+(f.ojos??(pose.silla?pose.silla+.52:.92))*1,pp=k?lim(atan2(hy-K.p.y-1.05,max(.6,o.d)),-.9,.5):lp
+  const hy=q.y+(f.ojos??(pose.silla?pose.silla+.52:.92))*1,[ly,lp]=w?[vuelta(atan2(w.p.x-q.x,w.p.z-q.z)-g),lim(atan2(hy-(w.p.y??hy),max(.6,hypot(w.p.x-q.x,w.p.z-q.z))),-.85,.5)]:o.vista||QUIETA,k=o.cerca>.04&&!f.ciego&&!w?1:0,yy=k?ty:ly,pp=k?lim(atan2(hy-K.p.y-1.05,max(.6,o.d)),-.9,.5):lp
   pose.lookYaw=vuelta(pose.lookYaw+vuelta((f.tumbado||!k?yy:lim(yy,-1.35,1.35))-pose.lookYaw)*(1-exp(-(k?9:4)*dt)));pose.lookPitch=hacia(pose.lookPitch,pp,k?8:4,dt)
   // ── De lejos se mueve a menos pasos ──
   const cada=o.dc<17?0:o.dc<30?1/42:o.dc<44?1/24:1/13;if(o.acum<cada-.002&&!f.fino)return
   const h=min(.2,o.acum);o.acum=0;o.t+=h;f.tick?.(o,h,G)
   const u=lim((196-o.dc*o.dc)/180);pose.detalle=G.todos?1:u*u*(3-2*u)
   // Quien se cruza con la cámara se vuelve de humo.
-  const mat=actor.cuerpo.malla.material,op=(hypot(C.x-q.x,C.y-q.y-.85,C.z-q.z)<1.0||M.estorba?.(q))&&!K.modo?0:1;if(mat.opacity!==op){mat.opacity=abs(mat.opacity-op)<.03?op:hacia(mat.opacity,op,op?7:20,h);actor.cuerpo.opacidad();const si=mat.opacity>.5;if(si===!!o.humo){o.humo=!si;for(const m of o.cosas)m.traverse(n=>n.layers.mask=si?1:0)}}
+  const mat=actor.cuerpo.malla.material,op=(hypot(C.x-q.x,C.y-q.y-.85,C.z-q.z)<1.0||M.estorba?.(q))&&!K.modo?0:1;if(mat.opacity!==op){mat.opacity=M.cortando||abs(mat.opacity-op)<.03?op:hacia(mat.opacity,op,op?7:20,h);actor.cuerpo.opacidad();const si=mat.opacity>.5;if(si===!!o.humo){o.humo=!si;for(const m of o.cosas)m.traverse(n=>n.layers.mask=si?1:0)}}
   actor.update(o.t,h,pose);pose.walked=0;if(f.tras){r.updateMatrixWorld(true);f.tras(o,h,G)}
   const s=actor.sombra,z=o.manchaZ;s.position.set(q.x+sin(g)*z,(o.manchaY??q.y+(o.f.alto||0))+.014,q.z+cos(g)*z);s.rotation.z=g;s.material.opacity=o.tinta??1
  }
@@ -160,6 +167,8 @@ export function crearGentio(K,M){
  function limpiar(){paso.vivos.length=0;for(const o of [...vivos])baja(o);cola.length=0;cerca=null}
  const yo={tick,limpiar,vivos,plazas,G,sube,baja,avanza,viste,censo,elige,get sitio(){return sitio},
   sombrea,
+  // Todos miran hacia `p` {x,y,z} durante `s` segundos (puede ir moviéndose). Quien va andando, se para.
+  mirad(p,{s=4,r=26,asombro=.8,gesto=['puntillas','manos'],desde=p}={}){let n=0;for(const o of vivos){const d=hypot(o.p.x-desde.x,o.p.z-desde.z);if(d>r||o.f.ciego||o.fuera)continue;n++;o.pasmo={p,en:.15+.035*d+.6*random(),t:s*(.85+.3*random()),asombro,gesto:random()<.4?M.elige(gesto):null}}return n},
   // Un asiento que ya tiene a alguien.
   // Los de fondo que andan cerca lo celebran, cada uno sin moverse de donde está. Si se da `dice`, lo suelta el más cercano.
   jalea({x,z},r=9,{gesto=['viva','aplaude'],dur=1.6,dice}={}){const L=vivos.filter(o=>!o.fuera&&o.f.contesta!==false&&hypot(o.p.x-x,o.p.z-z)<r).sort((a,b)=>hypot(a.p.x-x,a.p.z-z)-hypot(b.p.x-x,b.p.z-z));L.forEach((o,i)=>M.luego(.06+.11*i,()=>{if(!o.fuera)G.gesto(o,M.elige(gesto),dur)}));if(dice&&L[0]){boca(L[0]);M.dice(L[0].boca,dice,{dur})}return L.length},

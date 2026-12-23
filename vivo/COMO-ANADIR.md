@@ -251,6 +251,7 @@ Un dibujo es una función que recibe la mano: `d=>d.forma(trazo,color).linea(tra
 | **Tiempo** | `M.luego(s,f)` · `M.anima(dur,(u,dt,t)=>{…},alAcabar)` |
 | **Objetos** | `M.prop(nombre,({sumar,caja,tubo,bola,aro})=>…)` · `M.poner(o,x,z)` · `M.quitar(o)` · `M.vuela(o,meta,{dur,alto})` · `M.mano(quien,0 o 1)` · `M.cabezaDe(i)` |
 | **Vecinos** | `M.ir(i,x,z,o)` · `M.mandar(i,orden)` · `M.plantar(i,x,z)` · `M.tomar(r,ids)` y `M.devolver(r,ids)` · `M.libre(i)` · `M.gesto(i,'risa')` · `M.humor` · `M.pose(i,…)` |
+| **Corro** | `M.corro({x,z},r)`, los vecinos de cerca lo celebran · `M.mirad({x,y,z},{s,r,gesto,menos})`, todo el que ande por allí se para, se vuelve y lo mira |
 | **Hablar** | `M.dice(quien,texto)` · `M.conversa(b,frases,alAcabar)` · `M.aguanta(s)` deja quieto el plano de la charla unos segundos más, para que se vea lo que se dan |
 | **Quien juega** | `M.cuerpo({agacha,inclina,giro,cara,mano…})` y `M.cuerpo(null)` · `M.mirar(x,z)` · `M.paso(v)` · `M.absorto=true` con las manos ocupadas |
 | **Cámara** | `M.encuadre({x,z,y,giro,dist,fov,dt})` · `M.camara([ojo],[mira],{fov,dt})` · `M.despejado(x,z,rumbo,dist)` busca un lado sin nada delante |
