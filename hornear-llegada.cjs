@@ -1,6 +1,6 @@
 // Las láminas ya vienen en el juego. Para rehacerlas basta con CHROME_BIN: node hornear-llegada.cjs [furgo|bienvenida]
 const {chromium}=require('playwright-core'),fs=require('fs')
-const TODAS=[['furgo',240,.86],['bienvenida',1616,.84]],pide=process.argv[2]
+const TODAS=[['furgo',240,.86],['bienvenida',1560,.76]],pide=process.argv[2]
 ;(async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--enable-gpu','--use-angle=metal','--enable-unsafe-swiftshader']})
  try{

@@ -90,12 +90,14 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
   proximoRuido=n+.732
  }
 
+ // Abrir el audio del aparato cuesta un décimo de segundo la primera vez: mejor al cargar que al pulsar.
+ let previo=null;if(!externo&&prefs.sound)try{previo=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch{}
  function preparar(){
   if(ctx)return true
   const AC=window.AudioContext||window.webkitAudioContext
   if(!AC)return false
   try{
-   ctx=new AC({latencyHint:'interactive'})
+   ctx=previo||new AC({latencyHint:'interactive'});previo=null
    const bus=(target,ganancia=1)=>{const a=ctx.createGain();a.gain.value=ganancia;a.connect(target);return a}
    const lim=ctx.createDynamicsCompressor()
    lim.threshold.value=-5;lim.knee.value=5;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.158

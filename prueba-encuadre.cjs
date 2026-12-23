@@ -73,7 +73,7 @@ require('./banco-prueba.cjs')(async({start,ev,p,key,assert})=>{
   await Promise.all(document.querySelector('.reveladas').getAnimations({subtree:true}).map(a=>a.finished))
   const c=document.querySelector('.copiaMar canvas')
   const botones=[...document.querySelectorAll('.reveladas button')].map(b=>b.getBoundingClientRect())
-  return [c.width,c.height,c.toDataURL('image/jpeg',.4).slice(-2000),botones.every(r=>r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight),test.renderer.getRenderTarget()===null]
+  return [c.width,c.height,[...c.toDataURL('image/jpeg',.4)].reduce((h,q)=>(h*31+q.charCodeAt())|0,7),botones.every(r=>r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight),test.renderer.getRenderTarget()===null]
  })
  await p.locator('#dosMar').waitFor()
  const primera=await revisar()

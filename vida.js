@@ -3,6 +3,8 @@ import {crearPaseantes} from './paseantes.js'
 import {contact} from './mundo.js'
 import {floorAt,clamp} from './fisica.js'
 const {cos,sin,PI}=Math
+// Una mota redonda y sin borde: de cerca, un punto a secas se ve cuadrado.
+function polen(){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#fff');g.addColorStop(.45,'#ffffffd0');g.addColorStop(1,'#ffffff00');x.fillStyle=g;x.fillRect(0,0,32,32);return new T.CanvasTexture(c)}
 export function vida(scene){
  const say=[
  '¿Has visto la ballena del otro lado de la torre? Dale la vuelta. Desde aquí solo se ve una.',
@@ -47,7 +49,7 @@ export function vida(scene){
  const ballShadow=contact(scene,.47)
  const motes=new Float32Array(276)
  for(let i=0;i<motes.length;i++)motes[i]=(Math.random()-.5)*(i%3===1?6:38)
- const speck=new T.Points(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(motes,3)),new T.PointsMaterial({color:'#fff2b0',size:.032,transparent:true,opacity:.73,depthWrite:false}))
+ const speck=new T.Points(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(motes,3)),new T.PointsMaterial({color:'#fff2b0',size:.042,map:polen(),transparent:true,opacity:.8,depthWrite:false}))
  scene.add(speck)
  function update(t,dt,camera,p,yaw,action,swim,phase){
  const friend=paseantes(t,dt,camera,p,action)

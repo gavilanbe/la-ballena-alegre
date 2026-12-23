@@ -114,6 +114,7 @@ export function crearMenu({renderer,fondo,sonar,quieto,traje,elegir}){
  return {
   get abierto(){return abierto},get cartel(){return cartel},
   poner,
+  preparar(){if(escena)return;montar();crearBotones();encuadrar();renderer.compile(escena,cam)},
   abrir(nuevos,luz){
    if(!escena){montar();crearBotones()}
    datos={...datos,...nuevos};tarde=luz

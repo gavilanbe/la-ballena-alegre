@@ -28,7 +28,7 @@ export function espejosDeAseo(escena){
   vertexShader:'varying vec2 vV;void main(){vV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`
    varying vec2 vV;uniform sampler2D vista;uniform vec4 recorte;uniform vec2 medida;uniform vec4 gotas[${GOTAS}];
-   vec3 mira(vec2 m){vec2 u=m/medida;u.x=1.-u.x;u=(u-recorte.xy)/recorte.zw;return texture2D(vista,clamp(u,.001,.999)).rgb;}
+   vec3 mira(vec2 m){vec2 u=m/medida;u.x=1.-u.x;u=(u-recorte.xy)/recorte.zw;vec3 c=texture2D(vista,clamp(u,.001,.999)).rgb;return mix(pow((c+.055)/1.055,vec3(2.4)),c/12.92,step(c,vec3(.04045)));}
    void main(){
     vec2 m=vV*medida,q=m;float luz=0.,agua=0.;
     // Canto biselado de un centímetro: la imagen se desplaza un poco.
@@ -99,7 +99,8 @@ export function espejosDeAseo(escena){
   if(destino&&destino.eco!==ligero){destino.dispose();destino=null}
   if(!destino){
    destino=new T.WebGLRenderTarget(ligero?640:1280,ligero?200:400,{samples:ligero?0:4,colorSpace:T.SRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
-   destino.eco=ligero;uni.vista.value=destino.texture
+   // Imagen acabada, como la de la pantalla: así el espejo no estrena otra versión de cada material.
+   destino.isXRRenderTarget=true;destino.texture.internalFormat='RGBA8';destino.eco=ligero;uni.vista.value=destino.texture
   }
   anteriores.copy(c);giro.copy(camera.quaternion);ultimo=t;actual=elegido
   v.subVectors(c,p)
