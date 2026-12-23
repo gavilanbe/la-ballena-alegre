@@ -32,7 +32,7 @@ import {rutasJulio,rutaDe,nombreDe,mostrarJulios,sobreFinal,controlesFinal,escuc
 import {partitura,recordarJuego,corte} from './partitura.js'
 import {mesaCinta} from './montaje.js'
 import {cuaderno,familiar,matasellos} from './cuaderno.js'
-import {ilustrarAccion,ilustrarGesto,girar,huecosHUD,rotularSitio,apuntarMeta,velocidad,golpeImpulso,contar,ayudaTeclas} from './hud.js'
+import {ilustrarAccion,ilustrarGesto,pictoAccion,girar,huecosHUD,rotularSitio,apuntarMeta,velocidad,golpeImpulso,contar,ayudaTeclas} from './hud.js'
 import {contarSitio} from './relato.js'
 import {picto} from './pictos.js'
 import {crearMenu} from './menu.js'
@@ -2623,7 +2623,7 @@ function proximity(){
  $('ciclos').classList.toggle('guardada',guiado||swim||!!active&&!montada)
  if(guiado&&$('cancelarTrayecto').lastElementChild.textContent!==label)$('cancelarTrayecto').lastElementChild.textContent=label
  if(label&&!guiado){
-  const i=gesto?active.type:active?'x':chosen.type+'-'+chosen.pin+'-'+(chosen.calle?.codigo||chosen.ride?.id)
+  const i=gesto?active.type:active?'x':chosen.type+'-'+(chosen.type==='vivo'?pictoAccion(chosen):chosen.pin)+'-'+(chosen.calle?.codigo||chosen.ride?.id)
   if(iconoPrevio!==i){iconoPrevio=i;$('miniAccion').innerHTML=gesto?ilustrarGesto(active):active?picto('cerrar'):ilustrarAccion(chosen)}
   for(const [b,k] of [['act',familiar(prefs,'KeyE')],['otra',familiar(prefs,'KeyZ')]]){
    const el=$(b).querySelector('kbd')

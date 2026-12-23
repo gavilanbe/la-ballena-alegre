@@ -107,7 +107,7 @@ export function crearPulso(){
    const d=hypot(dx,dz,q.y-p.y)
    if(b.pose.pisada&&d<5.55&&b.actor.tipo==='chanclas'){
     const a=perspectiva(p,q,yaw)
-    fx('chancla',{surface:material(q),vecinal:true,banador:true,side:b.pose.pisada,
+    fx('chancla',{surface:material({x:q.x,y:q.y,z:q.z}),vecinal:true,banador:true,side:b.pose.pisada,
      pan:a.pan,ambiente:.54*a.ambiente*limitar((5.55-d)/2.31)})
    }
    const saluda=b.greeting>=0&&b.greeting<.126

@@ -6,7 +6,10 @@ import pelota from './ratos/pelota.js'
 import pompas from './ratos/pompas.js'
 import megafonia from './ratos/megafonia.js'
 import globos from './ratos/globos.js'
-export const RATOS=[pelota,pompas,globos,megafonia]
+import gaviota from './ratos/gaviota.js'
+import flotador from './ratos/flotador.js'
+import cometa from './ratos/cometa.js'
+export const RATOS=[pelota,pompas,globos,gaviota,flotador,cometa,megafonia]
 const {random,sin,cos,atan2,abs,max,exp}=Math
 
 // ocupado(): hay un plan entre manos que no admite distracciones. reserva(): vecinos que no se tocan.
@@ -26,6 +29,7 @@ export function crearRatos(K,M,{V,ocupado,reserva}){
   M.tomar(s,s.gente||=[]);f.empieza(M,s);return s}
  function acaba(){if(!va)return;const s=va;va=null;hace[s.f.id]=K.t;s.f.acaba?.(M,s);M.devolver(s,s.gente);espera=M.entre(34,70)}
  function tick(dt){
+  for(const q of [...llevan]){const d=M.dist(q.b.p);if(d>34||d>9&&!M.enPantalla(q.b.p.x,q.b.p.z,.6))deja(q)}
   if(va){
    // Si empieza algo de más peso, el rato se deshace sin ruido.
    if(M.celebrando||M.nocheEn||ocupado()&&!va.f.discreto)return acaba()
@@ -35,6 +39,8 @@ export function crearRatos(K,M,{V,ocupado,reserva}){
   const L=RATOS.filter(f=>hora(f)&&(busca===f.id||espera<=0&&K.t-(hace[f.id]??-1e3)>(f.cada||150))).map(f=>[f,busca===f.id?9:random()*(f.peso||1)*(veces(f.id)?1:2.6)]).sort((a,b)=>b[1]-a[1])
   for(const [f] of L){const q=f.busca(M,{gente});if(q)return empieza(f,q)}
   if(espera<=0)espera=3}
+ // Lo que alguien se lleva puesto al acabar: sigue ahí mientras se le vea.
+ const llevan=[];M.seLoLleva=(b,o)=>llevan.push({b,o});const deja=q=>{M.quitar(q.o);llevan.splice(llevan.indexOf(q),1)}
  // Al pararse, la cámara se aparta a un lado para que se vea lo que pasa detrás de quien juega.
  const ojo={k:0,t:0,l:1,d:3.4,p:new T.Vector3(),m:new T.Vector3(),q:new T.Quaternion(),a:new T.Matrix4()}
  function encuadra(dt){
@@ -45,7 +51,7 @@ export function crearRatos(K,M,{V,ocupado,reserva}){
    if(!ojo.puesto){ojo.puesto=true;let n0=-9;for(const l of [1,-1]){let s=.4;for(;s<D+.2;s+=.2){ojo.p.set(K.p.x-sin(g+l*ang)*s,0,K.p.z-cos(g+l*ang)*s);if(M.choca(ojo.p,K.p.y+1.2,.16)||M.suelo(ojo.p.x,ojo.p.z)>K.p.y+.9)break}const n=Math.min(s,D)-abs(M.vuelta(g+l*ang-K.guinada))*.5;if(n>n0){n0=n;ojo.l=l;ojo.d=Math.min(s-.2,D)}}ojo.g=g}
    ojo.g+=M.vuelta(g-ojo.g)*(1-exp(-3*dt));const h=ojo.g+ojo.l*ang,w=alto?.52:Math.min(.62,.34+.5/max(1,d)),lejos=Math.min(d,5);ojo.p.set(K.p.x-sin(h)*ojo.d,K.p.y+(alto?1.72:1.42),K.p.z-cos(h)*ojo.d);ojo.m.set(K.p.x+sin(g)*lejos*w,K.p.y+.82,K.p.z+cos(g)*lejos*w)}
   const k=ojo.k*ojo.k*(3-2*ojo.k);ojo.a.lookAt(ojo.p,ojo.m,C.up);ojo.q.setFromRotationMatrix(ojo.a);C.position.lerp(ojo.p,k);C.quaternion.slerp(ojo.q,k)}
- return {tick,encuadra,por,lista:RATOS,acaba,limpiar(){acaba();espera=22;busca=null},
+ return {tick,encuadra,por,lista:RATOS,acaba,limpiar(){acaba();for(const q of [...llevan])deja(q);espera=22;busca=null},
   // Para el cuaderno: ir a donde suele pasar y que pase al llegar.
   pide(id){busca=id},
   // Para las pruebas: que empiece ya, si aquí cabe.
