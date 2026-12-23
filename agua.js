@@ -108,7 +108,7 @@ export function crearGotas(raiz,{material,N=190,A=34,M=72,semilla=20051,filo=.66
  gotas.frustumCulled=false;gotas.renderOrder=4;gotas.count=0;raiz.add(gotas)
  const aros=A&&new T.InstancedMesh(new T.RingGeometry(filo,1,30).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}),A)
  if(aros){aros.frustumCulled=false;aros.renderOrder=2;raiz.add(aros)}
- const manchas=new T.InstancedMesh(new T.CircleGeometry(1,14).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,depthWrite:false,blending:T.MultiplyBlending,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),M)
+ const manchas=new T.InstancedMesh(new T.CircleGeometry(1,14).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,depthWrite:false,blending:T.MultiplyBlending,fog:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),M)
  manchas.frustumCulled=false;manchas.renderOrder=1;raiz.add(manchas)
  const nulo=new T.Matrix4().makeScale(0,0,0),tono=new T.Color()
  for(let i=0;i<A;i++){aros.setMatrixAt(i,nulo);aros.setColorAt(i,tono.setRGB(0,0,0))}

@@ -1,8 +1,7 @@
 // La liga del patio: cinco rivales, uno detrás de otro. El juego entero está en vivo/pong/.
-import {monigote} from '../monigotes.js'
+import {monigote,busto} from '../monigotes.js'
 import {COLOR as C,cielo,suelo,pino,pala,sol} from '../fondos.js'
 import {RIVALES} from '../pong/rivales.js'
-import {busto} from '../pong/marcador.js'
 import {mesasPong,puesto} from '../pong/mesas.js'
 const [px,pz]=puesto(mesasPong[1]).mundo(-1.05,-1.55)
 export default {

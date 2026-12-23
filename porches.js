@@ -82,7 +82,7 @@ export function crearLuzLocal(scene,material,parts){
      float interior=mapaDeLuz.r*smoothstep(.36,.709,horaDorada);
      float porche=mapaDeLuz.g*smoothstep(.669,.923,horaDorada);
      float exterior=mapaDeLuz.b*smoothstep(.88,1.,horaDorada);
-     float luzSuave=(.587*interior+.604*porche+.354*exterior)*(.82+.21*cieloLocal);
+     float luzSuave=(.587*interior+.604*porche+.354*exterior)*(.82+.21*cieloLocal)*(1.+1.9*max(horaDorada-1.,0.));
      vec3 suave=diffuseColor.rgb+vec3(.039);
      outgoingLight+=suave*vec3(1.,.691,.36)*luzSuave;
      outgoingLight+=suave*techoBajo*max(-cieloLocal,0.)*(vec3(.16,.131,.086)*mapaDeLuz.g+vec3(.073,.089,.097)*mapaDeLuz.r);

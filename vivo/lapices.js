@@ -66,6 +66,12 @@ export function dibujar(hacer,{w=320,h=240,semilla=1,tiembla=.5}={}){
  return {w,h,ops,ceras,largo,semilla}
 }
 
+// Los trazos de un dibujo convertidos en n puntos repartidos por igual: para hacerlo con luces, piedras…
+export function enPuntos(hacer,n,{w=64,h=64,semilla=1}={}){
+ const L=dibujar(hacer,{w,h,semilla,tiembla:0}).ops.flatMap(o=>(o.lineas||[]).map(l=>l.p)).filter(p=>p.length>1),T=L.map(largoDe),S=T.reduce((a,b)=>a+b,0),r=[]
+ for(let k=0;k<n;k++){let d=(k+.5)/n*S,i=0;while(d>T[i]&&i<T.length-1)d-=T[i++];const p=L[i];let j=1;for(;j<p.length;j++){const s=hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]);if(d<=s||j===p.length-1){const u=s?min(1,d/s):0;r.push([p[j-1][0]+(p[j][0]-p[j-1][0])*u,p[j-1][1]+(p[j][1]-p[j-1][1])*u]);break}d-=s}}
+ return r}
+
 // ── Papel y grano ──
 let grano,papeles={}
 const lienzo=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}

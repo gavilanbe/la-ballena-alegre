@@ -87,6 +87,7 @@ import {crearSonido} from './sonido.js'
 import {crearPersonaje} from './personaje.js'
 import {crearCreador} from './creador.js'
 import {aspecto,ponerAspecto} from './aspecto.js'
+import {crearReloj as crearNocturno} from './noche.js'
 import {crearVivo} from './vivo/index.js'
 import {crearPortada} from './portada.js'
 import {pasar as cambiarEscena} from './paso.js'
@@ -1705,6 +1706,7 @@ function ofrecerCharlas(){
 // El camping vivo (vivo/): planes, cuaderno, cromos y juegos con motor propio.
 // Todo lo que necesita del juego pasa por aquí; los planes no tocan nada más.
 let vivo
+const nocturno=crearNocturno()
 function prepararVivo(){
  vivo=crearVivo({
   scene,camera,renderer,audio,events,player,motion,prefs,partida,nombres,save,atiende:null,
@@ -1716,11 +1718,15 @@ function prepararVivo(){
   nombre:()=>aspecto.nombre||'Anahí',refrescar(){now=0},
   motor(motor,label){keys={};drag=null;space=false;stick.x=stick.y=0;vel.set(0,0,0);orbitVel=jumpWindow=0;active={type:'vivo',motor,label,t:0,duration:Infinity,deporte:true};now=0;toast('')},
   soltar(){if(active?.type==='vivo'){resetActions();proximity()}},frenar(){vel.set(0,0,0);keys={};stick.x=stick.y=0},
+  // Andar mandado por un plan: a tantos metros por segundo, para que muevan las piernas.
+  anda(v,dt){motion.speed=v;motion.walked=v*dt},
   lente:()=>fov(58),techoHUD:()=>vivo?.pong.abierto?vivo.pong.techo:mobile()?92:70,montarse(si){if(montada!==si)montar(si)},
   avisa:(texto,n)=>toast(texto,n),
   anuncio({plan,e,record,oro}){premio(record?'¡Tu mejor marca!':plan.titulo,(plan.escribe&&e.marca!=null?plan.escribe(e.marca):'¡Otra vez!')+(oro?' · Un sobre':''),'<canvas id="pegaAviso"></canvas>');vivo.paginas.pegatina($('pegaAviso'),plan)},
   cerrar:()=>close(),abrirPagina(n,cual){if(!panel&&started&&!active)album(n,cual)},abrirSobre(){close();vivo.fiesta.sobre()},
   anochecer(si){if(!!dusk!==si){light();if(historia)partida.luzManual=true}},
+  // La noche cerrada, solo mientras haga falta (un plan la pide y la devuelve).
+  noche(si){nocturno.pide(si)},get oscuro(){return nocturno.valor},
   cargarPagina:n=>album(n)
  })
 }
@@ -2694,7 +2700,7 @@ function walk(dt){
  const slow=keys.KeyX,arrastra=arrastrando()
  const sprint=keys.ShiftLeft||keys.ShiftRight
  const pace=arrastra?1.5-.62*pierna.estado.carga:slow?1.12:sprint?5.75:analog>0?2.45+3.3*clamp((analog-.68)/.32,0,1)**1.4:2.13
- const limit=swim?2.67:free?12.4:glide?6.7:pace
+ const limit=swim?2.67:free?12.4:glide?6.7:Math.min(pace,vivo?.tope??99)
  const direc=atan2(x,z)+yaw
  const inclinacion=ground&&moving&&!swim?rasanteEn(p.x,p.z,sin(direc),cos(direc)):0
  const salidaBici=1-.78*(1-suave((t-bajada)/.168))
@@ -3161,7 +3167,7 @@ function pintarAltavoz(){
  b.onclick=sound
 }
 function sound(){audio.interruptor();$('altavozFin')?.dispatchEvent(new Event('actualizar'))}
-function light(){if(historia)partida.luzManual=true;dusk=1-dusk;guardarPos();refresh();if(started)audio.ir(p.x,p.z,dusk)}
+function light(){if(historia)partida.luzManual=true;nocturno.pide(false);dusk=1-dusk;guardarPos();refresh();if(started)audio.ir(p.x,p.z,dusk)}
 function back(){
  if(panel)volverAtras()
  else if(carrera)pararRuta()
@@ -3435,6 +3441,7 @@ function tick(delta,skip=false){
  if(toastUntil<t)$('toast').hidden=true
  const objetivoLuz=dusk||(historia&&!partida.fin&&!partida.luzManual?horas[partida.sonidos.length]:0)
  day=clamp(day+Math.sign(objetivoLuz-day)*Math.min(Math.abs(objetivoLuz-day),dt*((dusk||mode||partida.luzManual) ? .76 : .063)),0,1)
+ scene.userData.noche.value=nocturno.avanzar(dt,day)
  motion.speed=motion.walked=motion.skid=motion.turn=motion.accel=motion.land=motion.gaze=motion.swing=0
  motion.avanza=undefined;motion.destino=0;motion.llegada='';motion.bordillo=0;motion.alturaLibre=Infinity
  motion.traccion=false;motion.empuje=motion.fasePedal=undefined

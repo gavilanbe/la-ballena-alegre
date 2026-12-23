@@ -77,6 +77,7 @@ export function crearCelebracion(K,M,{abrirSobre,cerrar}){
   avanzar(dt){
    t+=dt;while(i<guion.length&&t>=guion[i][0])guion[i++][1]()
    if(fase==='ceras'&&u<1){const p=lim((t-1.62)/1.74,0,1);u=max(.001,p*(2-p)*.35+p*.65);q.hasta(u);pintar()}
+   K.rumbo+=M.vuelta(giro+PI-.30-K.rumbo)*(1-Math.exp(-5*dt))
    manosYvirutas(dt);con?.avanzar?.(dt);return r?.plan.pose?.(t)||'idle'},
   encuadrar(a,dt){
    const alto=innerHeight>innerWidth*1.05,k=suave(lim((t-.75)/.9,0,1))*(con?.centro?.5:1),o=alto?[0,.21*k]:[.215*k,0]

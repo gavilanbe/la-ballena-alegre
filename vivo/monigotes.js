@@ -73,3 +73,6 @@ export function monigote(d,quien,{x=0,y=0,h=100,mi=[-26,-30],md=[26,-30],pi=[-8,
   },espejo)
  return d
 }
+const FONDOS=['#ffd1dc','#cfe8ff','#c9e4ff','#ffe2b0','#bfe9f2','#d6ecb4','#f2d2f0','#ffd6b0','#fbe0c8','#d4d8f6','#ffd0c8','#fff0b8','#c4e4ff','#e4d4f6','#b9c0ee','#e9dcc0','#e4d6f6','#a9def2','#9fd8ee','#b4e6ea','#d2ecff','#cdeaf8','#d9c8f4','#ffe0b8']
+// Solo la cabeza, bien grande, con el gesto que toque. Para notas, marcadores y globos.
+export const busto=(q,gesto='sonrisa',fondo=true)=>d=>{if(fondo)d.ovalo(32,33,30,30,FONDOS[q]||'#ffd9a0',{linea:false,junta:4.4});monigote(d,q,{x:32,y:121,h:118,cara:gesto,sinPiernas:true})}

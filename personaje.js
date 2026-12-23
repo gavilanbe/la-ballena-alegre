@@ -1078,6 +1078,8 @@ export function crearPersonaje() {
     const at=atril.avanza(dt,{t,quieto:descansa&&(!pose||!!state.probador),anda:advancing&&active>.7&&run<.2,correr:run*active,accion:waving>.001?'wave':conversa?'charla':action,reloj:greetClock,
       finSaludo:conversa?1.06:pose?2.98:state.greeting>=0?1.53:1e3,voz:entretenida?null:voz,propia:true,sentado:rest>.5,ocupadas:entretenida?[1,1]:[escuchar>.04,0],
       ocupado:entretenida||!!pose&&!state.probador||!onGround,libre:!!state.reposo&&!swim&&!state.focus&&!(state.greeting>=0||state.cameraTime>=0),cubierto:!!state.cubierto,tarde:state.tarde||0,retoca:retocar}),K=at.c;
+    // La cara que pide un plan: {contenta, ceja, cierra, aprieta, tuerce, pasma, risa…}, sumada a la suya.
+    K.pasma=0;if(state.encargo?.cara)for(const n in state.encargo.cara)K[n]=(K[n]||0)+state.encargo.cara[n];
     // Andando manda el paso: de los gestos solo llega un poco a la cadera.
     const suelo=1-.85*active,tronco=1-.45*active,propia=mirando?0:K.miraW;
     const mirarObjeto=!servicio&&accion&&Number.isFinite(accion.x)&&Number.isFinite(accion.z)&&clock<.69&&!conversa&&!pose?
@@ -1107,7 +1109,7 @@ export function crearPersonaje() {
       muelle:juego,tobogan:slope,choque:shock,subida:rise,bajada:dive,correr:run*active,baile:yay,vuelo:glide,
       nado:strokeMotion,frio,respirar:mar.aire,paso:brake,accion:action,trepa:climb,equilibrio:balance,quieta,foto:picture,bebe:sip,
       come:meal,gira:turn,orienta:giroOjo,cabeceo:cabezaY,pose,dialogo,mirando,fotoTiempo,
-      trago:sed,sed:bebe,lavado:lav,lava,bano:ban,moja,barco:bar,bota,voz,ceja:(state.amiga?.ceja||0)+K.ceja,arquea:K.arquea,sesga:K.sesga,tuerce:K.tuerce,comparte:state.amiga?.sonrisa,reconoce:state.reconoce,contenta:K.contenta,bosteza:K.bosteza,cierra:K.cierra,saca:K.saca,aprieta:K.aprieta,hincha:K.hincha,rie:K.risa,tararea:K.tararea*(.55+.45*sin(t*3.1)),jadea:max(K.jadea,.95*max(0,at.fatiga-.16)*(1-run)*(1-rest)*(1-water)),bizca:K.bizca,compas:swing,propia:true,adelanto:cabezaY-cabeceo});
+      trago:sed,sed:bebe,lavado:lav,lava,bano:ban,moja,barco:bar,bota,voz,ceja:(state.amiga?.ceja||0)+K.ceja,arquea:K.arquea,sesga:K.sesga,tuerce:K.tuerce,comparte:state.amiga?.sonrisa,reconoce:state.reconoce,contenta:K.contenta,bosteza:K.bosteza,cierra:K.cierra,saca:K.saca,aprieta:K.aprieta,hincha:K.hincha,rie:K.risa,tararea:K.tararea*(.55+.45*sin(t*3.1)),jadea:max(K.jadea,.95*max(0,at.fatiga-.16)*(1-run)*(1-rest)*(1-water)),bizca:K.bizca,pasma:K.pasma,compas:swing,propia:true,adelanto:cabezaY-cabeceo});
     foreShift=damp(foreShift,speedBias*.041-.071*brake,12);
     const libre=(1-max(picture,meal,sip,bebe,lava,moja,climb,rest,water,yay,wash,glide));
     if(grounded)brinca=0;else if(vy>3)brinca=1;

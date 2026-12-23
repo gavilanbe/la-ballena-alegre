@@ -11,12 +11,12 @@
 .b-quieto .dicho span{animation:none}
 
 /* Hablando, lo que sobra se aparta */
-.hablando :is(#helpkeys,#toast,#ciclos,.corner){opacity:0;transition:opacity .2s}
+.hablando :is(#helpkeys,#toast,#ciclos,.corner,#nota){opacity:0;transition:opacity .2s}
 
 /* La nota: un trozo de cuaderno pegado con celo */
 #nota{position:absolute;right:calc(var(--borde-x) + 4px);top:calc(var(--safe) + 82px);z-index:2;display:grid;justify-items:center;gap:3px;width:max-content;max-width:236px;padding:15px 13px 11px;border-radius:2px;rotate:2deg;color:#34365a;background:#fffaf0 repeating-linear-gradient(0deg,#9fc3de55 0 1px,#0000 1px 13px);background-size:auto,13px 100%;box-shadow:0 5px 13px #0a1a2b45;clip-path:polygon(0 1.5%,4% 0,97% .8%,100% 3%,99.2% 34%,100% 63%,98.8% 97%,93% 100%,70% 98.4%,44% 100%,20% 98.6%,3% 100%,.4% 95%,1% 60%,0 30%);overflow:visible}
 #nota:before{content:'';position:absolute;left:50%;top:-1px;width:62px;height:14px;translate:-50%;rotate:-3deg;background:#f3e3a5b8;box-shadow:inset 0 0 0 1px #fff3}
-#nota b{font:400 25px/1 Mano,cursive;white-space:nowrap}
+#nota b{font:400 25px/1 Mano,cursive;max-width:196px;text-align:center;text-wrap:balance}
 #nota .pasos{display:grid;grid-template-columns:repeat(var(--n,5),auto);gap:1px 2px}
 #nota .pasos[hidden],#nota .tira[hidden]{display:none}
 #nota canvas{display:block;width:37px;height:37px}
@@ -26,6 +26,7 @@
 @media(hover:hover){#nota:hover{background-color:#fff3cf}}
 #nota:active{translate:0 2px}
 .b-libre.playing #nota,.conHoja #nota,.enPistas #nota,.enEscena #nota{display:none!important}
+@media(max-width:560px){#nota b{max-width:122px}}
 @media(max-width:560px),(max-height:460px){#nota{padding:12px 9px 8px;top:calc(var(--safe) + 72px)}#nota b{font-size:20px}#nota canvas{width:28px;height:28px}#nota .tira{width:118px;height:14px}}
 
 /* La hoja */
@@ -98,3 +99,7 @@
 .jugando[hidden]{display:none}
 .enJuego #top,.enJuego #controls>:not(#nota):not(#premio),.enJuego #toast{display:none!important}
 .jLatas{cursor:none}
+
+/* Lo que pone en una carta, con su letra */
+.dicho.carta p{max-width:300px;padding:12px 17px 13px;border-radius:3px;background:#fff6dd repeating-linear-gradient(0deg,#0000 0 21px,#7fa8cf52 21px 22px);font:400 24px/22px Mano,cursive;rotate:-1.2deg}
+.dicho.carta{max-width:min(320px,76vw)}

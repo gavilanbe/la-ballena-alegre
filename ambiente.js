@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {shoreline} from './model.js'
 import {crearVasos} from './agua-piscina.js'
+import {cieloDeNoche} from './noche.js'
 
 const {PI,sin,cos}=Math, tau=2*PI
 const attr=(a,n=3)=>new T.Float32BufferAttribute(a,n)
@@ -17,6 +18,7 @@ const palette=`
  uniform vec3 haze;
  uniform vec3 sun;
  vec3 srgb(vec3 x){return mix(x/12.92,pow(max((x+.055)/1.055,vec3(0.)),vec3(2.4)),step(.04045,x));}
+${cieloDeNoche}
  vec3 sky(vec3 d){
   float y=max(d.y,0.);
   float a=1.-clamp(dot(d,sun),0.,1.);
@@ -29,7 +31,8 @@ const palette=`
   c=mix(haze,srgb(c),1.-exp(-y*6.4));
   c+=mix(vec3(.19,.142,.08),vec3(.415,.155,.052),dusk)*exp(-a*4.)*smoothstep(.0,.118,y);
   c+=vec3(.54,.42,.21)*exp(-a*84.)+vec3(.87,.75,.49)*exp(-a*1100.);
-  return mix(c,vec3(1.,1.,.94),1.-smoothstep(.00047,.00057,a));
+  c=mix(c,vec3(1.,1.,.94),1.-smoothstep(.00047,.00057,a));
+  return noche>0.?mix(c,cieloNoche(d,y,a),noche):c;
  }
 `
 const output=`
@@ -76,10 +79,11 @@ function cielo(scene,uniforms){
     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
    }`,
   fragmentShader:palette+`
-   varying vec3 vDir;
+   varying vec3 vDir;uniform float clockS;
    void main(){
     vec3 d=normalize(vDir);
     vec3 col=sky(d);
+    if(noche>.01){float e=estrellas(d,64.,clockS)+.8*estrellas(d.zxy,107.,clockS);col+=vec3(.86,.91,1.)*e*noche*smoothstep(.02,.22,d.y)*smoothstep(.0012,.02,1.-dot(d,sun));}
     // Perfil lejano al oeste, a través de la calima. Altura y cumbres estimadas.
     if(d.y<.103 && d.y>0. && d.z<.24){
      float land=(1.-smoothstep(-.04,.24,d.z));
@@ -174,6 +178,7 @@ function cielo(scene,uniforms){
      vec3 lit=mix(vec3(1.,1.,.991),vec3(1.,.845,.626),dusk);
      vec3 c=mix(base,lit,smoothstep(.04,.81,l));
      c+=oro*mix(vec3(.096,.042,-.031),vec3(.186,.021,-.078),dusk);
+     c=mix(c,vec3(.050,.075,.205)*(.35+1.15*smoothstep(.04,.95,l))+oro*vec3(.05,.065,.12),noche);
      float contrast=(.49+.51*smoothstep(.008,.248,d.y))*vLight.z;
      gl_FragColor=vec4(mix(sky(d),c,contrast),1.);
      ${output}
@@ -337,6 +342,7 @@ function agua(scene,uniforms){
      }
     c+=flake*mix(vec3(.679,.74,.622),vec3(.881,.511,.327),dusk)*(.85+.5*flare);
     vec3 color=srgb(c);
+     if(noche>0.)color=mix(color,color*vec3(.10,.165,.38)+flake*(.05+.95*flare)*vec3(.36,.42,.56),noche);
      color=mix(color,haze,fog);
     gl_FragColor=vec4(color,alpha);
     ${output}
@@ -389,7 +395,7 @@ function agua(scene,uniforms){
 
 export function crearAmbiente(scene){
  const uniforms={
-  dusk:{value:0},clockS:{value:0},haze:{value:new T.Color('#c4e6df')},
+  dusk:{value:0},noche:scene.userData.noche||{value:0},clockS:{value:0},haze:{value:new T.Color('#c4e6df')},
   sun:{value:new T.Vector3(-45,70,-38).normalize()},noiseMap:{value:ondas()}
  }
  const birds=gaviotas(scene,uniforms)
@@ -481,7 +487,7 @@ function gaviotas(scene,uniforms){
    void main(){
     if(depth>157.)discard;
     vec3 c=vColor*mix(vec3(.64,.69,.76),vec3(.491,.321,.243),dusk);
-    gl_FragColor=vec4(mix(c,haze,smoothstep(56.,170.,depth)),1.);
+    gl_FragColor=vec4(mix(nocturno(c),haze,smoothstep(56.,170.,depth)),1.);
     ${output}
    }`
  }))
@@ -551,7 +557,7 @@ function veleros(scene,uniforms){
     vec3 rgb=vColor*mix(vec3(1.,.992,.92),vec3(1.,.595,.347),dusk);
     float blend=smoothstep(59.,277.,dist);
     blend=max(blend,1.-smoothstep(396.,467.,cameraPosition.z));
-    gl_FragColor=vec4(mix(rgb,haze,blend),1.);
+    gl_FragColor=vec4(mix(nocturno(rgb),haze,blend),1.);
     ${output}
    }`
  }))

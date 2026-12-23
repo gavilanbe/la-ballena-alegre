@@ -252,7 +252,8 @@ body:not(.playing) #top,body.shooting #top{display:none}
 .escuchandoN5 :is(#toast,#top){visibility:hidden!important}
 body.enPistas :is(#top,#controls,#toast){display:none!important}
 .conversando :is(#controls,#top,#toast,#stats){visibility:hidden!important}
-body.playing.enEscena :is(#top,.corner,#touch,#ciclos,#helpkeys,#fase){visibility:hidden!important}
+body.playing:is(.enEscena,.cine) :is(#top,.corner,#touch,#ciclos,#helpkeys,#fase){visibility:hidden!important}
+body.playing.cine :is(#nota,#acciones,#toast){visibility:hidden!important}
 body.playing.enEscena #acciones{left:auto;right:var(--borde-x);transform:none}
 body.conMar #goal{visibility:hidden!important}
 body.enSelf :is(#toast,#acciones,#goal){display:none!important}

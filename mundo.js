@@ -5,6 +5,7 @@ import {laminaPinaza,laminaArido,mapaPinaza,pinazaGLSL,campoGLSL} from './suelo.
 import {trama} from './pinar.js'
 import {laminas,materialCopa,materialMadera,sombraCopa} from './arboles.js'
 import {crearLuzLocal} from './porches.js'
+import {crearNoche} from './noche.js'
 import {vientoGLSL} from './brisa.js'
 import {vestirParcelas} from './parcelas.js'
 import {crearBarreras} from './barreras.js'
@@ -108,6 +109,7 @@ export function* montarMundo(renderer,scene,camera,eco){
  Object.assign(sun.shadow.camera,{left:-54,right:54,top:54,bottom:-54,near:1,far:240});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.027;sun.shadow.bias=-.000095
  scene.fog=new T.Fog('#c4e6df',68,185);scene.background=col('#9bddeb')
  scene.add(sun,sun.target,hemi,rim)
+ const noche=crearNoche(renderer,scene)
  const mat=new T.MeshLambertMaterial(),ao=ambientMap(),pin=laminaPinaza(),arido={value:laminaArido()}
  const textura=scene.userData.granoJulio=trama(),ruido={value:tablaGrano()},sol={value:new T.Vector2()}
  const hora=scene.userData.tardeJulio={value:0}
@@ -437,7 +439,7 @@ export function* montarMundo(renderer,scene,camera,eco){
  const focus=new V(9000,0,0)
  let old=-1
  return (t,dt,tarde,pos,ligero=eco)=>{ temporal.value=t
- viento.value=t;hora.value=tarde;luzLocal(tarde)
+ viento.value=t;hora.value=tarde;luzLocal(tarde+noche.valor.value)
  const nuevo=Math.min(ligero?1536:3072,renderer.capabilities.maxTextureSize)
  if(size!==nuevo){
   size=nuevo
@@ -454,6 +456,7 @@ export function* montarMundo(renderer,scene,camera,eco){
  hemi.color.copy(fill).lerp(fill2,tarde);hemi.groundColor.copy(bounce).lerp(bounce2,tarde);hemi.intensity=1.46-tarde*.279
  rim.color.copy(fill).lerp(direct2,tarde);rim.intensity=.39+.041*tarde
  scene.fog.color.copy(fog).lerp(fog2,tarde)
+ noche.luces({sun,hemi,rim})
  if(focus.distanceToSquared(pos)>196||Math.abs(old-tarde)>.125||old!==tarde&&(tarde===1||tarde===0)){
  focus.copy(pos);old=tarde
  sol.value.set(45,38).multiplyScalar(1/(70-48*tarde))

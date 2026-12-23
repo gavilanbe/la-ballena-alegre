@@ -32,31 +32,35 @@ export function crearVivo(K){
  // El ping-pong tiene motor propio; la liga es el plan que lo lleva al cuaderno.
  const pong=M.pong=crearPong(K,M,{V,guardar,cromos,alGanar(n,todos){const r=por.pong;if(!r.activa)return;r.e.n=n;nota.poner();guardar();if(todos)M.luego(.5,()=>{K.soltar();r.fin({oro:(V.pong.toques||0)>=20,marca:V.pong.toques||0})})}})
  let seguido=null,dialogo=null,revisa=0,flecha=null,visita=null,golpe=0,golpeT=0,lento=0,factor=1,empezado=false
- const cola=[]
+ const cola=[];let tope=null,cine=false
 
  // ── Lo que un plan puede pedir, además de lo que hay en mundo.js ──
  Object.assign(M,{V,
   dice:(b,texto,o)=>bocas.dice(typeof b==='number'?K.gente[b]:b,texto,o),calla:b=>bocas.calla(typeof b==='number'?K.gente[b]:b),
   conversa,tomar(r,ids){for(const i of ids)dueno.set(i,r.plan.id)},libre:i=>!dueno.has(i)&&!K.gente[i].orden,
   devolver(r,ids){for(const i of ids)if(dueno.get(i)===r.plan.id){dueno.delete(i);if(r.plan.de!==i)M.soltar(i)}},
+  // Lo más deprisa que se puede ir ahora (metros por segundo); sin nada, como siempre.
+  paso(v){tope=v??null},
   golpe(k){golpe=max(golpe,k);golpeT=0},camaraLenta(f,s){factor=f;lento=s},
   globo:(clave,icono,sitio)=>globos.poner(clave,icono,sitio),sinGlobo:clave=>globos.quitar(clave),
   plan:id=>por[id],mide:()=>nota.avanzar(0),sacudeNota:()=>nota.sacude(),
-  premio(n=1){V.sobres+=n;guardar()}
+  premio(n=1){V.sobres+=n;guardar()},hablaCon:i=>dialogo&&(i==null||dialogo.b.i===i),refresca:()=>nota.poner(),suceso
  })
  K.golpe=M.golpe
 
+ // Algo ha pasado en el camping: se entera quien lo tenga en su ficha (`oir:{tipo(M,e,r,dato){}}`).
+ function suceso(tipo,dato){for(const r of lista)if(r.activa||r.plan.siempre)r.plan.oir?.[tipo]?.(M,r.e,r,dato)}
  // ── Conversaciones cortas, en bocadillos ──
- function conversa(b,frases,fin,r){
+ function conversa(b,frases,fin,r,corta){
   if(typeof b==='number')b=K.gente[b];if(dialogo)cortar()
-  dialogo={b,frases:[].concat(frases),i:-1,fin,r};K.atiende=b;if(!b.orden)M.mandar(b.i,{ruta:null,prestada:true});sigue()}
+  dialogo={b,frases:[].concat(frases),i:-1,fin,r,corta};K.atiende=b;if(!b.orden)M.mandar(b.i,{ruta:null,prestada:true});else if(b!=='yo')Object.assign(b.orden,{rumbo:undefined,fijo:false,mira:undefined});sigue()}
  function sigue(){
   const d=dialogo;if(!d)return;d.i++
   if(d.i>=d.frases.length){dialogo=null;K.atiende=null;K.refrescar();if(d.b.orden?.prestada)M.soltar(d.b.i);d.fin?.();return}
   let f=d.frases[d.i];if(typeof f==='function')f=f();if(!f)return sigue();if(typeof f==='string')f={t:f}
   const q=f.yo?'yo':f.i!=null?K.gente[f.i]:d.b;d.habla=q
-  if(f.g)M.gesto(q==='yo'?'yo':q.i,f.g,f.dur);bocas.dice(q,f.t,{al:()=>{if(dialogo===d)sigue()},dur:f.dura})}
- function cortar(){if(!dialogo)return;const d=dialogo;dialogo=null;K.atiende=null;bocas.calla(d.habla);if(d.b.orden?.prestada)M.soltar(d.b.i)}
+  if(f.g)M.gesto(q==='yo'?'yo':q.i,f.g,f.dur);bocas.dice(q,f.t,{al:()=>{if(dialogo===d)sigue()},dur:f.dura,clase:f.clase,voz:f.voz})}
+ function cortar(){if(!dialogo)return;const d=dialogo;dialogo=null;K.atiende=null;bocas.calla(d.habla);if(d.b.orden?.prestada)M.soltar(d.b.i);d.corta?.()}
 
  // La cámara se aparta a un lado para que se vean las dos caras.
  const plano={k:0,b:null,g:0,ojo:new T.Vector3(),mira:new T.Vector3(),q:new T.Quaternion(),m:new T.Matrix4(),fov:0}
@@ -66,7 +70,8 @@ export function crearVivo(K){
   const C=K.camera,alto=C.aspect<.85
   if(b&&quiere){
    const x=mez(K.p.x,b.p.x,alto?.62:.52),z=mez(K.p.z,b.p.z,alto?.62:.52),y=K.p.y,l=Math.atan2(b.p.x-K.p.x,b.p.z-K.p.z),D=alto?3.2:3.15+.35*max(0,M.dist(b.p)-1.4)
-   if(plano.b!==b){plano.b=b;let n0=-9;for(const g of alto?[.5,-.5,.25,-.25,.8,-.8]:[1.22,-1.22,1.0,-1.0,1.42,-1.42,.72,-.72]){let d=.4;for(;d<D+.2;d+=.2){plano.ojo.set(x-sin(l+g)*d,0,z-Math.cos(l+g)*d);if(M.choca(plano.ojo,y+1.1,.14)||M.suelo(plano.ojo.x,plano.ojo.z)>y+.8)break}const n=min(D,d)*1.4-Math.abs(M.vuelta(l+g-K.guinada))*.30;if(n>n0){n0=n;plano.g=g;plano.d=min(D,d-.2)}}}
+   if(plano.b!==b){plano.b=b;let n0=-9;for(const g of alto?[.5,-.5,.25,-.25,.8,-.8]:[1.22,-1.22,1.0,-1.0,1.42,-1.42,.72,-.72]){let d=.4;for(;d<D+.2;d+=.2){plano.ojo.set(x-sin(l+g)*d,0,z-Math.cos(l+g)*d);if(M.choca(plano.ojo,y+1.1,.14)||M.suelo(plano.ojo.x,plano.ojo.z)>y+.8)break}let tapa=0;const ex=x-sin(l+g)*D,ez=z-Math.cos(l+g)*D;for(const o of K.gente)if(o!==b){const u=max(0,min(1,((o.p.x-ex)*(x-ex)+(o.p.z-ez)*(z-ez))/(D*D)));if(hypot(o.p.x-ex-(x-ex)*u,o.p.z-ez-(z-ez)*u)<.75)tapa+=1.6}
+    const n=min(D,d)*1.4-Math.abs(M.vuelta(l+g-K.guinada))*.30-tapa;if(n>n0){n0=n;plano.g=g;plano.d=min(D,d-.2)}}}
    const h=l+plano.g;plano.ojo.set(x-sin(h)*plano.d,y+1.20,z-Math.cos(h)*plano.d);plano.mira.set(x,y+(alto?1.02:.93),z)
    if(K.motion.speed<.06)M.mirar(b.p.x,b.p.z,1-exp(-8*dt))}
   const k=plano.k*plano.k*(3-2*plano.k);plano.q.copy(C.quaternion);plano.m.lookAt(plano.ojo,plano.mira,C.up);const q=plano.q2||=new T.Quaternion();q.setFromRotationMatrix(plano.m)
@@ -126,11 +131,12 @@ export function crearVivo(K){
  function llamar(r,dt){
   // De lejos hacen señas; de cerca miran a quien se acerca.
   const b=K.gente[r.plan.de],o=b.orden,d=M.dist(b.p);if(!o?.espera)return
-  o.mira=d<8?undefined:null;if(d>7.5){o.fijo=true}else o.fijo=false
+  o.mira=d<8?undefined:null;o.fijo=d>7.5;if(d>7.5)o.rumbo=r.plan.puesto.rumbo;else if(d<5.5)o.rumbo=undefined
   if(r.e.estado||dialogo){if(o.accion==='wave')o.accion=r.plan.puesto.accion||'idle';return}
   r.seña=(r.seña??1.5)-dt;if(o.accion==='wave'){if(r.seña<-2)Object.assign(o,{accion:r.plan.puesto.accion||'idle'}),r.seña=5+4*Math.random()}
   else if(r.seña<0&&d<17&&d>2.6){o.accion='wave';o.mira=undefined;o.fijo=false;r.seña=0;if(d<11&&!r.llamado&&r.plan.llama){r.llamado=true;bocas.dice(b,r.plan.llama)}}
  }
+ const turno=M.sitio({x:0,z:-999,r:5,prio:-9,altura:1.9,texto:'Seguir',icono:'hablar',permite:()=>!!dialogo&&dialogo.b!=='yo',usa:()=>bocas.salta(dialogo?.habla)})
  for(const r of lista)if(r.plan.de!=null)r.sitio=M.sitio({x:0,z:-999,r:2.8,prio:-2.6,altura:1.9,
   texto:()=>dialogo?'Seguir':r.activa?'Hablar con '+K.nombres[r.plan.de]:r.e.estado===2?'Otra vez: '+r.plan.titulo:r.plan.titulo,icono:()=>dialogo||r.activa?'hablar':r.plan.picto||'libreta',
   permite:()=>dueno.get(r.plan.de)===r.plan.id&&!!K.gente[r.plan.de].orden?.espera&&ofrece(r),usa:()=>pedir(r)})
@@ -139,6 +145,8 @@ export function crearVivo(K){
  function tick(dt){
   M.avanzar(dt);if(!K.empezada){if((revisa-=dt)<0){revisa=.5;puestos()}bocas.avanzar(0);globos.avanzar(0);return}
   if(!empezado){empezado=true;ponerYo(K.nombre());for(const r of lista){if(!r.lista){r.lista=true;r.plan.preparar?.(M,r.e,r)}if(r.e.estado===2)r.plan.restaurar?.(M,r.e,r);else if(r.e.estado===1)reanudar(r)}puestos()}
+  if(M.nocheEn&&!lista.some(r=>r.activa)&&!fiesta.activa&&M.dist(M.nocheEn)>62)M.cierraNoche(null)
+  if(cine!==!!K.activo?.motor?.cine)document.body.classList.toggle('cine',cine=!cine)
   if((revisa-=dt)<0){revisa=.5;puestos()}
   for(const r of lista){
    if(r.activa)r.plan.tick?.(dt,M,r.e,r);else if(r.e.estado===2||r.plan.siempre)r.plan.fondo?.(dt,M,r.e,r)
@@ -146,7 +154,7 @@ export function crearVivo(K){
     const ve=aqui&&!r.activa&&r.e.estado===0&&!dialogo&&ofrece(r);if(ve!==r.conGlobo){r.conGlobo=ve;if(ve)globos.poner(r.plan.id,r.plan.icono,()=>({x:b.p.x,y:b.p.y+b.eyes+.34,z:b.p.z}));else globos.quitar(r.plan.id)}
     if(aqui)llamar(r,dt)}
   }
-  if(dialogo&&dialogo.b!=='yo'&&M.dist(dialogo.b.p)>7)cortar()
+  if(dialogo&&dialogo.b!=='yo'){if(M.dist(dialogo.b.p)>7)cortar();else{turno.x=dialogo.b.p.x;turno.z=dialogo.b.p.z}}
   // La flecha: al plan que se sigue, salvo que la hayan apagado.
   const o=seguido?.activa&&!seguido.sinFlecha?seguido.plan.objetivo?.(M,seguido.e,seguido):null
   if(flecha&&K.foco!==flecha&&flecha.puesta&&!K.foco&&seguido)seguido.sinFlecha=true
@@ -160,7 +168,7 @@ export function crearVivo(K){
  }
  // Otra partida: todo lo de los planes vuelve a su sitio.
  function cargar(){
-  pong.limpiar();cortar();nota.abrir(null);seguido=flecha=visita=null;cola.length=M.cola.length=0;M.cuerpo(null)
+  pong.limpiar();cortar();nota.abrir(null);seguido=flecha=visita=null;tope=null;cola.length=M.cola.length=M.vivos.length=0;M.cuerpo(null)
   for(const r of lista){if(r.activa){r.activa=false;r.plan.acabar?.(M,r.e,r,false)}r.plan.limpiar?.(M,r.e,r);r.conGlobo=false;globos.quitar(r.plan.id)}
   for(const [i] of dueno)M.soltar(i);dueno.clear()
   const n=leerVivo(K.partida.vivo)||vacio();for(const k of Object.keys(V))delete V[k];Object.assign(V,n);K.partida.vivo=V
@@ -171,10 +179,10 @@ export function crearVivo(K){
  function close(){K.cerrar()}
  // Desde la mesa: si la liga no había empezado, empieza ahora.
  function jugarPong(m){const r=por.pong;if(!r.activa&&r.e.estado!==2){pong.entrar(m);empezar(r)}else pong.entrar(m)}
- return {M,V,K,tick,cargar,pong,jugarPong,recoloca(){flecha=null},por,lista,fiesta,cromos,bocas,globos,nota,dueno,paginas,empezar,cumplir,dejar,pedir,sigue,
+ return {M,V,K,tick,get tope(){return tope},cargar,pong,jugarPong,recoloca(){flecha=null},por,lista,fiesta,cromos,bocas,globos,nota,dueno,paginas,empezar,cumplir,dejar,pedir,sigue,
   get dialogo(){return dialogo},get seguido(){return seguido},get cola(){return cola.length},
   // El tiempo se frena un instante en los golpes que importan.
   ritmo(dt){if(lento<=0)return 1;lento-=dt;return lento>0?factor:1},
-  suceso(tipo,dato){for(const r of lista)if(r.activa)r.plan.oir?.[tipo]?.(M,r.e,r,dato)},
+  suceso,
   cortar,resumen:()=>({hechos:lista.filter(r=>r.e.estado===2).length,de:lista.length,sobres:V.sobres})}
 }

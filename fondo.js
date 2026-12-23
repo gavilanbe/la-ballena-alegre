@@ -16,6 +16,7 @@ export function crearFondo(renderer){
   c=mix(c,mix(vec3(gris),c,.86)*vec3(.40,.49,.64),k);
   vec2 o=(u-.5)*vec2(f,1.);c*=1.-.42*k*smoothstep(.28,.95,length(o));
   gl_FragColor=vec4(c,1.);
+  #include <tonemapping_fragment>
   #include <colorspace_fragment>
  }`})
  const pase=(material,destino)=>{plano.material=material;renderer.setRenderTarget(destino);renderer.render(escena,cam)}

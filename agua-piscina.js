@@ -165,7 +165,7 @@ export function crearVasos(scene,uniforms,{palette,output}){
     col+=vec3(.36,.66,.60)*foco*dusk*(.5+.35*red);
    }
    vec3 fin=mix(srgb(clamp(col,0.,1.)),haze,smoothstep(68.,185.,len));
-   gl_FragColor=vec4(fin,1.);
+   gl_FragColor=vec4(nocturno(fin),1.);
    ${output}
   }`}),'Vasos de las piscinas')
  const lamina=malla(S,new T.ShaderMaterial({uniforms:todos,side:T.DoubleSide,transparent:true,depthWrite:false,vertexShader:vertice,fragmentShader:palette+comun+`
@@ -183,7 +183,7 @@ export function crearVasos(scene,uniforms,{palette,output}){
     float c=dot(dir,n),v=smoothstep(.55,.75,c);
     vec3 a=mix(vec3(.05,.46,.74),mix(vec3(.80,.97,1.),vec3(.98,.72,.52),dusk),v);
     a+=vec3(.3)*smoothstep(.4,1.,caustica(p,t))*(1.-v);
-    gl_FragColor=vec4(srgb(clamp(a+golpe.z*.5,0.,1.)),mix(.94,.55,v));
+    gl_FragColor=vec4(nocturno(srgb(clamp(a+golpe.z*.5,0.,1.))),mix(.94,.55,v));
    }else{
     vec3 r=reflect(dir,n);r.y=abs(r.y);
     float F=.025+.86*pow(1.-clamp(dot(-dir,n),0.,1.),4.2);
@@ -203,7 +203,7 @@ export function crearVasos(scene,uniforms,{palette,output}){
     if(p.x>305.){float d=casco(p+mansa*.10);espuma=max(espuma,.85*smoothstep(.17,.03,abs(d-.05)));alfa=max(alfa,.5*(1.-smoothstep(-.1,.0,d)));}
     c=mix(c,mix(vec3(.93,.985,1.),vec3(1.,.86,.74),dusk),espuma);alfa=max(alfa,espuma*.9);
     c=mix(c,haze,smoothstep(68.,185.,len));
-    gl_FragColor=vec4(c,alfa);
+    gl_FragColor=vec4(nocturno(c),alfa);
    }
    ${output}
   }`}),'Reflejos en los vasos')

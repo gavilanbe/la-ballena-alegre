@@ -194,7 +194,7 @@ export function crearExpresion(cabeza,rostro=null){
   const masticar=come*pulso(reloj,1.37,1.49,2.01,2.24)
   const esfuerzo=limitar(.8*trepa+.58*equilibrio+.5*paso+.55*correr*(estado.propia?.35:1)+.4*foto+.36*nado)
   const frio=estado.frio||0,aire=estado.respirar||0
-  const sorpresa=limitar(.92*pasmo+.95*respingo+.90*apuro+.88*frio+.806*aire+.85*subida+.64*bajada+.34*vuelo)
+  const sorpresa=limitar(.95*(estado.pasma||0)+.92*pasmo+.95*respingo+.90*apuro+.88*frio+.806*aire+.85*subida+.64*bajada+.34*vuelo)
   const bosteza=estado.bosteza||0
   const circular=voz?max(voz.redondear,.41*asombro*+!habla):
     limitar(.62*tararea+beber+.46*bosteza+.20*canta-.55*respingo*(b?b.tirita:0)+1.05*sopla+.61*helado+.7*bocado+.72*sorpresa+.32*esfuerzo+.51*asombro)

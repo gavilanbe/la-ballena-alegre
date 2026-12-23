@@ -1,12 +1,10 @@
 // El marcador de cartones con las dos caras a ceras, los gritos y la escalera de rivales.
 import {dibujar,crearColoreado,contornear} from '../lapices.js'
-import {monigote} from '../monigotes.js'
+import {busto} from '../monigotes.js'
 import {troquel,estrella} from '../celebrar.js'
 import {picto} from '../../pictos.js'
 import {RIVALES} from './rivales.js'
-const FONDO={yo:'#ffd9a0',7:'#ffd6b0',5:'#d6ecb4',2:'#c9e4ff',10:'#ffd0c8',16:'#e4d6f6'},caras=new Map()
-// Solo la cabeza, bien grande, con el gesto que toque.
-export const busto=(q,gesto='sonrisa',fondo=true)=>d=>{if(fondo)d.ovalo(32,33,30,30,FONDO[q]||'#ffe7b8',{linea:false,junta:4.4});monigote(d,q,{x:32,y:121,h:118,cara:gesto,sinPiernas:true})}
+const caras=new Map()
 function cara(q,gesto){const k=q+gesto;if(!caras.has(k))caras.set(k,troquel(busto(q,gesto),2.5,9,3));return caras.get(k)}
 const GESTOS=['sonrisa','risa','pena','grito','asombro','enfado']
 export const olvidaCaras=()=>{for(const k of caras.keys())if(k.startsWith('yo'))caras.delete(k)}

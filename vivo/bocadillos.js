@@ -8,9 +8,9 @@ export function crearBocadillos(K){
  const vivos=[]
  function quita(o,ya){const i=vivos.indexOf(o);if(i<0)return;vivos.splice(i,1);if(o.b!=='yo'&&o.b.orden&&o.b.orden.accion==='talk')o.b.orden.accion=o.previa;if(ya||K.prefs.quieto)o.el.remove();else{const a=o.el.firstChild.animate([{scale:1,opacity:1},{scale:.7,opacity:0}],{duration:130,easing:'ease-in',fill:'forwards'});a.onfinish=()=>o.el.remove()}}
  // `b`: un vecino, 'yo' o cualquier cosa con sitio {p,eyes}.
- function dice(b,texto,{dur,al,tarda=0,voz=true}={}){
+ function dice(b,texto,{dur,al,tarda=0,voz=true,clase=''}={}){
   for(const o of [...vivos])if(o.b===b)quita(o,true)
-  const el=document.createElement('div'),pal=texto.split(' ');el.className='dicho';el.hidden=true
+  const el=document.createElement('div'),pal=texto.split(' ');el.className='dicho '+clase;el.hidden=true
   el.innerHTML='<p>'+pal.map((w,i)=>`<span style="--i:${i}">${w}</span>`).join(' ')+'</p>';capa.append(el)
   const o={b,el,t:-tarda,dur:dur??max(1.5,.75+texto.length*.062),al,texto,voz,golpes:max(1,Math.ceil(pal.length/6)),dados:0,previa:b!=='yo'?b.orden?.accion:'',w:0,h:0}
   vivos.push(o);return o

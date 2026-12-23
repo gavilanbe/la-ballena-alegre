@@ -1,5 +1,8 @@
 // Los planes del verano, en el orden del cuaderno. Añadir uno es escribir su ficha en planes/
 // y ponerla en esta lista. Cómo se escribe una ficha: COMO-ANADIR.md.
 import latas from './planes/latas.js'
+import correo from './planes/correo.js'
+import farolillos from './planes/farolillos.js'
+import luciernagas from './planes/luciernagas.js'
 import pong from './planes/pong.js'
-export const PLANES=[latas,pong]
+export const PLANES=[latas,correo,farolillos,luciernagas,pong]

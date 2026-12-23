@@ -210,6 +210,7 @@ function batch(scene,name,slots,water,uniforms){
         if(c.a<.004)discard;
         c.rgb*=mix(vec3(1.),vec3(1.,.72,.60),warmth);
         gl_FragColor=c;
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
   })
