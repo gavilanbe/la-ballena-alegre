@@ -39,7 +39,7 @@ export function crearSueltas(K,M,{lista,halla}){
   function nariz(m,si){const H=K.player.head;if(si&&m.parent!==H){H.add(m);m.position.set(0,-.040,.272);m.rotation.set(1.50,0,0);m.scale.setScalar(m.k*.80)}else if(!si&&m.parent===H){aLaMano();m.scale.setScalar(m.k)}}
   addEventListener('pointerdown',toca);M.desdeAqui();K.motor(motor,'')}
  function tick(dt){
-  if((reloj-=dt)<0){reloj=.4;for(const s of F){const z=s.q.zona,d=hypot(z.x-K.p.x,z.z-K.p.z)-z.r;if(d<20&&K.t>s.luego)for(let i=0;i<(s.hay.length?1:s.q.cuantas)&&s.hay.length<s.q.cuantas;i++)pon(s);else if(d>70)for(const o of [...s.hay])quita(s,o)}}
+  if((reloj-=dt)<0){reloj=.4;for(const s of F){const z=s.q.zona,d=hypot(z.x-K.p.x,z.z-K.p.z)-z.r;if(d<20&&K.t>s.luego)for(let n=s.hay.length?1:s.q.cuantas;n--&&s.hay.length<s.q.cuantas;)pon(s);else if(d>70)for(const o of [...s.hay])quita(s,o)}}
   for(const s of F){let q=null,d0=1.35;if(!K.activo&&K.enSuelo&&!K.enBici&&!K.modo)for(const o of s.hay){const d=hypot(o.x-K.p.x,o.z-K.p.z);if(d<d0){d0=d;q=o}}s.cerca=q;s.e.x=q?q.x:0;s.e.z=q?q.z:-999}}
  return {tick,F,coge,limpiar(){for(const s of F){for(const o of [...s.hay])quita(s,o);s.luego=0;s.cerca=null}}}
 }

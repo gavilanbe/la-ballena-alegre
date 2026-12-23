@@ -176,7 +176,7 @@ export function crearVivo(K){
   estreno.tick(dt,!dialogo&&!K.activo&&!K.panel&&!K.modo&&K.enSuelo&&!fiesta.activa&&!ratos.va)
   if(M.nocheEn&&!lista.some(r=>r.activa)&&!fiesta.activa&&M.dist(M.nocheEn)>62)M.cierraNoche(null)
   if(cine!==!!K.activo?.motor?.cine)document.body.classList.toggle('cine',cine=!cine)
-  if((revisa-=dt)<0){revisa=.5;puestos()}
+  if((revisa-=dt)<0){revisa=.5;if(!fiesta.activa)puestos()}   // en plena celebración nadie se va a su puesto
   M.absorto=false   // lo pone cada plan mientras tiene las manos ocupadas
   for(const r of lista){
    aSalvo(()=>{if(r.activa)r.plan.tick?.(dt,M,r.e,r);else if(r.e.estado===2||r.plan.siempre)r.plan.fondo?.(dt,M,r.e,r)},()=>dejar(r))

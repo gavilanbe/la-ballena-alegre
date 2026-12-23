@@ -412,7 +412,7 @@ function volverAtras(){
  else close()
 }
 // Quién lleva el juego de cada acción con cámara y mandos propios.
-const motorDe=a=>a.motor||(a.type==='lineal'||a.type==='cobro'?mercado.mostrador:partidos)
+const motorDe=a=>a.type==='vivo'?a.motor:a.type==='lineal'||a.type==='cobro'?mercado.mostrador:partidos
 function resetActions(){
  if(active?.deporte)motorDe(active).cerrar()
  fotoPendiente=false;photoAt=-10;pulsacionBici=null
@@ -2335,7 +2335,7 @@ function runAction(dt){
  if(!active)return
  let e=active
  e.t+=dt
- if(e.motor)return e.motor.avanzar(dt,e)||'idle'
+ if(e.type==='vivo')return e.motor.avanzar(dt,e)||'idle'
  if(e.deporte){motorDe(e).avanzar(dt,e);return 'idle'}
  if(e.type==='route')return avanzar(e,dt)
  if(e.type==='self'){

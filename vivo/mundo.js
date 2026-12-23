@@ -132,8 +132,10 @@ export function crearMundo(K){
   transparenta(L,{x,y,z},dt,r=.62){const C=K.camera.position,dx=x-C.x,dy=y-C.y,dz=z-C.z,n=dx*dx+dy*dy+dz*dz;for(const o of L){const q=(o.cuerpo||o).getWorldPosition(punto);q.y-=.35;const u=((q.x-C.x)*dx+(q.y-C.y)*dy+(q.z-C.z)*dz)/n,a=u>.04&&u<.97&&hypot(C.x+dx*u-q.x,C.y+dy*u-q.y,C.z+dz*u-q.z)<r*(.55+.45*u)?.20:1,m=(o.cuerpo||o).material;m.opacity=o.humo=abs(m.opacity-a)<.01?a:hacia(m.opacity,a,11,dt)}},
   ojo:new T.Vector3(),foco:new T.Vector3(),ojoNuevo:true,
   desdeAqui(){M.zoom=K.camera.fov;M.ojo.copy(K.camera.position);K.camera.getWorldDirection(M.foco).multiplyScalar(3).add(M.ojo);M.ojoNuevo=false},
-  // Rumbo de cámara con el camino más despejado entre el ojo y las rodillas: ni paredes, ni troncos, ni matas.
-  despejado(x,z,quiere,dist,y=K.p.y){let mejor=quiere,n0=-1;for(const g of [0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.2,-2.2,PI]){let n=0;for(let d=.5;d<=dist+.3;d+=.22){punto.set(x-sin(quiere+g)*d,0,z-cos(quiere+g)*d);if(enMata(punto.x,y+.34+.27*d,punto.z)||resolve(punto,y+.5,.42)||floorAt(punto.x,punto.z)>y+.9)break;n++}if(n>n0+(g?1:0)){n0=n;mejor=quiere+g}}return mejor}
+  // Metros libres desde alguien hacia la cámara cuando esta mira con ese rumbo: ni paredes, ni troncos, ni matas por delante de las rodillas.
+  alcance(x,z,g,dist,y=K.p.y){let d=.5;for(;d<=dist+.3;d+=.22){punto.set(x-sin(g)*d,0,z-cos(g)*d);if(enMata(punto.x,y+.34+.27*d,punto.z)||resolve(punto,y+.5,.42)||floorAt(punto.x,punto.z)>y+.9)break}return d},
+  // El rumbo con más sitio, empezando por el que se quiere.
+  despejado(x,z,quiere,dist,y=K.p.y){let mejor=quiere,n0=-1;for(const g of [0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.2,-2.2,PI]){const n=M.alcance(x,z,quiere+g,dist,y);if(n>n0+(g?.23:0)){n0=n;mejor=quiere+g}}return mejor}
  }
  M.avanzar=dt=>{motas.avanzar(dt);const L=K.scene.userData.luzCerca;if(L){L.k=hacia(L.k,M.brilla,6,dt);if(L.k<.003&&!M.brilla)L.k=0;M.brilla=0}for(const o of [...M.vivos]){if(!o.fin){o.t+=dt;const u=min(1,o.t/o.dur);o.f(u,dt,o.t);if(u>=1){o.fin=true;o.al?.()}}if(o.fin){const i=M.vivos.indexOf(o);if(i>=0)M.vivos.splice(i,1)}}for(let i=0;i<M.cola.length;){const e=M.cola[i];if((e.s-=dt)<=0){M.cola.splice(i,1);e.f()}else i++}}
  return M

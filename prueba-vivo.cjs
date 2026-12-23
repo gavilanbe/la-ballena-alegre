@@ -4,7 +4,7 @@
 //   node prueba-vivo.cjs --parte=planes:0/3 [--tactil] una
 const {spawn}=require('node:child_process'),fs=require('node:fs')
 const movil=process.argv.includes('--tactil'),pide=process.argv.find(a=>a.startsWith('--parte='))?.slice(8)
-const PARTES=['fichas','planes:0/3','planes:1/3','planes:2/3','ratos:0/3','ratos:1/3','ratos:2/3','tiempo','cuaderno','ejemplo']
+const PARTES=['fichas','planes:0/3','planes:1/3','planes:2/3','ratos:0/3','ratos:1/3','ratos:2/3','tiempo','cuaderno','colecciones','ejemplo']
 if(!pide){
  const cola=[...PARTES];let mal=0
  const sigue=()=>new Promise(fin=>{const q=cola.shift();if(!q)return fin();const h=spawn(process.execPath,[__filename,'--parte='+q,...(movil?['--tactil']:[])],{stdio:['ignore','pipe','pipe']});let o='';h.stdout.on('data',d=>o+=d);h.stderr.on('data',d=>o+=d);h.on('close',c=>{console.log((c?'✗ ':'✓ ')+q+'\n'+o.trimEnd().split('\n').map(l=>'   '+l).join('\n'));if(c)mal++;fin(sigue())})})
@@ -99,6 +99,28 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
   // Entera, con su arcoíris, y dos veces seguidas.
   for(let i=0;i<2;i++){assert(await ev(()=>{limpio();test.resetPose(383,478,.8,0);tormenta();return hasta(4600,()=>V.tiempo.va.arco>.6)})>=0,'sin arcoíris');if(!i){await ev(()=>{K.guinada=V.tiempo.haciaArco;anda(30);test.step(1,1/30)});await foto('arcoiris')}assert(await ev(()=>hasta(3600,()=>!V.ratos.va))>=0,'la tormenta no acaba')}
   console.log('Aguacero, charcos, un plan a mitad, volver a entrar y arcoíris dos veces')
+ }
+
+ if(parte==='colecciones'){
+  const cierra=async q=>{for(let i=0;i<14&&await ev(()=>!!K.activo);i++){await ev(()=>{anda(50);tecla('Enter');anda(50)});await wait(60)}assert(!await ev(()=>!!K.activo),q+': la celebración no se cierra')}
+  for(const id of await ev(()=>V.hallazgos.lista.map(r=>r.f.id))){
+   // La primera, una repetida y todas menos una; y al llegar la última, su hoja.
+   const q=await ev(id=>{limpio();V.V.hallado={};V.cargar();test.resetPose(234,212,.4,0);anda(10);const r=V.hallazgos.por[id],P=r.f.piezas,s0=V.V.sobres,a=M.halla(id,P[0]);anda(24);const t=V.hallazgos.tarjeta.abierta,b=M.halla(id,P[0]);for(const k of P.slice(1,-1))M.halla(id,k,{callada:true});anda(220)
+    const o=[a.nueva,t,b.nueva,b.veces,r.e.n,r.e.estado,!!V.fiesta.activa,V.V.sobres-s0],c=M.halla(id,P.at(-1));return {o,completa:!!c.completa,sobres:V.V.sobres-s0,quiere:r.f.sobres||2,n:P.length}},id)
+   assert.deepEqual(q.o,[true,true,false,2,q.n-1,1,false,0],id+': no se apunta bien');assert(q.completa&&q.sobres===q.quiere,id+': al completarla no da sus sobres')
+   assert(await ev(()=>hasta(200,()=>V.fiesta.activa))>=0,id+': no se celebra');await ev(()=>{anda(150);test.step(1,1/30)});await foto('coleccion-'+id);await cierra(id)
+   const f=await ev(id=>{const r=V.hallazgos.por[id];V.cargar();anda(30);M.halla(id,r.f.piezas[0]);anda(200);return [r.e.estado,r.e.n===r.f.piezas.length,!!V.fiesta.activa,restos().motor]},id);assert.deepEqual(f,[2,true,false,false],id+': no se queda completa')
+   console.log('Colección',id,'· nueva, repetida, completa y guardada')
+  }
+  // Lo que se coge del suelo, pieza a pieza.
+  for(const i of await ev(()=>V.hallazgos.sueltas.F.map((_,i)=>i))){
+   const hay=await ev(i=>{limpio();V.V.hallado={};V.cargar();const s=V.hallazgos.sueltas.F[i],z=s.q.zona;test.resetPose(z.x,z.z-3,0,0);anda(30);window.S=s;return s.hay.map(o=>o.k)},i);assert(hay.length>5&&new Set(hay).size===hay.length,'pocas piezas a la vista: '+hay)
+   for(const [j,k] of hay.entries()){
+    const n=await ev(k=>{const o=S.hay.find(o=>o.k===k);if(!o)return 'se ha ido';const [x,z,g]=sitio(o.x,o.z,1);test.resetPose(x,z,g,0);anda(8);if(!S.cerca)return 'no se ofrece';S.e.usa();return hasta(400,()=>!K.activo||V.fiesta.activa)<0?'no acaba':''},k);assert(!n,k+': '+n)
+    const q=await ev(k=>[V.V.hallado[S.r.f.id]?.[k],S.hay.some(o=>o.k===k),!!K.motion.encargo,V.tope],k);assert.deepEqual(q,[1,false,false,null],k+' queda colgando')}
+   console.log('Del suelo:',hay.join(', '))
+   await ev(()=>{hasta(200,()=>V.fiesta.activa)});if(await ev(()=>!!V.fiesta.activa))await cierra('sueltas')
+  }
  }
 
  if(parte==='cuaderno'){

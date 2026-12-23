@@ -3,7 +3,7 @@
 import * as T from 'three'
 import {dibujar,crearColoreado,contornear,papel,cera,estampa,TINTA} from './lapices.js'
 import {suave,lim,mez} from './mundo.js'
-const {min,max,sin,cos,PI,random,round}=Math,W=320,H=240
+const {min,max,abs,sin,cos,PI,random,round}=Math,W=320,H=240
 // Una pegatina troquelada: el dibujo con su borde blanco.
 export function troquel(icono,escala=3,semilla=5,margen=5){
  const d=estampa(dibujar(m=>icono(m,0),{w:64,h:64,semilla}),{escala,fondo:false}),g=margen*escala,c=document.createElement('canvas'),b=document.createElement('canvas')
@@ -21,7 +21,7 @@ export function crearCelebracion(K,M,{abrirSobre,cerrar}){
  el.innerHTML='<div class="sobreHoja"></div><div class="pagina"><canvas class="dibujo"></canvas><h3></h3><em></em><i class="pega"></i><i class="oro"></i></div><canvas class="manos"></canvas>'
  document.body.append(el)
  const [bolsa,hoja,manos]=el.children,[lienzo,titulo,dato,pega,oro]=hoja.children,xm=manos.getContext('2d')
- let r=null,t=0,guion=[],i=0,q=null,d=null,u=-1,listo=false,virutas=[],giro=0,dist=2.75,E=2,saliendo=0,lado=0,fase='',con=null
+ let r=null,t=0,guion=[],i=0,q=null,d=null,u=-1,listo=false,virutas=[],giro=0,lejos=3,E=2,saliendo=0,lado=0,fase='',con=null
  const quieto=()=>!!K.prefs.quieto
  const anima=(e,k,o)=>quieto()?null:e.animate(k,{easing:'ease-out',fill:'backwards',...o})
  function pintar(){
@@ -37,9 +37,18 @@ export function crearCelebracion(K,M,{abrirSobre,cerrar}){
   virutas=virutas.filter(v=>{v.t+=dt;v.vy+=900*dt;v.x+=v.vx*dt;v.y+=v.vy*dt;v.a+=v.w*dt;if(v.y>innerHeight+20||v.t>2.4)return false
    xm.save();xm.translate(v.x,v.y);xm.rotate(v.a);xm.strokeStyle=v.c;xm.lineWidth=3.4;xm.lineCap='round';xm.beginPath();xm.arc(0,0,v.l*.6,0,2.2);xm.stroke();xm.restore();return true})
  }
- // De qué lado y de qué distancia se ve mejor la fiesta: de frente, con sitio para la hoja.
- function colocar(){const f=r.plan.frente,b=f!=null?(typeof f==='function'?f(M,r.e):f)+PI-.30:K.rumbo+PI+.42;let c=b;for(const o of K.gente){const d=M.dist(o.p);if(d>2.6||o.wet)continue;const l=Math.atan2(o.p.x-K.p.x,o.p.z-K.p.z)+PI,q=M.vuelta(c-l);if(Math.abs(q)<1.15)c=l+(q<0?-1:1)*1.35}
-  giro=M.despejado(K.p.x,K.p.z,c,2.9);dist=2.75;M.desdeAqui()}
+ // De qué lado y de qué distancia se ve mejor la fiesta: de frente, con sitio para la hoja, sin nadie en medio
+ // y, si se puede, con quien lo pidió al lado.
+ function colocar(){
+  const f=r.plan.frente,quiere=f!=null?(typeof f==='function'?f(M,r.e):f)+PI-.30:K.rumbo+PI+.42,al=innerHeight>innerWidth*1.05,D=al?3.5:2.95;let n0=-1e9
+  const van=K.gente.filter(o=>!o.wet&&M.dist(o.p)<6).map(o=>{const q=o.orden?.ruta?.at(-1);return {x:q?q[0]:o.p.x,z:q?q[1]:o.p.z,suyo:o.i===r.plan.de}})
+  for(const g of [0,.3,-.3,.6,-.6,.95,-.95,1.35,-1.35,1.8,-1.8,2.3,-2.3,PI]){
+   const c=quiere+g,libre=min(D,M.alcance(K.p.x,K.p.z,c,D)-.25);let n=libre*1.6-abs(g)*(f!=null?.85:.42)
+   for(const o of van){const x=o.x-K.p.x,z=o.z-K.p.z,ante=-(x*sin(c)+z*cos(c)),der=z*sin(c)-x*cos(c)
+    if(ante>.12&&ante<D+.4)n-=abs(der)<.66+.10*ante?2.6:0
+    else if(o.suyo&&ante>-2.6&&(al?abs(der)>.5&&abs(der)<1-.25*ante:der<-.5&&der>-1.05+.35*ante))n+=.7}
+   if(n>n0){n0=n;giro=c;lejos=max(1.7,libre)}}
+  M.desdeAqui()}
  const suena=(s,f)=>guion.push([s,f])
  function empezar(nuevo){
   r=nuevo;const {plan,e}=r;t=0;i=0;guion=[];u=-1;listo=false;virutas=[];saliendo=0;fase='fiesta';con=null
@@ -82,7 +91,8 @@ export function crearCelebracion(K,M,{abrirSobre,cerrar}){
    manosYvirutas(dt);con?.avanzar?.(dt);return r?.plan.pose?.(t)||'idle'},
   encuadrar(a,dt){
    const alto=innerHeight>innerWidth*1.05,k=suave(lim((t-.75)/.9,0,1))*(con?.centro?.5:1),o=alto?[0,.21*k]:[.215*k,0]
-   M.encuadre({x:K.p.x,z:K.p.z,y:alto?.80:.78,giro:giro+.10*sin(t*.35)*(quieto()?0:1),alto:.10,dist:alto?3.5:2.95-.25*suave(t/1.2),fov:alto?46:40,dt,k:3.6})
+   const D=alto?3.5:2.95-.25*suave(t/1.2),d=min(D,lejos),F=alto?46:40
+   M.encuadre({x:K.p.x,z:K.p.z,y:alto?.80:.78,giro:giro+.10*sin(t*.35)*(quieto()?0:1),alto:.10,dist:d,fov:min(64,2*Math.atan(Math.tan(F*PI/360)*D/d)*180/PI),dt,k:3.6})
    K.camera.setViewOffset(innerWidth,innerHeight,o[0]*innerWidth,o[1]*innerHeight,innerWidth,innerHeight)},
   tecla(e){if(['Space','Enter','KeyE','Escape'].includes(e.code)){e.preventDefault();if(!e.repeat){if(e.code==='Escape'){if(!listo)while(i<guion.length)guion[i++][1]();if(con)return con.deja();K.soltar()}else adelanta()}}},
   cerrar(){if(!r)return;const era=r;r=null;con?.quita?.();con=null;el.hidden=true;document.body.classList.remove('conHoja');K.camera.clearViewOffset();K.lente();if(era.plan.id)cerrar?.(era)}

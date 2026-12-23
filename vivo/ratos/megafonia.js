@@ -1,4 +1,5 @@
 // La megafonía del camping, que nunca se sabe por dónde va a salir.
+const {random}=Math
 const AVISOS=['Se ha encontrado una chancla. Solo una.','Por favor, no den de comer al gato. Miente.','La piscina cierra a las ocho. A las ocho de verdad.','Probando… ¿Se oye? ¿Hola?','Quien tenga la sombrilla verde: era la mía.','El pan sale en cinco minutos. Sin empujar.','Hoy, paella. Repito: paella.','Un erizo ha entrado en recepción. Está bien atendido.','Han aparecido unas gafas dentro de un melón.','Se vende nevera. Enfría casi siempre.','En la Murtra hay medusas. Dicen que simpáticas.','Falta una persona para el mus. Urge.','Quien haya perdido un diente: lo tiene Mireia.','La siesta empieza ya. Bajito, por favor.']
 const TARDE=['Las chicharras acaban a las nueve. Paciencia.','Esta noche, estrellas. Entrada libre.','Quien haya dejado la barbacoa sola: ya está sola del todo.','Buenas noches a la parcela C72. Y a las demás.']
 let ultimo=-1
@@ -16,4 +17,3 @@ export default {
   M.luego(1.2+s.dura*.72,()=>{if(M.ratos.va!==s)return;for(const b of s.oyen)if(random()<.75)M.gesto(b.i,M.elige(['risa','rasca','suspira','barriga']),1.7);s.vive()})},
  tick(dt,M,s){if(s.t>1.4+s.dura+1.5)return false}
 }
-const {random}=Math
