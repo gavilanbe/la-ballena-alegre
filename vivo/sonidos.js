@@ -198,6 +198,11 @@ export const SONIDOS={
  radioParte:S(2.7,.15,k=>{const t=habla(k,.02,6,{f:112,prisa:.155,hueco:.03});habla(k,t+.34,5,{f:106,prisa:.17,hueco:.04})}),
  sintoniza:S(.30,.12,k=>{k.pestillo(.001,.8);k.tono(.03,96,110,.2,.30,0,.02,2.4)}),
  pincha:S(.34,.13,k=>{k.tono(.001,2600,3300,.045,.55,0,.001,4,1);k.aire(.001,4200,2600,.03,.3,0,1.6,.0006,5);const f=k.r(540,600);for(const [h,g] of [[1,.5],[2,.34],[3,.16]])k.tono(.045,f*h,f*h*1.5,.13,g,0,.010,2,1,.02,14)}),
+ // El mural: el mazazo, el grifo que chirría y la ballena cuando por fin echa agua.
+ mazo:S(.30,.17,k=>{k.golpe(.001,150,.9,0,.9);k.madera(.001,520,.55);k.madera(.004,860,.30);k.metal(.003,2900,.10,.10);k.aire(.001,1300,500,.05,.35,0,.9,.0008,5);k.granos(.02,.10,6,1500,.2)}),
+ chirria:S(.42,.055,k=>{k.tono(0,1150,1560,.17,.5,0,.03,1.6,1.6,.03,31);k.tono(.19,1500,1080,.18,.42,0,.03,1.8,1.4,.03,27);k.aire(0,2300,1900,.36,.14,0,3,.04,1.3)}),
+ chorroAgua:S(2.6,.080,k=>{k.aire(0,1300,1450,2.6,.85,-.2,.5,.45,.9);k.aire(0,2900,2700,2.6,.30,.25,.7,.45,.9);k.gotas(.1,2.3,46,1700,.30,.7)}),
+ revienta:S(1.1,.20,k=>{k.golpe(0,170,.7,0,.9);k.aire(0,700,3000,.16,1,0,.7,.002,2);k.aire(.07,2800,1300,.95,.8,0,.6,.01,1.6);k.gotas(.08,.9,34,2000,.4,.9)}),
  // La cámara que cuelga del pino: el coscorrón, la rama, el vaho y la manga en el cristal.
  coco:S(.26,.20,k=>{k.madera(.001,470,.75);k.golpe(.001,230,.55,0,.7);k.tono(.004,980,640,.07,.22,0,.001,4,1)}),
  astilla:S(.55,.13,k=>{k.madera(.001,760,.6);k.aire(.0,2600,1100,.05,.5,0,1.2,.0008,5);k.madera(.05,1120,.28);k.granos(.04,.42,16,2700,.30)}),
@@ -274,4 +279,7 @@ vuelta('sobremesa2','G Am F','- 3, E5 1.5, D5 1.5, C5 3')
 vuelta('sobremesa3','C G Am','E5 2, G5 1, F5 1.5, E5 1.5, C5 3')
 vuelta('sobremesa4','Dm Em Am','- 1, D5 1, F5 1, E5 1.5, B4 1.5, C5 3')
 // La sardana que siempre pilla la radio.
+// La tonada de las chapas, entera y con acompañamiento, en dos mitades.
+musica('chapas1',{aire:'marcha',ritmo:216,timbre:'marimba',acordes:'C G C Am',melodia:'C5 1, E5 1, G5 1, A5 1, G5 1, E5 1, D5 2, E5 1, G5 1, C6 1, B5 1, A5 1, G5 1, E5 2'})
+musica('chapas2',{aire:'marcha',ritmo:216,timbre:'marimba',acordes:'F C G C',melodia:'F5 1, A5 1, C6 1, A5 1, G5 1, E5 1, C5 2, D5 1, F5 1, E5 1, D5 1, G5 1, B4 1, C5 2'})
 musica('sardana',{aire:'marcha',ritmo:112,timbre:'acordeon',acordes:'G D7 G',melodia:'D5 .5, G5 .5, B5 .75, A5 .25, G5 .5, B5 .5, D5 1, D5 .5, F#5 .5, A5 .75, G5 .25, F#5 .5, E5 .5, G5 1'})

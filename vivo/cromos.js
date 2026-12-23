@@ -54,7 +54,7 @@ const brillo=[
 ]
 export const CROMOS=[
  ...gente.map(([f,h],i)=>({nombre:NOMBRES[i],grupo:'gente',f,h})),
- ...Object.entries(BICHOS).map(([k,h])=>({nombre:NOMBRES_BICHOS[k],grupo:'bichos',f:FB[k],h:d=>h(d,60,72,1.42)})),
+ ...Object.entries(BICHOS).filter(([k])=>FB[k]).map(([k,h])=>({nombre:NOMBRES_BICHOS[k],grupo:'bichos',f:FB[k],h:d=>h(d,60,72,1.42)})),
  ...lugares.map(([nombre,f,h])=>({nombre,grupo:'sitios',f,h})),
  ...brillo.map(([nombre,f,h])=>({nombre,grupo:'brillo',f,h}))
 ].map((c,i)=>({n:i+1,...c}))

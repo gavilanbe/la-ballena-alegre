@@ -1,3 +1,4 @@
+import {miniatura} from './vivo/recuerdos/mural/miniatura.js'
 import {probador} from './probador.js'
 import {figura,postal as vistaLugar,carasFoto,marcarPuesto} from './bolsillos.js'
 import {mando,montarPanel,vestirPanel,filtrosPlano,buscadorPlano} from './panel.js'
@@ -1415,6 +1416,7 @@ function fichaSello(id){
  $('irSello').onclick=()=>guiarA(id);$('volarSello').onclick=()=>start(id);$('selloPlano').onclick=()=>atlasPanel(id)
 }
 function fichaChapa(h){
+ if(h===MURAL)return fichaMural()
  elegidaChapa=h
  const tuyo=bolsa.has(h.id),esTesoro=h.tipo==='tesoro',equipable=['flotador','cometa'].includes(h.simbolo),k=h.simbolo==='cometa'?'cometa':'pato'
  ponerFicha({arte:(esTesoro?tuyo&&h.simbolo==='camara'&&primeraFoto()?'<img alt="" class="estreno" src="'+primeraFoto()+'">':figura(h.simbolo):'<img alt="" src="'+iconoHallazgo(h)+'">'),nombre:h.nombre,lugar:here(h.zona).title,texto:tuyo&&!esTesoro?'':h.pista,
@@ -1428,6 +1430,14 @@ function fichaChapa(h){
   if(!prefs.sound)sound();audio.fx('shell');$('equipar').querySelector('span').textContent='Se oyen las olas…'
  }
  if(tuyo&&esTesoro)paseo.tesoro(h,partida,p,save,close,openCamera,abrirMusica,id=>audio.fx(id))
+}
+// La tabla de N5, como está ahora mismo.
+const MURAL={id:'mural',nombre:'La ballena de N5'}
+function fichaMural(){
+ const {delante,puestas}=vivo.recuerdos.mural,n=puestas().length
+ elegidaChapa=MURAL
+ ponerFicha({arte:'<canvas class="tablaN5"></canvas>',nombre:MURAL.nombre,lugar:here(20).title,texto:n<28?n+' de 28 chapas clavadas.':'',botones:botonesDestino()})
+ $('ficha').classList.remove('falta');miniatura($('ficha').querySelector('canvas'),puestas());seguirDestino({...delante,zona:20,nombre:MURAL.nombre,cerca:4.5})
 }
 function fichaRuta(i){
  elegidaRuta=i
@@ -1472,7 +1482,7 @@ function album(n=pagina,cual){
   const boton=(h,i)=>`<button title="${h.nombre}" aria-label="${h.nombre}" data-obj="${h.id}" class="${bolsa.has(h.id)?'':'pendiente'}">${h.tipo==='tesoro'?figura(h.simbolo):bolsa.has(h.id)?'<img alt="" src="'+iconoHallazgo(h)+'">':'<b>'+(i+1)+'</b>'}</button>`
   cuerpo=`<div class="vitrina deChapas"><div class="chapas">${piezas.map(boton).join('')}</div>
   <div class="logros" style="--va:${premiosChapas().reduce((s,q,i,l)=>{const a=i?l[i-1].a:0;return s+Math.min(1,Math.max(0,(nC-a)/(q.a-a)))},0)/premiosChapas().length}">${premiosChapas().map(q=>`<span class="${nC>=q.a?'ya':''}" title="${q.n} · ${q.a} chapas">${q.p==='iman'&&nC>=q.a?`<button id="magnet" aria-label="Imán" aria-pressed="${!!partida.iman}">${picto('iman')}</button>`:`<i ${q.tinta?'style="--tinta:'+q.tinta+'"':''}>${picto(q.p||'gota')}</i>`}<b>${q.a}</b></span>`).join('')}</div>
-  <div class="tesoros">${tesoros.map(boton).join('')}</div></div>`
+  <div class="tesoros">${tesoros.map(boton).join('')}<button class="mural" title="${MURAL.nombre}" aria-label="${MURAL.nombre}" data-obj="mural"><canvas class="tablaN5"></canvas></button></div></div>`
  }else if(n===3){
   cab=`<b data-cab>${rutas.filter(r=>partida.marcas[r.id]).length}/3</b>`
   cuerpo=`<div class="vitrina deRutas"><canvas id="planoRutas" aria-hidden="true"></canvas><div class="rutas">${rutas.map((r,i)=>`<button data-ruta="${i}"><b>${i+1}</b><span>${r.nombre}</span>${partida.marcas[r.id]?'<em class="'+medalla(r,partida.marcas[r.id]).toLowerCase()+'">'+picto('trofeo')+'</em>':''}</button>`).join('')}</div></div>`
@@ -1513,7 +1523,8 @@ function album(n=pagina,cual){
  }else if(n===2){
   const abrir=(h,b)=>{marcar('data-obj',b);fichaChapa(h)},h=elegidaChapa||pistaCercana()||piezas[0]
   if($('magnet'))$('magnet').onclick=()=>{partida.iman=!partida.iman;$('magnet').setAttribute('aria-pressed',String(partida.iman));audio.fx('broche');save();toast(partida.iman?'Imán puesto':'Imán guardado',1.6)}
-  cada('data-obj',(id,b)=>{abrir(hallazgos.find(h=>h.id===id),b);audio.fx('tap')});abrir(h,document.querySelector('[data-obj="'+h.id+'"]'))
+  miniatura(document.querySelector('.tesoros .tablaN5'),vivo.recuerdos.mural.puestas())
+  cada('data-obj',(id,b)=>{abrir(id==='mural'?MURAL:hallazgos.find(h=>h.id===id),b);audio.fx('tap')});abrir(h,document.querySelector('[data-obj="'+h.id+'"]'))
  }else if(n===3){
   const abrir=(i,b)=>{marcar('data-ruta',b);fichaRuta(+i)}
   cada('data-ruta',(i,b)=>{abrir(i,b);audio.fx('tap')});abrir(elegidaRuta,document.querySelector('[data-ruta="'+elegidaRuta+'"]'))
@@ -1783,7 +1794,7 @@ function veranoTick(dt){
  ruedasArena(t,p,bearing,motion)
  const pedir=jugando&&hastaPista>t&&!carrera
  if($('pistaAmigo').hidden===pedir)$('pistaAmigo').hidden=!pedir
- if(foco?.nombre==='Recreativos'&&hypot(p.x-foco.x,p.z-foco.z)<5)foco=null
+ if(foco?.nombre==='Recreativos'&&hypot(p.x-foco.x,p.z-foco.z)<5||foco?.cerca&&hypot(p.x-foco.x,p.z-foco.z)<foco.cerca)foco=null
  if(t>noticia&&!$('premio').hidden)$('premio').hidden=true
  if(t>autosave){autosave=t+2.6;guardarPos()}
  if(carrera){

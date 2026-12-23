@@ -49,7 +49,7 @@ const marfil='#fff2ca',tinta='#16384a',dorado='#ffcf48',rosa='#fa7761',azul='#47
 const laminas=new Map(),iconos=new Map()
 // Motivos esmaltados. Se usa el mismo original para la textura de la chapa
 // y para la miniatura del álbum, sin cargar ilustraciones externas.
-function lamina(h){
+export function lamina(h){
  if(laminas.has(h.id))return laminas.get(h.id)
  const cv=document.createElement('canvas'),c=cv.getContext('2d')
  cv.width=cv.height=256
@@ -235,13 +235,13 @@ function reflejo(solo){
 export function reflejar(k){for(const m of esmaltes)m.reflectivity=m.refleja*k}
 // Borde estampado en 21 dientes. El perfil se cierra también por detrás,
 // donde el mismo motivo queda orientado correctamente al girar.
-function moldeChapa(){
- const n=21*6,pos=[],tex=[],idx=[],grupo=new T.Group()
- const anillos=[
-  [.171,.031,0],[.178,.03,0],[.184,.025,.002],[.188,.013,.004],
-  [.19,-.023,.014],[.194,-.033,.017],[.191,-.038,.017],[.186,-.035,.013],
-  [.18,-.021,.008],[.172,-.012,0]
- ]
+const PERFIL=[
+ [.171,.031,0],[.178,.03,0],[.184,.025,.002],[.188,.013,.004],
+ [.19,-.023,.014],[.194,-.033,.017],[.191,-.038,.017],[.186,-.035,.013],
+ [.18,-.021,.008],[.172,-.012,0]
+]
+function aroChapa(n,anillos=PERFIL){
+ const pos=[],idx=[]
  for(let k=0;k<anillos.length;k++)for(let j=0;j<n;j++){
   const [r,h,d]=anillos[k],a=tau*j/n,f=.5+.5*cos(a*21)
   const radio=r+d*f
@@ -252,10 +252,14 @@ function moldeChapa(){
   }
  }
  const g=new T.BufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals()
- const filo=new T.MeshPhongMaterial({color:'#e9a93c',shininess:70,specular:'#fff1cd',emissive:'#33190a',side:T.DoubleSide,envMap:reflejo(),combine:T.MixOperation,reflectivity:.42})
- grupo.add(new T.Mesh(g,filo));esmaltes.push(filo);filo.refleja=.42
- pos.length=0;idx.length=0
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g
+}
+let filo=null
+function laton(){if(!filo){filo=new T.MeshPhongMaterial({color:'#e9a93c',shininess:70,specular:'#fff1cd',emissive:'#33190a',side:T.DoubleSide,envMap:reflejo(),combine:T.MixOperation,reflectivity:.42});esmaltes.push(filo);filo.refleja=.42}return filo}
+const esmalte=map=>{map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;const m=new T.MeshPhongMaterial({map,shininess:70,specular:'#8f8068',emissive:'#303030',emissiveMap:map,envMap:reflejo(true),combine:T.AddOperation,reflectivity:.55});esmaltes.push(m);m.refleja=.55;return m}
+function moldeChapa(){
+ const n=21*6,pos=[],tex=[],idx=[],grupo=new T.Group()
+ grupo.add(new T.Mesh(aroChapa(n),laton()))
  for(let s of [-1,1]){
   const i=pos.length/3,h=s===1?.031:-.012
   pos.push(0,0,h+s*.003);tex.push(.5,.5)
@@ -269,16 +273,29 @@ function moldeChapa(){
  tapa.setAttribute('position',new T.Float32BufferAttribute(pos,3));tapa.setAttribute('uv',new T.Float32BufferAttribute(tex,2))
  tapa.setIndex(idx);tapa.computeVertexNormals()
  return h=>{
-  const root=grupo.clone(),map=new T.CanvasTexture(lamina(h))
-  map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
-  const m=new T.MeshPhongMaterial({map,shininess:70,specular:'#8f8068',emissive:'#303030',emissiveMap:map,envMap:reflejo(true),combine:T.AddOperation,reflectivity:.55})
-  esmaltes.push(m);m.refleja=.55;root.add(new T.Mesh(tapa,m));for(const q of root.children){q.castShadow=true;q.receiveShadow=true}
+  const root=grupo.clone();root.add(new T.Mesh(tapa,esmalte(new T.CanvasTexture(lamina(h)))));for(const q of root.children){q.castShadow=true;q.receiveShadow=true}
   return root
  }
 }
 
 let molde=null
 export const chapa3D=h=>(molde||=moldeChapa())(h)
+// Las 28 a la vez, para el mural: dos mallas en total. `radio` es el del mundo. pon(i,h,{z,ax,ay,k}) coloca la
+// i-ésima (en `sitio(i)`, sobre un plano que mira a +z) y se pueden mover una a una.
+export function chapasJuntas(n,sitio,radio){
+ const Q=160,G=7,L=hallazgos.filter(h=>h.tipo==='chapa'),cv=document.createElement('canvas'),c=cv.getContext('2d');cv.width=G*Q;cv.height=Math.ceil(L.length/G)*Q
+ L.forEach((h,i)=>c.drawImage(lamina(h),(i%G)*Q,(i/G|0)*Q,Q,Q))
+ const k=radio/.194,aros=new T.InstancedMesh(aroChapa(84,[0,2,4,5,7].map(i=>PERFIL[i])),laton(),n),J=22,g=new T.BufferGeometry(),pos=new Float32Array(n*(J+1)*3),nor=pos.slice(),uv=new Float32Array(n*(J+1)*2),ix=[],m=new T.Matrix4(),e=new T.Euler(),q=new T.Quaternion(),p=new T.Vector3(),s=new T.Vector3(),v=new T.Vector3()
+ for(let i=0;i<n;i++)for(let j=0;j<J;j++)ix.push(i*(J+1),i*(J+1)+1+j,i*(J+1)+1+(j+1)%J)
+ g.setIndex(ix);g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('uv',new T.BufferAttribute(uv,2))
+ const tapas=new T.Mesh(g,esmalte(new T.CanvasTexture(cv))),r=new T.Group();r.add(aros,tapas);aros.frustumCulled=tapas.frustumCulled=false;for(const o of [aros,tapas]){o.castShadow=o.receiveShadow=true}tapas.castShadow=false
+ const nada=new T.Matrix4().makeScale(0,0,0);for(let i=0;i<n;i++)aros.setMatrixAt(i,nada)
+ return {malla:r,
+  quita(i){aros.setMatrixAt(i,nada);aros.instanceMatrix.needsUpdate=true;pos.fill(0,i*(J+1)*3,(i+1)*(J+1)*3);g.attributes.position.needsUpdate=true},
+  pon(i,h,{z=0,ax=0,ay=0,az=0,x=1}={}){const [X,Y]=sitio(i);m.compose(p.set(X,Y,z+.012*k),q.setFromEuler(e.set(ax,ay,az)),s.setScalar(k*x));aros.setMatrixAt(i,m);aros.instanceMatrix.needsUpdate=true
+   const f=L.indexOf(h),u0=(f%G+.5)/G,v0=1-((f/G|0)+.5)*Q/cv.height,a=i*(J+1);for(let j=0;j<=J;j++){const t=tau*(j-1)/J,w=j?1:0,cx=w*cos(t),cy=w*sin(t);v.set(.172*cx,.172*cy,.031+(j?0:.003)).applyMatrix4(m).toArray(pos,(a+j)*3);v.set(.10*cx,.10*cy,1).normalize().applyQuaternion(q).toArray(nor,(a+j)*3);uv[(a+j)*2]=u0+.414*cx/G;uv[(a+j)*2+1]=v0+.414*cy*Q/cv.height}
+   for(const n of ['position','normal','uv'])g.attributes[n].needsUpdate=true}}
+}
 
 // Pequeños objetos de veraneo. El montaje se hornea en una malla por tesoro.
 // El mismo molde para todos los que hagan falta.

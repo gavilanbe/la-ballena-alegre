@@ -1085,7 +1085,9 @@ export function crearPersonaje() {
     // La cara que pide un plan: {contenta, ceja, cierra, aprieta, tuerce, pasma, risa…}, sumada a la suya.
     K.pasma=0;if(state.encargo?.cara)for(const n in state.encargo.cara)K[n]=(K[n]||0)+state.encargo.cara[n];
     // Andando manda el paso: de los gestos solo llega un poco a la cadera.
-    const suelo=1-.85*active,tronco=1-.45*active,propia=mirando?0:K.miraW;
+    // `firme` en un encargo: nada de cambiar el peso de pierna (colgada de un canto, por ejemplo).
+    const firme=1-(state.encargo?.firme||0),suelo=(1-.85*active)*firme,tronco=(1-.45*active)*firme,propia=mirando?0:K.miraW;
+    K.hx*=firme;K.hy*=firme;K.hz*=firme;
     const mirarObjeto=!servicio&&accion&&Number.isFinite(accion.x)&&Number.isFinite(accion.z)&&clock<.69&&!conversa&&!pose?
       .47*mirarMundo(accion.x,accion.z)*ease((.69-clock)/.34):0;
     const aMar=baile?mirarMundo(state.miraAMar.x,state.miraAMar.z)*(.749*ease((1.12-clock)/.451)+.27*final):0;
@@ -1150,7 +1152,7 @@ export function crearPersonaje() {
     hip.position.y-=.036*mar.recuperar
     hip.rotation.x=A.px
     hip.rotation.z=-.074*mar.recuperar+A.pz-.055*lean*run
-    hip.position.x=trans.carga+A.lado+(.046*run-.021)*lean+suelo*K.lado+.016*idle*sin(t*1.41)+.059*yay*joy-.046*kick+.022*collect;
+    hip.position.x=(trans.carga+A.lado)*firme+(.046*run-.021)*lean+suelo*K.lado+.016*idle*sin(t*1.41)+.059*yay*joy-.046*kick+.022*collect;
     hip.position.z=-.123*rest+foreShift-.065*collect;
     hip.rotation.y=A.py+.25*yay*joy+.086*windup-.13*shoot;
     upper.rotation.set(.022+A.tx+.013*breath-.107*rest-.169*slope+.204*shock+.19*speedBias

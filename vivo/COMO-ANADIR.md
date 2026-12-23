@@ -12,6 +12,8 @@ Todo lo que se puede hacer en el camping vive en **fichas**: un archivo por cosa
 | Un **rincón con gente** (toallas, partidas, siestas…) | `estampas/mi-rincon.js` | `estampas.js` |
 | Un **oficio**: lo que hace esa gente | `gente/oficios/mi-oficio.js` | `gente/oficios.js` |
 | Un **recado**: gente que pasa por la calle | una línea en `gente/recados.js` | ahí mismo |
+| Un **tesoro**: algo único que se coge con su propia escena | `recuerdos/tesoros/mi-tesoro.js` y su ficha en `coleccion.js` | `TESOROS` en `recuerdos/tesoros/index.js` |
+| Otra manera de **celebrar una chapa** | una línea en `GESTOS`, en `recuerdos/chapas.js` | ahí mismo |
 | Una **hamaca** | el punto medio entre dos pinos | `SITIOS` en `hamacas/index.js` |
 | Un **sonido** o una **música** | una línea en `sonidos.js`, o `musica:` en la ficha | ahí mismo |
 | Un **gesto** de los vecinos | una línea en `gestos-vivos.js` | ahí mismo |
@@ -113,6 +115,42 @@ export default {
 `G.vivos` son los que hay ahora mismo. Con `test.vivo.gentio.G.todos=true` se dibujan aunque no los mire la cámara del juego.
 
 Si con esa gente se puede jugar, dale `prefiere:8` a su oficio: son los metros de ventaja que lleva al decidir quién aparece. Y pon `oficio:'…'` en la ficha del rato: al pulsar «Buscar» en el cuaderno, seguro que está.
+
+## Los recuerdos
+
+Las chapas, los cinco tesoros, las dos piezas del cuento y la ballena de N5 están en `recuerdos/`. Ninguno flota ni brilla: cada cosa está puesta en su sitio a su manera y se coge según lo que es, según lo que pesa y según cómo llega a la mano.
+
+**Una chapa** se coge sin parar. `CAZAS` dice cómo llega (por alto, con dos palmas, de cabeza, por la espalda…) y `GESTOS`, lo que se hace con ella según su dibujo. Cada una suena con la siguiente nota de `TONADA`; las 28 seguidas son la canción entera.
+
+**Un tesoro** es una ficha: `{simbolo, texto, icono, monta, quieta, escena, quita}`. `monta` lo coloca, `quieta` lo mueve mientras espera (la brisa, la aguja de la radio) y `escena` devuelve los pasos de cogerlo. La más corta de leer es `tesoros/pato.js`.
+
+```js
+escena(K,M,o){return {x:o.x,z:o.z-.4,g:0,estorba:{x:o.x,z:o.z,r:.4},despeja:1.5,pasos:[
+ {dur:.8,toma:(t,s)=>({ojo:[…],mira:[…],fov:s.alta?58:46}),            // desde dónde se mira; s.alta es en vertical
+  hace:(t,dt,s)=>({agacha:.9*sv(t/.3),cara:{ceja:.8},mano:dos(.15,.5,.4)})}, // qué hace el cuerpo
+ {pide:'toca',hasta:(t,s)=>s.veces>2,toca:s=>{…}},                       // toca, manten o desliza: espera a quien juega
+ {dur:.6,entra(s){s.coge(o.h,o.g.position)}}                             // desde aquí ya es suyo
+]}}
+```
+
+| Lo que ya está hecho | |
+|---|---|
+| **Andar hasta él** | El primer paso va solo: se acerca rodeando lo que diga `estorba` y corta de plano si la cámara quedaba al otro lado. |
+| **La cosa en las manos** | `crearCarga(K,M,o)` la lleva con su peso; `alSaco(K,M,o,carga)` es el paso de meterla en la mochila. |
+| **Que nada flote** | `bulto(K,x,z,alto)` levanta un montoncito con el mismo suelo, y `pisoVisto(K,x,z)` da la altura a la que se ve, que no siempre es la que se pisa. |
+| **Correa, pato, radio** | `correa.js` cuelga con su peso, `hinchable.js` se infla de verdad y `dial.js` son las emisoras: añadir una es una línea en `EMISORAS`. |
+| **Una foto de papel** | `retrata(K,{ojo,mira})` (`revelado.js`) saca una con su grano y su fecha. |
+| **Un sonido que dura** | `M.suena(id,{vol})` devuelve `{pon(vol,agudos),corta()}` y `M.oido({x,y,z})`, cómo se oye algo desde aquí. |
+| **Los de alrededor** | `M.gentio.jalea({x,z},13,{gesto:['viva','aplaude'],dice:'¡Olé!'})`. |
+| **Quieta de verdad** | `firme:1` en el cuerpo quita el vaivén de estar de pie, para colgarse o apoyar la mano justo en un punto. |
+
+Si se deja a medias, vuelve a su sitio; si ya era suyo (`s.coge`), se lo lleva. Lo que se devuelve en `cara` admite ceja, contenta, aprieta, pasma, risa, hincha, sesga, tuerce, bizca, bosteza y saca.
+
+**La ballena de N5** (`mural/`) es una tabla con 28 agujeros. `dibujo.js` tiene todo lo que hay pintado: para cambiarla por otra cosa se toca solo ese archivo, con el contorno por donde van las chapas y los mismos lápices del cuaderno. Cada chapa clavada pinta el trozo que le cae más cerca. `clavar.js` es la escena y el final; `chorro.js`, el agua; `miniatura.js`, la que se ve en el cuaderno.
+
+**La urraca** va de chapa en chapa y se posa en la tabla cuando no queda ninguna cerca. `zona.chapa` y `zona.percha`, en `bichos/fauna.js`, sirven para llevarla a cualquier otra cosa que reluzca.
+
+Para pedirle a un vecino que se acerque un momento, aunque esté esperando con su plan: `const suelta=M.prestar(i)` y, al acabar, `suelta?.()`.
 
 ## El mar
 

@@ -4,7 +4,7 @@
 //   node prueba-vivo.cjs --parte=planes:0/3 [--tactil] una
 const {spawn}=require('node:child_process'),fs=require('node:fs')
 const movil=process.argv.includes('--tactil'),pide=process.argv.find(a=>a.startsWith('--parte='))?.slice(8)
-const PARTES=['fichas','planes:0/3','planes:1/3','planes:2/3','ratos:0/3','ratos:1/3','ratos:2/3','tiempo','hamacas','mar','cuaderno','colecciones','ejemplo']
+const PARTES=['fichas','planes:0/3','planes:1/3','planes:2/3','ratos:0/3','ratos:1/3','ratos:2/3','tiempo','hamacas','mar','cuaderno','colecciones','recuerdos:0/3','recuerdos:1/3','recuerdos:2/3','ejemplo']
 if(!pide){
  const cola=[...PARTES];let mal=0
  const sigue=()=>new Promise(fin=>{const q=cola.shift();if(!q)return fin();const h=spawn(process.execPath,[__filename,'--parte='+q,...(movil?['--tactil']:[])],{stdio:['ignore','pipe','pipe']});let o='';h.stdout.on('data',d=>o+=d);h.stderr.on('data',d=>o+=d);h.on('close',c=>{console.log((c?'✗ ':'✓ ')+q+'\n'+o.trimEnd().split('\n').map(l=>'   '+l).join('\n'));if(c)mal++;fin(sigue())})})
@@ -172,6 +172,38 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
    console.log('Del suelo:',hay.join(', '))
    await ev(()=>{hasta(200,()=>V.fiesta.activa)});if(await ev(()=>!!V.fiesta.activa))await cierra('sueltas')
   }
+ }
+
+ if(parte==='recuerdos'){
+  // Hace lo que pide la escena hasta que acaba: tocar, mantener o esperar. `para(v)` la corta donde se diga.
+  await ev(()=>{window.escena=(max,para)=>{const E=V.recuerdos.escenas,t=si=>dispatchEvent(new KeyboardEvent(si?'keydown':'keyup',{code:'Space',key:' ',bubbles:true}));let baja=false,r=0;for(let i=0;i<max;i++){const v=E.va;if(!v||para?.(v)){if(baja)t(false);return i}const q=v.paso
+     if(q?.pide==='manten'&&v.s.t>.4){if(!baja)t(baja=true)}else if(baja)t(baja=false);if(q?.pide==='toca'&&(r-=1/30)<0){r=.5;t(true);t(false)}test.sim(1,1/30)}if(baja)t(false);return -1}
+   window.queda=()=>[!!K.activo,!!K.motion.encargo,V.tope]})
+  if(k===0){// Las chapas, andando, corriendo, en bici y sin animaciones: cada una acaba en la mochila y no deja nada detrás.
+   const L=await ev(()=>V.recuerdos.chapas.L.map(o=>o.h.id));assert.equal(L.length,28)
+   for(const [i,id] of L.entries()){
+    const r=await ev(({i,id})=>{const o=V.recuerdos.chapas.L.find(o=>o.h.id===id),como=i%4;K.prefs.quieto=como===3;const [x,z,g]=sitio(o.x,o.z,como===1?3.4:2.2);test.resetPose(x,z,g,0);if(como===2){K.partida.bici=true;K.montarse(true)}anda(4);const antes=K.chapas(),teclas=como===1?{KeyW:true,ShiftLeft:true}:{KeyW:true};for(let j=0;j<240&&!K.tiene(id);j++){const q=Math.atan2(o.x-K.p.x,o.z-K.p.z);K.rumbo=q;test.resetPose(K.p.x+Math.sin(q)*.06,K.p.z+Math.cos(q)*.06,q,0);anda(1)}test.setKeys({})
+     const n=hasta(200,()=>K.tiene(id)&&!V.recuerdos.chapas.va);if(como===2)K.montarse(false);K.prefs.quieto=false;anda(4);return {n,mas:K.chapas()-antes,q:queda()}},{i,id})
+    assert(r.n>=0&&r.mas===1,id+' no se coge: '+JSON.stringify(r));assert.deepEqual(r.q,[false,false,null],id+' queda colgando')}
+   await ev(()=>test.step(1,1/30));await foto('chapas');console.log('Las 28 chapas se cogen, a pie, corriendo, en bici y sin animaciones')}
+  if(k===1){// Los tesoros y el cuento: dejarlos a medias no los pierde, y enteros son suyos.
+   for(const que of await ev(()=>[...V.recuerdos.tesoros.L.map(o=>o.f.simbolo),...V.recuerdos.cuento.L.map(o=>o.f.sello)])){
+    const r=await ev(que=>{const R=V.recuerdos,cuento=typeof que==='number',A=cuento?R.cuento:R.tesoros,o=A.de(que),suyo=()=>cuento?K.sellado(que):K.tiene(o.h.id);const [x,z,g]=sitio(o.x,o.z,1.4);test.resetPose(x,z,g,0);anda(20);const hay=o.hay
+     A.empieza(o);const va=!!R.escenas.va;escena(600,v=>v.n>=2&&!v.s.mio||v.s.mio);const era=R.escenas.va?.s.mio;tecla('Escape');anda(30);const m={hay:o.hay,suyo:suyo(),era:!!era,q:queda()};if(m.suyo)return {hay,va,m,fin:0,suyo:true,q:queda()}
+     A.empieza(o);const fin=escena(2400);anda(60);while(K.panel)K.cerrar();return {hay,va,m,fin,suyo:suyo(),q:queda(),n:K.activo?.type}},que)
+    assert(r.hay&&r.va,que+': no está o no empieza '+JSON.stringify(r));assert(r.m.suyo===r.m.era&&(r.m.suyo||r.m.hay),que+': a medias se pierde '+JSON.stringify(r.m));assert.deepEqual(r.m.q,[false,false,null],que+': a medias queda colgando');assert(r.fin>=0&&r.suyo,que+': no acaba '+JSON.stringify(r));assert.deepEqual(r.q,[false,false,null],que+': queda colgando');console.log(que,'· a medias, entero y suyo')}
+   await ev(()=>test.step(1,1/30));await foto('tesoros')}
+  if(k===2){// El mural: clavar, dejarlo a medias, el chorro, el grifo, el cuaderno y la urraca.
+   const pon=(x,o)=>ev(([x,o])=>{const A=V.recuerdos.mural.A,X=A.x+x*Math.cos(A.g)+o*Math.sin(A.g),Z=A.z-x*Math.sin(A.g)+o*Math.cos(A.g);test.resetPose(X,Z,A.g+Math.PI,0);anda(60)},[x,o])
+   const ids=await ev(()=>V.recuerdos.chapas.L.map(o=>o.h.id));await ev(ids=>{for(const id of ids.slice(0,3))K.recoger(K.hallazgos.find(h=>h.id===id),{callada:true})},ids);await pon(0,1.5)
+   assert.equal(await ev(()=>test.proxima()?.label),'Clavar 3 chapas');await ev(()=>{test.proxima().usa();escena(500,()=>V.V.mural===1);tecla('Escape');anda(30)});let r=await ev(()=>[V.V.mural,V.recuerdos.mural.puestas().length,...queda()]);assert.deepEqual(r,[1,1,false,false,null],'dejar de clavar: '+r)
+   await pon(0,1.5);r=await ev(()=>{V.recuerdos.mural.clava();const n=escena(1200);return [n>=0,V.V.mural,V.recuerdos.mural.faltan(),...queda()]});assert.deepEqual(r,[true,3,0,false,false,null],'clavar: '+r)
+   await ev(ids=>{for(const id of ids.slice(3))K.recoger(K.hallazgos.find(h=>h.id===id),{callada:true});V.V.mural=27},ids);await pon(0,1.5);r=await ev(()=>{V.recuerdos.mural.clava();const n=escena(3600);const s=V.V.sobres;anda(120);return [n>=0,V.V.mural,V.recuerdos.mural.chorro.abierto,V.recuerdos.mural.crios.length,V.lista.some(r=>r.ocupa),...queda()]});assert.deepEqual(r,[true,29,true,0,false,false,false,null],'la última: '+r);await ev(()=>test.step(1,1/30));await foto('mural')
+   await pon(1.5,.9);r=await ev(()=>{const L=[];for(let i=0;i<2;i++){L.push(test.proxima()?.label);test.proxima().usa();anda(40)}return [...L,V.recuerdos.mural.chorro.abierto,...queda()]});assert.deepEqual(r,['Cerrar el grifo','Abrir el grifo',true,false,false,null],'el grifo: '+r)
+   r=await ev(()=>{const a=!!V.recuerdos.mural.percha;test.proxima().usa();anda(40);return [a,!!V.recuerdos.mural.percha]});assert.deepEqual(r,[false,true],'la percha: '+r)
+   await pon(1,17);assert(await ev(()=>hasta(1200,()=>V.fauna.vivos.some(b=>b.tipo==='urraca'&&b.est==='mira'&&Math.abs(b.p.y+b.y-V.recuerdos.mural.percha.y)<.03)))>=0,'la urraca no se posa')
+   await ev(()=>{K.partida.vivo=JSON.parse(JSON.stringify(V.V));V.cargar();anda(20);test.album(2);document.querySelector('[data-obj=mural]').click()});await p.waitForSelector('#ficha .tablaN5.ya',{timeout:20000});assert.equal(await ev(()=>V.V.mural),29);await foto('mural-cuaderno')
+   await p.click('#seguirPista');r=await ev(()=>{const q=K.foco;test.resetPose(q.x,q.z+1,0,0);anda(30);return [q.nombre,!!K.foco]});assert.deepEqual(r,['La ballena de N5',false],'guiar: '+r);console.log('El mural: a medias, entero, el grifo, la urraca y el cuaderno')}
  }
 
  if(parte==='cuaderno'){

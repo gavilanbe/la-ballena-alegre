@@ -191,6 +191,7 @@ export function crearChapas(K,M){
  function tuya(o){
   if(o.dada)return;o.dada=true;v1.copy(o.pieza.position).project(K.camera);const en=v1.z<1?[(v1.x+1)/2*innerWidth,(1-v1.y)/2*innerHeight]:null
   K.recoger(o.h,{callada:true,desde:en});const n=K.chapas();tocar(M,n);if(n%7===0||n===28)M.sonar('palma',{delay:.115*7,fuerza:.8})
+  if(n===1)M.luego(4.4,()=>K.avisa('En N5 hay una tabla con 28 agujeros.',3.6))
   M.golpe(.010)}
  function acaba(ya){const o=va;if(!o)return;va=null;if(!o.dada)tuya(o);o.est='mia';M.quitar(o.pieza);const g=o.root;o.root=null;if(mio&&K.motion.encargo===mio)M.cuerpo(null);mio=null
   // Lo que la sujetaba se queda donde estaba.

@@ -3,7 +3,7 @@
 const ent=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b
 const claves=o=>o&&typeof o==='object'&&!Array.isArray(o)?Object.entries(o).filter(([k])=>/^[a-zA-Z0-9]{1,24}$/.test(k)).slice(0,80):[]
 const simple=v=>typeof v==='boolean'||typeof v==='string'&&v.length<=60||typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<1e7||Array.isArray(v)&&v.length<=160&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<1e7)
-export const vacio=()=>({v:1,planes:{},hallado:{},cromos:{},sobres:0,pong:{},visto:false})
+export const vacio=()=>({v:1,planes:{},hallado:{},cromos:{},sobres:0,pong:{},visto:false,mural:0})
 export function leerVivo(o){
  if(!o||typeof o!=='object'||o.v!==1)return null
  const r=vacio()
@@ -21,5 +21,7 @@ export function leerVivo(o){
  r.sobres=ent(o.sobres,0,999)?o.sobres:0
  for(const [k,n] of claves(o.pong))if(ent(n,0,9999))r.pong[k]=n
  r.visto=o.visto===true
+ // Cuántas chapas hay clavadas en la tabla de N5; 29 es que además ya echa agua.
+ r.mural=ent(o.mural,0,29)?o.mural:0
  return r
 }

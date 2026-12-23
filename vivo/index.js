@@ -69,6 +69,9 @@ export function crearVivo(K){
  Object.assign(M,{V,
   dice:(b,texto,o)=>bocas.dice(typeof b==='number'?K.gente[b]:b,texto,o),calla:b=>bocas.calla(typeof b==='number'?K.gente[b]:b),
   conversa,tomar(r,ids){for(const i of ids)dueno.set(i,r.plan.id)},libre:i=>!dueno.has(i)&&!K.gente[i].orden,
+  // Pedirlo prestado un momento, aunque esté en su puesto esperando con un plan. `prestar` da cómo soltarlo (luego vuelve solo), o null si no puede.
+  prestable(i){const b=K.gente[i],r=lista.find(r=>r.plan.id===dueno.get(i));return !b.wet&&(M.libre(i)||!!r&&!r.activa&&!r.ocupa&&!!b.orden?.espera)},
+  prestar(i){if(!M.prestable(i))return null;const r=lista.find(r=>r.plan.id===dueno.get(i));if(r){r.ocupa=true;return()=>{r.ocupa=false}}dueno.set(i,'prestado');return()=>{if(dueno.get(i)==='prestado'){dueno.delete(i);if(K.gente[i].orden)M.soltar(i)}}},
   // Se le puede pedir que venga: está de paseo, o esperando en su puesto sin nada entre manos.
   disponible(i){const p=dueno.get(i);return p==null||!!por[p]&&!por[p].activa&&dialogo?.b!==K.gente[i]},
   devolver(r,ids){for(const i of ids)if(dueno.get(i)===r.plan.id&&r.plan.de!==i){dueno.delete(i);M.soltar(i)}},   // quien lo propone vuelve solo a su puesto

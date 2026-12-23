@@ -170,10 +170,15 @@ input[type=range]::-moz-range-thumb{width:16px;height:24px;border:4px solid var(
 .logros #magnet[aria-pressed=true]{background:var(--rojo);color:#fff;--chapa:var(--rojo)}
 .logros .ya{color:var(--amarillo)}
 .logros .ya i{background:#fdfcf5;color:var(--tinta,#14171b);--chapa:#fdfcf5;box-shadow:0 0 0 3px var(--amarillo)}
-.tesoros{display:grid;grid-template-columns:repeat(5,1fr);margin:0 -26px;padding:9px 26px 0;background:linear-gradient(#0c2356 0 calc(100% - 17px),#c89b5b 0 calc(100% - 14px),#a97b3f 0);box-shadow:inset 0 5px 9px #0008}
+.tesoros{display:grid;grid-template-columns:repeat(5,1fr) 1.4fr;margin:0 -26px;padding:9px 26px 0;background:linear-gradient(#0c2356 0 calc(100% - 17px),#c89b5b 0 calc(100% - 14px),#a97b3f 0);box-shadow:inset 0 5px 9px #0008}
 .tesoros button{position:relative;display:grid;place-items:end center;height:92px;padding-bottom:11px}
 .tesoros .recorte{width:84px;filter:drop-shadow(0 5px 3px #0008)}
 .tesoros .pendiente .recorte{filter:brightness(0) opacity(.42)}
+.tesoros .mural{padding:0 0 3px}
+.tablaN5{display:block;width:100%;opacity:0;transition:opacity .25s}
+.tablaN5.ya{opacity:1}
+.tesoros .tablaN5{width:min(122px,112%)}
+.arte>.tablaN5{position:static;width:94%;height:auto}
 #ficha.falta .arte>:is(img,.recorte){filter:brightness(0) opacity(.2)}
 .deChapas~#ficha .arte{background:#dfe8f6 radial-gradient(circle,#fff,transparent 70%)}
 

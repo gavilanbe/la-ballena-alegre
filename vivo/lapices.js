@@ -97,7 +97,7 @@ const contorno=(x,fs)=>{x.beginPath();for(const f of fs){f.p.forEach(([a,b],i)=>
 const traza=(x,p,g)=>{x.lineWidth=g;x.beginPath();p.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));x.stroke()}
 const borra=(x,fs)=>{x.save();x.globalCompositeOperation='destination-out';x.globalAlpha=1;x.fillStyle='#000';contorno(x,fs);x.fill('evenodd');x.restore()}
 // El color ya terminado, con cada forma tapando a las de detrás.
-function pintado(d,escala){
+export function pintado(d,escala){
  const c=lienzo(ceil(d.w*escala),ceil(d.h*escala)),x=c.getContext('2d');prepara(x);x.scale(escala,escala)
  for(const o of d.ops){
   if(o.tapa)borra(x,o.tapa)
