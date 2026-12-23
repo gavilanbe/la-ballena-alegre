@@ -182,3 +182,11 @@
 .gotasPantalla{position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden}
 .gotasPantalla i{position:absolute;border-radius:var(--b);background:radial-gradient(circle at 50% 112%,#fffffff0 0 14%,#dff6ff9c 34%,#8fd0e63d 62%,#1f5f7a4d 100%);box-shadow:inset 0 2px 3px #0d3f5880,inset 0 -1.5px 2px #ffffffd0,0 1px 2px #0a2a3b55}
 .gotasPantalla i:after{content:'';position:absolute;left:26%;top:18%;width:20%;height:15%;border-radius:50%;background:#fff}
+/* ── Tengui, falti ── */
+.canta{--chapa:#fdfcf5;position:absolute;left:50%;bottom:calc(var(--bajo) + 6px);translate:-50% 140px;display:flex;align-items:center;gap:12px;height:64px;padding:0 24px 2px 14px;border-radius:9px;background:var(--chapa);color:var(--negro);box-shadow:var(--relieve),0 0 0 5px var(--amarillo),0 5px 0 5px var(--canto),var(--alza);font:900 30px/1 Rotulo,Arial,sans-serif;transition:translate .32s cubic-bezier(.3,1.5,.5,1)}
+.canta.va{translate:-50% 0}
+.canta kbd{font-size:18px}
+.canta.toca{animation:cantaToca .28s ease-out}
+@keyframes cantaToca{0%{scale:1}35%{scale:.9 .8;--chapa:var(--amarillo)}70%{scale:1.08}100%{scale:1}}
+.mobile .canta kbd{display:none}
+.mobile .canta{padding-left:24px}

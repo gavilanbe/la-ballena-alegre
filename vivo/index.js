@@ -35,7 +35,7 @@ export function crearVivo(K){
   r.pon=n=>{r.e.n=max(0,min(plan.meta,n));if(seguido===r)nota.poner()}
   r.fin=o=>cumplir(r,o);r.deja=()=>dejar(r);r.guarda=guardar;return r})
  const bocas=crearBocadillos(K),globos=crearGlobos(K,M),nota=crearNota(K,M,r=>K.abrirPagina(5,r?.plan.id))
- const cromos=crearCromos(K,M,V,guardar)
+ const cromos=M.cromos=crearCromos(K,M,V,guardar)
  const fiesta=crearCelebracion(K,M,{abrirSobre:(capa,fin)=>V.sobres>0?cromos.abrirSobre(capa,fin):null,cerrar:r=>{r.plan.despues?.(M,r.e,r);if(r.plan.de!=null)r.despide=true}})
  // El ping-pong tiene motor propio; la liga es el plan que lo lleva al cuaderno.
  const pong=M.pong=crearPong(K,M,{V,guardar,cromos,alGanar(n,todos){const r=por.pong;if(!r.activa)return;r.e.n=n;nota.poner();guardar();if(todos)M.luego(.5,()=>{K.soltar();r.fin({oro:(V.pong.toques||0)>=20,marca:V.pong.toques||0})})}})

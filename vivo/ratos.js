@@ -9,7 +9,8 @@ import globos from './ratos/globos.js'
 import gaviota from './ratos/gaviota.js'
 import flotador from './ratos/flotador.js'
 import cometa from './ratos/cometa.js'
-export const RATOS=[pelota,pompas,globos,gaviota,flotador,cometa,megafonia]
+import cambio from './ratos/cambio.js'
+export const RATOS=[pelota,cambio,pompas,globos,gaviota,flotador,cometa,megafonia]
 const {random,sin,cos,atan2,abs,max,exp}=Math
 
 // ocupado(): hay un plan entre manos que no admite distracciones. reserva(): vecinos que no se tocan.

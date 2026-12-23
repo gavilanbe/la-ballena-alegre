@@ -7,12 +7,12 @@ export function crearBocadillos(K){
  const capa=document.createElement('div');capa.id='bocadillos';document.body.append(capa)
  const vivos=[]
  function quita(o,ya){const i=vivos.indexOf(o);if(i<0)return;vivos.splice(i,1);if(o.b!=='yo'&&o.b.orden&&o.b.orden.accion==='talk')o.b.orden.accion=o.previa;if(ya||K.prefs.quieto)o.el.remove();else{const a=o.el.firstChild.animate([{scale:1,opacity:1},{scale:.7,opacity:0}],{duration:130,easing:'ease-in',fill:'forwards'});a.onfinish=()=>o.el.remove()}}
- // `b`: un vecino, 'yo' o cualquier cosa con sitio {p,eyes}.
- function dice(b,texto,{dur,al,tarda=0,voz=true,clase=''}={}){
+ // `b`: un vecino, 'yo' o cualquier cosa con sitio {p,eyes}. `en`: en primera persona, dónde de la pantalla (0 a 1).
+ function dice(b,texto,{dur,al,tarda=0,voz=true,clase='',en}={}){
   for(const o of [...vivos])if(o.b===b)quita(o,true)
   const el=document.createElement('div'),pal=texto.split(' ');el.className='dicho '+clase;el.hidden=true
   el.innerHTML='<p>'+pal.map((w,i)=>`<span style="--i:${i}">${w}</span>`).join(' ')+'</p>';capa.append(el)
-  const o={b,el,t:-tarda,dur:dur??max(1.5,.75+texto.length*.062),al,texto,voz,golpes:max(1,Math.ceil(pal.length/6)),dados:0,previa:b!=='yo'?b.orden?.accion:'',w:0,h:0}
+  const o={b,el,en,t:-tarda,dur:dur??max(1.5,.75+texto.length*.062),al,texto,voz,golpes:max(1,Math.ceil(pal.length/6)),dados:0,previa:b!=='yo'?b.orden?.accion:'',w:0,h:0}
   vivos.push(o);return o
  }
  function sonar(o){
@@ -30,9 +30,9 @@ export function crearBocadillos(K){
    if(o.t>=o.dur){quita(o);o.al?.();continue}
    const q=o.b==='yo'?K.p:o.b.p,alto=(o.b==='yo'?1.22:(o.b.eyes||1)+.30)
    v.set(q.x,q.y+alto,q.z).project(K.camera);const fuera=v.z>1||abs(v.x)>1.25||v.y<-1.3
-   let x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;if(v.z>1){x=innerWidth-x;y=innerHeight*.6}
-   const mx=o.w/2+12,X=max(mx,min(innerWidth-mx,x)),Y=max(o.h+K.techoHUD(),min(innerHeight*.72,y))
-   o.el.classList.toggle('lejos',fuera)
+   let x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;if(v.z>1){x=innerWidth-x;y=innerHeight*.6}if(o.en){x=o.en[0]*innerWidth;y=o.en[1]*innerHeight}
+   const mx=o.w/2+12,X=max(mx,min(innerWidth-mx,x)),Y=max(o.h+K.techoHUD(),min(innerHeight*(o.en?1:.72),y))
+   o.el.classList.toggle('lejos',fuera&&!o.en)
    o.el.style.transform=`translate3d(${(X-o.w/2).toFixed(1)}px,${(Y-o.h-14).toFixed(1)}px,0)`;o.el.style.setProperty('--pico',max(16,min(o.w-16,x-X+o.w/2)).toFixed(0)+'px')
   }
   capa.hidden=!vivos.length||!!K.panel||K.modo>0

@@ -140,10 +140,8 @@ export function crearCromos(K,M,V,guardar){
   function toca(){if(!vuelto){if(t>.35)gira()}else if(t>1.3)guarda()}
   return {toca,avanzar(dt){t+=dt;if(!vuelto&&t>.85)gira()},quita(){el.remove()},deja:guarda}
  }
- // Un cambio: das dos repes y te dan uno que no tenías.
+ // Para cambiar: hacen falta dos repes y que falte alguno. Se dan los más repetidos.
  const cambiable=()=>repes()>=2&&faltan().length>0
- function cambiar(){if(!cambiable())return null
-  const da=[];for(const c of [...CROMOS].sort((a,b)=>(V.cromos[b.n]||0)-(V.cromos[a.n]||0)))while(da.length<2&&V.cromos[c.n]>1){V.cromos[c.n]--;da.push(c)}
-  const f=faltan(),c=f[random()*f.length|0];V.cromos[c.n]=1;guardar();return {da,c}}
- return {tengo,repes,faltan,abrirSobre,regala,cambiable,cambiar,total:CROMOS.length}
+ function paga(n=2){const da=[];for(const c of [...CROMOS].sort((a,b)=>(V.cromos[b.n]||0)-(V.cromos[a.n]||0)))while(da.length<n&&V.cromos[c.n]>1){V.cromos[c.n]--;da.push(c)}guardar();return da}
+ return {tengo,repes,faltan,abrirSobre,regala,cambiable,paga,total:CROMOS.length}
 }
