@@ -1,3 +1,4 @@
+import {duracionViva,volumenVivo,tocarVivo} from './vivo/sonidos.js'
 import {VOCES,cantar,tararear} from './vocales.js'
 // La voz de quien juega: la de Anahí o la que se haya elegido.
 let suya='vozAnahi'
@@ -44,7 +45,7 @@ const impacto={cocheLlega:.13,cocheVa:.14,claxon:.12,freno:.09,pizza:.203,mojado
  papel:.092,rasga:.104,pliega:.096,tachan:.100,plip:.112,cadena:.096,clonc:.150,descarga:.158,pies:.104,glup:.168,firmes:.112,pito:.082,risa:.110,
  vozAnahi:.136,vozMar:.13,vozNoa:.164,vozJan:.141,vozVecino:.134,step:.16,land:.303,skid:.258,climb:.157,stroke:.266,spring:.257,swing:.257,placa:.085,chapa:.15,sail:.261,tap:.259,ding:.273,fold:.26,close:.26}
 export function sintetiza(ctx,id,variante,suelo,pie){
- const n=Math.ceil(segundos[id]*SR)
+ const n=Math.ceil((segundos[id]??duracionViva(id))*SR)
  const audio=ctx.createBuffer(2,n,SR),L=audio.getChannelData(0),R=audio.getChannelData(1)
  let semilla=67877+1134*variante+(pie?33:2)
  for(let i=0;i<id.length;i++)semilla=Math.imul(semilla+id.charCodeAt(i),607)
@@ -236,7 +237,8 @@ export function sintetiza(ctx,id,variante,suelo,pie){
  }
  // Motivos de la misma familia que la partitura. Cambia la prosodia
  // de la charla, respetando Re, La, Si, Fa sostenido y Mi.
- switch(id){
+ if(!Object.hasOwn(segundos,id))tocarVivo(id,{tono,aire,granos,golpe,madera,pestillo,loza,metal,burbuja,gotas,tecla,frase,papel,r})
+ else switch(id){
  case 'vozAnahi':case 'vozMar':case 'vozNoa':case 'vozJan':case 'vozVecino':
   cantar(id==='vozAnahi'?suya:id,variante,L,R,SR)
   aire(.001,1820,780,.112,.087,0,.92,.008,3.8)
@@ -1028,7 +1030,7 @@ export function crearEfectos(ctx,salida,enJuego=false,voces=salida){
   v.src.stop(a+.163)
  }
  function reproducir(id,pan=0,intensidad=1,tono=1,suelo='',pie=false,espera=0,op={}){
-  if(parado||!Object.hasOwn(segundos,id))return
+  if(parado||!Object.hasOwn(segundos,id)&&!duracionViva(id))return
   const inicio=ctx.currentTime,marca=inicio+espera
   const intervalo=id==='skid'?.334:id==='stroke'?.179:id==='splash'?.206:
    id==='climb'?.144:id==='jump'||id==='step'?.079:id==='wave'?.4:id==='ding'?.033:.052
@@ -1045,7 +1047,7 @@ export function crearEfectos(ctx,salida,enJuego=false,voces=salida){
   const buffer=muestra(id,suelo,pie,variante),a=max(ctx.currentTime+.003,marca)
   const src=ctx.createBufferSource(),nivel=ctx.createGain(),p=pan&&ctx.createStereoPanner?ctx.createStereoPanner():null
   src.buffer=buffer;src.playbackRate.value=veloc
-  const amplitud=(impacto[id]??.318)*(enJuego?(perspectiva[id]??1):1)*intensidad*(rep?.932+Math.random()*.084:1)
+  const amplitud=(impacto[id]??volumenVivo(id)??.318)*(enJuego?(perspectiva[id]??1):1)*intensidad*(rep?.932+Math.random()*.084:1)
   // Los contactos cercanos comparten margen. No comprimir las colas.
   let coinciden=0
   for(const v of activos)if(!v.sale&&abs(a-v.a)<.095)coinciden++

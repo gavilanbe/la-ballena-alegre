@@ -40,7 +40,7 @@ function zigzag(formas,ang,junta,az){
 const pulso=(az,amp)=>{const f=[az()*9,az()*9,az()*9,az()*9];return i=>[amp*(sin(i*.31+f[0])+.6*sin(i*.83+f[1])),amp*(sin(i*.27+f[2])+.6*sin(i*.91+f[3]))]}
 const largoDe=p=>{let l=0;for(let i=1;i<p.length;i++)l+=hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return l}
 
-const claro=(c,k)=>{const n=parseInt(c.slice(1),16),f=v=>max(0,min(255,round(k>0?v+(255-v)*k:v*(1+k))));return '#'+[n>>16,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')}
+const claro=(c,k)=>{if(c.length===4)c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];const n=parseInt(c.slice(1),16),f=v=>max(0,min(255,round(k>0?v+(255-v)*k:v*(1+k))));return '#'+[n>>16,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')}
 export function dibujar(hacer,{w=320,h=240,semilla=1,tiembla=.5}={}){
  const az=azarDe(semilla),ops=[]
  const formas=d=>typeof d==='string'?puntos(d):d
@@ -73,7 +73,7 @@ function elGrano(){
  if(grano)return grano
  const n=192,az=azarDe(77),campo=q=>{const l=Array.from({length:q*q},az);return (x,y)=>{const u=x/n*q,v=y/n*q,i=floor(u),j=floor(v),a=u-i,b=v-j,s=t=>t*t*(3-2*t),g=(p,r)=>l[(p%q)+(r%q)*q];return g(i,j)*(1-s(a))*(1-s(b))+g(i+1,j)*s(a)*(1-s(b))+g(i,j+1)*(1-s(a))*s(b)+g(i+1,j+1)*s(a)*s(b)}},A=campo(96),B=campo(48),C=campo(12)
  grano=lienzo(n,n);const x=grano.getContext('2d'),I=x.createImageData(n,n)
- for(let j=0;j<n;j++)for(let i=0;i<n;i++){const v=.52*A(i,j)+.33*B(i,j)+.15*C(i,j);I.data[(j*n+i)*4+3]=255*max(0,min(.52,(v-.545)*4.2+.04))}
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const v=.52*A(i,j)+.33*B(i,j)+.15*C(i,j);I.data[(j*n+i)*4+3]=255*max(0,min(.40,(v-.545)*3.8+.03))}
  x.putImageData(I,0,0);return grano
 }
 // Hoja cuadriculada con su margen; `sin` para recortes sin cuadrícula.

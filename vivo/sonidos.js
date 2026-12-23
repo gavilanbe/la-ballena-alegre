@@ -1,0 +1,103 @@
+// Sonidos y musiquillas del camping vivo. Cada uno es una ficha: cuánto dura, a qué volumen
+// y cómo se hace con las herramientas del sintetizador (efectos.js). Añadir uno es añadir una línea.
+const {sin,cos,PI,pow,abs,min,max}=Math,hz=n=>440*2**((n-69)/12)
+const NOTA={C:0,D:2,E:4,F:5,G:7,A:9,B:11},midi=s=>{const m=/^([A-G])([#b]?)(\d)$/.exec(s);return NOTA[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12*(+m[3]+1)}
+
+// ── Instrumentos: (k, segundo, nota midi, duración, volumen, lado) ──
+export const INSTRUMENTOS={
+ guitarra(k,t,m,d,v,p=0){const f=hz(m),D=min(1.5,.55+d);k.tono(t,f*1.004,f,D,.52*v,p,.002,5.4,4);k.tono(t+.001,2.003*f,2*f,D*.62,.26*v,-p,.002,6,4);k.tono(t,3.01*f,3.005*f,D*.40,.13*v,p,.0016,6.5);k.tono(t,4.03*f,4.02*f,D*.24,.06*v,p,.0014,7);k.aire(t,2100,700,.030,.16*v,p,1.2,.0008,6);k.tono(t,118,96,.07,.12*v,p,.002,7)},
+ marimba(k,t,m,d,v,p=0){const f=hz(m);k.tono(t,f,f,.52,.74*v,p,.0022,6.4);k.tono(t,3.93*f,3.92*f,.13,.20*v,-p,.0012,8);k.tono(t,9.2*f,9.1*f,.045,.07*v,p,.0008,8);k.aire(t,900,360,.034,.22*v,p,1.6,.0008,6)},
+ silbido(k,t,m,d,v,p=0){const f=hz(m);k.tono(t,f*.955,f,d*1.05,.50*v,p,.045,1.5,4,.006,5.6);k.tono(t,2*f*.96,2*f,d,.035*v,p,.05,1.6,4,.006,5.6);k.aire(t,f*1.01,f*1.02,d,.13*v,p,8,.035,1.8)},
+ flauta(k,t,m,d,v,p=0){const f=hz(m);k.tono(t,f*.985,f,d*1.08,.44*v,p,.028,1.9,4,.0045,5.1);k.tono(t+.004,2*f,2*f,d,.12*v,-p,.04,2.1,2,.005,5.1);k.tono(t,3*f,3*f,d*.8,.045*v,p,.05,2.4);k.aire(t,f*2.1,f*1.9,d*.9,.055*v,p,3.2,.02,2.4)},
+ acordeon(k,t,m,d,v,p=0){const f=hz(m);for(const [a,g] of [[.9972,.24],[1.0031,.24],[2.001,.12],[3.002,.075],[4.0,.03]])k.tono(t,f*a,f*a,d*1.06,g*v,p+(a<1?-.12:.12),.036,1.05,1,.0022,4.4)},
+ celesta(k,t,m,d,v,p=0){const f=hz(m);k.tono(t,f,f,.95,.42*v,p,.0022,5.2);k.tono(t,2.76*f,2.76*f,.42,.13*v,-p,.0014,6.4);k.tono(t,5.4*f,5.38*f,.16,.05*v,p,.001,7)},
+ ukelele(k,t,m,d,v,p=0){const f=hz(m);k.tono(t,f*1.006,f,.44,.56*v,p,.0016,6.2,4);k.tono(t,2.006*f,2*f,.26,.28*v,-p,.0014,6.6,4);k.tono(t,3.02*f,3.01*f,.13,.11*v,p,.0012,7);k.aire(t,2600,1100,.020,.15*v,p,1.3,.0006,6)},
+ trompetilla(k,t,m,d,v,p=0){const f=hz(m);for(const [a,g] of [[1,.30],[2,.21],[3,.14],[4,.08],[5,.045]])k.tono(t,f*a*.985,f*a,d*1.02,g*v,p,.020,1.5,4,.004,5.4);k.aire(t,700,1500,.05,.05*v,p,1.6,.01,5)},
+ bajo(k,t,m,d,v,p=0){const f=hz(m);k.tono(t,f*1.015,f,.50+d*.4,.80*v,p,.004,4.6,4);k.tono(t,2*f,2*f,.24,.22*v,p,.003,6);k.aire(t,420,170,.045,.16*v,p,1.3,.001,6)},
+ cajon(k,t,m,d,v,p=0){if(m<1){k.tono(t,112,62,.16,.82*v,p,.0016,6,4);k.aire(t,480,170,.07,.36*v,p,1.1,.001,6)}else{k.aire(t,1800,860,.055,.46*v,p,.9,.0008,6);k.tono(t,238,184,.055,.26*v,p,.001,7)}},
+ palmada(k,t,m,d,v,p=0){k.aire(t,1240,640,.085,.62*v,p,1.5,.0010,6.4);k.aire(t+.0015,3300,2100,.05,.24*v,-p,.9,.0012,6)}
+}
+// Acordes de guitarra de campamento.
+const ACORDE={C:[48,52,55,60,64],Cm:[48,51,55,60,63],D:[50,57,62,66],Dm:[50,57,62,65],E:[40,47,52,56,59],Em:[40,47,52,55,59],F:[41,48,53,57,60],G:[43,47,50,55,59],G7:[43,47,50,53,59],A:[45,52,57,61,64],Am:[45,52,57,60,64],Bb:[46,53,58,62],B7:[47,51,57,59,66]}
+// Una musiquilla: aire (rumba, vals, nana, habanera, marcha, swing), compás por minuto, acordes y melodía.
+// melodía: "C5 1, E5 .5, - .5, G5 2" (nota y tiempos). Dura lo que dure la frase, más la cola.
+export const MUSICAS={}
+export function musica(id,{aire='rumba',ritmo=112,acordes,melodia,timbre='guitarra',vol=.9,alto=0}){
+ const s=60/ritmo,M=[];let b=0
+ for(const q of melodia.split(',')){const [n,d]=q.trim().split(/\s+/);if(n!=='-')M.push([b*s,midi(n)+alto,+d*s]);b+=+d}
+ const A=acordes.trim().split(/\s+/),porAc=aire==='vals'?3:aire==='nana'?3:4,dura=b*s+1.0
+ MUSICAS[id]={dura:min(6.2,dura),toca(k){
+  for(const [t,m,d] of M)INSTRUMENTOS[timbre](k,.02+t,m,d,.62*vol,.10)
+  A.forEach((a,i)=>{
+   const T=.02+i*porAc*s,ac=ACORDE[a],ult=i===A.length-1,ras=(t,v,arriba)=>ac.forEach((n,j)=>INSTRUMENTOS.guitarra(k,t+(arriba?ac.length-1-j:j)*.011,n,.3,v*.34,-.18)),B=ac[0]-(ac[0]>45?12:0)+(ac[0]<40?12:0)
+   if(ult){ras(T,1.15);INSTRUMENTOS.bajo(k,T,B,1,.6*vol);INSTRUMENTOS.cajon(k,T,0,0,.5);if(aire==='rumba')INSTRUMENTOS.palmada(k,T,0,0,.42,.25);return}
+   if(aire==='rumba'){INSTRUMENTOS.bajo(k,T,B,.5,.5*vol);INSTRUMENTOS.bajo(k,T+2.5*s,B+7,.4,.36*vol);for(const [q,v,u] of [[0,.8],[1,.6,1],[1.5,.75],[2,.5,1],[2.5,.8],[3,.55,1],[3.5,.7]])ras(T+q*s,v*.62,u);for(const q of [1,2.5,3])INSTRUMENTOS.palmada(k,T+q*s,0,0,.32,q>2?.3:-.3);for(const [q,m] of [[0,0],[1,1],[2.5,0],[3,1]])INSTRUMENTOS.cajon(k,T+q*s,m,0,.36)}
+   else if(aire==='vals'){INSTRUMENTOS.bajo(k,T,B,.6,.52*vol);ras(T+s,.52);ras(T+2*s,.46,1)}
+   else if(aire==='nana'){ac.concat(ac[2]).slice(0,6).forEach((n,j)=>INSTRUMENTOS.guitarra(k,T+j*.5*s,n+(n<48?12:0),.6,.36,-.16))}
+   else if(aire==='habanera'){for(const [q,v] of [[0,.55],[1.5,.38],[2,.46],[3,.42]])INSTRUMENTOS.bajo(k,T+q*s,q===3?B+7:B,.4,v*vol);ras(T+1*s,.42);ras(T+2*s,.5);ras(T+3*s,.42,1)}
+   else if(aire==='marcha'){for(const q of [0,2])INSTRUMENTOS.bajo(k,T+q*s,q?B+7:B,.4,.5*vol);for(const q of [1,3])ras(T+q*s,.5);for(const q of [0,1,1.5,2,3,3.5])INSTRUMENTOS.cajon(k,T+q*s,q%1||q%2?1:0,0,.3)}
+   else{INSTRUMENTOS.bajo(k,T,B,.4,.5*vol);INSTRUMENTOS.bajo(k,T+2*s,B+7,.4,.42*vol);for(const q of [1,1.66,3,3.66])ras(T+q*s,.46,q%1>0);for(const q of [1,3])INSTRUMENTOS.palmada(k,T+q*s,0,0,.24,.2)}
+  })
+ }}
+ return 'musica-'+id
+}
+
+// ── Las fichas ──
+const S=(dura,vol,hace)=>({dura,vol,hace})
+export const SONIDOS={
+ // El cuaderno
+ lapiz:S(.20,.10,k=>{for(let i=0;i<3;i++)k.aire(.002+i*.055,k.r(2300,3100),k.r(1500,2000),.05,.5,0,1.5,.008,3)}),
+ ceras:S(1.75,.12,k=>{for(let i=0;i<21;i++){const t=.01+i*.076+.012*k.r(-1,1),v=.30+.5*sin(PI*min(1,(i+1)/20))**.6;k.aire(t,k.r(1300,1750),k.r(820,1100),.074,v,.35*sin(i*1.9),1.15,.018,2.1);k.aire(t,k.r(420,520),k.r(300,380),.07,.24*v,.3*sin(i*1.9),1.6,.02,2.4)}}),
+ cerita:S(.42,.12,k=>{for(let i=0;i<5;i++)k.aire(.004+i*.07,k.r(1300,1750),k.r(820,1100),.068,.6,.2*sin(i*2),1.15,.016,2.1)}),
+ hojaEntra:S(.62,.11,k=>{k.papel(.004,.24,.72);k.aire(.0,520,1900,.26,.42,-.1,.8,.12,2.6)}),
+ hojaCae:S(.34,.15,k=>{k.aire(.001,980,320,.09,.9,0,1,.0012,5);k.tono(.002,190,92,.10,.5,0,.002,6,4);k.papel(.03,.13,.4)}),
+ hojaVuela:S(.6,.10,k=>{k.papel(.002,.20,.5,.1);k.aire(.04,700,2600,.34,.5,.2,.8,.16,2.8)}),
+ pegatina:S(.30,.20,k=>{k.aire(.001,1500,520,.05,.95,0,1.1,.0008,6);k.tono(.001,320,150,.075,.75,0,.0014,6,4);k.aire(.012,3400,1800,.05,.3,.05,1,.001,5);k.tono(.055,540,560,.05,.10,0,.004,5)}),
+ globito:S(.24,.12,k=>{k.tono(.002,430,820,.075,.75,0,.006,4.6,1);k.tono(.004,860,1640,.05,.16,0,.004,5,1);k.papel(.05,.08,.16)}),
+ palote:S(.62,.15,k=>{INSTRUMENTOS.marimba(k,.004,72,.2,.95);k.aire(.0,2300,1500,.055,.42,0,1.4,.01,3)}),
+ rasgaSobre:S(.52,.13,k=>{k.granos(.0,.40,42,2600,.60);k.aire(.0,1500,3900,.36,.62,.1,1,.03,1.8);k.aire(.34,1200,500,.09,.5,0,1,.002,5)}),
+ cromo:S(.20,.14,k=>{k.aire(.001,2600,1200,.035,.75,0,1.2,.0008,5);k.tono(.001,250,180,.04,.35,0,.001,7);k.aire(.03,3000,2200,.04,.2,0,1,.004,4)}),
+ // Lanzar y dar
+ zas:S(.34,.12,k=>{k.aire(.0,420,1500,.20,.9,0,1.3,.09,3);k.aire(.05,900,520,.18,.5,0,1.6,.04,3.4)}),
+ lata:S(.55,.16,k=>{const f=k.r(520,760);k.metal(.001,f,.46,.30);k.metal(.0015,f*1.83,.22,.18,.05);k.aire(.0,2100,760,.045,.5,0,1.1,.0008,5);k.metal(.09,f*1.31,.12,.12,-.05)}),
+ lataCae:S(.66,.13,k=>{for(const [t,g] of [[.001,.8],[.12,.45],[.20,.28],[.26,.17]]){const f=k.r(600,980);k.metal(t,f,.34*g,.16);k.aire(t,1700,700,.04,.4*g,0,1.1,.0008,5)}}),
+ pinaMadera:S(.34,.17,k=>{k.madera(.001,k.r(190,240),.9)}),
+ pinaSuelo:S(.26,.12,k=>{k.aire(.001,620,220,.09,.9,0,1.2,.0012,5);k.granos(.004,.10,9,1700,.35)}),
+ ramas:S(.62,.12,k=>{k.granos(0,.45,34,2100,.55);k.aire(0,1300,3000,.40,.5,0,.9,.05,2.4)}),
+ // Ping-pong
+ pala:S(.13,.26,k=>{k.tono(.0008,1180,1090,.050,.80,0,.0006,7,4);k.tono(.0008,2620,2480,.022,.30,0,.0004,8);k.aire(.0004,1900,900,.020,.62,0,1.3,.0004,6);k.tono(.001,410,330,.035,.36,0,.0008,7)}),
+ palaCorta:S(.17,.18,k=>{k.aire(.0004,2300,1300,.075,.72,0,1.3,.004,4);k.tono(.001,920,860,.045,.5,0,.001,7,4)}),
+ mesa:S(.12,.22,k=>{k.tono(.0006,1720,1640,.036,.72,0,.0004,7.5,4);k.tono(.0006,3380,3300,.016,.22,0,.0003,8);k.aire(.0003,2600,1300,.012,.42,0,1.4,.0003,6);k.tono(.001,260,205,.055,.34,0,.001,6.5)}),
+ red:S(.26,.16,k=>{k.aire(.001,900,300,.10,.85,0,1.2,.002,5);k.tono(.002,150,104,.13,.55,0,.003,5.5);k.granos(.01,.10,8,1700,.25)}),
+ canto:S(.18,.24,k=>{k.tono(.0006,2250,2100,.05,.62,0,.0004,7,4);k.aire(.0004,3000,1500,.02,.6,0,1.2,.0003,6);k.tono(.001,520,400,.05,.4,0,.0008,7)}),
+ // Animales
+ miau:S(.72,.15,k=>{const f=k.r(560,640);k.tono(.004,f*.78,f*1.28,.24,.42,0,.05,1.0,1,.012,9);k.tono(.004,2*f*.78,2*f*1.28,.24,.30,0,.05,1.0,1,.012,9);k.tono(.22,f*1.28,f*.70,.42,.46,0,.012,1.7,1,.014,8);k.tono(.22,2*f*1.28,2*f*.70,.40,.30,0,.012,1.9,1,.014,8);k.tono(.22,3*f*1.28,3*f*.72,.32,.16,0,.012,2.2,1);k.aire(.02,1900,1300,.5,.06,0,2.4,.08,2)}),
+ ronroneo:S(1.5,.10,k=>{for(let i=0;i<34;i++){const t=.004+i*.0425;k.tono(t,74,58,.036,.72*(.6+.4*sin(PI*i/34)),0,.004,4);k.aire(t,280,170,.03,.36,0,1.3,.005,4)}}),
+ gaviota:S(1.1,.11,k=>{for(const [t,g] of [[.0,.8],[.30,1],[.60,.75]]){k.tono(t,980,1420,.09,.4*g,0,.012,1.2,1,.02,26);k.tono(t+.085,1420,860,.17,.5*g,0,.006,2.0,1,.02,26);k.tono(t+.085,2840,1720,.15,.16*g,0,.006,2.4,1);k.aire(t,1700,1200,.22,.10*g,0,3,.02,2)}}),
+ abubilla:S(.86,.13,k=>{for(let i=0;i<3;i++){k.tono(.01+i*.22,545,505,.135,.8,0,.018,1.7,1);k.tono(.01+i*.22,1090,1010,.10,.10,0,.02,2)}}),
+ cotorra:S(.6,.09,k=>{for(let i=0;i<4;i++){const t=.005+i*.13,f=k.r(1500,2100);k.tono(t,f,f*.72,.09,.42,0,.004,2.2,1,.06,55);k.aire(t,3000,2100,.08,.4,0,2.4,.004,3)}}),
+ grillo:S(.5,.05,k=>{for(let i=0;i<9;i++)k.tono(.004+i*.034,4350,4280,.022,.6*sin(PI*(i+1)/10),0,.004,2)}),
+ // Cosas de los planes
+ hielo:S(.40,.14,k=>{for(const [t,f,g] of [[.001,2350,.9],[.05,2980,.55],[.11,2140,.4],[.17,3260,.25]]){k.tono(t,f,f*.995,.11,.42*g,k.r(-.2,.2),.0008,7);k.tono(t,f*2.41,f*2.4,.05,.14*g,0,.0006,8);k.aire(t,3200,1900,.018,.3*g,0,1.3,.0005,6)}}),
+ gancho:S(.34,.15,k=>{k.metal(.001,1320,.42,.18);k.metal(.045,1760,.25,.14);k.pestillo(.0,.35)}),
+ cuerdaTensa:S(.5,.12,k=>{k.tono(.0,86,132,.32,.6,0,.05,2.2,1);k.granos(.0,.32,18,900,.35);k.tono(.30,220,210,.16,.35,0,.002,6)}),
+ farol:S(.95,.13,k=>{k.pestillo(0,.22);INSTRUMENTOS.celesta(k,.03,76,.5,.9);k.tono(.03,164.8,164.8,.7,.22,0,.09,2.2)}),
+ palanca:S(.7,.22,k=>{k.pestillo(0,.6);k.golpe(.10,140,.95,0,1.2);k.metal(.11,310,.42,.4);k.tono(.16,58,58,.5,.34,0,.04,2)}),
+ tarro:S(.40,.15,k=>{k.loza(.001,1480,.8,0);k.metal(.04,2100,.16,.12);k.aire(.05,900,500,.05,.3,0,1.4,.002,5)}),
+ chispita:S(.7,.08,k=>{INSTRUMENTOS.celesta(k,.002,88,.4,.7,k.r(-.3,.3));INSTRUMENTOS.celesta(k,.075,95,.4,.42,k.r(-.3,.3))}),
+ palada:S(.42,.13,k=>{k.granos(0,.28,34,2300,.55);k.aire(0,900,2100,.24,.7,0,.9,.04,3)}),
+ flan:S(.44,.18,k=>{k.tono(.001,150,66,.16,.85,0,.002,5,4);k.aire(.0,480,190,.12,.7,0,1.1,.0015,5);k.granos(.03,.18,16,1900,.3)}),
+ tiza:S(.36,.09,k=>{for(let i=0;i<4;i++)k.aire(.002+i*.075,k.r(2700,3500),k.r(2100,2600),.066,.55,0,2,.012,2.4)}),
+ brinco:S(.30,.17,k=>{k.golpe(.001,150,.8,0,.9);k.aire(.0,1500,600,.05,.4,0,1,.001,5)}),
+ altavoz:S(1.3,.16,k=>{for(const [t,m] of [[.0,79],[.20,76],[.40,72],[.62,79]]){const f=hz(m);k.tono(t,f,f,.50,.40,0,.004,3.2);k.tono(t,2.01*f,2*f,.30,.12,0,.004,4);k.tono(t,3.02*f,3*f,.2,.07,0,.004,5)}}),
+ acople:S(.55,.05,k=>{k.tono(.0,1900,2140,.42,.5,0,.16,1,1,.01,12);k.aire(0,1900,2200,.4,.2,0,9,.1,1.5)}),
+ chorrito:S(.42,.12,k=>{k.aire(.0,1600,3000,.26,.8,0,1.2,.02,2.4);k.gotas(.16,.16,7,1500,.24,.3)}),
+ bocata:S(.5,.13,k=>{k.granos(0,.12,12,2300,.5);k.aire(.0,900,380,.10,.5,0,1.2,.004,4);k.granos(.2,.12,8,1900,.3)}),
+ carrito:S(2.0,.12,k=>{const n=[76,79,84,83,79,81,79];n.forEach((m,i)=>INSTRUMENTOS.celesta(k,.01+i*.21,m,.5,.8,(i%2?.15:-.15)))}),
+ petanca:S(.42,.22,k=>{k.metal(.001,1480,.8,.30);k.metal(.0015,2210,.4,.20,.08);k.aire(0,2600,1000,.02,.6,0,1.1,.0005,6);k.golpe(.05,120,.5,0,.8)}),
+ caracola:S(1.4,.10,k=>{k.aire(0,300,760,.6,.7,-.2,1.4,.25,2);k.aire(.45,720,260,.85,.6,.2,1.3,.2,2.2)})
+}
+// Lo que efectos.js necesita saber de cada uno, músicas incluidas.
+export const duracionViva=id=>id.startsWith('musica-')?MUSICAS[id.slice(7)]?.dura:SONIDOS[id]?.dura
+export const volumenVivo=id=>id.startsWith('musica-')?.21:SONIDOS[id]?.vol
+export function tocarVivo(id,k){id.startsWith('musica-')?MUSICAS[id.slice(7)].toca(k):SONIDOS[id].hace(k)}

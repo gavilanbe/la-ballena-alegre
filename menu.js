@@ -8,16 +8,16 @@ const {PI,sin,cos,tan,exp,min,max,abs}=Math
 const clamp=(x,a=0,b=1)=>min(b,max(a,x))
 const piezas={
  meta:{tipo:'ancha',picto:'bandera',texto:'',ancho:4.2,lado:.76,pega:1.14,cuerpo:.42},
- plano:{picto:'plano',texto:'Plano'},cinta:{picto:'cinta',texto:'La cinta'},album:{picto:'album',texto:'Álbum'},chapas:{picto:'chapa',texto:'Chapas'},rutas:{picto:'bici',texto:'Rutas'},
+ cuaderno:{picto:'libreta',texto:'Cuaderno'},plano:{picto:'plano',texto:'Plano'},cinta:{picto:'cinta',texto:'La cinta'},album:{picto:'album',texto:'Álbum'},chapas:{picto:'chapa',texto:'Chapas'},rutas:{picto:'bici',texto:'Rutas'},
  camara:{picto:'camara',texto:'Cámara'},radio:{picto:'radio',texto:'Radio'},ropa:{picto:'ropa',texto:'Ropa'},luz:{picto:'sol',texto:'Día'},sonido:{picto:'sonido',texto:'Sonido'},
  volver:{picto:'volver',texto:'Volver'},ayuda:{picto:'ayuda',texto:'Ayuda'},ajustes:{picto:'ajustes',texto:'Ajustes'},partida:{picto:'disquete',texto:'Partida'},portada:{picto:'ballena',texto:'Portada'}
 }
 const ordenes={
- ancho:{columnas:5,altos:[.74,1,1,.86],filas:['meta','plano cinta album chapas rutas','camara radio ropa luz sonido','volver ayuda ajustes partida portada']},
- pie:{columnas:3,altos:[.74,.9,.9,.9,.9,.8],filas:['meta','plano cinta album','chapas rutas ropa','camara radio luz','sonido ayuda ajustes','volver partida portada']}
+ ancho:{columnas:5,altos:[.74,1,1,.86],filas:['meta','cuaderno plano cinta album chapas','rutas camara radio ropa luz sonido','volver ayuda ajustes partida portada']},
+ pie:{columnas:3,altos:[.74,.9,.9,.9,.9,.8],filas:['meta','cuaderno plano cinta','album chapas rutas','camara radio ropa','luz sonido ayuda ajustes','volver partida portada']}
 }
 // La cara de Anahí acompaña a lo que se señala
-const caras={plano:'curiosa',cinta:'atenta',album:'nostalgia',chapas:'orgullo',rutas:'sonrisa',camara:'guino',radio:'risa',ropa:'asombro',luz:'calma',sonido:'atenta',meta:'sonrisa',volver:'sonrisa',portada:'nostalgia',ayuda:'curiosa'}
+const caras={cuaderno:'risa',plano:'curiosa',cinta:'atenta',album:'nostalgia',chapas:'orgullo',rutas:'sonrisa',camara:'guino',radio:'risa',ropa:'asombro',luz:'calma',sonido:'atenta',meta:'sonrisa',volver:'sonrisa',portada:'nostalgia',ayuda:'curiosa'}
 
 export function crearMenu({renderer,fondo,sonar,quieto,traje,elegir}){
  const nav=document.getElementById('menu'),botones=new Map(),v=new T.Vector3()

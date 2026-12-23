@@ -23,6 +23,7 @@ const juegos={tobogan:'tobogan',trepador:'trepar',muelle:'muelle',columpio:'colu
 // El pictograma de cada cosa que se puede hacer: el mismo en el cartel de
 // abajo, en la placa que cuelga del sitio y en la lista de «Aquí cerca».
 export function pictoAccion(e){
+ if(e.type==='vivo')return typeof e.icono==='function'?e.icono():e.icono||'usar'
  if(e.historia)return 'hablar'
  if(e.type==='pina')return 'pina'
  if(e.type==='partir')return 'piedra'
@@ -43,7 +44,7 @@ export const ilustrarGesto=a=>picto(a.lavado?'pompa':a.remojo?'nota':a.barco?'ba
 
 // Huecos que ocupa la interfaz. Medir obliga al navegador a maquetar, así que
 // se hace un par de veces por segundo y lo comparten las placas y los avisos.
-const piezas=['location','mini','contador','goal','carrera','acciones','toast','efecto','energia','ciclos','top','jump','pad','verCesta','helpkeys']
+const piezas=['nota','location','mini','contador','goal','carrera','acciones','toast','efecto','energia','ciclos','top','jump','pad','verCesta','helpkeys']
 let caducan=0,huecos=[]
 export function huecosHUD(t){
  if(t<caducan&&t>caducan-1)return huecos

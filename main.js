@@ -87,6 +87,7 @@ import {crearSonido} from './sonido.js'
 import {crearPersonaje} from './personaje.js'
 import {crearCreador} from './creador.js'
 import {aspecto,ponerAspecto} from './aspecto.js'
+import {crearVivo} from './vivo/index.js'
 import {crearPortada} from './portada.js'
 import {pasar as cambiarEscena} from './paso.js'
 import {equipar} from './plazas.js'
@@ -364,7 +365,7 @@ const elMenu=()=>{
  return {
   sitio:$('location').textContent,
   meta:o?{picto:dibujo||'bandera',texto:o.nombre,dato:'a '+Math.round(hypot(o.x-p.x,o.z-p.z))+' m'}:{picto:historia?'nota':'caminar',texto:historia?'La cinta de Mar':partida.iniciada?'Seguir el verano':'Empezar el verano',dato:''},
-  cinta:{dato:partida.sonidos.length+'/5'},album:{dato:stampCount()+'/'+tasks.length},chapas:{dato:chapas()+'/28'},
+  cuaderno:{dato:(r=>r.hechos+'/'+r.de)(vivo.resumen())},cinta:{dato:partida.sonidos.length+'/5'},album:{dato:stampCount()+'/'+tasks.length},chapas:{dato:chapas()+'/28'},
   luz:{picto:luz,texto:dusk?'Tarde':'Día'},sonido:{picto:prefs.sound?'sonido':'mudo',texto:prefs.sound?'Sonido':'Silencio'}
  }
 }
@@ -379,7 +380,7 @@ function abrirMenu(desde){
 const destinos={
  volver:()=>close(),
  meta(){if(!historia)return comenzar();if(partida.fin)return album(0);close();if(!foco)foco=null;guide=0;now=0;recentrar=-10;const q=targetForGuide();if(q)yaw=atan2(q.x-p.x,q.z-p.z)},
- plano:()=>atlasPanel(),cinta:()=>album(0),ropa:()=>album(1),chapas:()=>album(2),rutas:()=>album(3),album:()=>album(4),
+ cuaderno:()=>album(5),plano:()=>atlasPanel(),cinta:()=>album(0),ropa:()=>album(1),chapas:()=>album(2),rutas:()=>album(3),album:()=>album(4),
  camara(){close();openCamera(1)},radio:()=>abrirMusica(),ayuda:()=>help(),ajustes:()=>opcionesBrisa.ajustar(),partida:()=>copias(),portada:()=>salirAPortada()
 }
 function elegirEnMenu(id){
@@ -410,7 +411,7 @@ function volverAtras(){
  else close()
 }
 // Quién lleva el juego de cada acción con cámara y mandos propios.
-const motorDe=a=>a.type==='pong'?pong:a.type==='lineal'||a.type==='cobro'?mercado.mostrador:partidos
+const motorDe=a=>a.motor||(a.type==='pong'?pong:a.type==='lineal'||a.type==='cobro'?mercado.mostrador:partidos)
 function resetActions(){
  if(active?.deporte)motorDe(active).cerrar()
  fotoPendiente=false;photoAt=-10;pulsacionBici=null
@@ -461,7 +462,7 @@ function start(id){
  pulsoCorporal.reiniciar()
  amigas.cortar();juntoAMar.fin()
  visita=null
- montar(false);foco=null;hastaPista=-1
+ montar(false);foco=null;hastaPista=-1;vivo.recoloca()
  close();posibles=[];$('premio').hidden=true;document.body.classList.add('playing');$('title').hidden=true;entrada.mostrar(false)
  if(!started){audio.activar(prefs.sound);started=true;resize();early=t;audio.fx('bell')}
  mode=0;exitCamera();resetActions();interlocutor=null;encuentro=0
@@ -1282,6 +1283,7 @@ function cargarVerano(doc){
  retener();pedidoOro=false;pagina=0;proximaPista=null;hastaPista=-1;visita=null;escuchaRemota=false
  for(const k of Object.keys(partida))delete partida[k]
  delete partida.saltos;Object.assign(partida,a);prefs.stamps=doc.stamps;life.campers.reiniciar();ponerMarcas()
+ vivo.cargar()
  bolsa.clear();partida.items.forEach(id=>bolsa.add(id))
  if(!pinta(partida.color))partida.color=0
  if(partida.pos){
@@ -1433,7 +1435,7 @@ function pintarRutas(){
 let quitarRutas
 // Lo que se gana juntando chapas, en el orden en que llega
 const premiosChapas=()=>[...pinturas.map(([n,c,a],i)=>({a,n,tinta:c})).filter(q=>q.a>0),{a:4,n:'Imán',p:'iman'},{a:8,n:'Más impulso',p:'rayo'}].sort((a,b)=>a.a-b.a)
-function album(n=pagina){
+function album(n=pagina,cual){
  if(enCamino()){
   const ruta=active.type==='route'
   sheet('interrumpir',`<h2>${active.ride?.nombre||fase(active)}</h2><div class="mitad"><i>${ilustrarAccion(active.e||active)}</i><div class="row">${mando('reanudar','play','Seguir')}${mando('salirYVer','parar',ruta?'Detenerse aquí':'Dejarlo aquí','cream')}</div></div>`)
@@ -1445,6 +1447,7 @@ function album(n=pagina){
  pagina=n
  const nC=chapas(),nT=bolsa.size-nC,lleno=stampCount()===tasks.length
  let cuerpo='',cab=''
+ const hojas=n>4?vivo.paginas.pagina(n):null;if(hojas)({cab,cuerpo}=hojas)
  if(n===0){
   const s=partida.sonidos.length,extra=rutaDe(partida)
   cab=`<b data-cab>${s}/5</b>`
@@ -1466,7 +1469,7 @@ function album(n=pagina){
   cuerpo=vistaAlbum?'<div class="vitrina deAmigos">'+paginas(partida)+'<div class="firmas">'+(partida.amistad.map(i=>firmita(i,nombres[i])).join('')||'')+Array.from({length:Math.max(0,24-amigos)},()=>'<span class="hueco"></span>').join('')+'</div></div>'
    :`<div class="vitrina deAlbum"><div class="notes">${tasks.map(([id,nombre],i)=>`<button class="stamp ${prefs.stamps.includes(id)?'won':''}" data-task="${id}" style="--g:${[-1.6,1.1,-.6,1.8,-1.2,.7,1.5,-1.9,.5,-1,1.3,-.4][i]}deg"><span class="foto">${prefs.stamps.includes(id)?vistaLugar(id)+matasellos:'<i>'+picto(pictoSitio[id])+'</i>'}</span><b class="pieLugar">${nombre}</b></button>`).join('')}</div></div>`
  }
- sheet('album',`<h2>${['La cinta de Mar','Ropa y bici','Chapas y tesoros','Rutas en bici','Álbum'][n]}</h2>${cab}<div id="paginas">${n===1?'':cuerpo+'<aside id="ficha" class="ficha" aria-live="polite"></aside>'}</div>`)
+ sheet('album',`<h2>${['La cinta de Mar','Ropa y bici','Chapas y tesoros','Rutas en bici','Álbum','Mi cuaderno','Cromos'][n]}</h2>${cab}<div id="paginas">${n===1?'':cuerpo+'<aside id="ficha" class="ficha" aria-live="polite"></aside>'}</div>`)
  if(n===1){
   quitarProbador=probador($('paginas'),{
    prefs,traje:{blusa:!!prefs.blusa,sombrero:!!prefs.sombrero,agua:banador},
@@ -1483,6 +1486,7 @@ function album(n=pagina){
   if($('buscaBici'))$('buscaBici').onclick=()=>ubicar(temasCinta[0],true)
   quitarBici=paseo.taller(partida,pinturas,pinta,save,()=>audio.fx('tap'),prefs.quieto||movimientoSistema.matches)
  }
+ if(hojas)vivo.paginas.abrir(n,{ficha:ponerFicha,mando,cual})
  if(n===0){
   const abrir=(v,b)=>{marcar('data-escena',b);fichaCinta(v)},v=temasCinta.includes(elegidaCinta)?elegidaCinta:pendiente()||temasCinta[listaCompleta()?5:0]
   cada('data-escena',(i,b)=>{abrir(temasCinta[+i],b);audio.fx('tap')});abrir(v,document.querySelector('[data-escena="'+temasCinta.indexOf(v)+'"]'))
@@ -1698,6 +1702,28 @@ function ofrecerCharlas(){
  if(visita&&p.distanceToSquared(actoresHistoria[visita].vecino.p)>20)visita=null
 }
 
+// El camping vivo (vivo/): planes, cuaderno, cromos y juegos con motor propio.
+// Todo lo que necesita del juego pasa por aquí; los planes no tocan nada más.
+let vivo
+function prepararVivo(){
+ vivo=crearVivo({
+  scene,camera,renderer,audio,events,player,motion,prefs,partida,nombres,save,atiende:null,
+  get gente(){return life.campers},get p(){return p},get t(){return t},get dia(){return day},
+  get guinada(){return mode?camYaw:yaw},set guinada(v){yaw=v;recentrar=-10},get alzada(){return pitch},set alzada(v){pitch=v},get rumbo(){return bearing},set rumbo(v){bearing=v},
+  get foco(){return foco},set foco(v){foco=v;guide=0;now=0},
+  get tactil(){return mobile()},get panel(){return panel},get modo(){return mode},get activo(){return active},get empezada(){return started},
+  get ocupada(){return !!active||carrera||juntoAMar.activo||equipoN5.activa},get enSuelo(){return ground&&!swim},get enBici(){return montada},get enAgua(){return swim},
+  nombre:()=>aspecto.nombre||'Anahí',refrescar(){now=0},
+  motor(motor,label){keys={};drag=null;space=false;stick.x=stick.y=0;vel.set(0,0,0);orbitVel=jumpWindow=0;active={type:'vivo',motor,label,t:0,duration:Infinity,deporte:true};now=0;toast('')},
+  soltar(){if(active?.type==='vivo'){resetActions();proximity()}},frenar(){vel.set(0,0,0);keys={};stick.x=stick.y=0},
+  lente:()=>fov(58),techoHUD:()=>mobile()?92:70,montarse(si){if(montada!==si)montar(si)},
+  avisa:(texto,n)=>toast(texto,n),
+  anuncio({plan,e,record,oro}){premio(record?'¡Tu mejor marca!':plan.titulo,(plan.escribe&&e.marca!=null?plan.escribe(e.marca):'¡Otra vez!')+(oro?' · Un sobre':''),'<canvas id="pegaAviso"></canvas>');vivo.paginas.pegatina($('pegaAviso'),plan)},
+  cerrar:()=>close(),abrirPagina(n,cual){if(!panel&&started&&!active)album(n,cual)},abrirSobre(){close();vivo.fiesta.sobre()},
+  anochecer(si){if(!!dusk!==si){light();if(historia)partida.luzManual=true}},
+  cargarPagina:n=>album(n)
+ })
+}
 function prepararVerano(){
  montarCharlas()
  $('pistaAmigo').onclick=()=>{hastaPista=-1;if(proximaPista){elegidaChapa=proximaPista;album(2)}}
@@ -2013,6 +2039,7 @@ function act(fijado){
  ejecutar(e)
 }
 function ejecutar(e){
+ if(e.usa){active=null;near=null;now=0;e.usa(vivo.M,e);return}
  if(e.type==='ping'){
   keys={};drag=null;space=false;stick.x=stick.y=0;vel.set(0,0,0);orbitVel=jumpWindow=0
   active={type:'pong',mesa:e.mesa,label:e.label,t:0,duration:Infinity,deporte:true}
@@ -2304,6 +2331,7 @@ function runAction(dt){
  let e=active
  e.t+=dt
  if(e.type==='pong'){pong.avanzar(dt,e,p,motion);return e.fiesta?'risa':'idle'}
+ if(e.motor)return e.motor.avanzar(dt,e)||'idle'
  if(e.deporte){motorDe(e).avanzar(dt,e);return 'idle'}
  if(e.type==='route')return avanzar(e,dt)
  if(e.type==='self'){
@@ -2555,7 +2583,7 @@ function proximity(){
  ofrecerCharlas()
  if(!posibles.includes(elegida)&&(elegida?.historia||!friend||elegida?.vecino!==friend))elegida=null
  if(elegida)chosen=elegida
- if(friend&&!carrera&&!deFila(friend.i)){
+ if(friend&&!friend.orden&&!carrera&&!deFila(friend.i)){
    const hablar={type:'talk',vecino:friend,x:friend.p.x,z:friend.p.z,label:'Hablar con '+nombres[friend.i],msg:friend.say,fx:'talk'}
    posibles.push(hablar)
    if(elegida?.type==='talk'&&!elegida.historia)elegida=hablar
@@ -3248,7 +3276,7 @@ function inputs(){
  if(active?.deporte&&!panel){motorDe(active).tecla(e);return}
  if(panel==='album'&&!e.repeat){
   if(e.code==='KeyM'){e.preventDefault();atlasPanel();return}
-  if(/^(Digit|Numpad)[1-5]$/.test(e.code)){
+  if(/^(Digit|Numpad)[1-7]$/.test(e.code)){
    e.preventDefault();$('secciones').querySelector('[data-tab="'+(Number(e.code.slice(-1))-1)+'"]').click();return
   }
   if(e.code==='Space'&&e.target.closest('button'))return
@@ -3405,8 +3433,8 @@ function inputs(){
  $('jump').onlostpointercapture=()=>space=false
 }
 function tick(delta,skip=false){
- const dt=clamp(delta,0,.083)
  if(panel||document.hidden)return
+ const paso=clamp(delta,0,.083),dt=paso*(vivo?.ritmo(paso)??1)
  t+=dt
  if(tour>=0){contactoMar.visible=false;biciSuelo.visible=false;for(let m of diario.escena)m.visible=false;mar.actor.root.visible=false;capaJuego.visible=false;tourUpdate(dt);return}
  if(toastUntil<t)$('toast').hidden=true
@@ -3466,7 +3494,7 @@ function tick(delta,skip=false){
   }
   // Al cruzarse dos vecinos, mantener la mirada mientras el primero
   // siga al alcance. Esto nunca cambia el botón de interacción.
-  const cerca=!active&&motion.speed<.22&&!montada&&!swim?friend:null
+  const cerca=vivo.K.atiende||(!active&&motion.speed<.22&&!montada&&!swim?friend:null)
   if(!cerca)miradaVecino=null
   else if(!miradaVecino||miradaVecino!==cerca&&
     (miradaVecino.p.distanceToSquared(p)>7.84||t-desdeMirada>.64&&
@@ -3521,7 +3549,7 @@ function tick(delta,skip=false){
  motion.seatedSwing=pose==='sit'&&active?.ride?.tipo==='columpio'
  Object.assign(motion,{bike:montada,freno:!!(space||keys.Space||keys.KeyX),cadencia:montada?motion.speed:0,giroBici:giro,colorBici:colorBici()})
  humedad=inWater||arcoActivo||active?.type==='shower'&&!(active.remojo?.t<active.remojo?.h.gozo-.2)?1:Math.max(0,humedad-dt*.051)
- motion.humedad=humedad;motion.activa=active;motion.ayuda=prefs.agarres
+ motion.humedad=humedad;motion.activa=active?.type==='vivo'?null:active;motion.ayuda=prefs.agarres
  motion.tarde=day;motion.miraAMar=active?.type==='dance'?mar.posicion:null
  motion.firmePie=ground&&!montada&&!swim?tracks.firme(p.x,p.z):''
  motion.firmeBici=montada?paseo.superficie(p.x,p.y,p.z):''
@@ -3639,6 +3667,7 @@ function tick(delta,skip=false){
  tracks(t,dt,p,bearing,motion)
  apoyos.actualizar(p,player,bearing,motion,active,started&&(!mode||mode===2||mode===3))
  veranoTick(dt)
+ if(tour<0)vivo.tick(dt)
  fiesta(mode||prefs.quieto?null:active)
  servicio.atender(t,dt,p);extras.update(t,dt,camera,p)
  life.campers.enJuego=started;life.campers.duo=ensayando();life.campers.verano=partida;life.campers.sellos=prefs.stamps;life.campers.tarde=day;life.campers.escena=mode;life.campers.bici=montada
@@ -3659,6 +3688,7 @@ function tick(delta,skip=false){
   if(active?.ride)ayudaParque(active,prefs,mobile())
   if(!mode&&!equipoN5.activa&&t>now){now=t+.109;proximity()}
   $('helpkeys').hidden=t-early>18||!!carrera||!!active||usadas.has(montada?'bici':'pie')
+  if(vivo.K.atiende&&!vivo.dialogo)vivo.K.atiende=null
   if(!mode&&!skip){etiquetas(camera,p,active||!ground?[]:posibles,near,act,t);if(t<=noticia)situarPremio()}
  }
  if(active?.retrato)charla.exponer()
@@ -3910,7 +3940,7 @@ function* init(){
   puedeAbrir:()=>!panel&&!active&&!mode&&ground&&!montada&&!carrera,
   camera,prefs,salir:()=>{resetActions();proximity()},
   comer:()=>ejecutar({type:'ice',pose:'ice',rumbo:bearing,label:'Tomar el polo'})})
- gameItems();prepararVerano()
+ gameItems();prepararVerano();prepararVivo()
  fondo=crearFondo(renderer)
  menu=crearMenu({renderer,fondo,sonar:id=>audio.fx(id),quieto:()=>!!prefs.quieto||matchMedia('(prefers-reduced-motion: reduce)').matches,traje:()=>({agua:banador,blusa:!!prefs.blusa,sombrero:!!prefs.sombrero}),elegir:elegirEnMenu})
  creador=crearCreador({scene,camera,renderer,floorAt,audio,quieto:()=>!!prefs.quieto||movimientoSistema.matches,sombras:shade,alListo:(look,nombre)=>{
@@ -3921,7 +3951,7 @@ function* init(){
  entrada.mostrar(true,DEBUG&&location.search.includes('still')?false:'espera');refresh()
  yield [94,'¡Ya se ve la torre!']
  inputs();if(aspecto.look)creador.recuerdos();tick(.001);entrarDesdePlano()
- if(DEBUG)window.test={creador,hacerse,cambiarAspecto,ponerAspecto,pinones,pinaza,pierna,cabanas,claro,agua:aguaPiscina,pong,caudal,grifo,ducha,remolino,plano:()=>vistaFuente.peso?{largo:vistaFuente.largo,real:viewLen,peso:vistaFuente.peso}:null,abrir:{ayuda:help,ajustes:()=>opcionesBrisa.ajustar(),partida:copias,fuentes:credits,info,comparar,accionesCerca,pararRuta,torre:tocarCinta,extraJulio,julios:verJulios,final:()=>despedida(true),estudio:abrirMesaCinta,carta,vuelta:ubicacionMar,radio:abrirMusica,foto:openCamera,toma:(...a)=>equipoN5.toma(...a),ensayo:(...a)=>equipoN5.ensayo(...a),arcade,paseo:iniciarPaseo},get portada(){return entrada},encuadre:id=>encuadre(id,vistas,here(id),floorAt),bolsa,cuadro:tick,abrirMenu,cuadroMenu:(dt=1/30,n=1)=>{for(let i=0;i<n;i++)menu.fotograma(0,dt)},get menu(){return menu},mercado,rutaSuper,postalOrilla,apoyos,servicio,mar,amigas,juntoAMar,visitar,audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,runOtra:()=>usar(),opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=enAgua(p);bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
+ if(DEBUG)window.test={get vivo(){return vivo},creador,hacerse,cambiarAspecto,ponerAspecto,pinones,pinaza,pierna,cabanas,claro,agua:aguaPiscina,pong,caudal,grifo,ducha,remolino,plano:()=>vistaFuente.peso?{largo:vistaFuente.largo,real:viewLen,peso:vistaFuente.peso}:null,abrir:{ayuda:help,ajustes:()=>opcionesBrisa.ajustar(),partida:copias,fuentes:credits,info,comparar,accionesCerca,pararRuta,torre:tocarCinta,extraJulio,julios:verJulios,final:()=>despedida(true),estudio:abrirMesaCinta,carta,vuelta:ubicacionMar,radio:abrirMusica,foto:openCamera,toma:(...a)=>equipoN5.toma(...a),ensayo:(...a)=>equipoN5.ensayo(...a),arcade,paseo:iniciarPaseo},get portada(){return entrada},encuadre:id=>encuadre(id,vistas,here(id),floorAt),bolsa,cuadro:tick,abrirMenu,cuadroMenu:(dt=1/30,n=1)=>{for(let i=0;i<n;i++)menu.fotograma(0,dt)},get menu(){return menu},mercado,rutaSuper,postalOrilla,apoyos,servicio,mar,amigas,juntoAMar,visitar,audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,runOtra:()=>usar(),opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=enAgua(p);bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
  if(!DEBUG||!location.search.includes('still'))requestAnimationFrame(frame)
 }
 // Dejar pintar entre lotes costosos sin añadir tiempo mínimo de espera.

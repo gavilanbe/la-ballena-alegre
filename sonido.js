@@ -269,9 +269,12 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
 
  let cintaN5=false
  function escuchaN5(activa){cintaN5=activa;armando=false;intensidad()}
+ // Una musiquilla de premio pide paso: la cinta se aparta mientras suena.
+ let aparte=0
+ function apartar(seg){if(!ctx)return;clearTimeout(aparte);aparte=setTimeout(()=>{aparte=0;intensidad()},seg*1000);intensidad()}
  function intensidad(){
   if(!ctx)return
-  const nivel=producto||ensayo?.009:ocupado?.023:cintaN5?.052:armando?.15:demostracion?.136:enRadio?1.25:1
+  const nivel=aparte?.10:producto||ensayo?.009:ocupado?.023:cintaN5?.052:armando?.15:demostracion?.136:enRadio?1.25:1
   suave(duck.gain,nivel,nivel<.2?armando?.122:.042:.375)
   if(ambienteVivo)suave(ambienteVivo.gain,producto?.078:ensayo?.22:armando||cintaN5?1.13:1,.155)
  }
@@ -299,6 +302,7 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
   }
   if(id==='pic')efectos.fx('carrete',{delay:.268,pan:-.102})
   if(id==='bis')return
+  if(id.startsWith('musica-'))apartar((s.dura||3.6)+(s.delay||0))
   efectos.fx(id,s)
  }
  const voz=i=>{if(ponerVoz(i))efectos?.olvidar()}

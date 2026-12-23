@@ -7,6 +7,7 @@ import {floorAt,resolve,clamp} from './fisica.js'
 import {crearExtra} from './extras.js'
 import {controlEntrada} from './barreras.js'
 import {contact} from './mundo.js'
+import {obedecer} from './vivo/mandados.js'
 
 const {abs,min,max,cos,sin,atan2,exp,PI}=Math
 const hypot=(x,z)=>Math.sqrt(x*x+z*z)
@@ -432,10 +433,12 @@ export function crearPaseantes(scene,textos){
    let elapsed=b.pending+dt
    b.pending=0;b.interval=.1
    b.conocido=!!campers.verano?.amistad?.includes(b.i)
-   while(elapsed>.100001){avanzar(b,.1,p,eye,vx,vz);elapsed-=.1}
+   // Con un encargo de un plan, manda el encargo y no el paseo.
+   const paso=b.orden?obedecer:avanzar
+   while(elapsed>.100001){(b.orden?obedecer:paso)(b,.1,p,eye,vx,vz);elapsed-=.1}
    const conAnahi=action?.type==='talk'&&action.vecino===b
    if(conAnahi){b.talk=1;b.speed=0;b.saludoHace=48;b.asiente=0}
-   const sight=avanzar(b,elapsed,p,eye,vx,vz)
+   const sight=(b.orden?obedecer:paso)(b,elapsed,p,eye,vx,vz)
    pose.voz=conAnahi?action.turno?.otro:null
    if(conAnahi){
     pose.action=pose.voz?.habla?'talk':'idle'

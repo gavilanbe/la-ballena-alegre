@@ -1120,6 +1120,9 @@ export function crearPersonaje() {
     hip.position.y=lerp(.519+.002*breath-.004*A.espera,A.baja,active)-.108*shock-.026*spring-.049*brake-.144*collect+.124*bounce-.042*windup+.017*shoot;
     hip.position.y-=.1225-talon+(trajePuesto?.009*active:0);
     if(tajo){hip.position.y-=.262*tajo.agacha*obra;hip.position.z-=.055*tajo.agacha*obra;}
+    // Lo que pida un plan del camping (vivo/): cargar algo, apuntar, agacharse…
+    const encargo=state.encargo||null;
+    if(encargo){const a=encargo.agacha||0;hip.position.y-=.262*a;hip.position.z-=.055*a-(encargo.fondo||0);hip.position.x+=encargo.lado||0;hip.rotation.y+=encargo.cadera||0;}
     // Con la pierna estirada baja la cadera y carga el peso en la izquierda.
     const arr=state.arrastre?.peso||0;hip.position.y-=.075*arr;hip.position.x+=.030*arr;
     hip.position.y+=suelo*(K.salto-at.baja+.046*min(1,K.talones));
@@ -1402,6 +1405,10 @@ export function crearPersonaje() {
       head.rotation.x+=obra*(tajo.nuca-.42*tajo.inclina-.25*(tajo.susto||0));
       bocaFaena.set(.02,-.128,.268).applyQuaternion(head.quaternion).add(head.position).applyQuaternion(upper.quaternion).add(upper.position).applyQuaternion(hip.quaternion).add(hip.position);
     }
+    if(encargo){
+      upper.rotation.x+=encargo.inclina||0;upper.rotation.y+=encargo.giro||0;upper.rotation.z+=encargo.ladea||0;
+      head.rotation.x+=encargo.nuca||0;head.rotation.y+=encargo.vuelve||0;head.rotation.z+=encargo.tuerce||0;
+    }
     for(const limb of limbs){
       let {s,thigh,knee,ankle,arm,fore,wrist}=limb;
       const u=(phase+(s>0?.5:0))%1,prev=(oldPhase+(s>0?.5:0))%1,
@@ -1436,6 +1443,10 @@ export function crearPersonaje() {
       if(tajo){
         // En cuclillas, un pie delante y el otro apoyado en la punta.
         const q=tajo.agacha*obra;xx+=s*.030*q;zz+=(s>0?.085:-.075)*q;pitch+=(s<0?.62:0)*q;giroPie+=s*.22*q;
+      }
+      if(encargo){
+        const q=encargo.agacha||0,o=encargo.pies?.[s<0?0:1];xx+=s*.030*q;zz+=(s>0?.085:-.075)*q;pitch+=(s<0?.62:0)*q;giroPie+=s*.22*q;
+        if(o){xx+=o.x||0;zz+=o.z||0;lift+=o.y||0;pitch+=o.punta||0;giroPie+=o.gira||0;}
       }
       if(arr>0&&s<0){
         const o=state.arrastre;
@@ -1840,6 +1851,13 @@ export function crearPersonaje() {
         const o=manosFaena(tajo,s),k=obra*o.k,b=o.boca||0;
         tocar(limb,k,lerp(o.x,bocaFaena.x+s*.03,b),lerp(o.y,bocaFaena.y-.045,b),lerp(o.z,bocaFaena.z+.035,b),lerp(o.rx,-2.5,b),o.ry||0,o.fuera,-.5,-.3,o.rz||0);
         if(k>.4)limb.palma.geometry=limb.punos[o.forma];
+      }
+      if(encargo?.mano){
+        const o=encargo.mano(s);
+        if(o&&o.k>.001){
+          tocar(limb,o.k,o.x,o.y,o.z,o.rx||0,o.ry||0,o.fuera??.63,o.alza??-.72,o.frente??-.44,o.rz||0);
+          if(o.k>.4&&o.forma)limb.palma.geometry=limb.punos[o.forma];
+        }
       }
       if(sed)manosAlAgua(limb,sed,bebe);
       if(accion?.coche){

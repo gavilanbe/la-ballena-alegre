@@ -1,0 +1,175 @@
+// El camping vivo: quién tiene un plan que proponer, cómo se cumple y qué deja al cumplirse.
+// Los planes son fichas sueltas (planes.js). Aquí no hay nada de ninguno en concreto.
+import * as T from 'three'
+import './gestos-vivos.js'
+import {crearMundo} from './mundo.js'
+import {PLANES} from './planes.js'
+import {crearBocadillos} from './bocadillos.js'
+import {crearGlobos} from './globos.js'
+import {crearNota} from './nota.js'
+import {crearCelebracion} from './celebrar.js'
+import {crearCromos,ponerYo} from './cromos.js'
+import {crearPaginas} from './paginas.js'
+import {musica} from './sonidos.js'
+import {leerVivo,vacio} from './guardar.js'
+import {TRASTOS} from './dibujos.js'
+const {hypot,exp,sin,min,max}=Math
+const mez=(a,b,f)=>a+(b-a)*f,hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt))
+for(const p of PLANES)if(p.musica)musica(p.id,p.musica)
+
+export function crearVivo(K){
+ const M=crearMundo(K),V=K.partida.vivo=leerVivo(K.partida.vivo)||vacio()
+ const guardar=()=>K.save(),dueno=new Map(),por={}
+ K.despues=(s,f)=>M.luego(s,f)
+ const lista=PLANES.map(plan=>{const r=por[plan.id]={plan,e:V.planes[plan.id]??={estado:0,n:0},activa:false};r.e.datos??={}
+  r.suma=(n=1)=>{r.e.n=min(plan.meta,r.e.n+n);if(seguido===r)nota.poner();guardar();if(r.e.n>=plan.meta&&!plan.manual)M.luego(.35,()=>{if(r.activa&&r.e.n>=plan.meta)r.fin()});return r.e.n}
+  r.pon=n=>{r.e.n=max(0,min(plan.meta,n));if(seguido===r)nota.poner()}
+  r.fin=o=>cumplir(r,o);r.deja=()=>dejar(r);r.guarda=guardar;return r})
+ const bocas=crearBocadillos(K),globos=crearGlobos(K,M),nota=crearNota(K,M,r=>K.abrirPagina(5,r?.plan.id))
+ const cromos=crearCromos(K,M,V,guardar)
+ const fiesta=crearCelebracion(K,M,{abrirSobre:(capa,fin)=>V.sobres>0?cromos.abrirSobre(capa,fin):null,cerrar:r=>{r.plan.despues?.(M,r.e,r);if(r.plan.de!=null)r.despide=true}})
+ let seguido=null,dialogo=null,revisa=0,flecha=null,visita=null,golpe=0,golpeT=0,lento=0,factor=1,empezado=false
+ const cola=[]
+
+ // ── Lo que un plan puede pedir, además de lo que hay en mundo.js ──
+ Object.assign(M,{V,
+  dice:(b,texto,o)=>bocas.dice(typeof b==='number'?K.gente[b]:b,texto,o),calla:b=>bocas.calla(typeof b==='number'?K.gente[b]:b),
+  conversa,tomar(r,ids){for(const i of ids)dueno.set(i,r.plan.id)},libre:i=>!dueno.has(i)&&!K.gente[i].orden,
+  devolver(r,ids){for(const i of ids)if(dueno.get(i)===r.plan.id){dueno.delete(i);if(r.plan.de!==i)M.soltar(i)}},
+  golpe(k){golpe=max(golpe,k);golpeT=0},camaraLenta(f,s){factor=f;lento=s},
+  globo:(clave,icono,sitio)=>globos.poner(clave,icono,sitio),sinGlobo:clave=>globos.quitar(clave),
+  plan:id=>por[id],mide:()=>nota.avanzar(0),sacudeNota:()=>nota.sacude(),
+  premio(n=1){V.sobres+=n;guardar()}
+ })
+ K.golpe=M.golpe
+
+ // ── Conversaciones cortas, en bocadillos ──
+ function conversa(b,frases,fin,r){
+  if(typeof b==='number')b=K.gente[b];if(dialogo)cortar()
+  dialogo={b,frases:[].concat(frases),i:-1,fin,r};K.atiende=b;if(!b.orden)M.mandar(b.i,{ruta:null,prestada:true});sigue()}
+ function sigue(){
+  const d=dialogo;if(!d)return;d.i++
+  if(d.i>=d.frases.length){dialogo=null;K.atiende=null;K.refrescar();if(d.b.orden?.prestada)M.soltar(d.b.i);d.fin?.();return}
+  let f=d.frases[d.i];if(typeof f==='function')f=f();if(!f)return sigue();if(typeof f==='string')f={t:f}
+  const q=f.yo?'yo':f.i!=null?K.gente[f.i]:d.b;d.habla=q
+  if(f.g)M.gesto(q==='yo'?'yo':q.i,f.g,f.dur);bocas.dice(q,f.t,{al:()=>{if(dialogo===d)sigue()},dur:f.dura})}
+ function cortar(){if(!dialogo)return;const d=dialogo;dialogo=null;K.atiende=null;bocas.calla(d.habla);if(d.b.orden?.prestada)M.soltar(d.b.i)}
+
+ // La cámara se aparta a un lado para que se vean las dos caras.
+ const plano={k:0,b:null,g:0,ojo:new T.Vector3(),mira:new T.Vector3(),q:new T.Quaternion(),m:new T.Matrix4(),fov:0}
+ function encuadrarCharla(dt){
+  const b=dialogo?.b,quiere=b&&b!=='yo'&&K.motion.speed<.5&&!K.activo&&!K.modo&&!K.prefs.first&&!K.enBici?1:0
+  document.body.classList.toggle('hablando',!!quiere);plano.k=hacia(plano.k,quiere,quiere?4.2:7,dt);if(plano.k<.004){plano.k=0;plano.b=null;return}
+  const C=K.camera,alto=C.aspect<.85
+  if(b&&quiere){
+   const x=mez(K.p.x,b.p.x,alto?.62:.52),z=mez(K.p.z,b.p.z,alto?.62:.52),y=K.p.y,l=Math.atan2(b.p.x-K.p.x,b.p.z-K.p.z),D=alto?3.2:3.15+.35*max(0,M.dist(b.p)-1.4)
+   if(plano.b!==b){plano.b=b;let n0=-9;for(const g of alto?[.5,-.5,.25,-.25,.8,-.8]:[1.22,-1.22,1.0,-1.0,1.42,-1.42,.72,-.72]){let d=.4;for(;d<D+.2;d+=.2){plano.ojo.set(x-sin(l+g)*d,0,z-Math.cos(l+g)*d);if(M.choca(plano.ojo,y+1.1,.14)||M.suelo(plano.ojo.x,plano.ojo.z)>y+.8)break}const n=min(D,d)*1.4-Math.abs(M.vuelta(l+g-K.guinada))*.30;if(n>n0){n0=n;plano.g=g;plano.d=min(D,d-.2)}}}
+   const h=l+plano.g;plano.ojo.set(x-sin(h)*plano.d,y+1.20,z-Math.cos(h)*plano.d);plano.mira.set(x,y+(alto?1.02:.93),z)
+   if(K.motion.speed<.06)M.mirar(b.p.x,b.p.z,1-exp(-8*dt))}
+  const k=plano.k*plano.k*(3-2*plano.k);plano.q.copy(C.quaternion);plano.m.lookAt(plano.ojo,plano.mira,C.up);const q=plano.q2||=new T.Quaternion();q.setFromRotationMatrix(plano.m)
+  C.position.lerp(plano.ojo,k);C.quaternion.slerp(q,k);C.fov=mez(C.fov,alto?50:38,k);C.updateProjectionMatrix()
+ }
+
+ // ── La vida de un plan ──
+ const cumplido=id=>por[id]?.e.estado===2
+ function ofrece(r){
+  const {plan,e}=r;if(plan.de==null)return false
+  if(e.estado===2&&!plan.repite||r.activa&&!plan.espera)return false
+  if(plan.tras&&![].concat(plan.tras).every(cumplido))return false
+  if(plan.hora==='tarde'&&K.dia<.5||plan.hora==='dia'&&K.dia>.85)return false
+  return plan.si?plan.si(M,V):true
+ }
+ function pedir(r){
+  if(dialogo){bocas.salta(dialogo.habla);return}
+  const {plan,e}=r,b=K.gente[plan.de],de=v=>typeof v==='function'?v(M,e,r):v
+  if(r.activa)return conversa(b,de(plan.recuerda)||'¡Venga, que ya falta menos!',()=>plan.alRecordar?.(M,e,r),r)
+  const otra=e.estado===2;conversa(b,de(otra?plan.otra||plan.pide:plan.pide),()=>empezar(r,otra),r)
+ }
+ function empezar(r,otra=false){
+  const {plan,e}=r;if(r.activa)return
+  if(!otra){e.estado=1;e.n=0;e.datos={}}else r.antes=e.n,e.n=0
+  r.otra=otra;r.activa=true;r.sinFlecha=false;seguir(r);plan.empezar?.(M,e,r,false);nota.abrir(r);M.sonar('lapiz');M.sonar('lapiz',{delay:.16,tono:1.08});guardar();K.refrescar()}
+ function reanudar(r){const {plan,e}=r;if(plan.sesion){e.estado=0;e.n=0;return}r.activa=true;r.otra=false;plan.empezar?.(M,e,r,true);if(!seguido){seguir(r);nota.abrir(r)}}
+ function seguir(r){seguido=r;if(r)r.sinFlecha=false}
+ function recoge(r){r.activa=false;if(flecha&&K.foco===flecha)K.foco=null;if(seguido===r){seguido=lista.find(o=>o.activa)||null;nota.abrir(seguido)}}
+ // Lo deja a medias: vuelve a estar pendiente, o como estaba si ya lo había cumplido.
+ function dejar(r){if(!r.activa)return;const {plan,e}=r;recoge(r);plan.acabar?.(M,e,r,false);if(r.otra){e.n=plan.meta}else{e.estado=plan.sesion?0:1;if(plan.sesion)e.n=0}guardar();K.refrescar()}
+ function cumplir(r,{oro=false,marca}={}){
+  if(!r.activa)return;const {plan,e}=r,primera=!r.otra
+  r.record=false;if(marca!=null&&(e.marca==null||(plan.menos?marca<e.marca:marca>e.marca))){r.record=e.marca!=null;e.marca=marca}
+  const nuevoOro=oro&&!e.oro;if(oro)e.oro=true
+  e.n=plan.meta;recoge(r);plan.acabar?.(M,e,r,true)
+  if(primera){e.estado=2;V.sobres+=e.oro?2:1;guardar();K.montarse(false);cola.push(()=>fiesta.empezar(r))}
+  else{if(nuevoOro)V.sobres++;guardar();M.gesto('yo',plan.gesto||'viva');M.sonar(r.record||nuevoOro?'musica-'+plan.id:'palote',{dura:4});K.anuncio({plan,e,record:r.record,oro:nuevoOro})}
+  K.refrescar()
+ }
+
+ // ── Cada cual en su puesto ──
+ const posa=(r,b)=>{const q=r.plan.puesto;Object.assign(b.orden||(b.orden={i:0,t:0,vel:0,v:1.4}),{ruta:null,rumbo:q.rumbo,espera:true,accion:q.accion||'idle',salta:false})}
+ function puestos(){
+  for(const r of lista){
+   const {plan}=r,i=plan.de;if(i==null||!plan.puesto)continue
+   const quiere=ofrece(r),b=K.gente[i],mio=dueno.get(i)===plan.id
+   if(quiere&&!mio&&!dueno.has(i)&&!b.orden)dueno.set(i,plan.id)
+   else if(!quiere&&mio&&!r.activa&&dialogo?.b!==b&&!fiesta.activa&&!cola.length){if(r.despide&&M.dist(b.p)<9){r.despide=false;continue}dueno.delete(i);M.soltar(i);continue}
+   if(dueno.get(i)!==plan.id||r.activa&&!plan.espera||r.ocupa||!quiere)continue
+   const q=typeof plan.puesto==='function'?plan.puesto(M):plan.puesto,d=hypot(b.p.x-q.x,b.p.z-q.z)
+   if(d>.6){if(b.orden?.vuelve&&b.orden.ruta)continue
+    if(!M.visto(b)&&M.dist(q)>34&&hypot(q.x-K.camera.position.x,q.z-K.camera.position.z)>34||!K.empezada){M.plantar(i,q.x,q.z,{rumbo:q.rumbo});posa(r,b)}
+    else M.ir(i,q.x,q.z,{v:1.7,vuelve:true,mira:null,al:b=>posa(r,b)})}
+   else if(!b.orden?.espera&&!b.orden?.ruta)posa(r,b)
+  }
+ }
+ function llamar(r,dt){
+  // De lejos hacen señas; de cerca miran a quien se acerca.
+  const b=K.gente[r.plan.de],o=b.orden,d=M.dist(b.p);if(!o?.espera)return
+  o.mira=d<8?undefined:null;if(d>7.5){o.fijo=true}else o.fijo=false
+  if(r.e.estado||dialogo){if(o.accion==='wave')o.accion=r.plan.puesto.accion||'idle';return}
+  r.seña=(r.seña??1.5)-dt;if(o.accion==='wave'){if(r.seña<-2)Object.assign(o,{accion:r.plan.puesto.accion||'idle'}),r.seña=5+4*Math.random()}
+  else if(r.seña<0&&d<17&&d>2.6){o.accion='wave';o.mira=undefined;o.fijo=false;r.seña=0;if(d<11&&!r.llamado&&r.plan.llama){r.llamado=true;bocas.dice(b,r.plan.llama)}}
+ }
+ for(const r of lista)if(r.plan.de!=null)r.sitio=M.sitio({x:0,z:-999,r:2.8,prio:-2.6,altura:1.9,
+  texto:()=>dialogo?'Seguir':r.activa?'Hablar con '+K.nombres[r.plan.de]:r.e.estado===2?'Otra vez: '+r.plan.titulo:r.plan.titulo,icono:()=>dialogo||r.activa?'hablar':r.plan.picto||'libreta',
+  permite:()=>dueno.get(r.plan.de)===r.plan.id&&!!K.gente[r.plan.de].orden?.espera&&ofrece(r),usa:()=>pedir(r)})
+
+ // ── En cada fotograma ──
+ function tick(dt){
+  M.avanzar(dt);if(!K.empezada){if((revisa-=dt)<0){revisa=.5;puestos()}bocas.avanzar(0);globos.avanzar(0);return}
+  if(!empezado){empezado=true;ponerYo(K.nombre());for(const r of lista){if(!r.lista){r.lista=true;r.plan.preparar?.(M,r.e,r)}if(r.e.estado===2)r.plan.restaurar?.(M,r.e,r);else if(r.e.estado===1)reanudar(r)}puestos()}
+  if((revisa-=dt)<0){revisa=.5;puestos()}
+  for(const r of lista){
+   if(r.activa)r.plan.tick?.(dt,M,r.e,r);else if(r.e.estado===2||r.plan.siempre)r.plan.fondo?.(dt,M,r.e,r)
+   if(r.sitio){const b=K.gente[r.plan.de],aqui=dueno.get(b.i)===r.plan.id&&!!b.orden?.espera;r.sitio.x=aqui?b.p.x:0;r.sitio.z=aqui?b.p.z:-999
+    const ve=aqui&&!r.activa&&r.e.estado===0&&!dialogo&&ofrece(r);if(ve!==r.conGlobo){r.conGlobo=ve;if(ve)globos.poner(r.plan.id,r.plan.icono,()=>({x:b.p.x,y:b.p.y+b.eyes+.34,z:b.p.z}));else globos.quitar(r.plan.id)}
+    if(aqui)llamar(r,dt)}
+  }
+  if(dialogo&&dialogo.b!=='yo'&&M.dist(dialogo.b.p)>7)cortar()
+  // La flecha: al plan que se sigue, salvo que la hayan apagado.
+  const o=seguido?.activa&&!seguido.sinFlecha?seguido.plan.objetivo?.(M,seguido.e,seguido):null
+  if(flecha&&K.foco!==flecha&&flecha.puesta&&!K.foco&&seguido)seguido.sinFlecha=true
+  if(o&&!seguido.sinFlecha){flecha??={vivo:true};flecha.x=o.x;flecha.z=o.z;flecha.nombre=o.nombre;flecha.zona=o.zona;flecha.cuenta=o.cuenta;if(K.foco!==flecha&&(!K.foco||!flecha.puesta)){K.foco=flecha;flecha.puesta=true}}
+  else if(flecha){if(K.foco===flecha)K.foco=null;flecha=null}
+  if(visita){if(K.foco!==visita)visita=null;else if(M.dist(visita)<3.4){K.foco=null;visita=null}else{const b=visita.b;if(b?.orden?.espera){visita.x=b.p.x;visita.z=b.p.z}}}
+  if(!fiesta.activa)encuadrarCharla(dt)
+  K.camera.updateMatrixWorld();bocas.avanzar(dt);globos.avanzar(dt);nota.avanzar(dt)
+  if(cola.length&&!K.activo&&K.enSuelo&&!K.panel&&!K.modo&&!dialogo)cola.shift()()
+  if(golpe>.001){golpeT+=dt;const k=golpe*exp(-golpeT*11);if(k<.002)golpe=0;else if(!K.prefs.quieto){K.camera.position.y+=.55*k*sin(golpeT*58);K.camera.position.x+=.30*k*sin(golpeT*47+1);K.camera.rotation.z+=.10*k*sin(golpeT*51)}}
+ }
+ // Otra partida: todo lo de los planes vuelve a su sitio.
+ function cargar(){
+  cortar();nota.abrir(null);seguido=flecha=visita=null;cola.length=M.cola.length=0;M.cuerpo(null)
+  for(const r of lista){if(r.activa){r.activa=false;r.plan.acabar?.(M,r.e,r,false)}r.plan.limpiar?.(M,r.e,r);r.conGlobo=false;globos.quitar(r.plan.id)}
+  for(const [i] of dueno)M.soltar(i);dueno.clear()
+  const n=leerVivo(K.partida.vivo)||vacio();for(const k of Object.keys(V))delete V[k];Object.assign(V,n);K.partida.vivo=V
+  for(const r of lista){r.e=V.planes[r.plan.id]??={estado:0,n:0};r.e.datos??={}}
+  empezado=false
+ }
+ const paginas=crearPaginas(K,M,{V,lista,por,cromos,ofrece,cumplido,ir(r){close();const q=typeof r.plan.puesto==='function'?r.plan.puesto(M):r.plan.puesto;if(r.activa){seguir(r);nota.abrir(r);r.sinFlecha=false;flecha=null;K.foco=null;return}visita={x:q.x,z:q.z,nombre:K.nombres[r.plan.de]||r.plan.titulo,b:K.gente[r.plan.de]};K.foco=visita}})
+ function close(){K.cerrar()}
+ return {M,V,K,tick,cargar,recoloca(){flecha=null},por,lista,fiesta,cromos,bocas,globos,nota,dueno,paginas,empezar,cumplir,dejar,pedir,sigue,
+  get dialogo(){return dialogo},get seguido(){return seguido},get cola(){return cola.length},
+  // El tiempo se frena un instante en los golpes que importan.
+  ritmo(dt){if(lento<=0)return 1;lento-=dt;return lento>0?factor:1},
+  suceso(tipo,dato){for(const r of lista)if(r.activa)r.plan.oir?.[tipo]?.(M,r.e,r,dato)},
+  cortar,resumen:()=>({hechos:lista.filter(r=>r.e.estado===2).length,de:lista.length,sobres:V.sobres})}
+}

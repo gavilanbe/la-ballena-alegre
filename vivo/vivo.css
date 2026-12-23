@@ -1,0 +1,99 @@
+/* El camping vivo: bocadillos, la nota del plan, la hoja que se colorea y los cromos. */
+#bocadillos{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+#bocadillos[hidden]{display:none}
+.dicho{position:absolute;left:0;top:0;width:max-content;max-width:min(260px,64vw);will-change:transform}
+.dicho p{position:relative;margin:0;padding:9px 15px 10px;border-radius:17px;background:#fffdf6;color:#22254a;font:700 17px/1.24 Letra,Arial,sans-serif;text-wrap:balance;text-align:center;box-shadow:0 0 0 2.5px #22254a,0 6px 13px #0a1a2b3d;transform-origin:var(--pico,50%) calc(100% + 12px)}
+.dicho p:after{content:'';position:absolute;left:calc(var(--pico,50%) - 9px);top:calc(100% - 1.5px);width:18px;height:14px;background:linear-gradient(#22254a,#22254a);clip-path:polygon(0 0,100% 0,38% 100%)}
+.dicho p:before{content:'';position:absolute;z-index:1;left:calc(var(--pico,50%) - 5.6px);top:calc(100% - 3px);width:11.4px;height:10.6px;background:#fffdf6;clip-path:polygon(0 0,100% 0,36% 100%)}
+.dicho.lejos p:after,.dicho.lejos p:before{display:none}
+.dicho span{display:inline-block;animation:brotaPalabra .19s calc(var(--i)*62ms + 90ms) backwards cubic-bezier(.3,1.6,.5,1)}
+@keyframes brotaPalabra{from{opacity:0;translate:0 6px;scale:.7}}
+.b-quieto .dicho span{animation:none}
+
+/* Hablando, lo que sobra se aparta */
+.hablando :is(#helpkeys,#toast,#ciclos,.corner){opacity:0;transition:opacity .2s}
+
+/* La nota: un trozo de cuaderno pegado con celo */
+#nota{position:absolute;right:calc(var(--borde-x) + 4px);top:calc(var(--safe) + 82px);z-index:2;display:grid;justify-items:center;gap:3px;width:max-content;max-width:236px;padding:15px 13px 11px;border-radius:2px;rotate:2deg;color:#34365a;background:#fffaf0 repeating-linear-gradient(0deg,#9fc3de55 0 1px,#0000 1px 13px);background-size:auto,13px 100%;box-shadow:0 5px 13px #0a1a2b45;clip-path:polygon(0 1.5%,4% 0,97% .8%,100% 3%,99.2% 34%,100% 63%,98.8% 97%,93% 100%,70% 98.4%,44% 100%,20% 98.6%,3% 100%,.4% 95%,1% 60%,0 30%);overflow:visible}
+#nota:before{content:'';position:absolute;left:50%;top:-1px;width:62px;height:14px;translate:-50%;rotate:-3deg;background:#f3e3a5b8;box-shadow:inset 0 0 0 1px #fff3}
+#nota b{font:400 25px/1 Mano,cursive;white-space:nowrap}
+#nota .pasos{display:grid;grid-template-columns:repeat(var(--n,5),auto);gap:1px 2px}
+#nota .pasos[hidden],#nota .tira[hidden]{display:none}
+#nota canvas{display:block;width:37px;height:37px}
+#nota .tira{position:relative;width:156px;height:17px;margin:3px 0 2px;border:2px solid #34365a;border-radius:9px 7px 10px 8px;overflow:hidden}
+#nota .tira i{position:absolute;inset:0;transform-origin:0 50%;scale:var(--v,0) 1;background:repeating-linear-gradient(104deg,#5cbf52 0 4px,#7fd06c 4px 7px,#4dab48 7px 10px);transition:scale .2s linear}
+#nota[data-tinte=frio] .tira i{background:repeating-linear-gradient(104deg,#7cc8ee 0 4px,#a8dcf6 4px 7px,#5fb4e2 7px 10px)}
+@media(hover:hover){#nota:hover{background-color:#fff3cf}}
+#nota:active{translate:0 2px}
+.b-libre.playing #nota,.conHoja #nota,.enPistas #nota,.enEscena #nota{display:none!important}
+@media(max-width:560px),(max-height:460px){#nota{padding:12px 9px 8px;top:calc(var(--safe) + 72px)}#nota b{font-size:20px}#nota canvas{width:28px;height:28px}#nota .tira{width:118px;height:14px}}
+
+/* La hoja */
+#hoja{--a:min(46vw,640px,calc((100vh - 96px)*1.02));position:fixed;inset:0;z-index:6;overflow:hidden;cursor:pointer;touch-action:manipulation}
+#hoja[hidden]{display:none}
+#hoja .manos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hoja .pagina{position:absolute;right:max(3.4vw,env(safe-area-inset-right));top:50%;width:var(--a);margin-top:calc(var(--a)*-.515);aspect-ratio:1/1.01;rotate:2.2deg;background:#fffaf0;color:#34365a;border-radius:3px 3px 8px 3px;box-shadow:0 1px 0 #fff inset,0 calc(var(--a)*.03) calc(var(--a)*.07) #0a1a2b66;-webkit-mask:radial-gradient(circle calc(var(--a)*.0115) at 50% calc(var(--a)*.030),#0000 97%,#000) 50% 0/calc(var(--a)*.0625) 100% repeat-x;mask:radial-gradient(circle calc(var(--a)*.0115) at 50% calc(var(--a)*.030),#0000 97%,#000) 50% 0/calc(var(--a)*.0625) 100% repeat-x}
+#hoja .dibujo{display:block;width:94.5%;aspect-ratio:4/3;margin:6.2% auto 0;border-radius:2px;box-shadow:0 0 0 1.5px #34365a22}
+#hoja h3{margin:1.4% 0 0 4.5%;font:400 calc(var(--a)*.098)/1.05 Mano,cursive;letter-spacing:.005em;white-space:nowrap}
+#hoja em{position:absolute;left:5%;bottom:2.4%;font:400 calc(var(--a)*.054)/1 Mano,cursive;color:#6a6f8c}
+#hoja .pega,#hoja .oro{position:absolute}
+#hoja .pega{right:-1%;bottom:-1.5%;width:27%;rotate:-11deg}
+#hoja .oro{left:.6%;top:5%;width:20%;rotate:14deg}
+#hoja .pega canvas,#hoja .oro canvas{display:block;width:100%}
+.sobreHoja{position:absolute;right:calc(max(3.4vw,env(safe-area-inset-right)) + var(--a)*.90);top:50%;width:calc(var(--a)*.27);margin-top:calc(var(--a)*.13);rotate:-9deg;filter:drop-shadow(0 7px 11px #0a1a2b66)}
+.sobreHoja canvas,.sobrecito canvas{display:block;width:100%}
+#hoja.espera .sobreHoja{animation:llamaSobre 1.7s .4s infinite}
+@keyframes llamaSobre{0%,62%,100%{rotate:-9deg;translate:0}70%{rotate:-14deg;translate:0 -7px}78%{rotate:-3deg;translate:0 -9px}86%{rotate:-12deg;translate:0 -2px}94%{rotate:-7deg}}
+.b-quieto #hoja.espera .sobreHoja{animation:none}
+.conHoja #controls,.conHoja #top,.conHoja #toast{display:none!important}
+@media(orientation:portrait){
+ #hoja{--a:min(88vw,calc(100vh*.47),620px)}
+ #hoja .pagina{right:auto;left:50%;top:auto;bottom:max(5vh,env(safe-area-inset-bottom));margin:0 0 0 calc(var(--a)*-.5)}
+ .sobreHoja{right:auto;left:calc(50% - var(--a)*.52);top:auto;bottom:calc(max(5vh,env(safe-area-inset-bottom)) + var(--a)*.74);margin:0;width:calc(var(--a)*.24)}
+}
+/* El sobre y los cromos que salen */
+.abreSobre{--w:min(21vw,190px,calc(100vh*.30));position:absolute;inset:0;display:grid;place-items:center;background:#1b1f4a66;animation:apareceFondo .3s}
+@keyframes apareceFondo{from{background:#1b1f4a00}}
+.abreSobre>*{grid-area:1/1}
+.sobrecito{position:relative;width:calc(var(--w)*1.18);filter:drop-shadow(0 12px 20px #0a1a2b80);transition:translate .4s .12s cubic-bezier(.5,0,.8,.5),opacity .3s .2s}
+.sobrecito i{display:block}.sobrecito .sobreAlto{position:relative;z-index:1;margin-bottom:calc(var(--w)*-.032)}
+.roto .sobrecito{translate:0 60vh;opacity:0}
+.abanico{position:relative;display:grid;place-items:center}
+.cromoVuelto{grid-area:1/1;position:relative;width:var(--w);aspect-ratio:132/176;translate:0;visibility:hidden;filter:drop-shadow(0 9px 13px #0a1a2b70)}
+.cromoVuelto.fuera{visibility:visible;translate:calc(var(--i)*(var(--w) + 16px))}
+.cromoVuelto canvas{position:absolute;inset:0;width:100%;height:100%}
+.cromoVuelto canvas:last-of-type{visibility:hidden}
+.cromoVuelto.vuelta canvas:last-of-type{visibility:visible}
+.cromoVuelto.vuelta canvas:first-of-type{visibility:hidden}
+.cromoVuelto.nuevo:after{content:'¡Nuevo!';position:absolute;right:-9%;top:-7%;padding:.16em .5em .22em;border-radius:.3em;background:#ffd84a;color:#22254a;font:400 calc(var(--w)*.155)/1 Mano,cursive;rotate:9deg;box-shadow:0 3px 7px #0a1a2b55;scale:0;transition:scale .24s .2s cubic-bezier(.3,1.9,.5,1)}
+.cromoVuelto.nuevo.vuelta:after{scale:1}
+@media(orientation:portrait){.abreSobre{--w:min(28vw,170px)}}
+
+/* Las páginas del panel */
+.deCuaderno{background:#fffaf0 repeating-linear-gradient(0deg,#9fc3de4d 0 1px,#0000 1px 17px)!important;background-image:repeating-linear-gradient(0deg,#9fc3de4d 0 1px,#0000 1px 17px),repeating-linear-gradient(90deg,#9fc3de4d 0 1px,#0000 1px 17px)!important}
+.hojitas{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:19px 17px;padding:14px 12px 20px}
+.hojitas button{position:relative;display:grid;gap:2px;padding:7px 7px 5px;border:0;border-radius:2px;background:#fffdf6;color:#34365a;rotate:var(--g,0deg);box-shadow:0 0 0 1px #34365a1c,0 4px 9px #0a1a2b30;font:400 21px/1.02 Mano,cursive;text-align:center;transition:rotate .14s,translate .14s}
+.hojitas button canvas{display:block;width:100%;aspect-ratio:4/3}
+.hojitas button:before{content:'';position:absolute;left:50%;top:-7px;width:44px;height:14px;translate:-50%;rotate:calc(var(--g,0deg)*-1.4);background:#f3e3a5c4}
+.hojitas button[aria-pressed=true]{box-shadow:0 0 0 3.5px var(--azul),0 7px 13px #0a1a2b40;rotate:0deg}
+@media(hover:hover){.hojitas button:hover{rotate:0deg;translate:0 -3px}}
+.hojitas .oroMini{position:absolute;right:-8px;top:-11px;width:40px;aspect-ratio:1}
+.hojitas .va{background:#fff6d6}
+.especies{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;padding:14px 12px 20px}
+.especies button{display:grid;justify-items:center;padding:3px 4px 8px;border:0;border-radius:9px;background:#0000;color:#34365a;font:400 20px/1 Mano,cursive}
+.especies button[aria-pressed=true]{background:#fff0b8}
+.especies canvas{width:92px;height:92px}
+.albumCromos{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:9px;padding:12px 10px 18px}
+.albumCromos button{position:relative;display:block;padding:0;border:0;aspect-ratio:132/176;border-radius:6px;background:#e9e1cd;box-shadow:inset 0 0 0 2px #cfc4a8;color:#b3a686;font:900 23px/1 Rotulo,Arial,sans-serif}
+.albumCromos button canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 3px #0a1a2b45)}
+.albumCromos button[aria-pressed=true]{outline:3.5px solid var(--azul);outline-offset:1px}
+.albumCromos em{position:absolute;right:-5px;top:-6px;min-width:23px;padding:3px 5px 4px;border-radius:12px;background:var(--rojo);color:#fff;font:900 13px/1.1 Rotulo,Arial,sans-serif;text-align:center}
+#arteFicha{display:block;width:100%;height:100%;object-fit:contain}
+.fichaHoja{background:#fffaf0!important}
+#panelSobres{position:relative;display:grid;min-height:min(62vh,520px)}
+
+/* Los juegos con motor propio */
+.jugando{position:fixed;inset:0;z-index:3;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.jugando[hidden]{display:none}
+.enJuego #top,.enJuego #controls>:not(#nota):not(#premio),.enJuego #toast{display:none!important}
+.jLatas{cursor:none}

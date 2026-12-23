@@ -1,0 +1,40 @@
+// Lo que se dice en voz alta: un bocadillo pequeño pegado a la cabeza de quien habla.
+import * as T from 'three'
+import {perspectiva} from '../ritmo-corporal.js'
+const {min,max,abs}=Math,v=new T.Vector3()
+const vozDe=b=>b==='yo'?['vozAnahi',1]:b.i===1?['vozNoa',1]:b.i===9?['vozJan',1]:['vozVecino',.95+.043*((b.i||0)%7)]
+export function crearBocadillos(K){
+ const capa=document.createElement('div');capa.id='bocadillos';document.body.append(capa)
+ const vivos=[]
+ function quita(o,ya){const i=vivos.indexOf(o);if(i<0)return;vivos.splice(i,1);if(o.b!=='yo'&&o.b.orden&&o.b.orden.accion==='talk')o.b.orden.accion=o.previa;if(ya||K.prefs.quieto)o.el.remove();else{const a=o.el.firstChild.animate([{scale:1,opacity:1},{scale:.7,opacity:0}],{duration:130,easing:'ease-in',fill:'forwards'});a.onfinish=()=>o.el.remove()}}
+ // `b`: un vecino, 'yo' o cualquier cosa con sitio {p,eyes}.
+ function dice(b,texto,{dur,al,tarda=0,voz=true}={}){
+  for(const o of [...vivos])if(o.b===b)quita(o,true)
+  const el=document.createElement('div'),pal=texto.split(' ');el.className='dicho';el.hidden=true
+  el.innerHTML='<p>'+pal.map((w,i)=>`<span style="--i:${i}">${w}</span>`).join(' ')+'</p>';capa.append(el)
+  const o={b,el,t:-tarda,dur:dur??max(1.5,.75+texto.length*.062),al,texto,voz,golpes:max(1,Math.ceil(pal.length/6)),dados:0,previa:b!=='yo'?b.orden?.accion:'',w:0,h:0}
+  vivos.push(o);return o
+ }
+ function sonar(o){
+  const [id,tono]=vozDe(o.b),q=o.b==='yo'?K.p:o.b.p,s=perspectiva(K.p,q,K.guinada),pregunta=o.texto.includes('?'),fuerte=o.texto.includes('!')
+  K.audio.fx(id,{...s,tono:tono*(1+.03*(o.dados%2)),variante:pregunta&&o.dados===o.golpes-1?1:fuerte&&!o.dados?2:3})
+ }
+ function avanzar(dt){
+  for(const o of [...vivos]){
+   const antes=o.t;o.t+=dt;if(o.t<0)continue
+   if(antes<0||o.el.hidden){o.el.hidden=false;if(!K.prefs.quieto)o.el.firstChild.animate([{scale:.3,rotate:'-7deg',opacity:0},{scale:1.09,rotate:'2deg',opacity:1,offset:.55},{scale:.97,rotate:'-.6deg',offset:.8},{scale:1,rotate:'0deg'}],{duration:290,easing:'ease-out'});o.w=o.el.offsetWidth;o.h=o.el.offsetHeight}
+   if(o.voz&&o.dados<o.golpes&&o.t>=o.dados*.92){sonar(o);o.dados++}
+   const habla=o.t<o.dur-.45
+   if(o.b!=='yo'&&o.b.orden&&o.b.orden.accion!==(habla?'talk':o.previa)&&(habla||o.b.orden.accion==='talk'))o.b.orden.accion=habla?'talk':o.previa
+   if(o.t>=o.dur){quita(o);o.al?.();continue}
+   const q=o.b==='yo'?K.p:o.b.p,alto=(o.b==='yo'?1.22:(o.b.eyes||1)+.30)
+   v.set(q.x,q.y+alto,q.z).project(K.camera);const fuera=v.z>1||abs(v.x)>1.25||v.y<-1.3
+   let x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;if(v.z>1){x=innerWidth-x;y=innerHeight*.6}
+   const mx=o.w/2+12,X=max(mx,min(innerWidth-mx,x)),Y=max(o.h+K.techoHUD(),min(innerHeight*.72,y))
+   o.el.classList.toggle('lejos',fuera)
+   o.el.style.transform=`translate3d(${(X-o.w/2).toFixed(1)}px,${(Y-o.h-14).toFixed(1)}px,0)`;o.el.style.setProperty('--pico',max(16,min(o.w-16,x-X+o.w/2)).toFixed(0)+'px')
+  }
+  capa.hidden=!vivos.length||!!K.panel||K.modo>0
+ }
+ return {dice,avanzar,calla(b){for(const o of [...vivos])if(!b||o.b===b)quita(o,true)},salta(b){const o=vivos.find(o=>o.b===b);if(!o)return false;if(o.t<.25)return true;quita(o);o.al?.();return true},de:b=>vivos.find(o=>o.b===b),get textos(){return vivos.filter(o=>o.t>=0).map(o=>o.texto)}}
+}

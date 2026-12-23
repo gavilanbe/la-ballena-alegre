@@ -4,7 +4,7 @@ import {$} from './ui.js'
 
 // Armazón de todos los paneles: un tablero colgado del tubo, con su banda azul,
 // y la columna de placas para pasar de una sección a otra sin volver al menú.
-export const secciones=[['plano','Plano'],['cinta','La cinta',0],['album','Álbum',4],['chapa','Chapas',2],['bici','Rutas',3],['ropa','Ropa',1]]
+export const secciones=[['plano','Plano'],['libreta','Cuaderno',5],['cromos','Cromos',6],['cinta','La cinta',0],['album','Álbum',4],['chapa','Chapas',2],['bici','Rutas',3],['ropa','Ropa',1]]
 const pictos={
  help:'ayuda',ajustes:'ajustes',partida:'disquete',julios:'sol',sources:'libreta',info:'info',map:'plano',comparar:'fotos',radio:'radio',
  pista:'cinta',estudio:'cinta',caraB:'nota',concierto:'baile',llamada:'telefono',pc:'ordenador',billar:'billar',arcade:'arcade',mesa:'futbolin',
@@ -15,7 +15,7 @@ export const mando=(id,p,texto,clase='primary',extra='')=>`<button ${id?`id="${i
 export const mostrador=(dato,lista)=>`<div class="toldillo"></div><div class="mostrador">${lista.map(([forma,nombre,nota,color],i)=>`<button data-${dato}="${i}" style="--c:${color}"><span class="plato">${figura(forma)}</span><kbd>${i+1}</kbd><b>${nombre}</b><em>${nota}</em></button>`).join('')}</div>`
 export function montarPanel({plano,seccion,fuera}){
  const nav=$('secciones')
- nav.innerHTML=secciones.map(([p,t,n],i)=>`<button ${n==null?'id="planoBolsa"':`data-tab="${n}"`} title="${t} · ${n==null?'M':n+1}"><i>${picto(p)}</i><span>${t}</span></button>`).join('')
+ nav.innerHTML=secciones.map(([p,t,n],i)=>`<button ${n==null?'id="planoBolsa"':`data-tab="${n}"`} title="${t}${n==null?' · M':' · '+(n+1)}"><i>${picto(p)}</i><span>${t}</span></button>`).join('')
  for(const b of nav.children)b.onclick=()=>b.id?plano():seccion(+b.dataset.tab)
  // Tocar fuera del tablero vuelve al juego
  $('dialog').addEventListener('pointerdown',e=>{if(e.target===$('dialog')||e.target===$('tablero'))fuera()})

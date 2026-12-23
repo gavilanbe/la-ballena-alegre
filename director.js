@@ -22,7 +22,9 @@ export function crearDirector(p,yo){
   const g=GESTOS[n];if(!g)return false
   return !(g.manos===2&&libres.length<2||g.manos===1&&!libres.length||g.nino===0&&yo.nino||g.mochila===1&&!yo.mochila||g.mochila===0&&yo.mochila||g.barba&&!yo.barba||g.gafas&&!yo.gafas||g.melena&&!yo.melena||g.sandalia&&!yo.sandalia||g.ala===0&&yo.ala||g.cordones&&!yo.cordones||g.bicho&&!yo.bicho||g.mucho||g.bolsillos&&!yo.bolsillos||q.anda&&!g.anda)
  }
- function empieza(n){
+ let fijo=false
+ function empieza(n,f=false){
+  fijo=f
   ficha=GESTOS[n];actual=n;t=0;corte=1;D=entre(...ficha.dura);if(libres.length)q.s=libres[azar()*libres.length|0];else q.s=azar()<.5?-1:1
   if(n===p.reposo)D*=1.35;ultimos.push(n);if(ultimos.length>3)ultimos.shift()
  }
@@ -43,13 +45,13 @@ export function crearDirector(p,yo){
  // e: {quieto, anda, ocupadas, accion, reloj, voz, atento, libre}
  function avanza(dt,c,e){
   c.limpia();libres.length=0;if(!e.ocupadas?.[0])libres.push(-1);if(!e.ocupadas?.[1])libres.push(1);q.libres=libres;q.anda=!!e.anda
-  const voz=e.voz,saluda=e.accion==='wave',mira=e.accion==='look',estira=e.accion==='stretch',calla=!saluda&&!voz&&e.accion!=='talk'&&!e.ocupado
+  const voz=e.voz,saluda=e.accion==='wave',mira=e.accion==='look',estira=e.accion==='stretch',calla=!saluda&&(fijo&&!!ficha||!voz&&e.accion!=='talk')&&!e.ocupado
   quieta=e.quieto?quieta+dt:0;camina=e.anda?camina+dt:0
   // ── El gesto suelto ──
   if(ficha){
    t+=dt;const estorba=!calla||(!e.quieto&&!ficha.anda)||(ficha.manos===2&&libres.length<2)||(ficha.manos===1&&!libres.includes(q.s))
    if(estorba)corte*=exp(-dt*(saluda||voz?13:10));else if(corte<1)corte=min(1,corte+dt*2)
-   if(t>=D||corte<.02){ficha=null;actual=null;espera=e.quieto?entre(...p.pausa||[.5,2.2])/p.energia:entre(7,17)}
+   if(t>=D||corte<.02){ficha=null;fijo=false;actual=null;espera=e.quieto?entre(...p.pausa||[.5,2.2])/p.energia:entre(7,17)}
   }else if(calla){
    if(mira&&vale('visera')){empieza('visera')}
    else if(estira&&vale('estira')){empieza('estira')}
@@ -86,7 +88,7 @@ export function crearDirector(p,yo){
    }
   }
   callaba=!hablando;mezcla=min(1,mezcla+dt/.30)
-  if(habla>.004&&libres.length){
+  if(habla>.004&&libres.length&&!(fijo&&ficha)){
    const w=suave(habla)*(e.sentado?.8:1)*lim(.55+.35*p.energia,.6,1),k=suave(mezcla)
    if(postura&&ladoHabla)HABLAS[postura]?.(c,ladoHabla,w*k,g,q);if(k<1&&previa&&ladoPrevio&&libres.includes(ladoPrevio))HABLAS[previa]?.(c,ladoPrevio,w*(1-k),g,q)
   }
@@ -109,6 +111,6 @@ export function crearDirector(p,yo){
   d.vx=vx;d.vy=vy;d.g=g
   return d
  }
- return {avanza,get actual(){return actual},get reloj(){return t},forzar(n,dur){for(const s of [-1,1])if(!libres.includes(s))libres.push(s);empieza(n);if(dur)D=dur},viste(o){Object.assign(yo,o);q.ala=yo.ala},
+ return {avanza,get actual(){return actual},get reloj(){return t},forzar(n,dur){for(const s of [-1,1])if(!libres.includes(s))libres.push(s);empieza(n,true);if(dur)D=dur},deja(){if(ficha)D=min(D,t+ficha.sale)},viste(o){Object.assign(yo,o);q.ala=yo.ala},
   reset(semilla=true){ficha=null;actual=null;t=0;corte=1;quieta=habla=cola.k=0;ultimos=[];callaba=true;mini=null;miniT=0;if(semilla){s0=(yo.i*7919+104729)>>>0;azar();azar();espera=entre(...p.pausa||[.8,3.2]);miniEspera=entre(.6,3);cambia=entre(.4,2);animo=vx=vy=reloj=turno=0;baraja=[];golpe.pon(0)}},suelta(){ficha=null;actual=null},porta(n){if(n===p)return;p=n;ultimos=[];baraja=[];espera=entre(...p.pausa||[.8,3.2])},azar,estado:d}
 }

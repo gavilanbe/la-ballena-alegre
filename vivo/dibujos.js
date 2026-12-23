@@ -1,0 +1,81 @@
+// Dibujos sueltos a ceras: bichos, conchas, trastos y sitios. Cada uno se pide con su sitio y su tamaño:
+// BICHOS.erizo(d,x,y,k). Sirven igual para el cuaderno, los globos, la nota y los cromos.
+import {COLOR as C} from './fondos.js'
+const {PI,sin,cos}=Math
+const suelto=f=>(d,x=32,y=34,k=1,...o)=>d.en(x,y,k,d=>f(d,...o))
+const radios=(n,r0,r1,a0=0,a1=2*PI,x=0,y=0)=>Array.from({length:n},(_,i)=>{const a=a0+(a1-a0)*i/(n-1||1);return `M${(x+cos(a)*r0).toFixed(1)} ${(y+sin(a)*r0).toFixed(1)}L${(x+cos(a)*r1).toFixed(1)} ${(y+sin(a)*r1).toFixed(1)}`}).join('')
+
+export const BICHOS={
+ lagartija:suelto(d=>{for(const q of ['M-8 -8L-20 -15L-24 -10','M9 -11L20 -20L25 -16','M-5 9L-17 16L-20 11','M8 6L19 13L24 9'])d.raya(q,'#6f9a4a',{g:4.6}).linea(q);d.raya('M-2 12Q-8 24 4 27Q14 28 16 22','#86b058',{g:5}).linea('M-4 13Q-10 26 4 29.5Q16 30 17 22Q12 26 5 24.5Q0 22 2 12')
+  d.forma('M0 -28Q9 -27 8 -18Q11 -6 7 6Q4 15 0 15Q-6 14 -7 4Q-10 -8 -7 -18Q-8 -27 0 -28Z','#8fbf5a').raya('M0 -16Q3 0 -1 11','#4c7a38',{g:3.4}).punto(-4,-22,1.7).punto(4.4,-22,1.7)}),
+ ardilla:suelto(d=>{d.forma('M12 22Q34 16 28 -8Q24 -30 6 -25Q-1 -21 4 -14Q14 -14 12 -2Q10 10 6 18Z','#c4693a',{ang:1.1}).raya('M14 12Q24 2 18 -14','#e8a06a',{g:4})
+  d.forma('M-10 22Q-16 4 -4 -2Q10 0 12 22Z','#b85c30').ovalo(-10,-10,11,9.5,'#c4693a').forma('M-7 -18L-4 -28L1 -17Z','#b85c30').raya('M-6 6Q-9 14 -4 21','#ffe0c0',{g:6}).punto(-13,-11,1.9).punto(-20.5,-8,1.5).linea('M-10 4L-18 2M-9 8L-17 6').ovalo(-20,4,4,4.6,'#a9713f')}),
+ abubilla:suelto(d=>{d.forma('M6 4Q22 8 32 20Q18 20 8 14Z','#2f2f3c').raya('M16 10L20 16M22 13L25 19','#fff',{g:2.6});d.forma('M-14 -4Q-10 -16 2 -12Q16 -4 14 12Q2 20 -8 10Z','#f0a765').forma('M-2 -6Q14 -4 16 12Q4 14 -4 6Z','#33323f').raya('M0 0L12 4M2 6L13 10','#fff',{g:2.8})
+  d.forma('M-9 -14Q-8 -34 6 -33L2 -28L10 -28L4 -23L11 -21L3 -17Q0 -12 -4 -10Z','#f29a4e').raya('M4 -32L7 -30M8 -27L11 -25M8 -21L11 -20','#2f2f3c',{g:2.6}).ovalo(-11,-12,8,7,'#f0a765').linea('M-18 -11Q-28 -10 -34 -3',{g:2.4}).punto(-13,-14,1.7).linea('M-1 14L-3 24M5 14L5 24')}),
+ cotorra:suelto(d=>{d.forma('M6 8Q16 22 24 32Q12 30 0 14Z','#3f9a4a').forma('M-12 -4Q-12 -20 2 -22Q16 -18 14 4Q10 18 -2 18Q-12 14 -12 -4Z','#5cbf52').forma('M2 -8Q16 -4 13 14Q2 12 0 2Z','#3f8a52').ovalo(-5,-19,11,10,'#6cc95c').raya('M-12 -14Q-8 -6 -2 -4','#c9d6c0',{g:6}).forma('M-15 -20Q-24 -18 -19 -10Q-14 -12 -13 -17Z','#ef9a63').punto(-8,-21,2).raya('M4 14L12 24','#4a7fd0',{g:3}).linea('M-4 18L-5 25M3 18L4 25')}),
+ gaviota:suelto(d=>{d.forma('M-3 -2Q-16 -24 -34 -15Q-22 -10 -10 6Z','#c3ccd6').forma('M4 -3Q14 -26 34 -20Q22 -13 14 6Z','#c3ccd6').raya('M-33 -15L-25 -14M33 -20L25 -17','#33323f',{g:3.4}).forma('M-17 6Q-2 -9 15 2Q24 -2 26 4Q12 14 -6 13Q-14 12 -17 6Z','#fff',{base:.95}).forma('M26 3L35 7L25 9Z','#f5b53a').punto(20,2.5,1.6)}),
+ cangrejo:suelto(d=>{for(const s of [-1,1]){for(const [a,b,c,e] of [[14,4,24,8],[13,9,22,16],[10,13,17,22]])d.raya(`M${s*a} ${b}L${s*c} ${e-6}L${s*(c+2)} ${e}`,'#d8503c',{g:3}).linea(`M${s*a} ${b}L${s*c} ${e-6}L${s*(c+2)} ${e}`,{g:1.2});d.raya(`M${s*14} -4L${s*23} -12`,'#e25c44',{g:5}).forma(`M${s*20} -12Q${s*18} -26 ${s*27} -27L${s*25} -19L${s*32} -23Q${s*34} -12 ${s*24} -10Z`,'#ea6248').linea(`M${s*5} -8L${s*6} -15`).ovalo(s*6,-17,3,3,'#fff',{base:1}).punto(s*6,-17,1.4)}
+  d.forma('M-18 0Q-16 -11 0 -11Q16 -11 18 0Q15 13 0 14Q-15 13 -18 0Z','#ea6248').linea('M-5 5Q0 9 5 5')}),
+ erizo:suelto(d=>{const p=[];for(let i=0;i<=11;i++){const a=PI+i/11*PI*1.02;p.push(`L${(6+cos(a)*29).toFixed(1)} ${(14+sin(a)*32).toFixed(1)}`);if(i<11){const b=a+PI/22;p.push(`L${(6+cos(b)*21).toFixed(1)} ${(14+sin(b)*24).toFixed(1)}`)}}
+  d.forma('M-21 15'+p.join('')+'L34 16Z','#8a6248',{ang:.9}).raya('M-6 0L-9 -7M4 -6L3 -13M15 -3L18 -10M24 4L29 -1','#5a3f30',{g:2.4});d.forma('M-14 16Q-16 2 -24 4Q-34 8 -37 13Q-34 17 -14 17Z','#eec79a').punto(-37,12,2.6).punto(-26,8.5,1.7).linea('M-31 14Q-28 16 -25 14.5').ovalo(-14,3,4,4.4,'#e0ab7c').linea('M-10 17L-10 21M2 17L2 21M18 17L18 21',{g:3})}),
+ mariposa:suelto(d=>{for(const s of [-1,1])d.forma(`M${s*2} -6Q${s*12} -32 ${s*31} -26Q${s*32} -8 ${s*14} 0L${s*2} 2Z`,'#ffd84a',{ang:s*.7}).forma(`M${s*2} 2Q${s*22} -4 ${s*24} 10Q${s*21} 18 ${s*16} 18L${s*15} 28L${s*11} 19Q${s*3} 16 ${s*2} 2Z`,'#ffcf3a',{ang:-s*.6}).raya(`M${s*9} -20L${s*13} -8M${s*17} -26L${s*20} -11M${s*26} -26L${s*27} -15`,'#33323f',{g:3.2}).raya(`M${s*18} 15L${s*22} 8`,'#33323f',{g:3}).punto(s*14,12,2.4,'#e2553c').punto(s*18,8,2,'#4a7fd0')
+  d.raya('M0 -10L0 14','#33323f',{g:5}).linea('M0 -11Q-4 -20 -9 -23M0 -11Q4 -20 9 -23')}),
+ libelula:suelto(d=>{for(const [a,b] of [[-30,-20],[30,-20],[-28,2],[28,2]])d.forma(`M0 -8Q${a*.55} ${b-9} ${a} ${b}Q${a*.6} ${b+7} 0 -5Z`,'#bfe6f2',{base:.4});d.raya('M0 -10L1 27','#3a8fd0',{g:5}).linea('M-2.4 -8L-1.4 27Q1 30 3.4 27L2.6 -8M-2 4L2.6 4M-1.8 11L3 11M-1.6 18L3.2 18',{g:1.3}).ovalo(-3.6,-15,4.2,4.6,'#49b08a').ovalo(4,-15,4.2,4.6,'#49b08a')}),
+ caracol:suelto(d=>{d.forma('M-26 20Q-24 8 -20 -2Q-16 -6 -13 0Q-12 10 0 13L28 17Q34 20 26 21Z','#e8c48c').linea('M-19 -3L-24 -14M-15 -3L-13 -15').punto(-24,-15,2).punto(-13,-16,2).ovalo(8,-1,18,16.5,'#d98a4e').linea('M8 -1Q2 -6 8 -10Q17 -9 17 0Q15 11 4 10Q-7 7 -6 -4').raya('M-2 8Q12 15 21 3','#a85f38',{g:3}).linea('M-22 12Q-20 14 -17 12.5')}),
+ rana:suelto(d=>{for(const s of [-1,1])d.forma(`M${s*8} 14Q${s*26} -2 ${s*30} 12Q${s*28} 22 ${s*14} 21L${s*34} 23Q${s*30} 27 ${s*10} 25Z`,'#5aa84a');d.forma('M-18 6Q-18 -10 0 -10Q18 -10 18 6Q16 24 0 24Q-16 24 -18 6Z','#74c05a').ovalo(0,14,11,9,'#d8ecae',{linea:false});for(const s of [-1,1])d.ovalo(s*10,-13,7,7,'#74c05a').ovalo(s*10,-14,4,4.2,'#fff',{base:1}).punto(s*10,-14,2.1)
+  d.linea('M-11 0Q0 9 11 0').linea('M-9 22L-12 28M9 22L12 28')}),
+ murcielago:suelto(d=>{for(const s of [-1,1])d.forma(`M${s*4} -4Q${s*16} -24 ${s*34} -16Q${s*28} -8 ${s*30} 4Q${s*23} -2 ${s*19} 8Q${s*13} 1 ${s*8} 10Z`,'#6a5a86',{ang:s*.5}).linea(`M${s*7} -4Q${s*20} -14 ${s*34} -16M${s*7} -2Q${s*18} -6 ${s*30} 4M${s*7} 0L${s*19} 8`,{g:1.1});d.forma('M-7 -4L-9 -19L-2 -11L2 -11L9 -19L7 -4Q9 10 0 14Q-9 10 -7 -4Z','#54466e').punto(-3,-6,1.8,'#fff').punto(3,-6,1.8,'#fff').linea('M-2 0L-1 3L0 0L1 3L2 0',{c:'#fff',g:1.4})})
+}
+export const NOMBRES_BICHOS={lagartija:'Lagartija',ardilla:'Ardilla',abubilla:'Abubilla',cotorra:'Cotorra',gaviota:'Gaviota',cangrejo:'Cangrejo',erizo:'Erizo',mariposa:'Macaón',libelula:'Libélula',caracol:'Caracol',rana:'Ranita',murcielago:'Murciélago'}
+
+export const CONCHAS={
+ vieira:suelto(d=>{d.forma('M-7 20L-9 13Q-34 -4 -18 -21Q0 -34 18 -21Q34 -4 9 13L7 20Z','#f2a27e',{ang:1.5}).linea('M-2 15L-19 -20M-1 15L-8 -26M1 15L8 -26M2 15L19 -20M-4 14L-25 -8M4 14L25 -8',{g:1.3})}),
+ berberecho:suelto(d=>{d.forma('M0 21Q-27 14 -23 -7Q-15 -23 0 -22Q15 -23 23 -7Q27 14 0 21Z','#f4d9a8').linea('M0 20Q-20 2 -17 -15M0 20Q-9 0 -7 -21M0 20Q9 0 7 -21M0 20Q20 2 17 -15M0 20L0 -22',{g:1.3}).raya('M-19 -2Q0 -12 19 -2','#c98a52',{g:3})}),
+ caracola:suelto(d=>{d.forma('M-22 16Q-32 0 -12 -12Q-4 -26 14 -27L30 -31L22 -20Q26 0 4 12Q-10 22 -22 16Z','#e8a98a').forma('M-20 14Q-24 2 -10 -2Q4 0 -2 9Q-10 18 -20 14Z','#ffe2d0').linea('M-8 -14Q4 -8 14 -2M2 -21Q12 -16 21 -11M14 -26Q20 -24 24 -22')}),
+ navaja:suelto(d=>{d.forma('M-30 12Q-32 5 -26 2L22 -21Q30 -22 31 -15Q31 -10 26 -8L-22 17Q-28 18 -30 12Z','#b58a5c',{ang:-.45}).raya('M-22 9L24 -14','#e6cfa0',{g:4}).linea('M-8 -5L-3 6M8 -13L13 -2',{g:1.1})}),
+ lapa:suelto(d=>{d.forma('M-27 16Q-14 -8 0 -20Q14 -8 27 16Q0 25 -27 16Z','#8f9bb0').linea('M0 -19L-20 17M0 -19L-9 20M0 -19L4 20.5M0 -19L16 18.5',{g:1.3}).raya('M-14 6Q0 11 14 6','#5e6a86',{g:3})}),
+ estrella:suelto(d=>{const p=[];for(let i=0;i<10;i++){const a=-PI/2+i*PI/5+.12,r=i%2?11:30;p.push((i?'L':'M')+(cos(a)*r).toFixed(1)+' '+(sin(a)*r).toFixed(1))}d.forma(p.join('')+'Z','#ef7a4a');for(let i=0;i<5;i++){const a=-PI/2+i*2*PI/5+.12;d.raya(`M${cos(a)*5} ${sin(a)*5}L${cos(a)*21} ${sin(a)*21}`,'#ffc08a',{g:3})}}),
+ erizoMar:suelto(d=>{d.ovalo(0,0,25,22,'#a87ab8');for(let i=0;i<5;i++){const a=i*2*PI/5-.3;d.linea(`M${cos(a)*5} ${sin(a)*4}Q${cos(a+.12)*15} ${sin(a+.12)*13} ${cos(a)*24} ${sin(a)*21}`,{g:1.2}).raya(`M${cos(a+.62)*8} ${sin(a+.62)*7}L${cos(a+.62)*21} ${sin(a+.62)*18}`,'#e6cdea',{g:3})}d.ovalo(0,0,4,3.6,'#fff',{base:1})}),
+ cristal:suelto(d=>{d.forma('M-22 10L-14 -15L10 -21L24 -2L10 18L-10 19Z','#7fd0b8',{ang:.8}).raya('M-10 -9L6 -14M-13 0L-9 -8','#e6fff6',{g:3.4})})
+}
+export const NOMBRES_CONCHAS={vieira:'Vieira',berberecho:'Berberecho',caracola:'Caracola',navaja:'Navaja',lapa:'Lapa',estrella:'Estrella',erizoMar:'Erizo de mar',cristal:'Cristal del mar'}
+
+export const TRASTOS={
+ cubo:suelto(d=>d.linea('M-17 -9Q0 -34 17 -9').forma('M-18 -9L18 -9L12 20L-12 20Z','#ef5a48').ovalo(0,-9,18,4.6,'#ffd9a0').linea('M-14 4Q0 9 15 4',{g:1.2})),
+ palita:suelto(d=>d.raya('M-2 -4L10 -26','#f3b23c',{g:6}).linea('M-4 -6L8 -28L14 -25L2 -2').forma('M-12 -4Q-2 -10 6 0Q4 18 -14 22Q-20 8 -12 -4Z','#f3b23c')),
+ castillo:suelto(d=>d.forma('M-30 22L-28 -6L-22 -6L-22 -11L-16 -11L-16 -6L-10 -6L-9 -22L-4 -22L-4 -27L4 -27L4 -22L9 -22L10 -6L16 -6L16 -11L22 -11L22 -6L28 -6L30 22Z','#f0c878').forma('M-6 22L-6 10Q0 2 6 10L6 22Z','#8a5f3c').linea('M0 -27L0 -42').forma('M0 -42L15 -37L0 -32Z','#ef5a48').linea('M-20 4L-14 4M14 6L20 6M-3 -14L3 -14',{g:1.2})),
+ petanca:suelto(d=>d.ovalo(-8,5,17,17,'#aeb9c6').linea('M-24 0Q-8 8 8 1M-23 11Q-8 18 7 11',{g:1.2}).raya('M-15 -5L-9 -8','#fff',{g:4}).ovalo(20,16,6,6,'#ff8a3a')),
+ tiza:suelto(d=>d.forma('M-19 14L9 -19L18 -12L-10 21Z','#f0a0b8').ovalo(13.5,-15.5,6.4,3.4,'#ffd0dc',{gira:.65}).raya('M-28 25L-6 27L12 24','#7fc4ea',{g:4})),
+ cuadros:suelto(d=>{for(const [x,y,n] of [[0,18,1],[0,3,2],[-9,-12,3],[9,-12,4],[0,-27,5]])d.linea(`M${x-8} ${y-7}L${x+8} ${y-8}L${x+8} ${y+7}L${x-8} ${y+7}Z`,{g:2.4,c:['#ef6a8a','#4aa0d8','#f0a030','#5ab060','#9a70c0'][n-1]});d.punto(0,18,3.4,'#7a5a40')}),
+ tarro:suelto((d,luz=true)=>{d.forma('M-17 -14Q-20 -8 -20 0L-20 20Q-20 26 -14 26L14 26Q20 26 20 20L20 0Q20 -8 17 -14Z','#cfe9ef',{base:.35}).forma('M-15 -24L15 -24L15 -14L-15 -14Z','#e8874a',{ang:.05});if(luz)for(const [x,y] of [[-9,14],[6,4],[9,17],[-6,-2]])d.ovalo(x,y,6,6,'#fff09a',{linea:false}).punto(x,y,2.2,'#f5c21a');d.linea('M-13 -4L-13 12',{c:'#fff',g:3})}),
+ hielo:suelto(d=>d.forma('M-24 -4L-2 -14L22 -6L0 5Z','#e2f6ff').forma('M-24 -4L0 5L0 26L-22 15Z','#a8dcf2').forma('M22 -6L0 5L0 26L21 14Z','#84c8ea').raya('M-16 3L-15 10','#fff',{g:4}).forma('M12 30Q7 24 12 19Q17 24 12 30Z','#6cc0ea')),
+ cometa:suelto(d=>d.forma('M0 -30L20 -6L0 24L-20 -6Z','#ffcf3a').forma('M0 -30L20 -6L0 -6Z','#ef5a48',{linea:false}).forma('M0 24L-20 -6L0 -6Z','#4aa0d8',{linea:false}).linea('M0 -30L0 24M-20 -6L20 -6M0 24Q12 32 4 38').forma('M4 32L14 28L13 38Z','#ef5a48')),
+ globo:suelto(d=>d.ovalo(0,-8,17,20,'#ef5a48').forma('M-4 12L4 12L0 8Z','#ef5a48').linea('M0 13Q8 20 0 28Q-5 32 0 36').raya('M-7 -17Q-10 -12 -9 -6','#ffd0c8',{g:4})),
+ altavoz:suelto(d=>{for(const s of [-1,1])d.forma(`M${s*3} -14L${s*9} -14L${s*26} -27L${s*26} 5L${s*9} -7L${s*3} -7Z`,'#aeb9c6');d.raya('M0 -10L0 28','#8b8f9c',{g:5}).linea('M-2 -8L-2 28M3 -8L3 28').linea('M30 -20Q35 -11 30 -2M-30 -20Q-35 -11 -30 -2',{c:'#ef5a48',g:2.4})}),
+ huella:suelto(d=>{d.forma('M0 2Q13 4 13 15Q8 21 0 19Q-8 21 -13 15Q-13 4 0 2Z','#8a5f3c');for(const [x,y] of [[-16,-2],[-6,-11],[6,-11],[16,-2]])d.ovalo(x,y,4.8,6.4,'#8a5f3c')}),
+ raspa:suelto(d=>d.linea('M-20 0L16 0M-12 -9L-9 9M-4 -10L-2 10M4 -9L5 9M11 -7L11 7',{g:2.2}).forma('M16 0L28 -9L28 9Z','#c9d4de').forma('M-20 0Q-24 -11 -33 -6L-33 6Q-24 11 -20 0Z','#c9d4de').punto(-28,-2,1.7)),
+ rastrillo:suelto(d=>d.raya('M14 -30L-6 10','#c98a4e',{g:4.6}).linea('M12 -31L-8 9M16 -29L-4 11').linea('M-20 8L8 20M-20 8L-23 18M-13 11L-16 21M-6 14L-9 24M1 17L-2 27M8 20L5 30',{g:2.6,c:'#3f8a52'})),
+ polo:suelto(d=>d.forma('M-13 10L-13 -16Q-12 -30 0 -30Q12 -30 13 -16L13 10Z','#ff7a9a').raya('M-6 -20L-6 0','#ffd0dc',{g:4}).forma('M-4 10L4 10L4 28Q0 31 -4 28Z','#eec68a')),
+ bocata:suelto(d=>d.forma('M-30 4Q-30 -14 0 -15Q30 -14 30 4Z','#e2a65c').forma('M-31 4L-22 9L-12 4L-2 9L9 4L19 9L31 4L30 11L-30 11Z','#8cc25a',{ang:.05}).forma('M-30 11L30 11Q28 21 0 21Q-28 21 -30 11Z','#d99a50').raya('M-12 -9L-9 -6M2 -10L5 -7M14 -8L17 -5','#fff0d0',{g:2.4})),
+ prismaticos:suelto(d=>{for(const s of [-1,1])d.forma(`M${s*3} -14L${s*13} -14L${s*20} 14Q${s*12} 20 ${s*4} 14Z`,'#4a4f66').ovalo(s*12,15,8,4.4,'#9ad4f2');d.forma('M-4 -8L4 -8L4 4L-4 4Z','#33323f')}),
+ microfono:suelto(d=>d.ovalo(-6,-14,12,13,'#aeb9c6').linea('M-16 -18Q-6 -12 4 -20M-17 -10Q-6 -4 5 -12',{g:1.2}).forma('M-11 -2L1 -4L6 26L-4 28Z','#3a3f56')),
+ guirnalda:suelto(d=>{d.linea('M-31 -16Q0 10 31 -16',{g:2.2});for(const [x,y,c] of [[-19,-4,'#ef5a48'],[0,3,'#ffcf3a'],[19,-4,'#4aa0d8']])d.ovalo(x,y+8,8.4,9.4,c).linea(`M${x-3} ${y+1}L${x+3} ${y+1}`,{g:2.6})}),
+ pino:suelto(d=>d.forma('M-4 26Q-2 6 -5 -4L5 -4Q3 8 6 26Z','#b0714a',{ang:1.4}).forma('M-28 -4Q-32 -22 -13 -24Q0 -34 14 -24Q32 -22 28 -5Q14 3 0 -2Q-14 4 -28 -4Z','#4f9a4c')),
+ ojos:suelto(d=>d.ovalo(0,-2,25,24,'#f6c9a0').forma('M-28 -6Q-22 -22 -8 -8L-2 10Q-14 16 -22 8Z','#ffd8b4').forma('M28 -6Q22 -22 8 -8L2 10Q14 16 22 8Z','#ffd8b4').linea('M-17 -11L-12 3M-11 -11L-7 2M17 -11L12 3M11 -11L7 2',{g:1.3}).linea('M-6 15Q0 20 6 15')),
+ pala:suelto((d,c='#ef5a48')=>d.forma('M-5 12L5 12L4 30L-4 30Z','#c98a4e').ovalo(0,-6,21,20,c).ovalo(24,-20,5.4,5.4,'#fff6e0',{base:1})),
+ trofeo:suelto(d=>d.linea('M-15 -20Q-30 -20 -25 -6Q-20 2 -11 1M15 -20Q30 -20 25 -6Q20 2 11 1',{g:2.6}).forma('M-16 -25L16 -25Q17 4 0 7Q-17 4 -16 -25Z','#ffcb3a').raya('M-8 -18Q-9 -8 -4 -1','#fff3c0',{g:4}).forma('M-3 7L3 7L4 16L-4 16Z','#e8a92c').forma('M-13 16L13 16L15 25L-15 25Z','#a86a42')),
+ corazon:suelto(d=>d.forma('M0 22Q-34 0 -22 -18Q-8 -28 0 -10Q8 -28 22 -18Q34 0 0 22Z','#ef5a6a')),
+ piedra:suelto(d=>d.forma('M-22 12Q-26 -4 -10 -12Q8 -18 20 -4Q26 10 14 16Q-10 20 -22 12Z','#a9a49c')),
+ huevo:suelto(d=>d.ovalo(0,0,16,21,'#fff2dc'))
+}
+export const SITIOS={
+ torre:suelto(d=>d.forma('M-8 30L-5 -14L5 -14L8 30Z','#e9e2d4').forma('M-22 -14Q-24 -34 0 -37Q24 -34 22 -14Q0 -6 -22 -14Z','#4aa0d8').raya('M-15 -20Q0 -14 15 -20','#fff',{g:5}).linea('M-6 4L6 4M-7 16L7 16')),
+ tobogan:suelto(d=>d.linea('M-20 28L-20 -24M-11 28L-11 -24M-20 -14L-11 -14M-20 -4L-11 -4M-20 6L-11 6M-20 16L-11 16',{g:2}).raya('M-14 -22Q6 -22 8 0Q10 20 30 20','#ffcf3a',{g:10}).linea('M-14 -27Q11 -27 13 0Q15 15 30 15M-14 -17Q2 -17 4 0Q6 26 30 25').raya('M12 30Q22 26 34 30','#4aa9d8',{g:5})),
+ escenario:suelto(d=>{d.forma('M-32 26L-32 -20Q0 -34 32 -20L32 26Z','#5a4a86').forma('M-32 14L32 14L32 27L-32 27Z','#c98a4e').raya('M-26 -18L-18 12M26 -18L18 12','#ffe08a',{g:6});for(const [x,c] of [[-20,'#ef5a48'],[-7,'#ffcf3a'],[7,'#5ab060'],[20,'#4aa0d8']])d.ovalo(x,-18,4.4,4.8,c);d.ovalo(0,2,4,4.4,'#33323f').linea('M0 6L0 14')}),
+ disco:suelto(d=>d.forma('M-32 24L-32 2L-17 -18L0 2L17 -18L32 2L32 24Z','#d9d2c4').forma('M-34 4L-17 -20L0 4Z','#c86a4a').forma('M0 4L17 -20L34 4Z','#c86a4a').forma('M-7 24L-7 8L7 8L7 24Z','#3f8a52').linea('M0 -34L0 -28').ovalo(0,-22,7,7,'#cfd8e4').linea('M-6 -24L6 -24M-6 -20L6 -20M-2 -28L-2 -16M3 -28L3 -16',{g:1})),
+ super:suelto(d=>d.forma('M-32 26L-32 -8L32 -8L32 26Z','#c9764a').forma('M-34 -8L-34 -20L34 -20L34 -8Z','#1f55a8',{ang:.05}).raya('M-24 -14L24 -14','#ffd84a',{g:5}).forma('M-26 26L-26 2L-6 2L-6 26Z','#bfe6f2').forma('M4 14L4 2L26 2L26 14Z','#bfe6f2').ovalo(12,20,4,4,'#ef5a48').ovalo(20,20,4,4,'#ffcf3a')),
+ playa:suelto(d=>d.forma('M-34 26Q0 14 34 24L34 30L-34 30Z','#f0cf8e').raya('M-34 8Q0 14 34 6','#4aa9d8',{g:9}).linea('M4 24L-6 -22').forma('M-32 -10Q-22 -34 -6 -26Q14 -34 24 -16Q12 -18 6 -13Q-2 -18 -10 -11Q-20 -15 -32 -10Z','#ef5a48').raya('M-8 -25L-10 -12','#fff',{g:6})),
+ pizzeria:suelto(d=>d.forma('M0 28L-26 -16Q0 -30 26 -16Z','#ffd36a').forma('M-28 -14Q0 -32 28 -14L25 -22Q0 -38 -25 -22Z','#d98a48').ovalo(-7,-10,5,5,'#e2553c').ovalo(8,-8,5,5,'#e2553c').ovalo(0,7,4.4,4.4,'#e2553c').punto(2,-16,1.8,'#33323f').raya('M-12 -2L-8 0M9 2L6 5','#5ab060',{g:3})),
+ ballena:suelto(d=>d.forma('M-30 4Q-30 -18 -2 -18Q18 -16 22 0Q28 -2 26 -14Q34 -12 33 -4Q40 -8 42 -2Q38 8 27 9Q16 22 -8 21Q-28 20 -30 4Z','#3f86d0').forma('M-29 8Q-10 14 10 14Q4 21 -8 21Q-26 20 -29 8Z','#e9f3fa').punto(-17,-3,2.4).linea('M-26 6Q-18 11 -10 8').linea('M-8 -19Q-10 -28 -16 -30M-6 -19Q-5 -29 2 -31',{c:'#4aa9d8',g:3}))
+}
+export const dibujosSueltos={...BICHOS,...CONCHAS,...TRASTOS,...SITIOS}
