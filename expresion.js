@@ -172,6 +172,8 @@ export function crearExpresion(cabeza,rostro=null){
   const respuesta=voz?.acento||0
   const entreCierra=.75*(voz?.pausa||0)+.17*nostalgia
   const rie=estado.rie||0,tararea=estado.tararea||0
+  // Correr le da alegría, no esfuerzo; el aire entra y sale con cada zancada y al parar sigue un rato.
+  const goza=estado.propia?correr*(1-conversacion):0,jadea=(estado.jadea||0)*(1-conversacion),bocanada=.5+.5*sin(goza>.05?(estado.compas||0)*1:t*7.6),bizca=estado.bizca||0
   const {trago,sed}=estado,lav=estado.lavado,k=lav?estado.lava:0
   const sopla=lav?k*max(lav.sopla,.55*lav.toma):0,guinando=lav?k*lav.guino:0
   // En la ducha: el respingo, el gusto, los ojos cerrados bajo el agua y la canción.
@@ -183,14 +185,14 @@ export function crearExpresion(cabeza,rostro=null){
   // la cara de circunstancias del saludo antes de que se le escape la risa.
   const {barco:n}=estado,z=n?estado.bota:0
   const pasmo=n?z*n.susto:0,solemne=n?z*n.saluda*(1-n.rie):0
-  const gozo=limitar((n?z*(1-solemne)*max(.90*n.ta,.62*n.asoma,.70*n.cuelga,.30*n.dobla,.98*n.rie):0)+.78*(trago?max(trago.alivio,.62*trago.oye)*sed:0)+(lav?k*(1-lav.sopla)*max(.62*lav.ojeada,.92*lav.sigue,.98*lav.mira,.16*lav.frota):0)+aGusto+.45*baile+.24*bote+.93*saluda+.88*muelle+.91*tobogan+.51*vuelo+.54*tiro+.39*ducha+
+  const gozo=limitar((n?z*(1-solemne)*max(.90*n.ta,.62*n.asoma,.70*n.cuelga,.30*n.dobla,.98*n.rie):0)+.78*(trago?max(trago.alivio,.62*trago.oye)*sed:0)+(lav?k*(1-lav.sopla)*max(.62*lav.ojeada,.92*lav.sigue,.98*lav.mira,.16*lav.frota):0)+aGusto+.45*baile+.24*bote+.93*saluda+.62*goza+.22*jadea+.88*muelle+.91*tobogan+.51*vuelo+.54*tiro+.39*ducha+
       .49*(estado.comparte||0)+(rostro?(.24*quieta+.30*(estado.contenta||0))*(1-conversacion):0)+.326*amistad+.163*curiosidad+.5*orgullo+.096*nostalgia+.261*(voz?.final||0)+
       .95*rie+(risita?1:guino?.81:pose==='sonrisa'?(rostro?.87:.56):0))
   const beber=trago?trago.boca*sed:accion==='drink'?pulso(reloj,.56,.783,1.44,1.714)*bebe:0
   const helado=accion==='ice'?(pulso(reloj,.47,.692,.851,1.005)+pulso(reloj,1.246,1.44,1.61,1.81))*bebe:0
   const bocado=pulso(reloj,.84,1.099,1.272,1.412)*come
   const masticar=come*pulso(reloj,1.37,1.49,2.01,2.24)
-  const esfuerzo=limitar(.8*trepa+.58*equilibrio+.5*paso+.55*correr+.4*foto+.36*nado)
+  const esfuerzo=limitar(.8*trepa+.58*equilibrio+.5*paso+.55*correr*(estado.propia?.35:1)+.4*foto+.36*nado)
   const frio=estado.frio||0,aire=estado.respirar||0
   const sorpresa=limitar(.92*pasmo+.95*respingo+.90*apuro+.88*frio+.806*aire+.85*subida+.64*bajada+.34*vuelo)
   const bosteza=estado.bosteza||0
@@ -198,7 +200,7 @@ export function crearExpresion(cabeza,rostro=null){
     limitar(.62*tararea+beber+.46*bosteza+.20*canta-.55*respingo*(b?b.tirita:0)+1.05*sopla+.61*helado+.7*bocado+.72*sorpresa+.32*esfuerzo+.51*asombro)
   const abrir=voz?max(voz.abrir,.165*asombro*+!habla):pose==='calma'?0:
     limitar(.20*tararea+rie*(.74+.18*sin(t*11.5))+.86*bosteza+(n?z*(.42*n.ta+.34*n.asoma+.46*n.cuelga+.82*n.rie)+.40*pasmo:0)+.92*canta+.42*respingo+.52*apuro+.16*(b?m*b.posa:0)+.57*saluda+.24*saluda*sin(reloj*9.15)+.43*salto+.36*ducha+.6*tiro+.47*baile+.22*bote+
-     .78*muelle+.75*tobogan+.25*vuelo+.15*paso+.18*correr+.14*nado+.476*frio+.377*aire+.28*beber+.15*sopla+.58*helado+.85*bocado+
+     .78*muelle+.75*tobogan+.25*vuelo+.15*paso+.18*correr+goza*(.10+.16*bocanada)+jadea*(.20+.34*bocanada)+.14*nado+.476*frio+.377*aire+.28*beber+.15*sopla+.58*helado+.85*bocado+
      .29*asombro+(risita?.925+.065*sin(t*9.4):guino?.22:0))
   // La partitura ya está interpolada. No arrastrar la última vocal al
   // silencio o a una consonante que requiere juntar ambos labios.
@@ -235,7 +237,7 @@ export function crearExpresion(cabeza,rostro=null){
    const abre=max(0,min(1.228,1-foco+(.043*sorpresa+.204*asombro+.084*curiosidad)*(1-foco)))
    const eleva=.014*(estado.ceja||0)+.011*curiosidad-.008*atencion+.016*asombro+.003*nostalgia+.010*sorpresa+.004*gozo-.005*esfuerzo+.004*respuesta+.0044*conversacion+.0025*sin(t*2.08)*quieta-.0042*gui
    const pintarOjos=rostro?rostro.ojo:ojos
-   pintarOjos(l,abre,rapidoX,rapidoY,gozo,eleva,-.0024+.005*esfuerzo-.004*sorpresa+.0024*gozo+.006*atencion-.008*nostalgia-.002*asombro,
+   pintarOjos(l,abre,rapidoX-l.s*.0125*bizca,rapidoY-.0065*bizca,gozo,eleva+.006*jadea*(1-bocanada),-.0024+.005*esfuerzo-.004*sorpresa+.0024*gozo+.006*atencion-.008*nostalgia-.002*asombro,
        .0055*(estado.ceja||0)+.005*orienta+.009*curiosidad-.005*orgullo-.005*gui)
   }
   if(rostro)rostro.fin();else for(const a of Object.values(geo.attributes))a.needsUpdate=true

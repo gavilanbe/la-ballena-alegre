@@ -119,19 +119,23 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
  function abre(tipo){return AGARRES[tipo]||AGARRES.libre}
  function mueveMano(m,dt,state,andar,correr){
   const {l,s}=m,tipo=l.palma.geometry,g=abre(tipo),quieto=tipo==='libre',f=primera?1:1-exp(-dt*(quieto?9:17)),abierta=l.abierta||0,cierra=quieto?.72*correr+.10*andar:0
-  const A=AGARRES.abierta,Z=AGARRES.puño
+  const A=AGARRES.abierta,Z=AGARRES.puño,L=AGARRES.libre,j=l.mando,w0=quieto&&j?j.w:0
   for(let i=0;i<13;i++){
    const toma=q=>i<8?q.d[i]:i<12?q.p[i-8]:q.a
    let v=toma(g)
    if(quieto){v+=(toma(Z)-v)*cierra;v+=.045*sin(reloj*.9+i*1.7+s)*(1-correr);if(abierta)v+=(toma(A)-v)*abierta}
-   m.val[i]+=(v-m.val[i])*f
+   if(w0>.001){
+    // Un gesto de la biblioteca: cuánto cierra la mano, cuánto la abre, y si estira el índice o el pulgar.
+    let u=toma(L)+(toma(Z)-toma(L))*j.agarre;u+=(toma(A)-u)*max(j.abre,.6*lim(1-j.agarre*7));if(i<2)u+=(.03-u)*j.indice;if(i>7&&i<12)u+=(toma(A)-u)*j.pulgar;v+=(u-v)*w0
+   }
+   m.val[i]+=(v-m.val[i])*(w0>.05?1-exp(-dt*19):f)
   }
   // El giro del gesto entra con el mismo peso con que el brazo llega a él.
   const meta=quieto?0:1,w=primera?1:1-exp(-dt*16);m.peso+=(meta-m.peso)*w
   if(!quieto)m.giro.slerp(GIROS[s][g.giro],m.peso<.35?1:w)
   q1.copy(nada).slerp(m.giro,m.peso)
   // Colgando, la palma mira un poco hacia atrás y la muñeca cede.
-  const suelta=1-m.peso;q1.multiply(q2.setFromAxisAngle(v1.set(0,1,0),-s*.42*suelta)).multiply(q2.setFromAxisAngle(v1.set(0,0,1),s*(.10+.05*andar)*suelta))
+  const suelta=(1-m.peso)*(1-w0);q1.multiply(q2.setFromAxisAngle(v1.set(0,1,0),-s*.42*suelta)).multiply(q2.setFromAxisAngle(v1.set(0,0,1),s*(.10+.05*andar)*suelta))
   H['mano'+m.k].quaternion.copy(q1)
   q2.copy(l.wrist.quaternion).multiply(q1);m.tuerce=lim(cerca(vuelta(q2),primera?0:m.tuerce),-3.6,3.6)
   H['giroA'+m.k].quaternion.setFromAxisAngle(v1.set(0,1,0),m.tuerce*.45);H['giroB'+m.k].quaternion.setFromAxisAngle(v1.set(0,1,0),m.tuerce*.88)
@@ -151,7 +155,8 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
   // El tronco se comprime al caer y se estira al despegar.
   const e=state.estira||0;H.pecho.scale.set(1-.42*e,1+e,1-.42*e);H.cintura.scale.set(1-.55*e,1+e*.9,1-.55*e);H.arnes.scale.copy(H.pecho.scale)
   for(const m of manos){
-   const {l,s,k}=m,q=l.arm.quaternion
+   const {l,s,k}=m,q=l.arm.quaternion,cede=l.cede||1
+   H['codo'+k].position.y=-.192*cede;H['giroA'+k].position.y=H['giroB'+k].position.y=-.145*cede
    // El hombro acompaña la dirección del brazo, no su vuelta.
    const tw=vuelta(q);q1.setFromAxisAngle(v1.set(0,1,0),-tw*.72);q2.copy(q).multiply(q1)
    v2.set(0,-1,0).applyQuaternion(q);const alza=lim((v2.y+.72)*.62)+.18*lim(v2.x*s),frente=lim(v2.z,-1,1)
@@ -183,5 +188,5 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
   if(z>.072)return v.set(x,-.0245,z-.072).applyMatrix4(H[(agua?'dedosPie':'punta')+k].matrixWorld)
   return v.set(x,agua?-.082:-.1225,z).applyMatrix4(l.ankle.matrixWorld)
  }
- return {mallas,telas,datos,H,manos,peinado,vestir,persona,update,suela,reset(){peinado.reset();primera=true}}
+ return {get tronco(){return propia?.malla.visible?[propia.malla]:[mallas.ropa,mallas.piel]},mallas,telas,datos,H,manos,peinado,vestir,persona,update,suela,reset(){peinado.reset();primera=true}}
 }

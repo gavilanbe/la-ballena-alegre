@@ -31,7 +31,7 @@ export function crearZancada(){
   estado.entrada=apoyo*(.441+.013*baja-.009*sube-.01*run)
   estado.talon=talon
   estado.punta=punta
-  estado.altura=(.056+.029*paso+.072*run+.013*arena+.02*sube)*(descalza?.92:1)
+  estado.altura=(.056+.029*paso+.128*run+.013*arena+.02*sube)*(descalza?.92:1)
   estado.paso=paso
   estado.sube=sube
   estado.baja=baja
@@ -57,14 +57,16 @@ export function trayectoria(p,u,run,pie){
   // El talón recoge primero. La rodilla adelanta al pie antes de extenderse.
   const arco=sin(PI*v),recoge=arco*(1+.296*cos(PI*v))
   const antepie=rampa((v-.1)/.75)
-  giro=p.punta*(1-antepie)-p.talon*antepie+(.169+.106*run)*arco*(1-v)
-  z+=p.apoyo*rampa(v)-(.026+.004*run)*sin(2*PI*v)
+  // Corriendo, el talón sube hacia el culo, la pierna se queda atrás y luego lanza la rodilla.
+  const lanza=.026+.052*run
+  giro=p.punta*(1-antepie)-p.talon*antepie+(.169+.86*run)*arco*(1-v)
+  z+=p.apoyo*rampa(v)-lanza*sin(2*PI*v)
   // Igualar la velocidad horizontal con la de la huella al rozar el suelo.
   // Al principio del recobro se conserva un instante el impulso de la punta.
-  const borde=p.largo-p.apoyo-2*PI*(.026+.004*run)
+  const borde=p.largo-p.apoyo-2*PI*lanza
   const inicio=max(0,1-v/.115),fin=max(0,1-(1-v)/.091)
   z+=borde*((1-v)*fin**3-v*inicio**3)
-  h=p.altura*recoge*(1-.23*run*arco**4)
+  h=p.altura*recoge*(1-.12*run*arco**4)
  }
  pie.giro=giro;pie.z=z;pie.h=h
 }

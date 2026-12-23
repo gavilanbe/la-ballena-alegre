@@ -12,17 +12,17 @@ export function crearAndares(){
  function reset(){peso=pesoV=espera=0;cambio=4}
  // fase: 0 al posar el talón derecho y PI al posar el izquierdo.
  function cuerpo(dt,o){
-  const {fase,run,paso,activo:w,vuelo,plan,vy,brinca,choque,rebote,libre,quieta,apoyo}=o,f2=2*fase,k=paso.paso,q=w*libre
+  const {fase,run,paso,activo:w,vuelo,plan,vy,brinca,choque,rebote,libre,quieta,apoyo,alivio=1}=o,f2=2*fase,k=paso.paso,q=w*libre
   // ── El ciclo ──────────────────────────────────────────────────────────────
   const hondo=cos(f2-.49-.62*run)
   c.hondo=hondo
-  c.baja=mez(.491-.030*k-.006*paso.blando-.009*paso.baja-.005*paso.sube-(.012+.014*k)*hondo,.476-.031*hondo-.005*paso.blando-.008*paso.baja,run)
+  c.baja=mez(.491-.030*k-.006*paso.blando-.009*paso.baja-.005*paso.sube-(.012+.014*k)*hondo,.485-.046*hondo-.005*paso.blando-.008*paso.baja,run)
   c.lado=-(.019+.007*k-.010*run)*w*sin(fase+.4*run+.025)
   c.pz=-(.034+.052*k-.008*run)*q*sin(fase+.20+.30*run)
   c.py=(.080+.068*k+.040*run)*w*cos(fase+.526*run-.091)
-  c.px=q*(.072*run+(.012+.010*k+.014*run)*cos(f2-1.05-.5*run))
-  c.tx=w*(.030+.150*run+.018*paso.blando+.049*paso.sube-.016*paso.baja+(.016+.012*k+.020*run)*cos(f2-.95-.62*run))
-  c.ty=-(.150+.132*k+.070*run)*w*cos(fase+.526*run-.30)
+  c.px=q*(.088*run+(.012+.010*k+.014*run)*cos(f2-1.05-.5*run))
+  c.tx=w*(.030+.215*run+.018*paso.blando+.049*paso.sube-.016*paso.baja+(.016+.012*k+.020*run)*cos(f2-.95-.62*run))
+  c.ty=-(.150+.132*k+.120*run)*w*cos(fase+.526*run-.30)
   c.tz=-1.42*c.pz
   c.sube=-w*(.003+.003*k+.006*run)*cos(f2-1.20-.62*run)
   c.hx=w*(.012+.010*k+.020*run)*cos(f2-2.0-.62*run)
@@ -41,8 +41,8 @@ export function crearAndares(){
   if(!quieta){cambio=1.1;lado=apoyo||lado}
   else if((cambio-=dt)<0){cuenta++;lado=-lado;cambio=4.6+2.3*sin(cuenta*2.4)+1.4*cos(cuenta*5.1)}
   const meta=lado*(1-.10*sin(cuenta*3.3));pesoV+=((meta-peso)*17-pesoV*7.6)*dt;peso=lim(peso+pesoV*dt,-1.15,1.15)
-  const e=espera*libre
-  c.espera=e;c.peso=peso
+  // Con un gesto de por medio, el peso se queda donde lo pida el gesto.
+  c.espera=espera*libre;c.peso=peso;const e=c.espera*alivio
   c.lado+=.044*peso*e;c.pz+=.120*peso*e;c.tz-=.186*peso*e;c.py-=.075*peso*e;c.ty+=.110*peso*e;c.hz+=.088*peso*e;c.px+=.024*e;c.tx-=.034*e
   return c
  }
@@ -60,10 +60,10 @@ export function crearAndares(){
  // Los brazos van con la pierna contraria. El codo se cierra delante y la muñeca llega al final.
  function brazoPaso(s,u,run,paso,amplitud){
   const g=2*PI*u+.62*run,ida=cos(g-.235),k=paso.paso,w=c.w
-  const vaiven=mez(.30+.17*k,.74,run),flex=mez(.30+.05*k,1.40,run),juego=mez(.10+.09*k,.27,run)
-  brazo.x=amplitud*w*(ida*vaiven*(s<0?.96:1.04)+mez(.02,.24,run)+.046*paso.sube*ida)
+  const vaiven=mez(.32+.25*k,.98,run),flex=mez(.30+.05*k,1.46,run),juego=mez(.10+.13*k,.36,run)
+  brazo.x=amplitud*w*(ida*vaiven*(s<0?.96:1.04)+mez(.02,.20,run)+.046*paso.sube*ida)
   brazo.y=-s*w*(.10+.05*k+.16*run)
-  brazo.z=s*w*(-.020+.040*ida*(1+.7*run)+.060*run)
+  brazo.z=s*w*(-.020+.040*ida*(1+.7*run)+.095*run)
   brazo.codo=-w*(flex-.159-juego*cos(g-.72)+.034*s)
   brazo.dentro=-s*w*.10*run
   brazo.muneca=w*(.06+.12*k-.05*run)*cos(g-1.25)

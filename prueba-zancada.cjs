@@ -60,8 +60,9 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
  for(const f of filas){
   assert(f.alternan&&f.pasos>=6&&f.hunde<.015,JSON.stringify(f))
   assert(f.rodilla>.15&&f.muestras>0&&f.deriva<.008,JSON.stringify(f))
-  assert(f.rebote<(f.ritmo==='carrera'?.119:.085),JSON.stringify(f))
-  if(f.ritmo!=='carrera')assert(f.aire<.05,JSON.stringify(f))
+  assert(f.rebote<(f.ritmo==='carrera'?.165:.085),JSON.stringify(f))
+  // Andando siempre hay un pie en el suelo; corriendo, casi la mitad del tiempo ninguno.
+  assert(f.ritmo==='carrera'?f.aire>.35&&f.aire<.55&&f.flota>.075:f.aire<.05,JSON.stringify(f))
  }
  const [lento,normal,rapido,n5,asfalto,sube,baja]=[...filas.slice(3,6),...filas.slice(9)]
  assert(lento.cadencia<normal.cadencia&&normal.cadencia<3.6&&rapido.cadencia>normal.cadencia)

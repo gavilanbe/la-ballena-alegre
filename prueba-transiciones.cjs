@@ -143,7 +143,8 @@ require('./banco-prueba.cjs')(async({start,ev,p,assert})=>{
  assert(datos.bordes.some(d=>d>.066&&d<.2))
  for(const g of datos.giros){
   assert(g.inicio>0&&g.cuerpo>35&&g.cuerpo<90&&g.fin>178.9)
-  assert(g.apoyo<.015&&g.ancho>.07&&g.debajo<.015)
+  // Corriendo, la orden puede llegar con los dos pies en el aire: el apoyo tarda algo más en clavarse.
+  assert(g.apoyo<(g.carrera?.030:.015)&&g.ancho>.07&&g.debajo<.015,JSON.stringify(g))
  }
  for(const f of datos.frenos)assert(f.metros<.7&&f.reposo<.005)
  for(const s of datos.saltos){

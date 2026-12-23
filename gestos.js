@@ -10,9 +10,9 @@ const V=()=>new T.Vector3(),v1=V(),v2=V(),v3=V(),v4=V(),q1=new T.Quaternion()
 
 // ── La partitura: se borra en cada cuadro y la rellenan los gestos ──────────
 // `rig` da las medidas de quien actúa y dónde quedaron su cabeza y su cadera.
-const CERO=['tx','ty','tz','hx','hy','hz','baja','lado','fondo','cadera','sube','subeD','subeI','talones','salto','vuelta','trota','contenta','bosteza','ceja','cierra','saca','aprieta','hincha','risa','tararea','miraX','miraY','miraW','quietos']
+const CERO=['tx','ty','tz','hx','hy','hz','baja','lado','fondo','cadera','sube','subeD','subeI','talones','salto','vuelta','trota','contenta','bosteza','ceja','cierra','saca','aprieta','hincha','risa','tararea','jadea','bizca','bicho','flequillo','miraX','miraY','miraW','quietos']
 export function crearPartitura(rig){
- const {limbs,hip,body,neck,head,medidas:m,grueso,caraX,L,malla}=rig
+ const {limbs,hip,body,neck,head,medidas:m,grueso,caraX,L,goma=0,bulto=0}=rig,vestido=rig.mallas||(()=>[rig.malla])
  const mano=()=>({w:0,P:V(),F:V(),N:V(),polo:V(),agarre:0,abre:0,indice:0,pulgar:0,k:0,estira:0})
  const pie=()=>({w:0,x:0,y:0,z:0,gira:0,punta:0,dedos:0})
  const c={manos:[mano(),mano()],pies:[pie(),pie()],suceso:'',peso:1}
@@ -20,11 +20,14 @@ export function crearPartitura(rig){
  function limpia(){for(const k of CERO)c[k]=0;c.suceso='';for(const o of c.manos){o.w=0;o.k=0;o.estira=0;o.agarre=o.abre=o.indice=o.pulgar=0}for(const o of c.pies)o.w=0}
  limpia()
  // La superficie del cuerpo, con la ropa puesta, a una altura y en un rumbo: se mide una vez.
- const pieles=new Map(),TRONCO=new Set(['pelvis','tórax','H cintura','H caderaD','H caderaI','muslo'])
+ const pieles=new Map(),TRONCO=new Set(['pelvis','tórax','H cintura','H caderaD','H caderaI','muslo','H pelvis','H pecho','H musloD','H musloI'])
  function piel(y,ang){
   const clave=((y*200)|0)+':'+((ang*20)|0);let r=pieles.get(clave);if(r)return r
-  const g=malla.geometry.attributes,P=g.position.array,B=g.skinIndex.array,h=malla.skeleton.bones,Y=y+.528,sx=sin(ang),cz=cos(ang);let R=0
-  for(let i=0,n=P.length/3;i<n;i++){if(abs(P[i*3+1]-Y)>.024)continue;const x=P[i*3],z=P[i*3+2];if(abs(x*cz-z*sx)>.042)continue;const d=x*sx+z*cz;if(d>R&&d<.34&&TRONCO.has(h[B[i*4]].name))R=d}
+  const Y=y+.528,sx=sin(ang),cz=cos(ang);let R=0
+  for(const malla of vestido()){
+   const g=malla.geometry,P=g.attributes.position.array,B=g.attributes.skinIndex.array,h=malla.skeleton.bones,{start:de,count:cu}=g.drawRange,I=cu<1e9?g.index.array:null
+   for(let j=I?de:0,n=I?de+cu:P.length/3;j<n;j++){const i=I?I[j]:j;if(abs(P[i*3+1]-Y)>.024)continue;const x=P[i*3],z=P[i*3+2];if(abs(x*cz-z*sx)>.042)continue;const d=x*sx+z*cz;if(d>R&&d<.34&&TRONCO.has(h[B[i*4]].name))R=d}
+  }
   if(!R)R=.13;r={p:V().set(R*sx*m.ancho,y*m.tronco,R*cz*grueso),n:V().set(sx/m.ancho,.06,cz/grueso).normalize()};pieles.set(clave,r);return r
  }
  // Una mano ya colocada en el espacio del pecho. Si otra ficha escribió antes, se reparten el peso.
@@ -48,15 +51,15 @@ export function crearPartitura(rig){
  c.frente=(s,w,x,y,z,f,palma,polo=POLO,o)=>{const {p}=piel(y,z<0?PI:0);v1.set(s*x*m.ancho,y*m.tronco,p.z+z);pon(s,w,v1,arr(v2,s,f),arr(v3,s,palma),arr(v4,s,polo),o)}
  // En la cara o en el pelo, siguiendo a la cabeza.
  c.cabeza=(s,w,p,f,palma,polo=POLO,o={})=>{
-  v2.set(s*f[0],f[1],f[2]).normalize();v3.set(s*palma[0],palma[1],palma[2]);const k=m.cabeza;v1.set(s*p[0]*k*caraX,p[1]*k,p[2]*k).addScaledVector(v2,-.050)
+  v2.set(s*f[0],f[1],f[2]).normalize();v3.set(s*palma[0],palma[1],palma[2]);const k=m.cabeza,g=bulto?1+bulto*suave((p[1]+.10)/.12)/Math.hypot(p[0],p[1],p[2]):1;v1.set(s*p[0]*k*caraX,p[1]*k,p[2]*k).multiplyScalar(g).addScaledVector(v2,-.050)
   q1.copy(neck.quaternion).multiply(head.quaternion);v1.applyQuaternion(q1).add(v4.copy(head.position).applyQuaternion(neck.quaternion)).add(neck.position);v2.applyQuaternion(q1);v3.applyQuaternion(q1)
-  pon(s,w,v1,v2,v3,arr(v4,s,polo),o)
+  pon(s,w,v1,v2,v3,arr(v4,s,polo),goma&&!o.estira?{...o,estira:goma}:o)
  }
  // Respecto a la cadera: rodillas, pies.
  c.bajo=(s,w,p,f,palma,polo=POLO,o)=>{q1.copy(body.quaternion).invert();v1.set(s*p[0],p[1],p[2]).applyQuaternion(q1);v2.set(s*f[0],f[1],f[2]).applyQuaternion(q1);v3.set(s*palma[0],palma[1],palma[2]).applyQuaternion(q1);pon(s,w,v1,v2,v3,arr(v4,s,polo),o)}
  c.pie=(s,w,o)=>{const t=c.pies[lado(s)];if(w<=t.w)return;t.w=w;t.x=o.x||0;t.y=o.y||0;t.z=o.z||0;t.gira=o.gira||0;t.punta=o.punta||0;t.dedos=o.dedos||0}
  c.mira=(x,y,w=1)=>{if(w>c.miraW){c.miraX=x;c.miraY=y;c.miraW=w}}
- c.limpia=limpia;c.piel=piel
+ c.limpia=limpia;c.piel=piel;c.desviste=()=>pieles.clear()
  return c
 }
 
@@ -133,7 +136,7 @@ export const GESTOS={
  // ── Con todo el cuerpo ───────────────────────────────────────────────────
  estira:{dura:[3.6,4.3],manos:2,entra:.10,sale:.10,hace(c,t,D,q){
   const pre=tramo(t,0,.26,.30,.62),e=tramo(t,.36,1.05,D-1.25,D-.55),cae=tramo(t,D-.95,D-.62,D-.50,D-.05),g=sin(t*2.3)
-  for(const s of [-1,1]){c.libre(s,e,[.30-.10*s*g,.90,-.16],[-.45,.80,-.10],[-.2,-.2,.9],[1,.2,-.4],{agarre:.8,arco:.10});c.libre(s,.55*pre*(1-e),[.12,-.55,.62],[-.2,.1,.9],[-1,0,0],undefined,{agarre:.7})}
+  for(const s of [-1,1]){c.libre(s,e,[.52-.10*s*g,1.10,-.06],[-.30,.92,-.06],[-.2,-.1,.95],[1,.2,-.4],{agarre:.8,arco:.10,estira:.26});c.libre(s,.55*pre*(1-e),[.12,-.55,.62],[-.2,.1,.9],[-1,0,0],undefined,{agarre:.7})}
   c.baja+=.030*pre-.016*e+.022*cae;c.talones+=.75*e;c.tx+=.10*pre-.17*e+.08*cae;c.tz+=.07*e*g;c.sube+=.040*e-.008*cae;c.hx-=.16*e;c.bosteza+=.95*tramo(t,.55,1.1,1.9,2.5);c.contenta+=.5*cae}},
  puntillas:{dura:[2.4,3.4],manos:0,entra:.30,sale:.30,hace(c,t,D,q){
   const e=tramo(t,.30,.62,D-.75,D-.45),pre=tramo(t,.05,.26,.28,.46),x=sin(t*2.4)*e
@@ -203,10 +206,62 @@ export const GESTOS={
   const i=tramo(t,.15,1.05,1.25,1.75),o=tramo(t,1.3,1.8,2.2,2.9);c.sube+=.026*i-.010*o;c.tx-=.055*i;c.tx+=.04*o;c.hx-=.09*i;c.hincha+=.35*o;c.contenta+=.45*o;c.cierra+=.75*tramo(t,.4,.8,1.7,2.2);c.mira(.3*sin(q.k),-.18,.6*max(i,o))}},
  mochila:{dura:[2.4,3],manos:2,mochila:1,entra:.36,sale:.36,hace(c,t,D,q){
   GESTOS.tirantes.hace(c,t,D,q);const a=tramo(t,.62,.78,.80,.90),b=tramo(t,.80,.90,.94,1.06),d=tramo(t,1.0,1.10,1.14,1.42);c.baja+=.036*a-.010*b+.026*d;c.salto+=.030*b;c.talones+=.7*b;c.sube+=.018*b}},
+ // ── Juegos de quien se aburre un momento ─────────────────────────────────
+ // Los brazos de atrás adelante: palmada delante, palmada detrás.
+ palmas:{dura:[3.7,3.7],manos:2,mochila:0,entra:.22,sale:.30,hace(c,t,D,q){
+  const T0=.86,n=lim((t-.18)/T0,0,4),f=n%1,w=c.peso,a=-cos(2*PI*f),d=mez(-1.02,1.42,.5+.5*a),junta=abs(a)**5,ab=.30*(1-junta)+(a>0?.035:.075)
+  for(const s of [-1,1])c.libre(s,w,[-.50*junta+ab*1.4,-cos(d)*.96,sin(d)*.96],[a>0?-.20*junta:-.12*junta,-cos(d),sin(d)],[-1,0,0],[1,-.4,-.5],{agarre:.02,estira:.10})
+  c.tx+=w*(-.10*a+.03);c.baja+=.026*w*(1-abs(a));c.talones+=.45*w*max(0,a);c.fondo-=.014*w*a;c.hx+=.05*w*a;c.contenta+=.7*w;c.cadera+=.05*w*sin(PI*n);c.ceja+=.3*w*max(0,a)
+  if(n<4&&f>.46&&f<.54)c.suceso='palmada'}},
+ // A la pata coja, y al final se le va el equilibrio.
+ coja:{dura:[3.5,3.5],manos:0,entra:.2,sale:.25,hace(c,t,D,q){
+  const s=q.s,T0=.44,n=(t-.36)/T0,f=((n%1)+1)%1,dentro=n>0&&n<4?1:0,w=tramo(t,.06,.34,2.52,2.74),aire=dentro&&f>.26?sin(PI*(f-.26)/.74):0,ap=dentro&&f<.26?sin(PI*f/.26):0,pierde=tramo(t,2.06,2.2,2.46,2.72),m=sin(t*19)
+  c.pie(s,w,{x:-.006,z:-.150+.02*aire,y:.175+.02*aire,punta:1.25,gira:.06});c.salto+=.070*aire;c.baja+=.036*ap+.014*w+.030*tramo(t,2.70,2.80,2.86,3.1);c.lado-=s*.050*w;c.tz+=s*(.10+.05*m*pierde)*w-s*.12*pierde
+  c.tx+=.05*w+.05*ap;c.hz-=s*.06*w;c.contenta+=.8*c.peso;c.ceja+=.4*aire+.9*pierde;c.saca+=.8*w*(1-pierde)
+  for(const z of q.libres)c.libre(z,.92*c.peso*max(w,.3),[.80,-.22+.26*aire+.24*m*z*pierde,.10],[.90,.05+.35*aire,.05],[0,-1,0],[.2,-.3,-1],{agarre:.03,abre:.4})}},
+ // Toques con la puntera por detrás, mirando el pie.
+ puntera:{dura:[2.7,2.7],manos:0,entra:.2,sale:.25,hace(c,t,D,q){
+  const s=q.s,w=tramo(t,.10,.44,2.14,2.52);let g=0;for(const a of [.74,1.08,1.42])g=max(g,tramo(t,a-.16,a-.03,a,a+.06))
+  c.pie(s,w,{x:.012,z:-.150,y:.012+.046*g,punta:.80+.10*g,gira:.02});c.lado-=s*.040*w;c.tz+=s*.05*w;c.baja+=.008*w;c.mira(s*.42,.24,tramo(t,.30,.66,1.5,1.95));c.contenta+=.3*w}},
+ // El flequillo a su sitio, o el ala del sombrero: personaje.js sabe qué lleva puesto.
+ flequillo:{dura:[1.93,1.93],manos:1,entra:.2,sale:.2,hace(c,t){c.flequillo=tramo(t,0,.61,1.32,1.93)}},
+ // Le pica la pantorrilla: se rasca con el empeine del otro pie.
+ pica:{dura:[2.6,3.1],manos:0,entra:.2,sale:.25,hace(c,t,D,q){
+  const s=q.s,w=tramo(t,.10,.46,D-.56,D-.22),k=sin(t*15.5)*tramo(t,.5,.62,D-.86,D-.66);c.pie(s,w,{x:-.150,z:-.092,y:.150+.030*k,punta:.95,gira:-.55});c.lado-=s*.052*w;c.tz+=s*.09*w;c.tx+=.05*w;c.aprieta+=.7*w;c.cierra+=.35*w*tramo(t,.6,.9,D-1,D-.7);c.contenta+=.5*tramo(t,D-.8,D-.5,D-.1,D)
+  c.hz-=s*.08*w;c.mira(-s*.34,.46,tramo(t,.06,.3,.9,1.3));for(const z of q.libres)c.libre(z,.8*w,[.64+.03*sin(t*6+z),-.55+.03*k,.05],[.75,-.5,.05],[0,-1,0],[.2,-.2,-1],{agarre:.06})}},
+ // Una rodilla al suelo y la lazada: dos orejas, el cruce y el tirón.
+ cordon:{dura:[4.7,4.7],manos:2,cordones:1,entra:.05,sale:.05,hace(c,t,D,q){
+  const s=q.s,w=tramo(t,.10,.62,D-.72,D-.18),a=tramo(t,.62,.86,D-1.0,D-.62),g=(t-.9)*7.6,l=tramo(t,.9,1.1,2.55,2.7),tira=tramo(t,2.72,2.86,3.0,3.2),palmea=tramo(t,3.22,3.32,3.44,3.6)
+  c.baja+=.262*w;c.fondo-=.045*w;c.tx+=.62*w-.06*tira;c.ty+=s*.12*w;c.pie(s,w,{x:.030,z:.150,y:0,punta:0,gira:.16});c.pie(-s,w,{x:.012,z:-.150,y:.012,punta:1.02,gira:.05})
+  for(const z of [-1,1]){const m=z===s?1:-1,x=.098*s*z+z*0;c.bajo(z,max(a,.6*w),[s*z*.118+.026+.018*l*cos(g+m*1.6)+.075*tira,-.142+.026*l*sin(g+m*1.6)+.030*tira-.014*palmea,.205+.012*l*sin(g*.5)],[-.42,-.72,.42],[-.8,-.1,-.5],[1,.1,-.6],{agarre:.62,pulgar:.2,estira:.12})}
+  c.mira(s*.14,.34,w);c.saca+=.9*l;c.hx+=.10*tira+.05*w*sin(t*2.1);c.hz+=s*.07*w;c.contenta+=.7*tramo(t,3.0,3.3,D-.5,D);c.sube+=.012*w}},
+ // Sin aliento después de una carrera larga: manos en las rodillas, tres bocanadas y arriba.
+ resopla:{dura:[4.1,4.1],manos:2,entra:.05,sale:.05,hace(c,t,D,q){
+  const w=tramo(t,.04,.40,2.76,3.20),f=(t-.2)*2*PI/.84,b=.5-.5*cos(f),frente=tramo(t,2.90,3.18,3.62,3.95),s=q.s,x=sube(t,3.14,3.58)
+  for(const z of [-1,1])c.bajo(z,w*(z===s?1-frente:1),[.128,-.158,.128],[-.12,-.62,.72],[-.25,-.85,-.45],[1,-.1,-.6],{agarre:.18,abre:.3})
+  c.cabeza(s,frente,[mez(.215,.105,x),mez(.02,.055,x),mez(.180,.262,x)],[-.62,.72,.16],[.12,.25,1],[1,-.35,.35],{agarre:.45,estira:.2})
+  c.baja+=(.052+.010*b)*w;c.fondo-=.030*w;c.tx+=(.50-.07*b)*w-.05*frente;c.hx-=.06*w*b-.10*w;c.sube+=.020*w*b;c.jadea+=max(w,.35*tramo(t,2.7,2.9,3.2,3.6));c.cierra+=.55*w*tramo(t,.3,.7,1.5,2.0)+.6*tramo(t,3.1,3.25,3.5,3.7);c.contenta+=.8*tramo(t,3.3,3.6,D-.2,D);c.mira(0,.30,.7*w)}},
+ // Se sienta en el suelo abrazada a las rodillas y mira lo que haya.
+ sienta:{dura:[17,24],manos:2,mucho:1,entra:.10,sale:.10,hace(c,t,D,q){
+  const w=tramo(t,.06,.80,D-.90,D-.10),cae=sin(PI*lim((t-.10)/.72))*(t<.9?1:0),m=soplo(t*.7,q.k),k=sin(t*2*PI/1.12),tap=lim(sin(t*.52+q.k)*3-1.2)
+  c.baja+=.372*w;c.fondo-=.085*w;c.tx+=.16*w+.30*cae+.05*m*w;c.tz+=.030*w*soplo(t*.5,q.k+3);c.hz+=.05*w*soplo(t*.6,q.k)
+  for(const s of [-1,1]){c.pie(s,w,{x:-.030,z:.205,y:0,punta:-.06*tap*(s===q.s?max(0,k):0),gira:-.04,dedos:s===q.s?-.5*tap*max(0,k):0});c.bajo(s,w,[-.012+.03*(s===q.s?1:0),.052+.018*(s===q.s?1:0),.268],[-.92,-.05,.10],[-.1,.05,-1],[.8,-.6,.2],{agarre:.36,estira:.22})}
+  c.contenta+=.35*w;c.tararea+=.5*w*tap;c.mira(.62*sin(t*.42+q.k),-.10+.16*sin(t*.31),.75*w)}},
+ // Una mariposa: la sigue con la vista, se le posa en la nariz y no se atreve ni a respirar.
+ mariposa:{dura:[8.2,8.2],manos:0,bicho:1,entra:.1,sale:.3,hace(c,t,D,q){
+  const nariz=tramo(t,2.62,2.86,5.42,5.60),s=q.s,ira=sube(t,5.42,7.7);c.bicho=max(.0001,t/D)
+  c.sube+=.022*nariz;c.hincha+=.30*tramo(t,2.8,3.1,4.0,4.4);c.bizca+=tramo(t,2.74,2.96,5.36,5.50);c.ceja+=.7*tramo(t,.2,.5,2.4,2.7)+1.0*nariz;c.contenta+=.9*tramo(t,3.7,4.3,D-.5,D)+.3*tramo(t,.4,.8,2.4,2.8);c.tx+=.03*nariz-.05*tramo(t,5.6,6.1,7.2,7.8);c.talones+=.45*tramo(t,5.75,6.15,6.9,7.4)
+  for(const z of q.libres)c.libre(z,.85*nariz+.0,[.52,-.66+.02*sin(t*3+z),.22],[.80,-.30,.35],[-.1,-1,0],[.2,-.3,-1],{agarre:.02,abre:.5})
+  if(q.libres.includes(-s))c.libre(-s,tramo(t,6.05,6.40,7.1,7.6),[.40,.16,.50],[-.05+.25*sin(t*13),.98,.05],[0,.05,1],[.7,-1,0],{agarre:.10,abre:.2})}},
 }
 // ── Saludar ─────────────────────────────────────────────────────────────────
 // Todos levantan las cejas un instante al reconocer a alguien; lo demás es de cada cual.
 export const SALUDOS={
+ // El de Anahí: se encoge, sale disparada y saluda con el cuerpo entero.
+ hola(c,t,w,q){const s=q.s,pre=tramo(t,0,.075,.09,.21),b=1+.22*exp(-max(0,t-.36)*7)*sin(max(0,t-.36)*15),am=sube(t,.26,.40)*(1-.45*sube(t,.7,1.4)),o=(t-.30)*2*PI*2.25,r=sin(o)*am,l=sin(o-.85)*am,brinca=t>.13&&t<.42?sin(PI*(t-.13)/.29):0,k=sube(t,.10,.34)
+  c.libre(s,w*(1-.75*pre),[.68+.17*r,(.86-.45*pre)*b*min(1,.5+k),.22],[.10+.56*l,.96,-.02],[.04,.1,1],[1,-.25,-.30],{agarre:0,abre:.75,arco:.05,estira:.14})
+  if(q.libres.includes(-s))c.libre(-s,.80*w,[.46+.04*r,-.80+.10*brinca,.02-.10*pre],[.62,-.76,-.05],[-.2,-.9,0],[.3,-.2,-1],{agarre:.10,abre:.3})
+  c.baja+=.034*pre+.022*tramo(t,.40,.47,.50,.66);c.salto+=.052*brinca;c.talones+=.55*w*k*(1-.5*sube(t,.9,1.3));c[s<0?'subeD':'subeI']+=.034*w*k;c.tz+=s*(.135+.030*r)*w*k-s*.06*pre;c.ty-=s*.16*w*k;c.lado-=s*.026*w*k;c.hz-=s*(.10+.025*l)*w*k;c.hx+=.08*pre-.07*w*k},
  amplio(c,t,w,q){const s=q.s,o=t*10.2+.45*sin(t*4.7),k=sube(t,.22,.42),r=sin(o)*k,l=sin(o-.75)*k,pre=tramo(t,0,.09,.11,.24)
   c.libre(s,w*(1-.6*pre),[.62+.10*r,.70-.20*pre,.20],[.18+.52*l,.95,-.02],[.05,.1,1],[1,-.35,-.35],{agarre:.02,abre:.5,arco:.06});c[s<0?'subeD':'subeI']+=.030*w;c.tz+=s*(.085+.02*r)*w;c.ty-=s*.10*w;c.lado-=s*.016*w;c.hz-=s*.07*w;c.talones+=.20*w*k},
  corto(c,t,w,q){const s=q.s,k=tramo(t,.18,.34,1.25,1.6),r=sin(t*11.5)*k,l=sin(t*11.5-.8)*k
