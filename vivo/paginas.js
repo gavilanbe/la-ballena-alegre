@@ -15,6 +15,8 @@ export function crearPaginas(K,M,vivo){
  const quien=(r,E)=>estampa(dibujar(d=>{monigote(d,r.plan.de,{x:142,y:226,h:172,cara:'sonrisa',md:[34,-62]});d.linea('M196 78Q190 44 222 34Q262 26 276 52Q284 84 244 88L214 90Q206 100 194 104Q200 92 202 84Q198 82 196 78Z',{g:2.4});d.linea('M226 52Q228 42 238 43Q249 45 246 55Q243 61 238 65M238 74L238 76',{g:3.4})},{w:320,h:240,semilla:r.plan.de+4}),{escala:E,color:false,clave:'quien-'+r.plan.id})
  const arte=(r,E)=>r.e.estado===2?dibujo(r,E,true):r.e.estado===1||r.plan.de==null?dibujo(r,E,false):quien(r,E)
  const pinta=(c,f)=>{c.width=f.width;c.height=f.height;c.getContext('2d').drawImage(f,0,0)}
+ // Lo que solo pasa de día, o al caer la tarde: el botón espera a su hora.
+ const espera=h=>h==='tarde'&&K.dia<.5||h==='dia'&&K.dia>.5?h:'',ESPERA={tarde:['atardecer','Esperar a la tarde'],dia:['sol','Esperar a la mañana']}
  function pagina(n){
   if(n===5){
    const hechos=todas.filter(r=>r.e.estado===2).length,pes=(id,ico,t,cuenta)=>`<button data-ver="${id}" title="${t}" aria-label="${t}" aria-pressed="${ver===id}" style="--p:${(([a,b])=>a/b)(cuenta.split('/')).toFixed(2)}"><i>${picto(ico)}</i>${cuenta}</button>`,r=hallazgos.por[ver]
@@ -26,10 +28,10 @@ export function crearPaginas(K,M,vivo){
  // Una pieza de una colección: su foto o su dibujo, y una pista mientras no aparece.
  function abrirFamilia(r,{ficha,mando,pieza}){
   const {f}=r,dib=(k,E)=>estampa(dibujar(d=>f.icono(d,k),{w:64,h:64,semilla:7+k.length*5}),{escala:E,color:!!r.veces(k),fondo:false,clave:f.id+k})
-  const elige=k=>{pieza_=k;for(const b of document.querySelectorAll('[data-pieza]'))b.setAttribute('aria-pressed',String(b.dataset.pieza===k));const n=r.veces(k),foto=f.foto&&n&&fotoDe(k),noche=f.deNoche?.(k)&&K.dia<.5
-   ficha({arte:foto?`<img id="arteFicha" class="fotoFicha" alt="" src="${foto}">`:'<canvas id="arteFicha"></canvas>',nombre:n?f.nombre(k):'¿?',lugar:n?'':f.pista?.(k)||'',mas:n>1?`<p class="marcaPlan">×${n}</p>`:'',botones:f.busca&&(f.puede?.(M,k)??true)?mando('irPieza',noche?'atardecer':'buscar',noche?'Esperar a la tarde':'Buscar'):''})
+  const elige=k=>{pieza_=k;for(const b of document.querySelectorAll('[data-pieza]'))b.setAttribute('aria-pressed',String(b.dataset.pieza===k));const n=r.veces(k),foto=f.foto&&n&&fotoDe(k),h=espera(f.hora?.(k))
+   ficha({arte:foto?`<img id="arteFicha" class="fotoFicha" alt="" src="${foto}">`:'<canvas id="arteFicha"></canvas>',nombre:n?f.nombre(k):'¿?',lugar:n?'':f.pista?.(k)||'',mas:n>1?`<p class="marcaPlan">×${n}</p>`:'',botones:f.busca&&(f.puede?.(M,k)??true)?h?mando('irPieza',...ESPERA[h]):mando('irPieza','buscar','Buscar'):''})
    $('ficha').querySelector('.arte').classList.add('fichaHoja');if(!foto)pinta($('arteFicha'),dib(k,6))
-   if($('irPieza'))$('irPieza').onclick=()=>{if(noche)K.anochecer(true);const q=f.busca(M,k);K.cerrar();if(q)vivo.senala({x:q.x,z:q.z,b:q.b,rato:q.rato,nombre:n?f.nombre(k):f.pista?.(k)||f.titulo})}}
+   if($('irPieza'))$('irPieza').onclick=()=>{if(h)K.anochecer(h==='tarde');K.cerrar();vivo.buscar(f,k,n?f.nombre(k):f.pista?.(k)||f.titulo)}}
   for(const b of document.querySelectorAll('[data-pieza]')){const c=b.querySelector('canvas');if(c)pinta(c,dib(b.dataset.pieza,3));b.onclick=()=>{K.audio.fx('tap');elige(b.dataset.pieza)}}
   elige(f.piezas.includes(pieza)?pieza:f.piezas.includes(pieza_)?pieza_:f.piezas.find(k=>r.veces(k))||f.piezas[0])}
  function abrir(n,{ficha,mando,cual}){
@@ -44,10 +46,10 @@ export function crearPaginas(K,M,vivo){
     const conoce=e.estado||plan.de==null,puede=vivo.ofrece(r)||r.activa,marca=e.marca!=null&&plan.escribe?plan.escribe(e.marca):r.f?r.tengo()+' de '+r.f.piezas.length:''
     const retrato=e.estado===2&&plan.foto?.()
     ficha({arte:retrato?`<img id="arteFicha" class="fotoFicha apaisada" alt="" src="${retrato}">`:'<canvas id="arteFicha"></canvas>',nombre:conoce?plan.titulo:K.nombres[plan.de],lugar:plan.donde,mas:marca?`<p class="marcaPlan">${marca}</p>`:'',
-     botones:r.f?mando('verFamilia',r.f.picto,'Ver'):puede?mando('irPlan',r.activa?'caminar':'buscar',r.activa?'Seguir':e.estado===2?'Repetir':'Ir a ver'):plan.hora==='tarde'&&K.dia<.5&&(!plan.tras||[].concat(plan.tras).every(vivo.cumplido))?mando('esperaTarde','atardecer','Esperar a la tarde'):''})
+     botones:r.f?mando('verFamilia',r.f.picto,'Ver'):puede?mando('irPlan',r.activa?'caminar':'buscar',r.activa?'Seguir':e.estado===2?'Repetir':'Ir a ver'):espera(plan.hora)&&(!plan.tras||[].concat(plan.tras).every(vivo.cumplido))?mando('esperaHora',...ESPERA[espera(plan.hora)]):''})
     $('ficha').querySelector('.arte').classList.add('fichaHoja');if(!retrato)pinta($('arteFicha'),arte(r,2))
     if($('verFamilia'))$('verFamilia').onclick=()=>{ver=r.f.id;K.cargarPagina(5)}
-    if($('irPlan'))$('irPlan').onclick=()=>vivo.ir(r);if($('esperaTarde'))$('esperaTarde').onclick=()=>{K.anochecer(true);vivo.ir(r)}}
+    if($('irPlan'))$('irPlan').onclick=()=>vivo.ir(r);if($('esperaHora'))$('esperaHora').onclick=()=>{K.anochecer(plan.hora==='tarde');vivo.ir(r)}}
    elige(todo[cual]?cual:(todo[elegido]&&elegido)||(lista.find(r=>r.activa)||lista.find(r=>r.e.estado===0)||lista[0]).plan.id)
   }else{
    for(const b of document.querySelectorAll('[data-cromo]')){const k=+b.dataset.cromo;if(V.cromos[k]){const c=copia(cartaCromo(k,1.5));b.prepend(c)}b.onclick=()=>{K.audio.fx('cromo');elige(k)}}

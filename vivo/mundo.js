@@ -102,7 +102,10 @@ export function crearMundo(K){
    for(let i=-3;i<=3;i++)for(let l=-3;l<=3;l++)for(const c of copas.get(((x-ux*6>>3)+i)+','+((z-uz*6>>3)+l))||[]){const q=hypot(x-c.x-ux*c.h,z-c.z-uz*c.h);k=max(k,suave((c.r-q)/1.1+.3))}
    return k},
   // ¿Se ve desde los ojos de quien juega un punto que está a `alto` del suelo?
-  seVe(x,z,alto=.9,r=.05){const y0=K.p.y+1.12,d=hypot(x-K.p.x,z-K.p.z),y1=floorAt(x,z)+alto;for(let s=.3;s<d-.18;s+=.17){const u=s/d;punto.set(K.p.x+(x-K.p.x)*u,0,K.p.z+(z-K.p.z)*u);if(resolve(punto,y0+(y1-y0)*u,r))return false}return true},
+  // `o`: desde otro sitio, para mirar cómo se vería al llegar.
+  seVe(x,z,alto=.9,r=.05,o=K.p){const y0=o.y+1.12,d=hypot(x-o.x,z-o.z),y1=floorAt(x,z)+alto;for(let s=.3;s<d-.18;s+=.17){const u=s/d;punto.set(o.x+(x-o.x)*u,0,o.z+(z-o.z)*u);if(resolve(punto,y0+(y1-y0)*u,r))return false}return true},
+  // ¿Se llega andando de un sitio a otro en línea recta, por llano?
+  recto(x0,z0,x,z,r=.24){const y=floorAt(x0,z0),l=hypot(x-x0,z-z0);for(let q=.45;q<l;q+=.45){punto.set(x0+(x-x0)*q/l,0,z0+(z-z0)*q/l);if(resolve(punto,y+.2,r)||abs(floorAt(punto.x,punto.z)-y)>.25)return false}return true},
   // ¿Hay sitio llano y sin nada en un corro de radio r?
   claro(x,z,r=2,y=floorAt(x,z)){for(let q=0;q<=r+.01;q+=.55)for(let n=max(1,round(q*TAU_/.6)),i=0;i<n;i++){const a=i/n*TAU_;punto.set(x+sin(a)*q,0,z+cos(a)*q);if(abs(floorAt(punto.x,punto.z)-y)>.2||resolve(punto,y+.45,.24))return false}return true},
   // ── Tiempo ──

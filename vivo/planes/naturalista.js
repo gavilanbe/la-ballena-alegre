@@ -49,7 +49,7 @@ export default {
  id:'naturalista',titulo:'El cuaderno de Martí',de:MARTI,donde:'El cruce del pinar',picto:'prismaticos',semilla:41,meta:META,manual:true,espera:true,siempre:true,
  puesto:{x:X,z:Z,rumbo:-2.2},llama:'Chsss… ¡que se va!',
  pide:[{t:'¿La has visto? ¡Una ardilla!',g:'senala'},{t:'Yo los dibujo, pero se me mueven todos.',g:'rasca'},{t:'¿Me traes seis bichos en foto? Acércate despacito.',g:'chiton'}],
- recuerda(M,e,r){if(e.n>=META)return {t:'¿Los tienes? ¡A ver, a ver!',g:'botes',dur:1};const f=M.familia('bichos').f,faltan=f.piezas.filter(k=>!M.V.hallado.bichos?.[k]&&(!f.deNoche(k)||M.K.dia>.5)),k=M.elige(faltan);return {t:k?'Busca bien: '+f.pista(k).charAt(0).toLowerCase()+f.pista(k).slice(1)+'.':'Prueba de noche, que salen otros.',g:'piensa'}},
+ recuerda(M,e,r){if(e.n>=META)return {t:'¿Los tienes? ¡A ver, a ver!',g:'botes',dur:1};const f=M.familia('bichos').f,faltan=f.piezas.filter(k=>!M.V.hallado.bichos?.[k]&&(!f.hora(k)||f.hora(k)==='tarde'===M.K.dia>.5)),k=M.elige(faltan);return {t:k?'Busca bien: '+f.pista(k).charAt(0).toLowerCase()+f.pista(k).slice(1)+'.':M.K.dia>.5?'Prueba de día, que salen otros.':'Prueba de noche, que salen otros.',g:'piensa'}},
  alRecordar(M,e,r){if(e.n<META)return;r.ocupa=true;M.desdeAqui();M.K.motor(crearRepaso(M,r),'')},
  gesto:'viva',alegria:'viva',escribe:n=>n+' bichos',dato:e=>e.marca>META?e.marca+' bichos':'',
  icono:d=>d.en(32,33,1,d=>{for(const s of [-1,1])d.forma(`M${s*4} -14L${s*17} -14L${s*24} 14Q${s*24} 21 ${s*15} 21Q${s*5} 21 ${s*5} 14Z`,'#4a5a68').ovalo(s*14.5,14,7.5,6,'#9ad4e8').forma(`M${s*6} -23L${s*15} -23L${s*17} -14L${s*4} -14Z`,'#33414c');d.forma('M-6 -8L6 -8L6 4L-6 4Z','#e0b04a')}),

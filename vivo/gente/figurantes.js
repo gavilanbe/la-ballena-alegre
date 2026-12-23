@@ -1,7 +1,7 @@
 // La gente de aquel verano: veintisiete tipos con su cuerpo, su cara y su ropa de playa y de calle,
 // cada uno en cuatro colores. Añadir a alguien es otra línea; sale solo por el camping.
 import {PORTES} from '../../porte.js'
-const T={porcelana:0xffc8a4,clara:0xf6b288,rosada:0xf3a083,dorada:0xf0a06f,morena:0xcf8252,canela:0xa8653f,cafe:0x744632,ebano:0x583326}
+const T={porcelana:0xf8b796,clara:0xf3aa80,rosada:0xf0987c,dorada:0xf0a06f,morena:0xcf8252,canela:0xa8653f,cafe:0x744632,ebano:0x583326}
 const C={negro:0x211a20,castano:0x4a2d22,avellana:0x7c4a2a,cobre:0xb0512a,rubio:0xe2a94a,pajizo:0xf2ca78,lino:0xf6dca4,cano:0xd8d2c8,gris:0x99928c}
 const O={miel:0x7a4520,cafe:0x4a2716,verde:0x4f7d46,mar:0x2f7391,gris:0x5f7d88}
 const H=0xfff6e4

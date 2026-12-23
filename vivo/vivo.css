@@ -141,14 +141,15 @@
 
 /* Lo que se acaba de encontrar */
 #tarjeta{--a:min(24vw,196px);position:fixed;z-index:6;right:max(5vw,env(safe-area-inset-right));bottom:max(13vh,env(safe-area-inset-bottom));display:grid;justify-items:center;width:var(--a);padding:calc(var(--a)*.06) calc(var(--a)*.04) calc(var(--a)*.055);border-radius:2px;background:#fffaf0 repeating-linear-gradient(0deg,#9fc3de4d 0 1px,#0000 1px 13px);background-image:repeating-linear-gradient(0deg,#9fc3de4d 0 1px,#0000 1px 13px),repeating-linear-gradient(90deg,#9fc3de4d 0 1px,#0000 1px 13px);color:#34365a;box-shadow:0 9px 20px #0a1a2b52;rotate:-3deg;pointer-events:none}
-#tarjeta[hidden]{display:none}
+#tarjeta[hidden]{display:none}body[data-panel] #tarjeta{visibility:hidden}
+@media(max-width:1040px){body:not(.mobile) #tarjeta{bottom:calc(var(--bajo) + 148px)}}
 #tarjeta canvas{width:74%;aspect-ratio:1}
 #tarjeta b{font:400 calc(var(--a)*.155)/1 Mano,cursive;white-space:nowrap}
 #tarjeta em{position:absolute;right:-7%;top:-6%;padding:.16em .46em .20em;border-radius:.34em;background:#ffd84a;color:#22254a;font:900 calc(var(--a)*.105)/1 Rotulo,Arial,sans-serif;rotate:8deg;box-shadow:0 3px 7px #0a1a2b40}
 #tarjeta em.mas{background:#fffdf6}
 /* Con el dedo, a un lado: ni sobre los mandos ni sobre quien juega. */
-.mobile #tarjeta{--a:min(20vw,142px);right:var(--orilla);bottom:auto;top:calc(var(--safe) + 72px)}
-@media(orientation:portrait){.mobile #tarjeta{--a:min(36vw,150px);right:auto;left:var(--orilla);top:auto;bottom:calc(var(--suelo) + var(--mando) + 94px)}}
+.mobile #tarjeta{--a:clamp(108px,13vw,142px);right:auto;left:var(--orilla);bottom:calc(var(--suelo) + var(--mando) + 22px)}
+@media(orientation:portrait){.mobile #tarjeta{--a:min(36vw,150px);right:auto;left:var(--orilla);top:auto;bottom:calc(var(--suelo) + 258px)}}
 #enfoca{position:fixed;left:0;top:0;z-index:3;pointer-events:none;--c:#fff;--g:3px}
 #enfoca[hidden],body:not(.shooting) #enfoca{display:none}
 #enfoca i{position:absolute;width:24%;height:24%;max-width:30px;max-height:30px;border:solid var(--c);border-width:var(--g) 0 0 var(--g);border-top-left-radius:6px;filter:drop-shadow(0 1px 2px #000a)}

@@ -23,13 +23,14 @@ export default {
  id:'flotador',nombre:'El pato fugitivo',pista:'Cuando sopla el viento',peso:1.5,cada:190,lejos:60,hora:'dia',
  icono(d){d.ovalo(31,45,25,12,'#ffcf33').ovalo(31,42,13,5,'#fffaf0').ovalo(42,20,12,11.5,'#ffcf33');d.forma('M36 30Q40 27 49 29L49 38Q42 41 35 38Z','#ffcf33').forma('M52 18Q62 17 61 22Q58 26 51 24Z','#f2832c').punto(45,17,2.2);d.linea('M4 26L15 26M2 33L11 33',{g:2.4})},
  donde:M=>M.ratos.quien([0,4,7,9,13,22]),
- busca(M,{gente}){
+ busca(M,{gente,pedido}){
   const {K}=M;if(K.bajoTecho(K.p.x,K.p.z))return null
   for(const [b,d] of gente({de:6,a:17,vale:b=>[0,4,7,9,13,22].includes(b.i)})){
    if(K.bajoTecho(b.p.x,b.p.z)||!M.enPantalla(b.p.x,b.p.z,.4)||!M.seVe(b.p.x,b.p.z,.4,.34)||abs(b.p.y-K.p.y)>.4)continue
    // Tiene que poder pasar por aquí y seguir un buen trecho.
-   const g=atan2(K.p.x-b.p.x,K.p.z-b.p.z)+(random()<.5?.16:-.16);let n=0;for(let q=1;q<d+7;q+=.8){v1.set(b.p.x+sin(g)*q,0,b.p.z+cos(g)*q);if(M.choca(v1,M.suelo(v1.x,v1.z)+.2,.32)||K.bajoTecho(v1.x,v1.z))break;n=q}
-   if(n>d+3)return {gente:[b.i],g,donde:{x:b.p.x,z:b.p.z}}}
+   const l=random()<.5?1:-1;for(const o of pedido?[.16,-.16,.5,-.5,.9,-.9]:[.16]){
+    const g=atan2(K.p.x-b.p.x,K.p.z-b.p.z)+o*l;let n=0;for(let q=1;q<d+7;q+=.8){v1.set(b.p.x+sin(g)*q,0,b.p.z+cos(g)*q);if(M.choca(v1,M.suelo(v1.x,v1.z)+.2,.32)||K.bajoTecho(v1.x,v1.z))break;n=q}
+    if(n>d+3)return {gente:[b.i],g,donde:{x:b.p.x,z:b.p.z}}}}
   return null},
  empieza(M,s){
   const {K}=M,b=s.b=K.gente[s.gente[0]];s.e=b.eyes/1.105;s.H=crearManos(M);s.o=pato(M);K.scene.add(s.o);s.sm=sombraBlanda(.24);K.scene.add(s.sm)

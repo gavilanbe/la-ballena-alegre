@@ -4,8 +4,9 @@ const {hypot}=Math
 // Los sitios de un oficio, de cerca a lejos; y quién los ocupa ahora mismo y se ve.
 const plazas=(M,id)=>{const {K}=M;return M.gentio.plazas.filter(q=>q.oficio===id).map(q=>[q,hypot(q.x-K.p.x,q.z-K.p.z)]).sort((a,b)=>a[1]-b[1])}
 const cerca=(M,id,r)=>{const o=M.gentio.vivos.filter(o=>o.f===OFICIOS[id]&&o.d<r&&M.enPantalla(o.p.x,o.p.z,.4)).sort((a,b)=>a.d-b.d)[0];return o?{gente:[],donde:{x:o.p.x,z:o.p.z},o}:null}
-const ficha=(id,oficio,o)=>({id,oficio,peso:.9,cada:240,lejos:34,discreto:true,hora:'dia',...o,
- donde(M){const q=plazas(M,oficio)[0]?.[0];return q&&{x:q.x,z:q.z}},
+const ficha=(id,oficio,o)=>({id,oficio,peso:.9,cada:240,lejos:34,discreto:true,hora:'dia',agua:true,...o,
+ // Donde ya haya alguien; si no, donde pueda llegar mientras no se mira.
+ donde(M){const L=plazas(M,oficio),q=(L.find(([q])=>q.o)||L.find(([q,d])=>d>40||!M.enPantalla(q.x,q.z,.6))||L[0])?.[0];return q&&{x:q.x,z:q.z}},
  busca:M=>cerca(M,oficio,24),empieza(){},
  tick(dt,M,s){if(M.K.activo?.motor?.dos||s.o.s?.v>=0)return true;return !s.vivido&&!s.o.fuera&&s.t<60},acaba(){}})
 const gota=(d,x,y,k,c='#bfe9f8')=>d.forma(`M${x} ${y-9*k}Q${x+7*k} ${y} ${x+5.500*k} ${y+4*k}Q${x} ${y+9*k} ${x-5.500*k} ${y+4*k}Q${x-7*k} ${y} ${x} ${y-9*k}Z`,c)

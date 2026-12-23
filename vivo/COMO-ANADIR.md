@@ -70,7 +70,7 @@ export default {
  id:'chist', nombre:'Chist', pista:'A la hora de comer', peso:1.4, cada:200, lejos:36, hora:'dia',
  icono(d){…},                          // sale solo en «Los buenos ratos» del cuaderno
  donde:M=>M.ratos.quien([1,6,8]),      // a dónde lleva «Buscar»: el que esté más a mano de esa lista
- busca(M,{gente}){                     // ¿puede empezar aquí y ahora? Con quién y dónde, o null
+ busca(M,{gente,pedido}){              // ¿puede empezar aquí y ahora? Con quién y dónde, o null
   for(const [b] of gente({de:4,a:16,vale:b=>[1,6,8].includes(b.i)}))if(M.seVe(b.p.x,b.p.z))return {gente:[b.i],donde:{x:b.p.x,z:b.p.z}}
   return null},
  empieza(M,s){…},                      // s es suyo: guarda ahí lo que quieras
@@ -82,9 +82,16 @@ export default {
 
 Los ratos no se cruzan con nada importante, no se repiten seguidos y salen antes los que aún no se han vivido. Para probar uno: `test.vivo.ratos.pide('chist')`.
 
+**Que «Buscar» no falle.** Quien pulsa «Buscar» llega andando hasta el sitio, así que tiene que poder empezar también de cerca:
+
+- `pedido` avisa de que lo han pedido desde el cuaderno: ahí conviene ser menos exigente (`pelota.js`: si está demasiado cerca para chutar, se aparta con la pelota en los pies; si no hay nadie, llega corriendo).
+- `gente()` y `M.ratos.quien()` ya saltan a quien tiene un recado o un plan. Si se elige a mano, `M.ratos.suelto(i)`.
+- Si al llegar no arranca, la flecha se va a otro sitio: `donde` puede dar uno distinto cada vez.
+- `hora:'dia'` o `'tarde'` cambia el botón por «Esperar a la mañana» o «Esperar a la tarde». `agua:true` deja que empiece también nadando.
+
 ## Una colección
 
-La ficha dice qué piezas tiene, cómo se llaman, su pista y su dibujo (`familias/conchas.js` es la más completa). Hay tres maneras de encontrar una pieza:
+La ficha dice qué piezas tiene, cómo se llaman, su pista y su dibujo (`familias/conchas.js` es la más completa). Con `busca(M,k)`, el cuaderno pone el botón «Buscar» y la flecha; con `hora:k=>'dia'` o `'tarde'`, espera antes a su hora. Hay tres maneras de encontrar una pieza:
 
 - **Del suelo**: con `sueltas` (cuántas, dónde, cómo se crea y cómo se mira cada una) se reparten y se cogen solas.
 - **Con la cámara**: como los bichos.
@@ -123,6 +130,8 @@ Lo que hay que saber al escribir un oficio:
 - **La vista es obligatoria.** `prepara` deja puesto `o.vista=[giro,cabeceo]`: hacia dónde mira cuando no pasa nada.
 - **Manos ocupadas.** Si el oficio mueve las manos, `o.pose.ocupada=[1,1]` (derecha, izquierda). Si no, los gestos de estar quieto se mezclan con los suyos.
 - **Hay nombres que no se tocan**: `f p q n actor ficha cosas pose az boca`. En las pruebas, pisarlos da error.
+- **Fuera de cámara no se piensa.** Si tiene que enterarse de lo que haces aunque no se le vea, `siempre:true` (quien vigila la piscina).
+- **Lo que cuelga de la mano** se coloca en `tras(o,dt,G)`, que corre cuando el cuerpo ya se ha movido: en `tick` iría un fotograma por detrás (el silbato de `socorrista.js`).
 - **La sombra** va a los pies. Si el cuerpo está en alto, `o.manchaY` dice a qué altura cae y `o.tinta`, cuánto se nota.
 - **De compras o en bañador**: `lugar:'playa'` los viste de playa; `viste:'socorro'`, de uniforme.
 - **Cada cual en su idioma**: `HOLAS[idioma(o.ficha.id)]` trae cómo saluda de día y de tarde, de qué charla y cómo presenta a su perro.
@@ -243,7 +252,7 @@ Un dibujo es una función que recibe la mano: `d=>d.forma(trazo,color).linea(tra
 | **Gusto** | `M.sonar(id,{x,z,tono,fuerza})` · `M.motas(q,{n,color,vel…})` · `M.golpe(k)` · `M.camaraLenta(f,s)` · `new M.Bote()` (muelle) |
 | **Cielo** | `M.tiempo.pon({nublo,lluvia,arco},segundos)` · `K.anochecer(true)` · `M.cierraNoche({x,z})` · `M.alumbra(k,color)` |
 | **Amigos** | `M.perros.amigo(20)` da el perro conocido más cercano · `M.hamacas.libre(20)`, una hamaca vacía |
-| **Sitio** | `M.choca` · `M.suelo(x,z)` · `M.seVe(x,z,alto)` · `M.enPantalla(x,z)` · `M.dist(p)` |
+| **Sitio** | `M.choca` · `M.suelo(x,z)` · `M.seVe(x,z,alto)` · `M.enPantalla(x,z)` · `M.dist(p)` · `M.claro(x,z,r)`, un corro llano y sin nada · `M.recto(x0,z0,x,z)`, si se llega andando en línea recta |
 | **Premios** | `M.premio(n)` da sobres de cromos · `M.halla(coleccion,pieza)` |
 
 Si hace falta un juego con mandos propios (tirar, tocar palmas, jugar al ping-pong), se escribe un motor `{abrir,cerrar,encuadrar,tecla}`, se abre con `K.motor(motor)` y se acaba con `K.soltar()`. `crearEscena` (`escena.js`) ya trae ratón, dedo, teclas y botón de salir.

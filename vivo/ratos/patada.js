@@ -15,6 +15,12 @@ export function patada(t,e=1,brio=1){
 export function toque(u,p,e=1){
  const k=sin(PI*min(1,max(0,u))),g=p?-1:1,pie={z:.24*k*e,y:.26*k*e,x:-g*.02*k*e,punta:-.30*k},otro={punta:.10*k}
  return {agacha:.05+.05*(1-k),inclina:.10-.04*k,cadera:g*.18*k,giro:-g*.16*k,ladea:g*.06*k,lado:g*.018*k*e,nuca:.24,cara:{ceja:.4,aprieta:.3*k,contenta:.5},pies:p?[otro,pie]:[pie,otro],mano:brazos(e,[-.36,.80+.05*k,.06+.08*k*g],[.36,.80+.05*k,.06-.08*k*g],.95)}}
+// La pisa, se la trae con la suela, mete la punta por debajo y la levanta. Sale del suelo en ALZA y llega al pie en ALZADA.
+export const ALZA=.43,ALZADA=.86
+const claves=(t,K)=>{let i=1;while(i<K.length-1&&t>K[i][0])i++;const a=K[i-1],b=K[i],u=sv((t-a[0])/(b[0]-a[0]));return a.map((v,k)=>mez(v,b[k],u))}
+export function levanta(t,e=1){
+ const [,z,y,punta]=claves(t,[[0,0,0,0],[.12,.33,.23,-.30],[.27,.13,.22,-.12],[.35,.06,.02,.28],[.41,.17,0,.08],[.49,.30,.21,-.38],[.60,.20,.13,-.20],[.74,0,0,0]]),w=tramo(t,0,.12,.56,.74),da=tramo(t,.40,.49,.52,.72)
+ return {agacha:.13*w-.05*da,inclina:.11*w-.06*da,lado:.030*w*e,cadera:.12*w,giro:-.10*da,ladea:.05*w,nuca:.26,cara:{aprieta:.5*w*(1-da),ceja:.5*da,contenta:.4+.5*da},pies:[{z:z*e,y:y*e,punta},{punta:.10*da}],mano:brazos(e,[-.37,.80+.08*da,.10],[.38,.84+.08*da,-.06],.4+.6*w)}}
 // Parar: el pie sale a buscarla y acompaña; con el pecho, se echa atrás y la deja caer. `q` 0..1 de preparado, `t` desde el contacto.
 export function parada(como,q,t,e=1){
  const b=t<0?0:exp(-t*7)*sin(min(1,t/.09)*PI/2)

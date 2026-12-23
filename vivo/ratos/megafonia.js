@@ -12,7 +12,7 @@ export default {
   const L=M.K.dia>.5?TARDE:AVISOS;let i;do i=random()*L.length|0;while(L.length>1&&L[i]===ultimo);ultimo=L[i];s.dura=2.1+L[i].length*.045
   M.megafono.di(L[i],{din:true,dur:s.dura})
   // Quien anda cerca levanta la cabeza, y a más de uno le hace gracia.
-  s.oyen=M.K.gente.filter(b=>!b.wet&&M.libre(b.i)&&Math.hypot(b.p.x-s.q.x,b.p.z-s.q.z)<15).slice(0,4);s.gente=s.oyen.map(b=>b.i);M.tomar(s,s.gente)
+  s.oyen=M.K.gente.filter(b=>M.ratos.suelto(b.i)&&Math.hypot(b.p.x-s.q.x,b.p.z-s.q.z)<15).slice(0,4);s.gente=s.oyen.map(b=>b.i);M.tomar(s,s.gente)
   for(const b of s.oyen)M.luego(.5+random()*.5,()=>{if(M.ratos.va===s)M.mandar(b.i,{ruta:null,mira:{x:s.q.x,y:b.p.y+2.7,z:s.q.z},espera:true})})
   M.luego(1.2+s.dura*.72,()=>{if(M.ratos.va!==s)return;for(const b of s.oyen)if(random()<.75)M.gesto(b.i,M.elige(['risa','rasca','suspira','barriga']),1.7);s.vive()})},
  tick(dt,M,s){if(s.t>1.4+s.dura+1.5)return false}

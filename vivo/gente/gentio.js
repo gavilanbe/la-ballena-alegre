@@ -4,6 +4,7 @@
 import * as T from 'three'
 import {crearExtra} from '../../extras.js'
 import {contact} from '../../mundo.js'
+import {GESTOS} from '../../gestos.js'
 import {add,quitar} from '../../fisica.js'
 import {FIGURANTES,figurante,deEdad} from './figurantes.js'
 import {OFICIOS} from './oficios.js'
@@ -37,7 +38,7 @@ export function crearGentio(K,M){
   suena(o,id,op={}){if(o.d<(op.hasta||15)&&!K.panel)M.sonar(id,{x:o.p.x,z:o.p.z,y:o.p.y,...op})},
   // Con un juego entre manos, el resto habla bajito.
   dice(o,texto,op){const m=K.activo?.motor;if(m&&!m.dos?.includes(o))return null;boca(o);return M.dice(o.boca,texto,op)},
-  gesto(o,n,dur){o.actor.director.forzar(n,dur)},
+  gesto(o,n,dur){if(!GESTOS[n])return DEBUG&&console.error('No existe el gesto '+n);o.actor.director.forzar(n,dur)},
   // Cambia de postura fundiendo una en otra.
   postura(o,clave,op={},tarda=.9,bote=0){const p=o.pose.postura={...op,hace:POSTURAS[clave],clave:clave+(++o.cambios),tarda,bote};p.mira=o.cerca;return p},
   mates:o=>vivos.filter(q=>q!==o&&o.q.grupo&&q.q.grupo===o.q.grupo),
@@ -127,7 +128,7 @@ export function crearGentio(K,M){
   const u=lim((196-o.dc*o.dc)/180);pose.detalle=G.todos?1:u*u*(3-2*u)
   // Quien se cruza con la cámara se vuelve de humo.
   const mat=actor.cuerpo.malla.material,op=(o.dc<1.15||tapa(q))&&!K.modo?0:1;if(mat.opacity!==op){mat.opacity=abs(mat.opacity-op)<.03?op:hacia(mat.opacity,op,op?7:20,h);actor.cuerpo.opacidad();const si=mat.opacity>.5;if(si===!!o.humo){o.humo=!si;for(const m of o.cosas)m.traverse(n=>n.layers.mask=si?1:0)}}
-  actor.update(o.t,h,pose);pose.walked=0
+  actor.update(o.t,h,pose);pose.walked=0;if(f.tras){r.updateMatrixWorld(true);f.tras(o,h,G)}
   const s=actor.sombra,z=o.manchaZ;s.position.set(q.x+sin(g)*z,(o.manchaY??q.y+(o.f.alto||0))+.014,q.z+cos(g)*z);s.rotation.z=g;s.material.opacity=o.tinta??1
  }
  const QUIETA=[0,0]

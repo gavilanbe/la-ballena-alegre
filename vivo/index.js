@@ -62,7 +62,7 @@ export function crearVivo(K){
  const estreno=crearEstreno(K,M,{V,guardar,lista})
  Object.defineProperty(M,'celebrando',{get:()=>!!fiesta.activa})
  M.halla=hallazgos.halla;M.familia=id=>hallazgos.por[id]
- let seguido=null,dialogo=null,revisa=0,flecha=null,visita=null,golpe=0,golpeT=0,lento=0,factor=1,empezado=false
+ let seguido=null,dialogo=null,revisa=0,flecha=null,visita=null,espera=null,golpe=0,golpeT=0,lento=0,factor=1,empezado=false
  const cola=[],antes={x:0,z:0};let tope=null,cine=false
 
  // ── Lo que un plan puede pedir, además de lo que hay en mundo.js ──
@@ -208,9 +208,14 @@ export function crearVivo(K){
   if(flecha&&K.foco!==flecha&&flecha.puesta&&!K.foco&&seguido)seguido.sinFlecha=true
   if(o&&!seguido.sinFlecha){flecha??={vivo:true};flecha.x=o.x;flecha.z=o.z;flecha.nombre=o.nombre;flecha.zona=o.zona;flecha.cuenta=o.cuenta;if(K.foco!==flecha&&(!K.foco||!flecha.puesta)){K.foco=flecha;flecha.puesta=true}}
   else if(flecha){if(K.foco===flecha)K.foco=null;flecha=null}
-  if(visita){if(K.foco!==visita)visita=null;else{const b=visita.b
-   // Un rato se busca hasta que empieza: si su vecino se ha metido en otra cosa, se va a por otro.
-   if(visita.rato){if(!M.libre(b?.i??0)&&b||(visita.mira=(visita.mira||0)+dt)>5&&b&&K.bajoTecho(b.p.x,b.p.z)){visita.mira=0;const q=ratos.por[visita.rato].donde?.(M);if(q)visita.b=q.b}if(ratos.pedido!==visita.rato){K.foco=null;visita=null}else if(b){visita.x=b.p.x;visita.z=b.p.z}}
+  // Algo que se ha pedido y aún no estaba (tenía que hacerse de día, o no había nadie libre): en cuanto se puede, la flecha.
+  if(espera&&(espera.mira-=dt)<0){const e=espera;if(K.foco||(e.t+=.5)>30){espera=null;if(e.f.id==='ratos'&&ratos.pedido===e.k)ratos.pide(null)}else{e.mira=.5;buscar(e.f,e.k,e.nombre,e.t)}}
+  if(visita){if(K.foco!==visita){if(visita.rato&&ratos.pedido===visita.rato)ratos.pide(null);visita=null}else{const b=visita.b
+   // Se busca hasta que empieza: si su vecino se ha metido en otra cosa, o se ha llegado y no arranca, la flecha va a otro sitio.
+   if(visita.rato){const v=visita;v.mira=(v.mira||0)+dt;v.aqui=M.dist(v)<3.4?(v.aqui||0)+dt:0
+    if(ratos.pedido!==v.rato){K.foco=null;visita=null}
+    else{if(b&&v.mira>1&&!ratos.suelto(b.i)||v.aqui>3||v.mira>4&&(ratos.por[v.rato].agua||b&&K.bajoTecho(b.p.x,b.p.z))){if(b&&v.aqui>3)ratos.descarta(b.i);v.mira=v.aqui=0;const q=ratos.por[v.rato].donde?.(M);if(q){v.b=q.b;v.x=q.x;v.z=q.z}}
+     if(v.b){v.x=v.b.p.x;v.z=v.b.p.z}}}
    else if(M.dist(visita)<3.4){K.foco=null;visita=null}else if(b?.orden?.espera){visita.x=b.p.x;visita.z=b.p.z}}}
   if(!fiesta.activa){encuadrarCharla(dt);if(!dialogo)ratos.encuadra(dt)}
   K.camera.updateMatrixWorld();bocas.avanzar(dt);globos.avanzar(dt);nota.avanzar(dt)
@@ -219,14 +224,15 @@ export function crearVivo(K){
  }
  // Otra partida: todo lo de los planes vuelve a su sitio.
  function cargar(){
-  ratos.limpiar();tiempo.limpiar();estreno.limpiar();pong.limpiar();petanca.limpiar();M.pasar.quita();M.retratoGrupo.limpiar();cortar();nota.abrir(null);seguido=flecha=visita=null;tope=null;cola.length=M.cola.length=M.vivos.length=0;M.cuerpo(null)
+  ratos.limpiar();tiempo.limpiar();estreno.limpiar();pong.limpiar();petanca.limpiar();M.pasar.quita();M.retratoGrupo.limpiar();cortar();nota.abrir(null);seguido=flecha=visita=espera=null;tope=null;cola.length=M.cola.length=M.vivos.length=0;M.cuerpo(null)
   for(const r of lista){if(r.activa){r.activa=false;r.plan.acabar?.(M,r.e,r,false)}r.plan.limpiar?.(M,r.e,r);r.conGlobo=false;globos.quitar(r.plan.id)}
   dueno.clear();for(const b of K.gente)if(b.orden||b.pose.encargo)M.soltar(b.i,true)
   const n=leerVivo(K.partida.vivo)||vacio();for(const k of Object.keys(V))delete V[k];Object.assign(V,n);K.partida.vivo=V
   for(const r of lista){r.e=V.planes[r.plan.id]??={estado:0,n:0};r.e.datos??={}}
   fauna.limpiar();gentio.limpiar();perros.limpiar();hamacas.limpiar();banos.limpiar();mar.limpiar();recuerdos.limpiar();hallazgos.cargar();empezado=false
  }
- const paginas=crearPaginas(K,M,{V,lista,por,hallazgos,cromos,ofrece,cumplido,senala(q){visita=q;K.foco=visita},ir(r){close();const q=r.plan.puesto;if(r.activa){seguir(r);nota.abrir(r);r.sinFlecha=false;flecha=null;K.foco=null;return}visita={x:q.x,z:q.z,nombre:K.nombres[r.plan.de]||r.plan.titulo,b:K.gente[r.plan.de]};K.foco=visita}})
+ function buscar(f,k,nombre,t=0){const q=f.busca(M,k);if(q){espera=null;K.foco=visita={x:q.x,z:q.z,b:q.b,rato:q.rato,nombre}}else espera={f,k,nombre,t,mira:.5}}
+ const paginas=crearPaginas(K,M,{V,lista,por,hallazgos,cromos,ofrece,cumplido,buscar,ir(r){close();const q=r.plan.puesto;if(r.activa){seguir(r);nota.abrir(r);r.sinFlecha=false;flecha=null;K.foco=null;return}visita={x:q.x,z:q.z,nombre:K.nombres[r.plan.de]||r.plan.titulo,b:K.gente[r.plan.de]};K.foco=visita}})
  function close(){K.cerrar()}
  // Desde la mesa: si la liga no había empezado, empieza ahora.
  function jugarPong(m){const r=por.pong;if(!r.activa&&r.e.estado!==2){pong.entrar(m);empezar(r)}else pong.entrar(m)}

@@ -71,6 +71,16 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
  if(parte==='ratos'){
   const ids=(await ev(()=>V.ratos.lista.map(f=>f.id))).filter((_,i)=>i%n===k)
   for(const id of ids){
+   // Con el botón de verdad: se abre el cuaderno, se pulsa «Buscar» y se sigue la flecha hasta que empieza.
+   const sale=await ev(id=>{const f=V.ratos.por[id],malas=[];for(const [x0,z0] of [[233,199],[300,300],[300,500]]){
+     limpio();test.resetPose(x0,z0,0,0);anda(90);f.ensayo?.(M);K.abrirPagina(5,'ratos/'+id);const b=document.querySelector('#irPieza');if(!b)return 'sin botón';b.click();
+     const lejos=f.agua?50:22;let q=K.foco,saltos=0;const n=hasta(1500,()=>{if(V.ratos.va?.f.id===id)return true;q=K.foco||q;if(!q)return false;const d=M.dist(q)
+       // De lejos, a saltos; el último trecho, andando en línea recta.
+       if(d>lejos+3&&saltos++<12)for(let r=lejos,ok=false;r>3&&!ok;r-=2)for(let a=0;a<12&&!ok;a++){const x=q.x+Math.sin(a*.52)*r,z=q.z+Math.cos(a*.52)*r;if(M.claro(x,z,.6)&&!K.bajoTecho(x,z)&&M.recto(x,z,q.x+(x-q.x)/r*(f.agua?21:1.2),q.z+(z-q.z)/r*(f.agua?21:1.2))){const foco=K.foco;test.resetPose(x,z,Math.atan2(q.x-x,q.z-z),0);K.foco=foco;ok=true}}
+       const g=Math.atan2(q.x-K.p.x,q.z-K.p.z);K.guinada+=M.vuelta(g-K.guinada)*.2;test.setKeys(d>2.6?{KeyW:true}:{});return false});test.setKeys({});if(n<0)malas.push([x0,z0]+' → '+(q?[q.x.toFixed(0),q.z.toFixed(0),'a '+M.dist(q).toFixed(1)]:'sin flecha'))}
+    V.ratos.limpiar();return malas.join(' · ')},id)
+   // Una hamaca puede quedar tras un seto: ahí hay que rodear, y esta prueba no sabe.
+   assert(!sale||id==='siesta'&&sale.split('·').length<2,id+': con «Buscar» no empieza: '+sale)
    // Buscarlo como desde el cuaderno: se va a donde suele pasar y pasa.
    const va=await ev(id=>{limpio();const f=V.ratos.por[id],tarde=f.hora==='tarde';if(tarde!==(K.dia>.5)){K.anochecer(tarde);anda(200)}
     // Como quien pulsa «Buscar» y sigue la flecha: aparece a unos metros y va andando hacia allí.
@@ -147,6 +157,9 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
   for(const v of [-1,.9,1.5,2.6,3.6,4.6]){const r=await ev(v=>{limpio();const q=vuelca(0);if(q)return q;if(v>0){empujones(9);hasta(300,()=>A.s.v>=v)}else{pulsa('Space');anda(6)}K.soltar();hasta(500,()=>A.s.v<0&&!A.s.n);anda(120);return [!!K.activo,!!K.motion.encargo,sueltos(),A.pose.postura?.clave?.startsWith('bocarriba')]},v);assert.deepEqual(r,[false,false,0,true],'volcar, al salir en '+v)}
   // Quien nada sube y baja con las olas; en la piscina, no.
   const o=await ev(()=>{limpio();test.resetPose(300,553,0,0);anda(20);const L=[];for(let i=0;i<150;i++){anda(1);L.push(K.motion.agua)}test.resetPose(263,421,0,0);anda(10);return [Math.max(...L)-Math.min(...L),K.motion.agua]});assert(o[0]>.15&&o[0]<.6&&o[1]==null,'la ola no mueve a quien nada '+o)
+  // Por la solera no se corre: pitan aunque se pase por detrás y sin que se vea a quien vigila. Andando, no.
+  const pito=await ev(()=>{const corre=(prisa)=>{limpio();test.resetPose(274,431.6,-1.5,0);anda(60);const S=V.gentio.vivos.find(o=>o.q.oficio==='socorrista');if(!S)return 'no hay nadie';S.pitadas=0;S.aviso=S.corre=0;test.setKeys({KeyW:true,ShiftLeft:prisa});anda(70);test.setKeys({});anda(20);return S.pitadas}
+   const r=[corre(true),corre(false)];limpio();test.resetPose(275,431.6,Math.atan2(5.4,-13.6),0);anda(40);const S=V.gentio.vivos.find(o=>o.q.oficio==='socorrista');S.pitadas=S.aviso=S.corre=0;test.setKeys({KeyW:true,ShiftLeft:true});anda(52);test.setKeys({});r.push(S.pitadas,hasta(160,()=>S.s.asi>0)>=0);return r});assert.deepEqual(pito,[1,0,1,true],'el silbato '+pito)
   // Lo que se dibuja es la pose de este fotograma, también justo después de rehacer las sombras.
   const d=await ev(()=>{limpio();junto('salpica');const L=[];K.scene.traverseVisible(o=>{if(o.isSkinnedMesh&&o.name==='Persona')L.push(o)});const m=L[0].matrixWorld.clone();let peor=0;for(let i=0;i<6;i++){K.renderer.shadowMap.needsUpdate=i%2===0;anda(5);test.step(1,1/30);for(const o of L){const s=o.skeleton;if(!V.gentio.vivos.some(a=>a.seve&&a.dc<9&&a.actor.root===o.parent))continue;for(let b=0;b<s.bones.length;b++){m.multiplyMatrices(s.bones[b].matrixWorld,s.boneInverses[b]);for(let k=12;k<15;k++)peor=Math.max(peor,Math.abs(m.elements[k]-s.boneMatrices[b*16+k]))}}}return peor});assert(d<.002,'los cuerpos se dibujan con la pose del fotograma anterior: '+d)
   console.log('Mar: guerra con salto y con revolcón, volcar en',e,'empujones, a medias en once momentos, y la ola que mueve a quien nada')

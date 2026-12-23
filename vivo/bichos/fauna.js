@@ -27,7 +27,8 @@ export const SITIOS={
  // Los demás van saliendo por toda la hierba (saltamontes.js).
  saltamontes:[[372,431],[470,430.5],[430,371.5],[560,433]]
 }
-const TARDE={erizo:1,rana:1,murcielago:1},DIA={mariposa:1,libelula:1,gorrion:1,lagartija:1,saltamontes:1},GRUPO={saltamontes:2,cotorra:2,gorrion:5,mariposa:3,gaviota:2,murcielago:3,cangrejo:2}
+export const TARDE={erizo:1,rana:1,murcielago:1},DIA={mariposa:1,libelula:1,gorrion:1,lagartija:1,saltamontes:1}
+const GRUPO={saltamontes:2,cotorra:2,gorrion:5,mariposa:3,gaviota:2,murcielago:3,cangrejo:2}
 export const NOCHE=TARDE
 // Cómo vuela cada ave: velocidad, aleteos por segundo, a cuánto se asusta y si planea.
 const AVES={gaviota:{v:5.4,f:2.7,susto:3.1,paso:.26,anda:.42,arco:3.4,planea:1,giro:9},abubilla:{v:4.6,f:5.2,susto:3.4,paso:.16,anda:.34,arco:1.9,ondula:1,giro:8},cotorra:{v:6.2,f:8.5,susto:3.3,paso:.12,anda:.20,arco:3.6,giro:7},urraca:{v:6.1,f:5.6,susto:2.9,paso:.17,anda:.66,arco:2.6,planea:1,giro:9},gorrion:{v:5.6,f:12.5,susto:2.7,paso:.11,anda:.55,arco:2.1,giro:6,salta:1}}
@@ -212,5 +213,6 @@ export function crearFauna(K,M){
  function veo(a,q,r){const d=a.distanceTo(q);for(let s=.35;s<d-r-.12;s+=.16){v2.lerpVectors(a,q,s/d);const y=v2.y;if(y<M.suelo(v2.x,v2.z)-.02)return false;if(M.choca(v2,y,.02))return false}return true}
  return {tick,vivos,zonas,encuadrado,troncos,nace,limpiar(){for(const b of [...vivos])muere(b);for(const o of zonas)o.luego=0},eje,cercano,
   // El sitio más cercano de los que aún faltan, para la flecha.
-  sitio(tipos){let q=null,d0=1e9;const tarde=K.dia>.5;for(const o of zonas){if(!tipos.includes(o.tipo)||TARDE[o.tipo]&&!tarde||DIA[o.tipo]&&tarde)continue;const S=o.busca||o,d=hypot(S.x-K.p.x,S.z-K.p.z);if(d<d0){d0=d;q=S}}return q}}
+  // `aunque`: también si todavía no es su hora.
+  sitio(tipos,aunque){let q=null,d0=1e9;const tarde=K.dia>.5;for(const o of zonas){if(!tipos.includes(o.tipo)||!aunque&&(TARDE[o.tipo]&&!tarde||DIA[o.tipo]&&tarde))continue;const S=o.busca||o,d=hypot(S.x-K.p.x,S.z-K.p.z);if(d<d0){d0=d;q=S}}return q}}
 }

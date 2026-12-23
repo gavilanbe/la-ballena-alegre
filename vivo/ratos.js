@@ -20,13 +20,17 @@ const {random,sin,cos,atan2,abs,max,exp}=Math
 
 // ocupado(): hay un plan entre manos que no admite distracciones. reserva(): vecinos que no se tocan.
 export function crearRatos(K,M,{V,ocupado,reserva}){
- const por=Object.fromEntries(RATOS.map(f=>[f.id,f])),hace={};let va=null,espera=22,busca=null,mira=0
+ const por=Object.fromEntries(RATOS.map(f=>[f.id,f])),hace={};let va=null,espera=22,busca=null,desde=0,mira=0
  const veces=id=>V.hallado.ratos?.[id]||0,hora=f=>!f.hora||(f.hora==='tarde'?K.dia>.5:K.dia<.5)
  // No se cruza con nada que pida atención.
- const cabe=()=>!K.modo&&!K.panel&&!K.ocupada&&!M.absorto&&!M.celebrando&&!M.hablaCon()&&!M.nocheEn&&K.enSuelo&&!K.enAgua&&!ocupado()
+ const cabe=()=>!K.modo&&!K.panel&&!K.ocupada&&!M.absorto&&!M.celebrando&&!M.hablaCon()&&!M.nocheEn&&!ocupado()
+ // Quién está de paseo y sin nada entre manos: ni en el agua, ni con un recado, ni metido en un plan.
+ const suelto=(i,no=reserva())=>{const b=K.gente[i];return !b.wet&&!b.recado&&M.libre(i)&&!no.includes(i)},evita=new Set()
  // Quién anda cerca y sin nada que hacer: [vecino, distancia], de cerca a lejos.
  function gente({de=5,a=22,vale=()=>true,visto=false}={}){
-  const no=reserva();return K.gente.map(b=>[b,M.dist(b.p)]).filter(([b,d])=>d>de&&d<a&&!b.wet&&!b.recado&&M.libre(b.i)&&!no.includes(b.i)&&(!visto||M.enPantalla(b.p.x,b.p.z))&&vale(b)).sort((p,q)=>p[1]-q[1])}
+  // Quien lo busca desde el cuaderno llega hasta su lado: de cerca también vale.
+  if(busca)de=Math.min(de,1.2)
+  const no=reserva();return K.gente.map(b=>[b,M.dist(b.p)]).filter(([b,d])=>d>de&&d<a&&suelto(b.i,no)&&(!visto||M.enPantalla(b.p.x,b.p.z))&&vale(b)).sort((p,q)=>p[1]-q[1])}
  function empieza(f,datos={}){
   const s=va={f,t:0,veces:veces(f.id),plan:{id:'rato '+f.id,de:null},...datos}
   // Vivirlo de verdad: se apunta en el cuaderno. La tarjeta solo sale la primera vez.
@@ -40,10 +44,10 @@ export function crearRatos(K,M,{V,ocupado,reserva}){
    // Si empieza algo de más peso, el rato se deshace sin ruido.
    if(M.celebrando||M.nocheEn||ocupado()&&!va.f.discreto)return acaba()
    va.t+=dt;if(va.f.tick(dt,M,va)===false||va.donde&&M.dist(va.donde)>(va.f.lejos||42))acaba();return}
-  if((mira-=dt)>0)return;mira=.45;espera-=.45;if(espera>0&&!busca||!cabe())return
-  // El que se ha pedido desde el cuaderno, primero; luego, los que no se han vivido.
-  const L=RATOS.filter(f=>hora(f)&&(busca===f.id||espera<=0&&K.t-(hace[f.id]??-1e3)>(f.cada||150))).map(f=>[f,busca===f.id?9:random()*(f.peso||1)*(veces(f.id)?1:2.6)]).sort((a,b)=>b[1]-a[1])
-  for(const [f] of L){const q=f.busca(M,{gente});if(q)return empieza(f,q)}
+  if((mira-=dt)>0)return;mira=.45;espera-=.45;const seco=K.enSuelo&&!K.enAgua;if(espera>0&&!busca||!seco&&!K.enAgua||!cabe())return
+  // El que se ha pedido desde el cuaderno, primero, y durante un minuto, solo; luego, los que no se han vivido.
+  const L=RATOS.filter(f=>(seco||f.agua)&&hora(f)&&(busca===f.id||espera<=0&&!(busca&&K.t-desde<60)&&K.t-(hace[f.id]??-1e3)>(f.cada||150))).map(f=>[f,busca===f.id?9:random()*(f.peso||1)*(veces(f.id)?1:2.6)]).sort((a,b)=>b[1]-a[1])
+  for(const [f] of L){const q=f.busca(M,{gente,pedido:busca===f.id});if(q)return empieza(f,q)}
   if(espera<=0)espera=3}
  // Lo que alguien se lleva puesto al acabar: sigue ahí mientras se le vea.
  const llevan=[];M.seLoLleva=(b,o)=>llevan.push({b,o});const deja=q=>{M.quitar(q.o);llevan.splice(llevan.indexOf(q),1)}
@@ -57,12 +61,14 @@ export function crearRatos(K,M,{V,ocupado,reserva}){
    if(!ojo.puesto){ojo.puesto=true;let n0=-9;for(const l of [1,-1]){let s=.4;for(;s<D+.2;s+=.2){ojo.p.set(K.p.x-sin(g+l*ang)*s,0,K.p.z-cos(g+l*ang)*s);if(M.choca(ojo.p,K.p.y+1.2,.16)||M.suelo(ojo.p.x,ojo.p.z)>K.p.y+.9)break}const n=Math.min(s,D)-abs(M.vuelta(g+l*ang-K.guinada))*.5;if(n>n0){n0=n;ojo.l=l;ojo.d=Math.min(s-.2,D)}}ojo.g=g}
    ojo.g+=M.vuelta(g-ojo.g)*(1-exp(-3*dt));const h=ojo.g+ojo.l*ang,w=alto?.52:Math.min(.62,.34+.5/max(1,d)),lejos=Math.min(d,5);ojo.p.set(K.p.x-sin(h)*ojo.d,K.p.y+(alto?1.72:1.42),K.p.z-cos(h)*ojo.d);ojo.m.set(K.p.x+sin(g)*lejos*w,K.p.y+.82,K.p.z+cos(g)*lejos*w)}
   const k=ojo.k*ojo.k*(3-2*ojo.k);ojo.a.lookAt(ojo.p,ojo.m,C.up);ojo.q.setFromRotationMatrix(ojo.a);C.position.lerp(ojo.p,k);C.quaternion.slerp(ojo.q,k)}
- return {tick,encuadra,por,lista:RATOS,acaba,limpiar(){acaba();for(const q of [...llevan])deja(q);espera=22;busca=null},
+ return {tick,encuadra,por,lista:RATOS,acaba,limpiar(){acaba();for(const q of [...llevan])deja(q);espera=22;busca=null;evita.clear()},
   // Para el cuaderno: ir a donde suele pasar y que pase al llegar.
-  pide(id){busca=id},get pedido(){return busca},
+  pide(id){busca=id;desde=K.t;evita.clear()},get pedido(){return busca},suelto,
+  // Se ha llegado hasta su lado y no ha podido ser: la próxima vez, con otra persona.
+  descarta(i){evita.add(i)},
   // Para `donde`: quién está más a mano para hacerlo. Al aire libre y sin nada que hacer. `vale`: lista de vecinos o condición.
-  quien(vale){const no=reserva(),L=K.gente.filter(b=>!b.wet&&M.libre(b.i)&&!no.includes(b.i)&&(Array.isArray(vale)?vale.includes(b.i):!vale||vale(b))).map(b=>[b,M.dist(b.p)+(K.bajoTecho(b.p.x,b.p.z)?80:0)]).sort((p,q)=>p[1]-q[1]);return L[0]?{x:L[0][0].p.x,z:L[0][0].p.z,b:L[0][0]}:null},
+  quien(vale){const no=reserva(),L=K.gente.filter(b=>suelto(b.i,no)&&(Array.isArray(vale)?vale.includes(b.i):!vale||vale(b))).map(b=>[b,M.dist(b.p)+(K.bajoTecho(b.p.x,b.p.z)?80:0)+(evita.has(b.i)?500:0)]).sort((p,q)=>p[1]-q[1]);return L[0]?{x:L[0][0].p.x,z:L[0][0].p.z,b:L[0][0]}:null},
   // Para las pruebas: que empiece ya, si aquí cabe.
-  prueba(id,datos){acaba();const q=datos||por[id].busca(M,{gente});return q?empieza(por[id],q):null},
+  prueba(id,datos){acaba();const q=datos||por[id].busca(M,{gente,pedido:busca===id});return q?empieza(por[id],q):null},
   get va(){return va},set espera(s){espera=s},get espera(){return espera}}
 }

@@ -50,7 +50,7 @@ export default {
  donde:()=>({x:372,z:496}),
  busca(M){
   const {K}=M;if(K.p.z<482||K.p.z>526||K.bajoTecho(K.p.x,K.p.z)||K.motion.speed>4.6)return null
-  const i=[21,12,3,2].find(i=>M.libre(i)&&!M.visto(K.gente[i],30));if(i==null)return null
+  const i=[21,12,3,2].find(i=>M.ratos.suelto(i)&&!M.visto(K.gente[i],30));if(i==null)return null
   // Aparece por detrás o por un lado, y la arena tiene que estar despejada hacia los pinos.
   for(const g of [1.95,-1.95,2.4,-2.4,PI]){const a=K.guinada+g,x=K.p.x+sin(a)*12,z=K.p.z+cos(a)*12;if(z<476||z>534||M.enPantalla(x,z))continue;v1.set(x,0,z);if(M.choca(v1,M.suelo(x,z)+.2,.4))continue
    for(const [ox,oz] of [[0,0],[4,0],[-4,0],[0,-4],[6,-3],[-6,-3]]){const X=K.p.x+ox,Z=K.p.z+oz;let ok=Z>480;for(let q=-2;q<=9&&ok;q+=1.2)for(const l of [-1.4,0,1.4]){v1.set(X+l,0,Z-q);if(M.choca(v1,M.suelo(X+l,Z-q)+.3,.42))ok=false}if(ok)return {gente:[i],sitio:{x:X,z:Z},donde:{x:X,z:Z},sale:{x,z}}}}

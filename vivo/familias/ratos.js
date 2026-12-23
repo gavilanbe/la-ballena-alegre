@@ -7,7 +7,7 @@ const por=Object.fromEntries(RATOS.map(f=>[f.id,f]))
 export default {
  id:'ratos',titulo:'Los buenos ratos',donde:'Por el camping',picto:'pompa',semilla:47,sobres:3,gesto:'viva',
  piezas:RATOS.map(f=>f.id),nombre:k=>por[k].nombre,pista:k=>por[k].pista,icono:(d,k)=>por[k].icono(d),
- deNoche:k=>por[k].hora==='tarde',
+ hora:k=>por[k].hora||'',
  // «Buscar» lleva a donde suele pasar, y al llegar pasa.
  puede:(M,k)=>por[k].puede?.(M)??true,
  busca(M,k){M.ratos.pide(k);const q=por[k].donde?.(M);return q&&{...q,rato:k}},

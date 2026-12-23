@@ -8,17 +8,24 @@ const {sin,cos,min,max,abs,hypot,atan2,exp,PI,random}=Math,G=9.8
 const sv=u=>(u=u<0?0:u>1?1:u)*u*(3-2*u),mez=(a,b,f)=>a+(b-a)*f,lim=(v,m)=>max(-m,min(m,v))
 const v1=new T.Vector3(),PEQUES=[13,7,0,9,4,22]
 const D={espera:.9,asoma:.34,apunta:.42,tira:TIRO-.10,burla:1.5,mojado:1.5,esconde:.30},SIGUE={espera:'asoma',asoma:'apunta',apunta:'tira',tira:'burla',burla:'esconde',mojado:'esconde',esconde:'espera'}
+// ¿Hay sitio para asomarse por los dos lados de un tronco, y se ve desde `p`?
+function costados(M,o,p){const g=atan2(p.x-o.x,p.z-o.z);for(const l of [-1,1]){const x=o.x+cos(g)*l*.72+sin(g)*.10,z=o.z-sin(g)*l*.72+cos(g)*.10;v1.set(x,0,z);if(M.choca(v1,M.suelo(x,z)+.4,.22)||!M.seVe(x,z,.9,.08,p))return false}return true}
+// El hueco para el cubo, entre el tronco y `p`.
+function balde(M,o,p,vale=()=>true){const g=atan2(p.x-o.x,p.z-o.z);for(const [u,l] of [[2.3,.9],[2.3,-.9],[3,.6],[3,-.6]]){const x=o.x+sin(g)*u+cos(g)*l,z=o.z+cos(g)*u-sin(g)*l;v1.set(x,0,z);if(!M.choca(v1,M.suelo(x,z)+.2,.42)&&vale(x,z))return {x,z}}return null}
 export default {
  id:'globos',nombre:'¡Emboscada!',pista:'Quien se ríe detrás de un pino',peso:1.4,cada:220,lejos:26,hora:'dia',
  icono(d){d.forma('M31 19Q53 22 54 41Q53 58 33 59Q12 58 11 41Q12 23 31 19Z','#3fb6d8').forma('M26 9L38 9L34 19L29 19Z','#3fb6d8').linea('M20 42Q20 33 27 29',{g:3});d.linea('M7 17L12 22M4 30L10 31M56 13L51 19M61 28L56 30',{g:2.4})},
- donde:M=>{const L=M.fauna.troncos().filter(t=>hypot(t.x-M.p.x,t.z-M.p.z)>14).sort((a,b)=>hypot(a.x-M.p.x,a.z-M.p.z)-hypot(b.x-M.p.x,b.z-M.p.z));return L[0]&&{x:L[0].x,z:L[0].z}},
+ // Un claro con troncos buenos por delante y por detrás: mire hacia donde mire quien llega, alguno le queda a la espalda.
+ donde(M){
+  const {p}=M,todos=M.fauna.troncos(),L=todos.map(t=>[t,hypot(t.x-p.x,t.z-p.z)]).filter(q=>q[1]>14).sort((a,b)=>a[1]-b[1]).slice(0,60)
+  for(const [t,d] of L){const x=t.x+(p.x-t.x)/d*1.6,z=t.z+(p.z-t.z)/d*1.6,o={x,y:M.suelo(x,z),z},A=[];if(M.K.bajoTecho(x,z)||!M.claro(x,z,.55))continue
+   for(const q of todos){const l=hypot(q.x-x,q.z-z);if(l<6.2||l>9.8||abs(M.suelo(q.x+.6,q.z)-o.y)>.3)continue;const e=M.fauna.eje(q,.8,{});if(costados(M,e,o)&&balde(M,e,o))A.push(atan2(e.x-x,e.z-z))}
+   if(A.some(a=>A.some(b=>abs(M.vuelta(a-b))>2)))return {x,z}}
+  return L[0]&&{x:L[0][0].x,z:L[0][0].z}},
  busca(M){
-  const {K}=M;if(K.bajoTecho(K.p.x,K.p.z))return null;const i=PEQUES.find(i=>M.libre(i)&&!M.visto(K.gente[i],24));if(i==null)return null
+  const {K}=M;if(K.bajoTecho(K.p.x,K.p.z))return null;const i=PEQUES.find(i=>M.ratos.suelto(i)&&!M.visto(K.gente[i],24));if(i==null)return null
   const L=M.fauna.troncos().map(t=>[t,hypot(t.x-K.p.x,t.z-K.p.z)]).filter(([t,d])=>d>5.6&&d<10.5&&!M.enPantalla(t.x,t.z)&&abs(M.suelo(t.x+.6,t.z)-K.p.y)<.30).sort((a,b)=>a[1]-b[1])
-  for(const [t] of L){const o=M.fauna.eje(t,.8,{}),g=atan2(K.p.x-o.x,K.p.z-o.z);let ok=true
-   // Sitio a los dos lados, vista limpia y hueco para el cubo.
-   for(const l of [-1,1]){const x=o.x+cos(g)*l*.72+sin(g)*.10,z=o.z-sin(g)*l*.72+cos(g)*.10;v1.set(x,0,z);if(M.choca(v1,M.suelo(x,z)+.4,.22)||!M.seVe(x,z,.9,.08))ok=false}if(!ok)continue
-   for(const [u,l] of [[2.3,.9],[2.3,-.9],[3,.6],[3,-.6]]){const x=o.x+sin(g)*u+cos(g)*l,z=o.z+cos(g)*u-sin(g)*l;v1.set(x,0,z);if(!M.choca(v1,M.suelo(x,z)+.2,.42)&&!M.enPantalla(x,z,.2))return {gente:[i],tr:{x:o.x,z:o.z,r:o.r},cubo:{x,z},donde:{x:o.x,z:o.z}}}}
+  for(const [t] of L){const o=M.fauna.eje(t,.8,{}),cubo=costados(M,o,K.p)&&balde(M,o,K.p,(x,z)=>!M.enPantalla(x,z,.2));if(cubo)return {gente:[i],tr:{x:o.x,z:o.z,r:o.r},cubo,donde:{x:o.x,z:o.z}}}
   return null},
  empieza(M,s){
   const {K}=M,b=s.b=K.gente[s.gente[0]];Object.assign(s,{e:b.eyes/1.105,est:'espera',te:-.7,lado:random()<.5?1:-1,k:0,vuelan:[],dado:0,recibe:0,tiros:0,ataques:0,fase:0,v0:0,agua:new M.Bote(0,17,.22),interes:b.p})

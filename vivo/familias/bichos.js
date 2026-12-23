@@ -1,12 +1,13 @@
 // Los bichos del camping: se consiguen en foto. Dónde viven y qué hacen está en bichos/fauna.js.
 import {BICHOS,NOMBRES_BICHOS} from '../dibujos.js'
+import {TARDE,DIA} from '../bichos/fauna.js'
 import {COLOR as C,cielo,suelo,sol,pino,seto} from '../fondos.js'
 import {monigote} from '../monigotes.js'
 const PISTAS={lagartija:'Al sol, en la piedra',ardilla:'Al pie de un pino',abubilla:'Donde hay pinaza',cotorra:'Cerca de las palmeras',gaviota:'En la orilla',cangrejo:'En la arena mojada',erizo:'Junto a los setos, de noche',mariposa:'Entre las flores',libelula:'Encima del agua',caracol:'A la sombra, sin prisa',rana:'Donde hay agua, de noche',murcielago:'Alrededor de las farolas, de noche',urraca:'Donde reluce una chapa',saltamontes:'Entre la hierba seca'}
 export default {
  id:'bichos',titulo:'Los bichos del camping',donde:'Con la cámara',picto:'bicho',semilla:83,foto:true,sobres:3,gesto:'viva',
  piezas:Object.keys(BICHOS),nombre:k=>NOMBRES_BICHOS[k],pista:k=>PISTAS[k],icono:(d,k)=>BICHOS[k](d,32,33,1),
- busca:(M,k)=>M.fauna.sitio([k]),deNoche:k=>/erizo|rana|murcielago/.test(k),
+ busca:(M,k)=>M.fauna.sitio([k],true),hora:k=>TARDE[k]?'tarde':DIA[k]?'dia':'',
  insignia:d=>BICHOS.lagartija(d,32,33,1),
  // El retrato de familia
  dibujo(d){cielo(d,C.cielo,.60);sol(d,286,34,14);pino(d,34,212,168);suelo(d,C.hierba,.62);seto(d,262,170,120,34)

@@ -1,6 +1,6 @@
 // Se escapa una pelota y va a parar a tus pies. Si la devuelves, vuelve: a ver cuántos pases seguidos.
 import * as T from 'three'
-import {patada,toque,parada,CONTACTO,PATADA} from './patada.js'
+import {patada,toque,parada,levanta,CONTACTO,PATADA,ALZA,ALZADA} from './patada.js'
 import {sombraBlanda} from '../bichos/util.js'
 const {sin,cos,min,max,abs,hypot,atan2,exp,sqrt,PI,random,round}=Math,R=.125,G=9.8
 const CUENTA=['','¡Buena!','¡Dos!','¡Tres!','¡Cuatro!','¡Cinco!','¡Seis!','¡Siete!','¡Ocho!','¡Nueve!','¡DIEZ!']
@@ -16,32 +16,61 @@ function balon(){
   x.putImageData(I,0,0);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;cuero=new T.MeshStandardMaterial({map:t,roughness:.52})}
  const m=new T.Mesh(new T.SphereGeometry(R,28,20),cuero);m.castShadow=true;m.name='Pelota';return m}
 
-const eje=new T.Vector3(),q1=new T.Quaternion(),v1=new T.Vector3()
+const eje=new T.Vector3(),q1=new T.Quaternion(),v1=new T.Vector3(),JUEGAN=[0,3,4,7,9,13,20,22]
+// Sitios llanos y despejados. El cuaderno lleva al que quede más a mano.
+const CANCHAS=[[244,258.5],[231,218],[264,334],[218,346],[314,296],[354,354],[204,404],[412,438],[334,464],[294,502],[366,494]].map(([x,z])=>({x,z}))
+// Campo libre alrededor de un sitio. `perdona`: cuántos lados de seis pueden tener algo.
+function campo(M,o,y,perdona=0){let n=0;for(let a=0;a<6;a++){v1.set(o.x+sin(a)*1.3,0,o.z+cos(a)*1.3);if(M.choca(v1,y+.2,.2)||abs(M.suelo(v1.x,v1.z)-y)>.2)n++}return n<=perdona}
+// Un sitio a unos metros de quien juega, llano y a la vista, empezando por el rumbo `g`. `b`: quien tiene que ir hasta allí.
+function hueco(M,g,b){
+ const {K}=M,y=K.p.y;for(const D of [7.2,6.2,5.2])for(const o of [0,.4,-.4,.8,-.8,1.2,-1.2,1.7,-1.7,2.3,-2.3,PI]){
+  const x=K.p.x+sin(g+o)*D,z=K.p.z+cos(g+o)*D;if(abs(M.suelo(x,z)-y)>.2||K.bajoTecho(x,z)||!campo(M,{x,z},y,1)||!M.seVe(x,z,.30,.34)||b&&!M.recto(b.p.x,b.p.z,x,z))continue
+  return [x,z]}
+ return null}
+// Se ha pedido desde el cuaderno y no hay nadie a mano: llega alguien corriendo con la pelota.
+function trae(M,gente){
+ const {K}=M,b=gente({de:0,a:1e3,vale:b=>JUEGAN.includes(b.i)&&(!M.enPantalla(b.p.x,b.p.z,.8)||M.dist(b.p)>44)})[0]?.[0],q=b&&campo(M,K.p,K.p.y,1)&&hueco(M,K.guinada)
+ if(q)for(const D of [7,9,5,11,3.5])for(let a=0;a<16;a++){const x=q[0]+sin(a*.393)*D,z=q[1]+cos(a*.393)*D;if(!M.enPantalla(x,z,.8)&&M.dist({x,z})>3&&!K.bajoTecho(x,z)&&M.recto(q[0],q[1],x,z))return {gente:[b.i],donde:{x:q[0],z:q[1]},sitio0:q,sale:[x,z]}}
+ return null}
+
 export default {
  id:'pelota',nombre:'Pásala',pista:'Donde hay sitio para jugar',peso:1.5,cada:140,lejos:36,
  icono(d,x=32,y=33,k=1){const p=(a,r)=>[x+cos(a)*r*k,y+sin(a)*r*k],P=r=>Array.from({length:5},(_,i)=>p(-PI/2+i*2*PI/5,r)),L=(a,b)=>`M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`
   d.ovalo(x,y,25*k,25*k,'#fff6e2');const i=P(9.5),o=P(18);d.forma('M'+i.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z','#3f6fc4');i.forEach((q,n)=>{d.linea(L(q,o[n]));const a=-PI/2+n*2*PI/5,l=p(a-.36,24.4),r=p(a+.36,24.4);d.forma(`M${o[n].map(v=>v.toFixed(1)).join(' ')}L${l.map(v=>v.toFixed(1)).join(' ')}L${r.map(v=>v.toFixed(1)).join(' ')}Z`,'#3f6fc4')})},
- donde:M=>M.ratos.quien([0,3,4,7,9,13,20,22]),
- busca(M,{gente}){
-  const {K}=M;if(K.bajoTecho(K.p.x,K.p.z)||K.motion.speed>4.5)return null
+ donde:M=>CANCHAS.reduce((a,b)=>M.dist(a)<=M.dist(b)?a:b),
+ busca(M,{gente,pedido}){
+  const {K}=M;if(K.bajoTecho(K.p.x,K.p.z)||K.motion.speed>4.5&&!pedido)return null
   for(const [b,d] of gente({de:6.5,a:17,vale:b=>![15,16,21].includes(b.i)})){
    if(abs(b.p.y-K.p.y)>.25||K.bajoTecho(b.p.x,b.p.z)||!M.enPantalla(b.p.x,b.p.z,.4)||!M.seVe(b.p.x,b.p.z,.30,.34))continue
-   // Que haya campo libre alrededor de los dos.
-   let ok=true;for(const o of [K.p,b.p])for(let a=0;a<6;a++){v1.set(o.x+sin(a)*1.3,0,o.z+cos(a)*1.3);if(M.choca(v1,b.p.y+.2,.2)||abs(M.suelo(v1.x,v1.z)-b.p.y)>.2)ok=false}
-   if(ok)return {gente:[b.i],donde:{x:(K.p.x+b.p.x)/2,z:(K.p.z+b.p.z)/2}}}
-  return null},
+   // Que haya campo libre alrededor de los dos. Si se ha pedido desde el cuaderno, con menos remilgos.
+   const p=pedido?1:0;if(!campo(M,K.p,b.p.y,p)||!campo(M,b.p,b.p.y,p))continue
+   let sitio=null;if(d<5.2){sitio=hueco(M,atan2(b.p.x-K.p.x,b.p.z-K.p.z),b);if(!sitio)continue}
+   return {gente:[b.i],donde:{x:(K.p.x+b.p.x)/2,z:(K.p.z+b.p.z)/2},sitio0:sitio}}
+  return pedido?trae(M,gente):null},
  empieza(M,s){
   const {K}=M,b=s.b=K.gente[s.gente[0]];s.e=b.eyes/1.105;s.p=new T.Vector3();s.v=new T.Vector3();s.n=0;s.fase='toques';s.tf=0;s.solo=0;s.toco=0;s.k=0
   s.bola=balon();K.scene.add(s.bola);s.sm=sombraBlanda(R*.95);K.scene.add(s.sm)
-  s.mira={x:0,y:0,z:0};M.mandar(b.i,{ruta:null,mira:s.mira,rumbo:atan2(K.p.x-b.p.x,K.p.z-b.p.z),fijo:true,espera:true,manosLibres:true})
+  s.mira={x:0,y:0,z:0};s.planta=()=>M.mandar(b.i,{ruta:null,mira:s.mira,rumbo:atan2(K.p.x-b.p.x,K.p.z-b.p.z),fijo:true,espera:true,manosLibres:true})
+  if(s.sitio0){s.fase='aparta';if(s.sale)M.plantar(b.i,...s.sale,{rumbo:atan2(s.sitio0[0]-s.sale[0],s.sitio0[1]-s.sale[1])});M.dice(b,M.elige(s.sale?['¡Eh! ¿Echamos unos pases?','¡Eh, tú! ¿Jugamos?']:['¡Espera, que me pongo!','¡Quédate ahí!','¡Tú ahí, y yo aquí!']),{dur:1.7});M.ir(b.i,...s.sitio0,{v:3.1,mira:s.mira,manosLibres:true,al:()=>{s.fase='sube';s.tf=0;s.planta()}})}else s.planta()
   s.sitio=M.sitio({x:0,z:-999,r:1.55,prio:-3,altura:.5,texto:'Chutar',icono:'balon',permite:()=>!!s.bola&&!s.pat&&(s.fase==='libre'||s.fase==='viene')&&s.p.y-M.suelo(s.p.x,s.p.z)<.75&&M.dist(s.p)<1.7,usa:()=>chuta(M,s)});sigue(M,s,0)},
  tick(dt,M,s){
   const {K}=M,b=s.b,e=s.e;s.tf+=dt
-  if(s.fase==='toques'){
+  if(s.fase==='aparta'){
+   // Se va a su sitio con la pelota en los pies: cada vez que adelanta la derecha le da, se le escapa un poco y la alcanza en la zancada.
+   const w=((b.actor.estado.fase-.93)%1+1)%1,a=(.45+.44*min(1,b.speed/2.8)*sin(PI*w**.72))*e;s.gb=s.gb==null?b.yaw:s.gb+M.vuelta(b.yaw-s.gb)*(1-exp(-9*dt));lleva(M,s,dt,-.075*e,a)
+   if(w<s.w&&b.speed>.8){s.k=.34;M.sonar('chutito',{x:s.p.x,z:s.p.z,fuerza:.45,tono:.95+.1*random()})}s.w=w
+   if(s.tf>7){s.fase='sube';s.tf=0;s.planta()}
+  }else if(s.fase==='sube'){
+   // Se da la vuelta con la pelota bajo la suela, se la trae y la levanta.
+   if(s.tf>.12&&abs(M.vuelta(b.orden.rumbo-b.yaw))>.35)s.tf=.12
+   const t=s.tf,v=sv((t-.12)/.15);s.gb+=M.vuelta(b.yaw-s.gb)*(1-exp(-16*dt));M.pose(b.i,t<.76?levanta(t,e):toque(.165*(t-.76)/.10,0,e))
+   if(t<ALZA)lleva(M,s,dt,-.075*e,(.45-.15*v)*e,14);else{const u=min(ALZADA,t)-ALZA,T1=ALZADA-ALZA,k=u/T1,y0=M.suelo(b.p.x,b.p.z)+R,vy=(.30*e-R)/T1+.5*G*T1;if(!s.alza){s.alza=true;s.k=.5;M.sonar('chutito',{x:s.p.x,z:s.p.z,fuerza:.6,tono:1.1})}lleva(M,s,dt,-(.075+.025*k)*e,(.30+.07*k)*e);s.p.y=y0+vy*u-.5*G*u*u}
+   if(t>=ALZADA){s.fase='toques';s.tf-=ALZADA}
+  }else if(s.fase==='toques'){
    // Tres toques y a la cuarta se le va.
    const D=.60,n=s.tf/D|0,u=s.tf%D/D,p=n%2,g=b.yaw,x=(p?1:-1)*.10*e,y0=M.suelo(b.p.x,b.p.z)
    const z=.37*e,h=.30*e+2.0*e*u*(1-u);s.p.set(b.p.x+cos(g)*x+sin(g)*z,y0+h,b.p.z-sin(g)*x+cos(g)*z);if(n!==s.nt){s.nt=n;if(n<3)M.sonar('chutito',{x:s.p.x,z:s.p.z,tono:1+.06*n})}
-   M.pose(b.i,toque(u<.5?1-u*2.6:(u-.62)*2.6,u<.5?p:1-p,e))
+   M.pose(b.i,u<.52?toque(.165+u/.62,p,e):toque(.165*max(0,(u-.84)/.16),1-p,e))
    if(n>=3){s.fase='sale';s.tf=0;M.pose(b.i,patada(0,e))}
   }else if(s.fase==='sale'){
    M.pose(b.i,patada(s.tf+.06,e,1.1));const g=b.yaw;if(!s.ida){s.p.lerp(v1.set(b.p.x+sin(g)*.30*e-cos(g)*-.09*e,M.suelo(b.p.x,b.p.z)+R+.10,b.p.z+cos(g)*.30*e+sin(g)*-.09*e),1-exp(-22*dt))
@@ -75,6 +104,8 @@ export default {
   sigue(M,s,dt)},
  acaba(M,s){if(s.pat){M.cuerpo(null);s.pat=null}s.sitio.quitar();M.quitar(s.bola);M.quitar(s.sm);s.bola=null;M.calla(s.b)}
 }
+// La pelota a tanto por delante de los pies, rodando por el suelo.
+function lleva(M,s,dt,x,z,k=0){const g=s.gb,b=s.b,X=s.p.x,Z=s.p.z;v1.set(b.p.x+cos(g)*x+sin(g)*z,0,b.p.z-sin(g)*x+cos(g)*z);v1.y=M.suelo(v1.x,v1.z)+R;if(!s.lleva||!k)s.p.copy(v1);else s.p.lerp(v1,1-exp(-k*dt));if(s.lleva)s.v.set((s.p.x-X)/max(dt,.004),0,(s.p.z-Z)/max(dt,.004));s.lleva=true}
 // Diez pases seguidos: fiesta corta y se la queda bajo el brazo.
 function record(M,s){M.gesto('yo','viva');M.gesto(s.b.i,'viva',2.4);M.sonar('palote');M.luego(.2,()=>M.corro(s.b.p,9,'idle',2.2,[s.b.i]));M.premio(1);M.luego(1.2,()=>M.K.avisa('Un sobre de cromos para el cuaderno',2.6))}
 function adios(M,s){s.fase='coge';s.tf=0;return true}
