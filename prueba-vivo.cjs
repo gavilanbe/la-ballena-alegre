@@ -20,7 +20,9 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
   window.hasta=(n,f,d=1/30)=>{for(let i=0;i<n;i++){if(f())return i;test.sim(1,d)}return f()?n:-1}
   window.tecla=c=>{for(const t of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(t,{code:c,key:c,bubbles:true}))}
   // Lo que no puede quedar colgando cuando algo se acaba.
-  window.restos=()=>({motor:!!K.activo,lento:V.tope,encargo:!!K.motion.encargo,ordenes:K.gente.filter(b=>b.orden&&!b.orden.ruta&&!V.dueno.has(b.i)).map(b=>b.i),cosas:K.scene.children.length})
+  // Lo que va y viene con la gente y los bichos no cuenta como algo que un plan se deja.
+  const DE_PASO=/^(Figurante|Contacto|Chanclas|Crema|Perro|Correa|Sombra de|Suelta|Ferri|Bañistas|Bicho|Tr[ií]o|Pareja|Gaviota|Gorri)/
+  window.restos=()=>({motor:!!K.activo,lento:V.tope,encargo:!!K.motion.encargo,ordenes:K.gente.filter(b=>b.orden&&!b.orden.ruta&&!V.dueno.has(b.i)).map(b=>b.i),cosas:K.scene.children.reduce((m,o)=>{const n=(o.name||o.type).replace(/ \d+$/,'');if(!DE_PASO.test(n))m[n]=(m[n]||0)+1;return m},{})})
   window.limpio=()=>{V.V.planes={};K.partida.vivo=V.V;V.cargar();anda(6)}
   window.antes=r=>{for(const id of [].concat(r.plan.tras||[])){V.V.planes[id]={estado:2,n:V.por[id].plan.meta,datos:{}};antes(V.por[id])}
    // Los que piden llevar unos cuantos hechos
@@ -61,7 +63,7 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
    assert(await ev(()=>{for(let i=0;i<60&&V.fiesta.activa;i++){tecla('Space');anda(14)}anda(20);return !V.fiesta.activa}),id+': la celebración no termina')
    // Ya cumplido, se vuelve a entrar y sigue como quedó; si se repite, se puede repetir.
    const r2=await ev(id=>{const r=V.por[id];K.partida.vivo=JSON.parse(JSON.stringify(V.V));V.cargar();anda(40);const a=[r.e.estado,r.e.oro];if(r.plan.repite){V.empezar(r,true);anda(40);V.dejar(r);if(K.activo)K.soltar();anda(30)}return [...a,r.e.n,restos()]},id)
-   assert(r2[0]===2&&r2[1]===true,id+': no queda cumplido');assert(!r2[3].motor&&!r2[3].encargo,id+': al repetir queda colgando');assert(r2[3].cosas-base.cosas<26,id+': deja '+(r2[3].cosas-base.cosas)+' cosas de más')
+   assert(r2[0]===2&&r2[1]===true,id+': no queda cumplido');assert(!r2[3].motor&&!r2[3].encargo,id+': al repetir queda colgando');const quedan=Object.entries(r2[3].cosas).map(([n,k])=>[n,k-(base.cosas[n]||0)]).filter(([,k])=>k>0),total=quedan.reduce((a,[,k])=>a+k,0);assert(total<26,id+': deja '+total+' cosas de más: '+quedan.map(([n,k])=>k+' '+n).join(', '))
    console.log('Plan',id,'· se pide, se guarda, se deja, se cumple y se repite')
   }
  }
