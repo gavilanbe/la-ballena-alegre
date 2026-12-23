@@ -14,6 +14,7 @@ import {musica} from './sonidos.js'
 import {leerVivo,vacio} from './guardar.js'
 import {TRASTOS} from './dibujos.js'
 import {crearPong} from './pong/index.js'
+import {crearFauna} from './bichos/fauna.js'
 const {hypot,exp,sin,min,max}=Math
 const mez=(a,b,f)=>a+(b-a)*f,hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt))
 for(const p of PLANES)if(p.musica)musica(p.id,p.musica)
@@ -31,6 +32,7 @@ export function crearVivo(K){
  const fiesta=crearCelebracion(K,M,{abrirSobre:(capa,fin)=>V.sobres>0?cromos.abrirSobre(capa,fin):null,cerrar:r=>{r.plan.despues?.(M,r.e,r);if(r.plan.de!=null)r.despide=true}})
  // El ping-pong tiene motor propio; la liga es el plan que lo lleva al cuaderno.
  const pong=M.pong=crearPong(K,M,{V,guardar,cromos,alGanar(n,todos){const r=por.pong;if(!r.activa)return;r.e.n=n;nota.poner();guardar();if(todos)M.luego(.5,()=>{K.soltar();r.fin({oro:(V.pong.toques||0)>=20,marca:V.pong.toques||0})})}})
+ const fauna=M.fauna=crearFauna(K,M)
  let seguido=null,dialogo=null,revisa=0,flecha=null,visita=null,golpe=0,golpeT=0,lento=0,factor=1,empezado=false
  const cola=[];let tope=null,cine=false
 
@@ -145,6 +147,7 @@ export function crearVivo(K){
  function tick(dt){
   M.avanzar(dt);if(!K.empezada){if((revisa-=dt)<0){revisa=.5;puestos()}bocas.avanzar(0);globos.avanzar(0);return}
   if(!empezado){empezado=true;ponerYo(K.nombre());for(const r of lista){if(!r.lista){r.lista=true;r.plan.preparar?.(M,r.e,r)}if(r.e.estado===2)r.plan.restaurar?.(M,r.e,r);else if(r.e.estado===1)reanudar(r)}puestos()}
+  fauna.tick(dt)
   if(M.nocheEn&&!lista.some(r=>r.activa)&&!fiesta.activa&&M.dist(M.nocheEn)>62)M.cierraNoche(null)
   if(cine!==!!K.activo?.motor?.cine)document.body.classList.toggle('cine',cine=!cine)
   if((revisa-=dt)<0){revisa=.5;puestos()}
@@ -173,13 +176,13 @@ export function crearVivo(K){
   for(const [i] of dueno)M.soltar(i);dueno.clear()
   const n=leerVivo(K.partida.vivo)||vacio();for(const k of Object.keys(V))delete V[k];Object.assign(V,n);K.partida.vivo=V
   for(const r of lista){r.e=V.planes[r.plan.id]??={estado:0,n:0};r.e.datos??={}}
-  empezado=false
+  fauna.limpiar();empezado=false
  }
  const paginas=crearPaginas(K,M,{V,lista,por,cromos,ofrece,cumplido,ir(r){close();const q=typeof r.plan.puesto==='function'?r.plan.puesto(M):r.plan.puesto;if(r.activa){seguir(r);nota.abrir(r);r.sinFlecha=false;flecha=null;K.foco=null;return}visita={x:q.x,z:q.z,nombre:K.nombres[r.plan.de]||r.plan.titulo,b:K.gente[r.plan.de]};K.foco=visita}})
  function close(){K.cerrar()}
  // Desde la mesa: si la liga no había empezado, empieza ahora.
  function jugarPong(m){const r=por.pong;if(!r.activa&&r.e.estado!==2){pong.entrar(m);empezar(r)}else pong.entrar(m)}
- return {M,V,K,tick,get tope(){return tope},cargar,pong,jugarPong,recoloca(){flecha=null},por,lista,fiesta,cromos,bocas,globos,nota,dueno,paginas,empezar,cumplir,dejar,pedir,sigue,
+ return {M,V,K,tick,fauna,get tope(){return tope},cargar,pong,jugarPong,recoloca(){flecha=null},por,lista,fiesta,cromos,bocas,globos,nota,dueno,paginas,empezar,cumplir,dejar,pedir,sigue,
   get dialogo(){return dialogo},get seguido(){return seguido},get cola(){return cola.length},
   // El tiempo se frena un instante en los golpes que importan.
   ritmo(dt){if(lento<=0)return 1;lento-=dt;return lento>0?factor:1},
