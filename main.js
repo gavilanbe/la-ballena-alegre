@@ -683,7 +683,7 @@ function info(id,desde){
 import {crearBici} from './bici.js'
 import {grabadora,nombreToma,respuesta} from './grabadora.js'
 import {rumboN5,cita,enRecepcion,cercaN5,juntos,primeraVuelta,planN5,indicios,aRecepcion,aMar} from './vuelta.js'
-import {crearColeccion,hallazgos,iconoHallazgo} from './coleccion.js'
+import {hallazgos,iconoHallazgo} from './coleccion.js'
 import {crearRally,rutas} from './rally.js'
 import {crearJuguetes} from './juguetes.js'
 import {concierto} from './verano.js'
@@ -702,7 +702,7 @@ const temasCinta=[
  [32,'El rumor del mar','Recoge la concha que hay junto a la orilla.','Busca la concha',32,'concha','Ahora podremos escuchar las olas en pleno diciembre.'],
  [22,'La última verbena','Sube al escenario por los escalones laterales y toca la cinta.','Sube al escenario',22,'musica','La plaza entera se sabe la canción.']
 ]
-let capaJuego,historia=false,foco=null,pagina=0,coleccion,rally,juguetes,biciSuelo,montada=false,rodar=0,giro=0,energia=1,agotada=false,carrera=null,opMusical,finMusica=false,noticia=0,autosave=0,proximaPista=null,hastaPista=-1
+let capaJuego,historia=false,foco=null,pagina=0,rally,juguetes,biciSuelo,montada=false,rodar=0,giro=0,energia=1,agotada=false,carrera=null,opMusical,finMusica=false,noticia=0,autosave=0,proximaPista=null,hastaPista=-1
 const grabado=id=>id===22?partida.fin:partida.sonidos.includes(id)
 const listaCompleta=()=>partida.sonidos.length>=5
 const pendiente=()=>{const id=rutaDe(partida).orden.find(i=>!grabado(i));return temasCinta.find(r=>r[0]===id)}
@@ -830,7 +830,8 @@ function carta(){
  enfocarFicha();voltear($('content'),prefs.quieto||movimientoSistema.matches||DEBUG&&location.search.includes('still'),()=>audio.fx('plegar'))
  $('vamos').onclick=close
 }
-function recoger(h){
+// `callada`: el sonido lo pone quien la coge. `desde`: de qué punto de la pantalla sale su dibujo.
+function recoger(h,{callada,desde}={}){
  if(bolsa.has(h.id))return
  bolsa.add(h.id);partida.items.push(h.id)
  if(foco===h)foco=null
@@ -838,8 +839,17 @@ function recoger(h){
  const n=chapas(),extra=({2:'Pintura sandía',4:'Imán para chapas',6:'Pintura añil',8:'Más impulso',10:'Pintura mandarina',17:'Pintura mora',28:'¡Colección completa!'})[n]
  premio(h.nombre,h.tipo==='tesoro'?'Tesoro · '+usos[h.simbolo]:n+' / 28 chapas'+(extra?'  ·  '+extra:''),h.tipo==='tesoro'?figura(h.simbolo):'<img src="'+iconoHallazgo(h)+'">')
  const breve=h.tipo==='chapa'&&!extra
- if(breve)noticia=t+1.15
- audio.fx(breve?'ding':'win');actualizarHUD();save()
+ if(breve)noticia=t+1.7
+ if(!callada)audio.fx(breve?'ding':'win')
+ actualizarHUD();save();if(desde)salirDe(desde)
+}
+// El dibujo del premio viene volando desde donde estaba la cosa.
+function salirDe([x,y]){
+ const el=$('premio'),q=el.firstElementChild;if(!q||prefs.quieto||movimientoSistema.matches)return
+ situarPremio();el.getAnimations().forEach(a=>a.cancel());const r=q.getBoundingClientRect(),dx=x-r.x-r.width/2,dy=y-r.y-r.height/2
+ el.animate([{backgroundColor:'transparent',boxShadow:'none',borderColor:'transparent',offset:0},{backgroundColor:'transparent',boxShadow:'none',borderColor:'transparent',offset:.55},{offset:1}],{duration:520})
+ q.animate([{transform:`translate(${dx}px,${dy}px) scale(.42) rotate(-200deg)`,easing:'cubic-bezier(.3,.1,.5,1)'},{transform:`translate(${dx*.42}px,${dy*.42-46}px) scale(1.25) rotate(-60deg)`,offset:.55,easing:'cubic-bezier(.4,0,.6,1)'},{transform:'scale(1.12,.9)',offset:.80},{transform:'none'}],{duration:560})
+ el.lastElementChild?.animate([{opacity:0,transform:'translateX(-14px)',offset:0},{opacity:0,transform:'translateX(-14px)',offset:.62},{opacity:1,transform:'none'}],{duration:640})
 }
 // Escoger un espacio para el premio en pantalla. El tamaño real incluye el
 // texto ampliado y el área segura del dispositivo. No medir el DOM en reposo.
@@ -1731,6 +1741,9 @@ function prepararVivo(){
   saluda(){salute=t;audio.fx('wave')},get saludo(){return t-salute},sombrea(raiz,si){if(si)shade?.sumar(raiz);else shade?.restar(raiz)},
   // La noche cerrada, solo mientras haga falta (un plan la pide y la devuelve).
   noche(si){nocturno.pide(si)},get oscuro(){return nocturno.valor},
+  // Los recuerdos (vivo/recuerdos/): qué hay por el camping, qué lleva ya y si ahora se puede coger.
+  hallazgos,capa:capaJuego,tiene:id=>bolsa.has(id),chapas,recoger,get juega(){return started&&!mode&&!active&&!equipoN5.activa&&!free&&!carrera},
+  get iman(){return !!partida.iman&&bolsa.size>=4&&chapas()>=4},get sinObjetos(){return !mode&&!!prefs.sinObjetos},get velocidad(){return hypot(vel.x,vel.z)},
   cargarPagina:(n,cual)=>album(n,cual)
  })
 }
@@ -1742,7 +1755,7 @@ function prepararVerano(){
  $('contador').onclick=()=>album(2)
  const decor=new T.Group();decor.name='Aventura';scene.add(decor);capaJuego=decor
  ruedasArena=paseo.rodadura(decor)
- coleccion=crearColeccion(decor);rally=crearRally(decor);juguetes=crearJuguetes(decor)
+ rally=crearRally(decor);juguetes=crearJuguetes(decor)
  montarGrabadora()
  biciSuelo=crearBici(colorBici())
  biciSuelo.position.set(biciN5.x,floorAt(biciN5.x,biciN5.z)+.01,biciN5.z)
@@ -1776,7 +1789,6 @@ function veranoTick(dt){
   $('crono').textContent=carrera.iniciada?reloj(carrera.tiempo):mobile()?'Mueve el mando':'Pedalea con W'
  }
  rally.update(t,dt,p,started&&!mode&&partida.bici&&(carrera||!historia||(!ensayando()&&(!cercaN5(p)||p.z>260||grabado(2)&&partida.ensayoN5!=null))),carrera,pasar)
- coleccion.update(t,dt,p,bolsa,jugando&&!free&&!carrera,recoger,partida.iman&&bolsa.size>=4&&chapas()>=4,montada,!mode&&prefs.sinObjetos)
  juguetes(t,dt,p,bearing,vel,jugando&&partida.cometa&&bolsa.has('t01')&&!swim&&!carrera&&!free&&techo(p.x,p.z)===Infinity,started&&partida.pato&&bolsa.has('t05')&&swim,player.root)
  if(pedidoOro&&jugando&&!panel&&partida.fin){
   pedidoOro=false

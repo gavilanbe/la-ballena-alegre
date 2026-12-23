@@ -1,6 +1,5 @@
 import * as T from 'three'
 import {places} from './model.js'
-import {floorAt} from './fisica.js'
 
 // Recuerdos imaginarios, en claros y rincones que se pueden alcanzar a pie.
 // Las dos primeras chapas asoman a ambos lados del camino desde la N5.
@@ -217,9 +216,26 @@ export function iconoHallazgo(h){
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
+// Lo que se refleja en la chapa: el cielo, el sol y los pinos del horizonte. Al andar, resbala por el esmalte.
+const espejos={},esmaltes=[]
+// Dos vistas del mismo cielo: entera, para el latón; y solo lo que deslumbra, para sumarlo al esmalte sin comerse el color.
+function reflejo(solo){
+ if(espejos[+!!solo])return espejos[+!!solo]
+ const cv=document.createElement('canvas'),c=cv.getContext('2d');cv.width=512;cv.height=256
+ let g=c.createLinearGradient(0,0,0,256)
+ for(const [k,q] of solo?[[0,'#0a1218'],[.34,'#16232b'],[.468,'#3d4038'],[.50,'#000'],[1,'#000']]:[[0,'#3f86c4'],[.30,'#8cc4e6'],[.47,'#f4efd9'],[.50,'#6b5a34'],[.62,'#8a6b3e'],[1,'#3b2a18']])g.addColorStop(k,q)
+ c.fillStyle=g;c.fillRect(0,0,512,256);c.fillStyle=solo?'#000':'#2f4a2c'
+ for(let i=0;i<34;i++){const x=(i*61.8)%512,w=16+(i*7)%22;c.beginPath();c.ellipse(x,121-(i*5)%9,w,8+(i*3)%7,0,0,tau);c.fill();c.fillRect(x-2,118,4,14)}
+ for(const [x,y,r] of [[130,58,46],[392,74,30]]){g=c.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,'#fffdf0');g.addColorStop(.34,solo?'#fff0c4b0':'#fff6cfdd');g.addColorStop(1,'#fff6cf00');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+ c.fillStyle=solo?'#e8f1f570':'#fffdf4b0';for(const [x,y,w,h] of [[250,44,74,11],[288,60,52,8],[20,88,60,8],[455,30,50,9]]){c.beginPath();c.ellipse(x,y,w,h,-.10,0,tau);c.fill()}
+ const e=espejos[+!!solo]=new T.CanvasTexture(cv);e.colorSpace=T.SRGBColorSpace;e.mapping=T.EquirectangularReflectionMapping
+ return e
+}
+// De noche no hay cielo que reflejar.
+export function reflejar(k){for(const m of esmaltes)m.reflectivity=m.refleja*k}
 // Borde estampado en 21 dientes. El perfil se cierra también por detrás,
 // donde el mismo motivo queda orientado correctamente al girar.
-function chapa(){
+function moldeChapa(){
  const n=21*6,pos=[],tex=[],idx=[],grupo=new T.Group()
  const anillos=[
   [.171,.031,0],[.178,.03,0],[.184,.025,.002],[.188,.013,.004],
@@ -237,8 +253,8 @@ function chapa(){
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals()
- const filo=new T.MeshPhongMaterial({color:'#f9ba49',shininess:66,specular:'#fff1cd',emissive:'#44220b',side:T.DoubleSide})
- grupo.add(new T.Mesh(g,filo))
+ const filo=new T.MeshPhongMaterial({color:'#e9a93c',shininess:70,specular:'#fff1cd',emissive:'#33190a',side:T.DoubleSide,envMap:reflejo(),combine:T.MixOperation,reflectivity:.42})
+ grupo.add(new T.Mesh(g,filo));esmaltes.push(filo);filo.refleja=.42
  pos.length=0;idx.length=0
  for(let s of [-1,1]){
   const i=pos.length/3,h=s===1?.031:-.012
@@ -254,15 +270,18 @@ function chapa(){
  tapa.setIndex(idx);tapa.computeVertexNormals()
  return h=>{
   const root=grupo.clone(),map=new T.CanvasTexture(lamina(h))
-  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
-  const m=new T.MeshPhongMaterial({map,shininess:44,specular:'#9e8e75',emissive:'#414141',emissiveMap:map})
-  root.add(new T.Mesh(tapa,m))
+  map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
+  const m=new T.MeshPhongMaterial({map,shininess:70,specular:'#8f8068',emissive:'#303030',emissiveMap:map,envMap:reflejo(true),combine:T.AddOperation,reflectivity:.55})
+  esmaltes.push(m);m.refleja=.55;root.add(new T.Mesh(tapa,m));for(const q of root.children){q.castShadow=true;q.receiveShadow=true}
   return root
  }
 }
 
+let molde=null
+export const chapa3D=h=>(molde||=moldeChapa())(h)
+
 // Pequeños objetos de veraneo. El montaje se hornea en una malla por tesoro.
-function recuerdo(h){
+export function objeto3D(h){
  const piezas=[],oro='#f3b63e',negro='#202d3b',metal='#d3d9d4',rojo='#eb5631'
  function pieza(g,c,x=0,y=0,z=0,a=0,b=0,d=0){
   if(g.index)g=g.toNonIndexed()
@@ -425,114 +444,4 @@ function recuerdo(h){
  const g=mergeGeometries(piezas)
  const mat=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,specular:'#776c56',shininess:49,emissive:'#181208'})
  return new T.Mesh(g,mat)
-}
-
-// El brillo de cuatro puntas conserva la profundidad. No asoma a través de
-// los setos. La sombra elíptica ancla cada objeto al suelo que pisa Anahí.
-function textura(estrella){
- const cv=document.createElement('canvas'),c=cv.getContext('2d')
- cv.width=cv.height=96
- const luz=c.createRadialGradient(48,48,1,48,48,47)
- const niveles=estrella?[[0,'#ffffe4'],[.16,'#ffe7a4da'],[.44,'#ffb2544a'],[1,'#ffbf6500']]:[[0,'#4023119c'],[.42,'#321d1360'],[1,'#34201400']]
- for(let [k,color] of niveles)luz.addColorStop(k,color)
- c.fillStyle=luz;c.fillRect(0,0,96,96)
- if(estrella){
-  c.fillStyle='#fffee6';c.fill(new Path2D('M48 0 Q52 44 92 48 Q52 52 48 96 Q44 52 4 48 Q44 44 48 0Z'))
- }
- const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace
- return map
-}
-export function crearColeccion(scene){
- const grupo=new T.Group();grupo.name='Recuerdos de verano'
- scene.add(grupo)
- const tapar=chapa(),resplandor=textura(true)
- const luz=new T.SpriteMaterial({map:resplandor,transparent:true,depthWrite:false,blending:T.AdditiveBlending})
- const sombra=new T.MeshBasicMaterial({map:textura(false),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1})
- const plano=new T.PlaneGeometry(1,1).rotateX(-PI*.5)
- const objetos=hallazgos.map((h,i)=>{
-  const y=floorAt(h.x,h.z),r=places.find(q=>q.id===h.zona)
-  const especial=h.tipo==='tesoro'
-  const yaw=Math.atan2(r.eye[0]-h.x,r.eye[1]-h.z)
-  return {h,y,especial,yaw,orientacion:yaw,semilla:1.689*i,root:null,fx:-1}
- })
- function montar(o){
-  const {h,y}=o
-  const root=o.root=new T.Group()
-  root.name=h.nombre
-  root.position.set(h.x,y,h.z)
-  o.pieza=o.especial?recuerdo(h):tapar(h)
-  o.sombra=new T.Mesh(plano,sombra)
-  o.sombra.position.y=.019
-  o.luz=new T.Sprite(luz)
-  root.add(o.pieza,o.sombra,o.luz)
-  grupo.add(root)
- }
- // Todos los destellos y confetis de recogida comparten un búfer pequeño.
- const maximo=48,dummy=new T.Object3D()
- const motas=new T.InstancedMesh(new T.OctahedronGeometry(1,0),new T.MeshBasicMaterial(),maximo)
- motas.instanceMatrix.setUsage(T.DynamicDrawUsage);motas.visible=false;motas.frustumCulled=false;grupo.add(motas)
- const tints=[new T.Color('#fff5cc'),new T.Color('#ffe146'),new T.Color('#ff8027'),new T.Color('#4edabb')]
- function update(t,dt,p,obtenidos,activo,recoger,iman=false,bici=false,ocultar=false){
-  let cuenta=0
-  for(let o of objetos){
-   const {h,y,semilla:s,especial:tesoro}=o
-   const d=(p.x-h.x)**2+(p.z-h.z)**2
-   if(ocultar||o.fx<0&&(obtenidos.has(h.id)||d>(tesoro?43*43:32*32))){
-    if(o.root)o.root.visible=false
-    continue
-   }
-   if(!o.root)montar(o)
-   const {pieza,root,sombra,luz}=o
-   root.visible=true
-   const radio=iman?4.5:bici?1.48:tesoro?1.35:1.16
-   if(o.fx<0&&activo&&d<=radio*radio&&Math.abs(p.y-y)<(iman?2.36:1.44)){
-    o.fx=0
-    recoger(h)
-   }
-   let f=0,escala=1,extra=0
-   if(o.fx>=0){
-    o.fx+=dt
-    f=min(1,o.fx/(tesoro?.665:.314))
-    if(f>=1){o.fx=-1;root.visible=false;continue}
-    escala=(1+.3*sin(PI*min(1,f*3)))*(1-min(1,max(0,(f-.3)/.52))**2)
-    extra=(tesoro?1.31:.536)*(2*f-f*f)
-    for(let i=0;i<(tesoro?16:6)&&cuenta<maximo;i++){
-     const a=i*2.39996+s,r=(.52+.71*(i%4)/3)*sqrt(f)
-     const ht=.56+(1.84+i%3*.57)*f-2.27*f*f
-     const k=(.031+.011*(i%3))*(1-f*f)
-     dummy.position.set(h.x+sin(a)*r,y+ht,h.z+cos(a)*r)
-     dummy.rotation.set(3*a+9*f,a+5*f,a-7*f)
-     dummy.scale.set(k,k*2.33,k*.72)
-     dummy.updateMatrix()
-     motas.setMatrixAt(cuenta,dummy.matrix);motas.setColorAt(cuenta++,tints[i%4])
-    }
-   }
-   const balance=sin(2.42*t+s)
-   const altura=tesoro?h.simbolo==='cometa'?.934:.734:.586
-   pieza.position.y=altura+balance*.064+extra
-   pieza.rotation.order='YXZ'
-   // Las chapas se orientan suavemente hacia quien se acerca. Entre
-   // pequeños vaivenes, dan una vuelta completa a intervalos distintos.
-   const rumbo=d<.81?o.orientacion:Math.atan2(p.x-h.x,p.z-h.z)
-   const delta=rumbo-o.orientacion
-   o.orientacion+=Math.atan2(sin(delta),cos(delta))*(1-Math.exp(-dt*3.1))
-   const vuelta=min(1,max(0,((t+s*1.12)%8.5-6.9)/1.6))
-   pieza.rotation.y=o.orientacion+(tesoro?.478*sin(1.02*t+s):.36*sin(1.43*t+s)+tau*vuelta*vuelta*(3-2*vuelta))+f*tau
-   pieza.rotation.x=-.238+.093*sin(t*1.93+s)
-   pieza.rotation.z=.116*sin(t*1.6+s)
-   if(h.simbolo==='caracola'){pieza.rotation.x=-.206+balance*.15;pieza.rotation.y+=.596}
-   if(h.simbolo==='flotador')pieza.rotation.x=.242+.086*cos(t*1.4+s)
-   pieza.scale.setScalar(escala*(tesoro?1:1+min(.19,d*.00142)))
-   const ancho=(tesoro?1.2:.78)*(.92-balance*.105)*(1-f)
-   sombra.scale.set(ancho,1,ancho*.77)
-   const chispa=.53+.47*sin(3.12*t+s)
-   const alto=h.simbolo==='cometa'?.547:h.simbolo==='caracola'?.525:tesoro?.398:.247
-   luz.position.set(.146*cos(t*1.69+s),pieza.position.y+alto+.04*balance,.042)
-   const tam=(.111+.127*chispa**4+min(.197,d*.001)+f*.29)*(1-f)
-   luz.scale.set(tam,tam*1.14,1)
-  }
-  motas.count=cuenta;motas.visible=cuenta>0
-  if(cuenta)motas.instanceColor.needsUpdate=motas.instanceMatrix.needsUpdate=true
- }
- return {update}
 }

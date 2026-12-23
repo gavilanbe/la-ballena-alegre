@@ -20,12 +20,13 @@ export const SITIOS={
  caracol:[[245.6,366.4],[243.6,255.6],[240.6,405.6],[206.6,218.2]],
  rana:[[243.4,410.6],[242.8,256.4],[281,411.4]],
  murcielago:[[224,386],[242,219],[241.6,258],[300,406],[386,468],[566,322]],
+ urraca:[[252.6,268.4]],
  gorrion:[[238,398],[226,383],[243,222],[580,322],[262,403]]
 }
 const TARDE={erizo:1,rana:1,murcielago:1},DIA={mariposa:1,libelula:1,gorrion:1,lagartija:1},GRUPO={cotorra:2,gorrion:5,mariposa:3,gaviota:2,murcielago:3,cangrejo:2}
 export const NOCHE=TARDE
 // Cómo vuela cada ave: velocidad, aleteos por segundo, a cuánto se asusta y si planea.
-const AVES={gaviota:{v:5.4,f:2.7,susto:3.1,paso:.26,anda:.42,arco:3.4,planea:1,giro:9},abubilla:{v:4.6,f:5.2,susto:3.4,paso:.16,anda:.34,arco:1.9,ondula:1,giro:8},cotorra:{v:6.2,f:8.5,susto:3.3,paso:.12,anda:.20,arco:3.6,giro:7},gorrion:{v:5.6,f:12.5,susto:2.7,paso:.11,anda:.55,arco:2.1,giro:6,salta:1}}
+const AVES={gaviota:{v:5.4,f:2.7,susto:3.1,paso:.26,anda:.42,arco:3.4,planea:1,giro:9},abubilla:{v:4.6,f:5.2,susto:3.4,paso:.16,anda:.34,arco:1.9,ondula:1,giro:8},cotorra:{v:6.2,f:8.5,susto:3.3,paso:.12,anda:.20,arco:3.6,giro:7},urraca:{v:6.1,f:5.6,susto:2.9,paso:.17,anda:.66,arco:2.6,planea:1,giro:9},gorrion:{v:5.6,f:12.5,susto:2.7,paso:.11,anda:.55,arco:2.1,giro:6,salta:1}}
 const v1=new T.Vector3(),v2=new T.Vector3(),q1=new T.Quaternion(),m1=new T.Matrix4(),ex=new T.Vector3(),ey=new T.Vector3(),ez=new T.Vector3(),caja=new T.Vector3()
 
 export function crearFauna(K,M){
@@ -85,13 +86,34 @@ export function crearFauna(K,M){
   else if(b.est==='canta'){para(b,dt);const k=sv(b.te/.2)*(1-sv((b.te-1.1)/.3));s.alza=-(b.tipo==='gaviota'?.95:.25)*k;s.canta=k*(.5+.5*abs(sin(b.te*(b.tipo==='abubilla'?14.3:21))));s.hincha=k;s.cresta=k;if(!b.dicho){b.dicho=true;if(b.tipo!=='gorrion')son(b,b.tipo);else son(b,'cotorra',{tono:2,fuerza:.35})}if(b.te>1.5||e.susto(o.susto)){b.dicho=false;s.canta=0;s.hincha=0;cambia(b,'mira')}}
   else if(b.est==='salta'){// se encoge, abre y al aire
    s.agacha=sv(b.te/.08);s.pica=0;s.canta=0;s.abre=1;s.cresta=1;if(b.te>.09){s.agacha=0;b.de={x:b.p.x,y:b.p.y,z:b.p.z};b.a0=b.g;b.L=max(3,hypot(b.des.x-b.p.x,b.des.z-b.p.z));b.dv=max(1.4,b.L/o.v+.5);b.cur=entre(-1,1)*b.L*.35;cambia(b,'vuela')}}
-  else if(b.est==='vuela'){const u=min(1,b.te/b.dv),w=u<.15?u*u/.15*.5/.925:u,k=lim(w,0,1),q=a=>{const c=sin(a*PI)*b.cur,dx=(b.des.x-b.de.x)/b.L,dz=(b.des.z-b.de.z)/b.L;return v1.set(mz(b.de.x,b.des.x,a)+dz*c,mz(b.de.y,b.des.y,a)+o.arco*pow(sin(PI*pow(a,.82)),.85)+(o.ondula?.22*sin(b.te*5.2)*sin(PI*a):0),mz(b.de.z,b.des.z,a)-dx*c)}
+  else if(b.est==='vuela'){const u=min(1,b.te/b.dv),w=u<.15?u*u/.15*.5/.925:u,k=lim(w,0,1),q=a=>{const c=sin(a*PI)*b.cur,dx=(b.des.x-b.de.x)/b.L,dz=(b.des.z-b.de.z)/b.L;return v1.set(mz(b.de.x,b.des.x,a)+dz*c,mz(b.de.y,b.des.y,a)+(b.arco??o.arco)*pow(sin(PI*pow(a,.82)),.85)+(o.ondula?.22*sin(b.te*5.2)*sin(PI*a):0),mz(b.de.z,b.des.z,a)-dx*c)}
    const A=q(min(1,k+.02)),X=A.x,Y=A.y,Z=A.z,B=q(k);const gx=X-B.x,gz=Z-B.z,gy=Y-B.y;if(k<.985){const g=vuelta(atan2(gx,gz)-b.g);b.g+=g*(1-exp(-7*dt));b.lad=hacia(b.lad,lim(-g*1.1,-.7,.7),6,dt)}else b.lad=hacia(b.lad,0,9,dt)
    const freno=sv((k-.80)/.18);b.inc=hacia(b.inc,mz(-lim(atan2(gy,hypot(gx,gz)+1e-5),-.7,.8)*.7,-.75,freno),9,dt);b.p.x=B.x;b.p.z=B.z;b.y=max(0,B.y-M.suelo(B.x,B.z));b.p.y=M.suelo(B.x,B.z);s.vuela=hacia(s.vuela,k>.985?0:1,14,dt);s.v=0
    const plan=o.planea&&k>.3&&k<.82||o.ondula&&sin(b.te*5.2)<-.3&&k<.8?0:1;s.bate=hacia(s.bate??1,plan,6,dt);s.fase=(s.fase||0)+dt*TAU*o.f*(k<.2||freno>.2?1.25:1);s.mira=hacia(s.mira||0,0,6,dt);s.cresta=hacia(s.cresta||0,freno,6,dt)
    if(u>=1){b.y=0;s.vuela*=.6;s.cresta=1;b.sigue=entre(.8,2);cambia(b,'mira')}}
  }
- const VIVE={abubilla:aves,cotorra:aves,gaviota:aves,gorrion:aves,
+ // La urraca se pierde por lo que reluce. `zona.chapa` es lo que ha encontrado ({x,z,toca()}) y `zona.sigue`, lo siguiente:
+ // llega volando, le da vueltas, la picotea, se mira en ella; y cuando la espantan se va hacia la próxima.
+ function urraca(b,dt,e){
+  const o=AVES.urraca,s=b.s,q=b.zona.chapa,X=q?q.x:b.zona.x,Z=q?q.z:b.zona.z,junto=()=>{for(let i=0;i<9;i++){b.sen||=random()<.5?-1:1;const a=b.al=(b.al??random()*TAU)+(i?1.1:entre(.5,1.5))*b.sen,x=X+sin(a)*.235,z=Z+cos(a)*.235;v2.set(x,0,z);if(!M.choca(v2,M.suelo(x,z)+.12,.10))return {x,z,y:M.suelo(x,z)}}return {x:X,z:Z+.235,y:M.suelo(X,Z)}}
+  s.cola=hacia(s.cola||0,(b.cl||0)>0?.62:.10,(b.cl||0)>0?26:9,dt);b.cl=(b.cl||0)-dt;if(b.cl<-entre(.5,4))b.cl=.10
+  if(b.est==='nuevo'){const a=random()*TAU,g=atan2(X-K.p.x,Z-K.p.z)+(random()<.5?1:-1)*1.25;b.huye=false;b.arco=.25;b.des=junto();b.de={x:X+sin(g)*11,y:M.suelo(X,Z)+6.4,z:Z+cos(g)*11};b.p.set(b.de.x,M.suelo(b.de.x,b.de.z),b.de.z);b.y=b.de.y-b.p.y;b.g=atan2(X-b.de.x,Z-b.de.z);b.L=max(3,hypot(b.des.x-b.de.x,b.des.z-b.de.z));b.dv=b.L/o.v+.7;b.cur=entre(-1,1)*2;s.vuela=1;s.abre=1;cambia(b,'vuela');return}
+  if(b.est==='salta'||b.est==='vuela'){aves(b,dt,e);if(b.huye&&b.est!=='salta'&&(b.est!=='vuela'||b.te>b.dv*.985)){b.zona.luego=K.t+5;b.zona.sigue=null;muere(b)}else if(b.est==='mira')b.arco=null;return}
+  b.y=0;b.lad=0;b.inc=hacia(b.inc,0,10,dt);s.vuela=hacia(s.vuela,0,9,dt);s.abre=hacia(s.abre||0,0,5,dt)
+  if(e.susto(o.susto)||b.pide==='vuela'||b.zona.vieja&&b.te>.4){// se va por los aires hacia la siguiente, regañando
+   b.pide=null;b.zona.vieja=false;const n=b.zona.sigue,g0=atan2(b.p.x-K.p.x,b.p.z-K.p.z);let g=n?atan2(n.x-b.p.x,n.z-b.p.z):g0;if(abs(vuelta(g-g0))>1.9)g=g0+(vuelta(g-g0)>0?1.5:-1.5);const L=n?min(38,max(24,hypot(n.x-b.p.x,n.z-b.p.z))):30,x=b.p.x+sin(g)*L,z=b.p.z+cos(g)*L
+   b.huye=true;b.arco=2.2;b.des={x,z,y:M.suelo(b.p.x,b.p.z)+5.6};cambia(b,'salta');son(b,'aleteo',{tono:1.05});M.luego(.12,()=>son(b,'urraca',{oye:40}));return}
+  const alerta=e.d<o.susto*1.7&&e.vp>.1||e.d<o.susto*1.15,gira=(x,z,k=9)=>{b.g+=vuelta(atan2(x-b.p.x,z-b.p.z)-b.g)*(1-exp(-k*dt))}
+  s.pica=hacia(s.pica||0,0,b.est==='picotea'?26:12,dt);s.ladea=hacia(s.ladea||0,0,8,dt)
+  if(b.est==='mira'){para(b,dt);s.canta=0;if(alerta){mira(b,e,dt,1.25,13);s.alza=hacia(s.alza||0,-.16,8,dt);if(random()<dt*2)b.cl=.12}else{gira(X,Z,6);s.mira=hacia(s.mira||0,.55*sin(b.te*3.1+b.t0)*(b.te%1.6>.8?1:0),9,dt);s.alza=hacia(s.alza||0,.12,6,dt)}
+   if(!alerta&&b.te>b.sigue){b.sigue=entre(.35,1.1);const r=random();if(r<.62)cambia(b,'picotea'),b.gol=2+(random()*3|0),b.dio=-1;else if(r<.90){b.des=junto();cambia(b,'rodea')}else cambia(b,'canta')}}
+  else if(b.est==='rodea'){s.mira=hacia(s.mira||0,.5*b.sen,6,dt);s.alza=hacia(s.alza||0,0,6,dt);const d=anda(b,b.des.x,b.des.z,o.anda,dt,{largo:o.paso,giro:10});b.y=.022*abs(sin(b.te*13));if(d<.035||b.te>2.4||alerta){b.y=0;cambia(b,'mira')}}
+  else if(b.est==='picotea'){// golpecitos a la chapa, y entre uno y otro se mira en ella
+   para(b,dt);gira(X,Z,14);const u=b.te*3.3,i=u|0,f=u-i,k=f<.30?sv(f/.16):1-sv((f-.30)/.30);s.mira=hacia(s.mira||0,0,14,dt);s.alza=hacia(s.alza||0,0,9,dt);if(i<b.gol){s.pica=hacia(s.pica||0,k,34,dt);if(f>.15&&b.dio<i){b.dio=i;q?.toca?.(b);if(q)son(b,'picochapa',{tono:entre(.92,1.12),oye:22});else son(b,'pincitas',{tono:1.6,fuerza:.4,oye:9})}}else s.ladea=hacia(s.ladea||0,.62*b.sen,16,dt)
+   if(i>=b.gol+3||alerta){cambia(b,'mira');b.sigue=entre(.3,.9)}}
+  else if(b.est==='canta'){para(b,dt);const k=sv(b.te/.12)*(1-sv((b.te-.7)/.2));s.alza=-.35*k;s.canta=k*(.5+.5*abs(sin(b.te*34)));s.hincha=k*.7;if(!b.dicho){b.dicho=true;b.cl=.5;son(b,'urraca',{fuerza:.8,oye:30})}if(b.te>1){b.dicho=false;s.canta=s.hincha=0;cambia(b,'mira')}}
+ }
+ const VIVE={urraca,abubilla:aves,cotorra:aves,gaviota:aves,gorrion:aves,
   lagartija(b,dt,e){const s=b.s;s.parpa=0
    if(b.est==='nuevo'){b.casa={x:b.p.x,z:b.p.z};cambia(b,'sol')}
    if(b.est==='sol'){para(b,dt);const c=e.d<4.5;s.flexion=hacia(s.flexion||0,!c&&sin(s.t*.5+b.t0)>.35?1:0,5,dt);mira(b,c?e:{dir:.6*sin(s.t*.4)},dt,.9,14);s.alza=hacia(s.alza||0,c?.5:.1,5,dt);if(e.susto(1.75)){b.des=lejosDe(b,entre(1.6,2.4));cambia(b,'corre');son(b,'pinaSuelo',{tono:2.4,fuerza:.4})}}
