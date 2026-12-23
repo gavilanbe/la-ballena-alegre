@@ -63,9 +63,9 @@ import temas from './temas.json'
 import {prepararFila,escucharFila,verFila,anticiparFila} from './primera-fila.js'
 import {precalentar} from './precalentar.js'
 import {verbena} from './verbena.js'
-import {techo,topeSalto,limiteDintel} from './entradas.js'
+import {techo,cubierta,topeSalto,limiteDintel} from './entradas.js'
 import {accesos} from './recorridos.js'
-import {asoma} from './arboles.js'
+import {asoma,fronda} from './arboles.js'
 import {compras} from './compras.js'
 import {mundoSuper,dentroSuper,localSuper,secciones} from './surtido.js'
 let mercado
@@ -126,7 +126,7 @@ ponerAspecto(prefs.aspecto,prefs.nombre)
 let guardadoLocal=true
 const save=()=>{try{localStorage.setItem(saved,JSON.stringify(prefs));guardadoLocal=true}catch{guardadoLocal=false}}
 let creador,alCrear=null,entrada,partidos,ponienteBar,pizzeria,lavar,manantial,caudal,grifo,ducha,remolino,camera,scene,renderer,updateWorld,life,extras,p,player,shadow,cart,audio,started=false,t=0,last=0,early=0,now=0,toastUntil=0,day=0,dusk=0,panel='',keys={},closest=here(19),selected=19,free=false,forceTarget=0,near,friend,active,auto,drag,mapUI
-import {crearSeguimiento} from './camara.js'
+import {crearSeguimiento,tejado} from './camara.js'
 const seguimiento=crearSeguimiento()
 let pieBici=1,buscarPie=true,salidaParque=null
 let ultimoArrastre=-10,bajada=-10,subida=-10,recentrar=-10,rumboCentro=0,rumboAntes=0
@@ -3132,9 +3132,13 @@ function situar(dt){
  const enTorre=p.x>=292&&p.x<298.24&&p.z>431.62&&p.z<437.69&&p.y>.31
  // Al tirar de la cadena la lente no sale de la cabina: la hoja entreabierta no la frena.
  const sinBarrera=!!active?.barco||escalones&&cos(heading+ejeEscena)<.06&&sin(heading+ejeEscena)<.04||ride||active?.type==='self'&&active.fase==='guias'&&!active.libre||active?.type==='dance'||enTorre&&(boomTarget.x>p.x-.47&&boomTarget.z>p.z-.2||active?.type==='route')
- let max=sinBarrera?eye.distanceTo(boomTarget):Math.min(boom(eye,boomTarget),limiteDintel(eye,boomTarget))
  const alcance=eye.distanceTo(boomTarget)
- viewLen=seguimiento.distancia(dt,viewLen,max,!fuera,max<alcance-.001,heading,eye,boomTarget,vel,fuera&&!sinBarrera)
+ const raso=!sinBarrera&&!first&&!active&&!ride&&!interlocutor&&!equipoN5.activa&&!free&&cubierta(p.x,p.z)===Infinity
+ let duro=sinBarrera?alcance:Math.min(boom(eye,boomTarget,.14,raso?2:0),limiteDintel(eye,boomTarget))
+ // Un pilar que pasa por delante no mueve la cámara. Si se queda tapando, se pone delante de él.
+ if(raso){const pilar=boom(eye,boomTarget,.05,1);pilarDelante=clamp(pilarDelante+(pilar<duro-.1?dt:-dt*3),0,.8);if(pilarDelante>.55)duro=Math.min(duro,pilar)}
+ const max=raso?tejado(eye,heading,up,Math.min(duro,alcance)):duro
+ viewLen=seguimiento.distancia(dt,viewLen,max,!fuera,duro<alcance-.001&&duro<=max,heading,eye,boomTarget,vel,fuera&&!sinBarrera)
  camera.position.lerpVectors(eye,boomTarget,Math.min(1,viewLen/Math.max(.01,boomTarget.distanceTo(eye))))
  // Al salir, la lente no puede quedarse detrás de la cocina o de la lona.
  if(pasillo&&!interior&&dentroParcela(camera.position.x,camera.position.z)){
@@ -3767,12 +3771,16 @@ function pisarPrado(dt){
  prado.tick(dt,p.x,p.z,piesPrado)
 }
 // El follaje que tapa a quien juega se abre; en una charla, el hueco abarca a las dos personas.
-let ramasAbiertas=0
+let ramasAbiertas=0,metida=0,pilarDelante=0
 function abrirRamas(dt){
  const si=started&&!mode&&!creador.visible&&player.root.visible,k=interlocutor?suave(encuentro):0,q=interlocutor?.p||p
  ramasAbiertas=mix(ramasAbiertas,si?1:0,1-exp(-9*dt))
  asoma.ventana.value.set(mix(p.x,(p.x+q.x)/2,k),p.y+.84,mix(p.z,(p.z+q.z)/2,k),ramasAbiertas)
- asoma.hueco.value=mix(.95,Math.max(.95,p.distanceTo(q)*.5+.6),k)
+ // Con la cámara metida en una copa se aparta casi todo el ramaje, no solo lo que tapa a quien juega.
+ const c=camera.position,copa=u=>fronda(scene,mix(c.x,p.x,u),mix(c.y,p.y+.84,u),mix(c.z,p.z,u))
+ metida=mix(metida,si?Math.max(copa(0),copa(.3),.7*copa(.55)):0,1-exp(-5*dt))
+ asoma.hueco.value=mix(.95,Math.max(.95,p.distanceTo(q)*.5+.6),k)+1.7*metida
+ asoma.cerca.value=.95+1.5*metida
 }
 // Lo mismo con la gente: la que se cruza pegada a la lente, y quien juega si la cámara no tiene sitio detrás.
 const lenteMeta=new T.Vector2(),lenteAhora=new T.Vector2()
@@ -4035,7 +4043,7 @@ function* init(){
  entrada.mostrar(true,DEBUG&&location.search.includes('still')?false:'espera');refresh()
  yield [94,'¡Ya se ve la torre!']
  inputs();if(aspecto.look)creador.recuerdos();materiales=precalentar(renderer,scene,camera,[()=>fondo.preparar(),()=>menu.preparar()]);tick(.001);entrarDesdePlano()
- if(DEBUG)window.test={get materiales(){return materiales},perro,RAZAS,crearExtra,POSTURAS,caravanas,tiendas,puntoParcela,FIGURANTES,figurante,get vivo(){return vivo},creador,hacerse,cambiarAspecto,ponerAspecto,pinones,pinaza,pierna,cabanas,claro,agua:aguaPiscina,get pong(){return vivo.pong},caudal,grifo,ducha,remolino,plano:()=>vistaFuente.peso?{largo:vistaFuente.largo,real:viewLen,peso:vistaFuente.peso}:null,abrir:{ayuda:help,ajustes:()=>opcionesBrisa.ajustar(),partida:copias,fuentes:credits,info,comparar,accionesCerca,pararRuta,torre:tocarCinta,extraJulio,julios:verJulios,final:()=>despedida(true),estudio:abrirMesaCinta,carta,vuelta:ubicacionMar,radio:abrirMusica,foto:openCamera,toma:(...a)=>equipoN5.toma(...a),ensayo:(...a)=>equipoN5.ensayo(...a),arcade,paseo:iniciarPaseo},get portada(){return entrada},encuadre:id=>encuadre(id,vistas,here(id),floorAt),bolsa,cuadro:tick,abrirMenu,cuadroMenu:(dt=1/30,n=1)=>{for(let i=0;i<n;i++)menu.fotograma(0,dt)},get menu(){return menu},mercado,rutaSuper,postalOrilla,apoyos,servicio,mar,amigas,juntoAMar,visitar,audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,runOtra:()=>usar(),opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=enAgua(p);bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
+ if(DEBUG)window.test={cubierta,get materiales(){return materiales},perro,RAZAS,crearExtra,POSTURAS,caravanas,tiendas,puntoParcela,FIGURANTES,figurante,get vivo(){return vivo},creador,hacerse,cambiarAspecto,ponerAspecto,pinones,pinaza,pierna,cabanas,claro,agua:aguaPiscina,get pong(){return vivo.pong},caudal,grifo,ducha,remolino,plano:()=>vistaFuente.peso?{largo:vistaFuente.largo,real:viewLen,peso:vistaFuente.peso}:null,abrir:{ayuda:help,ajustes:()=>opcionesBrisa.ajustar(),partida:copias,fuentes:credits,info,comparar,accionesCerca,pararRuta,torre:tocarCinta,extraJulio,julios:verJulios,final:()=>despedida(true),estudio:abrirMesaCinta,carta,vuelta:ubicacionMar,radio:abrirMusica,foto:openCamera,toma:(...a)=>equipoN5.toma(...a),ensayo:(...a)=>equipoN5.ensayo(...a),arcade,paseo:iniciarPaseo},get portada(){return entrada},encuadre:id=>encuadre(id,vistas,here(id),floorAt),bolsa,cuadro:tick,abrirMenu,cuadroMenu:(dt=1/30,n=1)=>{for(let i=0;i<n;i++)menu.fotograma(0,dt)},get menu(){return menu},mercado,rutaSuper,postalOrilla,apoyos,servicio,mar,amigas,juntoAMar,visitar,audio,partida,comenzar,alternarBici,hallazgos,rutas,album,ubicar,temasCinta,salida,guardarPos,prefs,get carrera(){return carrera},get pedalea(){return montada},camino,ropa:cambiar,resetActions,runOtra:()=>usar(),opciones:()=>posibles,accion:()=>active,proxima:()=>near,floorAt,extras,pool,ritmo,start,player,camera,renderer,scene,shadow,life,motion,feet,setKeys(k){keys=k},jump,release(){space=false},setYaw(v){yaw=v},resetPose(x,z,a,h=.16){start(19);p.set(x,floorAt(x,z),z);swim=enAgua(p);bear(a);pitch=h;cameraFloor.copy(p);function bear(a){yaw=bearing=a}},shot(e,l,f=42){camera.position.set(...e);camera.lookAt(...l);fov(f);updateWorld(t,0,day,p,prefs.eco);shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);renderer.render(scene,camera)},wave(){active={type:'wave',pose:'wave',t:0,duration:1.65}},time:()=>t,sim(n,d=.06){for(let j=0;j<n;j++)tick(d,true)},get(){return {ground,banador,swim,glide,yaw,bearing,p:p.toArray(),near:near?.type,active:active?.type,mode,closest:closest.title,stats:renderer.info.render,stamps:prefs.stamps,vis:player.root.visible}},eye(e,l,f=57){camera.position.set(...e);camera.lookAt(...l);fov(f);player.root.visible=false;shadow.visible=false;feet.forEach(o=>o.visible=false);tracks.ocultar();shade.ocultar();life(t,.01,camera,p,bearing,null,false);extras.update(t,.016,camera,p);updateWorld(t,.016,day,p);extras.wc.espejos.dibujar(renderer,camera,null,t);renderer.render(scene,camera)},pose(x,z,a,h=.23){p.set(x,floorAt(x,z),z);yaw=a;pitch=h;cameraFloor.copy(p)},sun(v){day=dusk=v},stop(){last=Infinity},step(n=1,d=.04){for(let i=0;i<n;i++)tick(d)},goals,events,act,openCamera,exitCamera,places,raw(){return $('world').toDataURL('image/jpeg',.97)},walk,proximity,resolve,runAction}
  if(!DEBUG||!location.search.includes('still'))requestAnimationFrame(frame)
 }
 // Dejar pintar entre lotes costosos sin añadir tiempo mínimo de espera.

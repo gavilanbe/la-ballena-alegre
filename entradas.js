@@ -122,9 +122,9 @@ export function techo(x,z){
  if(z<322||z>399||x<235||x>592)return Infinity
  return limite(x,z,fijosCamara)
 }
-export function topeSalto(x,z){
- return Math.min(techo(x,z),limite(x,z,bajosCamara))-1.435
-}
+// Altura de la cubierta que hay sobre un punto, de cualquier edificio. Al aire libre, Infinity.
+export function cubierta(x,z){return Math.min(techo(x,z),limite(x,z,bajosCamara))}
+export function topeSalto(x,z){return cubierta(x,z)-1.435}
 
 // El brazo de cámara también choca por debajo con dinteles y marquesinas.
 // No son obstáculos para los pies, por eso van separados de resolve().

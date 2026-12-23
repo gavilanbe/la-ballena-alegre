@@ -276,6 +276,43 @@ export function plantarAparte(scene,lista){
  })
 }
 
+// Dónde está cada copa: centro, semiejes y si es de árbol, en casillas de ocho metros.
+// Los lotes solo dibujan lo que queda cerca, así que esto no se le puede preguntar a la escena.
+function censo(scene){
+ let C=scene.userData.censoCopas;if(C)return C
+ C=scene.userData.censoCopas=new Map()
+ const A=scene.userData.arboleda,m=new T.Matrix4(),v=new T.Vector3(),e=new T.Vector3()
+ const suma=(forma,matrices,n,mundo)=>{
+  forma.boundingBox||forma.computeBoundingBox()
+  const {min:a,max:b}=forma.boundingBox
+  for(let i=0;i<n;i++){
+   m.fromArray(matrices,i*16);if(mundo)m.premultiply(mundo)
+   e.setFromMatrixScale(m);if(e.x<.05)continue
+   v.addVectors(a,b).multiplyScalar(.5).applyMatrix4(m)
+   const c={x:v.x,y:v.y,z:v.z,r:(e.x*(b.x-a.x)+e.z*(b.z-a.z))/4,h:e.y*(b.y-a.y)/2,arbol:b.y>=4},k=(v.x>>3)+','+(v.z>>3)
+   ;(C.get(k)||C.set(k,[]).get(k)).push(c)
+  }
+ }
+ for(const q of scene.userData.copas||[])suma(q.forma,q.matrices,q.n)
+ scene.traverse(o=>{if(o.isInstancedMesh&&!o.userData.campo&&(o.material===A.copa||o.material===A.palma)){o.updateMatrixWorld();suma(o.geometry,o.instanceMatrix.array,o.count,o.matrixWorld)}})
+ return C
+}
+export function copasEn(scene,x,z,casillas=1){
+ const C=censo(scene),L=[],i0=x>>3,j0=z>>3
+ for(let i=-casillas;i<=casillas;i++)for(let j=-casillas;j<=casillas;j++){const q=C.get((i0+i)+','+(j0+j));if(q)L.push(...q)}
+ return L
+}
+// Cuánto hay de copa en un punto: 0 fuera, 1 bien adentro.
+export function fronda(scene,x,y,z){
+ let k=0
+ for(const c of copasEn(scene,x,z)){
+  if(c.h<.8)continue
+  const d=Math.hypot((x-c.x)/c.r,(y-c.y)/c.h,(z-c.z)/c.r)
+  if(d<1.12)k=max(k,min(1,(1.12-d)/.24))
+ }
+ return k
+}
+
 // Lámina con tres dibujos: acículas, hojas y ramas colgantes.
 // Canal rojo: contorno. Canal verde: luz pintada en cada aguja.
 export function laminas(){
@@ -346,12 +383,14 @@ export function reducir(cv){
 // Que ninguna rama tape a quien juega: lo que se cruza entre la cámara y el personaje se abre en un hueco
 // de borde suave, y lo que roza la lente se deshace. `ventana` es el pecho del personaje y cuánto se abre;
 // solo la enciende la cámara de seguimiento, así que fotos, vistas y escenas salen enteras.
-export const asoma={ventana:{value:new T.Vector4()},hueco:{value:.95}}
-export const ASOMA=`uniform vec4 ventana;uniform float hueco;
-void asomar(vec3 v){
+// Con la lente metida en una copa se abre más, y desde más lejos: `cerca` son los metros que se deshacen.
+export const asoma={ventana:{value:new T.Vector4()},hueco:{value:.95},cerca:{value:.95}}
+// `mas`: un tronco es grueso y se aparta desde algo más lejos que una hoja.
+export const ASOMA=`uniform vec4 ventana;uniform float hueco,cerca;
+void asomar(vec3 v,float mas){
  if(ventana.w<.01)return;
  vec3 q=-(viewMatrix*vec4(ventana.xyz,1.)).xyz;
- float falta=q.z-v.z,k=smoothstep(.30,.95,v.z);
+ float falta=q.z-v.z,k=smoothstep(.30+mas*.5,cerca+mas,v.z);
  if(falta>.25){
   vec2 a=(v.xy/v.z-q.xy/q.z)*q.z;
   k*=mix(1.,smoothstep(hueco*.62,hueco*1.12,length(a*vec2(1.,.66))),smoothstep(.25,.85,falta));
@@ -359,6 +398,7 @@ void asomar(vec3 v){
  k=mix(1.,k,ventana.w);
  if(k<.996&&k<=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;
 }
+void asomar(vec3 v){asomar(v,0.);}
 `
 
 const comunCopa='attribute vec4 penacho;varying vec4 vPenacho;varying vec2 vLamina;\n'
@@ -453,7 +493,7 @@ export function materialMadera(mat,trama){
    return tinte*(.40+.85*c.y)*(.72+.52*f)*(1.-.25*u*u);
   }
   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-   asomar(vViewPosition);
+   asomar(vViewPosition,.6);
    float lejosC=smoothstep(9.,34.,length(vViewPosition));
    if(vCorteza.x<-.5){
     vec3 tallo=cortezaPalma(diffuseColor.rgb,vCorteza,vMundo,lejosC);

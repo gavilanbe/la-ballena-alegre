@@ -3,6 +3,7 @@
 import * as T from 'three'
 import {geometriaAccesorio} from '../bici.js'
 import {floorAt,resolve} from '../fisica.js'
+import {copasEn} from '../arboles.js'
 import {matas} from '../model.js'
 import {haySonido} from '../efectos.js'
 import {camino} from '../camino.js'
@@ -34,7 +35,7 @@ export function crearMundo(K){
  const motas=crearMotas(K,floorAt)
  // El objetivo se lleva aparte: la cámara de paseo vuelve a poner el suyo en cada fotograma.
  const lente=(c,fov,u)=>{if(!fov)return;M.zoom=mez(M.zoom||c.fov,fov,u);if(abs(c.fov-M.zoom)>.004){c.fov=M.zoom;c.updateProjectionMatrix()}}
- let brillo=null,copas=null;const punto4=new T.Quaternion(),punto=new T.Vector3(),ma=new T.Vector3(),mb=new T.Vector3(),M={
+ let brillo=null,sol=null;const punto4=new T.Quaternion(),punto=new T.Vector3(),ma=new T.Vector3(),mb=new T.Vector3(),M={
   K,T,get p(){return K.p},get t(){return K.t},get dia(){return K.dia},get quieto(){return !!K.prefs.quieto},get tactil(){return K.tactil},
   suelo:floorAt,choca:resolve,camino,suave,lim,mez,hacia,entre,elige,vuelta,
   dist:(o,q=K.p)=>hypot(o.x-q.x,o.z-q.z),
@@ -98,10 +99,8 @@ export function crearMundo(K){
   vista(x,y,z){const q=K.player.head;q.worldToLocal(punto.set(x,y,z));const l=max(.05,punto.z);return [lim(atan2(punto.x,l)/.62,-1,1),lim(atan2(punto.y+.02,l)/.55,-1,1)]},
   // Cuánta sombra de árbol cae en un punto: de 0, a pleno sol, a 1.
   sombra(x,z){
-   if(!copas){copas=new Map();const A=K.scene.userData.arboleda?.copa,m=new T.Matrix4(),v=new T.Vector3(),e=new T.Vector3();K.scene.traverse(o=>{if(o.isDirectionalLight&&o.castShadow)copas.sol=o;if(!o.isInstancedMesh||o.material!==A)return;o.geometry.boundingBox||o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;if(b.max.y<4)return
-     for(let i=0;i<o.instanceMatrix.count;i++){o.getMatrixAt(i,m);v.setFromMatrixPosition(m).applyMatrix4(o.matrixWorld);e.setFromMatrixScale(m);if(e.x<.05)continue;const c={x:v.x,z:v.z,h:v.y+e.y*(b.min.y*.35+b.max.y*.65),r:e.x*(b.max.x-b.min.x)*.44},k=(v.x>>3)+','+(v.z>>3);(copas.get(k)||copas.set(k,[]).get(k)).push(c)}})}
-   const s=copas.sol,d=s?punto.copy(s.target.position).sub(s.position):punto.set(.6,-1,.5),ux=d.x/-d.y,uz=d.z/-d.y;let k=0
-   for(let i=-3;i<=3;i++)for(let l=-3;l<=3;l++)for(const c of copas.get(((x-ux*6>>3)+i)+','+((z-uz*6>>3)+l))||[]){const q=hypot(x-c.x-ux*c.h,z-c.z-uz*c.h);k=max(k,suave((c.r-q)/1.1+.3))}
+   const s=(sol||=K.scene.children.find(o=>o.isDirectionalLight&&o.castShadow)),d=s?punto.copy(s.target.position).sub(s.position):punto.set(.6,-1,.5),ux=d.x/-d.y,uz=d.z/-d.y;let k=0
+   for(const c of copasEn(K.scene,x-ux*6,z-uz*6,3)){if(!c.arbol)continue;const h=c.y+c.h*.3,q=hypot(x-c.x-ux*h,z-c.z-uz*h);k=max(k,suave((c.r*.88-q)/1.1+.3))}
    return k},
   // ¿Se ve desde los ojos de quien juega un punto que está a `alto` del suelo?
   // `o`: desde otro sitio, para mirar cómo se vería al llegar.

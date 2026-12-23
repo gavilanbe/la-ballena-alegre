@@ -263,10 +263,8 @@ export const franjas=[]
 function hedge(a,b,c,d,partial){
  let id=[a,b,c,d].join('/')
  if(edges.has(id))return
+ // Solo el trazado: las hojas, con su masa por dentro, se plantan en «Lindes y entradas».
  edges.add(id);franjas.push([a,b,c,d,partial])
- let length=Math.hypot(c-a,d-b)
- let h=partial?.44:.70
- box((a+c)/2,h/2,(b+d)/2,length-.33,h,.44,partial?'#4f6b38':'#3f6233',atan(d-b,c-a))
 }
 for(let {bounds:[x,z,X,Z],side,partial} of lots.filter(l=>!l.lev&&!l.cruce)){
  let k=side==='S'?z:Z

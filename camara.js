@@ -1,7 +1,30 @@
-import {limiteDintel} from './entradas.js'
+import {limiteDintel,cubierta} from './entradas.js'
 import {Vector3} from 'three'
 import {boom,taludVisual,clamp,mix} from './fisica.js'
 const {cos,sin,atan,asin,hypot,min,max,exp,abs}=Math
+// Hasta dónde llega el brazo sin cruzar un tejado o un toldo y sin que la lente se quede rozándolo
+// por encima: desde ahí solo se vería chapa.
+const RASO=2.6
+export function tejado(eye,rumbo,alto,largo){
+ const s=sin(alto),x=sin(rumbo)*cos(alto),z=cos(rumbo)*cos(alto)
+ let bien=.3,debajo=false,roza=-9
+ // 1: hay sitio · 0: rozando una cubierta · -1: la cruza
+ const vale=t=>{
+  const h=cubierta(eye.x-x*t,eye.z-z*t),y=eye.y+s*t
+  return h===Infinity||y<h-.25?1:debajo?-1:y>h+RASO?1:0
+ }
+ for(let t=.3;;t=min(largo,t+.2)){
+  const v=vale(t)
+  // Al otro lado de una esquina de toldo tampoco, hasta dejarla medio metro atrás.
+  if(v>0){const h=cubierta(eye.x-x*t,eye.z-z*t);debajo=h<Infinity&&eye.y+s*t<h;if(t-roza>.5)bien=t}else roza=t
+  if(v<0||t>=largo)break
+ }
+ if(bien>=largo)return largo
+ let a=bien,b=min(largo,bien+.2)
+ for(let i=0;i<5;i++){const m=(a+b)*.5;if(vale(m)>0)a=m;else b=m}
+ // Al aire libre, a un palmo largo del canto: si no, la tela asoma por arriba.
+ return cubierta(eye.x-x*a,eye.z-z*a)===Infinity?max(.3,a-.35):a
+}
 // El encuadre tiene memoria propia. Nunca altera el rumbo del joystick.
 export function crearSeguimiento(){
  const destino=new Vector3(),pivote=new Vector3()
@@ -27,7 +50,11 @@ export function crearSeguimiento(){
   const pendiente=taludVisual(p,dx,dz,radio)
   // Ángulo mínimo del brazo para ver el suelo por encima de la valla.
   const h=eye.y-p.y-.035,desfase=hypot(dx,dz)-plano
-  const objetivo=clamp(atan(pendiente)-asin(clamp((h-pendiente*desfase)/(largo*hypot(1,pendiente)),-1,1))-pitch,0,min(.47,max(0,.68-pitch)))
+  let objetivo=clamp(atan(pendiente)-asin(clamp((h-pendiente*desfase)/(largo*hypot(1,pendiente)),-1,1))-pitch,0,min(.47,max(0,.68-pitch)))
+  // Con un tejado o un toldo detrás no se sube; y si ni así cabe, se mira por debajo de él.
+  let cabe=tejado(eye,rumbo,pitch+objetivo,largo)
+  if(objetivo>0&&cabe<largo-.05){objetivo=0;cabe=tejado(eye,rumbo,pitch,largo)}
+  for(let q=pitch-.07;cabe<2.5&&q>.04;q-=.07){const c=tejado(eye,rumbo,q,largo);if(c>cabe+.2){cabe=c;objetivo=q-pitch}}
   if(objetivo>=margen){margen=objetivo;retener=.105}
   else if((retener-=dt)<=0)margen=objetivo
   const sube=margen>elevacion
@@ -51,7 +78,7 @@ export function crearSeguimiento(){
     const u=i*.052,a=orbita*u,c=cos(a),s=sin(a)
     pivote.copy(eye).addScaledVector(v,u);pivote.y=eye.y
     destino.set(pivote.x+dx*c+dz*s,fin.y,pivote.z+dz*c-dx*s)
-    const maximo=min(boom(pivote,destino,.176),limiteDintel(pivote,destino))
+    const maximo=min(boom(pivote,destino,.176,2),limiteDintel(pivote,destino))
     const mezcla=clamp((i-1)/5,0,1)
     meta=min(meta,mix(maximo,limite,mezcla*mezcla))
    }

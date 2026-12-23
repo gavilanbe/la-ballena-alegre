@@ -82,7 +82,7 @@ function crearPica(M,r){
     if(s.k>=1){j.b.visible=false;M.sonar('palote',{tono:1.1});pasa('sabor');M.dice(AINA,'¿De qué lo quieres?',{dur:1.6})}}
    else if(s.fase==='echa'){const q=j.tarros[s.i],u=suave((t-.45)/1.0);q.rotation.z=.0;if(t<1.35){mundo(-.34,1.03,-.03,w);if(!s.ch){s.ch=true;M.vuela(q,v=>mundo(-.27,1.02,-.03,v),{dur:.34,alto:.06});M.sonar('chorrito',{delay:.35});M.sonar('chorrito',{delay:.8,tono:1.1})}if(t>.42){q.rotation.set(0,CARRO.g,1.75);M.motas(w,{n:2,color:SABORES[s.i][1],vel:.02,sube:.0,cae:4,roza:.4,dur:.18,tam:.009,crece:1,suave:0,ancho:.006,alfa:1})}}
      j.nieve.material.color.set('#f4fbff').lerp(new T.Color(SABORES[s.i][1]),.82*u);if(t>1.4&&!s.vv){s.vv=true;j.carro.attach(q);q.rotation.set(0,0,0);q.position.set(.02+s.i*.20,.822,-.02);j.pajita.visible=true;M.sonar('globito',{tono:1.3})}if(t>1.75){const h=M.mano('yo',0);M.vuela(j.vaso,v=>h.getWorldPosition(v),{dur:.30,alto:.12,al(){h.add(j.vaso);j.vaso.position.set(0,-.10,.045);j.vaso.rotation.set(PI*.62,0,0)}});pasa('bebe')}}
-   else if(s.fase==='bebe'){if(t>.55&&!s.so){s.so=true;M.sonar('chorrito',{tono:.7})}if(t>1.25&&!s.fr){s.fr=true;M.sonar('hielo',{tono:1.5});M.dice('yo','¡La cabezaaa!',{dur:1.3});M.gesto(AINA,'risa',2);M.motas({x:p.x+sin(K.rumbo)*.3,y:p.y+.87,z:p.z+cos(K.rumbo)*.3},{n:9,color:'#ffffff',vel:.3,sube:.2,cae:-.1,dur:.9,tam:.05,crece:2.4,alfa:.55})}if(t>3.0){K.soltar();r.fin({oro:m0>=.75,marca:Math.round(m0*100)})}}
+   else if(s.fase==='bebe'){if(t>.55&&!s.so){s.so=true;M.sonar('chorrito',{tono:.7})}if(t>1.25&&!s.fr){s.fr=true;M.sonar('hielo',{tono:1.5});M.dice('yo','¡La cabezaaa!',{dur:1.3});M.gesto(AINA,'risa',2);M.motas({x:p.x+sin(K.rumbo)*.3,y:p.y+.87,z:p.z+cos(K.rumbo)*.3},{n:9,color:'#ffffff',vel:.3,sube:.2,cae:-.1,dur:.9,tam:.05,crece:2.4,alfa:.55})}if(t>3.0){K.soltar();r.fin({oro:m0>=.70,marca:Math.round(m0*100)})}}
    cuerpo(dt);return 'idle'},
   encuadrar(q,dt){const alto=K.camera.aspect<1,b=s.fase==='bebe',f=b&&s.t>1.22&&s.t<2.5;
    const A=f?mundo(alto?-1.02:-.80,1.16,alto?1.9:1.45):b?mundo(alto?-.70:-.05,1.28,alto?3.7:2.75):s.fase==='sabor'||s.fase==='echa'?mundo(alto?.10:-.05,1.42,alto?2.4:1.75):mundo(alto?-.55:-.42,1.36,alto?2.6:1.95),B=f?mundo(alto?-1.10:-1.02,1.02,0):b?mundo(alto?-.66:-.08,.96,.1):s.fase==='sabor'||s.fase==='echa'?mundo(alto?.05:-.10,.99,0):mundo(alto?-.62:-.55,.98,0)
@@ -118,7 +118,8 @@ export default {
  tick(dt,M,e,r){
   secar(dt);const {K}=M;if(e.n!==1||K.activo)return
   M.absorto=true;if(K.enBici)K.montarse(false);M.paso(4.1);const m=e.datos.m??1,so=M.sombra(K.p.x,K.p.z),corre=K.motion.speed>3?1.25:1;e.so=undefined;r.so=M.hacia(r.so??so,so,4,dt)
-  e.datos.m=max(0,m-dt*mez(.0165,.0036,r.so)*corre*(K.dia>.5?.5:1));j.b.visible=true;j.b.queda(e.datos.m);llevar(M,dt)
+  // Al sol se derrite diez veces más: por la sombra llega a tres cuartos; en línea recta, a dos tercios.
+  e.datos.m=max(0,m-dt*mez(.0150,.0015,r.so)*corre*(K.dia>.5?.5:1));j.b.visible=true;j.b.queda(e.datos.m);llevar(M,dt)
   const al=1-r.so;pon({aprieta:.35+.3*al,ceja:.25*al,tuerce:.35*al,pasma:m<.3?.4:0},6,dt)
   if((r.gota=(r.gota??.3)-dt*(1+3.2*al))<0){r.gota=.75;const g=K.rumbo,x=K.p.x+sin(g)*.36+(random()-.5)*.2,z=K.p.z+cos(g)*.36+(random()-.5)*.2;M.motas({x,y:K.p.y+.52,z},{n:1+(al>.5?1:0),color:'#dff4fd',vel:.05,sube:0,cae:7,roza:.2,dur:.42,tam:.011,crece:1,suave:.2,ancho:.12,alfa:.95});M.luego(.36,()=>gota(x,z,.035+.03*random()))}
   if((r.gu=(r.gu??1)-dt)<0){r.gu=al>.5?1.4:3.6;M.sonar('chorrito',{fuerza:.22+.2*al,tono:1.6})}

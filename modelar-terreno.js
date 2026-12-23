@@ -100,21 +100,20 @@ function lote(){
 export function modelarTerreno(parts){
  const nombre='Relieve · salida del parque hacia Poniente'
  if(parts[nombre])return
- const suelo=lote(),fuera=lote(),setos=lote(),bounds=new T.Box3()
+ const suelo=lote(),fuera=lote(),bounds=new T.Box3()
  for(const [zona,shapes] of Object.entries(parts)){
-  const seto=zona.startsWith('Setos de poniente')
   for(const [g,l] of Object.entries(shapes)){
    const firme=g.startsWith('base')||((g==='box'||g==='round')&&
-     (seto||/^(Caminos|Suelo de las parcelas|Poniente · antenas)/.test(zona)))
+     /^(Caminos|Suelo de las parcelas|Poniente · antenas)/.test(zona))
    if(firme&&!l.shape.boundingBox)l.shape.computeBoundingBox()
    let keep=0
    for(let i=0;i<l.m.length;i++){
     const m=l.m[i],a=m.elements
     if(firme){
      bounds.copy(l.shape.boundingBox).applyMatrix4(m)
-     const abrir=!seto&&bounds.max.y<.14&&bounds.max.y>-.11&&bounds.max.x>216.8&&bounds.min.x<222&&bounds.max.z>406.64&&bounds.min.z<411.36
-     if(g!=='base0'&&(seto||bounds.max.y<.2)&&bounds.max.x>xmin&&bounds.min.x<xmax&&bounds.max.z>zmin&&bounds.min.z<zmax){
-      (seto?setos:suelo).incluir(l.shape,m,l.c[i],g.startsWith("base")?fuera:null,abrir)
+     const abrir=bounds.max.y<.14&&bounds.max.y>-.11&&bounds.max.x>216.8&&bounds.min.x<222&&bounds.max.z>406.64&&bounds.min.z<411.36
+     if(g!=='base0'&&bounds.max.y<.2&&bounds.max.x>xmin&&bounds.min.x<xmax&&bounds.max.z>zmin&&bounds.min.z<zmax){
+      suelo.incluir(l.shape,m,l.c[i],g.startsWith("base")?fuera:null,abrir)
       continue
      }
      if(abrir){fuera.incluir(l.shape,m,l.c[i],null,true);continue}
@@ -126,6 +125,6 @@ export function modelarTerreno(parts){
    l.m.length=l.c.length=keep
   }
  }
- parts[nombre]={basePoniente:suelo.cerrar(),setoPoniente:setos.cerrar()}
+ parts[nombre]={basePoniente:suelo.cerrar()}
  parts['Terreno y playa'].baseExterior=fuera.cerrar()
 }

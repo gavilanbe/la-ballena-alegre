@@ -20,16 +20,18 @@ export function angle(a,b,f){return a+Math.atan2(sin(b-a),cos(b-a))*f}
 const bins=new Map(),cell=(x,z)=>floor(z/10)*1024+floor(x/10)
 export function add(x,z,w,d,a=0,h=4,round=false){
  let r=hypot(w/2,d/2)+1.4
- let body={x,z,w:w*.5,d:d*.5,c:cos(a),s:sin(a),h,round}
+ // Lo delgado no frena a la cámara de paseo. 1: ni se nota, o se deshace al ponerse delante; 2: un pilar, que puede llegar a tapar.
+ let body={x,z,w:w*.5,d:d*.5,c:cos(a),s:sin(a),h,round,fino:round&&w<.25?1:max(w,d)<.34?2:9}
  for(let i=floor((x-r)/10);i<=floor((x+r)/10);i++)for(let j=floor((z-r)/10);j<=floor((z+r)/10);j++){
  let k=i+j*1024;if(!bins.has(k))bins.set(k,[]);bins.get(k).push(body)
  }
  return body
 }
 export function quitar(body){for(const l of bins.values()){const i=l.indexOf(body);if(i>=0)l.splice(i,1)}}
-function tree(x,z,r,h=8){add(x,z,2*r,2*r,0,h,true)}
+function tree(x,z,r,h=8){return add(x,z,2*r,2*r,0,h,true)}
 function wall(x,z,X,Z,h,w=.075){add((X+x)/2,(Z+z)/2,hypot(X-x,Z-z),w,Math.atan2(Z-z,X-x),h)}
-for(let [x,z,r] of forest)tree(x,z,.11+.028*r)
+// Los troncos tampoco: se deshacen al ponerse entre la lente y quien juega (`asomar`, en arboles.js).
+for(let [x,z,r] of forest)tree(x,z,.11+.028*r).fino=1
 // Las pitas pinchan: se rodean.
 for(const [x,z,r,h] of crasas)tree(x,z,r,h)
 for(let b of [...buildings,...cabins])if(!b.bungalo&&![287,221.4].includes(b[0]))add(...b,b[0]===188.5?22:b[2]<8?2.8:4)
@@ -78,12 +80,12 @@ for(let [x,z,w,d,a] of courts){
  }
 }
 const none=[]
-export function resolve(p,y=0,r=.29){
+export function resolve(p,y=0,r=.29,lente=0){
  // Los obstáculos están medidos desde el suelo local.
  if(y>0)y-=cota(p.x,p.z)
  let hit=false
  for(let b of bins.get(cell(p.x,p.z))||none){
- if(b.h<y+.04)continue
+ if(b.h<y+.04||b.fino<=lente)continue
  let x=(p.x-b.x)*b.c+(p.z-b.z)*b.s,z=(p.z-b.z)*b.c-(p.x-b.x)*b.s
  if(abs(x)>b.w+r||abs(z)>b.d+r)continue
  if(b.round){
@@ -102,18 +104,19 @@ export function resolve(p,y=0,r=.29){
  return hit
 }
 const sample=new Vector3()
-export function boom(start,end,radio=.14){
+// `lente`: el brazo de la cámara de paseo, que pasa de largo por troncos y postes (1) y por pilares (2).
+export function boom(start,end,radio=.14,lente=0){
  let l=start.distanceTo(end)
  // Incluir el último tramo y acotar el primer contacto. Así el zoom
  // no salta en escalones de 22 cm al avanzar junto a una pared.
  for(let y=.2;y<l+.2;y+=.2){
   sample.lerpVectors(start,end,min(y/l,1))
-  if(!resolve(sample,sample.y,radio))continue
+  if(!resolve(sample,sample.y,radio,lente))continue
   let a=y-.2,b=min(l,y)
   for(let i=0;i<5;i++){
    const k=(a+b)*.5
    sample.lerpVectors(start,end,k/l)
-   if(resolve(sample,sample.y,radio))b=k
+   if(resolve(sample,sample.y,radio,lente))b=k
    else a=k
   }
   return max(.22,a-.032)
