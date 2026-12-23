@@ -5,6 +5,7 @@ import {esTierraN5} from './n5.js'
 import {firme,dist,forest,poolOutline,vans,cabins,buildings,tents} from './model.js'
 import {floorAt,coast} from './fisica.js'
 import {enArena} from './parques.js'
+import {OLA,altura} from './oleaje.js'
 
 const {PI,sin,cos,abs,min,max,sqrt,floor,atan2}=Math, tau=2*PI
 const clip=x=>max(0,min(1,x))
@@ -163,6 +164,7 @@ function batch(scene,name,slots,water,uniforms){
       varying vec4 tint;
       varying vec2 coord;
       varying vec2 detail;
+      ${OLA}
       void main(){
         vec3 p=position;
         tint=ink;
@@ -171,9 +173,7 @@ function batch(scene,name,slots,water,uniforms){
           detail=uv;
           if(p.z>470.){
             float d=delta.x;
-            float f=clockS*1.51;
-            float h=.056*sin(d*.97+f+.48*sin(p.x*.45))+.033*sin(p.x*.81+d*1.56+f*1.32)+.067*sin(d*.43+p.x*.21+f*.79);
-            p.y+=-.039+.045*(1.-smoothstep(0.,2.7,d))+smoothstep(.35,6.,d)*h;
+            p.y+=-.039+olaMar(p.x,d,clockS);
             tint.a*=smoothstep(-1.25,0.,d);
           }else{
             p.y+=.189;
@@ -235,18 +235,20 @@ function batch(scene,name,slots,water,uniforms){
   return {vertex,flush}
 }
 
-export function crearPisadas(scene){
-  const material=terreno()
-  const uniforms={clockS:{value:0},warmth:{value:0},stamp:{value:atlas()},pools:{value:vasos()}}
-  const sprites=batch(scene,'Rastro · suelas, pinaza y gotas',164,false,uniforms)
-  const waves=batch(scene,'Rastro · ondas y estela',1540,true,uniforms)
+let sello=null,orillas=null
+// `corro`: para la gente del agua, un juego propio con más ondas y más gotas, y sin huellas.
+export function crearPisadas(scene,{corro=false}={}){
+  const material=corro?null:terreno()
+  const uniforms={clockS:{value:0},warmth:{value:0},stamp:{value:sello||(sello=atlas())},pools:{value:orillas||(orillas=vasos())}}
+  const sprites=batch(scene,corro?'Bañistas · gotas':'Rastro · suelas, pinaza y gotas',corro?260:164,false,uniforms)
+  const waves=batch(scene,corro?'Bañistas · ondas':'Rastro · ondas y estela',corro?3200:1540,true,uniforms)
   const V=sprites.vertex,W=waves.vertex
   const colors=['#ffffff','#f9e4b7','#d7ad77','#b88955','#a98b4e','#70964e','#ecd4a0','#fffde8','#d8fcff','#83d9e3','#e5c074'].map(c=>new T.Color(c))
   const white=colors[0],foam=colors[8]
-  const feet=Array.from({length:34},()=>({x:0,z:0,a:0,s:1,life:0,max:0}))
-  const bits=Array.from({length:120},()=>({x:0,y:0,z:0,a:0,turn:0,w:0,h:0,vx:0,vy:0,vz:0,base:0,alpha:0,kind:0,color:white,life:0,max:0}))
-  const rings=Array.from({length:14},()=>({x:0,z:0,life:0,max:0,r:0,v:0,seed:0,power:0,crest:0}))
-  const wake=Array.from({length:22},()=>({x:0,z:0,u:0,v:0,life:0,f:0,seed:0}))
+  const feet=Array.from({length:corro?0:34},()=>({x:0,z:0,a:0,s:1,life:0,max:0}))
+  const bits=Array.from({length:corro?250:120},()=>({x:0,y:0,z:0,a:0,turn:0,w:0,h:0,vx:0,vy:0,vz:0,base:0,alpha:0,kind:0,color:white,life:0,max:0}))
+  const rings=Array.from({length:corro?36:14},()=>({x:0,z:0,life:0,max:0,r:0,v:0,seed:0,power:0,crest:0}))
+  const wake=Array.from({length:corro?0:22},()=>({x:0,z:0,u:0,v:0,life:0,f:0,seed:0}))
   let random=9817
   const rand=()=>((random=Math.imul(random,1664525)+1013904223>>>0)/4294967296)
   let previousStroke=null
@@ -254,9 +256,7 @@ export function crearPisadas(scene){
   const distCoast=(x,z)=>z<470?0:z-coast(x)
   function waterY(x,z,t){
     if(z<470)return .18
-    const d=z-coast(x),f=t*1.51
-    let h=.056*sin(d*.97+f+.48*sin(x*.45))+.033*sin(x*.81+d*1.56+f*1.32)+.067*sin(d*.43+x*.21+f*.79)
-    return -.07+.045*(1-smooth(clip(d/2.7)))+smooth(clip((d-.35)/5.65))*h
+    return altura(x,z-coast(x),t)
   }
   function reset(){
     for(let i=0;i<feet.length;i++)feet[i].life=0
@@ -466,6 +466,11 @@ export function crearPisadas(scene){
   }
   function ocultar(){
     active=false;wet=false;reset()
+  }
+  if(corro)return {
+    onda:ripple,gotas:spray,chapuzon:splash,altura:waterY,cerco:froth,
+    avanza(t,dt){uniforms.clockS.value=t;uniforms.warmth.value=scene.fog?clip((.78-scene.fog.color.b)*1.32):0;particles(dt,t);ringsAt(dt,t);waves.flush();sprites.flush()},
+    limpia:reset
   }
   function tick(t,dt,p,yaw,state){
     if(state.visible===false){

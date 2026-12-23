@@ -3,4 +3,5 @@
 import playa from './estampas/playa.js'
 import parcelas from './estampas/parcelas.js'
 import hamacas from './estampas/hamacas.js'
-export const ESTAMPAS=[playa,parcelas,hamacas]
+import mar from './estampas/mar.js'
+export const ESTAMPAS=[playa,mar,parcelas,hamacas]

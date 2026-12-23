@@ -3,6 +3,7 @@ import {shoreline} from './model.js'
 import {crearVasos} from './agua-piscina.js'
 import {cieloDeNoche} from './noche.js'
 import {cieloDeTormenta} from './tormenta.js'
+import {OLA} from './oleaje.js'
 
 const {PI,sin,cos}=Math, tau=2*PI
 const attr=(a,n=3)=>new T.Float32BufferAttribute(a,n)
@@ -260,14 +261,11 @@ function agua(scene,uniforms){
    varying vec2 coord;
    varying float depth;
    uniform float clockS;
+   ${OLA}
    void main(){
     vPos=position;
     coord=uv;
-     float d=coord.y;
-     float x=position.x;
-     float f=clockS*1.51;
-     float h=.056*sin(d*.97+f+.48*sin(x*.45))+ .033*sin(x*.81+d*1.56+f*1.32)+.067*sin(d*.43+x*.21+f*.79);
-     vPos.y+=.045*(1.-smoothstep(0.,2.7,d))+smoothstep(.35,6.,d)*h;
+     vPos.y+=olaMar(position.x,coord.y,clockS);
     vec4 eye=modelViewMatrix*vec4(vPos,1.);
     depth=-eye.z;
     gl_Position=projectionMatrix*eye;
@@ -311,6 +309,13 @@ function agua(scene,uniforms){
      c+=vec3(.15,.128,.126)*(n.x+.49*sin(.98*d+1.49*t+swell.x));
      c+=vec3(.235,.164,.142)*caustic*(1.-smoothstep(2.,11.,d));
      c=mix(c,vec3(.392,.796,.941),edge*(.23+.24*n.x));
+     // La ola que viene: la cara de delante deja pasar la luz y detrás queda el surco.
+     float orillas=smoothstep(.45,2.55,d)*(1.-smoothstep(8.,17.,d)),viene=9.;
+     if(orillas>0.){
+      viene=mod(d+.44*sin(p.x*.56)+.85*sin(p.x*.20)+.30*swell.x+.14*wave.x+1.65*t,7.1)-3.55;
+      c=mix(c,vec3(.36,.90,.80),orillas*.62*exp(-(viene+.40)*(viene+.40)*9.));
+      c*=1.-orillas*.13*exp(-(viene-.95)*(viene-.95)*2.6);
+     }
      c=mix(c,c*vec3(.855,.696,.826)+vec3(.115,.045,.099),dusk);
      c+=vec3(1.,.58,.26)*dusk*flare*(.09+.16*edge+.24*wave.x);
      // El peso de la espuma llega suavemente a cero a 21 m.
@@ -328,6 +333,13 @@ function agua(scene,uniforms){
      float line=abs(roll-3.55);
      float breakage=smoothstep(-.21,.36,swell.y+.51*wave.x+.26*sin(p.x*.59+.37*t));
      float foam=breakage*(1.-smoothstep(.098,.58,line))*(1.-smoothstep(1.,21.,d));
+     // Rompe al acercarse: el labio blanco y, detrás, el encaje que se va deshaciendo.
+     if(orillas>0.){
+      float cerca=1.-smoothstep(3.,8.5,d);
+      float labio=(1.-smoothstep(.10,.30,abs(viene-.04)+.22*(.5+wave.y)))*mix(breakage,1.,cerca);
+      float encaje=smoothstep(.0,.25,viene)*(1.-smoothstep(.3,2.7,viene))*smoothstep(.10,.55,caustic+.8*tiny.x-.30*viene+.12);
+      foam=max(foam,orillas*max(labio,encaje*(.35+.65*cerca)));
+     }
      foam=max(foam,1.-smoothstep(.38,.57,shore-.64*swell.y-.33*wave.y));
      foam=max(foam,(1.-smoothstep(.08,1.6,shore))*smoothstep(-.24,.23,n.y+caustic-.08));
      c=mix(c,mix(vec3(.988,1.,.957),vec3(1.,.904,.788),dusk),foam*.92);

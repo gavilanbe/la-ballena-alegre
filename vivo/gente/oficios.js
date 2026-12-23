@@ -6,4 +6,5 @@ import * as sentados from './oficios/sentados.js'
 import * as parcela from './oficios/parcela.js'
 import {voley,palas,corro} from './oficios/pelota.js'
 import {hamaca} from './oficios/hamaca.js'
-export const OFICIOS={...tumbados,...arena,...sentados,...parcela,voley,palas,corro,hamaca}
+import * as mar from './oficios/mar.js'
+export const OFICIOS={...tumbados,...arena,...sentados,...parcela,voley,palas,corro,hamaca,olas:mar.olas,salpica:mar.salpica,remojo:mar.remojo,indeciso:mar.indeciso,flotando:mar.flotando,muerto:mar.muerto,pato:mar.pato,pino:mar.pino,largos:mar.largos}
