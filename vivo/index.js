@@ -94,7 +94,7 @@ export function crearVivo(K){
   const C=K.camera,alto=C.aspect<.85
   if(b&&quiere){
    const x=mez(K.p.x,b.p.x,alto?.62:.52),z=mez(K.p.z,b.p.z,alto?.62:.52),y=K.p.y,l=Math.atan2(b.p.x-K.p.x,b.p.z-K.p.z),D=alto?3.2:3.15+.35*max(0,M.dist(b.p)-1.4)
-   if(plano.b!==b){plano.b=b;let n0=-9;for(const g of alto?[.5,-.5,.25,-.25,.8,-.8]:[1.22,-1.22,1.0,-1.0,1.42,-1.42,.72,-.72]){let d=.4;for(;d<D+.2;d+=.2){plano.ojo.set(x-sin(l+g)*d,0,z-Math.cos(l+g)*d);if(M.choca(plano.ojo,y+1.1,.14)||M.suelo(plano.ojo.x,plano.ojo.z)>y+.8)break}let tapa=0;const ex=x-sin(l+g)*D,ez=z-Math.cos(l+g)*D;for(const o of K.gente)if(o!==b){const u=max(0,min(1,((o.p.x-ex)*(x-ex)+(o.p.z-ez)*(z-ez))/(D*D)));if(hypot(o.p.x-ex-(x-ex)*u,o.p.z-ez-(z-ez)*u)<.75)tapa+=1.6}
+   if(plano.b!==b){plano.b=b;let n0=-9;for(const g of alto?[.5,-.5,.25,-.25,.8,-.8]:[1.22,-1.22,1.0,-1.0,1.42,-1.42,.72,-.72]){let d=.4;for(;d<D+.2;d+=.2){plano.ojo.set(x-sin(l+g)*d,0,z-Math.cos(l+g)*d);if(M.enMata(plano.ojo.x,y+.55+.2*d,plano.ojo.z)||M.choca(plano.ojo,y+1.1,.14)||M.suelo(plano.ojo.x,plano.ojo.z)>y+.8)break}let tapa=0;const ex=x-sin(l+g)*D,ez=z-Math.cos(l+g)*D;for(const o of K.gente)if(o!==b){const u=max(0,min(1,((o.p.x-ex)*(x-ex)+(o.p.z-ez)*(z-ez))/(D*D)));if(hypot(o.p.x-ex-(x-ex)*u,o.p.z-ez-(z-ez)*u)<.75)tapa+=1.6}
     const n=min(D,d)*1.4-Math.abs(M.vuelta(l+g-K.guinada))*.30-tapa;if(n>n0){n0=n;plano.g=g;plano.d=min(D,d-.2)}}}
    const h=l+plano.g;plano.ojo.set(x-sin(h)*plano.d,y+1.20,z-Math.cos(h)*plano.d);plano.mira.set(x,y+(alto?1.02:.93),z)
    if(K.motion.speed<.06)M.mirar(b.p.x,b.p.z,1-exp(-8*dt))}

@@ -1,0 +1,116 @@
+# Cómo añadir cosas al camping
+
+Todo lo que se puede hacer en el camping vive en **fichas**: un archivo por cosa, más una línea en una lista. Del resto (el globo encima del vecino, la nota, la flecha, el cuaderno, la celebración, los sobres, guardar la partida, el botón «Buscar» y las pruebas) se encarga el juego al ver la ficha.
+
+| Quiero añadir… | Escribo | Lo apunto en |
+|---|---|---|
+| Un **plan** (lo pide un vecino y se cumple) | `planes/mi-plan.js` | `planes.js` |
+| Un **rato** (pasa solo y te puedes sumar) | `ratos/mi-rato.js` | `ratos.js` |
+| Una **colección** (cosas que se van encontrando) | `familias/mi-coleccion.js` | `familias.js` |
+| Un **bicho** | su cuerpo en `bichos/especies.js`, su dibujo en `dibujos.js` | `SITIOS` en `bichos/fauna.js` |
+| Un **cromo** | una línea en `cromos.js` | ahí mismo |
+| Un **sonido** o una **música** | una línea en `sonidos.js`, o `musica:` en la ficha | ahí mismo |
+| Un **gesto** de los vecinos | una línea en `gestos-vivos.js` | ahí mismo |
+
+## Un plan, paso a paso
+
+1. Copia `planes/ejemplo.js` con otro nombre. Es un plan entero (a Àlex se le vuela el sombrero) y está comentado.
+2. Cambia `id`, quién lo pide (`de`), dónde espera (`puesto`), lo que dice y los dibujos.
+3. Ponlo en la lista de `planes.js`, en el orden en que quieres verlo en el cuaderno.
+4. `node build.cjs --dev && node prueba-vivo.cjs`. La prueba lo pide, lo guarda, lo deja a medias, lo cumple y lo repite sin que haya que escribir nada.
+
+### La ficha
+
+| Campo | Qué es |
+|---|---|
+| `id` | Letras y números, hasta 24. No se cambia nunca: con él se guarda. |
+| `titulo` · `donde` · `picto` | Título de la hoja (26 letras), sitio (48) y pictograma del botón (`pictos.js`). |
+| `de` · `puesto:{x,z,rumbo,accion}` · `llama` | Número de vecino (los de `NOMBRES`, en `cromos.js`), dónde espera y qué grita al verte pasar. |
+| `pide` · `otra` · `recuerda` · `alRecordar` | Lo que dice al pedirlo, al repetirlo y si le preguntas a medias. Cada frase: `{t, g: gesto, dur, yo: true, i: otro vecino}`. |
+| `meta` · `pasos` · `medidor` | Cuántas cosas hay que conseguir, y si la nota enseña dibujos sueltos o una barra. |
+| `icono(d)` · `paso(d,i,e)` · `dibujo(d)` | El globo y cada cosa de la nota (64×64) y la hoja que se colorea (320×240). |
+| `musica` | La cancioncilla de cumplirlo: `{aire, ritmo, acordes, timbre, melodia}`. |
+| `hora` · `tras` · `si(M,V)` | Solo de `'dia'` o de `'tarde'`, después de otros planes, o cuando tú digas. |
+| `manual` | No acaba solo al llegar a `meta`: lo acabas tú con `r.fin()`. |
+| `sesion` | No se guarda a medias. |
+| `repite` · `menos` · `escribe(marca)` · `dato(e)` | Se puede repetir; la marca buena es la más baja; cómo se escribe y qué pone al pie de la hoja. |
+| `paseo` · `reserva(M,e)` | Se hace paseando, así que pueden pasar ratos; estos vecinos no se tocan. |
+| `gesto` · `alegria` · `frente` | Qué hacen quien juega y el vecino al celebrarlo, y hacia dónde se mira. |
+| `foto` | En la celebración, en vez del dibujo, una foto. |
+
+### Lo que pasa
+
+| Función | Cuándo |
+|---|---|
+| `preparar(M,e,r)` | Una vez, al entrar: construir objetos. |
+| `empezar(M,e,r,vuelve)` | Al aceptarlo, o al volver a entrar con él a medias (`vuelve`). |
+| `tick(dt,M,e,r)` | En cada fotograma, mientras se hace. |
+| `objetivo(M,e,r)` | A dónde apunta la flecha: `{x,z,nombre}` o `null`. |
+| `oir:{tipo(M,e,r,dato)}` | Algo ha pasado en el camping: `halla`, `rato`, `charla`… (`M.suceso` avisa de lo que quieras). |
+| `acabar(M,e,r,bien)` | Se cumple o se deja. **Aquí se recoge todo lo que se puso.** |
+| `despues(M,e,r)` · `limpiar(M,e,r)` | Al cerrar la celebración · al cargar otra partida. |
+| `restaurar` · `fondo(dt,…)` | Si ya está cumplido: lo que se queda puesto en el camping para siempre. |
+
+`e` es lo que se guarda (`e.n`, `e.marca`, `e.oro` y lo que pongas en `e.datos`: números, textos cortos, sí o no, y listas de números). `r` es de esta partida: `r.suma()`, `r.pon(n)`, `r.fin({oro,marca})`, `r.deja()`, `r.activa`, `r.otra` (se está repitiendo).
+
+## Un rato
+
+```js
+export default {
+ id:'siesta', nombre:'Chist', pista:'A la hora de comer', peso:1.4, cada:200, lejos:36, hora:'dia',
+ icono(d){…},                          // sale solo en «Los buenos ratos» del cuaderno
+ donde:M=>M.ratos.quien([1,6,8]),      // a dónde lleva «Buscar»: el que esté más a mano de esa lista
+ busca(M,{gente}){                     // ¿puede empezar aquí y ahora? Con quién y dónde, o null
+  for(const [b] of gente({de:4,a:16,vale:b=>[1,6,8].includes(b.i)}))if(M.seVe(b.p.x,b.p.z))return {gente:[b.i],donde:{x:b.p.x,z:b.p.z}}
+  return null},
+ empieza(M,s){…},                      // s es suyo: guarda ahí lo que quieras
+ tick(dt,M,s){…; s.vive(); …},         // s.vive() cuando de verdad se ha participado; devolver false lo acaba
+ acaba(M,s){…}                         // recoger. También se llama si te vas o empieza un plan
+}
+```
+
+Los ratos no se cruzan con nada importante, no se repiten seguidos y salen antes los que aún no se han vivido. Para probar uno: `test.vivo.ratos.pide('siesta')`.
+
+## Una colección
+
+La ficha dice qué piezas tiene, cómo se llaman, su pista y su dibujo (`familias/conchas.js` es la más completa). Hay tres maneras de encontrar una pieza:
+
+- **Del suelo**: con `sueltas` (cuántas, dónde, cómo se crea y cómo se mira cada una) se reparten y se cogen solas.
+- **Con la cámara**: como los bichos.
+- **Como quieras**: `M.halla('mi-coleccion','pieza')` desde cualquier plan o rato. La tarjeta, el cuaderno y la celebración al completarla salen solos.
+
+## Dibujar
+
+Un dibujo es una función que recibe la mano: `d=>d.forma(trazo,color).linea(trazo).ovalo(x,y,a,b,color).punto(x,y,r)`. Sale a lápiz y se colorea a ceras sin hacer nada más. Los trazos van **en un solo texto y con órdenes absolutas en mayúscula** (`M L H V Q C Z`). Hay piezas hechas en `fondos.js` (pinos, mar, tienda, caravana…), `dibujos.js` (bichos, conchas, trastos y sitios) y `monigotes.js`: `monigote(d, vecino o 'yo', {x,y,h,mi,md,cara})` dibuja a cualquiera con su ropa y su pelo.
+
+## La caja de herramientas (`M`)
+
+| Para… | |
+|---|---|
+| **Botones** | `M.sitio({x,z,r,texto,icono,permite,usa,altura,prio})`, y `.quitar()` al acabar. Gana la `prio` más baja. |
+| **Tiempo** | `M.luego(s,f)` · `M.anima(dur,(u,dt,t)=>{…},alAcabar)` |
+| **Objetos** | `M.prop(nombre,({sumar,caja,tubo,bola,aro})=>…)` · `M.poner(o,x,z)` · `M.quitar(o)` · `M.vuela(o,meta,{dur,alto})` · `M.mano(quien,0 o 1)` · `M.cabezaDe(i)` |
+| **Vecinos** | `M.ir(i,x,z,o)` · `M.mandar(i,orden)` · `M.plantar(i,x,z)` · `M.tomar(r,ids)` y `M.devolver(r,ids)` · `M.libre(i)` · `M.gesto(i,'risa')` · `M.humor` · `M.pose(i,…)` |
+| **Hablar** | `M.dice(quien,texto)` · `M.conversa(b,frases,alAcabar)` |
+| **Quien juega** | `M.cuerpo({agacha,inclina,giro,cara,mano…})` y `M.cuerpo(null)` · `M.mirar(x,z)` · `M.paso(v)` · `M.absorto=true` con las manos ocupadas |
+| **Cámara** | `M.encuadre({x,z,y,giro,dist,fov,dt})` · `M.camara([ojo],[mira],{fov,dt})` · `M.despejado(x,z,rumbo,dist)` busca un lado sin nada delante |
+| **Gusto** | `M.sonar(id,{x,z,tono,fuerza})` · `M.motas(q,{n,color,vel…})` · `M.golpe(k)` · `M.camaraLenta(f,s)` · `new M.Bote()` (muelle) |
+| **Cielo** | `M.tiempo.pon({nublo,lluvia,arco},segundos)` · `K.anochecer(true)` · `M.cierraNoche({x,z})` · `M.alumbra(k,color)` |
+| **Sitio** | `M.choca` · `M.suelo(x,z)` · `M.seVe(x,z,alto)` · `M.enPantalla(x,z)` · `M.dist(p)` |
+| **Premios** | `M.premio(n)` da sobres de cromos · `M.halla(coleccion,pieza)` |
+
+Si hace falta un juego con mandos propios (tirar, tocar palmas, jugar al ping-pong), se escribe un motor `{abrir,cerrar,encuadrar,tecla}` y se abre con `K.motor(motor)`. `crearEscena` (`escena.js`) ya trae ratón, dedo, teclas y botón de salir.
+
+## Reglas de la casa
+
+- **Se recoge todo** en `acabar`, `acaba` y `limpiar`: objetos, botones, gestos y vecinos.
+- **Nada de premios iguales.** Cada cosa se coge y se celebra según lo que es.
+- **Poco texto.** Frases de hasta 64 letras y nada que explique lo que ya se ve.
+- **Con teclado y con el dedo**, y en vertical: `K.tactil`, `K.camera.aspect<1`.
+- **Sin sorteos en `model.js`.** El mundo sale siempre igual porque sus sorteos van en orden: lo nuevo se construye en `preparar`.
+
+## Comprobarlo
+
+- `test.vivo.repasa()` en la consola (con `test.html`) repasa todas las fichas y dice en claro qué falta: un pictograma o un gesto que no existe, un texto largo, un puesto con algo en medio, un acorde mal escrito.
+- `npm run vivo` pasa cada ficha de punta a punta. Con `-- --tactil`, en tamaño de móvil. Con `-- --parte=ejemplo`, solo la plantilla.
+- Si una ficha falla jugando, el juego no se para: se retira esa y sigue lo demás. En las pruebas sí salta el error.

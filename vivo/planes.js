@@ -13,4 +13,6 @@ import gato from './planes/gato.js'
 import petanca from './planes/petanca.js'
 import pong from './planes/pong.js'
 import noche from './planes/noche.js'
+import ejemplo from './planes/ejemplo.js'
 export const PLANES=[latas,correo,farolillos,luciernagas,rayuela,escondite,castillo,naturalista,hielo,gato,petanca,pong,noche]
+if(DEBUG&&location.search.includes('ejemplo'))PLANES.push(ejemplo)   // la plantilla, solo en las pruebas

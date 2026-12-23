@@ -34,6 +34,7 @@
     "jonas": "npm run dev && node prueba-jonas.cjs && node prueba-jonas.cjs --tactil",
     "patio": "npm run dev && node prueba-patio.cjs && node prueba-patio.cjs --tactil",
     "super": "npm run dev && node prueba-mercado.cjs && node prueba-mercado.cjs --tactil",
+    "vivo": "npm run dev && node prueba-vivo.cjs",
     "test": "npm run dev && node prueba-self.cjs && node prueba-self.cjs --tactil",
     "offline": "node build.cjs && node construir-plano.cjs && node album-self.cjs"
   },

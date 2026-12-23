@@ -22,7 +22,7 @@ export const poolOutline=[[307,435],[307.7,431],[311,424],[315,420],[321,417],[3
 import {pista,campo,desdeCampo} from './pistas.js'
 import {equiparPistas} from './equipamiento.js'
 export const courts=[pista,[555,43,43,66,-.16]]
-export const crasas=[],pinas=[],altos=[],buildings=[],cabins=[],vans=[],forest=[],signs=[]
+export const crasas=[],pinas=[],altos=[],matas=[],buildings=[],cabins=[],vans=[],forest=[],signs=[]
 const pi=Math.PI,sin=Math.sin,cos=Math.cos,atan=Math.atan2
 import {cochesLavado} from './lavacoches.js'
 import {pinosPatio} from './patio.js'
@@ -694,7 +694,7 @@ area('Brotes y hojarasca de N5')
 orilla()
 area('Setos y pasos de la bifurcación')
 // Mata suelta y tramo de seto recortado. Las medidas son las del volumen.
-function mata(x,z,w,h,d,c,a=x*7+z,y=0){obj('copa.mata'+(sin(x*9+z*5)>0?1:0),x,y,z,w/MATA[0],h/MATA[1],d/MATA[2],c,a)}
+function mata(x,z,w,h,d,c,a=x*7+z,y=0){matas.push([x,z,y,(w+d)*.24,h]);obj('copa.mata'+(sin(x*9+z*5)>0?1:0),x,y,z,w/MATA[0],h/MATA[1],d/MATA[2],c,a)}
 function seto(x,z,u,v,h,w,color){
  const L=Math.hypot(u-x,v-z),n=Math.max(1,Math.round(L/1.35)),a=atan(v-z,u-x)
  for(let i=0;i<n;i++){

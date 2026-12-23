@@ -4,7 +4,7 @@
 //   node prueba-vivo.cjs --parte=planes:0/3 [--tactil] una
 const {spawn}=require('node:child_process'),fs=require('node:fs')
 const movil=process.argv.includes('--tactil'),pide=process.argv.find(a=>a.startsWith('--parte='))?.slice(8)
-const PARTES=['fichas','planes:0/3','planes:1/3','planes:2/3','ratos:0/3','ratos:1/3','ratos:2/3','tiempo','cuaderno']
+const PARTES=['fichas','planes:0/3','planes:1/3','planes:2/3','ratos:0/3','ratos:1/3','ratos:2/3','tiempo','cuaderno','ejemplo']
 if(!pide){
  const cola=[...PARTES];let mal=0
  const sigue=()=>new Promise(fin=>{const q=cola.shift();if(!q)return fin();const h=spawn(process.execPath,[__filename,'--parte='+q,...(movil?['--tactil']:[])],{stdio:['ignore','pipe','pipe']});let o='';h.stdout.on('data',d=>o+=d);h.stderr.on('data',d=>o+=d);h.on('close',c=>{console.log((c?'✗ ':'✓ ')+q+'\n'+o.trimEnd().split('\n').map(l=>'   '+l).join('\n'));if(c)mal++;fin(sigue())})})
@@ -28,15 +28,15 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
   window.sitio=(x,z,d=2)=>{for(const r of [d,d+.8,d+1.6])for(let i=0;i<16;i++){const a=i/16*6.283,q={x:x+Math.sin(a)*r,z:z+Math.cos(a)*r},y=M.suelo(q.x,q.z);if(!M.choca({...q},y+.4,.3)&&Math.abs(y-M.suelo(x,z))<.4)return [q.x,q.z,a+Math.PI]}return [x,z+d,Math.PI]}
  })
 
- if(parte==='fichas'){
+ if(parte==='fichas'||parte==='ejemplo'){
   const malos=await ev(()=>V.repasa());assert.deepEqual(malos,[],malos.join('\n'))
   console.log('Fichas en orden',await ev(()=>[V.lista.length+' planes',V.hallazgos.lista.length+' colecciones',V.ratos.lista.length+' ratos'].join(', ')))
   // Una copia de otra versión, o tocada a mano, no rompe nada.
   await ev(()=>{K.partida.vivo={v:1,planes:{latas:{estado:7,n:'x'},noExiste:{estado:2,n:3},correo:{estado:1,n:2,datos:{quedan:[1,2],raro:{a:1}}}},hallado:{bichos:{ardilla:-3,unicornio:2}},cromos:{999:4},sobres:'muchos'};V.cargar();anda(30)});await ev(()=>limpio())
  }
 
- if(parte==='planes'){
-  const ids=(await ev(()=>V.lista.map(r=>r.plan.id))).filter((_,i)=>i%n===k)
+ if(parte==='planes'||parte==='ejemplo'){
+  const ids=parte==='ejemplo'?['ejemplo']:(await ev(()=>V.lista.map(r=>r.plan.id))).filter((_,i)=>i%n===k)
   for(const id of ids){
    const base=await ev(id=>{limpio();const r=V.por[id];antes(r);V.cargar();const tarde=r.plan.hora==='tarde';if(tarde!==(K.dia>.5)){K.anochecer(tarde);anda(200)}
     if(r.plan.puesto){const q=r.plan.puesto,[x,z,g]=sitio(q.x,q.z,2.1);test.resetPose(x,z,g,0)}anda(20);return restos()},id)
@@ -106,8 +106,8 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
   for(const lleno of [false,true]){
    await ev(lleno=>{limpio();if(lleno){for(const r of V.lista)V.V.planes[r.plan.id]={estado:2,n:r.plan.meta,oro:true,marca:4,datos:{}};for(const {f} of V.hallazgos.lista){V.V.hallado[f.id]=Object.fromEntries(f.piezas.map(k=>[k,3]));V.V.planes[f.id]={estado:2,n:f.piezas.length,datos:{}}}for(let i=1;i<=48;i++)V.V.cromos[i]=2;K.partida.vivo=JSON.parse(JSON.stringify(V.V));V.cargar();anda(20)}},lleno)
    const cuales=await ev(()=>[null,...V.lista.map(r=>r.plan.id),...V.hallazgos.lista.flatMap(r=>[r.f.id,...r.f.piezas.map(q=>r.f.id+'/'+q)])])
-   for(const q of cuales){const t=await ev(q=>{K.abrirPagina(5,q??undefined);const e=document.querySelector('#panel, .panel, [role=dialog]');return (document.body.innerText||'').length},q);assert(t>10,'hoja '+q)}
-   await wait(400);await foto('cuaderno-'+(lleno?'lleno':'vacio'));await ev(()=>{K.abrirPagina(6);});await foto('cromos-'+(lleno?'lleno':'vacio'));await ev(()=>{K.cerrar();anda(10)});console.log(cuales.length,'hojas del cuaderno',lleno?'llenas':'por hacer')
+   for(const q of cuales){const t=await ev(q=>{if(!K.panel)K.abrirPagina(5,q??undefined);else K.cargarPagina(5,q??undefined);return document.querySelector('#ficha')?.innerText.trim().length||0},q);assert(t>2,'hoja '+q+' vacía')}
+   await wait(400);await foto('cuaderno-'+(lleno?'lleno':'vacio'));await ev(()=>{K.cargarPagina(6)});await foto('cromos-'+(lleno?'lleno':'vacio'));await ev(()=>{K.cerrar();anda(10)});console.log(cuales.length,'hojas del cuaderno',lleno?'llenas':'por hacer')
   }
   // El estreno, si se pide, y que un menú abierto a medias lo recoja.
   await ev(()=>{limpio();V.V.visto=false;V.estreno.saca();anda(8)});await wait(1500);await foto('estreno');assert(await ev(()=>{anda(110);return V.V.visto&&!V.estreno.abierto}),'el cuaderno no se guarda');await wait(1200);assert.equal(await p.locator('#estreno').count(),0)
@@ -115,5 +115,5 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
   await ev(()=>{K.cerrar();anda(110)});await wait(1200);assert(await ev(()=>V.V.visto&&!document.getElementById('estreno')),'el estreno no acaba al cerrar el menú')
   console.log('Estreno del cuaderno, entero y a medias')
  }
-},{...(movil?{width:390,height:844,touch:true}:{width:1100,height:680}),semilla:17}).catch(e=>{console.error(e.message?.slice(0,1500)||e);process.exit(1)})
+},{...(movil?{width:390,height:844,touch:true}:{width:1100,height:680}),semilla:17,busca:parte==='ejemplo'?'still&ejemplo':'still'}).catch(e=>{console.error(e.message?.slice(0,1500)||e);process.exit(1)})
 }

@@ -3,6 +3,7 @@
 import * as T from 'three'
 import {geometriaAccesorio} from '../bici.js'
 import {floorAt,resolve} from '../fisica.js'
+import {matas} from '../model.js'
 import {haySonido} from '../efectos.js'
 import {camino} from '../camino.js'
 import {perspectiva} from '../ritmo-corporal.js'
@@ -15,6 +16,13 @@ export const suave=u=>(u=u<0?0:u>1?1:u)*u*(3-2*u),lim=(v,a,b)=>max(a,min(b,v)),m
 export const hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt)),entre=(a,b)=>a+(b-a)*random()
 export const elige=l=>l[random()*l.length|0]
 const TAU_=2*PI
+// Las matas no chocan, pero tapan. Van por cuadros de 4 m para no mirarlas todas.
+let verdes=null
+const cuadro=(i,j)=>i*8192+j,de4=v=>Math.floor(v/4)
+export function enMata(x,y,z){
+ if(!verdes){verdes=new Map();for(const m of matas)for(let i=de4(m[0]-m[3]);i<=de4(m[0]+m[3]);i++)for(let j=de4(m[1]-m[3]);j<=de4(m[1]+m[3]);j++){const k=cuadro(i,j);verdes.has(k)?verdes.get(k).push(m):verdes.set(k,[m])}}
+ const L=verdes.get(cuadro(de4(x),de4(z)));return !!L&&L.some(m=>y<m[2]+m[4]*.92&&hypot(x-m[0],z-m[1])<m[3])
+}
 // Un muelle con masa: sobrepasa y se asienta.
 export class Bote{constructor(x=0,w=14,z=.42){this.x=x;this.v=0;this.w=w;this.z=z;this.m=x}va(m,dt){this.m=m;const n=max(1,Math.ceil(dt*90)),h=dt/n;for(let i=0;i<n;i++){this.v+=((this.m-this.x)*this.w*this.w-2*this.z*this.w*this.v)*h;this.x+=this.v*h}return this.x}pon(x){this.x=this.m=x;this.v=0;return this}}
 export const mate=new T.MeshStandardMaterial({vertexColors:true,roughness:.84,side:T.DoubleSide}),lustre=new T.MeshStandardMaterial({vertexColors:true,roughness:.30,metalness:.02})
@@ -119,13 +127,13 @@ export function crearMundo(K){
   alumbra(k,color,de,fuerza=2.1){const l=K.scene.userData.luzCerca;if(!l)return;M.brilla=max(M.brilla||0,k);if(k>=M.brilla){l.f=fuerza;if(color)l.color.set(color);if(de)l.de.set(...de)}},brilla:0,
   // De noche cerrada alrededor de {x,z}: vuelve la tarde cuando se marcha de allí.
   cierraNoche(q){M.nocheEn=q?{x:q.x,z:q.z}:null;K.noche(!!q)},nocheEn:null,
-  mate,lustre,cristal,Bote,
+  mate,lustre,cristal,Bote,enMata,
   // Lo que se cruza entre la cámara y quien juega se vuelve de humo. `L`: objetos con un `cuerpo` de material propio.
   transparenta(L,{x,y,z},dt,r=.62){const C=K.camera.position,dx=x-C.x,dy=y-C.y,dz=z-C.z,n=dx*dx+dy*dy+dz*dz;for(const o of L){const q=(o.cuerpo||o).getWorldPosition(punto);q.y-=.35;const u=((q.x-C.x)*dx+(q.y-C.y)*dy+(q.z-C.z)*dz)/n,a=u>.04&&u<.97&&hypot(C.x+dx*u-q.x,C.y+dy*u-q.y,C.z+dz*u-q.z)<r*(.55+.45*u)?.20:1,m=(o.cuerpo||o).material;m.opacity=o.humo=abs(m.opacity-a)<.01?a:hacia(m.opacity,a,11,dt)}},
   ojo:new T.Vector3(),foco:new T.Vector3(),ojoNuevo:true,
   desdeAqui(){M.zoom=K.camera.fov;M.ojo.copy(K.camera.position);K.camera.getWorldDirection(M.foco).multiplyScalar(3).add(M.ojo);M.ojoNuevo=false},
-  // Rumbo de cámara con el camino más despejado entre el ojo y la cara.
-  despejado(x,z,quiere,dist,y=K.p.y){let mejor=quiere,n0=-1;for(const g of [0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.2,-2.2,PI]){let n=0;for(let d=.5;d<=dist+.3;d+=.22){punto.set(x-sin(quiere+g)*d,0,z-cos(quiere+g)*d);if(resolve(punto,y+.5,.42)||floorAt(punto.x,punto.z)>y+.9)break;n++}if(n>n0+(g?1:0)){n0=n;mejor=quiere+g}}return mejor}
+  // Rumbo de cámara con el camino más despejado entre el ojo y las rodillas: ni paredes, ni troncos, ni matas.
+  despejado(x,z,quiere,dist,y=K.p.y){let mejor=quiere,n0=-1;for(const g of [0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.2,-2.2,PI]){let n=0;for(let d=.5;d<=dist+.3;d+=.22){punto.set(x-sin(quiere+g)*d,0,z-cos(quiere+g)*d);if(enMata(punto.x,y+.34+.27*d,punto.z)||resolve(punto,y+.5,.42)||floorAt(punto.x,punto.z)>y+.9)break;n++}if(n>n0+(g?1:0)){n0=n;mejor=quiere+g}}return mejor}
  }
  M.avanzar=dt=>{motas.avanzar(dt);const L=K.scene.userData.luzCerca;if(L){L.k=hacia(L.k,M.brilla,6,dt);if(L.k<.003&&!M.brilla)L.k=0;M.brilla=0}for(const o of [...M.vivos]){if(!o.fin){o.t+=dt;const u=min(1,o.t/o.dur);o.f(u,dt,o.t);if(u>=1){o.fin=true;o.al?.()}}if(o.fin){const i=M.vivos.indexOf(o);if(i>=0)M.vivos.splice(i,1)}}for(let i=0;i<M.cola.length;){const e=M.cola[i];if((e.s-=dt)<=0){M.cola.splice(i,1);e.f()}else i++}}
  return M
