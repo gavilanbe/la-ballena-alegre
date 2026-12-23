@@ -44,6 +44,7 @@ const impacto={cocheLlega:.13,cocheVa:.14,claxon:.12,freno:.09,pizza:.203,mojado
  tuberia:.104,rocia:.150,fria:.094,gusto:.082,chapotea:.128,estira:.086,plas:.146,escurre:.122,sacudon:.142,canta:.128,resbala:.104,toque:.112,caza:.120,
  papel:.092,rasga:.104,pliega:.096,tachan:.100,plip:.112,cadena:.096,clonc:.150,descarga:.158,pies:.104,glup:.168,firmes:.112,pito:.082,risa:.110,
  vozAnahi:.136,vozMar:.13,vozNoa:.164,vozJan:.141,vozVecino:.134,step:.16,land:.303,skid:.258,climb:.157,stroke:.266,spring:.257,swing:.257,placa:.085,chapa:.15,sail:.261,tap:.259,ding:.273,fold:.26,close:.26}
+export const haySonido=id=>Object.hasOwn(segundos,id)||!!duracionViva(id)
 export function sintetiza(ctx,id,variante,suelo,pie){
  const n=Math.ceil((segundos[id]??duracionViva(id))*SR)
  const audio=ctx.createBuffer(2,n,SR),L=audio.getChannelData(0),R=audio.getChannelData(1)

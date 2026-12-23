@@ -3,6 +3,7 @@
 import * as T from 'three'
 import {geometriaAccesorio} from '../bici.js'
 import {floorAt,resolve} from '../fisica.js'
+import {haySonido} from '../efectos.js'
 import {camino} from '../camino.js'
 import {perspectiva} from '../ritmo-corporal.js'
 import {mandar,soltar,ruta} from './mandados.js'
@@ -30,6 +31,7 @@ export function crearMundo(K){
   cerca:(o,r,q=K.p)=>(o.x-q.x)**2+(o.z-q.z)**2<r*r,
   // ── Sonido: en un sitio del mundo o en la mano ──
   sonar(id,o={}){
+   if(DEBUG&&!haySonido(id))console.error('No existe el sonido '+id)
    if(o.x!=null){punto.set(o.x,o.y??K.p.y,o.z);const s=perspectiva(K.p,punto,K.guinada);o={...o,pan:s.pan,ambiente:s.ambiente*(o.fuerza??1)};delete o.x;delete o.z}
    K.audio.fx(id,o)},
   // ── Cosas del mundo ──
@@ -56,7 +58,7 @@ export function crearMundo(K){
   // ¿Cae dentro de lo que se ve en pantalla? (aunque algo lo tape)
   enPantalla(x,z,alto=.9){punto.set(x,floorAt(x,z)+alto,z).project(K.camera);return punto.z<1&&abs(punto.x)<1.12&&abs(punto.y)<1.2},
   visto:(b,r=46)=>hypot(b.p.x-K.p.x,b.p.z-K.p.z)<r||hypot(b.p.x-K.camera.position.x,b.p.z-K.camera.position.z)<r,
-  gesto(i,n,dur){if(!GESTOS[n])return DEBUG&&console.warn('No existe el gesto '+n);const a=i==='yo'?K.player.atril:K.gente[i].actor;a.director.forzar(n,dur)},
+  gesto(i,n,dur){if(!GESTOS[n])return DEBUG&&console.error('No existe el gesto '+n);const a=i==='yo'?K.player.atril:K.gente[i].actor;a.director.forzar(n,dur)},
   humor(i,o){const a=i==='yo'?K.player.atril:K.gente[i].actor;a.director.animo?.(o)},
   // Quien esté cerca se entera: mira, y si toca, celebra.
   corro({x,z},r=9,accion='wave',dur=2.4,menos=[]){let n=0;for(const b of K.gente){if(b.wet||b.orden||menos.includes(b.i)||hypot(b.p.x-x,b.p.z-z)>r)continue;n++;const T0=.12+.05*hypot(b.p.x-x,b.p.z-z)+.2*random();mandar(b,{ruta:null,mira:{x,z},espera:T0});M.luego(T0,()=>{if(b.orden){b.orden.accion=accion;b.actor.director.forzar?.(elige(['aplaude','viva','botes']),dur)}});M.luego(T0+dur,()=>soltar(b,[K.p,K.camera.position]))}return n},

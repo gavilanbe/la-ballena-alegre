@@ -50,7 +50,7 @@ function papel(){
 export default {
  id:'guitarra',nombre:'Rumba al fresco',pista:'Al caer la tarde, donde suene una guitarra',peso:1.5,cada:240,lejos:46,cerca:9,hora:'tarde',
  icono(d){d.forma('M36 27L51 9L56 13L41 32Z','#7a4526',{ang:.8}).forma('M49 11L53 5L61 11L57 16Z','#5a3220').forma('M34 25Q28 20 21 25Q15 30 16 35Q7 34 4 43Q3 56 15 60Q27 62 31 52Q38 54 41 47Q46 40 42 33Z','#eebd72',{ang:-.5}).ovalo(28,38,5.4,5.4,'#4a2a1c').linea('M17 52L52 11M20 54L54 14',{g:1.1}).linea('M12 47L23 57',{g:3});d.linea('M8 9Q14 5 14 13L14 20M14 13Q20 12 20 18',{g:2.1,c:'#2f6fd0'}).ovalo(11,21,3.2,2.500,'#2f6fd0').punto(27,10,1.700,'#e8483c').punto(34,16,1.500,'#e8483c')},
- donde:M=>({x:M.K.p.x+4,z:M.K.p.z+4}),
+ donde:M=>[{x:256,z:269},{x:226,z:391},{x:234,z:222}].sort((a,b)=>M.dist(a)-M.dist(b)).find(q=>M.dist(q)>9),
  busca(M,{gente}){
   const {K}=M,fuera=b=>!M.enPantalla(b.p.x,b.p.z,.8)||M.dist(b.p)>44,L=gente({de:0,a:1e3,vale:b=>TOCAN.includes(b.i)&&fuera(b)}).map(q=>q[0]);if(!L.length)return null
   const b=L.find(b=>b.i===TOCAN[0]&&random()<.7)||M.elige(L)

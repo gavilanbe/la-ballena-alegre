@@ -57,6 +57,8 @@ export function crearRatos(K,M,{V,ocupado,reserva}){
  return {tick,encuadra,por,lista:RATOS,acaba,limpiar(){acaba();for(const q of [...llevan])deja(q);espera=22;busca=null},
   // Para el cuaderno: ir a donde suele pasar y que pase al llegar.
   pide(id){busca=id},get pedido(){return busca},
+  // Para `donde`: quién está más a mano para hacerlo. Al aire libre y sin nada que hacer. `vale`: lista de vecinos o condición.
+  quien(vale){const no=reserva(),L=K.gente.filter(b=>!b.wet&&M.libre(b.i)&&!no.includes(b.i)&&(Array.isArray(vale)?vale.includes(b.i):!vale||vale(b))).map(b=>[b,M.dist(b.p)+(K.bajoTecho(b.p.x,b.p.z)?80:0)]).sort((p,q)=>p[1]-q[1]);return L[0]?{x:L[0][0].p.x,z:L[0][0].p.z,b:L[0][0]}:null},
   // Para las pruebas: que empiece ya, si aquí cabe.
   prueba(id,datos){acaba();const q=datos||por[id].busca(M,{gente});return q?empieza(por[id],q):null},
   get va(){return va},set espera(s){espera=s},get espera(){return espera}}

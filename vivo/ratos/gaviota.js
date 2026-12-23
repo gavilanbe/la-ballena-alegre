@@ -20,7 +20,7 @@ const FILAS={x:-.10,y:.80,z:.29}
 export default {
  id:'gaviota',nombre:'¡Al ladrón!',pista:'Donde alguien se come un bocata',peso:1.5,cada:200,lejos:40,hora:'dia',
  icono(d){d.forma('M12 40Q12 27 26 27Q38 28 47 36L58 33L51 42Q46 53 29 53Q13 52 12 40Z','#fdfaf0').forma('M22 34Q35 30 43 41Q34 48 24 44Z','#a9b6c4').ovalo(20,21,10,9.5,'#fdfaf0').punto(17,19,2);d.forma('M4 25Q3 18 14 20Q24 22 26 27Q24 32 13 30Q5 29 4 25Z','#dfa04e').linea('M7 25Q15 24 24 27',{g:2.4});d.linea('M27 53L25 60M35 53L35 60M21 60L28 60M31 60L38 60',{g:2.6})},
- donde:M=>{const L=M.K.gente.filter(b=>!b.wet&&M.libre(b.i)&&b.p.z>300).sort((a,b)=>M.dist(a.p)-M.dist(b.p));return L[0]&&{x:L[0].p.x,z:L[0].p.z}},
+ donde:M=>M.ratos.quien(b=>b.p.z>304),
  busca(M,{gente}){
   const {K}=M;if(K.p.z<300||K.bajoTecho(K.p.x,K.p.z))return null
   for(const [b,d] of gente({de:5,a:15})){

@@ -68,5 +68,5 @@ export function crearEstreno(K,M,{V,guardar,lista}){
  }
  return {get abierto(){return !!el},saca,limpiar(){el?.remove();el=null;t=-1;espera=0;vale++},
   // `libre`: nadie habla, no hay menú abierto y se puede andar.
-  tick(dt,libre){if(el){t+=dt;if(u>0&&u<1)pinta(min(1,u+dt/.95));if(K.panel||K.modo||K.activo)guarda();return}if(V.visto||PARADO)return;espera=libre?espera+dt:max(0,espera-dt);if(espera>1.1)saca()}}
+  tick(dt,libre){if(el){t+=dt;if(u>0&&u<1)pinta(min(1,u+dt/.95));if(K.modo||K.activo)guarda();return}if(V.visto||PARADO)return;espera=libre?espera+dt:max(0,espera-dt);if(espera>1.1)saca()}}
 }

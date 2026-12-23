@@ -4,6 +4,7 @@ import * as T from 'three'
 import {brisa} from '../../brisa.js'
 const {sin,cos,min,max,abs,hypot,atan2,exp,sqrt,PI,random}=Math,TAU=2*PI,N=72
 const sv=u=>(u=u<0?0:u>1?1:u)*u*(3-2*u),mez=(a,b,f)=>a+(b-a)*f
+const SOPLAN=[0,1,4,6,9,13,14,22]
 const ESCALA=[0,2,4,7,9,12,14,16,19,21,24]
 // Piel de jabón: casi nada en el centro, color que resbala por el borde y dos ventanas de luz.
 const piel=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},luz:{value:1}},
@@ -20,10 +21,10 @@ const punta=new T.Vector3(),w1=new T.Vector3()
 export default {
  id:'pompas',nombre:'Pompas',pista:'Al fresco, por los caminos',peso:1.3,cada:160,lejos:30,
  icono(d){for(const [x,y,r] of [[24,38,17],[47,22,10.5],[49,48,6.5],[33,10,4.5]]){d.ovalo(x,y,r,r,'#c4ecfa',{claro:true});d.linea(`M${x-r*.58} ${y-r*.30}Q${x-r*.42} ${y-r*.64} ${x-r*.02} ${y-r*.66}`,{g:1.5});d.linea(`M${x+r*.52} ${y+r*.44}Q${x+r*.38} ${y+r*.58} ${x+r*.20} ${y+r*.66}`,{g:1.2})}},
- donde:M=>{const L=M.K.gente.filter(b=>!b.wet&&M.libre(b.i)).sort((a,b)=>M.dist(a.p)-M.dist(b.p));return L[0]&&{x:L[0].p.x,z:L[0].p.z}},
+ donde:M=>M.ratos.quien(SOPLAN),
  busca(M,{gente}){
   const {K}=M;if(K.bajoTecho(K.p.x,K.p.z))return null
-  for(const [b] of gente({de:3.5,a:17,vale:b=>[0,1,4,6,9,13,14,22].includes(b.i)})){if(K.bajoTecho(b.p.x,b.p.z)||!M.enPantalla(b.p.x,b.p.z)||!M.seVe(b.p.x,b.p.z,.8))continue
+  for(const [b] of gente({de:3.5,a:17,vale:b=>SOPLAN.includes(b.i)})){if(K.bajoTecho(b.p.x,b.p.z)||!M.enPantalla(b.p.x,b.p.z)||!M.seVe(b.p.x,b.p.z,.8))continue
    // Hacia dónde sopla: a lo más despejado, mejor hacia donde estás.
    const g0=atan2(K.p.x-b.p.x,K.p.z-b.p.z);for(const o of [0,.5,-.5,1,-1]){let ok=true;for(let d=.5;d<2.6&&ok;d+=.4){w1.set(b.p.x+sin(g0+o)*d,0,b.p.z+cos(g0+o)*d);if(M.choca(w1,b.p.y+.7,.2))ok=false}if(ok)return {gente:[b.i],g:g0+o,donde:{x:b.p.x,z:b.p.z}}}}
   return null},

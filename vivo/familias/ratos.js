@@ -9,6 +9,7 @@ export default {
  piezas:RATOS.map(f=>f.id),nombre:k=>por[k].nombre,pista:k=>por[k].pista,icono:(d,k)=>por[k].icono(d),
  deNoche:k=>por[k].hora==='tarde',
  // «Buscar» lleva a donde suele pasar, y al llegar pasa.
+ puede:(M,k)=>por[k].puede?.(M)??true,
  busca(M,k){M.ratos.pide(k);const q=por[k].donde?.(M);return q&&{...q,rato:k}},
  insignia:d=>por.pelota.icono(d),
  dibujo(d){cielo(d,C.cielo,.62);sol(d,40,36,15);nube(d,210,34,1);pino(d,292,206,150);suelo(d,C.hierba,.64);seto(d,60,168,110,30)

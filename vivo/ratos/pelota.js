@@ -21,7 +21,7 @@ export default {
  id:'pelota',nombre:'Pásala',pista:'Donde hay sitio para jugar',peso:1.5,cada:140,lejos:36,
  icono(d,x=32,y=33,k=1){const p=(a,r)=>[x+cos(a)*r*k,y+sin(a)*r*k],P=r=>Array.from({length:5},(_,i)=>p(-PI/2+i*2*PI/5,r)),L=(a,b)=>`M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`
   d.ovalo(x,y,25*k,25*k,'#fff6e2');const i=P(9.5),o=P(18);d.forma('M'+i.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z','#3f6fc4');i.forEach((q,n)=>{d.linea(L(q,o[n]));const a=-PI/2+n*2*PI/5,l=p(a-.36,24.4),r=p(a+.36,24.4);d.forma(`M${o[n].map(v=>v.toFixed(1)).join(' ')}L${l.map(v=>v.toFixed(1)).join(' ')}L${r.map(v=>v.toFixed(1)).join(' ')}Z`,'#3f6fc4')})},
- donde:M=>{const L=M.K.gente.filter(b=>!b.wet&&M.libre(b.i)&&[0,3,4,7,9,13,20,22].includes(b.i)).sort((a,b)=>M.dist(a.p)-M.dist(b.p));return L[0]&&{x:L[0].p.x,z:L[0].p.z}},
+ donde:M=>M.ratos.quien([0,3,4,7,9,13,20,22]),
  busca(M,{gente}){
   const {K}=M;if(K.bajoTecho(K.p.x,K.p.z)||K.motion.speed>4.5)return null
   for(const [b,d] of gente({de:6.5,a:17,vale:b=>![15,16,21].includes(b.i)})){

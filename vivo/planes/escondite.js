@@ -78,7 +78,7 @@ function llega(M,r,gano){
 export default {
  id:'escondite',titulo:'¡Voy!',de:13,donde:'La plaza',picto:'escondite',semilla:53,meta:5,manual:true,sesion:true,menos:true,repite:true,
  puesto:{x:226.6,z:394.6,rumbo:-2.4},llama:'¡Faltas tú!',
- si:M=>PANDA.every(i=>i===13||M.libre(i)||j?.gente),
+ si:M=>PANDA.every(i=>i===13||M.disponible(i)||j?.gente),
  pide:[{t:'¿Jugamos al escondite?',g:'botes'},{t:'Tú paras. ¡Cuenta hasta diez!',g:'cuentaOjos',dur:1.6}],otra:[{t:'¿Otra? ¡Ahora sí que no me encuentras!',g:'botes'}],
  recuerda:'¡Cuenta en el pino!',gesto:'viva',alegria:'viva',escribe:m=>m+' s',dato:e=>e.oro?'Por mí y por todos':'',
  icono:d=>{d.forma('M27 58Q29 40 26 26L38 26Q36 40 38 58Z','#a86b3c').ovalo(32,18,21,13,'#6fae4a');d.ovalo(45,44,9,9.5,'#ffd9a0');d.linea('M38 41Q45 32 52 41',{g:2.6}).punto(41.6,46,1.5).punto(48.6,46,1.5).linea('M42 49.5Q45 52.5 48 49.5')},

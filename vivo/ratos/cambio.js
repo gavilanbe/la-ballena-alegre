@@ -20,7 +20,7 @@ function baraja(M){const falta=M.cromos.faltan().map(c=>c.n),si=CROMOS.map(c=>c.
 export default {
  id:'cambio',nombre:'Tengui, falti',pista:'Con dos cromos repes en el bolsillo',peso:2,cada:170,lejos:26,
  icono(d){d.forma('M27 11L55 17L48 52L20 46Z','#cfe8ff').linea('M31 17L50 21L45 45L26 41Z',{g:2.2});d.forma('M9 21L37 13L47 47L19 56Z','#fffdf4').forma('M14 25L35 19L42 43L22 49Z','#ffd35a').ovalo(28,34,6.5,6.5,'#ef5a48')},
- donde:M=>{const L=PEQUES.filter(i=>M.libre(i)).map(i=>M.K.gente[i]).sort((a,b)=>M.dist(a.p)-M.dist(b.p));return M.cromos.cambiable()&&L[0]&&{x:L[0].p.x,z:L[0].p.z}},
+ puede:M=>M.cromos.cambiable(),donde:M=>M.ratos.quien(PEQUES),
  busca(M,{gente}){
   const {K}=M;if(!M.cromos.cambiable()||K.bajoTecho(K.p.x,K.p.z))return null
   for(const [b] of gente({de:4,a:19,vale:b=>PEQUES.includes(b.i)}))if(!K.bajoTecho(b.p.x,b.p.z)&&M.enPantalla(b.p.x,b.p.z)&&M.seVe(b.p.x,b.p.z,.7,.1))return {gente:[b.i],donde:{x:b.p.x,z:b.p.z}}

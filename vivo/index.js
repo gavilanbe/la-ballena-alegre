@@ -12,8 +12,7 @@ import {crearCromos,ponerYo} from './cromos.js'
 import {crearPaginas} from './paginas.js'
 import {musica} from './sonidos.js'
 import {leerVivo,vacio} from './guardar.js'
-import {TRASTOS} from './dibujos.js'
-import {dibujar} from './lapices.js'
+import {repasar} from './repaso.js'
 import {crearPong} from './pong/index.js'
 import {crearPetanca} from './petanca/index.js'
 import {crearConga} from './conga.js'
@@ -61,7 +60,9 @@ export function crearVivo(K){
  Object.assign(M,{V,
   dice:(b,texto,o)=>bocas.dice(typeof b==='number'?K.gente[b]:b,texto,o),calla:b=>bocas.calla(typeof b==='number'?K.gente[b]:b),
   conversa,tomar(r,ids){for(const i of ids)dueno.set(i,r.plan.id)},libre:i=>!dueno.has(i)&&!K.gente[i].orden,
-  devolver(r,ids){for(const i of ids)if(dueno.get(i)===r.plan.id){dueno.delete(i);if(r.plan.de!==i)M.soltar(i)}},
+  // Se le puede pedir que venga: está de paseo, o esperando en su puesto sin nada entre manos.
+  disponible(i){const p=dueno.get(i);return p==null||!!por[p]&&!por[p].activa&&dialogo?.b!==K.gente[i]},
+  devolver(r,ids){for(const i of ids)if(dueno.get(i)===r.plan.id&&r.plan.de!==i){dueno.delete(i);M.soltar(i)}},   // quien lo propone vuelve solo a su puesto
   // Lo más deprisa que se puede ir ahora (metros por segundo); sin nada, como siempre.
   paso(v){tope=v??null},
   golpe(k){golpe=max(golpe,k);golpeT=0},camaraLenta(f,s){factor=f;lento=s},
@@ -145,7 +146,7 @@ export function crearVivo(K){
    if(quiere&&!mio&&!dueno.has(i)&&!b.orden)dueno.set(i,plan.id)
    else if(!quiere&&mio&&!r.activa&&dialogo?.b!==b&&!fiesta.activa&&!cola.length){if(r.despide&&M.dist(b.p)<9){r.despide=false;continue}dueno.delete(i);M.soltar(i);continue}
    if(dueno.get(i)!==plan.id||r.activa&&!plan.espera||r.ocupa||!quiere)continue
-   const q=typeof plan.puesto==='function'?plan.puesto(M):plan.puesto,d=hypot(b.p.x-q.x,b.p.z-q.z)
+   const q=plan.puesto,d=hypot(b.p.x-q.x,b.p.z-q.z)
    if(d>.6){if(b.orden?.vuelve&&b.orden.ruta)continue
     // Aparece en su puesto si no se le ve ni a él ni al puesto; si no, va andando.
     const lejos=M.dist(q)>34&&hypot(q.x-K.camera.position.x,q.z-K.camera.position.z)>34
@@ -189,7 +190,10 @@ export function crearVivo(K){
   if(flecha&&K.foco!==flecha&&flecha.puesta&&!K.foco&&seguido)seguido.sinFlecha=true
   if(o&&!seguido.sinFlecha){flecha??={vivo:true};flecha.x=o.x;flecha.z=o.z;flecha.nombre=o.nombre;flecha.zona=o.zona;flecha.cuenta=o.cuenta;if(K.foco!==flecha&&(!K.foco||!flecha.puesta)){K.foco=flecha;flecha.puesta=true}}
   else if(flecha){if(K.foco===flecha)K.foco=null;flecha=null}
-  if(visita){if(K.foco!==visita)visita=null;else if(M.dist(visita)<3.4){K.foco=null;visita=null}else{const b=visita.b;if(b?.orden?.espera){visita.x=b.p.x;visita.z=b.p.z}}}
+  if(visita){if(K.foco!==visita)visita=null;else{const b=visita.b
+   // Un rato se busca hasta que empieza: si su vecino se ha metido en otra cosa, se va a por otro.
+   if(visita.rato){if(!M.libre(b?.i??0)&&b||(visita.mira=(visita.mira||0)+dt)>5&&b&&K.bajoTecho(b.p.x,b.p.z)){visita.mira=0;const q=ratos.por[visita.rato].donde?.(M);if(q)visita.b=q.b}if(ratos.pedido!==visita.rato){K.foco=null;visita=null}else if(b){visita.x=b.p.x;visita.z=b.p.z}}
+   else if(M.dist(visita)<3.4){K.foco=null;visita=null}else if(b?.orden?.espera){visita.x=b.p.x;visita.z=b.p.z}}}
   if(!fiesta.activa){encuadrarCharla(dt);if(!dialogo)ratos.encuadra(dt)}
   K.camera.updateMatrixWorld();bocas.avanzar(dt);globos.avanzar(dt);nota.avanzar(dt)
   if(cola.length&&!K.activo&&K.enSuelo&&!K.panel&&!K.modo&&!dialogo)cola.shift()()
@@ -199,24 +203,18 @@ export function crearVivo(K){
  function cargar(){
   ratos.limpiar();tiempo.limpiar();estreno.limpiar();pong.limpiar();petanca.limpiar();M.pasar.quita();M.retratoGrupo.limpiar();cortar();nota.abrir(null);seguido=flecha=visita=null;tope=null;cola.length=M.cola.length=M.vivos.length=0;M.cuerpo(null)
   for(const r of lista){if(r.activa){r.activa=false;r.plan.acabar?.(M,r.e,r,false)}r.plan.limpiar?.(M,r.e,r);r.conGlobo=false;globos.quitar(r.plan.id)}
-  for(const [i] of dueno)M.soltar(i,true);dueno.clear()
+  dueno.clear();for(const b of K.gente)if(b.orden||b.pose.encargo)M.soltar(b.i,true)
   const n=leerVivo(K.partida.vivo)||vacio();for(const k of Object.keys(V))delete V[k];Object.assign(V,n);K.partida.vivo=V
   for(const r of lista){r.e=V.planes[r.plan.id]??={estado:0,n:0};r.e.datos??={}}
   fauna.limpiar();hallazgos.cargar();empezado=false
  }
- const paginas=crearPaginas(K,M,{V,lista,por,hallazgos,cromos,ofrece,cumplido,senala(q){visita=q;K.foco=visita},ir(r){close();const q=typeof r.plan.puesto==='function'?r.plan.puesto(M):r.plan.puesto;if(r.activa){seguir(r);nota.abrir(r);r.sinFlecha=false;flecha=null;K.foco=null;return}visita={x:q.x,z:q.z,nombre:K.nombres[r.plan.de]||r.plan.titulo,b:K.gente[r.plan.de]};K.foco=visita}})
+ const paginas=crearPaginas(K,M,{V,lista,por,hallazgos,cromos,ofrece,cumplido,senala(q){visita=q;K.foco=visita},ir(r){close();const q=r.plan.puesto;if(r.activa){seguir(r);nota.abrir(r);r.sinFlecha=false;flecha=null;K.foco=null;return}visita={x:q.x,z:q.z,nombre:K.nombres[r.plan.de]||r.plan.titulo,b:K.gente[r.plan.de]};K.foco=visita}})
  function close(){K.cerrar()}
  // Desde la mesa: si la liga no había empezado, empieza ahora.
  function jugarPong(m){const r=por.pong;if(!r.activa&&r.e.estado!==2){pong.entrar(m);empezar(r)}else pong.entrar(m)}
  // En la calle de petanca: con Biel si anda por allí; si no, a ver quién se acerca más.
  function jugarPetanca(u){const pista=[23.18,26.58,29.98].findIndex(q=>Math.abs(q-u)<.2),b=K.gente[15];petanca.entrar({pista:max(0,pista),rival:null})}
- // Para las pruebas: hacer todos los dibujos de todas las fichas, por si alguno está mal escrito.
- function repasaDibujos(){
-  const malos=[],prueba=(n,f,w=64,h=64)=>{try{const d=dibujar(f,{w,h,semilla:3});if(!d.ops.length)throw Error('vacío');for(const o of d.ops)for(const l of [...(o.lineas||[]),...(o.ceras||[])])for(const q of l.p)if(!isFinite(q[0]+q[1]))throw Error('un punto no es un número')}catch(e){malos.push(n+': '+e.message)}}
-  for(const {plan:p,e} of lista){prueba(p.id+' icono',d=>p.icono(d,0));if(p.paso)for(let i=0;i<(p.pasos??p.meta);i++)prueba(p.id+' paso '+i,d=>p.paso(d,i,e));const D=[].concat(p.dibujo);D.forEach((f,i)=>prueba(p.id+' dibujo '+i,f,320,240))}
-  for(const {f} of hallazgos.lista){for(const k of f.piezas)prueba(f.id+' '+k,d=>f.icono(d,k));for(const g of [].concat(f.dibujo||[]))prueba(f.id+' dibujo',g,320,240)}
-  return malos}
- return {M,V,K,repasaDibujos,tick,estreno,ratos,tiempo,fauna,petanca,conga,megafono,jugarPetanca,hallazgos,
+ return {M,V,K,repasa:DEBUG?()=>repasar({K,M,lista,hallazgos,ratos}):null,tick,estreno,ratos,tiempo,fauna,petanca,conga,megafono,jugarPetanca,hallazgos,
   // La foto recién hecha: dice si se la ha quedado el cuaderno.
   foto:(cuadro,marco)=>hallazgos.camara.dispara(cuadro,marco),get tope(){return tope},cargar,pong,jugarPong,recoloca(){flecha=null},por,lista,fiesta,cromos,bocas,globos,nota,dueno,paginas,empezar,cumplir,dejar,pedir,sigue,
   get dialogo(){return dialogo},get seguido(){return seguido},get cola(){return cola.length},

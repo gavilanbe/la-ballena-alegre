@@ -22,7 +22,7 @@ const chirria=(M,p,tono=1,fuerza=1)=>M.sonar('patito',{x:p.x,z:p.z,tono,fuerza})
 export default {
  id:'flotador',nombre:'El pato fugitivo',pista:'Cuando sopla el viento',peso:1.5,cada:190,lejos:60,hora:'dia',
  icono(d){d.ovalo(31,45,25,12,'#ffcf33').ovalo(31,42,13,5,'#fffaf0').ovalo(42,20,12,11.5,'#ffcf33');d.forma('M36 30Q40 27 49 29L49 38Q42 41 35 38Z','#ffcf33').forma('M52 18Q62 17 61 22Q58 26 51 24Z','#f2832c').punto(45,17,2.2);d.linea('M4 26L15 26M2 33L11 33',{g:2.4})},
- donde:M=>{const L=M.K.gente.filter(b=>!b.wet&&M.libre(b.i)&&[0,4,7,9,13,22].includes(b.i)).sort((a,b)=>M.dist(a.p)-M.dist(b.p));return L[0]&&{x:L[0].p.x,z:L[0].p.z}},
+ donde:M=>M.ratos.quien([0,4,7,9,13,22]),
  busca(M,{gente}){
   const {K}=M;if(K.bajoTecho(K.p.x,K.p.z))return null
   for(const [b,d] of gente({de:6,a:17,vale:b=>[0,4,7,9,13,22].includes(b.i)})){

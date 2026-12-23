@@ -1,0 +1,119 @@
+// El camping vivo, ficha a ficha: todo lo que haya en planes.js, familias.js y ratos.js pasa por aquí
+// sin apuntarlo en ningún sitio. Por partes, para hacerlas a la vez:
+//   node prueba-vivo.cjs [--tactil]                   todas, de tres en tres
+//   node prueba-vivo.cjs --parte=planes:0/3 [--tactil] una
+const {spawn}=require('node:child_process'),fs=require('node:fs')
+const movil=process.argv.includes('--tactil'),pide=process.argv.find(a=>a.startsWith('--parte='))?.slice(8)
+const PARTES=['fichas','planes:0/3','planes:1/3','planes:2/3','ratos:0/3','ratos:1/3','ratos:2/3','tiempo','cuaderno']
+if(!pide){
+ const cola=[...PARTES];let mal=0
+ const sigue=()=>new Promise(fin=>{const q=cola.shift();if(!q)return fin();const h=spawn(process.execPath,[__filename,'--parte='+q,...(movil?['--tactil']:[])],{stdio:['ignore','pipe','pipe']});let o='';h.stdout.on('data',d=>o+=d);h.stderr.on('data',d=>o+=d);h.on('close',c=>{console.log((c?'✗ ':'✓ ')+q+'\n'+o.trimEnd().split('\n').map(l=>'   '+l).join('\n'));if(c)mal++;fin(sigue())})})
+ Promise.all([sigue(),sigue(),sigue()]).then(()=>process.exit(mal?1:0))
+}else{
+const dir=movil?'qa/vivo-movil':'qa/vivo';fs.mkdirSync(dir,{recursive:true})
+const [parte,trozo='0/1']=pide.split(':'),[k,n]=trozo.split('/').map(Number)
+require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
+ const foto=async q=>{await wait(350);await p.screenshot({path:dir+'/'+q+'.jpg',quality:90})}
+ await ev(()=>{
+  test.stop?.();test.audio.activar(false);test.start(20);test.step(6,1/30);const V=test.vivo;V.V.visto=true
+  window.V=V;window.K=V.K;window.M=V.M;window.anda=(n,d=1/30)=>test.sim(n,d)
+  window.hasta=(n,f,d=1/30)=>{for(let i=0;i<n;i++){if(f())return i;test.sim(1,d)}return f()?n:-1}
+  window.tecla=c=>{for(const t of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(t,{code:c,key:c,bubbles:true}))}
+  // Lo que no puede quedar colgando cuando algo se acaba.
+  window.restos=()=>({motor:!!K.activo,lento:V.tope,encargo:!!K.motion.encargo,ordenes:K.gente.filter(b=>b.orden&&!b.orden.ruta&&!V.dueno.has(b.i)).map(b=>b.i),cosas:K.scene.children.length})
+  window.limpio=()=>{V.V.planes={};K.partida.vivo=V.V;V.cargar();anda(6)}
+  window.antes=r=>{for(const id of [].concat(r.plan.tras||[])){V.V.planes[id]={estado:2,n:V.por[id].plan.meta,datos:{}};antes(V.por[id])}
+   // Los que piden llevar unos cuantos hechos
+   if(r.plan.si&&!r.plan.si(M,V.V))for(const q of V.lista)if(q!==r&&!r.plan.si(M,V.V))V.V.planes[q.plan.id]={estado:2,n:q.plan.meta,datos:{}}}
+  window.sitio=(x,z,d=2)=>{for(const r of [d,d+.8,d+1.6])for(let i=0;i<16;i++){const a=i/16*6.283,q={x:x+Math.sin(a)*r,z:z+Math.cos(a)*r},y=M.suelo(q.x,q.z);if(!M.choca({...q},y+.4,.3)&&Math.abs(y-M.suelo(x,z))<.4)return [q.x,q.z,a+Math.PI]}return [x,z+d,Math.PI]}
+ })
+
+ if(parte==='fichas'){
+  const malos=await ev(()=>V.repasa());assert.deepEqual(malos,[],malos.join('\n'))
+  console.log('Fichas en orden',await ev(()=>[V.lista.length+' planes',V.hallazgos.lista.length+' colecciones',V.ratos.lista.length+' ratos'].join(', ')))
+  // Una copia de otra versión, o tocada a mano, no rompe nada.
+  await ev(()=>{K.partida.vivo={v:1,planes:{latas:{estado:7,n:'x'},noExiste:{estado:2,n:3},correo:{estado:1,n:2,datos:{quedan:[1,2],raro:{a:1}}}},hallado:{bichos:{ardilla:-3,unicornio:2}},cromos:{999:4},sobres:'muchos'};V.cargar();anda(30)});await ev(()=>limpio())
+ }
+
+ if(parte==='planes'){
+  const ids=(await ev(()=>V.lista.map(r=>r.plan.id))).filter((_,i)=>i%n===k)
+  for(const id of ids){
+   const base=await ev(id=>{limpio();const r=V.por[id];antes(r);V.cargar();const tarde=r.plan.hora==='tarde';if(tarde!==(K.dia>.5)){K.anochecer(tarde);anda(200)}
+    if(r.plan.puesto){const q=r.plan.puesto,[x,z,g]=sitio(q.x,q.z,2.1);test.resetPose(x,z,g,0)}anda(20);return restos()},id)
+   // Quien lo propone está en su sitio y se le puede hablar.
+   const de=await ev(id=>V.por[id].plan.de,id)
+   if(de!=null){
+    assert(await ev(id=>{const r=V.por[id];return hasta(400,()=>V.dueno.get(r.plan.de)===id&&!!K.gente[r.plan.de].orden?.espera)},id)>=0,id+': no llega a su puesto')
+    assert(await ev(id=>{const r=V.por[id];M.ojoNuevo=true;V.pedir(r);for(let i=0;i<40&&V.dialogo;i++){V.sigue();anda(6)}anda(20);return r.activa},id),id+': no empieza al hablar')
+   }else await ev(id=>{V.empezar(V.por[id]);anda(20)},id)
+   await ev(()=>anda(60));const o=await ev(id=>{const r=V.por[id],q=r.plan.objetivo?.(M,r.e,r);return q?[q.x,q.z,q.nombre]:null},id);if(o)assert(Number.isFinite(o[0]+o[1])&&o[2],id+': objetivo '+o)
+   // Guardar y volver a entrar a medias.
+   const m=await ev(id=>{const r=V.por[id];K.partida.vivo=JSON.parse(JSON.stringify(V.V));V.cargar();anda(40);return [r.activa,r.e.estado,!!r.plan.sesion]},id);assert.deepEqual(m.slice(0,2),m[2]?[false,0]:[true,1],id+': al volver a entrar '+m)
+   // Dejarlo no deja nada colgando.
+   const d=await ev(id=>{const r=V.por[id];if(!r.activa)V.empezar(r);anda(30);V.dejar(r);if(K.activo)K.soltar();anda(40);return {e:r.e.estado,a:r.activa,s:!!r.plan.sesion,r:restos()}},id)
+   assert(!d.a&&d.e===(d.s?0:1),id+': al dejarlo '+JSON.stringify(d));assert(!d.r.motor&&d.r.lento==null&&!d.r.encargo&&!d.r.ordenes.length,id+': queda colgando '+JSON.stringify(d.r))
+   // Cumplirlo: la hoja, el sobre de cromos y vuelta al paseo.
+   const f=await ev(id=>{const r=V.por[id];V.empezar(r);anda(20);r.e.n=r.plan.meta;V.cumplir(r,{oro:true,marca:3});if(K.activo)K.soltar();const llega=hasta(200,()=>V.fiesta.activa);return [llega,r.e.estado]},id);assert(f[0]>=0&&f[1]===2,id+': no se celebra '+f)
+   await ev(()=>{anda(90);test.step(1,1/30)});await foto('plan-'+id)
+   assert(await ev(()=>{for(let i=0;i<60&&V.fiesta.activa;i++){tecla('Space');anda(14)}anda(20);return !V.fiesta.activa}),id+': la celebración no termina')
+   // Ya cumplido, se vuelve a entrar y sigue como quedó; si se repite, se puede repetir.
+   const r2=await ev(id=>{const r=V.por[id];K.partida.vivo=JSON.parse(JSON.stringify(V.V));V.cargar();anda(40);const a=[r.e.estado,r.e.oro];if(r.plan.repite){V.empezar(r,true);anda(40);V.dejar(r);if(K.activo)K.soltar();anda(30)}return [...a,r.e.n,restos()]},id)
+   assert(r2[0]===2&&r2[1]===true,id+': no queda cumplido');assert(!r2[3].motor&&!r2[3].encargo,id+': al repetir queda colgando');assert(r2[3].cosas-base.cosas<26,id+': deja '+(r2[3].cosas-base.cosas)+' cosas de más')
+   console.log('Plan',id,'· se pide, se guarda, se deja, se cumple y se repite')
+  }
+ }
+
+ if(parte==='ratos'){
+  const ids=(await ev(()=>V.ratos.lista.map(f=>f.id))).filter((_,i)=>i%n===k)
+  for(const id of ids){
+   // Buscarlo como desde el cuaderno: se va a donde suele pasar y pasa.
+   const va=await ev(id=>{limpio();const f=V.ratos.por[id],tarde=f.hora==='tarde';if(tarde!==(K.dia>.5)){K.anochecer(tarde);anda(200)}
+    // Como quien pulsa «Buscar» y sigue la flecha: aparece a unos metros y va andando hacia allí.
+    window.monta=()=>{if(id==='cambio')for(let i=1;i<9;i++)V.V.cromos[i]=3
+     for(let v=0;v<7;v++){V.ratos.pide(id);let q=f.donde?.(M);if(!q)continue;let ok=false
+      for(const d of [16,13,20,10])for(let i=0;i<20&&!ok;i++){const a=((i*7+v*3)%20)/20*6.283,x=q.x+Math.sin(a)*d,z=q.z+Math.cos(a)*d;if(M.choca({x,z,y:0},M.suelo(x,z)+.4,.3)||K.bajoTecho(x,z))continue;test.resetPose(x,z,a+Math.PI,0);ok=M.seVe(q.x,q.z,.8,.2)}
+      const n=hasta(300,()=>{if(V.ratos.va?.f.id===id)return true;q=q.b?.p||q;const g=Math.atan2(q.x-K.p.x,q.z-K.p.z);K.guinada+=M.vuelta(g-K.guinada)*.2;test.setKeys(M.dist(q)>3?{KeyW:true}:{});return false});test.setKeys({});if(n>=0)return v*300+n;V.ratos.limpiar()}return -1}
+    const t=monta();return [t,restos()]},id)
+   assert(va[0]>=0,id+': no empieza');await ev(()=>{anda(150);test.step(1,1/30)});await foto('rato-'+id)
+   // Hasta el final, mirando y paseando alrededor.
+   const fin=await ev(id=>{let i=0;for(;i<5400&&V.ratos.va?.f.id===id;i++){if(i===4900&&V.ratos.va.donde){const q=V.ratos.va.donde,[x,z,g]=sitio(q.x,q.z,24);test.resetPose(x,z,g,0)}   // quien toca, sigue mientras se le escuche
+    if(i%90===0&&!K.activo){const k=['KeyW','KeyA','KeyD','KeyS'][(i/90|0)%4];test.setKeys(i%180?{}:{[k]:true})}anda(1)}test.setKeys({});anda(90);return [i,restos(),V.ratos.va?.f.id]},id)
+   assert(fin[0]<5400,id+': no acaba nunca');assert(!fin[1].motor&&!fin[1].encargo&&fin[1].lento==null&&!fin[1].ordenes.length,id+': queda colgando '+JSON.stringify(fin[1]))
+   // Marcharse lejos a mitad, volver a entrar a mitad, y ponerse con un plan a mitad.
+   for(const como of ['lejos','cargar','plan']){
+    const q=await ev(([id,como])=>{const f=V.ratos.por[id];limpio();if(monta()<0)return 'no empieza';anda(100);if(como==='lejos'){if((f.lejos||0)>500){V.ratos.limpiar();return ''}const q=V.ratos.va?.donde||K.p;q.z>400?test.resetPose(234,205,0,0):test.resetPose(383,478,0,0);anda(60)}else if(como==='cargar'){K.partida.vivo=JSON.parse(JSON.stringify(V.V));V.cargar();anda(20)}else{if(K.activo)K.soltar();V.empezar(V.por.rayuela);anda(40);const a=V.ratos.va?.f.id===id;V.dejar(V.por.rayuela);if(K.activo)K.soltar();if(a)return 'sigue con el plan';anda(20)}
+     const r=restos();return V.ratos.va?.f.id===id||r.motor||r.encargo||r.ordenes.length?JSON.stringify([V.ratos.va?.f.id,r]):''},[id,como]);assert.equal(q,'',id+' · '+como+': '+q)}
+   console.log('Rato',id,'· dura',(fin[0]/30).toFixed(0)+' s; marcharse, volver a entrar y ponerse con un plan')
+  }
+ }
+
+ if(parte==='tiempo'){
+  await ev(()=>{window.tormenta=()=>{V.ratos.pide('tormenta');return V.ratos.prueba('tormenta')};limpio();test.resetPose(240,262,0,0);tormenta()});assert(await ev(()=>V.ratos.va?.f.id==='tormenta'),'no hay tormenta')
+  assert(await ev(()=>hasta(900,()=>V.tiempo.va.lluvia>.8))>=0,'no llueve');await ev(()=>{anda(200);test.step(1,1/30)});await foto('lluvia')
+  assert(await ev(()=>V.tiempo.charcos?.().length>0),'sin charcos')
+  // Andar por los charcos, resguardarse, ponerse con un plan en mitad del aguacero.
+  await ev(()=>{for(const q of V.tiempo.charcos()){const [x,z]=[q.x,q.z];test.resetPose(x,z-1,0,0);test.setKeys({KeyW:true});anda(40);test.setKeys({})}test.resetPose(243.5,212,0,0);anda(60)})
+  await ev(()=>{V.empezar(V.por.correo);anda(200);V.dejar(V.por.correo)});assert(await ev(()=>hasta(3600,()=>V.tiempo.va.lluvia<.01&&V.tiempo.va.nublo<.05))>=0,'no escampa después de empezar un plan')
+  // Otra vez, y ahora se vuelve a entrar con todo mojado.
+  await ev(()=>{limpio();test.resetPose(240,262,0,0);tormenta();hasta(900,()=>V.tiempo.va.lluvia>.8);anda(100);V.cargar();anda(4)});const s=await ev(()=>[V.tiempo.va.lluvia,V.tiempo.va.nublo,V.tiempo.va.arco]);assert(s.every(v=>v<.02),'al entrar en otra partida sigue lloviendo '+s)
+  // Entera, con su arcoíris, y dos veces seguidas.
+  for(let i=0;i<2;i++){assert(await ev(()=>{limpio();test.resetPose(383,478,.8,0);tormenta();return hasta(4600,()=>V.tiempo.va.arco>.6)})>=0,'sin arcoíris');if(!i){await ev(()=>{K.guinada=V.tiempo.haciaArco;anda(30);test.step(1,1/30)});await foto('arcoiris')}assert(await ev(()=>hasta(3600,()=>!V.ratos.va))>=0,'la tormenta no acaba')}
+  console.log('Aguacero, charcos, un plan a mitad, volver a entrar y arcoíris dos veces')
+ }
+
+ if(parte==='cuaderno'){
+  // Todas las hojas, vacías y llenas, y los cromos.
+  for(const lleno of [false,true]){
+   await ev(lleno=>{limpio();if(lleno){for(const r of V.lista)V.V.planes[r.plan.id]={estado:2,n:r.plan.meta,oro:true,marca:4,datos:{}};for(const {f} of V.hallazgos.lista){V.V.hallado[f.id]=Object.fromEntries(f.piezas.map(k=>[k,3]));V.V.planes[f.id]={estado:2,n:f.piezas.length,datos:{}}}for(let i=1;i<=48;i++)V.V.cromos[i]=2;K.partida.vivo=JSON.parse(JSON.stringify(V.V));V.cargar();anda(20)}},lleno)
+   const cuales=await ev(()=>[null,...V.lista.map(r=>r.plan.id),...V.hallazgos.lista.flatMap(r=>[r.f.id,...r.f.piezas.map(q=>r.f.id+'/'+q)])])
+   for(const q of cuales){const t=await ev(q=>{K.abrirPagina(5,q??undefined);const e=document.querySelector('#panel, .panel, [role=dialog]');return (document.body.innerText||'').length},q);assert(t>10,'hoja '+q)}
+   await wait(400);await foto('cuaderno-'+(lleno?'lleno':'vacio'));await ev(()=>{K.abrirPagina(6);});await foto('cromos-'+(lleno?'lleno':'vacio'));await ev(()=>{K.cerrar();anda(10)});console.log(cuales.length,'hojas del cuaderno',lleno?'llenas':'por hacer')
+  }
+  // El estreno, si se pide, y que un menú abierto a medias lo recoja.
+  await ev(()=>{limpio();V.V.visto=false;V.estreno.saca();anda(8)});await wait(1500);await foto('estreno');assert(await ev(()=>{anda(110);return V.V.visto&&!V.estreno.abierto}),'el cuaderno no se guarda');await wait(1200);assert.equal(await p.locator('#estreno').count(),0)
+  await ev(()=>{limpio();V.V.visto=false;V.estreno.saca();anda(20);K.abrirPagina(5)});await wait(200);assert.equal(await ev(()=>getComputedStyle(document.getElementById('estreno')).visibility),'hidden','el estreno tapa el menú')
+  await ev(()=>{K.cerrar();anda(110)});await wait(1200);assert(await ev(()=>V.V.visto&&!document.getElementById('estreno')),'el estreno no acaba al cerrar el menú')
+  console.log('Estreno del cuaderno, entero y a medias')
+ }
+},{...(movil?{width:390,height:844,touch:true}:{width:1100,height:680}),semilla:17}).catch(e=>{console.error(e.message?.slice(0,1500)||e);process.exit(1)})
+}
