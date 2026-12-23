@@ -801,7 +801,7 @@ function cambiarAspecto(){
   if(q[5])montar(true);vestir(q[6]);resize();now=0;proximity();actualizarHUD();audio.ir(p.x,p.z,dusk)
  },false),!!prefs.quieto||DEBUG&&location.search.includes('still'))
 }
-function comenzar(){
+function comenzar(aPie=false){
  let nuevo=!partida.iniciada,q=partida.pos
  // Si se guardó junto al seto antes de añadir el tocón, conservar el lugar.
  if(q&&hypot(q[0]-tocon.x,q[1]-tocon.z)<tocon.r+.45){
@@ -816,6 +816,8 @@ function comenzar(){
   audio.ir(p.x,p.z,dusk);refresh()
  }else if(!partida.julio){
   encuadrarN5()
+  // Quien acaba de bajar del coche entra andando: la bici espera al fondo, en N5.
+  if(nuevo&&aPie===true){p.set(233.5,floorAt(233.5,199),199);cameraFloor.copy(p);yaw=bearing=.10;pitch=.15;zoom=viewLen=4.2;audio.ir(p.x,p.z,dusk)}
  }
  guardarPos();save();actualizarHUD();proximity()
  // La carta se lee ya delante de la parcela, no sobre la portada.
@@ -3224,7 +3226,7 @@ function inputs(){
  click('tour',tourStart);click('takeNext',()=>changeTake(tour+1));click('takePrev',()=>changeTake(tour-1));click('takePause',()=>{paused=!paused;$('takePause').innerHTML=picto(paused?'play':'pausa')});click('takeExit',()=>tourEnd(false));click('takePlay',()=>tourEnd(true))
  // En las pruebas a fotograma parado no hay cortinilla que esperar.
  const saltarPaso=()=>prefs.quieto||DEBUG&&location.search.includes('still')
- const partir=()=>{audio.activar(prefs.sound);cambiarEscena(partida.iniciada||DEBUG&&location.search.includes('still')&&!location.hash.includes('llegada')?comenzar:()=>hacerse(comenzar),saltarPaso())}
+ const partir=()=>{audio.activar(prefs.sound);cambiarEscena(partida.iniciada||DEBUG&&location.search.includes('still')&&!location.hash.includes('llegada')?comenzar:()=>hacerse(()=>comenzar(true)),saltarPaso())}
  click('start',partir);click('how',help);click('close',volverAtras);click('more',abrirMenu)
  click('introMap',()=>{historia=false;atlasPanel(prefs.last)});click('mini',()=>atlasPanel())
  click('luzTitulo',light);click('sonidoTitulo',sound);click('goal',()=>{if(volverN5())return ubicacionMar();if(carrera)return pararRuta();if(guide||foco){guide=0;foco=null;now=0;return}album(0)})
@@ -3444,7 +3446,7 @@ function tick(delta,skip=false){
   if(!anteriorAgua&&(playa||piscina)&&t>early+3&&t>=toastUntil){toast(mobile()?'Métete y te pones el bañador':'Pulsa T para ponerte el bañador',3.4);anteriorAgua=true}
   else if(!playa&&!piscina)anteriorAgua=false
  }
- if(!started&&creador.visible){creador.actualizar(dt,player);p.copy(creador.sitio);bearing=creador.rumbo;ground=true;swim=false;vel.set(0,0,0)}
+ if(!started&&creador.visible){creador.actualizar(dt,player);if(creador.visible){p.copy(creador.sitio);bearing=creador.rumbo;ground=true;swim=false;vel.set(0,0,0)}}
  else if(!started){entrada.actualizar(t,dt,day);p.copy(entrada.sitio);bearing=entrada.rumbo;ground=true;swim=false;vel.set(0,0,0)}
  if(active||!ground||swim||mode||montada){salute=photoAt=-10;fotoPendiente=false}
  motion.voz=null;motion.reconoce=false;motion.portrait='';motion.focus=false;motion.gazePitch=0;motion.dialogueTime=-1

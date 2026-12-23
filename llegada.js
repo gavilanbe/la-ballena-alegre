@@ -11,7 +11,7 @@ window.llegada=(()=>{
  raiz.classList.add('abriendo')
  postal.classList.toggle('l-quieto',quieto)
  const pista=setTimeout(()=>{
-  ayuda.textContent=navigator.maxTouchPoints?'En la mochila de Anahí puedes cambiarle la ropa.':'Pulsa J para abrir la mochila de Anahí o M para ver el plano.'
+  ayuda.textContent=navigator.maxTouchPoints?'En tu mochila puedes cambiarle la ropa.':'Pulsa J para abrir tu mochila o M para ver el plano.'
   ayuda.hidden=false
  },6500)
  const reiniciar=()=>location.reload()

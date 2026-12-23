@@ -2,7 +2,7 @@
 const movil=process.argv.includes('--tactil')
 require('./banco-prueba.cjs')(async({p,click,ev,sim,shot,assert})=>{
  const pasos=(n,d=1/30)=>ev(([n,d])=>test.step(n,d),[n,d]),estado=()=>ev(()=>({fase:test.creador.fase,look:test.creador.look,nombre:document.querySelector('#crNombre')?.value,pend:test.creador.pendientes}))
- await ev(()=>test.hacerse(test.comenzar))
+ await ev(()=>test.hacerse(()=>test.comenzar(true)))
  assert.equal((await estado()).fase,'llega')
  // El coche llega, para delante de la verja, no atraviesa a nadie y se va.
  const viaje=await ev(()=>{const o=[];for(let i=0;i<87*3;i++){test.step(1,1/30);const c=test.creador.coche.raiz.position,q=test.player.root;o.push([+(i/30).toFixed(2),c.x,c.z,q.visible,Math.hypot(c.x-q.position.x,c.z-q.position.z)])}return o})
@@ -30,7 +30,7 @@ require('./banco-prueba.cjs')(async({p,click,ev,sim,shot,assert})=>{
  for(let i=0;i<8;i++)await pasos(5)
  await shot('creador-propio'+(movil?'-movil':''));const mio=(await estado()).look
  await click('#crListo');await pasos(60);await p.locator('#vamos').waitFor()
- assert(await ev(()=>document.querySelector('#creador').hidden));await click('#vamos');await sim(30);await shot('creador-camping'+(movil?'-movil':''))
+ assert(await ev(()=>document.querySelector('#creador').hidden));assert(await ev(()=>{const [x,,z]=test.get().p;return Math.abs(x-233.5)<1&&z>197&&z<201}),'dentro de la verja');await click('#vamos');await sim(30);await shot('creador-camping'+(movil?'-movil':''))
  // Dentro sigue siendo quien era, y volver a cambiar no mueve del sitio.
  const antes=await ev(()=>test.get().p);await ev(()=>test.cambiarAspecto());await pasos(20);assert.deepEqual((await estado()).look,mio)
  assert.equal((await estado()).fase,'hace');await click('#crAnahi');await pasos(20);await click('#crListo');await pasos(60)
