@@ -163,6 +163,15 @@ require('./banco-prueba.cjs')(async({p,ev,assert,wait})=>{
    const f=await ev(id=>{const r=V.hallazgos.por[id];V.cargar();anda(30);M.halla(id,r.f.piezas[0]);anda(200);return [r.e.estado,r.e.n===r.f.piezas.length,!!V.fiesta.activa,restos().motor]},id);assert.deepEqual(f,[2,true,false,false],id+': no se queda completa')
    console.log('Colección',id,'· nueva, repetida, completa y guardada')
   }
+  // Saludar enseña idiomas: la primera vez se aprende y la siguiente ya se saluda en el suyo.
+  {const q=await ev(()=>{limpio();V.V.hallado={};V.cargar();const G=V.gentio,dichas=[],M0=M.dice;M.dice=(b,t,o)=>{dichas.push([b==='yo',t]);return M0(b,t,o)}
+    // Alguien de fuera que esté quieto y a la vista desde un sitio despejado.
+    const L=G.plazas.filter(q=>q.id&&q.oficio==='sol'&&q.toca).map(q=>{const g=q.a||0;return [q,q.x+Math.sin(g)*2.3,q.z+Math.cos(g)*2.3,g+Math.PI]}).filter(([,x,z])=>M.claro(x,z,.5));let r=null
+    for(const [q,x,z,g] of L.slice(0,12)){test.resetPose(x+34,z-8,g,0);anda(20);test.resetPose(x,z,g,0);anda(40);if(!q.o)continue
+     dichas.length=0;K.saluda();anda(100);const uno={dichas:[...dichas],sabe:Object.keys(V.V.hallado.holas||{})};dichas.length=0;anda(120);K.saluda();anda(80);r={uno,dos:[...dichas],n:V.V.hallado.holas};if(uno.sabe[0]!=='es')break}
+    M.dice=M0;return r&&{...r,di:V.hallazgos.por.holas.f.di(r.uno.sabe[0])}})
+   assert(q,'nadie a quien saludar');assert.deepEqual(q.uno.dichas[0],[true,'¡Hola!'],'no se saluda en el de siempre');assert(q.uno.dichas.some(([yo])=>!yo),'no contestan');assert.equal(q.uno.sabe.length,1,'no se aprende el idioma')
+   assert.deepEqual(q.dos[0],[true,q.di],'no se usa lo aprendido');console.log('Saludos · aprendido',q.uno.sabe[0],'y usado:',q.dos[0][1])}
   // Lo que se coge del suelo, pieza a pieza.
   for(const i of await ev(()=>V.hallazgos.sueltas.F.map((_,i)=>i))){
    const hay=await ev(i=>{limpio();V.V.hallado={};V.cargar();const s=V.hallazgos.sueltas.F[i],z=s.q.zona;test.resetPose(z.x,z.z-3,0,0);anda(30);window.S=s;return s.hay.map(o=>o.k)},i);assert(hay.length>5&&new Set(hay).size===hay.length,'pocas piezas a la vista: '+hay)

@@ -161,6 +161,9 @@
  .cab:has([data-ver]) .pestanas{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
  .cab:has([data-ver]) .pestanas button{flex:1 0 auto;gap:3px;padding:0 4px 1px 3px;font-size:14px}
  .cab:has([data-ver]) .pestanas i{width:21px}
+ /* Las que no están abiertas, solo el dibujo y cuánto llevan. */
+ .cab:has([data-ver]) .pestanas [aria-pressed=false]{gap:0;padding:0 7px 4px;font-size:0}
+ .cab:has([data-ver]) .pestanas [aria-pressed=false]::after{content:'';position:absolute;right:6px;bottom:3px;left:6px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--azul) calc(var(--p)*100%),#1b2a5a26 0)}
 }
 
 /* La megafonía: mayúsculas de cartel y un temblor de lata */

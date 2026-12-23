@@ -9,7 +9,7 @@ import {FIGURANTES,figurante,deEdad} from './figurantes.js'
 import {OFICIOS} from './oficios.js'
 import {POSTURAS} from './posturas.js'
 import {ESTAMPAS} from '../estampas.js'
-import {HOLAS,idioma} from './holas.js'
+import {HOLAS,holaDe,idioma} from './holas.js'
 import {crearLejanos} from './lejanos.js'
 import {crearPaso} from './paso.js'
 const {hypot,atan2,sin,cos,min,max,abs,exp,PI,random,floor}=Math
@@ -115,7 +115,7 @@ export function crearGentio(K,M){
   o.mirando=quiere&&!(o.harta>0&&!(o.holaT>=0))&&(o.fija>.18+.4*o.az(22)||o.holaT>=0);const antes=o.cerca;o.cerca=hacia(o.cerca,o.mirando?1:0,o.mirando?5:2.4,dt);if(o.cerca<.003)o.cerca=0
   if(o.mirando&&antes<.5&&o.cerca>=.5)f.alLlegar?.(o,G)
   // Una de cada tantas veces, saluda sin que nadie se lo pida.
-  if(o.mirando&&!o.saludos&&o.fija>.7&&f.saluda!==false&&o.t-0>0&&o.reloj()-ultimoHola>9&&o.az(23)<.62&&!M.absorto&&!K.activo){ultimoHola=o.reloj();saluda(o,o.az(24)<.5&&o.reloj()-ultimaVoz>24?(ultimaVoz=o.reloj(),HOLAS[idioma(o.ficha.id)].hola[0]):null)}
+  if(o.mirando&&!o.saludos&&o.fija>.7&&f.saluda!==false&&o.t-0>0&&o.reloj()-ultimoHola>9&&o.az(23)<.62&&!M.absorto&&!K.activo){ultimoHola=o.reloj();saluda(o,o.az(24)<.5&&o.reloj()-ultimaVoz>24?(ultimaVoz=o.reloj(),holaDe(idioma(o.ficha.id),0,K.dia>.5)):null)}
   if(o.holaT>=0){o.holaT+=dt;if(o.holaT>2.1){o.holaT=-1;o.hola=0}else o.hola=sv(o.holaT/.30)*sv((2.1-o.holaT)/.38)}else o.hola=0
   const post=pose.postura;if(post){post.mira=o.cerca;post.saluda=o.hola*(f.saludoTumbado??1)}
   // ── Los ojos ──
@@ -133,10 +133,19 @@ export function crearGentio(K,M){
  const QUIETA=[0,0]
  // ¿Se cruza entre la cámara y quien juega, en un primer plano?
  function tapa(q){if(!K.activo&&!M.hablaCon?.())return false;const C=K.camera.position,dx=K.p.x-C.x,dz=K.p.z-C.z,n=dx*dx+dz*dz;if(n>20||n<.1)return false;const u=((q.x-C.x)*dx+(q.z-C.z)*dz)/n;return u>0&&u<.90&&hypot(C.x+dx*u-q.x,C.z+dz*u-q.z)<.34+.42*u}
- // Quien juega ha saludado: contesta quien esté cerca, y el primero, en su idioma.
+ // Quien juega ha saludado: contesta quien esté cerca, y el primero, en su idioma. Lo que se aprende se
+ // usa: la próxima vez se le saluda en el suyo, y eso siempre hace ilusión.
  function contesta(){
-  const L=vivos.filter(o=>o.d<7.5&&o.f.contesta!==false&&abs(o.p.y-K.p.y)<1.6).sort((a,b)=>a.d-b.d).slice(0,4)
-  L.forEach((o,n)=>M.luego(.42+.24*n+.12*random(),()=>{if(o.fuera)return;o.harta=0;o.fija=max(o.fija,1);const l=idioma(o.ficha.id),h=HOLAS[l].hola;saluda(o,n?null:o.f.replica?.(o,G)||h[o.saludos%h.length]);if(!n&&M.familia?.('holas'))M.luego(.8,()=>{const nueva=!M.V.hallado.holas?.[l];M.halla('holas',l,{callada:!nueva})})}))}
+  const L=vivos.filter(o=>o.d<7.5&&o.f.contesta!==false&&abs(o.p.y-K.p.y)<1.6).sort((a,b)=>a.d-b.d).slice(0,4),H=()=>M.V.hallado.holas||{}
+  // Si a mano hay alguien de un idioma que aún no se sabe, contesta primero.
+  const i=L.findIndex(o=>o.d<4.6&&!H()[idioma(o.ficha.id)]);if(i>0)L.unshift(...L.splice(i,1))
+  const uno=L[0],l=uno?idioma(uno.ficha.id):'es',sabe=!!H()[l],vecino=!uno&&K.gente.find(b=>b.p&&hypot(b.p.x-K.p.x,b.p.z-K.p.z)<4.2&&!b.orden?.espera)
+  if(!uno&&!vecino)return
+  M.dice('yo',sabe?HOLAS[l].di:'¡Hola!',{dur:1.15})
+  L.forEach((o,n)=>M.luego(.86+.24*n+.12*random(),()=>{if(o.fuera)return;o.harta=0;o.fija=max(o.fija,1)
+   saluda(o,n?null:o.f.replica?.(o,G)||holaDe(l,o.saludos,K.dia>.5));if(!n&&sabe&&l!=='es'&&!o.pose.ocupada&&o.saludos<3)M.luego(.7,()=>{if(!o.fuera)G.gesto(o,M.elige(['risa','aplaude','viva']),1.3)})}))
+  if(!sabe)M.luego(uno?1.7:1.2,()=>{if(!H()[l])M.halla('holas',l)})
+ }
  const sitio=M.sitio({x:0,z:-999,r:2.9,prio:.95,altura:1.05,texto:'Saludar',icono:'saludar',pin:null,permite:()=>!!cerca&&!K.activo&&!M.absorto&&K.motion.speed<3,usa:()=>K.saluda()})
  function tick(dt){
   if(apagado)return;if(!censado)censo()

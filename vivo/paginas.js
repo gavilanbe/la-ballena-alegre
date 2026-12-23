@@ -17,7 +17,7 @@ export function crearPaginas(K,M,vivo){
  const pinta=(c,f)=>{c.width=f.width;c.height=f.height;c.getContext('2d').drawImage(f,0,0)}
  function pagina(n){
   if(n===5){
-   const hechos=todas.filter(r=>r.e.estado===2).length,pes=(id,ico,t,cuenta)=>`<button data-ver="${id}" title="${t}" aria-label="${t}" aria-pressed="${ver===id}"><i>${picto(ico)}</i>${cuenta}</button>`,r=hallazgos.por[ver]
+   const hechos=todas.filter(r=>r.e.estado===2).length,pes=(id,ico,t,cuenta)=>`<button data-ver="${id}" title="${t}" aria-label="${t}" aria-pressed="${ver===id}" style="--p:${(([a,b])=>a/b)(cuenta.split('/')).toFixed(2)}"><i>${picto(ico)}</i>${cuenta}</button>`,r=hallazgos.por[ver]
    return {cab:`<div data-cab class="pestanas" role="group" aria-label="Páginas del cuaderno">${pes('planes','libreta','Planes',hechos+'/'+todas.length)}${hallazgos.lista.map(q=>pes(q.f.id,q.f.picto,q.f.titulo,q.tengo()+'/'+q.f.piezas.length)).join('')}</div>`,
     cuerpo:r?`<div class="vitrina deCuaderno"><div class="especies${r.f.foto?' deFotos':''}">${r.f.piezas.map((k,i)=>`<button data-pieza="${k}" class="${r.veces(k)?'hecha':''}" style="--g:${giros[i%12]}deg">${r.f.foto&&r.veces(k)&&fotoDe(k)?`<img alt="" src="${fotoDe(k)}">`:'<canvas></canvas>'}<span>${r.veces(k)?r.f.nombre(k):'¿?'}</span></button>`).join('')}</div></div>`
      :`<div class="vitrina deCuaderno"><div class="hojitas">${todas.map((r,i)=>`<button data-plan="${r.plan.id}" class="${['','va','hecha'][r.e.estado]}" style="--g:${giros[i%12]}deg"><canvas></canvas>${r.e.estado||r.plan.de==null?r.plan.titulo:K.nombres[r.plan.de]+'…'}</button>`).join('')}</div></div>`}}

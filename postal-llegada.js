@@ -4,6 +4,14 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {crearPersonaje} from './personaje.js'
 import {crearTorre} from './torre.js'
+import {plantarModelos,plantarAparte,laminas,materialCopa,materialMadera,sombraCopa} from './arboles.js'
+import {plantarPalmeras,laminaPalmera} from './palmeras.js'
+import {plantarCrasas,materialCrasa} from './crasas.js'
+import {macizo,LANTANA,ADELFA} from './macizos.js'
+import {trama} from './pinar.js'
+import {jardines} from './jardines.js'
+import {vientoGLSL} from './brisa.js'
+import {crearCuerpo} from './vivo/perros/cuerpo.js'
 const {cos,sin,PI}=Math
 let semilla=5674
 const azar=()=>((semilla=Math.imul(1664525,semilla)+1013904223>>>0)/4294967296)
@@ -64,55 +72,26 @@ function playa(){
   hoja(color([0xd88138,0xffebb2,0xf6ae45]),7.28*r*cos(a),.002,3.54*r*sin(a),s,.012,s*.64)
  }
 }
-function pino(x,z,h){
- const colorHoja=[0x287250,0x4c8839,0x8cad36,0x5ca83f,0x659731]
- palo(tronco,.157,.088,[x,0,z],[x+.117,h*.82,z])
- sombra(x,z,1.9,.85)
- for(let i=0;i<7;i++){
-  const ang=i*PI/3,u=x+cos(ang)*h*.21,v=z+sin(ang)*h*.144,b=h*(.68+azar()*.118)
-  palo(tronco,.082,.043,[x+.06,h*.43,z],[u,b,v])
-  const copa=hoja(color(colorHoja),u,b,v,h*.215,h*.16,h*.23)
-  copa.rotation.z=azar()*.5-.25
- }
- hoja(0x86b436,x+.11,h*.872,z,h*.32,h*.185,h*.23)
+// Las mismas plantas que hay en el camping, en una maceta de juguete.
+const plantas={},pinos=[];let jardin
+function vivero(){
+ const mat=new T.MeshLambertMaterial();mat.userData={sol(){},pasos:{},declaraciones:'float sombraPasos(vec3 p){return 1.;}\n'}
+ const grano=trama(),sol2={value:new T.Vector2()},viento={value:2.3},hojas=laminas(),palmas=laminaPalmera()
+ escena.userData.arboleda={base:mat,copa:materialCopa(mat,hojas,viento,vientoGLSL),palma:materialCopa(mat,palmas,viento,vientoGLSL),madera:materialMadera(mat,grano),crasa:materialCrasa(mat),
+  sombra:sombraCopa(hojas,grano,sol2),sombraPalma:sombraCopa(palmas,grano,sol2)}
+ // El recorte necesita su transparencia, y los fustes acaban donde acaba la isla.
+ const {copa,palma,madera}=escena.userData.arboleda;for(const m of [copa,palma]){m.blending=T.NormalBlending;m.alphaToCoverage=false}
+ madera.clippingPlanes=[new T.Plane(new T.Vector3(0,1,0),.12)];motor.localClippingEnabled=true
+ jardines({obj(){},geo:plantas,frame(){}});plantarModelos(plantas);plantarCrasas(plantas);plantarPalmeras(plantas);jardin=macizo()
 }
-function palmera(x,z,h,s){
- for(let j=0;j<20;j++){
-  const a=j/20,b=(j+1)/20
-  palo(j%2?0xa05d34:0xb77341,.123,.155,[x+s*a*a,a*h,z],[x+s*b*b,b*h+.002,z])
- }
- sombra(x,z,1.15,.88)
- for(let i=0;i<12;i++){
-  const a=i*2.4
-  grupo(x+s,h,z,a,()=>{
-   const r=(.94+.54*azar())*(i%2?.83:1)
-   const subir=i%2?.97:.47
-   const c=color([0x30873e,0x84b722,0x3da449,0x588e23])
-   const y=f=>subir*f*2-f*f*1.65
-   for(let j=0;j<8;j++){
-    const u=j/8,v=(j+1)/8
-    palo(0x477522,.033,.026,[r*u,y(u),0],[r*v,y(v),0])
-    for(const lado of [-1,1]){
-     const m=hoja(c,r*u+.11,y(u)-.095,lado*.11,.23,.05,.23*(1-u*.77))
-     m.rotation.z=Math.atan2(y(v)-y(u),.14)
-     m.rotation.x=lado*.62
-    }
-   }
-  })
- }
-}
-function arbustos(x,z,a,h=.58){
- sombra(x,z,a*2.6,.93)
- for(let i=0;i<15;i++){
-  const u=x+(azar()-.5)*a*1.68,v=z+(azar()-.5)*.8
-  const p=hoja(color([0x58842e,0x91af2d,0x21856a,0x47882c]),u,h*.31,v,.325,h*(.31+azar()*.48),.316)
-  p.rotation.z=(azar()-.5)*1.6
- }
- for(let i=0;i<7;i++){
-  const u=x+(azar()-.5)*a*1.61,y=h*(.41+azar()*.37),v=z+.322+azar()*.074
-  bola(color([0xff653b,0xffd323,0xff4a58,blanco]),u,y,v,.095,.089,.092)
-  bola(oro,u,y+.019,v+.084,.038)
- }
+function pino(modelo,x,z,h,w,a,hoja){sombra(x,z,w*.72,w*.36);pinos.push({modelo,x,y:-.02,z,a,h,w,madera:'#a4765c',hoja})}
+function datilera(x,z,h,s,dx){sombra(x,z,1.15,.88);jardin.palma({x,z,alto:h,clase:'datilera',s,a:.6,n:0,inclina:[dx,0],frutos:1})}
+// Un macizo: matas a dos alturas y, delante, las que dan flor.
+function arbustos(x,z,a,h=.58,petalos=LANTANA){
+ sombra(x,z,a*2.6,1.1)
+ const n=Math.round(a*2.4)+2
+ for(let i=0;i<n;i++){const u=x+((i+.5)/n-.5)*a*1.75;jardin.mata(u,z-.22-.1*sin(i*2),.98,h*(1.15+.3*sin(i*2.4+x)),['#5a8038','#6a9440','#4f7434'][i%3])}
+ for(let i=0;i<n-1;i++){const u=x+((i+1)/n-.5)*a*1.75;jardin.mata(u,z+.26+.1*cos(i*3),.78,h*(.66+.12*sin(i*1.7)),['#719a42','#80a94a','#658c3d'][i%3],{flores:i%2?3:9,petalos,flor:1.5})}
 }
 function ruedas(x,y,z,r){
  for(let [i,c] of [0x232332,0xffe6bc,0x466064,rojo].entries()){
@@ -204,14 +183,22 @@ function camping(){
  torre.position.set(-4.42,.001,-.76);torre.scale.set(.247,.208,.247);torre.rotation.y=PI-.314
  torre.traverse(m=>{if(m.isMesh){m.material.onBeforeCompile=()=>{};m.castShadow=m.receiveShadow=true}})
  sombra(-4.4,-.66,2.96,2)
- pino(-2.87,-1.31,3.316);pino(5.18,-1.33,4.606);pino(2.94,-1.75,3.571)
- palmera(-5.96,.28,3.719,-.533)
- for(let v of [[-5.67,.483,1.55],[-6.43,.93,.66],[-4.174,1.091,1.048],[5.3,.871,1.071],[6.36,.63,.79],[1.683,-.067,1.101]])arbustos(...v)
+ vivero()
+ pino('pino0',-2.75,-1.45,4.05,3.5,.4,'#6f9a45');pino('pino2',5.3,-1.4,4.95,4.5,2.1,'#6c9743');pino('pino4',2.55,-1.9,4.5,3.7,4.4,'#7ba44b')
+ datilera(-5.8,-1.5,3.75,.56,-.30)
+ for(const v of [[-5.75,.62,1.3,.56,ADELFA],[-4.15,1.05,1.05],[5.45,.95,1.0,.6,ADELFA],[1.72,-.1,1.0,.62]])arbustos(...v)
+ for(const [x,z,r] of [[6.45,.78,.62],[-6.75,1.0,.5]]){jardin.pon({g:'crasa.azul0',x,y:-.02,z,w:r,h:r,a:x,c:'#fff'});sombra(x,z,r*2.2,r*1.1)}
+ for(let i=0;i<44;i++){const a=i*2.399,r=.86+.12*sin(i*5),x=7.1*r*cos(a),z=3.3*r*sin(a);if(z<2.2&&Math.abs(x)>.9)jardin.hierba(x,z,.17+.07*sin(i*3),{c:['#8ba04a','#a4b05a','#79923f'][i%3]})}
+ plantarAparte(escena,pinos);jardin.plantar(escena,plantas,'Plantas')
+ // Canela, sentada a su lado.
+ const kit={scene:escena,p:{x:0,y:0,z:9},player:{},prefs:{},gente:[],sombrea(){},audio:{fx(){}}},perra=crearCuerpo(kit,{suelo:()=>.014,mez:(a,b,f)=>a+(b-a)*f,entre:(a,b)=>(a+b)/2,elige:l=>l[0],sonar(){},motas(){}},'canela')
+ perra.ve(true);perra.pon(1.06,1.96,-.36,'sienta');perra.C.boca=1;perra.C.menea=1
+ for(let i=0;i<60;i++)perra.tick(1/30);perra.root.scale.setScalar(2.05);sombra(1.05,1.8,1.5,.72,.85)
  grupo(3.616,0,-.258,-.238,remolque)
  guirnalda()
  grupo(-2.386,0,1.036,0,sombrilla)
  grupo(-1.719,0,2.364,0,pelota)
- grupo(1.85,0,2.147,-.088,cartel)
+ grupo(2.2,0,2.147,-.088,cartel)
  grupo(3.49,0,2.126,-.33,()=>{
   malla(verde,new T.CylinderGeometry(.297,.215,.487,30),0,.25,0)
   malla(oro,new T.CylinderGeometry(.325,.319,.081,30),0,.47,0)
