@@ -71,6 +71,8 @@ function malla(scene){
  const material=new T.MeshLambertMaterial({side:T.DoubleSide,map:t,alphaTest:.49})
  const m=new T.Mesh(geo,material);m.name='Piscinas · malla de simple torsión';m.receiveShadow=true;scene.add(m)
 }
+// Dónde han caído las toallas de la hierba: ahí se tumba gente (vivo/estampas/piscina.js).
+export const toallasAgua=[]
 export function solana(scene,{v,b,cy,disc,stone,rocky,post,bar,line,ellipse,poly,obj,face,finish,palm,flowers,wall}){
  let seed=176
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -244,7 +246,7 @@ export function solana(scene,{v,b,cy,disc,stone,rocky,post,bar,line,ellipse,poly
  for(let i=0;i<16;i++){
   const x=i<6?220+(i%2)*2.68:289+(i-6)*4.77,z=i<6?426+3.625*Math.floor(i/2):406.72+.043*(x-289)+rnd()*.641
   if(i>=6&&[300,314,333].some(k=>Math.abs(k-x)<2.06))continue
-  const m=marco(x,z,rnd()*1.36-.61),tono=pick(['#f09a5a','#db684d','#4c8cb4','#ffc962','#ac5668'])
+  const a=rnd()*1.36-.61,m=marco(x,z,a),tono=pick(['#f09a5a','#db684d','#4c8cb4','#ffc962','#ac5668']);toallasAgua.push([x,z,a])
   m(0,.124,0,.996,.016,1.798,tono)
   for(const k of [-1,1])for(let j=0;j<3;j++)m(0,.136,k*(.61+j*.062),.987,.009,.041,blanco)
  }

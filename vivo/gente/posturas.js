@@ -8,7 +8,8 @@ const {sin,cos,abs,min,max,PI,exp}=Math
 const lim=(v,a=0,b=1)=>max(a,min(b,v)),sv=u=>(u=lim(u),u*u*(3-2*u)),mez=(a,b,t)=>a+(b-a)*t
 // Una mano que saluda, desde donde esté el cuerpo: `p` es dónde llega, en medidas del patrón.
 const saluda=(J,s,w,p,palma=[0,.05,1])=>{if(w<.002)return;const v=sin(J.t*9.5);J.cede(s,w);J.mano(s,w,p[0]+.06*v,p[1],p[2],[.12+.34*v,.95,.06],palma,[1,-.5,-.35*palma[2]],{agarre:.02,abre:.7})}
-export const POSTURAS={
+import {CHAPUZONES} from './posturas-agua.js'
+export const POSTURAS={...CHAPUZONES,
  // Boca arriba, los pies hacia +z. `brazos`: nuca, barriga, lados o cara; `rodilla`: cuál dobla (-1, 1 o 0).
  bocarriba(J,o){
   const {c,kL,grueso:g}=J,r=J.resp,m=o.mira||0,al=(o.alza||0)+.34*m,h=.128*(.5+.5*g)+(o.y||0),n1=J.ruido(1),b=o.brazos||'nuca'
@@ -56,6 +57,70 @@ export const POSTURAS={
   }
   saluda(J,-1,o.saluda||0,[.42,h+.66,-.10])
   c.cierra+=(1-m)*(duerme?1:q==='lee'?0:.72);c.contenta+=.45+.4*m;c.ceja+=.35*m
+ },
+ // En una tumbona, con la espalda en el respaldo. `y`: a qué altura queda la colchoneta; `que`: sol, lee, duerme o charla;
+ // `brazos`: nuca, reposa (en los reposabrazos), barriga; `rodilla` y `cruza`, como tumbado. `habla` (0..1) mueve la mano.
+ tumbona(J,o){
+  const {c,kL,tall:T,grueso:g}=J,r=J.resp,m=o.mira||0,q=o.que||'sol',b=q==='duerme'?'cae':o.brazos||'reposa',n1=J.ruido(1),y=(o.y??.347)/T,z=-.262/T,h=y+.108*(.5+.5*g),ha=o.habla||0,ri=o.rie||0,sus=o.susto||0
+  J.cadera(0,h,z,-PI/2+.42,.02*n1,0);J.pecho(.36+.010*r+.20*m*(q==='duerme'?0:1)+.05*ha+.16*sus+.03*ri*sin(J.t*19),.05*n1+(o.gira||0)*.22,0);J.body.scale.y=1+.006*r;J.body.position.y=.002*r
+  J.nuca((q==='lee'?.36:q==='duerme'?-.04:.10)+.10*sus,(q==='duerme'?.38:.12*J.ruido(3,.4)*(1-m))+(o.gira||0)*(1-m),(q==='duerme'?.16:.07*J.ruido(4,.35))*(1-m),m*.92,1.15)
+  for(const s of [-1,1]){
+   if(o.rodilla===s&&q!=='duerme'){const v=.03*J.ruido(6,.7);J.pie(s,.088+.02*v,y+J.tobillo+.004,z+.300*kL,[.10+v*2,1,.05],0,.12,0)}
+   else{const cr=o.cruza&&s>0&&q!=='duerme',p=.10*J.ruido(8+s,.8)+(cr?.10*sin(J.t*2.2):0);J.pie(s,cr?-.035:.080,y+.062+(cr?.070:0),z+(cr?.535:.520)*kL,[.22,1,0],-1.02+p,cr?.05:.26)}
+  }
+  J.sueltaManos()
+  const ay=.565/T,ax=.365/T
+  for(const s of [-1,1]){
+   if(o.cosa&&o.cosa(J,s,1))continue
+   if(q==='lee')c.frente(s,1-.5*m*(s<0?0:1),.128,.245,.215,[-.34,.60,.72],[-.80,-.20,-.35],[1,-.55,-.30],{agarre:.62})
+   else if(b==='nuca')c.cabeza(s,1-m*.4,[.105,-.05,-.262],[-.80,.42,-.10],[-.25,-.05,1],[1,.35,.05],{agarre:.12})
+   else if(b==='barriga')c.frente(s,1,s<0?-.005:.015,s<0?.125:.088,.022+(s<0?.018:0),[-.96,.10,.02],[0,0,-1],[1,-.5,-.3],{agarre:.12})
+   // Dormido, un brazo se ha escurrido por fuera y el otro sigue en la barriga.
+   else if(b==='cae')s>0?J.mano(s,1,ax+.09,y-.10+.006*r,z-.02,[.12,-1,.10],[-1,0,.1],[1,.1,-.8],{agarre:.22}):c.frente(s,1,-.005,.125,.040,[-.96,.10,.02],[0,0,-1],[1,-.5,-.3],{agarre:.12})
+   else J.mano(s,1,ax,ay,z+.300/T,[.02,-.06,1],[0,-1,0],[.75,-.3,-1],{agarre:.10})
+   // Al hablar, la mano de fuera acompaña.
+   if(ha>.01&&s===(o.manoS||1))c.libre(s,ha*(.55+.45*sin(J.t*1.3)**2),[.46+.05*sin(J.t*3.3),-.05+.10*sin(J.t*4.6),.58],[-.05,.62+.25*sin(J.t*4.6),.62],[-.45,.55,.15],[1,-.6,-.2],{agarre:.12,abre:.3})
+   // Que salpican: los brazos por delante.
+   if(sus>.01)c.cabeza(s,sus,[.105,.02+.02*s,.315],[-.22,.94,-.05],[0,.05,1],[1,-.5,.25],{agarre:.06,abre:.5})
+  }
+  saluda(J,-1,o.saluda||0,[.40,h+.62,-.06])
+  c.cierra+=(1-m)*(q==='duerme'?1:q==='lee'||q==='charla'?0:.70)+sus;c.contenta+=.40+.4*m+.5*ri;c.ceja+=.35*m+.25*ha;c.risa=max(c.risa||0,ri*(.55+.45*abs(sin(J.t*4.6))));c.aprieta+=.7*sus
+ },
+ // Con el culo en el bordillo y los pies en el agua. `patea`: 0 los deja colgar, 1 chapotea con ganas; `mira`, a quien llega.
+ bordillo(J,o){
+  const {c,kL,tall:T,grueso:g}=J,r=J.resp,m=o.mira||0,p=o.patea||0,n=J.ruido(1),h=.104*(.6+.4*g),ha=o.habla||0,ri=o.rie||0,sus=o.susto||0,ech=.26+.14*p-.12*ri-.30*sus
+  J.cadera(0,h,-.075,-ech,0,.02*n);J.pecho(.12+.012*r+.10*p+.05*ha+.03*ri*sin(J.t*19)+.10*sus,.06*n+(o.gira||0)*.25,.02*n)
+  J.nuca(.10-.06*p+.12*sus,.35*J.ruido(3,.35)*(1-m)*(o.gira?.2:1)+(o.gira||0)*(1-m),.05*J.ruido(4,.5),m*.95,1.2)
+  for(const s of [-1,1]){
+   // Los pies van por turnos; `o.paso` es la fase, y quien lleva el oficio sabe cuándo rompen el agua.
+   const a=(o.paso||0)+(s>0?PI:0),v=sin(a),k=mez(.035,.20,p),y=mez(-.235+.012*v,-.075+.17*v,p)*kL,z=mez(.285+k*sin(a*.5+s),.420+.03*cos(a),p)*kL
+   J.pie(s,.092+.02*J.ruido(5+s,.5),y,z,[.14,1,.35],mez(.50,-.10-.35*v,p),.12)
+  }
+  J.sueltaManos()
+  for(const s of [-1,1]){
+   if(o.cosa&&o.cosa(J,s,1))continue
+   if(o.brazos==='regazo')J.mano(s,1,.040+(s<0?.02:0),h+.115,.105,[-.75,-.25,.55],[0,-1,-.1],[1,-.4,-.4],{agarre:.25})
+   else J.mano(s,1,.215,.026,-.185-.03*p,[.40,-.06,-.90],[0,-1,0],[.55,.25,-1],{agarre:.05})
+   if(ha>.01&&s===(o.manoS||1))c.libre(s,ha*(.55+.45*sin(J.t*1.3)**2),[.44+.05*sin(J.t*3.3),.02+.12*sin(J.t*4.6),.56],[-.05,.66+.25*sin(J.t*4.6),.58],[-.45,.55,.15],[1,-.6,-.2],{agarre:.12,abre:.3})
+   if(sus>.01)c.cabeza(s,sus,[.105,.02+.02*s,.315],[-.22,.94,-.05],[0,.05,1],[1,-.5,.25],{agarre:.06,abre:.5})
+  }
+  saluda(J,o.manoS||1,o.saluda||0,[.40,h+.72,.02])
+  c.contenta+=.35+.4*m+.4*p+.5*ri;c.ceja+=.3*m+.25*ha;c.cierra+=sus;c.aprieta+=.7*sus;c.risa=max(c.risa||0,max(ri,.55*p)*(.5+.5*abs(sin(J.t*4.4))))
+ },
+ // En las burbujas: sentado bajo el agua, los brazos por el borde y, de vez en cuando, los dedos de los pies fuera.
+ // Raíz en el fondo del asiento; `borde` es a cuánto queda la piedra por encima.
+ burbujas(J,o){
+  const {c,kL,tall:T}=J,r=J.resp,m=o.mira||0,n=J.ruido(1),b=(o.borde||.62)/T,f=o.pies||0,ha=o.habla||0
+  J.cadera(0,.110+.010*sin(J.t*2.1+J.semilla),0,-.44-.10*f,0,.02*n);J.pecho(.02+.014*r+.08*ha,.05*n+(o.gira||0)*.2,.02*n)
+  J.nuca(mez(-.20,.06,max(m,ha)),(o.gira||0)*(1-m)+.14*J.ruido(3,.3)*(1-m),.08*J.ruido(4,.3)*(1-m),m*.95,1.1)
+  for(const s of [-1,1]){const w=.05*sin(J.t*2.6+s);J.pie(s,.085,mez(.05,.42/T+w*f*.35,f),mez(.36,.505,f)*kL,[.2,1,.1],mez(0,-1.25+.35*sin(J.t*3.4+s*1.2),f),.20)}
+  J.sueltaManos()
+  for(const s of [-1,1]){
+   J.mano(s,1,.47+.01*J.ruido(9+s,.4),b+.028,-.205,[.85,-.10,.42],[0,-1,0],[.45,-.10,-1],{agarre:.18})
+   if(ha>.01&&s===(o.manoS||1))c.libre(s,ha*(.5+.5*sin(J.t*1.2)**2),[.46,.02+.10*sin(J.t*4.3),.56],[-.05,.66+.25*sin(J.t*4.3),.58],[-.45,.55,.15],[1,-.6,-.2],{agarre:.12,abre:.3})
+  }
+  saluda(J,o.manoS||1,o.saluda||0,[.42,b+.50,.05])
+  c.cierra+=(1-m)*(1-ha)*.95;c.contenta+=.75+.3*m;c.ceja+=.25*m+.2*f;c.risa=max(c.risa||0,(o.rie||0)*(.5+.5*abs(sin(J.t*4.2))))
  },
  // Boca abajo, la cabeza hacia -z y los pies al aire. `que`: lee (libro delante), barbilla (cara entre las manos) o duerme.
  bocabajo(J,o){

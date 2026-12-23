@@ -23,13 +23,15 @@ const golpes=Array.from({length:8},()=>new T.Vector4(0,0,-99,0))
 const propios={golpes:{value:golpes},cuerpo:{value:new T.Vector4(0,0,.4,0)},spa:{value:0},orca:{value:new T.Vector4()}}
 let turno=0,reloj=0,gotas=null,orcaMalla=null,arosMalla=null
 export const agua={
- aros:[],
+ aros:[],ultimo:{x:0,z:0,k:0,t:-99},
  orca:{x:327.4,z:427.2,yaw:2.4,balanceo:0,cabeceo:0,hunde:0,v:0},
  // Fuerza 0..1 y algo más: de un toque a la bomba de la tarde.
  impacto(x,z,fuerza){
   golpes[turno++%8].set(x,z,reloj,fuerza)
+  if(fuerza>.3)agua.ultimo={x,z,k:fuerza,t:reloj}
   gotas?.corona(x,z,fuerza)
  },
+ get reloj(){return reloj},
  burbujas(x,y,z,n=1){gotas?.burbujas(x,y,z,n)},
  sombra(p,dentro){propios.cuerpo.value.set(p.x,p.z,.42,dentro?1:0)},
  set spa(v){propios.spa.value=v},get spa(){return propios.spa.value},

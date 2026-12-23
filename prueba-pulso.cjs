@@ -33,7 +33,8 @@ require('./banco-prueba.cjs')(async({start,p,ev,key,assert})=>{
   t.act(t.events.find(e=>e.fuente?.id==='plaza'))
   for(let i=0;i<3*hz&&!t.accion()?.trago;i++)t.sim(1,dt)
   eventos=[];avanzar(5.4)
-  const agua=eventos.filter(o=>o.trago!=null&&o.id!=='goteo').map(o=>[o.id,o.trago])
+  // Lo que diga la gente de alrededor mientras bebe no es del trago.
+  const agua=eventos.filter(o=>o.trago!=null&&o.id!=='goteo'&&!o.id.startsWith('voz')).map(o=>[o.id,o.trago])
   ir(246.38,238.4,0);correr(.86);const via=con('step')[1]?.suelo
   const b=t.life.campers.find(o=>o.actor.tipo==='chanclas'&&!o.wet)
   ir(b.p.x+2,b.p.z,0);avanzar(5.2)

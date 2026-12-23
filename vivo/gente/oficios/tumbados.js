@@ -3,7 +3,7 @@
 import {libro,libroTecho,hoja,chanclas,crema,pajaSuelta} from '../ajuar.js'
 const {sin,cos,PI,max,min}=Math
 // Lo que se deja al lado al tumbarse. La cabeza queda hacia -z y los pies hacia +z.
-const deja=(o,G)=>{const i=o.n+(o.az(40)*6|0),s=o.az(41)<.5?-1:1;G.cuelga(o,chanclas(i),'mundo',s*.60,.004,.52+.3*o.az(42)).rotation.y+=.5-o.az(43);if(o.az(44)<.55)G.cuelga(o,crema(i),'mundo',-s*.58,.0,-.35+.3*o.az(45))}
+export const deja=(o,G,lado=.60)=>{const i=o.n+(o.az(40)*6|0),s=o.az(41)<.5?-1:1;G.cuelga(o,chanclas(i),'mundo',s*lado,.004,.52+.3*o.az(42)).rotation.y+=.5-o.az(43);if(o.az(44)<.55)G.cuelga(o,crema(i),'mundo',-s*(lado-.02),.0,-.35+.3*o.az(45))}
 const BRAZOS=['nuca','barriga','lados','cara']
 export const sol={
  tumbado:true,silueta:'tumbado',viste:'toalla',adelanta:-.62,ojos:.20,mancha:[.86,1.95,-.10],bulto:[.46,1.55,.34],

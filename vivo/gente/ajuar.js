@@ -16,6 +16,33 @@ const tira=(sumar,camino,ancho,rayas,x=0)=>{for(let k=1;k<camino.length;k++){con
   const cara=(a,b,c,e)=>v.push(...a,...b,...c,...a,...c,...e);cara(P[0],P[1],P[2],P[3]);cara(Q[1],Q[0],Q[3],Q[2]);cara(P[1],Q[1],Q[2],P[2]);cara(Q[0],P[0],P[3],Q[3])
   g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals();sumar(g,rayas(k,camino.length))}}
 
+// ── Para la piscina ──
+// Un manguito hinchado: dos cámaras y su válvula. Va en el brazo.
+export const manguito=i=>cosa('Manguito '+i%6,({sumar})=>{const c=vivo(i);for(const y of [-.024,.024])sumar(new T.TorusGeometry(.052,.0245,9,18).rotateX(PI/2).scale(1,1.05,1),y>0?c:'#fffaf0',0,y,0);sumar(new T.CylinderGeometry(.0045,.0055,.016,7).rotateX(PI/2),'#fffaf0',0,.026,.080)},lustre)
+// El silbato, y el torpedo rojo que se clava de pie en el suelo.
+export const silbato=()=>cosa('Silbato',({sumar,caja})=>{sumar(new T.CylinderGeometry(.0155,.0155,.018,16).rotateZ(PI/2),'#f6b93a',0,0,-.006);caja('#f6b93a',0,.0085,.016,.016,.0125,.034,.003);sumar(new T.BoxGeometry(.0165,.0045,.008),'#2d2b30',0,.0155,.004);sumar(new T.TorusGeometry(.0052,.0014,5,12).rotateY(PI/2),'#c9ced4',0,.002,-.0255)},lustre)
+export const cordon=()=>cosa('Cordón',({sumar})=>sumar(new T.CylinderGeometry(.0026,.0026,1,6).translate(0,.5,0),'#2d6fa8'))
+export const torpedo=()=>cosa('Torpedo de rescate',({sumar,tubo})=>{sumar(torno([[0,0],[.034,.004],[.062,.055],[.072,.16],[.072,.46],[.060,.565],[.034,.612],[0,.618]],20),'#e0402f');for(const y of [.17,.43])sumar(new T.CylinderGeometry(.0728,.0728,.036,20),'#fffaf0',0,y,0);for(const s of [-1,1]){tubo('#fffaf0',.0085,[s*.071,.215,0],[s*.096,.250,0],6);tubo('#fffaf0',.0085,[s*.096,.250,0],[s*.096,.350,0],6);tubo('#fffaf0',.0085,[s*.096,.350,0],[s*.071,.385,0],6)}},lustre)
+// El radiocasete de la gimnasia, con sus dos altavoces y la antena fuera.
+export const radiocasete=()=>cosa('Radiocasete',({sumar,caja,tubo})=>{caja('#3a4654',0,.105,0,.40,.21,.10,.018);caja('#c9ced4',0,.168,.0515,.36,.050,.004,.002);caja('#232a33',0,.092,.0520,.112,.074,.006,.004);caja('#e5503c',0,.120,.0555,.086,.006,.003,.001);for(const s of [-1,1]){sumar(new T.CylinderGeometry(.062,.062,.010,24).rotateX(PI/2),'#232a33',s*.124,.088,.052);sumar(new T.TorusGeometry(.061,.0045,6,26),'#c9ced4',s*.124,.088,.056);sumar(new T.SphereGeometry(.024,12,8).scale(1,1,.45),'#8d96a0',s*.124,.088,.056)}for(let k=0;k<4;k++)caja(k?'#5d6b74':'#f6b93a',-.03+k*.022,.214,.012,.016,.008,.018,.002);tubo('#5d6b74',.008,[-.16,.205,0],[-.13,.262,0],7);tubo('#5d6b74',.008,[-.13,.262,0],[.13,.262,0],7);tubo('#5d6b74',.008,[.13,.262,0],[.16,.205,0],7);tubo('#c9ced4',.0032,[.175,.205,-.03],[.265,.50,-.05],6)},lustre)
+// Un churro de espuma: pasa por donde lo agarran las manos y se dobla solo. `pon(x,y,z,ancho,curva,giro)`, en metros del cuerpo.
+const ESPUMA=['#f2803a','#4fa35a','#d8679a','#f6b93a','#2f8fc4','#aa70c7'],espuma={}
+export function churro(i){
+ const N=17,R=9,r=.032,L=.58,g=new T.BufferGeometry(),P=new Float32Array(N*R*3),Q=new Float32Array(N*R*3),I=[]
+ for(let a=0;a<N-1;a++)for(let b=0;b<R;b++){const p=a*R+b,q=a*R+(b+1)%R;I.push(p,q,p+R,q,q+R,p+R)}
+ for(let b=1;b<R-1;b++){I.push(0,b+1,b);const f=(N-1)*R;I.push(f,f+b,f+b+1)}
+ g.setIndex(I);g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(Q,3));g.boundingSphere=new T.Sphere(new T.Vector3(0,.7,0),1.6)
+ const m=new T.Mesh(g,espuma[i%6]||=new T.MeshStandardMaterial({color:ESPUMA[i%6],roughness:.93}));m.name='Churro';m.castShadow=true
+ // `k`: cuánto se levantan las puntas (o caen, en negativo); `f`: hacia dónde se doblan, 0 en vertical y 1 hacia delante.
+ m.pon=(x,y,z,k=0,f=0,rz=0,ry=0)=>{const cz=cos(rz),sz=sin(rz),cy=cos(ry),sy=sin(ry),ua=cos(f*PI/2),ub=sin(f*PI/2);let n=0
+  for(let a=0;a<N;a++){const s=(a/(N-1)*2-1),u=s*L*(1-.16*abs2(k)*s*s),h=k*.62*(s*s-.33),du=L,dh=k*1.24*s,l=Math.hypot(du,dh)||1,tx=du/l,th=dh/l
+   for(let b=0;b<R;b++){const w=b/R*TAU,c=cos(w),d=sin(w),nx=-th*c,nh=tx*c,nn=d;let X=u+r*nx,H=h+r*nh,D=r*nn,A=nx,B=nh,C=nn
+    // De (a lo largo, curva, canto) a los ejes del cuerpo.
+    let px=X,py=H*ua-D*ub,pz=H*ub+D*ua,qx=A,qy=B*ua-C*ub,qz=B*ub+C*ua;[px,py]=[px*cz-py*sz,px*sz+py*cz];[qx,qy]=[qx*cz-qy*sz,qx*sz+qy*cz];[px,pz]=[px*cy+pz*sy,-px*sy+pz*cy];[qx,qz]=[qx*cy+qz*sy,-qx*sy+qz*cy]
+    P[n]=x+px;P[n+1]=y+py;P[n+2]=z+pz;Q[n]=qx;Q[n+1]=qy;Q[n+2]=qz;n+=3}}
+  g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true}
+ m.pon(0,.8,.2);return m}
+
 // ── Para leer ──
 export const libro=i=>cosa('Libro '+i%6,({sumar})=>{const c=vivo(i);sumar(new T.BoxGeometry(.300,.006,.205),c,0,.003,0);sumar(new T.CylinderGeometry(.007,.007,.205,8).rotateX(PI/2),c,0,.003,0)
  for(const s of [-1,1]){sumar(new T.BoxGeometry(.136,.015,.190),'#fbf6e8',s*.070,.012,0,0,0,-s*.055);for(let k=0;k<7;k++)sumar(new T.BoxGeometry(k===6?.05:.102,.0012,.006),'#b9b2a4',s*(k===6?.050:.070),.0212-.002*0,-.066+k*.021,0,0,-s*.055)}})

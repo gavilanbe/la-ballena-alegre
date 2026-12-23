@@ -18,6 +18,11 @@ const P={
  manos:[[-3,103,-1],[-5,132,-1],[-6,132,20],[-22,97,-1],[-37,111,-3],[-36,135,6],[-10,59,1],[-8,34,3],[-6,12,-1],[-6,3,7],[16,100,0],[29,116,0],[34,139,8],[9,57,-1],[14,36,10],[14,14,5],[15,3,9]]
 }
 P.hamaca=P.siesta.map(([x,y,z])=>[x,y+30+Math.max(0,-z-20)*.28+Math.max(0,z)*.12,z+18])
+// En la tumbona, la siesta con la espalda levantada; en el bordillo, la silla sin silla.
+P.tumbona=P.siesta.map(([x,y,z])=>z<-3?[x,(y-13)*.73-z*.68+48,z*.73+(y-13)*.68-26]:[x,y+35,z-26])
+P.bordillo=P.silla.map(([x,y,z])=>[x,y-39,z-8])
+// En el jacuzzi, hundida y echada hacia atrás: asoman la cabeza y los hombros.
+P.burbujas=P.silla.map(([x,y,z],i)=>i<6||i>9&&i<13?[x*(i>3?1.5:1),(y-49)*.92+12,z-4-(y-49)*.36]:[x,y-37,z-4])
 const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3()
 function silueta(nombre){
  const J=P[nombre].map(p=>new T.Vector3(...p).multiplyScalar(.01)),pos=[],nor=[],zona=[],m=new T.Matrix4(),q=new T.Quaternion(),arriba=new T.Vector3(0,1,0)

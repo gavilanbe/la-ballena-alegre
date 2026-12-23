@@ -163,14 +163,15 @@ export function vestirPersona(padre,j,look,medidas={}){
   for(const n of ['hombro','brazo','codo','antebrazo','giroA'])esc[n+k]=B;esc['clavicula'+k]=[m.ancho,m.tronco,grueso];for(const n of ['cadera','muslo','rodilla','pierna'])esc[n+k]=G
  }
  for(const {n,m:b} of r.destinos){const h=fijo[n]||H[n];if(!h)throw Error('Articulación '+n);huesos.push(h);inversas.push(new T.Matrix4().makeScale(...(esc[n]||[1,1,1])).multiply(b.clone().invert()))}
- const malla=new T.SkinnedMesh(undefined,t.cuerpo);malla.name='Persona';malla.castShadow=malla.receiveShadow=true;malla.frustumCulled=true
+ // Antes que las láminas de agua: si se dibujara después, a quien se baña se le verían las piernas por encima.
+ const malla=new T.SkinnedMesh(undefined,t.cuerpo);malla.name='Persona';malla.renderOrder=-30;malla.castShadow=malla.receiveShadow=true;malla.frustumCulled=true
  malla.boundingSphere=new T.Sphere(V(0,.75,0),1.5)
  const cara=new T.Group();cara.name='Cara';cara.scale.set(...k3);j.head.add(cara)
  let rostro=null,gesto=null,ropa=null,cerca=null
  function poner(l){look=l;if(ropa)ropa.usos--;ropa=componer(l,r);ropa.usos=(ropa.usos||0)+1;pintar(t.u,l);const c=cerca;cerca=null;detalle(c??true)}
  function detalle(si){
   if(si===cerca)return;cerca=si;malla.geometry=si?ropa.cerca:ropa.lejos;t.u.pintada.value=si?0:1
-  if(si&&!rostro){rostro=crearRostro(cara,datosAnahi(),t.rostro,{...look.cara,nombre:'Rasgos'});const g=crearExpresion(cara,rostro);gesto={reset:g.reset,update(dt,e){t.u.sonrojo.value=.8*g.update(dt,e);t.u.carne.value.fromArray(rostro.carne)}}}
+  if(si&&!rostro){rostro=crearRostro(cara,datosAnahi(),t.rostro,{...look.cara,nombre:'Rasgos'});rostro.malla.renderOrder=-29;const g=crearExpresion(cara,rostro);gesto={reset:g.reset,update(dt,e){t.u.sonrojo.value=.8*g.update(dt,e);t.u.carne.value.fromArray(rostro.carne)}}}
   if(rostro)rostro.malla.visible=si
  }
  poner(look);padre.add(malla);malla.bind(new T.Skeleton(huesos,inversas),new T.Matrix4())

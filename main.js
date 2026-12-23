@@ -257,7 +257,7 @@ function gameItems(){
  accionesParcela(spot)
  for(let x of [185.4,199.8,214.2,223.4])spot(x,220.3,1.96,'Sentarse en el banco','seat',{seat:[x,.645,220.49,0]})
  for(const [x,z,a] of hamacasAgua)spot(x,z,1.95,'Descansar en la tumbona','seat',{
-  seat:[x+.024*sin(a),.49,z-.024*cos(a),-a],hamaca:true,permite:p=>p.y>=0&&dentroAgua(p.x,p.z)})
+  seat:[x+.024*sin(a),.49,z-.024*cos(a),-a],hamaca:true,permite:p=>p.y>=0&&dentroAgua(p.x,p.z)&&!vivo?.gentio.ocupado(x,z)})
  for(const ducha of extras.agua.duchas){
   const {x,z,poste}=ducha
   spot(x,z,poste?2.23:1.76,poste?'Pasar por la ducha':'Refrescarse','shower',{

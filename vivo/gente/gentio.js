@@ -26,10 +26,10 @@ export function crearGentio(K,M){
  const tope=()=>K.prefs.eco?9:K.tactil?13:20
  // Lo que un oficio puede pedir.
  const G={K,M,T,azar,POSTURAS,lim,sv,hacia,vuelta,
-  // Una cosa colgada de alguien: 0 o 1 es una mano, y si no, 'raiz', 'pecho', 'cabeza' o 'mundo'.
+  // Una cosa colgada de alguien: 0 o 1 es una mano, y si no, 'raiz', 'pecho', 'cabeza', 'mundo' o la articulación que sea.
   cuelga(o,m,de='raiz',x=0,y=0,z=0){const r=o.actor.root;m.position.set(x,y,z)
    if(de==='mundo'){const g=r.rotation.y;m.position.set(r.position.x+x*cos(g)+z*sin(g),r.position.y+y,r.position.z-x*sin(g)+z*cos(g));m.rotation.y+=g;K.scene.add(m)}
-   else(de==='raiz'?r:de==='cabeza'?o.actor.cabeza:de==='pecho'?M.pecho(o):o.actor.manos[de]).add(m)
+   else(de.isObject3D?de:de==='raiz'?r:de==='cabeza'?o.actor.cabeza:de==='pecho'?M.pecho(o):o.actor.manos[de]).add(m)
    o.cosas.push(m);return m},
   // Una mancha de sombra para lo que va por el aire.
   sombra(o,r){const m=new T.Mesh(sombra.geometry,sombra.material.clone());m.rotation.x=-PI/2;m.name='Sombra de pelota';const g=new T.Group();m.scale.setScalar(r/.45);g.add(m);g.material=m.material;K.scene.add(g);o.cosas.push(g);return g},
@@ -75,8 +75,8 @@ export function crearGentio(K,M){
   const clave=id+sem+lugar,i=armario.findIndex(a=>a.clave===clave);if(i>=0)return armario.splice(i,1)[0]
   const a=crearExtra(200+(++tocan),figurante(id,sem,lugar));a.clave=clave;a.root.name='Figurante · '+id
   const m=a.cuerpo.malla.material;m.transparent=true;m.alphaTest=.024
-  a.sombra=sombra.clone();a.sombra.visible=false;K.scene.add(a.sombra);K.sombrea?.(a.root,true);return a}
- function cuelgaRopa(a){a.root.visible=a.sombra.visible=false;K.scene.remove(a.root);armario.push(a);if(armario.length>(K.tactil?10:18)){const v=armario.shift();K.sombrea?.(v.root,false);K.scene.remove(v.sombra);v.cuerpo.retirar()}}
+  a.sombra=sombra.clone();a.sombra.material=sombra.material.clone();a.sombra.visible=false;K.scene.add(a.sombra);K.sombrea?.(a.root,true);return a}
+ function cuelgaRopa(a){a.root.visible=a.sombra.visible=false;K.scene.remove(a.root);armario.push(a);if(armario.length>(K.tactil?10:18)){const v=armario.shift();K.sombrea?.(v.root,false);K.scene.remove(v.sombra);v.sombra.material.dispose();v.cuerpo.retirar()}}
  // Pone a alguien en escena. `q` es su sitio; `mas`, lo que quiera añadir quien llama.
  function sube(q,mas){
   const f=OFICIOS[q.oficio],a=viste(q.id,q.sem,q.viste||(q.lugar==='playa'?f.viste:0)||q.lugar),r=a.root,ficha=porId[q.id]
@@ -124,11 +124,11 @@ export function crearGentio(K,M){
   // ── De lejos se mueve a menos pasos ──
   const cada=o.dc<17?0:o.dc<30?1/42:o.dc<44?1/24:1/13;if(o.acum<cada-.002&&!f.fino)return
   const h=min(.2,o.acum);o.acum=0;o.t+=h;f.tick?.(o,h,G)
-  const u=lim((196-o.dc*o.dc)/180);pose.detalle=u*u*(3-2*u)
+  const u=lim((196-o.dc*o.dc)/180);pose.detalle=G.todos?1:u*u*(3-2*u)
   // Quien se cruza con la cámara se vuelve de humo.
   const mat=actor.cuerpo.malla.material,op=(o.dc<1.15||tapa(q))&&!K.modo?0:1;if(mat.opacity!==op){mat.opacity=abs(mat.opacity-op)<.03?op:hacia(mat.opacity,op,op?7:20,h);actor.cuerpo.opacidad();const si=mat.opacity>.5;if(si===!!o.humo){o.humo=!si;for(const m of o.cosas)m.traverse(n=>n.layers.mask=si?1:0)}}
   actor.update(o.t,h,pose);pose.walked=0
-  const s=actor.sombra,z=o.manchaZ;s.position.set(q.x+sin(g)*z,q.y+(o.f.alto||0)+.014,q.z+cos(g)*z);s.rotation.z=g
+  const s=actor.sombra,z=o.manchaZ;s.position.set(q.x+sin(g)*z,(o.manchaY??q.y+(o.f.alto||0))+.014,q.z+cos(g)*z);s.rotation.z=g;s.material.opacity=o.tinta??1
  }
  const QUIETA=[0,0]
  // ¿Se cruza entre la cámara y quien juega, en un primer plano?

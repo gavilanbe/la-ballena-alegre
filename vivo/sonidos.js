@@ -50,6 +50,15 @@ const B=CONGA.tiempo,enTiempos=(k,quien,frase,v,p=0,t0=0)=>{let b=t0;for(const q
 // Un «¡eh!» de grupo: cinco gargantas con la misma vocal.
 const eh=(k,t,v=1)=>{for(const [f,p,q] of [[185,-.3,1],[233,.25,.9],[294,-.1,.8],[349,.35,.6],[415,-.4,.45]]){const a=f*k.r(.985,1.015),t0=t+k.r(0,.016);for(let h=1;h<8;h++){const F=a*h,g=exp(-(((F-520)/210)**2))+.42*exp(-(((F-1850)/330)**2))+.10/h;if(g>.05)k.tono(t0,F*1.07,F*.93,.19,.26*g*q*v,p,.013,2.3,1,.006,7)}k.aire(t0,1700,1200,.09,.10*q*v,p,1.6,.008,4)}}
 
+export const GIMNASIA={ritmo:134,tiempo:60/134,vuelta:480/134}
+const gimnasia=(k,acordes,bajos,frase,fin)=>{
+ const t=GIMNASIA.tiempo;acordes.forEach((a,i)=>{const T=.004+i*2*t,n=bajos[i],up=n<44?12:0
+  for(const [q,m,d,v] of [[0,n,.40,.50],[.75,n+7-(n>45?12:0)+up*0,.22,.30],[1,n+12,.22,.36],[1.5,n+7,.26,.32]])INSTRUMENTOS.bajo(k,T+q*t,m,d,v)
+  for(const q of [.5,1.5])ACORDE[a].slice(-4).forEach((m,j)=>INSTRUMENTOS.ukelele(k,T+q*t+j*.007,m+12,.16,.17,-.2))
+  INSTRUMENTOS.cajon(k,T,0,0,.42);INSTRUMENTOS.cajon(k,T+.5*t,1,0,.14);INSTRUMENTOS.cajon(k,T+1.5*t,1,0,.16);INSTRUMENTOS.palmada(k,T+t,0,0,.36,.22)})
+ let b=0;for(const q of frase.split(',')){const [n,d]=q.trim().split(/\s+/);if(n!=='-')INSTRUMENTOS.marimba(k,.004+b*t,midi(n),+d*t,.50,.14);b+=+d}
+ if(fin)for(const q of [6.5,7,7.5])INSTRUMENTOS.palmada(k,.004+q*t,0,0,.40,q>7?.3:-.3)}
+
 // La rumba de la guitarra. Cada ficha es un compás de cuatro golpes: el rato decide cuál va detrás.
 export const RUMBA={ritmo:106,tiempo:60/106,vuelta:240/106}
 const Q=RUMBA.tiempo,ras=(k,t,a,v,{sube=0,d=.3,abre=.010}={})=>ACORDE[a].forEach((m,j,A)=>INSTRUMENTOS.guitarra(k,t+(sube?A.length-1-j:j)*abre,m,d,v*(sube&&j<2?.35:1)*.42,-.12))
@@ -92,6 +101,12 @@ export const SONIDOS={
  // La tormenta
  trueno:S(4.8,.40,k=>{k.aire(.0,900,190,.30,.8,.1,1.0,.002,3.2);for(const [t,v] of [[.05,.9],[.17,.6],[.33,.8],[.55,.45]]){k.aire(t,k.r(240,420),90,k.r(.20,.34),v,k.r(-.4,.4),1.3,.004,3.4);k.tono(t,k.r(66,88),36,.55,.75*v,0,.006,2.6,2)}k.aire(.10,120,44,4.4,1.1,-.2,1.9,.10,2.7,3.1);k.aire(.35,82,40,4.2,1.0,.25,2.1,.30,2.4,2.3);k.tono(.12,52,30,3.4,.60,0,.05,3.0,2,.10,5)}),
  truenoLejos:S(5.0,.24,k=>{k.aire(.05,92,40,4.6,1.0,-.35,2.2,.55,2.1,2.6);k.aire(.7,70,38,4.0,.9,.35,2.4,.45,2.3,1.9);k.tono(.2,46,29,3.6,.55,0,.3,2.6,2,.12,4.2)}),
+ // Un pitido con su bolita dentro, visto desde lejos y sin pinchar.
+ silbato:S(.62,.075,k=>{for(const [t,d,v] of [[.01,.10,.8],[.16,.38,1]]){for(let i=0;i<d*30;i++){const u=t+i/30;k.tono(u,2080*(i%2?1.018:.99),2080*(i%2?.99:1.018),.036,.40*v,0,.004,1.2,2);k.tono(u,2490,2470,.034,.16*v,.1,.004,1.4)}k.aire(t,2100,2000,d,.20*v,0,6,.012,1.6)}}),
+ // La gimnasia de la piscina, de ocho en ocho golpes: el bajo salta, y el ukelele le contesta a contratiempo.
+ gimnasiaA:S(GIMNASIA.vuelta+.30,.20,k=>gimnasia(k,['C','Am','F','G'],[48,45,41,43],'E5 .5, G5 .5, C6 .5, G5 .5, A5 .75, G5 .25, E5 1, F5 .5, A5 .5, C6 .5, A5 .5, G5 1, - .5, G5 .5')),
+ gimnasiaB:S(GIMNASIA.vuelta+.30,.20,k=>gimnasia(k,['F','G','Em','Am'],[41,43,40,45],'A5 .5, A5 .5, C6 .5, A5 .5, B5 .75, A5 .25, G5 1, E5 .5, G5 .5, B5 .5, G5 .5, A5 1.5, - .5')),
+ gimnasiaC:S(GIMNASIA.vuelta+.30,.20,k=>gimnasia(k,['F','G','C','C'],[41,43,48,48],'C6 .5, A5 .5, F5 .5, A5 .5, B5 .5, G5 .5, D5 .5, G5 .5, C6 1, G5 .5, E5 .5, C5 1, - 1',1)),
  burbujas:S(.9,.13,k=>{for(let i=0;i<9;i++){const t=.02+i*.085+k.r(0,.03),f=k.r(260,520);k.tono(t,f,f*1.7,.05,.55-.03*i,k.r(-.2,.2),.002,5,2)}k.aire(0,500,260,.7,.35,0,.8,.05,2)}),
  charco:S(.46,.15,k=>{k.tono(.001,270,130,.045,.4,0,.001,6,2);k.aire(.0,1700,620,.07,.8,0,.9,.0012,4);k.aire(.02,950,420,.20,.42,.06,.9,.006,3.2);k.gotas(.07,.26,8,1700,.24,.4)}),
  gotita:S(.22,.10,k=>{k.tono(.001,1180,2050,.020,.7,0,.0008,5);k.aire(.0,3300,1500,.018,.4,0,1.3,.0006,6);k.tono(.03,900,1500,.03,.25,.0,.002,5)}),

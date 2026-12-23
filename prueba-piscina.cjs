@@ -50,7 +50,7 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
   va(de('orca'),o.x,o.z-2.2);hasta('monta',200);let vuelca=false;for(let i=0;i<900&&!vuelca;i++){t.setKeys({Space:true,KeyA:true});paso(1);vuelca=fase()==='cae'}
   datos.vuelca=vuelca;ok(vuelca,'girar mucho la vuelca');t.setKeys({});paso(500);quieta('orca');ok(p.y<-.5,'cae al agua',p.y)
   // Burbujas y cancelación a medias.
-  va(de('spa'),306.3,440.3);ok(hasta('dentro',200),'spa');ok(t.agua.spa>.9,'hierve');t.resetActions();paso(4);ok(t.agua.spa===0,'para');quieta('spa')
+  va(de('spa'),306.3,440.3);ok(hasta('dentro',200),'spa');ok(t.agua.spa>.9,'hierve');t.resetActions();paso(4);const mas=t.vivo?.gentio.vivos.some(o=>o.q.oficio==='burbujas');ok(mas?t.agua.spa>.5&&t.agua.spa<.9:t.agua.spa===0,'para, o la dejan a su ritmo quienes siguen dentro',t.agua.spa);quieta('spa')
   return {fallos:fallos.slice(0,14),datos}
  })
  console.log(JSON.stringify(r.datos))

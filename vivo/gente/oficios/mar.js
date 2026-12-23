@@ -20,7 +20,7 @@ const DICHO={ // lo que dice quien ya está dentro, y quien no piensa entrar
 export const di=(o,G,que,cada=26)=>{if(G.t-(o.voz??-99)<cada)return false;o.voz=G.t;G.dice(o,DICHO[que][idioma(o.ficha.id)],{dur:2});return true}
 const gira=(o,a,dt,G,v=6)=>{const r=o.actor.root.rotation;r.y=G.vuelta(r.y+lim(G.vuelta(a-r.y)*9,-v,v)*dt)}
 // Lo que se moja al salir del agua gotea.
-const gotea=(o,G,n=7,y=.95)=>{if(o.dc<20)G.M.motas({x:o.p.x,y:o.p.y+o.actor.altura*y,z:o.p.z},{n,color:['#eafcff','#bfe9f2','#ffffff'],vel:.55,sube:.5,cae:6.5,roza:.5,dur:.5,tam:.014,crece:1,suave:0,ancho:.16,alfa:.95})}
+export const gotea=(o,G,n=7,y=.95)=>{if(o.dc<20)G.M.motas({x:o.p.x,y:o.p.y+o.actor.altura*y,z:o.p.z},{n,color:['#eafcff','#bfe9f2','#ffffff'],vel:.55,sube:.5,cae:6.5,roza:.5,dur:.5,tam:.014,crece:1,suave:0,ancho:.16,alfa:.95})}
 const agua=(o,G)=>G.M.mar.altura(o.p.x,o.p.z)-o.p.y // cuánto cubre, en metros desde los pies
 
 // ── Saltar olas ──
@@ -297,12 +297,12 @@ export const pino={
    const r=max(0,1-max(s.vuelco,s.bien,s.seca,s.coge*.5,k<0?s.tapa:0));if(r>.01)c.enRaiz(k,r,[k*(.24+.03*sin(t*1.4+k)),h+.03,.15],[k*.3,0,.9],[0,-1,0],[1,-.2,-.6],{agarre:.08,abre:.3})}
   c.ceja+=.8*s.bien+.5*s.coge;c.risa=max(c.risa||0,s.rie*(.6+.4*abs(sin(t*4.3))))}
 }
-// Ir y venir a brazadas, paralelo a la orilla.
+// Ir y venir a brazadas: en el mar, paralelo a la orilla; en la piscina, por donde diga `rumbo`.
 export const largos={
  silueta:'boca',mancha:null,atiende:false,saluda:false,contesta:false,fino:true,ojos:.2,previo:0,
  prepara(o,G){o.pose.swim=true;o.pose.action='swim';o.pose.grounded=false;o.u=o.az(2)*2*(o.q.largo||24);o.brazo=0;G.M.mar.entra(o,{puntos:[[0,.05,.30]],fuerza:.40,cada:.9})},
  quita(o,G){o.pose.swim=false;acaba(o,G)},
- mueve(o,dt,G){const L=o.q.largo||24,r=o.actor.root,V=.92,u=(o.u=(o.u+V*dt)%(2*L)),ida=u<L,x=o.q.x+(ida?u:2*L-u)-L/2,g=ida?PI/2:-PI/2,z=G.M.mar.orilla(o.q.x)+o.q.d+.5*sin(x*.3),w=G.M.mar.altura(x,z)
+ mueve(o,dt,G){const L=o.q.largo||24,r=o.actor.root,V=.92,u=(o.u=(o.u+V*dt)%(2*L)),ida=u<L,R=o.q.rumbo,s=(ida?u:2*L-u)-L/2,x=o.q.x+(R==null?s:s*sin(R)),g=(R??PI/2)+(ida?0:PI),z=R==null?G.M.mar.orilla(o.q.x)+o.q.d+.5*sin(x*.3):o.q.z+s*cos(R),w=G.M.mar.altura(x,z)
   o.rg=(o.rg??g);o.rg=G.vuelta(o.rg+lim(G.vuelta(g-o.rg)*2.2,-1.6,1.6)*dt);r.rotation.set(0,o.rg,0);r.position.set(x,w-.50,z);o.pose.speed=V;o.pose.walked=V*dt},
  tick(o,dt,G){if((o.brazo-=dt)<0){o.brazo=.62;o.lb=-(o.lb||1);const g=o.rg||0,x=o.p.x+sin(g)*.36+cos(g)*.26*o.lb,z=o.p.z+cos(g)*.36-sin(g)*.26*o.lb;G.M.mar.gotas(x,z,.22,4,g,1.6);G.M.mar.onda(x,z,.07,.7,.6,.6);G.suena(o,'charco',{hasta:12,tono:1.2,fuerza:.3})}}
 }

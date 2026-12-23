@@ -34,7 +34,8 @@ export const FIGURANTES=[
   playa:{abajo:p('corto',0x2b62b0,H,5),cabeza:p('gorra',0xf6c23a,0x2b62b0)},calle:{arriba:p('camiseta',0xf6c23a,0x2b62b0,1),abajo:p('corto',0x2b62b0),pies:p('sandalias',0x8a5638)},
   tintes:[[T.morena,C.negro,[H,0xe5503c],[0xe5503c,H]],[T.clara,C.avellana,[0x6fae45,H],[0xf2803a,H]],[T.ebano,C.negro,[0xf2803a,H],[0xf6c23a,0xe5503c]]]}),
  // ── Gente joven ──
- R('gael','joven',18,{alto:1.64,medidas:joven({ancho:1.05}),piel:T.morena,ojos:O.miel,pelo:{estilo:'greña',color:C.castano},cara:{ceja:1.2,parpado:.3,pestana:.6},forma:{mandibula:.05,nariz:.2,barbilla:.008},
+ R('gael','joven',18,{socorro:{arriba:p('camiseta',0xf6c23a,0xe5503c,0),abajo:p('corto',0xe5503c,H,2),gafas:'gafasol',cabeza:p('gorra',0xe5503c,H)},montura:0x2a3350,
+  alto:1.64,medidas:joven({ancho:1.05}),piel:T.morena,ojos:O.miel,pelo:{estilo:'greña',color:C.castano},cara:{ceja:1.2,parpado:.3,pestana:.6},forma:{mandibula:.05,nariz:.2,barbilla:.008},
   playa:{abajo:p('bermuda',0xe5503c,H,4)},calle:{arriba:p('tirantes',H,0x2a3350),abajo:p('bermuda',0x6f7a4a,H),pies:p('chanclas',0x2a3350)},
   tintes:[[T.dorada,C.rubio,[0x2a3350,H],[0x23a39a,H]],[T.canela,C.negro,[0xf2803a,H],[0x2b62b0,H]],[T.clara,C.cobre,[0x6fae45,H],[0xf6c23a,0xe5503c]]]}),
  R('irene','joven',6,{alto:1.58,medidas:joven({ancho:.97}),piel:T.dorada,ojos:O.cafe,pelo:{estilo:'lisa',color:C.castano},cara:{pestana:1.4,ceja:.9,labio:1.3},forma:{mandibula:-.1,nariz:-.08},
@@ -52,7 +53,8 @@ export const FIGURANTES=[
  R('sonia','joven',14,{alto:1.60,medidas:joven({ancho:1.0}),piel:T.clara,ojos:O.miel,pelo:{estilo:'melenita',color:C.negro},cara:{pestana:1.5,labio:1.5,ceja:.9},forma:{nariz:-.05,barbilla:.006},
   playa:{arriba:p('entero',0x2a3350,H),gafas:'gafasol',cabeza:p('paja',0xf0c060,0x2a3350)},calle:{arriba:p('blusa',H,0xe5503c),abajo:p('corto',0x3f6288,H,8),pies:p('chanclas',0x2a3350)},montura:0xa8452e,
   tintes:[[T.dorada,C.cobre,[0xf6c23a,H],[0x2d6b4a,H]],[T.canela,C.negro,[0xf08fa8,H],[0xe5503c,H]],[T.porcelana,C.rubio,[0x5fb0c9,H],[0xaa70c7,H]]]}),
- R('awa','joven',19,{alto:1.65,medidas:joven({pierna:1.18}),piel:T.ebano,ojos:O.cafe,pelo:{estilo:'afro',color:C.negro},cara:{pestana:1.3,labio:1.7},forma:{nariz:.3,narizZ:.002},
+ R('awa','joven',19,{gimnasia:{arriba:p('tirantes',0xf08fa8,H,2),abajo:p('corto',0x5a4a9c,H,2),cabeza:p('visera',H,0xf08fa8),pies:p('bambas',H,0xf08fa8)},
+  alto:1.65,medidas:joven({pierna:1.18}),piel:T.ebano,ojos:O.cafe,pelo:{estilo:'afro',color:C.negro},cara:{pestana:1.3,labio:1.7},forma:{nariz:.3,narizZ:.002},
   playa:{arriba:p('tirantes',0xf2803a,H,4),abajo:p('braga',0xf2803a,H)},calle:{arriba:p('vestido',0xf6c23a,0xe5503c,4),pies:p('sandalias',0x8a5638)},
   tintes:[[T.cafe,C.castano,[0x23a39a,H],[0x23a39a,H]],[T.canela,C.negro,[0xe5503c,H],[0xe5503c,H]],[T.morena,C.castano,[0x2f9fc4,H],[0x2b62b0,H]]]}),
  // ── Madres, padres y demás ──
@@ -100,11 +102,11 @@ export const FIGURANTES=[
 export const EDADES=['nino','peque','joven','mayor','abuelo']
 const por=Object.fromEntries(FIGURANTES.map(f=>[f.id,f]))
 // La ficha de una persona: quién es, qué lleva puesto y de qué color. Mismo número, misma persona.
-// `lugar`: calle, playa, toalla (en bañador y sin gorro, que tumbarse con él es imposible) o siesta (ni gafas).
+// `lugar`: calle, playa, un uniforme de los suyos (`socorro`, `gimnasia`), toalla (en bañador y sin gorro, que tumbarse con él es imposible) o siesta (ni gafas).
 export function figurante(id,semilla=0,puesto='calle'){
  const lugar=puesto==='toalla'||puesto==='siesta'?'playa':puesto
  const f=typeof id==='object'?id:por[id],n=((semilla%4)+4)%4,t=n?f.tintes[n-1]:null,ropa=f[lugar]||f.calle,q={...f,...ropa}
- for(const k of ['playa','calle','tintes'])delete q[k]
+ for(const k of ['playa','calle','socorro','gimnasia','tintes'])delete q[k]
  q.edad=f.arrugas||0;q.porte=f.porte;q.mas=ropa.mas||[];q.gafas=ropa.gafas??f.gafas??''
  // El peto es un complemento sobre la camiseta.
  if(q.arriba?.tipo==='peto'){q.mas=[{tipo:'peto'}];q.arriba={...q.arriba,tipo:'camiseta',colores:[H,q.arriba.colores[0]],dibujo:1}}
