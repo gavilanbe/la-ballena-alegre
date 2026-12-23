@@ -1694,6 +1694,7 @@ function ofrecerCharlas(){
  for(const k of ['noa','jan',zonaMar]){
   if(!k)continue
   const e=actoresHistoria[k],q=e.vecino.p
+  if(e.vecino.orden)continue
   const d=p.distanceToSquared(q)
   if(d>11.56||Math.abs(q.y-p.y)>.63||!aLaVista(p,q))continue
   e.x=q.x;e.z=q.z
@@ -1714,7 +1715,7 @@ function prepararVivo(){
   get guinada(){return mode?camYaw:yaw},set guinada(v){yaw=v;recentrar=-10},get alzada(){return pitch},set alzada(v){pitch=v},get rumbo(){return bearing},set rumbo(v){bearing=v},
   get foco(){return foco},set foco(v){foco=v;guide=0;now=0},
   get tactil(){return mobile()},get panel(){return panel},get modo(){return mode},get activo(){return active},get empezada(){return started},
-  get ocupada(){return !!active||carrera||juntoAMar.activo||equipoN5.activa},get enSuelo(){return ground&&!swim},get enBici(){return montada},get enAgua(){return swim},
+  get ocupada(){return !!active||carrera||juntoAMar.activo||equipoN5.activa},get enSuelo(){return ground&&!swim},bajoTecho:(x,z)=>techo(x,z)<Infinity,get enBici(){return montada},get enAgua(){return swim},
   nombre:()=>aspecto.nombre||'Anahí',refrescar(){now=0},
   motor(motor,label){keys={};drag=null;space=false;stick.x=stick.y=0;vel.set(0,0,0);orbitVel=jumpWindow=0;active={type:'vivo',motor,label,t:0,duration:Infinity,deporte:true};now=0;toast('')},
   soltar(){if(active?.type==='vivo'){resetActions();proximity()}},frenar(){vel.set(0,0,0);keys={};stick.x=stick.y=0},

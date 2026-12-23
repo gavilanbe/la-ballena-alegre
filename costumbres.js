@@ -164,6 +164,8 @@ export function gesticular(b,t,escena,verano){
    f.c[1].rotation.z=.74
   }
  }
+ // Para un plan suelta lo que lleve en las manos.
+ if(b.orden?.manosLibres&&(b.cucharas||b.equipaje)){for(const m of b.cucharas||Object.values(b.equipaje))m.visible=false;return}
  if(b.cucharas){
   const golpe=escena&&escena.golpe>=0?exp(-9*escena.golpe):0
   // Levantar la mano durante la anticipación y bajarla al finalizar el compás.

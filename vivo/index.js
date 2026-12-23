@@ -21,6 +21,7 @@ import {crearFotoGrupo} from './fotogrupo.js'
 import {crearPasar} from './pasar.js'
 import {crearFauna} from './bichos/fauna.js'
 import {crearHallazgos} from './hallazgos.js'
+import {crearRatos} from './ratos.js'
 const {hypot,exp,sin,min,max}=Math
 const mez=(a,b,f)=>a+(b-a)*f,hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt))
 for(const p of PLANES)if(p.musica)musica(p.id,p.musica)
@@ -41,6 +42,8 @@ export function crearVivo(K){
  const petanca=M.petanca=crearPetanca(K,M),conga=M.conga=crearConga(K,M),megafono=M.megafono=crearMegafonia(K,M,bocas)
  M.retratoGrupo=crearFotoGrupo(K,M);M.pasar=crearPasar(K,M)
  const fauna=M.fauna=crearFauna(K,M),hallazgos=crearHallazgos(K,M,{V,guardar,suceso,celebra:r=>cola.push(()=>fiesta.empezar(r))})
+ // Lo que pasa solo. Con un plan entre manos, únicamente si es de los que se hacen paseando.
+ const ratos=M.ratos=crearRatos(K,M,{V,ocupado:()=>lista.some(r=>r.activa&&!r.plan.paseo),reserva:()=>lista.flatMap(r=>r.activa&&r.plan.reserva?.(M,r.e)||[])})
  Object.defineProperty(M,'celebrando',{get:()=>!!fiesta.activa})
  M.halla=hallazgos.halla;M.familia=id=>hallazgos.por[id]
  let seguido=null,dialogo=null,revisa=0,flecha=null,visita=null,golpe=0,golpeT=0,lento=0,factor=1,empezado=false
@@ -108,7 +111,7 @@ export function crearVivo(K){
  function empezar(r,otra=false){
   const {plan,e}=r;if(r.activa)return
   if(!otra){e.estado=1;e.n=0;e.datos={}}else r.antes=e.n,e.n=0
-  r.otra=otra;r.activa=true;r.sinFlecha=false;seguir(r);plan.empezar?.(M,e,r,false);nota.abrir(r);M.sonar('lapiz');M.sonar('lapiz',{delay:.16,tono:1.08});guardar();K.refrescar()}
+  if(!plan.paseo)ratos.acaba();r.otra=otra;r.activa=true;r.sinFlecha=false;seguir(r);plan.empezar?.(M,e,r,false);nota.abrir(r);M.sonar('lapiz');M.sonar('lapiz',{delay:.16,tono:1.08});guardar();K.refrescar()}
  function reanudar(r){const {plan,e}=r;if(plan.sesion){e.estado=0;e.n=0;return}r.activa=true;r.otra=false;plan.empezar?.(M,e,r,true);if(!seguido){seguir(r);nota.abrir(r)}}
  function seguir(r){seguido=r;if(r)r.sinFlecha=false}
  function recoge(r){r.activa=false;if(flecha&&K.foco===flecha)K.foco=null;if(seguido===r){seguido=lista.find(o=>o.activa)||null;nota.abrir(seguido)}}
@@ -160,7 +163,7 @@ export function crearVivo(K){
  function tick(dt){
   M.avanzar(dt);if(!K.empezada){if((revisa-=dt)<0){revisa=.5;puestos()}bocas.avanzar(0);globos.avanzar(0);return}
   if(!empezado){empezado=true;ponerYo(K.nombre());for(const r of lista){if(!r.lista){r.lista=true;r.plan.preparar?.(M,r.e,r)}if(r.e.estado===2)r.plan.restaurar?.(M,r.e,r);else if(r.e.estado===1)reanudar(r)}puestos(true)}
-  fauna.tick(dt);hallazgos.tick(dt);petanca.avanza(dt);megafono.avanzar(dt)
+  fauna.tick(dt);hallazgos.tick(dt);ratos.tick(dt);petanca.avanza(dt);megafono.avanzar(dt)
   if(M.nocheEn&&!lista.some(r=>r.activa)&&!fiesta.activa&&M.dist(M.nocheEn)>62)M.cierraNoche(null)
   if(cine!==!!K.activo?.motor?.cine)document.body.classList.toggle('cine',cine=!cine)
   if((revisa-=dt)<0){revisa=.5;puestos()}
@@ -178,14 +181,14 @@ export function crearVivo(K){
   if(o&&!seguido.sinFlecha){flecha??={vivo:true};flecha.x=o.x;flecha.z=o.z;flecha.nombre=o.nombre;flecha.zona=o.zona;flecha.cuenta=o.cuenta;if(K.foco!==flecha&&(!K.foco||!flecha.puesta)){K.foco=flecha;flecha.puesta=true}}
   else if(flecha){if(K.foco===flecha)K.foco=null;flecha=null}
   if(visita){if(K.foco!==visita)visita=null;else if(M.dist(visita)<3.4){K.foco=null;visita=null}else{const b=visita.b;if(b?.orden?.espera){visita.x=b.p.x;visita.z=b.p.z}}}
-  if(!fiesta.activa)encuadrarCharla(dt)
+  if(!fiesta.activa){encuadrarCharla(dt);if(!dialogo)ratos.encuadra(dt)}
   K.camera.updateMatrixWorld();bocas.avanzar(dt);globos.avanzar(dt);nota.avanzar(dt)
   if(cola.length&&!K.activo&&K.enSuelo&&!K.panel&&!K.modo&&!dialogo)cola.shift()()
   if(golpe>.001){golpeT+=dt;const k=golpe*exp(-golpeT*11);if(k<.002)golpe=0;else if(!K.prefs.quieto){K.camera.position.y+=.55*k*sin(golpeT*58);K.camera.position.x+=.30*k*sin(golpeT*47+1);K.camera.rotation.z+=.10*k*sin(golpeT*51)}}
  }
  // Otra partida: todo lo de los planes vuelve a su sitio.
  function cargar(){
-  pong.limpiar();petanca.limpiar();M.pasar.quita();M.retratoGrupo.limpiar();cortar();nota.abrir(null);seguido=flecha=visita=null;tope=null;cola.length=M.cola.length=M.vivos.length=0;M.cuerpo(null)
+  ratos.limpiar();pong.limpiar();petanca.limpiar();M.pasar.quita();M.retratoGrupo.limpiar();cortar();nota.abrir(null);seguido=flecha=visita=null;tope=null;cola.length=M.cola.length=M.vivos.length=0;M.cuerpo(null)
   for(const r of lista){if(r.activa){r.activa=false;r.plan.acabar?.(M,r.e,r,false)}r.plan.limpiar?.(M,r.e,r);r.conGlobo=false;globos.quitar(r.plan.id)}
   for(const [i] of dueno)M.soltar(i,true);dueno.clear()
   const n=leerVivo(K.partida.vivo)||vacio();for(const k of Object.keys(V))delete V[k];Object.assign(V,n);K.partida.vivo=V
@@ -198,7 +201,7 @@ export function crearVivo(K){
  function jugarPong(m){const r=por.pong;if(!r.activa&&r.e.estado!==2){pong.entrar(m);empezar(r)}else pong.entrar(m)}
  // En la calle de petanca: con Biel si anda por allí; si no, a ver quién se acerca más.
  function jugarPetanca(u){const pista=[23.18,26.58,29.98].findIndex(q=>Math.abs(q-u)<.2),b=K.gente[15];petanca.entrar({pista:max(0,pista),rival:null})}
- return {M,V,K,tick,fauna,petanca,conga,megafono,jugarPetanca,hallazgos,
+ return {M,V,K,tick,ratos,fauna,petanca,conga,megafono,jugarPetanca,hallazgos,
   // La foto recién hecha: dice si se la ha quedado el cuaderno.
   foto:(cuadro,marco)=>hallazgos.camara.dispara(cuadro,marco),get tope(){return tope},cargar,pong,jugarPong,recoloca(){flecha=null},por,lista,fiesta,cromos,bocas,globos,nota,dueno,paginas,empezar,cumplir,dejar,pedir,sigue,
   get dialogo(){return dialogo},get seguido(){return seguido},get cola(){return cola.length},

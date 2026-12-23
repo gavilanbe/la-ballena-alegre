@@ -29,7 +29,7 @@ export function crearPaginas(K,M,vivo){
   const elige=k=>{pieza_=k;for(const b of document.querySelectorAll('[data-pieza]'))b.setAttribute('aria-pressed',String(b.dataset.pieza===k));const n=r.veces(k),foto=f.foto&&n&&fotoDe(k),noche=f.deNoche?.(k)&&K.dia<.5
    ficha({arte:foto?`<img id="arteFicha" class="fotoFicha" alt="" src="${foto}">`:'<canvas id="arteFicha"></canvas>',nombre:n?f.nombre(k):'¿?',lugar:n?'':f.pista?.(k)||'',mas:n>1?`<p class="marcaPlan">×${n}</p>`:'',botones:f.busca?mando('irPieza',noche?'atardecer':'buscar',noche?'Esperar a la tarde':'Buscar'):''})
    $('ficha').querySelector('.arte').classList.add('fichaHoja');if(!foto)pinta($('arteFicha'),dib(k,6))
-   if($('irPieza'))$('irPieza').onclick=()=>{if(noche)K.anochecer(true);const q=f.busca(M,k);K.cerrar();if(q)vivo.senala({x:q.x,z:q.z,nombre:n?f.nombre(k):f.pista?.(k)||f.titulo})}}
+   if($('irPieza'))$('irPieza').onclick=()=>{if(noche)K.anochecer(true);const q=f.busca(M,k);K.cerrar();if(q)vivo.senala({x:q.x,z:q.z,rato:q.rato,nombre:n?f.nombre(k):f.pista?.(k)||f.titulo})}}
   for(const b of document.querySelectorAll('[data-pieza]')){const c=b.querySelector('canvas');if(c)pinta(c,dib(b.dataset.pieza,3));b.onclick=()=>{K.audio.fx('tap');elige(b.dataset.pieza)}}
   elige(f.piezas.includes(pieza)?pieza:f.piezas.includes(pieza_)?pieza_:f.piezas.find(k=>r.veces(k))||f.piezas[0])}
  function abrir(n,{ficha,mando,cual}){

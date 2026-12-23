@@ -74,6 +74,7 @@ export default {
   if(enMano){enMano.t+=dt;const u=min(1,enMano.t/.22);cartera.papeles[enMano.k].scale.setScalar(1.15*u*(1+.35*sin(PI*u)))}
   if(lee){lee.t+=dt;const m=cartera.papeles[lee.k],u=min(1,lee.t/.3);m.visible=true;m.scale.setScalar(1.15);M.entreManos(lee.b,m,{alto:.055,lejos:.045,tumba:.62*u});m.rotation.y+=PI}
  },
+ paseo:true,reserva:(M,e)=>CARTAS.map(c=>c.i),
  objetivo(M,e){let q=null,n=1e9;for(const c of quedan(e)){const b=M.vecino(c.i),d=M.dist(b.p);if(d<n){n=d;q=b}}return q&&n>6?{x:q.p.x,z:q.p.z,nombre:M.K.nombres[q.i]}:null},
  acabar(M,e,r){for(const s of r.sitios||[])s?.quitar();r.sitios=null;colgar(M,false)}
 }
