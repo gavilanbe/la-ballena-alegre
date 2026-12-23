@@ -47,6 +47,18 @@ const eu=new T.Euler(),v1=new T.Vector3(),v2=new T.Vector3(),v3=new T.Vector3(),
 const giro=(q,x,y,z,o='YXZ')=>q.setFromEuler(eu.set(x,y,z,o))
 // La pala del ping-pong y otros encargos que mandan sobre los brazos entran por state.
 
+// Lo que pide un plan del camping (vivo/), con los mismos nombres que para quien juega: agacharse,
+// inclinarse, llevar las manos a un sitio (en metros desde los pies) y poner una cara.
+const TX={inclina:'tx',giro:'ty',ladea:'tz',lado:'lado',nuca:'hx',vuelve:'hy',tuerce:'hz',cadera:'cadera',salto:'salto',fondo:'fondo'},abajo=new T.Vector3(0,-1,0),atras=new T.Vector3(0,0,-1),de=[0,0,0],nm=[0,0,0],po=[0,0,0],pm=[0,0,0]
+function encargar(c,o){
+  const a=o.agacha||0;for(const k in TX)if(o[k])c[TX[k]]+=o[k]
+  if(a){c.baja+=.262*a;c.fondo-=.055*a;for(const s of [-1,1])c.pie(s,min(1,a*1.6),{x:.030*a,z:(s>0?.085:-.075)*a,punta:s<0?.62*a:0,gira:.22*a})}
+  if(o.pies)for(const s of [-1,1]){const q=o.pies[s<0?0:1];if(q)c.pie(s,1,{x:s*(q.x||0),y:q.y||0,z:q.z||0,punta:q.punta||0,gira:s*(q.gira||0)})}
+  if(o.mano)for(const s of [-1,1]){const q=o.mano(s);if(!q||q.k<.001)continue
+    eu.set(q.rx||0,q.ry||0,q.rz||0,'XYZ');v1.copy(abajo).applyEuler(eu).toArray(de);v1.copy(atras).applyEuler(eu).toArray(nm);po[0]=q.fuera??.63;po[1]=q.alza??-.72;po[2]=q.frente??-.44;pm[0]=q.x;pm[1]=q.y;pm[2]=q.z
+    c.enRaiz(s,q.k,pm,de,nm,po,{agarre:({abierta:.05,pinza:.75,barra:1,borde:.6,vaso:.7,palo:1})[q.forma]??.2,estira:.12})}
+  if(o.cara)for(const k in o.cara)if(typeof c[k]==='number')c[k]+=o.cara[k]
+}
 export function crearExtra(i=0,cocina=false){
   const {i:id,quien,m:medidas,nino,mayor,tall}=persona(i,cocina),p=porte(i,cocina),g=rig(medidas,p),{m,hip,body,neck,head,limbs}=g
   const root=new Veraneante();root.name='Veraneante '+(i+1)
@@ -98,6 +110,7 @@ export function crearExtra(i=0,cocina=false){
     const mano0=state.ocupada||state.agarre,bandeja=state.vasos!==undefined&&id===23
     const actua=director.avanza(dt,c,{t,quieto:quieto&&!silla,anda:mueve>.5,sentado:silla,ocupadas:state.pala||bandeja?[1,1]:[mano0?.[0]>.3||cocina&&cocina!==true&&state.pasar>.04,mano0?.[1]>.3],accion:nada?'swim':action,reloj:tiempo,voz,ladoMira:lookYaw>=0?1:-1,libre:!silla&&detalle>.02&&!state.sereno,ocupado:!!state.pala||state.bus>.1})
     if(state.gesto)c.contenta+=state.gesto.contenta||0
+    if(state.encargo)encargar(c,state.encargo)
     state.suceso=c.suceso||''
     const saluda=actua.wave||0,habla=actua.habla
     // ── Mirada: los ojos llegan primero, luego la cabeza y al final el pecho ──

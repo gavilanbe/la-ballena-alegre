@@ -140,7 +140,7 @@ export default {
  puesto:{x:236.6,z:224.3,rumbo:-1.9},llama:'¿Saltas?',
  pide:[{t:'¿Sabes jugar a la rayuela?',g:'coja'},{t:'La pinto y te enseño. ¡Al compás!',g:'palmas'}],otra:[{t:'¿Otra vez? ¡Va!',g:'botes'}],
  recuerda:'¡Al compás!',alRecordar(M,e,r){if(j.lista)entrar(M,r)},
- gesto:'botes',alegria:'botes',escribe:m=>m+' saltos seguidos',dato:e=>e.oro?'Sin pisar ni una raya':'',
+ frente:PI,gesto:'botes',alegria:'botes',escribe:m=>m+' saltos seguidos',dato:e=>e.oro?'Sin pisar ni una raya':'',
  icono:d=>{d.en(32,34,1,d=>{d.forma('M-9 -26L9 -26L9 -10L-9 -10Z','#8ad06a').forma('M-19 -10L0 -10L0 6L-19 6Z','#ffc845').forma('M0 -10L19 -10L19 6L0 6Z','#ff9ac4').forma('M-9 6L9 6L9 22L-9 22Z','#6cc7f0');d.punto(0,14,3.4,'#c9765a')})},
  paso:(d,i)=>{d.forma('M14 14L50 14L50 50L14 50Z',TONOS[i]);d.linea(['M30 24L35 20L35 44','M26 26Q32 17 38 25Q40 32 25 44L41 44','M26 22L39 22L31 31Q41 32 38 40Q32 47 25 41'][i],{g:3})},
  dibujo:d=>{cielo(d,C.cielo,.40);nube(d,250,36);sol(d,48,36);seto(d,0,98,320,30);suelo(d,'#9aa0a8',.40)

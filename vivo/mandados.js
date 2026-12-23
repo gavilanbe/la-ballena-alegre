@@ -46,6 +46,7 @@ export function obedecer(b,dt,p){
 }
 // Vuelve a su paseo: andando si se le ve, de golpe si no hay nadie mirando.
 export function soltar(b,ojos,v=1.35){
+ b.pose.encargo=null
  if(!b.orden)return
  b.s=b.path.marca(b.p.x,b.p.z);b.path.at(b.s,base);const d=hypot(base.x-b.p.x,base.z-b.p.z),lejos=ojos.every(o=>hypot(o.x-b.p.x,o.z-b.p.z)>46)
  const fin=()=>{b.s=b.path.marca(b.p.x,b.p.z);b.speed=b.orden?.vel||0;b.orden=null;b.pose.brinco=false;b.breakIn=6;b.cooldown=8}

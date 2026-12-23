@@ -65,6 +65,10 @@ export function crearMundo(K){
    P.worldToLocal(a.getWorldPosition(ma));P.worldToLocal(b.getWorldPosition(mb));o.position.lerpVectors(ma,mb,.5);o.position.y+=alto;o.position.z+=lejos;o.rotation.set(-tumba,atan2(ma.z-mb.z,mb.x-ma.x),gira);return o},
   // Lo que hace el cuerpo de quien juega, encima de andar o estar de pie: {agacha,inclina,giro,mano(s)…}
   cuerpo(o){K.motion.encargo=o||null},
+  // Lo mismo para un vecino. Se le quita al soltarlo.
+  pose(i,o){K.gente[i].pose.encargo=o||null},
+  // ¿Se ve desde los ojos de quien juega un punto que está a `alto` del suelo?
+  seVe(x,z,alto=.9,r=.05){const y0=K.p.y+1.12,d=hypot(x-K.p.x,z-K.p.z),y1=floorAt(x,z)+alto;for(let s=.3;s<d-.18;s+=.17){const u=s/d;punto.set(K.p.x+(x-K.p.x)*u,0,K.p.z+(z-K.p.z)*u);if(resolve(punto,y0+(y1-y0)*u,r))return false}return true},
   // ── Tiempo ──
   luego(s,f){const e={s,f};M.cola.push(e);return e},cola:[],
   // Algo que dura: f(u de 0 a 1, dt, segundos) en cada fotograma y `al` cuando acaba. Se para con .fin=true.

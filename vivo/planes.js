@@ -5,5 +5,7 @@ import correo from './planes/correo.js'
 import farolillos from './planes/farolillos.js'
 import luciernagas from './planes/luciernagas.js'
 import rayuela from './planes/rayuela.js'
+import escondite from './planes/escondite.js'
+import castillo from './planes/castillo.js'
 import pong from './planes/pong.js'
-export const PLANES=[latas,correo,farolillos,luciernagas,rayuela,pong]
+export const PLANES=[latas,correo,farolillos,luciernagas,rayuela,escondite,castillo,pong]
