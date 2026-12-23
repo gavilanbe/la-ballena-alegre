@@ -75,6 +75,7 @@ function crearPica(M,r){
   tecla:t=>esc.tecla(t),
   avanzar(dt){
    const p=K.p,t=s.t+=dt;K.rumbo+=M.vuelta((s.fase==='bebe'?CARRO.g+.35:CARRO.g+PI/2)-K.rumbo)*(1-exp(-(s.fase==='bebe'?6:10)*dt));j.tarros.forEach((o,i)=>{const k=s.fase==='sabor'&&i===s.i?1:0;o.k=M.hacia(o.k||0,k,14,dt);o.scale.setScalar(1+.16*o.k+.03*o.k*sin(K.t*9));o.position.z=-.02+.07*o.k})
+   esc.ensenaSi({pica:'manten',sabor:'toca'}[s.fase]||null,dt)
    if(s.fase==='pon'){const u=suave(t/.5);p.x=mez(x0,P.x,u);p.z=mez(z0,P.z,u);p.y=M.suelo(p.x,p.z);if(t<.5)K.anda(1.5,dt);if(t>.55&&!s.v){s.v=true;M.cuerpo(null);M.vuela(j.b,v=>mundo(-.34,1.42,-.03,v),{dur:.38,alto:.24,al(){j.b.rotation.set(0,CARRO.g+.3,0);M.sonar('hielo',{tono:.7});M.golpe(.02);pasa('pica')}})}}
    else if(s.fase==='pica'){s.vel=M.hacia(s.vel,s.ap?9.5:0,s.ap?4:7,dt);const a=s.vel*dt;s.giro+=a;s.k=min(1,s.k+a/27);j.manivela.rotation.z=-s.giro;nivel(j,s.k);j.b.queda(max(.02,m0*(1-s.k)));mundo(-.34,1.42-.13*s.k+.006*sin(s.giro*7)*s.vel/9,-.03,j.b.position);j.b.rotation.set(.10*sin(s.giro*.9),CARRO.g+.3+s.giro*.16,.08*cos(s.giro*.7))
     if((s.son=(s.son||0)-a)<0){s.son=1.15;M.sonar('hielo',{tono:.75+.5*s.k+.1*random(),fuerza:.55});M.sonar('palada',{tono:1.5,fuerza:.35});M.motas(mundo(-.34,1.14,-.03,w),{n:7,color:['#ffffff','#dff4fd'],vel:.10,sube:.02,cae:3.4,roza:.6,dur:.42,tam:.010,crece:1,suave:.2,ancho:.035,alfa:1})}

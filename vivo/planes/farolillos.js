@@ -115,6 +115,7 @@ function crearMotor(M,r){
    const llega=suave(s.t/.40);if(s.fase==='coge'){p.x=mez(s.x0,s.x,llega);p.z=mez(s.z0,s.z,llega);if(s.t>.62&&s.tiene){s.fase='apunta';s.t=0;s.avisos=0}}else{p.x=s.x;p.z=s.z}
    let y=0,ag=0,br=1,ex=0
    if(s.fase==='apunta'){const o=q.φ*4*u*(1-u),ya=abs(o)<.125;if(ya&&!s.ya&&s.t>.5){M.sonar('globito',{tono:1.5,fuerza:.35});if(k<2&&s.avisos<3&&M.vecino(22).orden){s.avisos++;M.dice(22,'¡Ahora!',{dur:.7})}}s.ya=ya}
+   esc.ensenaSi(s.fase==='apunta'?'toca':null,dt,2)
    if(s.fase==='salta'){
     const a=.15,t=s.t-a;ag=t<0?suave(s.t/a):0
     if(t>=0){const w=t/T0;if(w<.5){y=H*4*w*(1-w)}else if(s.bien&&!s.colgado){s.colgado=true;s.cuelga=0;engancha()}else if(!s.bien&&!s.pego){s.pego=true;falla()}

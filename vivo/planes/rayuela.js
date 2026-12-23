@@ -84,6 +84,7 @@ function crearMotor(M,r){
   avanzar(dt){
    const p=K.p,t=s.t+=dt;s.ag=M.hacia(s.ag,0,9,dt);s.mal=max(0,s.mal-dt*1.25);if(s.coge)s.coge+=dt
    let g=0,ae=0,alto=0
+   esc.ensenaSi(s.fase==='tira'&&!s.tirada?'toca':s.fase==='salta'&&!a&&!s.racha?'toca':null,dt,s.fase==='salta'?0:1.4)
    if(s.fase==='va'){const u=suave(t/.5);p.x=mez(s.x0,X,u);p.z=mez(s.z0,Z-.42,u);if(t<.5)K.anda(1.6,dt);if(t>.62)ronda()}
    else if(s.fase==='tira'){
     p.x=X;p.z=Z-.42;s.g+=dt;const w=.5-.5*cos(s.g*(1.5+.25*e.n));j.mira.position.set(cx(v.piedra),j.y+.004,Z+.10+w*6.6*D);const casa=abs(j.mira.position.z-cz(v.piedra))<D/2-.03;j.mira.material.color.set(casa?'#ffcf2e':'#ffffff');j.mira.scale.setScalar(casa?1.35:1)

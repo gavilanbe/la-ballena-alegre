@@ -137,12 +137,12 @@ export function crearPetanca(K,M){
    if(que==='suelta'&&tq>SUELTA&&!hizo){hizo=1;g.borra();s.otraMano(abre);if(!b)s.quedan[1]=0;s.turno=abre;quedan();a.mia.visible=false;lanzada={q:abre,bola:s.boliche};g.cuentas.forEach(m=>m.visible=false)}
    if(que==='suelta'&&tq>.4&&a.que==='suelta'){a.que='mira';a.tension=.4;a.t=0}
    if(hizo&&tq>.6&&(s.quietas||tq>4)){a.mia.scale.setScalar(1);ap.x=s.boliche.p.x*.8;ap.z=min(ARO-1.6,s.boliche.p.z+.95);ap.clave='';turno(abre)}}
-  else if(modo==='cambio'){if(t>.12&&(llega(tira)||t>1.5)){pon('apunta');que='pesa';tq=0;if(tira===0){if(!K.prefs.petanca)esc.pista('manten')}else plan=null}}
+  else if(modo==='cambio'){if(t>.12&&(llega(tira)||t>1.5)){pon('apunta');que='pesa';tq=0;if(tira!==0)plan=null}}
   else if(modo==='apunta'){
-   if(tira===0)senalar(dt)
+   if(tira===0){senalar(dt);esc.ensenaSi('manten',dt,K.prefs.petanca?4:.9)}
    else{const a=A[1];if(!plan){plan=s.piensa(opc.pulso??.38);plan.t=.55+.5*random()}
     if(que==='pesa'&&t>plan.t){que='carga';tq=0;a.que='carga';a.t=0;a.f=0}else if(que==='carga'){a.f=suave(tq/.62);if(tq>.74)arroja(1,plan.x,plan.z,plan.tiro)}}}
-  else if(modo==='suelta'){if(tq>SUELTA&&!lanzada.sale){sinGuia();esc.pista(null);if(tira===0)K.prefs.petanca=1;lanza(tira,lanzada.x,lanzada.z,lanzada.tiro)}
+  else if(modo==='suelta'){if(tq>SUELTA&&!lanzada.sale){sinGuia();if(tira===0&&!K.prefs.petanca){K.prefs.petanca=1;K.save()}lanza(tira,lanzada.x,lanzada.z,lanzada.tiro)}
    if(tq>.42){const a=A[tira];a.que='sigue';a.t=0;pon('corre')}}
   else if(modo==='corre'){const o=lanzada.bola,a=A[tira],v=hypot(o.v.x,o.v.z),J=s.boliche.p,busca=lanzada.a0||J,d=max(.2,o.p.z-busca.z);a.ef=M.hacia(a.ef||0,o.p.y<Y+R+.05?lim((busca.x-o.p.x)*2.6,-1,1)*(d>.1?1:.3):0,7,dt);a.tension=M.hacia(a.tension||0,o.p.y<Y+R+.05?lim(1.1-v*.35,.2,1):.3,6,dt);A[1-tira].tension=M.hacia(A[1-tira].tension||0,.8,3,dt);A[1-tira].ef=-(a.ef||0)*.6
    if(s.quietas&&t>.25||t>5){juzga();pon('juzga')}}
@@ -150,6 +150,7 @@ export function crearPetanca(K,M){
   else if(modo==='cuenta')cuentaTick(dt)
   else if(modo==='abaco'){if(!hizo&&t>.42){hizo=1;abacos.pon(calle,cuenta.de,s.puntos[cuenta.de])}if(t>.55+.16*cuenta.n+.55||fuera){fuera=null;otraOFin()}}
   else if(modo==='fin')finTick(dt)
+  if(modo!=='apunta'||tira)esc.ensenaSi(null,dt)
   if(s.mundo.lista.length){s.paso(dt)}pintaBolas(dt);cerco(dt);abacos.avanza(dt);yo(dt);return 'idle'}
  let plan=null
  // ── Contar la mano: la tiza marca las que valen, una a una ──

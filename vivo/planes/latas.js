@@ -76,6 +76,7 @@ function crearMotor(M,r){
    s.t+=dt;const p=K.p;p.set(X,j.y0,Z);K.rumbo=G+.10*(s.mira.x-CX)*-D[1]
    const k=esc.teclas,ex=(k.ArrowRight||k.KeyD?1:0)-(k.ArrowLeft||k.KeyA?1:0),ey=(k.ArrowUp||k.KeyW?1:0)-(k.ArrowDown||k.KeyS?1:0);if(ex||ey){s.ax=max(-.9,min(.9,s.ax+ex*dt*.62));s.ay=max(-.9,min(.9,s.ay+ey*dt*.62));s.conTecla=true}
    if(s.fase==='llega'&&s.t>.75){s.fase='lista';s.t=0}
+   esc.ensenaSi(s.fase==='lista'||s.fase==='carga'?'manten':null,dt,1)
    if(s.fase==='carga'){s.fuerza=min(1,s.t/.95);const cansa=max(0,s.t-1.5);s.tiembla=.012+.05*min(1,cansa)}
    else s.tiembla=.006
    if(s.fase==='tira'&&s.t>.085&&!s.sale){s.sale=true;lanza()}

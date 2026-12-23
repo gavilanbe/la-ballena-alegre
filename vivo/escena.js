@@ -18,9 +18,12 @@ export function crearEscena(K,{clase='',salir}){
  el.onpointermove=e=>{if(dedo!==null&&e.pointerId!==dedo)return;lee(e);al.mueve?.(raton,e)}
  el.onpointerup=e=>{if(e.pointerId===dedo){lee(e);suelta(e)}};el.onpointercancel=e=>{if(e.pointerId===dedo)suelta(e)}
  const arriba=e=>{if(teclas[e.code]){delete teclas[e.code];acaba();al.levanta?.(e.code)}},fuera=()=>{for(const k in teclas)delete teclas[k];suelta()}
- return {el,raton,teclas,pista,get abierta(){return !el.hidden},
+ // Lo que se espera ahora mismo. Si pasa un rato y no se hace nada, sale dibujado; al hacerlo, se va.
+ let espera=null,ocio=0
+ function ensenaSi(q,dt,tras=1.3){if(q!==espera){espera=q;ocio=0;pista(null)}if(!q)return;if(raton.abajo||Object.keys(teclas).length){ocio=0;return}if((ocio+=dt)>tras)pista(q)}
+ return {el,raton,teclas,pista,ensenaSi,get abierta(){return !el.hidden},
   abrir(oyentes={}){al=oyentes;el.hidden=false;document.body.classList.add('enJuego');addEventListener('keyup',arriba);addEventListener('blur',fuera)},
-  cerrar(){el.hidden=true;fuera();al={};pista(null);ensena.hidden=true;document.body.classList.remove('enJuego');removeEventListener('keyup',arriba);removeEventListener('blur',fuera)},
+  cerrar(){el.hidden=true;fuera();al={};pista(null);espera=null;ensena.hidden=true;document.body.classList.remove('enJuego');removeEventListener('keyup',arriba);removeEventListener('blur',fuera)},
   // main.js pasa aquí cada tecla mientras dura el juego.
   tecla(e){if(e.code==='Escape'){e.preventDefault();if(!e.repeat)salir();return}
    if(/^(Arrow|Key[WASDEQZX]|Space|Enter|Shift)/.test(e.code))e.preventDefault();if(e.repeat)return;teclas[e.code]=true;empieza();al.tecla?.(e.code,e)}}

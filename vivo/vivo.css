@@ -107,7 +107,7 @@
 .jugando[hidden]{display:none}
 .enJuego #top,.enJuego #controls>:not(#nota):not(#premio),.enJuego #toast{display:none!important}
 .jLatas{cursor:none}
-.ensena{position:absolute;left:50%;bottom:max(24px,calc(env(safe-area-inset-bottom) + 14px));translate:-50% 0;display:grid;justify-items:center;gap:7px;pointer-events:none;animation:asomaEnsena .3s .7s backwards cubic-bezier(.3,1.5,.5,1);transition:opacity .2s,translate .2s}
+.ensena{position:absolute;left:50%;bottom:max(24px,calc(env(safe-area-inset-bottom) + 14px));translate:-50% 0;display:grid;justify-items:center;gap:7px;pointer-events:none;animation:asomaEnsena .3s .1s backwards cubic-bezier(.3,1.5,.5,1);transition:opacity .2s,translate .2s}
 .ensena[hidden]{display:none}.ensena.adios{opacity:0;translate:-50% 14px}
 .ensena svg{display:block;width:104px;overflow:visible;filter:drop-shadow(0 3px 5px #0a1a2b66)}
 .ensena .dedo path{fill:#fffdf6;stroke:#22254a;stroke-width:3.6;stroke-linejoin:round;stroke-linecap:round}.ensena .dedo .raya{fill:none;stroke-width:2.6}

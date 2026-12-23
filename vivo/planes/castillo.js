@@ -128,6 +128,7 @@ function crearMotor(M,r){
     else if(!s.puesta&&j.mastil.parent===j.g){const m=M.mano('yo',0);m.add(j.mastil);j.mastil.visible=true;j.mastil.position.set(0,-.09,.03);j.mastil.rotation.set(PI,0,0)}}
    else if(s.fase==='ola')ola(dt,t)
    const gira=s.fase==='ola'&&t>1?PI-.42+PI+.0:G;K.rumbo+=M.vuelta((s.fase==='va'&&t<.45?atan2(P.x-s.x0,P.z-s.z0):s.fase==='paso'&&t<.9?atan2(X-p.x,Z-p.z)+1.2:G)-K.rumbo)*(1-exp(-11*dt));p.y=M.suelo(p.x,p.z)
+   esc.ensenaSi({llena:(s.meta||0)<.8?'manten':null,palmas:'toca',levanta:'manten',adorna:t>.5&&!s.va?'toca':null,bandera:s.clava?null:'toca'}[s.fase]||null,dt)
    piezas(dt,T0);cuerpo(dt,T0);return 'idle'},
   encuadrar(q,dt){
    const alto=K.camera.aspect<1,f=s.fase,T0=TORRES[min(4,f==='mira'?s.n-1:s.n)]
