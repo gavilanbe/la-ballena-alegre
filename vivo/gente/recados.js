@@ -1,3 +1,7 @@
+// Del cuello a lo más alto del pelo, o del gorro: se mide una vez, al salir de casa.
+const v1=new T.Vector3()
+function cima(o){const {geometry:g,scale}=o.actor.cuerpo.malla,P=g.attributes.position,I=g.index,{start:a,count:n}=g.drawRange;let y=0;for(let j=I?a:0,f=I?min(I.count,a+n):P.count;j<f;j++)y=max(y,P.getY(I?I.getX(j):j));return y*scale.y-o.actor.altura}
+
 // A qué va la gente que pasa. Cada recado es una ficha; añadir uno es escribirla aquí:
 //  id, peso          con qué frecuencia sale
 //  lugar, hora       'calle' o 'playa'; dia, tarde o noche
@@ -13,6 +17,7 @@
 //  lluvia            true: sale solo cuando llueve. A los demás, si les pilla fuera, se les hace apretar el paso con las
 //                    manos en la cabeza (chubasco.js): `apura` dice a cuánto (m/s) y `cubierto:true`, que no se tapan;
 //                    `o.moja` va de 0 a 1 mientras se están mojando.
+import * as T from 'three'
 import * as X from './ajuar.js'
 import {palo,agarra} from './oficios/util.js'
 const {sin,cos,PI,max,min,abs,random,atan2}=Math
@@ -122,9 +127,9 @@ export const RECADOS=[
   tick(o,dt){if(!o.k)pendulo(o,o.nev,dt,7);else if(o.k===1)pendulo(o,o.cu,dt,9);else o.flo.rotation.set(.07*sin((o.pose.fase||0)),0,.09*cos((o.pose.fase||0)))}},
  // La colchoneta, abrazada por delante: una colchoneta con piernas que de vez en cuando asoma la cabeza. Si llueve, de techo.
  {id:'colchoneta',peso:1,lugar:'calle',hora:['dia'],gente:[MAYORES],v:1.02,carril:.4,ocupa:[1,1],apura:2.3,cubierto:true,
-  lleva(o,G){o.col=G.cuelga(o,X.colchoneta(o.i),'raiz',0,.80,.33);o.col.rotation.x=PI/2;o.col.scale.setScalar(.90);o.mira=1.5;o.lado=1;o.as=0},
-  hace(c,t,dt,J,o){const m=sv(o.moja||0),k=o.as*(1-m),s0=o.lado;for(const s of [-1,1]){if(m<.99)c.libre(s,1-m,[.22-.10*k*s*s0,-.34+.03*sin(t*5+s),.62],[-.35,.30,.90],[-.95,.2,.1],[1,-.5,-.35],{agarre:.35});if(m>.01)c.libre(s,m,[.20,.90,.14],[-.10,.35,.92],[0,1,-.1],[1,-.2,-.3],{agarre:.10,estira:.2})}c.tz-=.34*k*s0;c.lado+=.075*k*s0;c.hz+=.10*k*s0;c.ceja+=.5*k;c.tx-=.10*(1-m);c.contenta+=.4*m},
-  tick(o,dt,G){if((o.mira-=dt)<0){o.asoma=o.asoma?0:1;if(o.asoma)o.lado=-o.lado;o.mira=o.asoma?.9+.6*random():2+2.6*random()}const q=max(o.asoma||0,o.cerca>.4?1:0);o.as=G.hacia(o.as,q,q?9:6,dt);const f=o.pose.fase||0,m=sv(o.moja||0),as=o.as*(1-m);o.col.position.x=-.06*as*o.lado+.012*sin(f);o.col.position.y=mez(.80,o.actor.altura+.085,m)+.010*abs(sin(f))*(1+m);o.col.position.z=mez(.33,.06,m);o.col.rotation.x=mez(PI/2,.05+.03*sin(2*f),m);o.col.rotation.z=.05*sin(f)-.06*as*o.lado},
+  lleva(o,G){o.col=G.cuelga(o,X.colchonetaBlanda(o.i),'raiz',0,.80,.33);o.col.rotation.x=PI/2;o.col.scale.setScalar(.90);o.mira=1.5;o.lado=1;o.as=0;o.alto=cima(o)},
+  hace(c,t,dt,J,o){const m=sv(o.moja||0),k=o.as*(1-m),s0=o.lado;for(const s of [-1,1]){if(m<.99)c.libre(s,1-m,[.22-.10*k*s*s0,-.34+.03*sin(t*5+s),.62],[-.35,.30,.90],[-.95,.2,.1],[1,-.5,-.35],{agarre:.35});if(m>.01){const q=o.col.position;c.enRaiz(s,m,[q.x+s*.292,q.y-.150,q.z+.05],[-s*.10,.95,.18],[-s*.92,.10,.10],[1,.15,-.35],{agarre:.42,estira:.55})}}c.tz-=.34*k*s0;c.lado+=.075*k*s0;c.hz+=.10*k*s0;c.ceja+=.5*k;c.tx-=.10*(1-m);c.contenta+=.4*m},
+  tick(o,dt,G){if((o.mira-=dt)<0){o.asoma=o.asoma?0:1;if(o.asoma)o.lado=-o.lado;o.mira=o.asoma?.9+.6*random():2+2.6*random()}const q=max(o.asoma||0,o.cerca>.4?1:0);o.as=G.hacia(o.as,q,q?9:6,dt);const f=o.pose.fase||0,m=sv(o.moja||0),as=o.as*(1-m);o.col.position.x=-.06*as*o.lado+.012*sin(f);o.col.dobla(m*(1+.10*sin(2*f)));if(m>.01){o.actor.cabeza.getWorldPosition(v1);o.actor.root.worldToLocal(v1)}o.col.position.y=mez(.80,v1.y+o.alto-.012,m)+.010*abs(sin(f))*(1-m);o.col.position.z=mez(.33,v1.z+.02,m);o.col.rotation.x=mez(PI/2,.05+.03*sin(2*f),m);o.col.rotation.z=.05*sin(f)-.06*as*o.lado},
   aparta:['¡Paso, que no veo!','¡Uy! ¿Quién anda ahí?']},
  // En bici, con el timbre siempre a punto.
  {id:'bici',peso:1.5,lugar:'calle',hora:['dia','tarde'],gente:[['nino','joven','mayor']],v:3.3,carril:.75,bici:true},

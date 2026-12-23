@@ -71,7 +71,7 @@ export function crearChubasco(K,M,gentio){
  const G=gentio.G,q3=new T.Vector3(),huidos=[],olvidadas=[],cubre=(x,z,y)=>M.tiempo.techos.cubierto(x,z,y??M.suelo(x,z))
  let est='seco',t=0,px=0,pz=0,dijo=-99,mira=0
  // Que no hablen todos a la vez.
- const suelta=(o,que,cada=5,dur)=>{if(G.t-dijo<cada||o.d>13||!o.seve)return;dijo=G.t;di(o,G,que,dur)}
+ const suelta=(o,que,cada=5,dur)=>{if(G.t-dijo<cada||o.d>13||!o.seve||M.hablan()>1)return;dijo=G.t;di(o,G,que,dur)}
  const alRaso=o=>!cubre(o.p.x,o.p.z,o.p.y)
  function gotas(){
   for(const o of gentio.vivos){if(o.f.lluvia==='igual'||o.f.ciego||!alRaso(o))continue;const g=o.actor.root.rotation.y;o.pasmo={p:{x:o.p.x+1.5*sin(g),y:o.p.y+6,z:o.p.z+1.5*cos(g)},en:2.6*random(),t:1.1+.7*random(),asombro:.35}}
@@ -142,7 +142,7 @@ export function crearChubasco(K,M,gentio){
   v.meta=refugio(s);v.ruta=v.meta?v.meta.ruta:salida(s);if(!v.ruta){v.raso=true;v.ruta=[];v.meta={x:s.x,z:s.z}}
   return v}
  const pasa=(o,fase)=>{o.fase=fase;o.tf=o.i=0;o.traba=o.lento=0}
- function regresa(o){const q=o.pie;pasa(o,'vuelve');o.meta=null;o.ruta=hypot(q.x-o.p.x,q.z-o.p.z)<17&&camino({x:o.p.x,z:o.p.z},[[q.x,q.z]])||[[q.x,q.z]]}
+ function regresa(o){const q=o.pie;if(!o.antes.o)o.antes.huido??=o;pasa(o,'vuelve');o.meta=null;o.ruta=hypot(q.x-o.p.x,q.z-o.p.z)<17&&camino({x:o.p.x,z:o.p.z},[[q.x,q.z]],700)||[[q.x,q.z]]}
  // Otra vez en su sitio, con lo que tenía donde lo dejó.
  function posa(o){
   const q=o.antes,n=o.n,desde=o.actor.cadera.getWorldPosition(new T.Vector3()),t=o.t;for(const m of o.deja)m.parent?.remove(m);o.deja.length=0;quita(o);if(q.o)return
@@ -197,7 +197,7 @@ export function crearChubasco(K,M,gentio){
    const contigo=b.talk>0||b.greeting>=0||(b.parada||b.focus>0)&&hypot(b.p.x-K.p.x,b.p.z-K.p.z)<3.2,quiere=L>.2&&!b.orden&&!contigo&&!cubre(b.p.x,b.p.z,b.p.y)?1:0,k=b.tapado=hacia(b.tapado||0,quiere,quiere?7:4,dt);b.prisa=1+.95*k
    const e=b.eyes/1.105,E=b.bajoLluvia||={inclina:0,nuca:0,cara:{aprieta:0,cierra:0,ceja:0,sube:0},mano:s=>b.obj||b.agarra?null:{k:E.k,x:s*.085*e,y:1.235*e,z:.055*e,rx:-2.75,rz:s*-.75,forma:'abierta',fuera:1,alza:.45}}
    E.k=k;E.inclina=.13*k;E.nuca=.10*k;E.cara.aprieta=.6*k;E.cara.cierra=.35*k;E.cara.ceja=-.2*k
-   if(b.orden||k<.004){if(b.pose.encargo===E)b.pose.encargo=null;if(k<.004){b.tapado=0;b.prisa=1}}else b.pose.encargo||=E}}
+   if(k<.004){if(b.pose.encargo===E)b.pose.encargo=null;b.tapado=0;b.prisa=1}else b.pose.encargo||=E}}
 
  function tick(dt){
   const L=M.tiempo.llueve,salto=hypot(K.p.x-px,K.p.z-pz)>12;px=K.p.x;pz=K.p.z;t+=dt

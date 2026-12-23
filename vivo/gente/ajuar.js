@@ -103,6 +103,13 @@ export const palaPlaya=i=>cosa('Pala '+i%6,({sumar})=>{sumar(new T.CylinderGeome
 export const bolita=()=>cosa('Bolita',({sumar})=>sumar(new T.SphereGeometry(.026,12,8),'#ffe14a'),lustre)
 export const salabre=i=>cosa('Salabre '+i%6,({sumar,tubo})=>{tubo('#c79a5c',.0085,[0,0,0],[0,.92,0],7);sumar(new T.TorusGeometry(.085,.0055,6,20),'#5d6b74',0,1.005,0);sumar(new T.SphereGeometry(.083,12,7,0,TAU,0,PI/2).rotateX(-PI/2).scale(1,1,1.15),vivo(i),0,1.005,0)})
 export const colchoneta=i=>cosa('Colchoneta '+i%6,({sumar})=>{const c=vivo(i),n=6;for(let k=0;k<n;k++)sumar(new T.CapsuleGeometry(.058,1.42,5,12).rotateX(PI/2).scale(1,.86,1),k%2?'#fffaf0':c,(k-(n-1)/2)*.106,.052,.04);sumar(new T.CapsuleGeometry(.080,.52,5,12).rotateZ(PI/2).scale(1,.80,1),c,0,.076,-.80);sumar(new T.CylinderGeometry(.010,.012,.02,8),'#fffaf0',.25,.10,.80)},lustre)
+// La misma, pero que se deja doblar: `dobla(k)`, de 0 (tiesa) a 1 (en arco, con los bordes hacia abajo, como cuando se pone de techo).
+const blandas={},blanda=seBorra(lustre.clone())
+export function colchonetaBlanda(i){
+ const g=blandas[i%6]||=(()=>{const g=colchoneta(i).geometry.clone(),p=g.attributes.position,n=g.attributes.normal,P=new Float32Array(p.count*3),N=new Float32Array(p.count*3),r=.36,y0=.052
+  for(let k=0;k<p.count;k++){const z=p.getZ(k),a=p.getX(k)/r,h=r+p.getY(k)-y0,c=cos(a),s=sin(a);P.set([h*s,h*c-r+y0-.13*z*z,z],k*3);N.set([n.getX(k)*c+n.getY(k)*s,n.getY(k)*c-n.getX(k)*s,n.getZ(k)],k*3)}
+  g.morphAttributes.position=[new T.BufferAttribute(P,3)];g.morphAttributes.normal=[new T.BufferAttribute(N,3)];g.computeBoundingSphere();return g})()
+ const m=new T.Mesh(g,blanda);m.name='Colchoneta blanda';m.castShadow=m.receiveShadow=true;m.dobla=k=>{m.morphTargetInfluences[0]=k};return m}
 // ── Al hombro, al cuello, bajo el brazo ──
 const RAYAS=i=>(k,n)=>k%3===1?'#fff3dc':vivo(i)
 export const toallaHombro=i=>cosa('Toalla al hombro '+i%6,({sumar})=>tira(sumar,[[-.225,.112,1.05],[-.150,.118,1.02],[-.075,.112],[-.012,.088,.96],[.028,.045,.92],[.036,.0,.9],[.026,-.048,.92],[-.018,-.092,.96],[-.090,-.112],[-.170,-.120,1.02],[-.255,-.116,1.06]],.140,RAYAS(i)))

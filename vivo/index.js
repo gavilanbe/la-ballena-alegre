@@ -67,7 +67,7 @@ export function crearVivo(K){
 
  // ── Lo que un plan puede pedir, además de lo que hay en mundo.js ──
  Object.assign(M,{V,
-  dice:(b,texto,o)=>bocas.dice(typeof b==='number'?K.gente[b]:b,texto,o),calla:b=>bocas.calla(typeof b==='number'?K.gente[b]:b),
+  dice:(b,texto,o)=>bocas.dice(typeof b==='number'?K.gente[b]:b,texto,o),calla:b=>bocas.calla(typeof b==='number'?K.gente[b]:b),hablan:()=>bocas.textos.length,
   conversa,tomar(r,ids){for(const i of ids)dueno.set(i,r.plan.id)},libre:i=>!dueno.has(i)&&!K.gente[i].orden,
   // Pedirlo prestado un momento, aunque esté en su puesto esperando con un plan. `prestar` da cómo soltarlo (luego vuelve solo), o null si no puede.
   prestable(i){const b=K.gente[i],r=lista.find(r=>r.plan.id===dueno.get(i));return !b.wet&&(M.libre(i)||!!r&&!r.activa&&!r.ocupa&&!!b.orden?.espera)},
