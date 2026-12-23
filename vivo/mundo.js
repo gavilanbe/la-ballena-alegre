@@ -22,7 +22,7 @@ export function crearMundo(K){
  const motas=crearMotas(K,floorAt)
  // El objetivo se lleva aparte: la cámara de paseo vuelve a poner el suyo en cada fotograma.
  const lente=(c,fov,u)=>{if(!fov)return;M.zoom=mez(M.zoom||c.fov,fov,u);if(abs(c.fov-M.zoom)>.004){c.fov=M.zoom;c.updateProjectionMatrix()}}
- let brillo=null;const punto4=new T.Quaternion(),punto=new T.Vector3(),ma=new T.Vector3(),mb=new T.Vector3(),M={
+ let brillo=null,copas=null;const punto4=new T.Quaternion(),punto=new T.Vector3(),ma=new T.Vector3(),mb=new T.Vector3(),M={
   K,T,get p(){return K.p},get t(){return K.t},get dia(){return K.dia},get quieto(){return !!K.prefs.quieto},get tactil(){return K.tactil},
   suelo:floorAt,choca:resolve,camino,suave,lim,mez,hacia,entre,elige,vuelta,
   dist:(o,q=K.p)=>hypot(o.x-q.x,o.z-q.z),
@@ -67,6 +67,15 @@ export function crearMundo(K){
   cuerpo(o){K.motion.encargo=o||null},
   // Lo mismo para un vecino. Se le quita al soltarlo.
   pose(i,o){K.gente[i].pose.encargo=o||null},
+  // Un punto del mundo visto desde los pies de quien juega: [a su izquierda, arriba, delante].
+  enMi(x,y,z){const g=K.rumbo,dx=x-K.p.x,dz=z-K.p.z;return [dx*cos(g)-dz*sin(g),y-K.p.y,dx*sin(g)+dz*cos(g)]},
+  // Cuánta sombra de árbol cae en un punto: de 0, a pleno sol, a 1.
+  sombra(x,z){
+   if(!copas){copas=new Map();const A=K.scene.userData.arboleda?.copa,m=new T.Matrix4(),v=new T.Vector3(),e=new T.Vector3();K.scene.traverse(o=>{if(o.isDirectionalLight&&o.castShadow)copas.sol=o;if(!o.isInstancedMesh||o.material!==A)return;o.geometry.boundingBox||o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;if(b.max.y<4)return
+     for(let i=0;i<o.instanceMatrix.count;i++){o.getMatrixAt(i,m);v.setFromMatrixPosition(m).applyMatrix4(o.matrixWorld);e.setFromMatrixScale(m);if(e.x<.05)continue;const c={x:v.x,z:v.z,h:v.y+e.y*(b.min.y*.35+b.max.y*.65),r:e.x*(b.max.x-b.min.x)*.44},k=(v.x>>3)+','+(v.z>>3);(copas.get(k)||copas.set(k,[]).get(k)).push(c)}})}
+   const s=copas.sol,d=s?punto.copy(s.target.position).sub(s.position):punto.set(.6,-1,.5),ux=d.x/-d.y,uz=d.z/-d.y;let k=0
+   for(let i=-3;i<=3;i++)for(let l=-3;l<=3;l++)for(const c of copas.get(((x-ux*6>>3)+i)+','+((z-uz*6>>3)+l))||[]){const q=hypot(x-c.x-ux*c.h,z-c.z-uz*c.h);k=max(k,suave((c.r-q)/1.1+.3))}
+   return k},
   // ¿Se ve desde los ojos de quien juega un punto que está a `alto` del suelo?
   seVe(x,z,alto=.9,r=.05){const y0=K.p.y+1.12,d=hypot(x-K.p.x,z-K.p.z),y1=floorAt(x,z)+alto;for(let s=.3;s<d-.18;s+=.17){const u=s/d;punto.set(K.p.x+(x-K.p.x)*u,0,K.p.z+(z-K.p.z)*u);if(resolve(punto,y0+(y1-y0)*u,r))return false}return true},
   // ── Tiempo ──
