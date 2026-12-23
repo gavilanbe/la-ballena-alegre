@@ -1,10 +1,9 @@
 // Lee anahi.bin: mallas, pesos y relieve de la cara que esculpe escultura/esculpir.mjs.
 import * as T from 'three'
 import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js'
-let hecho=null
-export function datosAnahi(){
- if(hecho)return hecho
- const nodo=document.getElementById('anahi-malla'),texto=atob(nodo.textContent.trim()),z=new Uint8Array(texto.length)
+let hecho=null,vestuario=null
+function abrir(id){
+ const nodo=document.getElementById(id),texto=atob(nodo.textContent.trim()),z=new Uint8Array(texto.length)
  for(let i=0;i<texto.length;i++)z[i]=texto.charCodeAt(i)
  nodo.textContent=''
  const u=unzlibSync(z),largo=new DataView(u.buffer,u.byteOffset).getUint32(0,true)
@@ -31,6 +30,16 @@ export function datosAnahi(){
   g.setIndex(new T.BufferAttribute(I,1));g.userData.zonas=m.r;g.boundingSphere=new T.Sphere(new T.Vector3(0,.8,0),1.6)
   mallas[n]=g
  }
+ return {cab,lee,mallas}
+}
+// El vestuario de los vecinos y del personaje propio: su «color» es una ranura de la paleta.
+export function datosGente(){
+ if(!vestuario){const {cab,mallas}=abrir('gente-malla');vestuario={huesos:cab.huesos,mallas,ranuras:Object.fromEntries(Object.entries(cab.mapa).map(([n,m])=>[n,m.z]))}}
+ return vestuario
+}
+export function datosAnahi(){
+ if(hecho)return hecho
+ const {cab,lee,mallas}=abrir('anahi-malla')
  // Relieve de la cara, con interpolación cúbica: lo recorren párpados y labios.
  const k=cab.mapa.cara,d=lee(k.z,Int16Array),Z=new Float32Array(d.length),S=Float32Array.from(lee(k.s,Uint8Array),v=>v/255)
  for(let i=0,s=0;i<d.length;i++){s+=d[i];Z[i]=s/16000}

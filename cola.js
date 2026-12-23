@@ -1,4 +1,3 @@
-import {rebote} from './luz-personas.js'
 import {crearExtra} from './extras.js'
 import {guias,suave} from './contactos.js'
 import {orientacionSelf,self,localSelf,puestos,mesasSelf} from './mostrador.js'
@@ -15,7 +14,7 @@ export function crearCola(scene,bandeja){
   const buscar=n=>m.skeleton.bones.filter(h=>h.name===n)
   const sombra=contact(scene,.81)
   actor.root.name='Comensal '+(k+1)
-  m.material=m.material.clone();m.material.onBeforeCompile=rebote;m.material.transparent=true
+  m.material.transparent=true
   m.castShadow=false;scene.add(actor.root)
   return {actor,m,sombra,bandeja:bandeja.duplicar(k),
    h:buscar('hombro'),c:buscar('codo'),muslos:buscar('muslo'),rod:buscar('rodilla')}

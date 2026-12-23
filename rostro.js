@@ -4,7 +4,9 @@
 import * as T from 'three'
 const {sin,cos,min,max,abs,sqrt,hypot,PI,exp,sign}=Math
 const lim=v=>max(0,min(1,v)),paso=(a,b,v)=>{const t=lim((v-a)/(b-a));return t*t*(3-2*t)},mez=(a,b,t)=>a+(b-a)*t,camp=(x,w)=>exp(-x*x/(w*w))
-export function crearRostro(cabeza,datos,material){
+// «rasgos» cambia la cara de cada cual; sin él sale la de Anahí.
+export function crearRostro(cabeza,datos,material,rasgos={}){
+ const {ceja:GC=1,cejaY:YC=0,pestana:GP=1,alto:AO=1,ancho:WO=1,boca:WB=1,labio:LB=1,nombre='Expresión de Anahí'}=rasgos
  const {cara,oscuro}=datos,I=[],T0=[];let n=0
  const malla=(nx,ny,tipo,cerrada=false)=>{const i=n;for(let c=0;c<nx-(cerrada?0:1);c++)for(let f=0;f<ny-1;f++){const a=i+c*ny+f,b=i+((c+1)%nx)*ny+f;I.push(a,b,a+1,a+1,b,b+1)}n+=nx*ny;for(let k=0;k<nx*ny;k++)T0.push(tipo);return {i,nx,ny,cerrada}}
  const NA=40,FO=12,NB=48,FB=13
@@ -14,7 +16,7 @@ export function crearRostro(cabeza,datos,material){
  const P=new Float32Array(n*3),N=new Float32Array(n*3),D=new Float32Array(n*3),S=new Float32Array(n),K=Float32Array.from(T0),g=new T.BufferGeometry()
  g.setIndex(I);for(const [k,a,t] of [['position',P,3],['normal',N,3],['dato',D,3],['sombra',S,1],['tipo',K,1]])g.setAttribute(k,new T.BufferAttribute(a,t).setUsage(T.DynamicDrawUsage))
  g.boundingSphere=new T.Sphere(new T.Vector3(0,-.04,.2),.26)
- const m=new T.Mesh(g,material);m.name='Expresión de Anahí';m.receiveShadow=true;cabeza.add(m)
+ const m=new T.Mesh(g,material);m.name=nombre;m.receiveShadow=true;cabeza.add(m)
  // Lo que mide un píxel a la distancia de la cámara: de lejos la boca no puede ser más fina.
  let pixel=0;const ojoCam=new T.Vector3(),sitio=new T.Vector3()
  m.onBeforeRender=(r,_,c)=>{pixel=2*ojoCam.setFromMatrixPosition(c.matrixWorld).distanceTo(sitio.setFromMatrixPosition(m.matrixWorld))/(c.projectionMatrix.elements[5]*r.domElement.height)}
@@ -36,7 +38,7 @@ export function crearRostro(cabeza,datos,material){
  const SEP=[1,.90,.0215,.0168,.0136,.0108,.0078,.0040,0]
  function ojo(l,abre,dx,dy,alegria,ceja,inclina,curiosa){
   const {s,globo,aro,pestana,ceja:b}=l
-  const cx=s*CX,cy=CY+.003*alegria+.0011*dy,w=.0555+.0015*alegria,alto=.0318*abre
+  const cx=s*CX,cy=CY+.003*alegria+.0011*dy,w=(.0555+.0015*alegria)*WO,alto=.0318*abre*AO
   const arco=(1-min(1,abre))*(.0085+.010*alegria),abr=min(1,abre)
   const linea=u=>cy+.0042*s*u+arco*(.31-u*u)-.0045*u*u*abre-.0045*(1-abr)
   const sube=u=>1.13+.06*u*s-.05*u*u,baja=u=>.88-.05*u*s-.34*alegria*abr*(1-u*u)*.55
@@ -70,22 +72,22 @@ export function crearRostro(cabeza,datos,material){
   // Pestañas: una banda que nace en el borde y se abre en tres puntas por fuera.
   for(let c=0;c<31;c++){
    const a=PI*(c/30-.5),u=sin(a),f=cos(a),us=u*s,y=linea(u)+alto*f*sube(u)
-   const fuera=paso(.45,1,us),punta=fuera*(.35+.65*abs(sin(us*9.6+.2))),g=mez(.0074,.0070,abr)*f**.55*(1+.34*us)+.0094*punta
+   const fuera=paso(.45,1,us),punta=fuera*(.35+.65*abs(sin(us*9.6+.2))),g=mez(.0074,.0070,abr)*mez(.55,1,GP)*f**.55*(1+.34*us)+.0094*punta*GP
    const vx=s*(.18*f+.95*fuera),vy=(1-.30*fuera)*mez(-.35,1,paso(.0,.5,abre)),h=hypot(vx,vy)||1,x=cx+u*w
    for(let r=0;r<4;r++){const k=[-.16,.12,.60,1][r]*g/h,X=x+vx*k,Y=y+vy*k,z=max(globoZ(l,X,Y)+.0056,cara(X,Y)+.0012)+[.0004,.0022,.0044,.0050][r]*(.5+.5*abr);pon(pestana.i+c*4+r,X,Y,z,0,0,0,1)}
   }
   alisa(pestana)
   // Cejas gruesas por dentro y afiladas por fuera.
   for(let c=0;c<17;c++){
-   const u=-1+c/8,us=u*s,x=cx+s*.001+u*.0530+.18*dx,y=.0545+ceja+s*curiosa+.0125*(.50-(us+.12)**2)+inclina*us-.0012*us
-   const r=.0066*mez(.62,1,paso(-1,-.35,us))*(1-.86*paso(-.25,1,us))*paso(1.04,.94,abs(u))+.0004
+   const u=-1+c/8,us=u*s,x=cx+s*.001+u*.0530+.18*dx,y=.0545+YC+ceja+s*curiosa+.0125*(.50-(us+.12)**2)+inclina*us-.0012*us
+   const r=.0066*GC*mez(.62,1,paso(-1,-.35,us))*(1-.86*paso(-.25,1,us))*paso(1.04,.94,abs(u))+.0004
    for(let f=0;f<5;f++){const v=f/2-1,Y=y+v*r;pon(b.i+c*5+f,x-s*v*.0016,Y,cara(x,Y)+.0008+.0040*sqrt(max(0,1-v*v)),x,v,0,oscuro(x,Y))}
   }
   alisa(b)
  }
  function sonrisa(apertura,redonda,risa,curva,lado,sesgo,habla){
   const gesto=lim(risa),amplia=gesto*(1-redonda)
-  const w=.0565+.0245*amplia-.035*redonda-.005*apertura,h=max(.0012,min(.0040,.80*pixel))+.0245*apertura+.0135*amplia*paso(.38,.81,gesto)*(1-habla)
+  const w=(.0565+.0245*amplia-.035*redonda-.005*apertura)*WB,h=max(.0012,min(.0040,.80*pixel))+.0245*apertura+.0135*amplia*paso(.38,.81,gesto)*(1-habla)
   const dent=paso(.005,.016,h)*(1-paso(0,.676,redonda)),centro=-.1205+.007*risa-.003*apertura+.004*redonda
   const arco=u=>curva*1.12*(u*u-.43)+sesgo*u+.002*risa*u,X=u=>u*w+lado
   const alza=(u,f)=>centro+arco(u)+h*f*(.62-.09*amplia),cae=(u,f)=>centro+arco(u)-h*f*(1.16+.23*amplia)
@@ -94,7 +96,7 @@ export function crearRostro(cabeza,datos,material){
    const a=2*PI*c/NB,u=cos(a),f=abs(sin(a)),up=sin(a)>=0,x=X(u),y=up?alza(u,f):cae(u,f)
    // Arco de Cupido arriba; el labio de abajo, más lleno.
    const t=up?.0062*f**.8*(1-.22*camp(u,.13)+.10*camp(abs(u)-.26,.16))*(1-.25*amplia):.0088*f**.75*(1-.30*amplia)
-   const L=t*(1+.35*redonda),ex=.0010*u,OX=.1200*u,OY=-.120+(up?.0460:.0780)*sin(a),yl=up?y+L:y-L,xl=x+ex+.0018*sign(u)*(1-f)
+   const L=t*LB*(1+.35*redonda),ex=.0010*u,OX=.1200*u,OY=-.120+(up?.0460:.0780)*sin(a),yl=up?y+L:y-L,xl=x+ex+.0018*sign(u)*(1-f)
    for(let q0=0;q0<FB;q0++){
     const j=aro.i+c*FB+q0,r=q0<5?q0:q0<10?q0-1:q0-2
     if(q0<5&&r===4){const e=j*3;pon(j,xl,yl,cara(xl,yl)+.0004,0,0,0,oscuro(xl,yl));K[j]=0;continue}

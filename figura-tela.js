@@ -3,7 +3,7 @@
 import * as T from 'three'
 import {rebote} from './luz-personas.js'
 export const CARA_Y=1.234
-const comun=`
+export const comun=`
 varying float vSombra,vTipo;varying vec3 vDato,vLocal;
 float azar2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ruido(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(azar2(i),azar2(i+vec2(1,0)),f.x),mix(azar2(i+vec2(0,1)),azar2(i+vec2(1,1)),f.x),f.y);}
@@ -15,17 +15,17 @@ vec3 abulta(vec3 N,float h){
  vec3 g=sign(d)*(dFdx(h)*r+dFdy(h)*q);return normalize(abs(d)*N-g);
 }
 `
-const vCab=`attribute float sombra;attribute vec3 dato;attribute float tipo;varying float vSombra,vTipo;varying vec3 vDato,vLocal;
+export const vCab=`attribute float sombra;attribute vec3 dato;attribute float tipo;varying float vSombra,vTipo;varying vec3 vDato,vLocal;
 `
-const vCuerpo=`#include <begin_vertex>
+export const vCuerpo=`#include <begin_vertex>
  vSombra=sombra;vDato=dato;vTipo=tipo;vLocal=position;
 `
 // La luz ambiente se cuela menos en los pliegues; el sol, algo.
-const oclusion=`
+export const oclusion=`
  float hueco=clamp(vSombra,0.,1.);vec3 tibio=mix(vec3(.60,.44,.42),vec3(1.),hueco);
  reflectedLight.indirectDiffuse*=tibio*mix(.50,1.,hueco);reflectedLight.directDiffuse*=mix(vec3(.70,.60,.58),vec3(1.),smoothstep(0.,.72,hueco));reflectedLight.indirectSpecular*=hueco;reflectedLight.directSpecular*=hueco;
 `
-const cambia=(s,pares)=>{for(const [a,b] of pares){if(!s.includes(a))throw Error('Falta '+a);s=s.replace(a,b)}return s}
+export const cambia=(s,pares)=>{for(const [a,b] of pares){if(!s.includes(a))throw Error('Falta '+a);s=s.replace(a,b)}return s}
 
 // ── Ropa y equipaje ─────────────────────────────────────────────────────────
 const dibujos=`
@@ -178,7 +178,7 @@ function visteTela(s,mojada){
  rebote(s)
 }
 // ── Piel: rubor, orejas y nudillos más vivos y un paso cálido hacia la sombra ─
-const tonoPiel=`
+export const tonoPiel=`
  vec3 C=vLocal-vec3(0.,${CARA_Y.toFixed(3)},0.);float altura=0.,rug=.74;
  {
   float calor=0.;
@@ -192,19 +192,19 @@ const tonoPiel=`
   diffuseColor.rgb*=1.+.035*(ruido(vLocal.xy*46.+vLocal.z*31.)-.5);
  }
 `
-const pasoCalido=`
+export const pasoCalido=`
  #if NUM_DIR_LIGHTS > 0
  {float nl=dot(normal,directionalLights[0].direction);
   float paso=smoothstep(-.42,.06,nl)*(1.-smoothstep(.06,.52,nl));reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.36,.075,.030)*paso*directionalLights[0].color*.17*piel;}
  #endif
 `
-const mejilla=`
+export const mejilla=`
  vec3 H=position-vec3(0.,ALTO,0.);
  {vec2 u=(vec2(abs(H.x),H.y)-vec2(.145,-.073))/vec2(.079,.042);
   float g=(1.-smoothstep(0.,1.,dot(u,u)))*smoothstep(.125,.176,H.z)*step(-.4,H.y)*sonrojo;transformed.y+=.0060*g;transformed.z+=.0040*g;}
 `
 // ── Rasgos: 1 ojo · 2 pestaña · 3 ceja · 4 labio · 5 boca · 6 diente · 7 lengua · 8 borde del párpado
-const rasgosFrag=`
+export const rasgosFrag=`
 ${tonoPiel} float t=floor(vTipo+.5);
  if(t>.5){
   piel=0.;
@@ -275,7 +275,7 @@ const peloFrag=`
 `
 // Un mechón que caería dentro del brazo, de la espalda, del saco o del bidón se acomoda por
 // encima. La cuenta conserva el orden: lo que iba más hondo queda debajo.
-const asienta=`
+export const asienta=`
 uniform vec4 bultoA[7],bultoB[7];uniform mat4 tronco,troncoV,saco,sacoV;uniform float conSaco;
 float posa(float d){return d<.02?.02*exp(d*50.-1.)-d:0.;}
 vec3 asienta(vec3 p){

@@ -1,0 +1,161 @@
+// Personas esculpidas con las mismas herramientas que Anahí. La malla es común; cambian
+// la ropa que se junta, la paleta y las medidas, que van en las matrices de reposo.
+import * as T from 'three'
+import {datosAnahi,datosGente} from './figura-datos.js'
+import {telasPersona,RANURAS} from './persona-tela.js'
+import {CARA_Y} from './figura-tela.js'
+import {crearRostro} from './rostro.js'
+import {crearExpresion} from './expresion.js'
+const {sin,cos,max,min,abs,PI,hypot,atan2}=Math,lim=(v,a=0,b=1)=>max(a,min(b,v))
+const COMPLEMENTOS=['mochila','rinonera','toalla','delantal'],TAPAN=['gorra','pescador','paja']
+export const LARGO={brazo:.192,antebrazo:.145,muslo:.218,pierna:.188,tobillo:.1225,cadera:.528}
+
+// ── Qué zonas se pone cada cual ─────────────────────────────────────────────
+export function zonasDe(l){
+ const p=['cuerpo'],r=[],q=[],arriba=l.arriba?.tipo,abajo=l.abajo?.tipo,pies=l.pies?.tipo||'descalzo',e=l.pelo?.estilo
+ if(!arriba||['tirantes','vestido','entero'].includes(arriba))p.push('tronco')
+ if(arriba==='entero'||abajo==='braga')p.push('cadera')
+ p.push(pies==='bambas'?'canillas':'piernas')
+ if(!e||e==='canas'||e==='calvo')p.push('calva')
+ if(arriba)r.push(arriba);if(abajo&&!['vestido','entero'].includes(arriba))r.push(abajo);if(pies!=='descalzo')r.push(pies)
+ if(l.cabeza?.tipo)r.push(l.cabeza.tipo);if(l.gafas)r.push(l.gafas);for(const c of l.mas||[])r.push(c.tipo)
+ if(e&&e!=='calvo'){q.push(e);if(['coleta','monyo','trenzas','monyitos'].includes(e))r.push(e)}
+ if(l.barba)q.push('barba');if(l.bigote||l.barba)q.push('bigote')
+ return {piel:p,ropa:r,pelo:q}
+}
+// ── Junta las zonas en una sola malla ───────────────────────────────────────
+const armarios=new Map()
+let porVertice=null
+function ranuras(){
+ if(porVertice)return porVertice
+ porVertice={};const d=datosGente()
+ for(const [n,z] of Object.entries(d.ranuras)){const N=d.mallas[n].attributes.position.count,t=new Uint8Array(N),c=new Uint8Array(N);let k=0;for(const [cuantos,tipo,color] of z){t.fill(tipo,k,k+cuantos);c.fill(color<16?color:11,k,k+cuantos);k+=cuantos}porVertice[n]={t,c}}
+ return porVertice
+}
+export function componer(look,reparto=null){
+ const zonas=zonasDe(look),clave=JSON.stringify(zonas)+(reparto?reparto.clave:'')
+ if(armarios.has(clave))return armarios.get(clave)
+ const d=datosGente(),R=ranuras(),tapa=zonas.ropa.find(z=>TAPAN.includes(z)),partes=[]
+ let nv=0
+ for(const n of ['piel','ropa','pelo']){
+  const g=d.mallas[n],I=g.index.array,P=g.attributes.position.array,z=g.userData.zonas
+  // Bajo una gorra no hay pelo que valga: se quita lo que asomaría por la copa.
+  const asoma=tapa?a=>P[a*3+1]-CARA_Y>(tapa==='pescador'?.085:tapa==='paja'?.150+.10*P[a*3+2]:.075+.10*P[a*3+2]):null
+  for(const zona of zonas[n]){
+   const fuera=n==='pelo'||['coleta','monyo'].includes(zona)?asoma:null
+   if(!z[zona])throw Error('Zona '+n+'/'+zona)
+   const cerca=[],lejos=[],mapa=new Map(),q=a=>{let v=mapa.get(a);if(v===undefined){v=nv++;mapa.set(a,v)}return v}
+   for(const [k,l] of [[zona,cerca],[zona+'~',lejos]]){if(!z[k])continue;const [o,c]=z[k];for(let i=o;i<o+c;i+=3){const a=I[i],b=I[i+1],e=I[i+2];if(fuera&&fuera(a)&&fuera(b)&&fuera(e))continue;l.push(q(a),q(b),q(e))}}
+   partes.push({n,zona,g,mapa,cerca,lejos})
+  }
+ }
+ const p=new Float32Array(nv*3),nn=new Int8Array(nv*4),da=new Float32Array(nv*3),b=new Uint8Array(nv*4),w=new Uint8Array(nv*4),fi=new Uint8Array(nv*4),ex=new Int8Array(nv*4)
+ const suma=new Map()
+ for(const {n,zona,g,mapa} of partes){
+  const A=g.attributes,{t,c}=R[n],pelo=n==='pelo',des=COMPLEMENTOS.includes(zona)?5:0
+  for(const [a,v] of mapa){
+   for(let e=0;e<3;e++){p[v*3+e]=A.position.array[a*3+e];nn[v*4+e]=Math.round(A.normal.array[a*3+e]*127);da[v*3+e]=A.dato.array[a*3+e]}
+   suma.clear();for(let e=0;e<4;e++){const x=A.skinWeight.array[a*4+e];if(!x)continue;let h=A.skinIndex.array[a*4+e];if(reparto)h=reparto.a[h];suma.set(h,(suma.get(h)||0)+x)}
+   let k=0,tot=0;for(const [h,x] of suma){const y=Math.round(x*255);b[v*4+k]=h;w[v*4+k]=y;tot+=y;k++}w[v*4]+=255-tot
+   fi[v*4]=Math.round(A.sombra.array[a]*63);fi[v*4+1]=pelo?40:n==='piel'?30:t[a];fi[v*4+2]=c[a]>6&&c[a]<9?c[a]+des:c[a]===12?14:c[a]
+   if(pelo){for(let e=0;e<3;e++)ex[v*4+e]=Math.round(A.hebra.array[a*3+e]*127);ex[v*4+3]=Math.round(A.color.array[a*3]*127)}
+  }
+ }
+ const arma=l=>{const g=new T.BufferGeometry(),A=(k,a,t,norm)=>g.setAttribute(k,at[k]??=new T.BufferAttribute(a,t,norm))
+  A('position',p,3);A('normal',nn,4,true);A('dato',da,3);A('skinIndex',b,4);A('skinWeight',w,4,true);A('ficha',fi,4);A('extra',ex,4,true)
+  g.setIndex(new T.BufferAttribute(nv>65535?Uint32Array.from(l):Uint16Array.from(l),1));g.boundingSphere=new T.Sphere(new T.Vector3(0,.8,0),1.6);return g},at={}
+ const r={cerca:arma(partes.flatMap(q=>q.cerca)),lejos:arma(partes.flatMap(q=>q.lejos.length?q.lejos:[])),nv}
+ armarios.set(clave,r);if(armarios.size>90){const [k,v]=armarios.entries().next().value;if(k!==clave&&!v.usos){v.cerca.dispose();v.lejos.dispose();armarios.delete(k)}}
+ return r
+}
+// ── Paleta y rasgos ─────────────────────────────────────────────────────────
+export function pintar(u,l){
+ const P=u.paleta.value,par=(i,c,a=0xffffff,b=a)=>{P[i].set(c?.[0]??a);P[i+1].set(c?.[1]??c?.[0]??b)}
+ par(1,l.arriba?.colores);par(3,l.abajo?.colores);par(5,l.pies?.colores);par(7,l.cabeza?.colores||l.goma,0xff6247,0xffb13b)
+ P[9].set(0x8a4b2c);P[10].set(l.montura??0x2b2f3e);P[11].set(0xfff6e4);par(12,l.mas?.[0]?.colores);P[14].set(l.lente??0x12222e);P[15].set(0xffffff)
+ u.dibujo.value.set(l.arriba?.dibujo||0,l.abajo?.dibujo||0,l.cabeza?.dibujo||0,['vestido','tirantes','entero','camisa'].includes(l.arriba?.tipo)?1:0)
+ u.pielC.value.set(l.piel);u.irisC.value.set(l.ojos??0x6a3d1e);u.peloC.value.set(l.pelo?.color??0x3a2622)
+ const c=l.cara||{};u.pecas.value=l.pecas||0;u.edad.value=l.edad||0;u.rapado.value=l.pelo?.estilo&&!['calvo','melenita','ondas'].includes(l.pelo.estilo)?['coleta','monyo','trenzas','monyitos'].includes(l.pelo.estilo)?2:1:0
+ u.ojoAlto.value=c.alto??1;u.cejaG.value=c.ceja??1;u.cejaY.value=c.cejaY??0
+}
+// ── Esqueleto: las articulaciones que ya anima cada módulo, con sus ayudas ──
+const V=(x,y,z)=>new T.Vector3(x,y,z),uno=V(1,1,1),ejeZ=V(0,0,1)
+let REPARTO=null
+function reparto(){
+ if(REPARTO)return REPARTO
+ const H=datosGente().huesos,destinos=[],a=[],ya=new Map(),bind=(x,y,z,g=0)=>new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromAxisAngle(ejeZ,g),uno)
+ const va=(n,m)=>{if(!ya.has(n)){ya.set(n,destinos.length);destinos.push({n,m})}return ya.get(n)}
+ const de=Object.fromEntries(H.map(h=>[h[0],h])),M=n=>bind(...de[n].slice(1))
+ H.forEach(([n],i)=>{
+  const k=n.at(-1),l=/[DI]$/.test(n)&&n!=='D'?k:'',r=l?n.slice(0,-1):n
+  let q
+  if(['cabeza','gorro','flor','gafas','gafasM'].includes(n))q=va('cabeza',M('cabeza'))
+  else if(['carga','bidon','toalla','arnes'].includes(n))q=va('pecho',M('pecho'))
+  else if(n==='rodete')q=va('pelo',bind(0,CARA_Y+.12,-.20))
+  else if(/^(indice|corazon|anular|menique)[12]/.test(r))q=va('dedos'+r.at(-1)+l,M('mano'+l).multiply(bind(0,r.at(-1)==='1'?-.067:-.090,0)))
+  else if(/^pulgar/.test(r))q=va('pulgar'+l,M('pulgar1'+l).multiply(bind((l==='D'?-1:1)*-.004,-.020,.030)))
+  else if(r==='giroB')q=va('mano'+l,M('mano'+l))
+  else if(r==='dedosPie')q=va('punta'+l,bind(...de['punta'+l].slice(1,4)))
+  else q=va(n,M(n))
+  a[i]=q
+ })
+ // Guías del pelo: la raíz va con la cabeza; lo demás, con dos nudos que se balancean.
+ let i=H.length;const c=datosAnahi().pelo
+ for(const [j,g] of c.cadenas.entries())for(let k=0;k<g.length-1;k++)a[i++]=k<1?va('cabeza'):va(k<3?'melena1':'melena2',bind(0,CARA_Y+(k<3?-.03:-.17),-.10))
+ for(const _ of c.fleco)a[i++]=va('cabeza')
+ return REPARTO={a,destinos,clave:'·vecino'}
+}
+export const proporciones=({pierna=1,tronco=1,brazo=1,ancho=1,cabeza=1}={})=>({pierna,tronco,brazo,ancho,cabeza,
+ cadera:(LARGO.muslo+LARGO.pierna)*pierna+LARGO.tobillo,hombroX:.179*ancho,hombroY:.336*tronco,cuello:.40*tronco,cabezaY:.470*tronco+.236*cabeza})
+// j: {hip, body, neck?, head, limbs:[{s,arm,elbow,hand,leg,knee,foot}]}, con esas medidas.
+export function vestirPersona(padre,j,look,medidas={}){
+ const m=proporciones(medidas),{grueso=1,caraX=1}=medidas,r=reparto(),t=telasPersona(),H={},huesos=[],inversas=[]
+ const atar=(n,p,x=0,y=0,z=0)=>{const b=new T.Bone();b.name='H '+n;b.position.set(x,y,z);p.add(b);H[n]=b;return b}
+ atar('cintura',j.hip);atar('melena1',j.head,0,-.03,-.10);atar('melena2',H.melena1,0,-.14,0);atar('pelo',j.head,0,.12,-.20)
+ if(!j.neck)atar('cuello',j.body,0,m.cuello,0)
+ const fijo={pelvis:j.hip,pecho:j.body,cuello:j.neck||H.cuello,cabeza:j.head},esc={pelvis:[m.ancho,1,grueso],cintura:[m.ancho,(1+m.tronco)/2,grueso],pecho:[m.ancho,m.tronco,grueso],cuello:[(1+m.cabeza)/2,1,(1+m.cabeza)/2]}
+ const k3=[m.cabeza*caraX,m.cabeza,m.cabeza];esc.cabeza=esc.melena1=esc.melena2=esc.pelo=k3
+ for(const n of ['melena1','melena2','pelo'])H[n].position.multiplyScalar(m.cabeza)
+ for(const l of j.limbs){
+  const k=l.s<0?'D':'I',s=l.s,B=[(1+grueso)/2,m.brazo,(1+grueso)/2],G=[(1+grueso)/2,m.pierna,(1+grueso)/2]
+  atar('clavicula'+k,j.body,s*.045,.335*m.tronco,-.01);atar('hombro'+k,j.body,s*m.hombroX,m.hombroY,0);atar('codo'+k,l.arm,0,-LARGO.brazo*m.brazo,0);atar('giroA'+k,l.elbow,0,-LARGO.antebrazo*m.brazo,0)
+  atar('dedos1'+k,l.hand,0,-.067,0);atar('dedos2'+k,H['dedos1'+k],0,-.023,0);atar('pulgar'+k,l.hand,s*-.004,-.020,.030)
+  atar('cadera'+k,j.hip,s*.092,0,0);atar('rodilla'+k,l.leg,0,-LARGO.muslo*m.pierna,0);atar('tobillo'+k,l.knee,0,-LARGO.pierna*m.pierna,0);atar('punta'+k,l.foot,0,-.098,.072)
+  Object.assign(fijo,{['brazo'+k]:l.arm,['antebrazo'+k]:l.elbow,['mano'+k]:l.hand,['muslo'+k]:l.leg,['pierna'+k]:l.knee,['pie'+k]:l.foot})
+  for(const n of ['hombro','brazo','codo','antebrazo','giroA'])esc[n+k]=B;esc['clavicula'+k]=[m.ancho,m.tronco,grueso];for(const n of ['cadera','muslo','rodilla','pierna'])esc[n+k]=G
+ }
+ for(const {n,m:b} of r.destinos){const h=fijo[n]||H[n];if(!h)throw Error('Articulación '+n);huesos.push(h);inversas.push(new T.Matrix4().makeScale(...(esc[n]||[1,1,1])).multiply(b.clone().invert()))}
+ const malla=new T.SkinnedMesh(undefined,t.cuerpo);malla.name='Persona';malla.castShadow=malla.receiveShadow=true;malla.frustumCulled=true
+ malla.boundingSphere=new T.Sphere(V(0,.75,0),1.5)
+ const cara=new T.Group();cara.name='Cara';cara.scale.set(...k3);j.head.add(cara)
+ let rostro=null,gesto=null,ropa=null,cerca=null
+ function poner(l){look=l;if(ropa)ropa.usos--;ropa=componer(l,r);ropa.usos=(ropa.usos||0)+1;pintar(t.u,l);const c=cerca;cerca=null;detalle(c??true)}
+ function detalle(si){
+  if(si===cerca)return;cerca=si;malla.geometry=si?ropa.cerca:ropa.lejos;t.u.pintada.value=si?0:1
+  if(si&&!rostro){rostro=crearRostro(cara,datosAnahi(),t.rostro,{...look.cara,nombre:'Rasgos'});gesto=crearExpresion(cara,rostro)}
+  if(rostro)rostro.malla.visible=si
+ }
+ poner(look);padre.add(malla);malla.bind(new T.Skeleton(huesos,inversas),new T.Matrix4())
+ const q0=new T.Quaternion(),q1=new T.Quaternion(),q2=new T.Quaternion(),v1=V(),v2=V(),vuelta=q=>2*atan2(q.y,q.w),cerrar={D:.36,I:.36},X=V(1,0,0),Y=V(0,1,0)
+ // Reparte cada articulación entre sus ayudas, como en figura.js.
+ function repartir(agarre=[0,0],abre=[0,0],k0=1){
+  H.cintura.quaternion.copy(q0).slerp(j.body.quaternion,.5);H.cintura.position.copy(j.body.position).multiplyScalar(.5)
+  if(!j.neck)H.cuello.quaternion.copy(q0).slerp(j.head.quaternion,.42)
+  for(const [i,l] of j.limbs.entries()){
+   const {s}=l,k=s<0?'D':'I',q=l.arm.quaternion,tw=vuelta(q)
+   q2.copy(q).multiply(q1.setFromAxisAngle(Y,-tw*.72));v2.set(0,-1,0).applyQuaternion(q)
+   const alza=lim((v2.y+.72)*.62)+.18*lim(v2.x*s),frente=lim(v2.z,-1,1),c=H['clavicula'+k],h=H['hombro'+k]
+   c.quaternion.setFromAxisAngle(ejeZ,s*.34*alza).multiply(q1.setFromAxisAngle(Y,-s*.20*frente))
+   h.quaternion.copy(q2);v1.set(s*.134,0,.01).applyQuaternion(c.quaternion).sub(v2.set(s*.134,0,.01));h.position.copy(l.arm.position).addScaledVector(v1,.55);c.position.set(s*.045,.335*m.tronco,-.01).addScaledVector(v1,.12)
+   H['codo'+k].quaternion.copy(q0).slerp(l.elbow.quaternion,.5);H['giroA'+k].quaternion.setFromAxisAngle(Y,lim(vuelta(l.hand.quaternion),-3,3)*.5)
+   const p=l.leg.quaternion;H['cadera'+k].quaternion.copy(p).multiply(q1.setFromAxisAngle(Y,-vuelta(p)*.6)).slerp(q0,.10);H['cadera'+k].position.copy(l.leg.position)
+   H['rodilla'+k].quaternion.copy(q0).slerp(l.knee.quaternion,.5);H['tobillo'+k].quaternion.copy(q0).slerp(l.foot.quaternion,.5);H['punta'+k].quaternion.setFromAxisAngle(X,-(l.punta||0))
+   const meta=.36+.95*(agarre[i]||0)-.40*(abre[i]||0),f=cerrar[k]+=(meta-cerrar[k])*k0
+   H['dedos1'+k].rotation.z=-s*f;H['dedos2'+k].rotation.z=-s*f*1.08;H['pulgar'+k].rotation.set(.15+.2*f,-s*(.30+.55*f),0)
+  }
+ }
+ repartir()
+ return {malla,cara,H,u:t.u,materiales:t,repartir,detalle,poner,medidas:m,get look(){return look},get gesto(){return gesto},get cerca(){return cerca},
+  opacidad(){t.rostro.transparent=t.cuerpo.transparent;t.rostro.opacity=t.cuerpo.opacity;t.rostro.alphaTest=t.cuerpo.alphaTest;if(rostro)rostro.malla.visible=cerca&&malla.visible},
+  retirar(){if(ropa)ropa.usos--;padre.remove(malla);j.head.remove(cara);t.cuerpo.dispose();t.rostro.dispose()}}
+}

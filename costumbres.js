@@ -5,7 +5,6 @@ import {prepararPicnic} from './sobremesa.js'
 import {campana,pulso} from './contactos.js'
 import {cuerdaN5} from './lindes.js'
 import {geometriaAccesorio} from './bici.js'
-import {rebote} from './luz-personas.js'
 import {crearExtra} from './extras.js'
 import {tabla} from './escenario.js'
 import {floorAt} from './fisica.js'
@@ -102,7 +101,7 @@ function brazo(b,j,x,z,flex){
 }
 export function equiparVecino(b){
  const f=b.f=huesos(b.actor)
- f.mesh.material=f.mesh.material.clone();f.mesh.material.onBeforeCompile=rebote;f.mesh.material.transparent=true;f.mesh.material.alphaTest=.024
+ f.mesh.material.transparent=true;f.mesh.material.alphaTest=.024
  detalleAmigo(b)
  b.original=b.say;b.factor=1;b.alerta=0
  if(b.i===3){b.say=b.original='¡Huele a pan! Me llevo dos barras a la tienda de N5.';b.obj=prop(f.m[0],'pan',pan)}
@@ -110,6 +109,8 @@ export function equiparVecino(b){
  if(b.i===8)b.equipaje=salidas(f.m[0])
  if(b.i===12){b.say=b.original='¡Encontré las gafas de la cinta amarilla! Estaban en la tumbona.';b.obj=prop(f.m[0],'gafas',gafas)}
  if(b.i===23)b.obj=prop(f.m[0],'bandeja',bandeja)
+ // La mano se cierra sobre lo que lleva.
+ b.pose.agarre=b.i===23?[.45,.45]:[b.obj||b.equipaje||b.cucharas?1:0,0]
 }
 // El centro de cada muñeca queda bajo un extremo de la bandeja.
 // Resolver en el plano vertical del hombro deja la bandeja horizontal

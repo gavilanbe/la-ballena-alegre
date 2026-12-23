@@ -13,6 +13,7 @@ const canciones=[...require('./temas.json').map(t=>t.id),'pasos'].map(id=>{
 }).join('')
 // La figura de Anahí, esculpida con node escultura/esculpir.mjs.
 const figura='<script type="application/octet-stream" id="anahi-malla">'+fs.readFileSync('anahi.bin','base64')+'</script>'
++'<script type="application/octet-stream" id="gente-malla">'+fs.readFileSync('gente.bin','base64')+'</script>'
 const taller=fs.readFileSync('bolsillos.css','utf8').replace(/%%(postales|objetos|gestos)%%/g,(_,n)=>embed(n+'.webp','image/webp'))
 const baseHTML=conPictos(leer('index.html'))
 const llegada=conPictos(leer('llegada.html'))
