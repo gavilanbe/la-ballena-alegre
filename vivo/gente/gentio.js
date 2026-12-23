@@ -11,6 +11,7 @@ import {POSTURAS} from './posturas.js'
 import {ESTAMPAS} from '../estampas.js'
 import {HOLAS,idioma} from './holas.js'
 import {crearLejanos} from './lejanos.js'
+import {crearPaso} from './paso.js'
 const {hypot,atan2,sin,cos,min,max,abs,exp,PI,random,floor}=Math
 const vuelta=a=>atan2(sin(a),cos(a)),lim=(v,a=0,b=1)=>max(a,min(b,v)),sv=u=>(u=lim(u),u*u*(3-2*u)),hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt))
 // Un número de 0 a 1 que sale siempre igual para la misma cosa: cada sitio tiene siempre a la misma gente.
@@ -78,6 +79,7 @@ export function crearGentio(K,M){
   const f=OFICIOS[q.oficio],a=viste(q.id,q.sem,q.viste||(q.lugar==='playa'?f.viste:0)||q.lugar),r=a.root,ficha=porId[q.id]
   const o={q,f,actor:a,ficha,p:r.position,i:q.n??tocan,n:tocan,az:k=>azar((q.n??tocan)+.37,k),cosas:[],t:20*azar(q.n??tocan,11),acum:0,cerca:0,fija:0,harta:0,mirando:false,holaT:-1,saludos:0,cambios:0,turno:0,d:99,dc:99,seve:false,boca:{p:new T.Vector3(),eyes:.05,i:tocan},
    pose:{speed:0,walked:0,grounded:true,action:'idle',lookYaw:0,lookPitch:0,detalle:0},op:{...q.op},adelanta:0,...mas}
+  if(DEBUG)for(const k of ['f','p','q','n','actor','ficha','cosas','pose','az','boca'])Object.defineProperty(o,k,{writable:false}) // Lo que un oficio no puede pisar.
   o.hombro=a.altura;r.position.set(q.x,q.y??M.suelo(q.x,q.z),q.z);r.rotation.set(0,q.a,0);r.visible=false;K.scene.add(r)
   if(a.cuerpo.malla.material.opacity!==1){a.cuerpo.malla.material.opacity=1;a.cuerpo.opacidad()}
   o.pose.hace=(c,t,dt,J)=>{f.hace?.(c,t,dt,J,o,G);manoAlta(o,c)}
@@ -100,7 +102,7 @@ export function crearGentio(K,M){
  function avanza(o,dt){
   const {f,pose,actor}=o,r=actor.root,C=K.camera.position,g=r.rotation.y,q=r.position
   const hx=q.x+sin(g)*o.adelanta,hz=q.z+cos(g)*o.adelanta;o.d=hypot(K.p.x-hx,K.p.z-hz);o.dc=hypot(C.x-q.x,C.y-q.y,C.z-q.z)
-  bola.center.set(q.x,q.y+.6,q.z);o.seve=G.todos||o.dc<(K.prefs.eco?46:66)&&marco.intersectsSphere(bola)
+  f.mueve?.(o,dt,G);bola.center.set(q.x,q.y+.6,q.z);o.seve=G.todos||o.dc<(K.prefs.eco?46:66)&&marco.intersectsSphere(bola)
   r.visible=o.seve;actor.sombra.visible=o.seve&&f.mancha!==null&&o.dc<44;o.acum+=dt
   if(!o.seve){if(f.siempre)f.tick?.(o,dt,G),o.acum=0;else o.acum=min(o.acum,.25);return}
   // ── Atender: se tarda un poco en ver a quien llega, y nadie se queda mirando para siempre ──
@@ -137,14 +139,17 @@ export function crearGentio(K,M){
   mp.multiplyMatrices(K.camera.projectionMatrix,K.camera.matrixWorldInverse);marco.setFromProjectionMatrix(mp)
   if((mira-=dt)<0||salto){mira=.25;elige(salto);siluetas()}
   if(cola.length){const q=cola.shift();if(!q.o){sube(q);lejanos.pon(q,false)}}
-  G.t=(G.t||0)+dt;let mejor=null
+  G.t=(G.t||0)+dt;paso.tick(dt);let mejor=null
   for(const o of [...vivos]){o.reloj??=()=>G.t;avanza(o,dt);if(o.seve&&o.d<2.9&&o.f.contesta!==false&&!(G.t-(o.dicho??-99)<26)&&(!mejor||o.d<mejor.d))mejor=o}
   cerca=mejor;if(cerca){sitio.x=cerca.p.x+sin(cerca.actor.root.rotation.y)*cerca.adelanta;sitio.z=cerca.p.z+cos(cerca.actor.root.rotation.y)*cerca.adelanta;sitio.altura=cerca.f.tumbado?.62:1.35}else{sitio.x=0;sitio.z=-999}
   const s=K.saludo;if(s<.3&&saludaba>=.3){for(const o of vivos)if(o.d<7.5)o.dicho=G.t;contesta()}saludaba=s
  }
- function limpiar(){for(const o of [...vivos])baja(o);cola.length=0;cerca=null}
- return {tick,limpiar,vivos,plazas,G,sube,baja,avanza,viste,censo,elige,get sitio(){return sitio},
+ function limpiar(){paso.vivos.length=0;for(const o of [...vivos])baja(o);cola.length=0;cerca=null}
+ const yo={tick,limpiar,vivos,plazas,G,sube,baja,avanza,viste,censo,elige,get sitio(){return sitio},
+  sombrea,
   // Un asiento que ya tiene a alguien.
   ocupado:(x,z,r=.55)=>vivos.some(o=>hypot(o.p.x-x,o.p.z-z)<r),
   apaga(si){apagado=si;if(si)limpiar();lejanos?.ve(!si)}}
+ const paso=yo.paso=crearPaso(K,M,yo);OFICIOS.pasea=paso.pasea
+ return yo
 }

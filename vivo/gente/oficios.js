@@ -2,5 +2,7 @@
 // ponerlo en un sitio desde una estampa. Cómo se escribe: COMO-ANADIR.md.
 import * as tumbados from './oficios/tumbados.js'
 import * as arena from './oficios/arena.js'
+import * as sentados from './oficios/sentados.js'
+import * as parcela from './oficios/parcela.js'
 import {voley,palas,corro} from './oficios/pelota.js'
-export const OFICIOS={...tumbados,...arena,voley,palas,corro}
+export const OFICIOS={...tumbados,...arena,...sentados,...parcela,voley,palas,corro}

@@ -1,17 +1,13 @@
 // Jugar a la pelota: vóley en la red de la playa, palas en la orilla y un corro que no la deja caer.
 // La pelota la lleva el primero del grupo; los demás leen su vuelo y llegan (o no) a tiempo.
 import {balon,palaPlaya,bolita} from '../ajuar.js'
+import {ve} from './util.js'
 const {sin,cos,sqrt,max,min,abs,hypot,atan2,PI,random}=Math
 const lim=(v,a=0,b=1)=>max(a,min(b,v)),sv=u=>(u=lim(u),u*u*(3-2*u)),mez=(a,b,f)=>a+(b-a)*f,entre=(a,b)=>a+(b-a)*random()
 const ARENA={n:12,color:['#d9b274','#c99f60','#e6c68d'],vel:.9,sube:.9,cae:4.2,roza:1.2,dur:.55,tam:.018,crece:1,suave:0,alfa:1}
 // Un vuelo de a hasta b que pasa por la altura H. `g` pequeña: pelota de playa.
 export function vuelo(a,b,H,g){H=max(H,a.y+.05,b.y+.05);const vy=sqrt(2*g*(H-a.y)),T=vy/g+sqrt(2*(H-b.y)/g);return {a:{...a},b:{...b},vy,g,T,t:0,vx:(b.x-a.x)/T,vz:(b.z-a.z)/T}}
 export const enVuelo=(v,t,p)=>p.set(v.a.x+v.vx*t,v.a.y+v.vy*t-.5*v.g*t*t,v.a.z+v.vz*t)
-// Andar o correr hasta un punto, mirando a donde haga falta: también de lado y hacia atrás.
-function ve(o,x,z,v,dt,rumbo,G){
- const q=o.p,dx=x-q.x,dz=z-q.z,d=hypot(dx,dz),r=o.actor.root.rotation,quiere=d<.05?0:min(v,.35+d*4.5);o.vel=(o.vel||0)+lim(quiere-(o.vel||0),-14*dt,11*dt);const k=min(d,o.vel*dt)
- if(d>1e-4){q.x+=dx/d*k;q.z+=dz/d*k}o.pose.walked=k;o.pose.speed=G.hacia(o.pose.speed,k/max(1e-4,dt),12,dt)
- const w=lim(G.vuelta((rumbo??(d>.2?atan2(dx,dz):r.y))-r.y)*8,-7,7);r.y=G.vuelta(r.y+w*dt);o.pose.turn=w;q.y=G.M.suelo(q.x,q.z);return d}
 const LIBRE_POLO=[1,-.6,-.2]
 // Lo que hacen brazos y piernas. `o.g`: {lista, recibe, dedos, remata, fiesta, pena} de 0 a 1 y `o.toque`, el golpe.
 function cuerpo(c,t,dt,J,o){

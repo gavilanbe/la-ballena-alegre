@@ -1,0 +1,97 @@
+// A qué va la gente que pasa. Cada recado es una ficha; añadir uno es escribirla aquí:
+//  id, peso          con qué frecuencia sale
+//  lugar, hora       'calle' o 'playa'; dia, tarde o noche
+//  gente             las edades de quienes van, una lista por persona (la primera manda)
+//  junto             'lado' (hablando) o 'fila' (en procesión)
+//  v                 metros por segundo; `carril`: 0 por el centro, 1 por su orilla
+//  ocupa             [derecha, izquierda] manos ocupadas
+//  lleva(o,G,k)      cuelga lo que lleva; k es el número de persona dentro del grupo
+//  hace(c,t,dt,J,o)  el gesto continuo, encima del andar (canales de gestos.js)
+//  tick(o,dt,G)      lo que pasa por el camino
+import * as X from './ajuar.js'
+const {sin,cos,PI,max,min,abs,random}=Math
+const sv=u=>(u=max(0,min(1,u)),u*u*(3-2*u)),mez=(a,b,f)=>a+(b-a)*f,pulso=(u,a,b,c,d)=>sv((u-a)/(b-a))*(1-sv((u-c)/(d-c)))
+const TODOS=['joven','mayor','abuelo'],CRIOS=['nino'],MAYORES=['joven','mayor']
+// Lo que cuelga de una mano se balancea: un péndulo que nota los pasos y los cambios de paso.
+function pendulo(o,m,dt,k=9){const v=o.pose.speed,ac=(v-(o.vAnt??v))/max(.004,dt);o.vAnt=v;o.pe=(o.pe||0);o.pv=(o.pv||0);const f=.10*sin((o.pose.fase||0))*min(1,v)-.02*max(-6,min(6,ac));o.pv+=(-k*k*(o.pe-f)-2.2*o.pv)*dt;o.pe+=o.pv*dt;if(m)m.rotation.x=(m.base||0)+o.pe}
+export const RECADOS=[
+ // Dos barras debajo del brazo. El pico no llega nunca a la mesa.
+ {id:'pan',peso:1.5,lugar:'calle',hora:['dia'],gente:[TODOS],v:1.32,carril:1,ocupa:[0,1],
+  lleva(o,G){o.pan=G.cuelga(o,X.pan(),'pecho',.205,.055,.075);o.pan.rotation.set(1.02,.10,-.12);o.pan.scale.setScalar(1.12);o.pica=5+6*random();o.pk=-1},
+  hace(c,t,dt,J,o){c.libre(1,1,[.33,-.60,.30],[-.30,-.16,.94],[-1,.05,.1],[1,-.25,-.7],{agarre:.55});c.tz-=.02
+   const k=o.pk;if(k>=0){const coge=pulso(k,0,.16,.30,.40),come=pulso(k,.36,.52,.80,.96),tira=pulso(k,.20,.26,.28,.34);if(coge>.01)c.frente(-1,coge,-.12-.01*tira,.30+.01*tira,.30,[.75,.10,.62],[.2,-1,.1],[1,-.5,-.1],{agarre:.7});if(come>.01)c.cabeza(-1,come,[.030,-.150,.270],[-.35,.85,-.25],[-.1,.3,-1],[.6,-1,.3],{agarre:.8});c.ty+=.16*coge;c.hx+=.12*coge;if(k>.55)c.aprieta+=.5*(.5+.5*sin(t*15));c.contenta+=.3*come}},
+  tick(o,dt,G){if(o.pk>=0){o.pk+=dt/3.4;if(o.pk>1.5)o.pk=-1;else if(o.pk>.27&&!o.crac){o.crac=1;G.suena(o,'papelito',{hasta:5})}}else if((o.pica-=dt)<0){o.pica=9+12*random();o.pk=0;o.crac=0}}},
+ // El barreño de los platos: con las dos manos, despacio y sin perderlo de vista.
+ {id:'fregar',peso:1.2,lugar:'calle',hora:['dia','tarde'],gente:[MAYORES],v:1.08,carril:1,ocupa:[1,1],
+  lleva(o,G){o.bar=G.cuelga(o,X.barreno(o.i),'pecho',0,.03,.295);o.bar.base=0},
+  hace(c,t,dt,J,o){for(const s of [-1,1])c.libre(s,1,[-.06,-.60,.66],[-.10,-.20,.98],[-.96,.25,0],[1,-.45,-.35],{agarre:.62});c.tx-=.075;c.hx+=.10+.10*sin(t*.7);c.ceja+=.1},
+  tick(o,dt,G){o.bar.position.y=.03+.008*sin(2*(o.pose.fase||0));o.bar.rotation.z=.03*sin((o.pose.fase||0));if((o.tin=(o.tin||.4)-dt)<0){o.tin=.9+1.3*random();G.suena(o,'loza',{hasta:6,fuerza:.5+.4*random(),tono:.9+.25*random()})}}},
+ // La garrafa llena: se camina torcido, y cada tantos pasos hay que dejarla y cambiar de mano.
+ {id:'agua',peso:1.2,lugar:'calle',hora:['dia','tarde'],gente:[TODOS],v:1.04,carril:1,ocupa:[1,1],
+  lleva(o,G){o.lado=o.az(31)<.5?0:1;o.gar=G.cuelga(o,X.garrafa(),o.lado,0,-.066,.0);o.gar.scale.setScalar(1.06);o.gar.base=0;o.cansa=6+4*random();o.gk=-1},
+  hace(c,t,dt,J,o){const s=o.lado?1:-1,k=o.gk,b=k<0?0:pulso(k,.04,.24,.30,.44)+pulso(k,.62,.76,.80,.96),sac=k<0?0:pulso(k,.36,.42,.58,.66),carga=k<0?1:k<.27?1:k>.78?1:0
+   const q=k>.5?-s:s;c.libre(s,k<0?1:1-sac,[.13,-.965+.10*b,.05+.16*b],[-.02,-1,.05],[-1,0,.1],[1,.1,-.6],{agarre:.96});c.libre(-s,.8*(carga),[.62,-.62,.0],[.42,-.85,.1],[-.8,-.5,0],[1,-.2,-.6],{agarre:.1})
+   c.tz+=(k>.5?-1:1)*s*.17*carga*(1-b*.5);c.lado+=-(k>.5?-1:1)*s*.020*carga;c.hz-=(k>.5?-1:1)*s*.09*carga;c.aprieta+=.45*carga;c.baja+=.17*b;c.tx+=.42*b;c.fondo-=.04*b
+   if(sac>.01){c.libre(s,sac,[.34,-.42+.05*sin(t*30),.42],[.1,-.5+.6*sin(t*30),.7],[-.3,-1,.1],[1,-.3,-.5],{agarre:.05,abre:.7});c.ceja+=.4*sac;c.cierra+=.25*sac}},
+  tick(o,dt,G){const g=o.gar
+   if(o.gk<0){pendulo(o,g,dt,7);if((o.cansa-=dt)<0&&o.d>1.6){o.gk=0;o.espera=2.9}}
+   else{const a=o.gk;o.gk+=dt/2.9;const k=o.gk
+    if(a<.27&&k>=.27){const P=o.actor.root,w=P.rotation.y,x=(o.lado?1:-1)*.30;G.descuelga(o,g);G.cuelga(o,g,'mundo',x,0,.16);g.rotation.set(0,w,0);g.position.y=G.M.suelo(g.position.x,g.position.z)+.362;G.suena(o,'garrafaSuelo',{hasta:9})}
+    if(a<.50&&k>=.50)o.pasaA=1-o.lado
+    if(a<.78&&k>=.78){G.descuelga(o,g);o.lado=o.pasaA;G.cuelga(o,g,o.lado,0,-.066,.0);g.rotation.set(0,0,0)}
+    if(k>=1){o.gk=-1;o.cansa=9+6*random()}}}},
+ // A la ducha: toalla al cuello, neceser y una canción.
+ {id:'ducha',peso:1.3,lugar:'calle',hora:['dia','tarde'],gente:[TODOS],v:1.22,carril:1,ocupa:[1,0],
+  lleva(o,G){G.cuelga(o,X.toallaCuello(o.i),'pecho',0,.415,-.005);o.nec=G.cuelga(o,X.neceser(o.i+2),0,0,-.075,.0)},
+  hace(c,t,dt,J,o){c.libre(-1,.75,[.16,-.95,.06+.10*sin((o.pose.fase||0))],[0,-1,.08],[-1,0,.1],[1,0,-.6],{agarre:.92});const f=t*2*PI/.56;c.tararea+=.8;c.hx+=.04*(.5-.5*cos(f));c.hz+=.05*sin(f/2);c.contenta+=.5},
+  tick(o,dt){pendulo(o,o.nec,dt,8)}},
+ // A la playa con la toalla al hombro.
+ {id:'toalla',peso:1.4,lugar:'calle',hora:['dia'],gente:[MAYORES,MAYORES],junto:'lado',v:1.30,carril:1,charla:true,
+  lleva(o,G){G.cuelga(o,X.toallaHombro(o.i+o.k*3),'pecho',(o.k?-1:1)*.145,.385,0);if(o.k){o.cap=G.cuelga(o,X.capazo(o.i),1,0,-.07,0)}},
+  hace(c,t,dt,J,o){if(o.k)c.libre(1,.9,[.20,-.95,.04+.06*sin((o.pose.fase||0))],[0,-1,.06],[-1,0,.1],[1,0,-.6],{agarre:.95});c.contenta+=.35},
+  tick(o,dt){if(o.k)pendulo(o,o.cap,dt,7.4)}},
+ // Los abuelos, del brazo y sin prisa.
+ {id:'brazo',peso:1,lugar:'ambos',hora:['dia','tarde'],gente:[['avi','opa'],['avia','oma']],junto:'lado',sep:.50,v:.74,carril:.6,charla:true,
+  lleva(){},hace(c,t,dt,J,o){if(o.k)c.libre(-1,1,[.40,-.52,.36],[.50,-.10,.85],[-.2,-1,.1],[1,-.5,-.6],{agarre:.35});else c.libre(1,1,[.12,-.56,.40],[-.75,.05,.62],[-.2,-.9,-.3],[1,-.4,-.7],{agarre:.5});c.tx+=.05;c.contenta+=.3}},
+ // Una pareja que habla sin parar.
+ {id:'paseo',peso:1.4,lugar:'ambos',hora:['dia','tarde','noche'],gente:[TODOS,TODOS],junto:'lado',v:1.12,carril:.8,charla:true,lleva(){},hace(c){c.contenta+=.3}},
+ // Un helado por la calle, que se derrite más deprisa de lo que se come.
+ {id:'helado',peso:1.3,lugar:'ambos',hora:['dia','tarde'],gente:[['nino','joven','mayor']],v:1.0,carril:.9,ocupa:[1,0],
+  lleva(o,G){o.hel=G.cuelga(o,X.cucurucho(o.i),0,-.02,-.066,.012);o.hel.rotation.set(PI/2,0,0);o.lame=2;o.lk=-1},
+  hace(c,t,dt,J,o){const k=o.lk<0?0:pulso(o.lk,0,.26,.66,1);c.frente(-1,1-k,.135,.34,.18,[-.10,.25,.95],[-1,.05,-.05],[1,-.9,-.3],{agarre:.85});if(k>.01){c.cabeza(-1,k,[.030,-.270+.045*sin(o.lk*PI*4),.285],[-.75,.25,.55],[-.55,.1,-.8],[.7,-1,.1],{agarre:.85});c.hx+=.10*k+.08*k*sin(o.lk*PI*4)}c.contenta+=.6;if(o.lk>1)c.aprieta+=.6},
+  tick(o,dt){if(o.lk>=0){o.lk+=dt/1.7;if(o.lk>1.35)o.lk=-1}else if((o.lame-=dt)<0){o.lame=1.6+3*random();o.lk=0}}},
+ // El balón, al aire y a las manos.
+ {id:'balon',peso:1.2,lugar:'ambos',hora:['dia','tarde'],gente:[CRIOS],v:1.42,carril:.7,ocupa:[1,1],
+  lleva(o,G){o.bal=G.cuelga(o,X.balon(o.i),'pecho',0,.13,.30);o.bal.scale.setScalar(.95);o.tira=2+2*random();o.bk=-1},
+  hace(c,t,dt,J,o){const k=o.bk,h=k<0?0:pulso(k,0,.16,.20,.36),r=k<0?0:pulso(k,.74,.92,.94,1);for(const s of [-1,1])c.libre(s,1,[-.02+.10*h,-.40+.52*h-.10*r,.62+.02*h],[-.20,.25+.5*h,.90-.3*h],[-.96,.15,-.1],[1,-.55,-.35],{agarre:.05,abre:.4});c.hx-=k<0?-.06:.34*sin(PI*min(1,k));c.contenta+=.5;c.risa=max(c.risa||0,k>.9?.7:0)},
+  tick(o,dt,G){if(o.bk>=0){o.bk+=dt/.98;const u=max(0,min(1,(o.bk-.18)/.76));o.bal.position.y=.13+.20*pulso(o.bk,0,.18,.18,.2)*0+3.1*u*(1-u)*.98-.07*pulso(o.bk,.88,.95,.97,1.06);o.bal.rotation.x+=dt*(u>0&&u<1?8:0);if(o.bk>=1.06){o.bk=-1;o.bal.position.y=.13}else if(u>=1&&!o.coge){o.coge=1;G.suena(o,'goma',{hasta:7,fuerza:.5})}}else if((o.tira-=dt)<0){o.tira=1.6+3.4*random();o.bk=0;o.coge=0}}},
+ // A ver quién llega antes: uno mira atrás y el otro estira los brazos.
+ {id:'pilla',peso:1.3,lugar:'ambos',hora:['dia','tarde'],gente:[CRIOS,CRIOS],junto:'fila',sep:1.5,v:3.5,carril:.5,ocupa:[0,0],
+  lleva(o){o.mira=1+random()},
+  hace(c,t,dt,J,o){if(o.k){for(const s of [-1,1])c.libre(s,.75,[.16+.05*sin(t*13+s),-.06,.88],[-.1,.12,1],[-.3,-1,.1],[1,-.5,-.3],{agarre:.05,abre:.7})}else if(o.atras>0){const w=sv(o.atras*3);c.hy+=.9*w;c.ty+=.24*w}c.risa=max(c.risa||0,.8);c.contenta+=1},
+  tick(o,dt,G){if(!o.k){if((o.mira-=dt)<0){o.mira=1.6+2*random();o.atras=.7}o.atras=max(0,(o.atras||0)-dt)}if((o.rie=(o.rie??2)-dt)<0){o.rie=3+4*random();G.suena(o,'risita',{hasta:13,tono:o.k?1.06:.92,fuerza:.7})}}},
+ // La expedición a la playa: quien carga con todo y dos críos con lo suyo.
+ {id:'expedicion',peso:1.1,lugar:'calle',hora:['dia'],gente:[['mayor'],CRIOS,['peque','nino']],junto:'fila',sep:1.05,v:1.14,carril:.9,
+  lleva(o,G){if(!o.k){o.som=G.cuelga(o,X.sombrillaCerrada(o.i),'pecho',-.155,.42,-.08);o.som.rotation.set(-1.18,.10,.10);o.nev=G.cuelga(o,X.neveraMano(o.i),1,0,-.070,.0)}else if(o.k===1){o.cu=G.cuelga(o,X.cubo(o.i),0,0,-.225,0);o.pal=G.cuelga(o,X.palita(o.i+2),1,.0,-.30,.0)}else{o.flo=G.cuelga(o,X.flotador(o.i),'raiz',0,o.actor.altura*.385,0);o.flo.scale.setScalar(.80)}},
+  hace(c,t,dt,J,o){
+   if(!o.k){c.libre(-1,1,[.10,.10,.42],[-.25,.72,-.62],[-.6,-.2,.75],[1,-1,-.1],{agarre:.9});c.libre(1,1,[.15,-.96,.04],[0,-1,.05],[-1,0,.1],[1,0,-.6],{agarre:.96});c.tz-=.07;c.aprieta+=.2}
+   else if(o.k===1){c.libre(-1,.9,[.18,-.95,.05+.14*sin((o.pose.fase||0))],[0,-1,.1],[-1,0,.1],[1,0,-.6],{agarre:.95});c.libre(1,.9,[.20,-.93,.05-.14*sin((o.pose.fase||0))],[0,-1,.1],[-1,0,.1],[1,0,-.6],{agarre:.95})}
+   else for(const s of [-1,1])c.libre(s,1,[.52,-.62+.03*sin(t*6+s),.10],[.30,-.75,.45],[-.3,-1,.1],[1,-.1,-.7],{agarre:.15});c.contenta+=.5},
+  tick(o,dt){if(!o.k)pendulo(o,o.nev,dt,7);else if(o.k===1)pendulo(o,o.cu,dt,9);else o.flo.rotation.set(.07*sin((o.pose.fase||0)),0,.09*cos((o.pose.fase||0)))}},
+ // La colchoneta, abrazada por delante: una colchoneta con piernas que de vez en cuando asoma la cabeza.
+ {id:'colchoneta',peso:1,lugar:'calle',hora:['dia'],gente:[MAYORES],v:1.02,carril:.4,ocupa:[1,1],
+  lleva(o,G){o.col=G.cuelga(o,X.colchoneta(o.i),'raiz',0,.80,.33);o.col.rotation.x=PI/2;o.col.scale.setScalar(.90);o.mira=1.5;o.lado=1;o.as=0},
+  hace(c,t,dt,J,o){const k=o.as,s0=o.lado;for(const s of [-1,1])c.libre(s,1,[.22-.10*k*s*s0,-.34+.03*sin(t*5+s),.62],[-.35,.30,.90],[-.95,.2,.1],[1,-.5,-.35],{agarre:.35});c.tz-=.34*k*s0;c.lado+=.075*k*s0;c.hz+=.10*k*s0;c.ceja+=.5*k;c.tx-=.10},
+  tick(o,dt,G){if((o.mira-=dt)<0){o.asoma=o.asoma?0:1;if(o.asoma)o.lado=-o.lado;o.mira=o.asoma?.9+.6*random():2+2.6*random()}const q=max(o.asoma||0,o.cerca>.4?1:0);o.as=G.hacia(o.as,q,q?9:6,dt);const f=o.pose.fase||0;o.col.position.x=-.06*o.as*o.lado+.012*sin(f);o.col.position.y=.80+.010*abs(sin(f));o.col.rotation.z=.05*sin(f)-.06*o.as*o.lado},
+  aparta:['¡Paso, que no veo!','¡Uy! ¿Quién anda ahí?']},
+ // En bici, con el timbre siempre a punto.
+ {id:'bici',peso:1.5,lugar:'calle',hora:['dia','tarde'],gente:[['nino','joven','mayor']],v:3.3,carril:.75,bici:true},
+ // ── Por la orilla ──
+ {id:'cangrejos',peso:1.3,lugar:'playa',hora:['dia','tarde'],gente:[CRIOS],v:.86,carril:.3,ocupa:[1,1],
+  lleva(o,G){o.sal=G.cuelga(o,X.salabre(o.i),'pecho');o.cu=G.cuelga(o,X.cubo(o.i+1),1,0,-.225,0);o.busca=3},
+  // El salabre va al hombro; cuando ve algo, lo echa al agua por delante.
+  hace(c,t,dt,J,o){const k=o.k2||0;c.libre(-1,1,[mez(.02,.10,k),mez(-.22,-.46,k),mez(.44,.70,k)],[-.25,mez(.70,-.20,k),mez(.55,.95,k)],[-.9,-.1,.2],[1,-.7,-.3],{agarre:.95});c.libre(1,.95,[.17,-.95,.04],[0,-1,.08],[-1,0,.1],[1,0,-.6],{agarre:.95});c.hx+=.24+.10*k;c.baja+=.09*k;c.tx+=.10+.30*k},
+  tick(o,dt,G){pendulo(o,o.cu,dt,9);if(o.bu>0){o.bu+=dt/2.1;if(o.bu>=1){o.bu=0;o.busca=4+5*random()}else if(o.bu>.30&&!o.ploc){o.ploc=1;G.suena(o,'chof',{hasta:9,fuerza:.45});G.M.motas({x:o.p.x+.75*sin(o.actor.root.rotation.y),y:o.p.y+.05,z:o.p.z+.75*cos(o.actor.root.rotation.y)},{n:9,color:['#dff6fb','#9fe0ee'],vel:.7,sube:1.3,cae:5,roza:1,dur:.55,tam:.016,crece:1,suave:0,alfa:.9})}}else if((o.busca-=dt)<0){o.bu=.01;o.ploc=0;o.espera=2.1}
+   const k=o.k2=o.bu>0?pulso(o.bu,.02,.30,.66,.96):0,sa=o.sal;sa.position.set(mez(-.16,-.13,k),mez(.13,.02,k),mez(.20,.26,k));sa.rotation.set(mez(-.62,1.50,k)+.04*sin(o.t*5)*k,0,mez(.10,-.08,k))}},
+ {id:'trote',peso:1,lugar:'playa',hora:['dia','tarde'],gente:[MAYORES],v:2.75,carril:.5,lleva(){},hace(c,t){c.aprieta+=.3;c.contenta+=.1}}
+]

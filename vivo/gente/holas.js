@@ -1,15 +1,15 @@
-// Cómo se saluda en cada casa. `quienes` son los tipos del reparto que hablan así; `hola`, lo que contestan.
+// Cómo se saluda en cada casa. `quienes` son los tipos del reparto que hablan así; `hola`, lo que contestan; `charla`, de qué van hablando.
 // Añadir un idioma es otra línea (y sale una pieza más en la colección «¡Hola, vecinos!»).
 export const HOLAS={
- ca:{nombre:'Català',hola:['Bon dia!','Ei, què tal?','Hola, hola!'],quienes:['avi','avia','marc','toni','nico']},
- es:{nombre:'Castellano',hola:['¡Buenas!','¡Hola, hola!','¿Qué pasa, artista?'],quienes:['manolo','pepi','carla']},
- nl:{nombre:'Nederlands',hola:['Hoi!','Goedemorgen!','Hé, hallo!'],quienes:['kees','anke','lotte']},
- de:{nombre:'Deutsch',hola:['Hallo!','Guten Tag!','Na, alles klar?'],quienes:['helga','dieter']},
- fr:{nombre:'Français',hola:['Bonjour !','Salut !','Coucou !'],quienes:['gael','awa','sami']},
- en:{nombre:'English',hola:['Hello there!','Morning!','Lovely day, eh?'],quienes:['john','rosa','mila']},
- it:{nombre:'Italiano',hola:['Ciao!','Buongiorno!','Ehilà!'],quienes:['mari','nadia','bruno']},
- eu:{nombre:'Euskara',hola:['Kaixo!','Egun on!','Aupa!'],quienes:['irene','sonia','teo']},
- da:{nombre:'Dansk',hola:['Hej!','Goddag!','Hejsa!'],quienes:['opa','oma']}
+ ca:{nombre:'Català',hola:['Bon dia!','Ei, què tal?','Hola, hola!'],charla:[['On són les claus?','A la teva butxaca.'],['Avui toca paella.','Un altre cop?']],quienes:['avi','avia','marc','toni','nico']},
+ es:{nombre:'Castellano',hola:['¡Buenas!','¡Hola, hola!','¿Qué pasa, artista?'],charla:[['¿Has cogido la crema?','La llevabas tú.'],['¿Y el pan?','¿Qué pan?']],quienes:['manolo','pepi','carla']},
+ nl:{nombre:'Nederlands',hola:['Hoi!','Goedemorgen!','Hé, hallo!'],charla:[['Heb jij de zonnebrand?','Nee, jij toch?'],['Zullen we een ijsje halen?','Alweer?']],quienes:['kees','anke','lotte']},
+ de:{nombre:'Deutsch',hola:['Hallo!','Guten Tag!','Na, alles klar?'],charla:[['Hast du die Handtücher?','Ich dachte, du!'],['Wie ist das Wasser?','Kalt.']],quienes:['helga','dieter']},
+ fr:{nombre:'Français',hola:['Bonjour !','Salut !','Coucou !'],charla:[['Tu as pris les serviettes ?','Quelles serviettes ?'],['On mange dehors ce soir ?','Comme hier !']],quienes:['gael','awa','sami']},
+ en:{nombre:'English',hola:['Hello there!','Morning!','Lovely day, eh?'],charla:[['Did you lock the caravan?','I thought you did.'],['Fancy an ice cream?','Always.']],quienes:['john','rosa','mila']},
+ it:{nombre:'Italiano',hola:['Ciao!','Buongiorno!','Ehilà!'],charla:[['Hai preso le chiavi?','Certo. Forse.'],['Stasera pizza!','Come ieri!']],quienes:['mari','nadia','bruno']},
+ eu:{nombre:'Euskara',hola:['Kaixo!','Egun on!','Aupa!'],charla:[['Non dago krema?','Karabanan.'],['A zer beroa!','Uretara!']],quienes:['irene','sonia','teo']},
+ da:{nombre:'Dansk',hola:['Hej!','Goddag!','Hejsa!'],charla:[['Har du solcremen med?','Nej, det har du.'],['Skal vi have en is?','Ja!']],quienes:['opa','oma']}
 }
 // Quién ha venido con quién: van juntos en la toalla, en la mesa y por la calle.
 export const PAREJAS=[['kees','anke'],['manolo','pepi'],['helga','dieter'],['irene','sonia'],['gael','awa'],['avi','avia'],['rosa','john'],['opa','oma'],['mari','nadia'],['marc','toni']]

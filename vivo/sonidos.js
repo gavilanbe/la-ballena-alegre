@@ -115,7 +115,16 @@ export const SONIDOS={
  // El cuaderno
  // La gente de fondo
  deslizaArena:S(.55,.15,k=>{k.aire(.0,1500,480,.40,.95,0,.8,.02,2.6);k.granos(.02,.36,40,2100,.5);k.tono(.004,150,80,.10,.4,0,.002,5)}),
+ chancla:S(.12,.075,k=>{k.aire(0,900,420,.018,.7,0,1.3,.001,5);k.golpe?.(.045,2300,.02,.5);k.aire(.045,2600,1500,.022,.55,0,1.6,.001,6)}),
+ loza:S(.22,.07,k=>{for(const [t,f,v] of [[0,2350,.5],[.045,3120,.32],[.11,2710,.22]])k.tono(t,f,f*.995,.09,v,0,.001,7)}),
+ garrafaSuelo:S(.34,.13,k=>{k.tono(0,96,62,.12,.8,0,.002,5);k.aire(0,520,260,.07,.5,0,1.1,.002,5);k.tono(.07,210,260,.10,.24,0,.02,4);k.tono(.15,240,200,.10,.16,0,.02,4)}),
  papelito:S(.36,.07,k=>{k.papel(.002,.18,.55);k.aire(.02,1300,2700,.18,.32,0,1.2,.06,3)}),
+ escobazo:S(.36,.070,k=>{k.aire(.0,1500,2600,.17,.55,-.15,.8,.05,2.2);k.aire(.13,2600,1500,.18,.70,.15,.8,.02,3);for(let i=0;i<7;i++)k.aire(.03+k.r(0,.24),k.r(2400,4200),2000,.014,.5,k.r(-.3,.3),1.4,.001,6)}),
+ fritanga:S(1.5,.045,k=>{k.aire(0,k.r(3600,4200),k.r(3200,3700),1.45,.40,.1,.7,.12,1.2,1.1);for(let i=0;i<15;i++){const t=.05+k.r(0,1.3);k.aire(t,k.r(2600,5200),k.r(1500,2400),k.r(.010,.026),k.r(.35,.9),k.r(-.4,.4),1.3,.0006,6)}}),
+ pss:S(.42,.10,k=>{k.aire(0,k.r(2100,2500),1200,.24,.8,0,.9,.012,3.2);k.tono(.0,130,96,.07,.35,0,.004,5)}),
+ desinfla:S(2.4,.13,k=>{k.aire(0,3400,1500,2.3,.75,.1,1.1,.03,1.5,1.2);for(let i=0;i<26;i++){const t=.05+.085*i;k.tono(t,k.r(240,330)*(1-i*.012),k.r(190,260)*(1-i*.012),.06,.34*(1-i/34),k.r(-.1,.1),.006,3.4,4)}}),
+ brum:S(.86,.075,k=>{for(let i=0;i<15;i++){const t=i*.053,f=86+38*sin(PI*i/15);k.tono(t,f*1.1,f,.050,.8,0,.004,3.2,5);k.aire(t,700,420,.040,.42,.05,1.1,.003,4)}}),
+ choquecito:S(.26,.12,k=>{k.tono(.001,620,410,.06,.6,0,.0012,6);k.aire(0,2600,1100,.05,.7,0,1.1,.0008,6);k.tono(.085,880,700,.05,.32,.2,.0012,7);k.aire(.15,1900,900,.03,.3,.2,1.2,.001,7)}),
  ronquido:S(2.7,.085,k=>{for(let i=0;i<26;i++){const t=.02+i*.043,v=.25+.75*sin(PI*min(1,(i+1)/27));k.tono(t,k.r(66,72),k.r(48,54),.046,.72*v,0,.006,2,5);k.aire(t,k.r(420,560),300,.036,.20*v,0,1.4,.006,2.4)}k.aire(1.42,1500,820,.95,.30,0,3.2,.28,1.7);k.tono(1.44,640,520,.8,.05,0,.25,1.6,1)}),
  arenita:S(.32,.10,k=>{k.granos(0,.22,26,3000,.42);k.aire(0,2300,1300,.20,.45,0,.9,.02,3)}),
  lapiz:S(.20,.10,k=>{for(let i=0;i<3;i++)k.aire(.002+i*.055,k.r(2300,3100),k.r(1500,2000),.05,.5,0,1.5,.008,3)}),
@@ -204,3 +213,11 @@ export const SONIDOS={
 export const duracionViva=id=>id.startsWith('musica-')?MUSICAS[id.slice(7)]?.dura:SONIDOS[id]?.dura
 export const volumenVivo=id=>id.startsWith('musica-')?.21:SONIDOS[id]?.vol
 export function tocarVivo(id,k){id.startsWith('musica-')?MUSICAS[id.slice(7)].toca(k):SONIDOS[id].hace(k)}
+// Una vuelta de guitarra sin final, para que se enlace con la siguiente: tres compases de arpegio y, si hay, un silbido.
+export const VUELTA=9*60/104
+function vuelta(id,acordes,melodia){const s=60/104,M=[];let b=0;if(melodia)for(const q of melodia.split(',')){const [n,d]=q.trim().split(/\s+/);if(n!=='-')M.push([b*s,midi(n),+d*s]);b+=+d}
+ MUSICAS[id]={dura:VUELTA+1.1,toca(k){acordes.split(' ').forEach((a,i)=>{const ac=ACORDE[a],T=.01+i*3*s,B=ac[0]+(ac[0]<43?12:0);INSTRUMENTOS.guitarra(k,T,B-(B>50?12:0),1.4,.62,-.16);[1,2,3,2,1].forEach((j,n)=>INSTRUMENTOS.guitarra(k,T+(n+1)*.5*s+k.r(-.006,.008),ac[min(ac.length-1,j)],.7,n===2?.44:.34,n%2?.10:-.10))});for(const [t,m,d] of M)INSTRUMENTOS.silbido(k,.01+t,m,d,.20,.14)}}}
+vuelta('sobremesa1','Am F C')
+vuelta('sobremesa2','G Am F','- 3, E5 1.5, D5 1.5, C5 3')
+vuelta('sobremesa3','C G Am','E5 2, G5 1, F5 1.5, E5 1.5, C5 3')
+vuelta('sobremesa4','Dm Em Am','- 1, D5 1, F5 1, E5 1.5, B4 1.5, C5 3')
