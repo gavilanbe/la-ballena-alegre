@@ -16,7 +16,7 @@ require('./banco-prueba.cjs')(async({p,ev,start,assert})=>{
  console.log('Claros',JSON.stringify(lugar))
  assert(lugar.sitios>10&&lugar.sitios<lugar.pinar*.5,'Solo donde hay mucha')
  // En la avenida no hay nada que arrastrar ni botón que lo ofrezca.
- await ev(()=>{test.resetPose(300,364,1.4);test.sim(12,1/30);test.step(1,1/30)})
+ await ev(()=>{test.resetPose(231,186,1.4);test.sim(12,1/30);test.step(1,1/30)})
  assert(await ev(()=>document.querySelector('#pierna').hidden&&!test.opciones().some(e=>e.type==='cabana')))
  // Arrastrar abre un surco, deja un montón y conserva la cantidad.
  await ev(([x,z])=>{test.resetPose(x,z,1,.24);test.sim(12,1/30);test.step(1,1/30)},lugar.mejor)

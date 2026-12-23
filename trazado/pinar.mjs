@@ -1,5 +1,5 @@
 // Calcula las copas que faltan comparando el modelo con el vuelo de 2005.
-// Uso: node trazado/pinar.mjs <modelo.mjs sin relleno> <D.bin>
+// Uso: node trazado/pinar.mjs <modelo.mjs sin relleno> <D.bin> <estorbos.json>
 // D.bin: distancia en metros al borde de la mancha de pinar, a medio metro por
 // celda, 1360 × 1300 desde (-18,9, -79,9).
 import {pathToFileURL} from 'url'
@@ -20,7 +20,10 @@ for(const [x,z,r] of copas)recorre(x,z,r,k=>tapado[k]=1)
 // 2. En lo que queda descubierto, los pies nuevos: el que más tapa, primero.
 // Fuera las dos lonas verdes, el campo de deportes y sus pistas.
 const zona=(x,z)=>!(x>441&&x<479&&z>314&&z<327)&&!(x>511&&x<542&&z>16&&z<98)&&x>-14&&x<640&&z>70&&z<400&&!(z<150&&x<235)&&!(x>330&&z<128&&x<402)
+// Gente, recorridos y puntos con algo que hacer, anotados desde el juego en marcha.
+const estorbos=process.argv[4]?JSON.parse(readFileSync(process.argv[4])):[]
 const lejos=(x,z)=>{
+ if(estorbos.some(([a,c,r])=>hypot(a-x,c-z)<r))return false
  if(!m.hueco(x,z,.95))return false
  for(const [a,c,w,d] of [...m.tents,...m.cars])if(hypot(a-x,c-z)<max(w,d)*.55+.9)return false
  for(const [a,c] of m.vans)if(hypot(a-x,c-z)<5.1)return false
