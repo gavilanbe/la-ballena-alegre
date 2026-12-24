@@ -1,5 +1,5 @@
 // La bici entera: salto, derrape, tirón, choques, bajarse despacio y en marcha, la bici que se queda en el mundo y la que acude.
-require('./banco-prueba.cjs')(async({start,ev,assert})=>{
+require('./banco-prueba.cjs')(async({p,start,ev,assert})=>{
  await start()
  const r=await ev(()=>{
   const t=test,p=t.player.root.position,m=t.motion,B=t.conduce.B,mal=[],nota={},ok=(si,...q)=>{if(!si)mal.push(q.map(x=>typeof x==='number'?+x.toFixed(3):x).join(' '))}
@@ -46,13 +46,18 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
   const ir=(x,z,a)=>{t.setKeys({});if(t.pedalea)t.alternarBici();t.resetPose(x,z,a);paso(10);t.alternarBici();paso(50);ok(t.pedalea,'subirse')}
   const limpio=()=>{delete V.V.hallado.ballenita;V.V.planes.ballenita&&(V.V.planes.ballenita.datos={});V.bici.carga();t.partida.adornos=[];paso(1)}
   const pista=V.bici.pista,uw=i=>{const m=pista.mallas[i],g=m.rotation.y,dx=p.x-m.position.x,dz=p.z-m.position.z;return [dx*sin(g)+dz*cos(g),dx*cos(g)-dz*sin(g)]}
+  // Esprintar cansa: sin aliento se llega despacio y el salto se queda corto. Antes de cada intento, un respiro.
+  const respira=()=>{t.setKeys({});paso(270,1/30)}
   const ante=(i,u,w,r=0)=>{const m=pista.mallas[i],g=m.rotation.y;ir(m.position.x+sin(g)*u+cos(g)*w,m.position.z+cos(g)*u-sin(g)*w,g+r)}
   // Cada rampa tiene sitio para cogerla y para caer, y deja apuntada su marca
   limpio();nota.saltos=[]
-  for(let i=0;i<pista.mallas.length;i++){ante(i,-19,0);t.setKeys({KeyW:true,ShiftLeft:true});let largo=0,lado=0,choca=0;for(let k=0;k<300&&!largo;k++){paso(1);lado=max(lado,abs(uw(i)[1]));for(const e of B.sucesos){if(e.tipo==='choca')choca=e.f;if(e.tipo==='cae'&&uw(i)[0]>2)largo=e.largo}}
+  for(let i=0;i<pista.mallas.length;i++){respira();ante(i,-19,0);t.setKeys({KeyW:true,ShiftLeft:true});let largo=0,lado=0,choca=0;for(let k=0;k<300&&!largo;k++){paso(1);lado=max(lado,abs(uw(i)[1]));for(const e of B.sucesos){if(e.tipo==='choca')choca=e.f;if(e.tipo==='cae'&&uw(i)[0]>2)largo=e.largo}}
    ok(!choca,'rampa libre',i,choca);ok(largo>6&&largo<11,'vuelo de la rampa',i,largo);ok(lado<.4,'sale recta',i,lado);paso(30);ok(pista.banderas[i].g.visible,'banderita',i);ok(abs(Object.values(V.V.planes.ballenita.datos).find(d=>abs(d-largo)<.06)-largo)<.06,'marca guardada',i,largo);nota.saltos.push(+largo.toFixed(1))}
+  // Volando y con la tecla del freno, las piernas se abren de par en par; al caer vuelven a los pedales, y si uno se tira en marcha no se queda el gesto
+  {const separa=()=>{const [a,b]=t.player.limbs.map(l=>l.sole);return hypot(a.x-b.x,a.z-b.z)};respira();ante(1,-16,0);t.setKeys({KeyW:true,ShiftLeft:true});for(let k=0;k<320&&!B.aire;k++)paso(1);paso(1);const antes=separa();t.setKeys({KeyW:true,KeyX:true});let abre=0;for(let k=0;k<60&&B.aire;k++){paso(1);abre=max(abre,separa())}t.setKeys({KeyW:true});paso(40);const luego=separa();ok(antes<.45&&abre>.72&&luego<.45,'piernas al aire',antes,abre,luego);nota.piernas=+abre.toFixed(2)
+   ante(1,-16,0);t.setKeys({KeyW:true,ShiftLeft:true});for(let k=0;k<320&&!B.aire;k++)paso(1);t.setKeys({KeyX:true});paso(8);ok(t.motion.alaBici===1,'abre');t.alternarBici();t.setKeys({});paso(2);ok(!t.motion.alaBici,'sin gesto a pie');paso(90);t.alternarBici();paso(60);limpio()}
   // Saltando justo en el labio se llega más lejos
-  ante(2,-19,0);t.setKeys({KeyW:true,ShiftLeft:true});let hop=0,lejos=0;for(let k=0;k<320&&!lejos;k++){paso(1);if(!hop&&uw(2)[0]>.5){hop=1;t.conduce.salta();t.setKeys({KeyW:true,ShiftLeft:true,Space:true})}for(const e of B.sucesos)if(e.tipo==='cae'&&uw(2)[0]>2)lejos=e.largo}ok(lejos>nota.saltos[2]+2,'salto en el labio',lejos,nota.saltos[2]);nota.labio=lejos
+  respira();ante(2,-19,0);t.setKeys({KeyW:true,ShiftLeft:true});let hop=0,lejos=0;for(let k=0;k<320&&!lejos;k++){paso(1);if(!hop&&uw(2)[0]>.5){hop=1;t.conduce.salta();t.setKeys({KeyW:true,ShiftLeft:true,Space:true})}for(const e of B.sucesos)if(e.tipo==='cae'&&uw(2)[0]>2)lejos=e.largo}ok(lejos>nota.saltos[2]+2,'salto en el labio',lejos,nota.saltos[2]);nota.labio=lejos
   // De lado y por detrás no se entra: choca la rueda, no el sillín
   ante(2,0,-7,Math.PI/2);t.setKeys({KeyW:true});paso(150);ok(uw(2)[1]<-1.1,'de lado',uw(2)[1]);ante(2,7,0,Math.PI);t.setKeys({KeyW:true});paso(150);ok(uw(2)[0]>1.3,'por detrás',uw(2)[0])
   // Un bordillo del paseo se sube; un cromo que ya no existe no rompe la bici
@@ -71,7 +76,7 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
   t.setKeys({KeyW:true,ShiftLeft:true});paso(130);gana('cromo')
   limpio();ir(526,214,0);t.setKeys({KeyW:true,ShiftLeft:true});paso(150);t.setKeys({KeyX:true,KeyA:true});paso(70);gana('cuentas')
   limpio();ir(526,214,-1.45);t.setKeys({KeyW:true,ShiftLeft:true});for(let i=0;i<300&&!B.sucesos.some(e=>e.tipo==='choca');i++)paso(1);t.setKeys({});gana('patito')
-  limpio();ante(1,-19,0);t.setKeys({KeyW:true,ShiftLeft:true});paso(260);t.setKeys({});gana('banderin')
+  limpio();respira();ante(1,-19,0);t.setKeys({KeyW:true,ShiftLeft:true});paso(260);t.setKeys({});gana('banderin')
   limpio();ir(526,190,0);V.V.planes.ballenita.datos.metros=985;t.setKeys({KeyW:true});paso(160);t.setKeys({});gana('alforjas')
   // Por la orilla, corrigiendo el rumbo como lo haría cualquiera
   const mar=x=>{let z=505;while(z<575&&t.floorAt(x,z)>-.09)z+=.25;return z}
@@ -85,4 +90,6 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
   const velo=t.scene.getObjectByName('Contacto · bici');t.step(1,1/60);ok(velo.visible&&hypot(velo.position.x-p.x,velo.position.z-p.z)<.4,'contacto montada');t.alternarBici();paso(90);t.step(1,1/60);ok(velo.visible&&hypot(velo.position.x-t.suelta.S.x,velo.position.z-t.suelta.S.z)<.45,'contacto aparcada')
   return {mal,nota}})
  console.log(JSON.stringify(q.nota));assert.deepEqual(q.mal,[])
+ // El enlace directo: ya en la bici, mirando a la rampa; y de ahí, recto, se vuela
+ for(const id of ['','poniente']){await p.goto('http://brisa.test/?still&e='+(id||'x')+'#bici'+(id&&'='+id));const e=await ev(()=>{const t=test,p=t.player.root.position,B=t.conduce.B;t.audio.activar(false);t.vivo.V.visto=true;t.sim(60,1/60);const monta=t.pedalea,titulo=!document.getElementById('title').hidden;t.setKeys({KeyW:true,ShiftLeft:true});let largo=0;for(let k=0;k<330&&!largo;k++){t.sim(1,1/60);for(const e of B.sucesos)if(e.tipo==='cae'&&e.largo>5)largo=e.largo}return {monta,titulo,largo}});assert(e.monta&&!e.titulo&&e.largo>6,'enlace #bici '+id+' '+JSON.stringify(e))}
 })

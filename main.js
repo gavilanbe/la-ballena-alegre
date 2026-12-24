@@ -694,7 +694,7 @@ import {cielo as cieloBici} from './bici-tela.js'
 import {ADORNOS} from './bici-adornos.js'
 import {cartaCromo,CROMOS} from './vivo/cromos.js'
 import {crearEfectosBici} from './bici-efectos.js'
-import {alzaRampa} from './rampas.js'
+import {alzaRampa,rampas} from './rampas.js'
 import {grabadora,nombreToma,respuesta} from './grabadora.js'
 import {rumboN5,cita,enRecepcion,cercaN5,juntos,primeraVuelta,planN5,indicios,aRecepcion,aMar} from './vuelta.js'
 import {hallazgos,iconoHallazgo} from './coleccion.js'
@@ -3602,7 +3602,7 @@ function tick(delta,skip=false){
  motion.avanza=undefined;motion.destino=0;motion.llegada='';motion.bordillo=0;motion.alturaLibre=Infinity
  motion.traccion=false;motion.empuje=motion.fasePedal=undefined
  motion.saleBici=motion.golpeBici=motion.choqueBici=motion.tironBici=0
- if(!montada){motion.aireBici=motion.bloqueada=motion.aguaBici=false;motion.patina=motion.deriva=motion.caballito=motion.morro=motion.sprintBici=motion.sinManos=motion.libreBici=motion.agachaBici=motion.vyBici=0;conduce.B.aire=false}
+ if(!montada){motion.aireBici=motion.bloqueada=motion.aguaBici=false;motion.patina=motion.deriva=motion.caballito=motion.morro=motion.sprintBici=motion.sinManos=motion.libreBici=motion.alaBici=motion.agachaBici=motion.vyBici=0;conduce.B.aire=false}
  motion.seatMix=motion.climbStep=motion.climbPhase=undefined
  if(t-recentrar<.64&&!mode&&!active&&!drag){
   const k=1-exp(-dt*12.7)
@@ -4012,6 +4012,12 @@ function entrarDesdePlano(){
   const [x,z]=[219.9,192.93]
   p.set(x,floorAt(x,z),z);cameraFloor.copy(p)
   yaw=bearing=atan2(219.132-x,190.772-z);pitch=.2;zoom=viewLen=4.2;toast('');now=0;proximity();return
+ }
+ if(hash.has('bici')){
+  // Ya en la bici y delante de una rampa: #bici, o #bici=pinos, playa o poniente
+  const r=rampas.find(r=>r.id===hash.get('bici'))||rampas.find(r=>r.id==='levante'),x=r.x-sin(r.giro)*21,z=r.z-cos(r.giro)*21
+  partida.bici=true;start(places.reduce((a,b)=>hypot(b.eye[0]-x,b.eye[1]-z)<hypot(a.eye[0]-x,a.eye[1]-z)?b:a).id);guide=0
+  p.set(x,floorAt(x,z),z);cameraFloor.copy(p);yaw=bearing=r.giro;pitch=.2;toast('');montar(true);now=0;proximity();return
  }
  if(hash.has('super')){
   start(3);guide=0

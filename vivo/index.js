@@ -218,7 +218,7 @@ export function crearVivo(K){
   // La cámara ya está en su sitio, pero sus matrices no: `lookAt` las deja con el giro de antes.
   K.camera.updateMatrixWorld()
   aSalvo(()=>fauna.tick(dt),fauna.limpiar);aSalvo(()=>ferry.tick(dt));aSalvo(()=>hamacas.tick(dt),hamacas.limpiar);aSalvo(()=>gentio.tick(dt),()=>gentio.apaga(true));aSalvo(()=>perros.tick(dt),perros.limpiar);hallazgos.tick(dt);aSalvo(()=>bici.tick(dt),bici.limpiar);aSalvo(()=>ratos.tick(dt),ratos.limpiar);tiempo.tick(dt);petanca.avanza(dt);megafono.avanzar(dt);aSalvo(()=>banos.tick(dt),banos.limpiar);aSalvo(()=>mar.tick(dt),mar.limpiar);aSalvo(()=>recuerdos.tick(dt),recuerdos.limpiar)
-  estreno.tick(dt,!dialogo&&!K.activo&&!K.panel&&!K.modo&&K.enSuelo&&!fiesta.activa&&!ratos.va)
+  estreno.tick(dt,!dialogo&&!K.activo&&!K.panel&&!K.modo&&!K.enBici&&K.enSuelo&&!fiesta.activa&&!ratos.va)
   if(M.nocheEn&&!lista.some(r=>r.activa)&&!fiesta.activa&&M.dist(M.nocheEn)>62)M.cierraNoche(null)
   if(cine!==!!K.activo?.motor?.cine)document.body.classList.toggle('cine',cine=!cine)
   if((revisa-=dt)<0||salto){revisa=.5;if(!fiesta.activa)puestos(salto&&!K.activo)}   // en plena celebración nadie se va a su puesto

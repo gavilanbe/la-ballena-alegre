@@ -14,7 +14,7 @@ const opciones=[
  ['Fotos','fotos',[['limpia','camara','Sin objetos del juego'],['pie','carta','Con lugar y fecha']]],
  ['Imagen','ajustes',[['eco','rayo','Modo ligero'],['adaptive','centrar','Resolución automática'],['stats','crono','Medidor']]]
 ]
-const acciones=[['KeyW','Avanzar'],['KeyS','Atrás'],['KeyA','Izquierda'],['KeyD','Derecha'],['Space','Saltar o frenar'],['KeyE','Usar'],['KeyZ','Elegir'],['KeyR','Bici'],['KeyJ','La cinta'],['KeyM','Plano'],['KeyY','Centrar cámara']]
+const acciones=[['KeyW','Avanzar'],['KeyS','Atrás'],['KeyA','Izquierda'],['KeyD','Derecha'],['Space','Saltar'],['KeyX','Arrastrar o derrapar'],['KeyE','Usar'],['KeyZ','Elegir'],['KeyR','Bici'],['KeyJ','La cinta'],['KeyM','Plano'],['KeyY','Centrar cámara']]
 const reservadas=['KeyB','KeyK','KeyL','KeyC','KeyT','KeyU','KeyN','KeyG','KeyH','KeyP','KeyI','KeyV','KeyF']
 export function preferencias(prefs,save,sheet,propias={},movil=()=>false){
  for(const n of ['sigue','limpia','pie'])prefs[n]??=true
