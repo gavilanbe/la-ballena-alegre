@@ -43,13 +43,20 @@ export function datosAnahi(){
  // Relieve de la cara, con interpolación cúbica: lo recorren párpados y labios.
  const k=cab.mapa.cara,d=lee(k.z,Int16Array),Z=new Float32Array(d.length),S=Float32Array.from(lee(k.s,Uint8Array),v=>v/255)
  for(let i=0,s=0;i<d.length;i++){s+=d[i];Z[i]=s/16000}
- const w=new Float32Array(8)
- const lado=(t,o)=>{const a=t*t,b=a*t;w[o]=-.5*b+a-.5*t;w[o+1]=1.5*b-2.5*a+1;w[o+2]=-1.5*b+2*a+.5*t;w[o+3]=.5*b-.5*a}
+ // Mantener la precisión original de los pesos de interpolación (Float32)
+ // sin escribir y releer una tabla por cada punto de párpados y labios.
+ const {fround}=Math,nx=k.nx
  function cara(x,y){
-  let u=(x-k.x0)/k.h,v=(y-k.y0)/k.h;u=Math.max(1,Math.min(k.nx-2.001,u));v=Math.max(1,Math.min(k.ny-2.001,v))
-  const i=u|0,j=v|0;lado(u-i,0);lado(v-j,4);let r=0
-  for(let b=0;b<4;b++){const f=(j+b-1)*k.nx+i-1;r+=w[4+b]*(w[0]*Z[f]+w[1]*Z[f+1]+w[2]*Z[f+2]+w[3]*Z[f+3])}
-  return r
+  let u=(x-k.x0)/k.h,v=(y-k.y0)/k.h;u=Math.max(1,Math.min(nx-2.001,u));v=Math.max(1,Math.min(k.ny-2.001,v))
+  const i=u|0,j=v|0
+  u-=i;v-=j
+  const a=u*u,b=a*u,c=v*v,d=c*v
+  const p=fround(-.5*b+a-.5*u),q=fround(1.5*b-2.5*a+1),r=fround(-1.5*b+2*a+.5*u),s=fround(.5*b-.5*a)
+  let f=(j-1)*nx+i-1
+  let z=fround(-.5*d+c-.5*v)*(p*Z[f]+q*Z[f+1]+r*Z[f+2]+s*Z[f+3]);f+=nx
+  z+=fround(1.5*d-2.5*c+1)*(p*Z[f]+q*Z[f+1]+r*Z[f+2]+s*Z[f+3]);f+=nx
+  z+=fround(-1.5*d+2*c+.5*v)*(p*Z[f]+q*Z[f+1]+r*Z[f+2]+s*Z[f+3]);f+=nx
+  return z+fround(.5*d-.5*c)*(p*Z[f]+q*Z[f+1]+r*Z[f+2]+s*Z[f+3])
  }
  function oscuro(x,y){
   const u=Math.max(0,Math.min(k.nx-1.001,(x-k.x0)/k.h)),v=Math.max(0,Math.min(k.ny-1.001,(y-k.y0)/k.h)),i=u|0,j=v|0,a=u-i,b=v-j,f=j*k.nx+i

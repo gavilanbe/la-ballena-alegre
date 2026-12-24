@@ -27,7 +27,13 @@ const version=plantas.instanceMatrix.version
 dibuja(.1)
 assert.equal(plantas.instanceMatrix.version,version)
 dibuja(0,true)
-assert.deepEqual(xs(plantas),[6,0]) // la primera planta está detrás del borde, pero da sombra
+assert.deepEqual(xs(plantas),[0,6]) // la segunda planta está detrás del borde, pero da sombra
+plantas.onBeforeRender(null,escena,camara)
+assert.deepEqual(xs(plantas),[0])
+assert.equal(plantas.instanceColor.getX(0),.5)
+plantas.onAfterRender()
+assert.deepEqual(xs(plantas),[0,6])
+assert.equal(plantas.instanceColor.getX(1),0)
 dibuja(30)
 assert.deepEqual(xs(plantas),[30])
 assert.equal(matricesCompletas(plantas)[12],6)
@@ -52,7 +58,10 @@ console.log('OK · cámaras, sombras fuera de plano, matrices y colores de las s
 
 // Cuando toca renovar el mapa de sombras, Three debe poder usar todas las
 // celdas. La misma lista sirve para el color y para una segunda cámara.
-const {recolector}=require('./lotes.js'),campo=new T.Scene(),lotes=recolector(campo)
+const {recolector}=require('./lotes.js'),campo=new T.Scene(),sol=luz.clone()
+sol.position.x=sol.target.position.x=-12
+campo.add(sol,sol.target);campo.updateMatrixWorld()
+const lotes=recolector(campo)
 const forma=new T.BoxGeometry(),material=new T.MeshBasicMaterial()
 for(const x of [12,0,-12]){
  const m=new T.InstancedMesh(forma,material,1)
@@ -64,15 +73,20 @@ function seleccionar(x,sol){
  dibuja(x)
  const pv=new T.Matrix4().multiplyMatrices(camara.projectionMatrix,camara.matrixWorldInverse)
  lotes.seleccionar(camara,new T.Frustum().setFromProjectionMatrix(pv),false,sol,1)
- return campo.children.find(m=>m.visible)
+ return campo.children.find(m=>m.isInstancedMesh&&m.visible)
 }
 const lote=seleccionar(0,true)
 assert.deepEqual(xs(lote),[0,12,-12])
+campo.onBeforeRender({shadowMap:{needsUpdate:true}},campo,camara)
+lote.onBeforeShadow(null,lote,camara,sol.shadow.camera)
+assert.deepEqual(xs(lote),[0,-12])
+lote.onAfterShadow()
+assert.deepEqual(xs(lote),[0,-12,12])
 lote.onBeforeRender(null,campo,camara)
 assert.deepEqual(xs(lote),[0])
 lote.onAfterRender()
 lote.onBeforeRender(null,campo,camara.clone())
-assert.deepEqual(xs(lote),[0,12,-12])
+assert.deepEqual(xs(lote),[0,-12,12])
 lote.onAfterRender()
 seleccionar(-12,false)
 const siguiente=seleccionar(12,false)
@@ -109,7 +123,7 @@ console.log('OK · copas y colores al cruzar el borde de una celda')
 
 // El mapa de obstáculos debe dar el mismo primer contacto que resolve,
 // también en celdas que se solapan con varias listas de colisiones.
-const fuente=require('esbuild').buildSync({entryPoints:['fisica.js'],format:'cjs',platform:'node',bundle:true,write:false}).outputFiles[0].text
+const fuente=require('esbuild').buildSync({stdin:{contents:"export * from './fisica.js';export {crearPinaza} from './pinaza.js'",resolveDir:process.cwd()},format:'cjs',platform:'node',bundle:true,write:false}).outputFiles[0].text
 const modulo={exports:{}}
 new Function('module','exports',fuente)(modulo,modulo.exports)
 const {add,resolve,marcarSuelo,quitar}=modulo.exports
@@ -144,3 +158,57 @@ for(const [z,detalle,visible] of [[19,1,false],[19,.25,true],[36,.25,false],[36,
  assert.equal(jardin.children[0].visible,visible)
 }
 console.log('OK · zoom y desplazamiento dentro del margen de cámara')
+
+// A ambos lados de la costura de la textura circular, un solo punto alto
+// debe conservar los cuatro cuadrados que toca, incluso al girar y al
+// cruzar un bloque sin modificar la textura.
+const arena=new T.Scene(),cenital=new T.OrthographicCamera(-1,1,1,-1,.1,80)
+arena.userData.pinar={campo:{value:null},centroCampo:{value:new T.Vector3()}}
+const suelo=modulo.exports.crearPinaza(arena),geo=suelo.malla.geometry
+cenital.up.set(0,0,-1)
+function encuadrar(x,z){
+ cenital.position.set(x,20,z);cenital.lookAt(x,0,z);cenital.updateMatrixWorld()
+ arena.onBeforeRender({shadowMap:{}},arena,cenital)
+}
+for(const [i,j] of [[1999,4999],[2000,5000],[2001,4998],[1998,5001]]){
+ suelo.pon(i,j,.4)
+ for(let d=-6;d<=6;d++){
+  const p={x:(i+d+.5)/10,z:(j-d+.5)/10}
+  suelo.actualizar(p,true,false)
+  encuadrar(206,500)
+  assert.equal(geo.drawRange.count,0)
+  encuadrar(200,500)
+  const indices=new Set()
+  for(let k=0;k<geo.drawRange.count;k+=6)indices.add(geo.index.array[k])
+  const v=(j-Math.floor(p.z/.1)+76)*153+i-Math.floor(p.x/.1)+76
+  for(const a of [v,v-1,v-153,v-154])assert(indices.has(a))
+  const version=geo.index.version
+  encuadrar(200.003,500)
+  assert.equal(geo.index.version,version)
+ }
+}
+console.log('OK · bordes de la pinaza, giros de cámara y reutilización del índice')
+
+// El mismo esqueleto puede pasar por la profundidad local, el espejo y
+// el color. Una foto posterior y el siguiente cuadro deben leer la pose nueva.
+const {Esqueleto,crearSombras}=require('./sombras.js')
+const mundo=new T.Scene(),jugador={root:new T.Group()},hueso=new T.Bone()
+mundo.add(jugador.root);jugador.root.add(hueso)
+mundo.userData.pasos={uLocalSun:{},uLocalDepth:{},uLocalMatrix:{}}
+mundo.userData.horaToldo={value:0}
+const esqueleto=new Esqueleto([hueso])
+esqueleto.computeBoneTexture()
+const motor={shadowMap:{needsUpdate:false},initRenderTarget(){},getRenderTarget(){return null},setRenderTarget(){},render(){esqueleto.update()}}
+const sombras=crearSombras(motor,mundo,camara,jugador,{campers:[]})
+camara.position.set(0,0,10)
+for(const x of [1,2]){
+ hueso.position.x=x
+ const version=esqueleto.boneTexture.version
+ sombras.dibujar(jugador.root.position,.5,false,()=>esqueleto.update())
+ assert.equal(esqueleto.boneTexture.version,version+1)
+ assert.equal(esqueleto.boneMatrices[12],x)
+}
+hueso.position.x=3;mundo.updateMatrixWorld();esqueleto.update()
+assert.equal(esqueleto.boneMatrices[12],3)
+assert.equal(mundo.matrixWorldAutoUpdate,true)
+console.log('OK · una textura por pose, espejos y fotos independientes')

@@ -24,10 +24,22 @@ export function antesDeProyectar(scene,seleccionar){
     if(luz)luz.shadow.updateMatrices(luz)
     sol=luz?.shadow.getFrustum()??true
    }
-   for(const lote of lotes)lote(camara,f,sol)
+   for(const lote of lotes)lote(camara,f,sol,luz?.shadow.camera)
   }
  }
  lotes.push(seleccionar)
+}
+
+// El sol dibuja la lista entera. Para la imagen normal basta con las
+// instancias del principio. Si la selección se hizo antes de conocer la
+// cámara definitiva, conservar la lista entera al cambiar de plano.
+export function limitarColor(m,lista,vista){
+ m.onBeforeRender=(r,s,cam)=>{
+  if(lista.color===lista.total)return
+  if(vista&&(cam!==vista.camara||!cam.matrixWorldInverse.equals(vista.ojo)||!cam.projectionMatrix.equals(vista.proyeccion)))return
+  m.count=lista.color
+ }
+ m.onAfterRender=()=>{m.count=lista.total}
 }
 
 // Conserva el orden relativo y copia juntos matriz y colores. Si no entra ni
@@ -47,24 +59,38 @@ export function recortarInstancias(scene,m,{margen=0,otra,atributos=[],movil=fal
   s.radius+=margen
  }
  if(!movil)for(let i=0;i<n;i++)situar(i,matriz.fromArray(datos[0],16*i))
- const activas=movil?new Uint8Array(n):null
+ // Si queda fuera el macizo entero, tampoco hay que revisar cada planta.
+ const grupo=!movil&&n>=4?new T.Sphere():null
+ if(grupo)for(const esfera of esferas)grupo.union(esfera)
+ const activas=movil?new Uint8Array(n):null,fuera=[],lista={color:0,total:0}
+ if(m.castShadow)limitarColor(m,lista)
+ let k,cambio
+ function incluir(i){
+  if(indices[k]!==i){
+   indices[k]=i;cambio=true
+   for(let j=0;j<canales.length;j++){
+    const {array,itemSize:w}=canales[j],src=datos[j]
+    for(let u=0;u<w;u++)array[k*w+u]=src[i*w+u]
+   }
+  }
+  k++
+ }
  antesDeProyectar(scene,(_,f,sol)=>{
   if(!m.visible||!m.parent)return
   const sombra=m.castShadow&&sol
-  let k=0,cambio=false
+  if(grupo&&!f.intersectsSphere(grupo)&&!(sombra&&(sombra===true||sombra.intersectsSphere(grupo)))){
+   m.count=lista.color=lista.total=0;return
+  }
+  k=0;cambio=false
+  let ocultas=0
   for(let i=0;i<n;i++){
    if(activas&&!activas[i])continue
-   if(!f.intersectsSphere(esferas[i])&&!(sombra&&(sombra===true||sombra.intersectsSphere(esferas[i]))))continue
-   if(indices[k]!==i){
-    indices[k]=i;cambio=true
-    for(let j=0;j<canales.length;j++){
-     const {array,itemSize:w}=canales[j],src=datos[j]
-     for(let u=0;u<w;u++)array[k*w+u]=src[i*w+u]
-    }
-   }
-   k++
+   if(f.intersectsSphere(esferas[i]))incluir(i)
+   else if(sombra&&(sombra===true||sombra.intersectsSphere(esferas[i])))fuera[ocultas++]=i
   }
-  m.count=k
+  lista.color=k
+  for(let i=0;i<ocultas;i++)incluir(fuera[i])
+  m.count=lista.total=k
   if(cambio)for(const a of canales)a.needsUpdate=true
  })
  if(movil)return (i,a)=>{

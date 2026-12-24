@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {antesDeProyectar,limitarColor} from './recorte.js'
 
 // Las celdas contienen matrices ya compuestas en espacio de mundo. Cada
 // combinación de forma, material y nivel recibe una sola lista de dibujo.
@@ -13,14 +14,10 @@ function lista(scene,origen,geo,vista){
  m.boundingSphere=new T.Sphere(new T.Vector3(),1000)
  scene.add(m)
  const q={m,bloques:[],fuera:[],pos:new Int32Array(0),tope:0,n:0,ocultos:0,total:0,color:0}
- // Al rehacer la sombra se necesita también lo que queda detrás de la
- // cámara. Va al final, para que el pase de color no lo dibuje otra vez.
- // Las fotos y la vista cenital de lluvia conservan la lista completa.
  if(m.castShadow){
-  m.onBeforeRender=(r,s,cam)=>{
-   if(q.ocultos&&cam===vista.camara&&cam.matrixWorldInverse.equals(vista.ojo)&&cam.projectionMatrix.equals(vista.proyeccion))m.count=q.color
-  }
-  m.onAfterRender=()=>{m.count=q.total}
+  limitarColor(m,q,vista)
+  m.onBeforeShadow=(r,obj,cam,luz)=>{if(luz===vista.sol)m.count=q.sombra}
+  m.onAfterShadow=()=>{m.count=q.total}
  }
  return q
 }
@@ -71,7 +68,7 @@ function enviar(q){
 }
 export function recolector(scene){
  const grupos=new Map(),listas=[],celdas=[]
- const vista={camara:null,ojo:new T.Matrix4(),proyeccion:new T.Matrix4()},esfera=new T.Sphere()
+ const vista={camara:null,sol:null,ojo:new T.Matrix4(),proyeccion:new T.Matrix4()},esfera=new T.Sphere()
  // Los setos, pinos y matas más densos tienen miles de triángulos por
  // ejemplar. En las celdas que pisan el borde se comprueba cada ejemplar.
  // Usar ambas formas y dejar sitio para la oscilación de hojas y ramas.
@@ -130,6 +127,36 @@ export function recolector(scene){
   for(const p of f.planes)if(p.normal.x*b.x+p.normal.y*b.y+p.normal.z*b.z+p.constant<b.r+2)return true
   return false
  }
+ // Una celda detrás de la cámara puede dar sombra, pero solo si está
+ // dentro del volumen del sol. La cámara de lluvia sigue necesitando el
+ // conjunto completo. Dejar los descartes al final y limitar únicamente
+ // el pase de profundidad de esa luz, antes de subir las matrices.
+ const reserva=[]
+ function alSol(sol,b){
+  if(b.r===undefined)return sol.intersectsBox(b.box) // pieza con margen de viento
+  esfera.center.set(b.x,b.y,b.z);esfera.radius=b.r+2
+  return sol.intersectsSphere(esfera)
+ }
+ antesDeProyectar(scene,(_,f,sol,luz)=>{
+  vista.sol=sol&&luz||null
+  if(!vista.sol)return
+  for(const q of listas){
+   if(!q.m.castShadow||!q.total)continue
+   let largo=q.color,k=0,r=0
+   for(let j=0;j<q.ocultos;j++){
+    const b=q.fuera[j]
+    if(alSol(sol,b)){q.fuera[k++]=b;largo+=b.cantidad}
+    else reserva[r++]=b
+   }
+   if(k&&r){
+    for(let i=0;i<r;i++)q.fuera[k+i]=reserva[i]
+    enviar(q)
+   }
+   // Si solo quedan celdas visibles, recortar también la cola lejana.
+   if(!k)for(let i=q.n-1;i>=0&&!alSol(sol,q.bloques[i]);i--)largo-=q.bloques[i].cantidad
+   q.sombra=largo
+  }
+ })
  // Three actualiza los atributos de instancia una vez por frame. Al renovar
  // las sombras avanza el contador entre el pase de color y el de profundidad.
  // Alternar también con dos renovaciones consecutivas evita leer datos viejos.

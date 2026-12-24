@@ -1,4 +1,17 @@
 import * as T from 'three'
+// Three cuenta cada render como otro fotograma. Entre la sombra local,
+// el espejo y el dibujo principal la pose no cambia. Preparar una sola
+// textura de huesos para todos ellos. Fuera del dibujo del juego (creador,
+// fotografías y retratos) se vuelve al comportamiento normal de Three.
+let pase=0,siguiente=0
+export class Esqueleto extends T.Skeleton{
+ update(){
+  if(pase&&this.ultimoPase===pase)return
+  super.update()
+  this.ultimoPase=pase
+ }
+}
+
 // El sol de la maqueta se almacena en caché. Los cuerpos tienen su propio
 // pase local de profundidad, centrado en Anahí. Así se conservan las sombras
 // de la vegetación y se evita redibujar el camping al flexionar una rodilla.
@@ -57,14 +70,16 @@ export function crearSombras(renderer,scene,camera,player,life){
  // mundo. Calcular sus huesos una vez para la sombra y la imagen del juego.
  // Las fotos independientes mantienen la actualización normal de Three.
  function dibujar(origin,day,eco,antes){
-  const auto=scene.matrixWorldAutoUpdate
+  const auto=scene.matrixWorldAutoUpdate,previo=pase
   if(auto)scene.updateMatrixWorld()
   scene.matrixWorldAutoUpdate=casters.matrixWorldAutoUpdate=false
+  pase=++siguiente
   try{
    update(origin,day,eco)
    antes()
    renderer.render(scene,camera)
   }finally{
+   pase=previo
    scene.matrixWorldAutoUpdate=auto;casters.matrixWorldAutoUpdate=true
   }
  }

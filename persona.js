@@ -1,6 +1,7 @@
 // Personas esculpidas con las mismas herramientas que Anahí. La malla es común; cambian
 // la ropa que se junta, la paleta y las medidas, que van en las matrices de reposo.
 import * as T from 'three'
+import {Esqueleto} from './sombras.js'
 import {datosAnahi,datosGente} from './figura-datos.js'
 import {telasPersona,RANURAS} from './persona-tela.js'
 import {CARA_Y} from './figura-tela.js'
@@ -212,7 +213,7 @@ export function vestirPersona(padre,j,look,medidas={}){
   if(si&&!rostro){rostro=crearRostro(cara,datosAnahi(),t.rostro,{...look.cara,nombre:'Rasgos'});rostro.malla.renderOrder=-29;mideLente(rostro.malla,j.head,t.u.uLejos);const g=crearExpresion(cara,rostro);gesto={reset:g.reset,update(dt,e){t.u.sonrojo.value=.8*g.update(dt,e);t.u.carne.value.fromArray(rostro.carne)}}}
   if(rostro)rostro.malla.visible=si
  }
- poner(look);padre.add(malla);malla.bind(new T.Skeleton(huesos,inversas),new T.Matrix4());mideLente(malla,j.head,t.u.uLejos)
+ poner(look);padre.add(malla);malla.bind(new Esqueleto(huesos,inversas),new T.Matrix4());mideLente(malla,j.head,t.u.uLejos)
  const q0=new T.Quaternion(),q1=new T.Quaternion(),q2=new T.Quaternion(),v1=V(),v2=V(),vuelta=q=>2*atan2(q.y,q.w),cerrar={D:.36,I:.36},X=V(1,0,0),Y=V(0,1,0)
  // Reparte cada articulación entre sus ayudas, como en figura.js.
  function repartir(agarre=[0,0],abre=[0,0],k0=1,dedos=null,sueltas=null){

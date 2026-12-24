@@ -1,3 +1,4 @@
+import {limitarColor} from './recorte.js'
 import {reflejos} from './acabados.js'
 import {cota,apoyar} from './relieve.js'
 import {caravanas,tiendas as parcelasTienda,pequenaWC,dentroParcela} from './acampada.js'
@@ -1469,6 +1470,7 @@ export function vestirParcelas(scene,renderer){
  }
  // En el GLB se hornea el color por paleta. La versión de paseo emplea
  // atributos de instancia y agrupa cada modelo en una llamada de dibujo.
+ const vista={camara:null,ojo:new T.Matrix4(),proyeccion:new T.Matrix4()}
  function mesh(p,g,n){
   const m=new T.InstancedMesh(g,p.mat,n)
   m.name=p.titulo;m.castShadow=p.sombra;m.receiveShadow=true;m.frustumCulled=false
@@ -1511,7 +1513,9 @@ export function vestirParcelas(scene,renderer){
     const obj=mesh(p,geo,n)
     obj.visible=false;obj.instanceMatrix.setUsage(T.DynamicDrawUsage)
     for(let name of ['lonaA','lonaB'])geo.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(n*3),3).setUsage(T.DynamicDrawUsage))
-    p.bancos.push({obj,posiciones:new Int32Array(n).fill(-1),revision:new Uint32Array(n)})
+    const lote={obj,posiciones:new Int32Array(n).fill(-1),revision:new Uint32Array(n),color:0,total:0}
+    if(p.sombra)limitarColor(obj,lote,vista)
+    p.bancos.push(lote)
    }
   }
  }
@@ -1527,6 +1531,7 @@ export function vestirParcelas(scene,renderer){
   if(interior)material.userData.ventanas.value.copy(umbrales[dentro.i].q.m).invert()
   if(cambiar)banco=1-banco
   cambiar=shadows
+  if(shadows){vista.camara=camera;vista.ojo.copy(camera.matrixWorldInverse);vista.proyeccion.copy(camera.projectionMatrix)}
   frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   const zoom=Math.max(1,camera.projectionMatrix.elements[5]/2.15),range=(eco?117:189)**2
   for(let i=0;i<lotes.length;i++){
@@ -1556,23 +1561,27 @@ export function vestirParcelas(scene,renderer){
    const {bancos,lista}=p
    if(!bancos)continue
    if(p.sombra)bancos[1-banco].obj.visible=false
-   const {obj:m,posiciones,revision}=bancos[p.sombra?banco:0]
+   const lote=bancos[p.sombra?banco:0],{obj:m,posiciones,revision}=lote
    const {lonaA,lonaB}=m.geometry.attributes
    const limite=(zoom*p.distancia*(eco?.76:1))**2
    const cast=shadows&&p.sombra
    let largo=0,cambio=false
-   for(let i=0;i<lista.length;i++){
-    const v=lista[i],q=v.q
-    if(q.d>limite||(!q.visible&&!(cast&&q.d<11000)))continue
-    if(posiciones[largo]!==i||revision[largo]!==(v.m.revision||0)){
-     revision[largo]=v.m.revision||0
-     cambio=true;posiciones[largo]=i
-     m.setMatrixAt(largo,v.m)
-     lonaA.setXYZ(largo,v.a.r,v.a.g,v.a.b);lonaB.setXYZ(largo,v.b.r,v.b.g,v.b.b)
+   // Las puertas y toldos fuera del plano solo se añaden para el sol.
+   for(let pase=0;pase<=(cast?1:0);pase++){
+    for(let i=0;i<lista.length;i++){
+     const v=lista[i],q=v.q
+     if(q.d>limite||(pase?q.visible||q.d>=11000:!q.visible))continue
+     if(posiciones[largo]!==i||revision[largo]!==(v.m.revision||0)){
+      revision[largo]=v.m.revision||0
+      cambio=true;posiciones[largo]=i
+      m.setMatrixAt(largo,v.m)
+      lonaA.setXYZ(largo,v.a.r,v.a.g,v.a.b);lonaB.setXYZ(largo,v.b.r,v.b.g,v.b.b)
+     }
+     largo++
     }
-    largo++
+    if(!pase)lote.color=largo
    }
-   m.visible=largo>0;m.count=largo
+   m.visible=largo>0;m.count=lote.total=largo
    if(cambio)m.instanceMatrix.needsUpdate=lonaA.needsUpdate=lonaB.needsUpdate=true
   }
  }

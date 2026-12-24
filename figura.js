@@ -2,6 +2,7 @@
 // Las articulaciones de personaje.js mandan; aquí se reparten entre codos, rodillas,
 // hombros, muñecas, dedos y puntas de los pies para que la piel y la tela se doblen.
 import * as T from 'three'
+import {Esqueleto} from './sombras.js'
 import {datosAnahi} from './figura-datos.js'
 import {telasAnahi} from './figura-tela.js'
 import {crearPeinado} from './peinado.js'
@@ -63,7 +64,7 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
  for(const [n,x,y,z,a] of datos.huesos){if(!H[n])throw Error('Hueso '+n);huesos.push(H[n]);inversas.push(new T.Matrix4().compose(v1.set(x,y,z),q1.setFromAxisAngle(eje,a),uno).invert())}
  const peinado=crearPeinado(datos,{root,balanceo,hip,upper,head,pack,limbs,bultos:telas.u.melena})
  peinado.huesos.forEach((h,i)=>{huesos.push(h);inversas.push(new T.Matrix4().makeTranslation(-peinado.reposo[i].x,-peinado.reposo[i].y,-peinado.reposo[i].z))})
- const esqueleto=new T.Skeleton(huesos,inversas),mallas={}
+ const esqueleto=new Esqueleto(huesos,inversas),mallas={}
  const NOMBRE={piel:'Piel de Anahí',ropa:'Ropa de Anahí',equipaje:'Equipaje',pelo:'Melena de Anahí',sombrero:'Sombrero de paja',gafas:'Gafas de bucear',cristal:'Cristales de las gafas'}
  {// Relojes y pulseras se repiten al final del orden: así también quedan junto a la blusa.
   const g=datos.mallas.ropa,z=g.userData.zonas
@@ -81,7 +82,7 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
   const mia=!!look
   if(mia&&!propia){
    const t=telasPersona(telas.u.melena);t.u.mojada=telas.u.mojada;t.u.sonrojo=telas.u.sonrojo;t.u.carne=telas.u.carne;t.u.uLejos=telas.u.lejos
-   const esq=new T.Skeleton(huesos,inversas.map(m=>m.clone())),m=new T.SkinnedMesh(undefined,t.cuerpo)
+   const esq=new Esqueleto(huesos,inversas.map(m=>m.clone())),m=new T.SkinnedMesh(undefined,t.cuerpo)
    m.name='Personaje propio';m.bind(esq,new T.Matrix4());m.castShadow=m.receiveShadow=true;m.renderOrder=21;m.boundingSphere=new T.Sphere(new T.Vector3(0,.75,0),1.5)
    m.layers.mask=mallas.piel.layers.mask;mideLente(m,head,telas.u.lejos);root.add(m);propia={t,esq,malla:m}
   }
