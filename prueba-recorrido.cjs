@@ -3,17 +3,19 @@
 const tactil=process.argv.includes('--tactil'),html=process.env.MOTOR||'test.html'
 require('./banco-prueba.cjs')(async({start,ev,assert})=>{
  await start()
- const datos=await ev(async()=>{
+ const datos=await ev(async repetirBici=>{
   const t=test,r=t.renderer,gl=r.getContext(),paso=()=>new Promise(requestAnimationFrame)
   t.stop();t.prefs.adaptive=false;t.partida.bici=true;t.vivo.V.visto=true
   const ancho=gl.drawingBufferWidth,alto=gl.drawingBufferHeight
   const escenas=[['N5',227,239,0],['plaza',225.3,403.9,1.3],['piscina',281,413,0],['prado',360,430,-1.47],['playa',315,532,3.14],['bici',526,214,0]]
+  const recorrido=repetirBici?Array(4).fill(escenas.at(-1)):escenas
   const n=x=>+x.toFixed(2),resumen=a=>{
    a.sort((a,b)=>a-b)
    return {p50:n(a[a.length>>1]),p95:n(a[Math.ceil(a.length*.95)-1]),pico:n(a.at(-1))}
   }
   const medidas=[]
-  for(const [zona,x,z,a] of escenas){
+  for(const [zona,x,z,a] of recorrido){
+   if(t.pedalea){t.setKeys({});t.alternarBici();t.sim(55,1/60)}
    const bici=zona==='bici',total=bici?160:90
    t.setKeys({});t.resetPose(x,z,a);t.sun(.72);t.sim(37,1/60)
    if(bici){t.alternarBici();t.sim(50,1/60);if(!t.pedalea)throw Error('No ha montado')}
@@ -36,7 +38,7 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
    medidas.push({zona,total,metros,fps:n(total*1000/(antes-t0)),largos:pantalla.filter(x=>x>50).length,pantalla:resumen(pantalla),cpu:resumen(cpu),triangulos:resumen(triangulos)})
   }
   return {ancho,alto,medidas}
- })
+ },process.argv.includes('--bici'))
  console.log(JSON.stringify(datos))
  assert(datos.medidas.every(z=>z.triangulos.p50>0))
 },{touch:tactil,width:tactil?390:1440,height:tactil?844:900,dpr:2,html,semilla:20050701})

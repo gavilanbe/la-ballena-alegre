@@ -7,7 +7,7 @@ const mez=(a,b,f)=>a+(b-a)*f,sv=u=>(u=u<0?0:u>1?1:u)*u*(3-2*u)
 const TELAS=[['#e4573d','#fff1d6','#f3b23c','#fff1d6','#2f8f9b'],['#2b7fa8','#fdf3de','#8cc7c4','#fdf3de','#f0c04a'],['#3f8a56','#fff2d4','#e9b44c','#fff2d4','#d2583f'],['#c5487a','#fff0da','#f2a65a','#fff0da','#5f7fc0']],CORDEL='#e3d2ad'
 const mats=new Map()
 // Rayas a lo largo, el hilo que se nota y los flecos de los lados, en un solo dibujo.
-function tela(i){
+export function materialHamaca(i){
  i=((i%TELAS.length)+TELAS.length)%TELAS.length;if(mats.has(i))return mats.get(i)
  const W=128,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),R=TELAS[i],V=384
  const B=[[0,26,0],[26,8,1],[34,22,2],[56,8,1],[64,40,3],[104,10,4],[114,22,1],[136,46,0]];for(const [y,h,k] of B)for(const s of [0,1]){x.fillStyle=R[k];x.fillRect(0,s?V-y-h:y,W,h)}x.fillStyle=R[2];x.fillRect(0,V/2-10,W,20)
@@ -30,7 +30,7 @@ export function crearHamaca(a,b,suelo,i=0){
  // Dos vueltas alrededor de cada tronco, que no se mueven.
  const vue=V,VU=18;for(let e=0;e<2;e++)for(let k=0;k<2;k++)for(let i=0;i<=VU;i++)for(let q=0;q<4;q++){UV.push(.5,VC);if(i<VU){const p=V+((e*2+k)*(VU+1)+i)*4,w=(q+1)%4;I.push(p+q,p+w,p+4+q,p+w,p+4+w,p+4+q)}}V+=4*(VU+1)*4
  const P=new Float32Array(V*3),N=new Float32Array(V*3),G=new T.BufferGeometry(),at=(nom,A,k)=>{const q=new T.BufferAttribute(A,k);if(k===3)q.setUsage(T.DynamicDrawUsage);G.setAttribute(nom,q);return q},ap=at('position',P,3),an=at('normal',N,3);at('uv',new Float32Array(UV),2);G.setIndex(I);G.boundingSphere=new T.Sphere(new T.Vector3(0,.8,0),d/2+.6)
- const m=new T.Mesh(G,tela(i));m.name='Hamaca';m.position.set(O.x,O.y,O.z);m.rotation.y=g;m.castShadow=m.receiveShadow=true
+ const m=new T.Mesh(G,materialHamaca(i));m.name='Hamaca';m.position.set(O.x,O.y,O.z);m.rotation.y=g;m.castShadow=m.receiveShadow=true
  for(const [e,t,y0] of [[0,a,ya],[1,b,yb]])for(let k=0;k<2;k++)for(let i=0;i<=VU;i++){const w=i/VU*2*PI,R=t.r*1.07+.010,cx=0,cz=(e?1:-1)*(d/2+t.r),y=y0+(k-.5)*.030+.012*sin(w+e);for(let q=0;q<4;q++){const f=q*PI/2,p=(vue+((e*2+k)*(VU+1)+i)*4+q)*3,rr=R+.014*cos(f);P[p]=cx+rr*sin(w);P[p+1]=y+.014*sin(f);P[p+2]=cz+rr*cos(w);N[p]=cos(f)*sin(w);N[p+1]=sin(f);N[p+2]=cos(f)*cos(w)}}
  const h={malla:m,g,d,x:O.x,y:O.y,z:O.z,ya,yb,i,peso:0,fi:0,bajo:.66,alto:null}
  // Por dónde va la tela a z metros del centro: su altura colgando recta (sin balanceo).

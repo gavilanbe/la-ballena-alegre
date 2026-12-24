@@ -104,6 +104,37 @@ export function resolve(p,y=0,r=.29,lente=0){
  p.x=clamp(p.x,11,626);p.z=clamp(p.z,-23,601)
  return hit
 }
+// La pinaza necesita solo el primer contacto a ras de suelo. En lugar
+// de buscar los obstáculos desde cada punto, recorrer las huellas de
+// los obstáculos que cruzan el trozo. Los centros quedan en la misma
+// cuadrícula de resolve, incluso si se parte entre dos celdas de 10 m.
+export function marcarSuelo(mapa,ix,iz,n,paso,r){
+ const x0=ix+.5,z0=iz+.5
+ const i1=floor((x0+n-1)*paso/10),j1=floor((z0+n-1)*paso/10)
+ mapa.fill(0)
+ for(let j=floor(z0*paso/10);j<=j1;j++)for(let i=floor(x0*paso/10);i<=i1;i++){
+  const lista=bins.get(i+j*1024)
+  if(!lista)continue
+  for(const b of lista){
+   if(b.h<.04||b.fino<=0)continue
+   const w=b.w+r,d=b.d+r,ancho=abs(b.c)*w+abs(b.s)*d,alto=abs(b.c)*d+abs(b.s)*w
+   const u0=max(0,floor((b.x-ancho)/paso-x0)),u1=min(n-1,Math.ceil((b.x+ancho)/paso-x0))
+   if(u0>u1)continue
+   const v0=max(0,floor((b.z-alto)/paso-z0)),v1=min(n-1,Math.ceil((b.z+alto)/paso-z0))
+   for(let v=v0;v<=v1;v++){
+    const Z=(z0+v)*paso
+    if(floor(Z/10)!==j)continue
+    const dz=Z-b.z
+    for(let u=u0;u<=u1;u++){
+     const k=v*n+u,X=(x0+u)*paso
+     if(mapa[k]||floor(X/10)!==i)continue
+     const dx=X-b.x,x=dx*b.c+dz*b.s,z=dz*b.c-dx*b.s
+     if(abs(x)<=w&&abs(z)<=d&&(!b.round||hypot(x,z)<w))mapa[k]=1
+    }
+   }
+  }
+ }
+}
 const sample=new Vector3()
 // `lente`: el brazo de la cámara de paseo, que pasa de largo por troncos y postes (1) y por pilares (2).
 export function boom(start,end,radio=.14,lente=0){

@@ -53,7 +53,22 @@ export function crearSombras(renderer,scene,camera,player,life){
   renderer.shadowMap.needsUpdate=pending
   shadow.uLocalSun.value=.388-.072*day
  }
- return {update,ocultar,sumar:mark,restar(obj){const i=casters.children.indexOf(obj);if(i>=0)casters.children.splice(i,1)}}
+ // Las personas del pase local son referencias a los mismos nodos del
+ // mundo. Calcular sus huesos una vez para la sombra y la imagen del juego.
+ // Las fotos independientes mantienen la actualización normal de Three.
+ function dibujar(origin,day,eco,antes){
+  const auto=scene.matrixWorldAutoUpdate
+  if(auto)scene.updateMatrixWorld()
+  scene.matrixWorldAutoUpdate=casters.matrixWorldAutoUpdate=false
+  try{
+   update(origin,day,eco)
+   antes()
+   renderer.render(scene,camera)
+  }finally{
+   scene.matrixWorldAutoUpdate=auto;casters.matrixWorldAutoUpdate=true
+  }
+ }
+ return {update,dibujar,ocultar,sumar:mark,restar(obj){const i=casters.children.indexOf(obj);if(i>=0)casters.children.splice(i,1)}}
 }
 
 export const declaraciones=`

@@ -1,4 +1,5 @@
 // La playa: quién ha puesto la toalla debajo de cada sombrilla, quién la ha puesto al sol y quién juega.
+import {recortarInstancias} from '../../recorte.js'
 import {toallas} from '../../ambiente.js'
 import {rutas} from '../../rally.js'
 import {coast} from '../../fisica.js'
@@ -39,5 +40,11 @@ export default {
   for(const [n,x,z,a,q] of [[0,311,535.5,.1,['marc','irene']],[1,433,534,-.15,['john','mari']],[2,206,537,.05,['toni','anke']]])for(const s of [-1,1])L.push({x:x+s*3.1*cos(a),z:z-s*3.1*sin(a),a:a+(s>0?-PI/2:PI/2),quien:q[s<0?0:1],oficio:'palas',grupo:'palas'+n,jefe:s<0,sem:n+1,pasa:true})
   for(const [n,x,z,q] of [[0,352,506,['lotte','sami','mila']],[1,247,509,['nico','carla','bruno','teo']]])q.forEach((quien,k)=>{const a=k/q.length*2*PI;L.push({x:x+1.7*sin(a),z:z+1.7*cos(a),a:a+PI,cx:x,cz:z,quien,oficio:'corro',grupo:'corro'+n,jefe:!k,sem:2,pasa:true})})
   return L},
- decorado(K,M){if(sueltas.length)K.scene.add(toallasSueltas(sueltas,M.suelo(330,500)+.004))}
+ decorado(K,M){
+  if(!sueltas.length)return
+  const m=toallasSueltas(sueltas,M.suelo(330,500)+.004)
+  const {cPiel,cPelo,cRopa,cBajo}=m.geometry.attributes
+  recortarInstancias(K.scene,m,{atributos:[cPiel,cPelo,cRopa,cBajo]})
+  K.scene.add(m)
+ }
 }

@@ -33,7 +33,7 @@ function enviar(q){
   const tope=q.tope=Math.max(128,2**Math.ceil(Math.log2(total*1.25)))
   m.instanceMatrix=new T.InstancedBufferAttribute(new Float32Array(tope*16),16).setUsage(T.DynamicDrawUsage)
   m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(tope*3),3).setUsage(T.DynamicDrawUsage)
-  q.pos=new Int32Array(tope*2);q.antes=0
+  q.pos=new Int32Array(tope*3);q.antes=0
  }
  let inicio=total,fin=0,dest=0
  const a=m.instanceMatrix,c=m.instanceColor
@@ -41,9 +41,9 @@ function enviar(q){
   const b=j<q.n?bloques[j]:q.fuera[j-q.n],k=b.cantidad
   // Reutilizar únicamente el mismo tramo de la lista inmediatamente
   // anterior. Una celda puede cambiar de distancia, banco o número de piezas.
-  const clave=b.id*65536+k
-  if(j>=q.antes||q.pos[j*2]!==dest||q.pos[j*2+1]!==clave){
-   q.pos[j*2]=dest;q.pos[j*2+1]=clave
+  const pos=j*3
+  if(j>=q.antes||q.pos[pos]!==dest||q.pos[pos+1]!==b.id||q.pos[pos+2]!==k){
+   q.pos[pos]=dest;q.pos[pos+1]=b.id;q.pos[pos+2]=k
    if(b.maximo===k){
     a.array.set(b.matrices,dest*16);c.array.set(b.tintas,dest*3)
    }else{
@@ -72,8 +72,25 @@ function enviar(q){
 export function recolector(scene){
  const grupos=new Map(),listas=[],celdas=[]
  const vista={camara:null,ojo:new T.Matrix4(),proyeccion:new T.Matrix4()},esfera=new T.Sphere()
+ // Los setos, pinos y matas más densos tienen miles de triángulos por
+ // ejemplar. En las celdas que pisan el borde se comprueba cada ejemplar.
+ // Usar ambas formas y dejar sitio para la oscilación de hojas y ramas.
+ let id=0
+ const matriz=new T.Matrix4()
+ function separar(b){
+  if(!b.h.boundingBox)b.h.computeBoundingBox()
+  if(!b.l.boundingBox)b.l.computeBoundingBox()
+  const forma=b.h.boundingBox.clone().union(b.l.boundingBox),piezas=[]
+  for(let i=0;i<b.maximo;i++){
+   matriz.fromArray(b.matrices,16*i)
+   const box=forma.clone().applyMatrix4(matriz).expandByScalar(.6)
+   piezas.push({id:++id,box,maximo:1,cantidad:1,matrices:b.matrices.subarray(16*i,16*i+16),tintas:b.tintas.subarray(3*i,3*i+3)})
+  }
+  return piezas
+ }
  function registrar(b){
   const m=b.m,k=m.name+(m.castShadow?'s':'')
+  const densa=m.castShadow&&(b.h.index?.count??b.h.attributes.position.count)>=600
   let grupo=grupos.get(k)
   if(!grupo){
    const bancos=[]
@@ -84,10 +101,34 @@ export function recolector(scene){
    }
    grupo={bancos};grupos.set(k,grupo)
   }
-  b.id=celdas.length+1
+  b.id=++id
   b.matrices=m.instanceMatrix.array;b.tintas=m.instanceColor.array;b.maximo=m.count
+  if(densa&&m.count>1)b.piezas=separar(b)
   b.bancos=grupo.bancos;b.cast=m.castShadow;b.m=null
-  celdas.push(b)
+  b.alcance=Math.sqrt(Math.max(b.range,b.eco??0))
+  b.distancia=Math.sqrt(b.limits[0])
+  celdas.push(b);ampliacion=0
+ }
+ // Mantener, en el mismo orden, todas las celdas a las que podría llegar
+ // la cámara en sus próximos 8 metros, en cualquier dirección. Al cambiar
+ // de zoom se redondea el alcance hacia arriba. La prueba exacta de distancia,
+ // detalle y encuadre se sigue haciendo en cada fotograma.
+ const candidatas=[],centro=new T.Vector3(),margen=8
+ let ampliacion=0
+ function reunir(pos,detalle){
+  const escala=detalle>=1?1:detalle>=.25?2:Infinity
+  if(escala===ampliacion&&centro.distanceToSquared(pos)<margen*margen)return
+  centro.copy(pos);ampliacion=escala
+  candidatas.length=0
+  for(let i=0;i<celdas.length;i++){
+   const b=celdas[i],x=b.x-pos.x,y=b.y-pos.y,z=b.z-pos.z
+   const radio=Math.min(b.alcance,b.distancia*escala)+margen
+   if(x*x+y*y+z*z<=radio*radio)candidatas.push(b)
+  }
+ }
+ function roza(f,b){
+  for(const p of f.planes)if(p.normal.x*b.x+p.normal.y*b.y+p.normal.z*b.z+p.constant<b.r+2)return true
+  return false
  }
  // Three actualiza los atributos de instancia una vez por frame. Al renovar
  // las sombras avanza el contador entre el pase de color y el de profundidad.
@@ -99,12 +140,13 @@ export function recolector(scene){
   const pos=camera.position
   const e=camera.matrixWorldInverse.elements
   const fondo=eco?113:176
-  if(sombras){vista.camara=camera;vista.ojo.copy(camera.matrixWorldInverse);vista.proyeccion.copy(camera.projectionMatrix)}
+  vista.camara=camera;vista.ojo.copy(camera.matrixWorldInverse);vista.proyeccion.copy(camera.projectionMatrix)
   for(let j=0;j<listas.length;j++){
    const q=listas[j];q.n=q.total=q.color=q.ocultos=0
   }
-  for(let j=0;j<celdas.length;j++){
-   const b=celdas[j],dx=b.x-pos.x,dy=b.y-pos.y,dz=b.z-pos.z
+  reunir(pos,detalle)
+  for(let j=0;j<candidatas.length;j++){
+   const b=candidatas[j],dx=b.x-pos.x,dy=b.y-pos.y,dz=b.z-pos.z
    const d2=dx*dx+dy*dy+dz*dz
    if(d2>(eco?b.eco:b.range))continue
    const d=d2*detalle*(eco&&b.menor?1.52:1)
@@ -124,7 +166,13 @@ export function recolector(scene){
    const q=d>(eco?b.lite:b.normal)?banco.lejos:banco.cerca
    b.cantidad=b.qty[i];q.total+=b.cantidad
    if(fuera)q.fuera[q.ocultos++]=b
-   else{q.bloques[q.n++]=b;q.color+=b.cantidad}
+   else if(b.piezas&&roza(f,b)){
+    for(let k=0;k<b.cantidad;k++){
+     const pieza=b.piezas[k]
+     if(f.intersectsBox(pieza.box)){q.bloques[q.n++]=pieza;q.color++}
+     else q.fuera[q.ocultos++]=pieza
+    }
+   }else{q.bloques[q.n++]=b;q.color+=b.cantidad}
   }
   for(let j=0;j<listas.length;j++)enviar(listas[j])
  }

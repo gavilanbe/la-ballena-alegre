@@ -3857,7 +3857,14 @@ function tick(delta,skip=false){
   if(!mode&&!skip){etiquetas(camera,p,active||!ground?[]:posibles,near,act,t);if(t<=noticia)situarPremio()}
  }
  if(active?.retrato)charla.exponer()
- if(!DEBUG||!skip){shade.update(p,day,prefs.eco);extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco);abrirRamas(dt);aclararLente(dt);renderer.render(scene,camera);asoma.ventana.value.w=0;lente.value.set(0,0);if(!skip)materiales?.avanza(dt,started?2:5)}
+ if(!DEBUG||!skip){
+  shade.dibujar(p,day,prefs.eco,()=>{
+   extras.wc.espejos.dibujar(renderer,camera,player.root,t,prefs.eco)
+   abrirRamas(dt);aclararLente(dt)
+  })
+  asoma.ventana.value.w=0;lente.value.set(0,0)
+  if(!skip)materiales?.avanza(dt,started?2:5)
+ }
 }
 // Todo el que anda por el prado de levante deja rastro en la hierba (prado.js).
 const piesPrado=[],antesPrado=new Map()

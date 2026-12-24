@@ -2,7 +2,7 @@
 // diez centímetros con el grosor de la capa. El pie empuja lo que encuentra, el
 // montón se desmorona si queda muy empinado y nada aparece ni desaparece.
 import * as T from 'three'
-import {floorAt,resolve} from './fisica.js'
+import {floorAt,resolve,marcarSuelo} from './fisica.js'
 import {grosor,campoGLSL,pinazaGLSL} from './suelo.js'
 import {declaraciones} from './sombras.js'
 const {floor,max,min,abs,hypot,round,ceil,sin,cos}=Math
@@ -10,8 +10,13 @@ export const CELDA=.1
 const N=40,LADO=5,M=N*LADO,TOPE=.52,mod=(a,n)=>((a%n)+n)%n
 const clave=(i,j)=>(i+64)*4096+j+64
 const medio=T.DataUtils.toHalfFloat
+// Cada metro del campo ocupa 10 × 10 texelas. Solo se puede descartar
+// cuando todas quedan bajo el umbral de .004 del fragment shader.
+const PASO=10,FILA=M/PASO,MINIMO=.002
+const parcela=(u,v)=>floor(v/PASO)*FILA+floor(u/PASO)
 
 export function crearPinaza(scene){
+ const presentes=new Uint8Array(FILA*FILA)
  const trozos=new Map(),datos=new Uint16Array(M*M*2)
  const tex=new T.DataTexture(datos,M,M,T.RGFormat,T.HalfFloatType)
  tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.minFilter=tex.magFilter=T.LinearFilter;tex.needsUpdate=true
@@ -31,17 +36,15 @@ export function crearPinaza(scene){
    // La cota se lee cada dos celdas; el terreno no cambia más deprisa.
    q.y[n]=u%2?q.y[n-1]:v%2?q.y[n-N]:floorAt(x,z)
   }
-  const s={x:0,z:0}
-  for(let v=0;v<N;v++)for(let u=0;u<N;u++){
-   const n=v*N+u;s.x=(i*N+u+.5)*CELDA;s.z=(j*N+v+.5)*CELDA
-   if(resolve(s,0,.02)){q.b[n]=1}
-  }
+  marcarSuelo(q.b,i*N,j*N,N,CELDA,.02)
   q.hay=hay;trozos.set(k,q);return q
  }
  function subir(q){
   const u=mod(q.i,LADO)*N,v=mod(q.j,LADO)*N
+  for(let b=0;b<N;b+=PASO)for(let a=0;a<N;a+=PASO)presentes[parcela(u+a,v+b)]=0
   for(let b=0;b<N;b++)for(let a=0;a<N;a++){
    const n=((v+b)*M+u+a)*2,k=b*N+a
+   if(q.h[k]>=MINIMO)presentes[parcela(u+a,v+b)]=1
    datos[n]=medio(q.h[k]);datos[n+1]=medio(q.y[k])
   }
   sucio=true
@@ -50,7 +53,11 @@ export function crearPinaza(scene){
   const i=floor(ix/N),j=floor(iz/N),q=trozo(i,j),k=(iz-j*N)*N+ix-i*N
   if(!q.movido){q.movido=true}
   q.h[k]=h
-  if(abs(i-ci)<=2&&abs(j-cj)<=2){datos[(mod(iz,M)*M+mod(ix,M))*2]=medio(h);sucio=true}
+  if(abs(i-ci)<=2&&abs(j-cj)<=2){
+   const u=mod(ix,M),v=mod(iz,M)
+   datos[(v*M+u)*2]=medio(h);sucio=true
+   if(h>=MINIMO)presentes[parcela(u,v)]=1
+  }
  }
  const lee=(ix,iz)=>{const i=floor(ix/N),j=floor(iz/N),q=trozo(i,j);return q.h[(iz-j*N)*N+ix-i*N]}
  const tapa=(ix,iz)=>{const i=floor(ix/N),j=floor(iz/N),q=trozo(i,j);return q.b[(iz-j*N)*N+ix-i*N]}
@@ -146,7 +153,7 @@ export function crearPinaza(scene){
    q.b[(j-b*N)*N+i-a*N]=resolve(s,0,.02)?1:0
   }
  }
- const malla=crearMalla(scene,pinar)
+ const malla=crearMalla(scene,pinar,presentes)
  function actualizar(p,visible,ligero){
   const i=floor(p.x/CELDA/N),j=floor(p.z/CELDA/N)
   const lejos=abs(i-ci)>1||abs(j-cj)>1
@@ -164,7 +171,7 @@ export function crearPinaza(scene){
   const centro=pinar.centroCampo.value;centro.set(p.x,p.z,1)
   let hay=0
   for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const q=trozos.get(clave(i+a,j+b));if(q)hay=max(hay,q.movido?1:q.hay)}
-  malla.colocar(p,visible&&hay>.006,ligero)
+  malla.colocar(p,visible&&hay>.006,ligero,sucio)
   if(sucio){tex.needsUpdate=true;sucio=false}
  }
  return {actualizar,arar,pisar,alto,litros,recorrer,verter,asentar,rehacer,lee,pon,set encima(f){encima=f},malla:malla.m,get trozos(){return trozos.size}}
@@ -186,15 +193,18 @@ vec3 paja(vec2 q,vec2 pos2,out float alto){
  return c*clamp(1.+.55*(lum-1.),.33,1.54);
 }`
 export const mezclaMascara={transparent:false,alphaToCoverage:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.ZeroFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}
-function crearMalla(scene,pinar){
- const R=76,n=2*R,g=new T.InstancedBufferGeometry(),pos=new Float32Array((n+1)**2*3),idx=new Uint32Array(n*n*6)
+function crearMalla(scene,pinar,presentes){
+ const R=76,n=2*R,g=new T.InstancedBufferGeometry(),pos=new Float32Array((n+1)**2*3),idx=new Uint16Array(n*n*6),filas=new Uint32Array(n+1)
  for(let j=0,k=0;j<=n;j++)for(let i=0;i<=n;i++){pos[k++]=i-R;pos[k++]=0;pos[k++]=j-R}
  let q=0
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+  if(!i)filas[j]=q
   if(hypot(i-R+.5,j-R+.5)>R+1)continue
   const a=j*(n+1)+i,b=a+n+1;idx.set([a,b,a+1,b,b+1,a+1],q);q+=6
  }
- g.setAttribute('position',new T.BufferAttribute(pos,3));g.setIndex(new T.BufferAttribute(idx.slice(0,q),1))
+ filas[n]=q
+ const indices=new T.BufferAttribute(new Uint16Array(q),1).setUsage(T.DynamicDrawUsage)
+ g.setAttribute('position',new T.BufferAttribute(pos,3));g.setIndex(indices);g.setDrawRange(0,0)
  g.setAttribute('capa',new T.InstancedBufferAttribute(Float32Array.of(0,1,2,3),1));g.instanceCount=4
  const origen={value:new T.Vector2()}
  const mat=new T.MeshLambertMaterial({color:'#fff',...mezclaMascara})
@@ -226,9 +236,38 @@ function crearMalla(scene,pinar){
  mat.customProgramCacheKey=()=>'alfombra-pinaza'
  const m=new T.Mesh(g,mat);m.name='Pinaza suelta';m.frustumCulled=false;m.receiveShadow=true;m.matrixAutoUpdate=false
  scene.add(m)
- function colocar(p,visible,ligero){
+ // Recorrer las filas del disco en su orden original. Al cruzar un
+ // límite de metro o del campo circular conservar también la parcela
+ // vecina, para que el filtrado bilineal nunca pierda una aguja del borde.
+ const izq=new Int32Array(n),der=new Int32Array(n)
+ let cx,cz
+ function seleccionar(){
+  for(let i=0;i<n;i++){
+   izq[i]=floor(mod(cx-R+i-1,M)/PASO)
+   der[i]=floor(mod(cx-R+i+2,M)/PASO)
+  }
+  let fin=0,cambio=false
+  for(let j=0;j<n;j++){
+   const a=floor(mod(cz-R+j-1,M)/PASO)*FILA,b=floor(mod(cz-R+j+2,M)/PASO)*FILA
+   for(let k=filas[j];k<filas[j+1];k+=6){
+    const i=idx[k]-j*(n+1),x=izq[i],z=der[i]
+    if(!(presentes[a+x]||presentes[a+z]||presentes[b+x]||presentes[b+z]))continue
+    if(indices.array[fin]!==idx[k]||fin>=g.drawRange.count){
+     for(let v=0;v<6;v++)indices.array[fin+v]=idx[k+v]
+     cambio=true
+    }
+    fin+=6
+   }
+  }
+  if(cambio){indices.clearUpdateRanges();indices.addUpdateRange(0,fin);indices.needsUpdate=true}
+  g.setDrawRange(0,fin)
+ }
+ function colocar(p,visible,ligero,sucio){
   m.visible=visible;g.instanceCount=ligero?2:4
-  origen.value.set(floor(p.x/CELDA),floor(p.z/CELDA))
+  const x=floor(p.x/CELDA),z=floor(p.z/CELDA)
+  origen.value.set(x,z)
+  if(!visible){cx=undefined;return}
+  if(sucio||x!==cx||z!==cz){cx=x;cz=z;seleccionar()}
  }
  return {m,colocar}
 }

@@ -1,5 +1,11 @@
 // Prepara los materiales antes de que hagan falta, unos pocos por fotograma y desde la portada.
-import {WebGLRenderTarget,MeshDepthMaterial,RGBADepthPacking,FrontSide,BackSide,DoubleSide} from 'three'
+import {MeshLambertMaterial,MeshStandardMaterial,WebGLRenderTarget,MeshDepthMaterial,RGBADepthPacking,FrontSide,BackSide,DoubleSide} from 'three'
+
+import {deshace} from './luz-personas.js'
+import {materialConcha} from './vivo/conchas3d.js'
+import {materialHamaca} from './vivo/hamacas/tela.js'
+import {materialMural} from './vivo/recuerdos/mural/tabla.js'
+import {periodico} from './vivo/gente/ajuar.js'
 
 // Las variantes se guardan por material. Evitar una cadena, dos listas y un
 // identificador nuevo por malla cada vez que se repasa todo el camping.
@@ -78,7 +84,21 @@ export function precalentar(renderer,scene,camera){
  // Aprovechar el montaje del menú para que la GPU ya trabaje en los
  // programas del mundo. En equipos sin compilación paralela, por tandas.
  function lanzar(){
-  if(!paralelo||!cola?.length)return
+  if(!cola?.length)return
+  // Estos objetos se crean por proximidad o al ganar un premio, fuera
+  // del primer recorrido de la escena. El papel aporta el mismo canal UV
+  // que las láminas y el cromo. Solo se enlazan programas, no hay dibujo.
+  const hoja=periodico().alas[0],map=hoja.material.map
+  const lamina=new MeshStandardMaterial({map,emissiveMap:map})
+  const cromo=new MeshLambertMaterial({map,side:DoubleSide})
+  lamina.onBeforeCompile=cromo.onBeforeCompile=deshace
+  const mural=materialMural(scene,{})
+  mural.map=map
+  const tardios=[hoja.material,lamina,cromo,mural,materialHamaca(0),materialConcha('cristal')]
+  // Si el enlace bloquea, repartirlos entre las primeras tandas de portada.
+  const lote=tardios.map(m=>[hoja,m,false])
+  if(!paralelo){cola.unshift(...lote);return}
+  cola.push(...lote)
   // Limitar las consultas síncronas a los programas de la carga.
   // Al recorrer el mundo solo se lanzan las nuevas compilaciones.
   const programas=renderer.info.programs,desde=programas.length

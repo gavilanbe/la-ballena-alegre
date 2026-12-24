@@ -8,6 +8,14 @@ export const W=ANCHO/METRO,H=ALTO/METRO,RADIO=.071,CENTRO=.80,SALE=.022
 // Un punto del dibujo, en metros desde el centro de la tabla: a la derecha de quien la mira y hacia arriba.
 export const enTabla=([x,y])=>[x/METRO-W/2,H/2-y/METRO]
 export const hueco=i=>enTabla(HUECOS[i])
+export function materialMural(scene,u){
+ const mat=new T.MeshStandardMaterial({roughness:.86,color:'#fff',polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
+ mat.customProgramCacheKey=()=>'mural';mat.onBeforeCompile=s=>{scene.userData.filtroSol?.(s);Object.assign(s.uniforms,u)
+  s.fragmentShader='uniform float avance,mojada,luzMural;uniform sampler2D pintada,orden;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   vec4 deQuien=texture2D(orden,vMapUv);float toca=floor(deQuien.r*255./9.+.5)+deQuien.g*.97;
+   diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(pintada,vMapUv).rgb,smoothstep(0.,.05,avance-toca))*(1.-.26*mojada);`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*luzMural;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.34,mojada);')}
+ return mat
+}
 // A: {x,z,y,g,troncos:[izquierda,derecha]}
 export function crearTabla(K,M,A){
  const raiz=new T.Group(),tabla=new T.Group(),u={avance:{value:0},pintada:{value:null},orden:{value:null},mojada:{value:0},luzMural:{value:.2}}
@@ -16,11 +24,7 @@ export function crearTabla(K,M,A){
  const h=H/TABLAS,LARGO=[.02,-.03,.012,-.012,.026],TUERCE=[.002,-.003,.0015,-.002,.003],CORRE=[-.006,.012,.004,-.012,.006],SACA=[0,.003,-.002,.004,.001],L=[]
  for(let i=0;i<TABLAS;i++){const g=new T.PlaneGeometry(W+LARGO[i],h-.004);g.rotateZ(TUERCE[i]);g.translate(CORRE[i],-h*(i+.5),.0142+SACA[i]);const p=g.attributes.position,q=g.attributes.uv;for(let j=0;j<p.count;j++)q.setXY(j,min(.999,max(.001,p.getX(j)/W+.5)),min(.999,max(.001,1+p.getY(j)/H)));L.push(g)}
  tabla.add(M.prop('Tablones del mural',({sumar,caja})=>{for(let i=0;i<TABLAS;i++)sumar(new T.BoxGeometry(W+LARGO[i],h-.004,.026),['#c79b66','#bd915d','#c9a06c','#b98c59','#c4975f'][i],CORRE[i],-h*(i+.5),SACA[i],0,0,TUERCE[i]);for(let i=1;i<TABLAS;i++)caja('#a67d50',0,-h*i,-.016,W*.985,.030,.008)}))
- const mat=new T.MeshStandardMaterial({roughness:.86,color:'#fff',polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),frente=new T.Mesh(mergeGeometries(L),mat);L.forEach(g=>g.dispose());frente.receiveShadow=true;frente.visible=false;tabla.add(frente)
- mat.customProgramCacheKey=()=>'mural';mat.onBeforeCompile=s=>{K.scene.userData.filtroSol?.(s);Object.assign(s.uniforms,u)
-  s.fragmentShader='uniform float avance,mojada,luzMural;uniform sampler2D pintada,orden;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-   vec4 deQuien=texture2D(orden,vMapUv);float toca=floor(deQuien.r*255./9.+.5)+deQuien.g*.97;
-   diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(pintada,vMapUv).rgb,smoothstep(0.,.05,avance-toca))*(1.-.26*mojada);`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*luzMural;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.34,mojada);')}
+ const mat=materialMural(K.scene,u),frente=new T.Mesh(mergeGeometries(L),mat);L.forEach(g=>g.dispose());frente.receiveShadow=true;frente.visible=false;tabla.add(frente)
  // Por detrás, dos listones; arriba, las cuerdas a los pinos.
  tabla.add(M.prop('Listones del mural',({caja})=>{for(const x of [-.96,.96])caja('#8f6b45',x,-H/2,-.028,.075,H*.97,.026)}))
  const v={},lado=(s,t)=>{M.fauna.eje(t,A.y*0+CENTRO+H/2+.30,v);const dx=v.x-A.x,dz=v.z-A.z;return [dx*cos(A.g)-dz*sin(A.g),v.y-raiz.position.y,dx*sin(A.g)+dz*cos(A.g),v.r]}

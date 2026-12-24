@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {matricesCompletas} from './recorte.js'
+import {matricesCompletas,recortarInstancias} from './recorte.js'
 
 // El arbolado del camping. Cada modelo es un árbol completo: un tronco que se
 // tuerce y se abre, ramas que llegan a cada borla y una copa de penachos.
@@ -274,6 +274,7 @@ export function plantarAparte(scene,lista){
   })
   o.name='Pinos del parque';o.castShadow=o.receiveShadow=true;if(k)o.customDepthMaterial=sombra
   o.renderOrder=k?14:0;o.computeBoundingSphere();o.matrixAutoUpdate=false;scene.add(o)
+  if(filas.length>1)recortarInstancias(scene,o,{margen:.6})
  })
 }
 
