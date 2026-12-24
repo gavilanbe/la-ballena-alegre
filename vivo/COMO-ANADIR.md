@@ -19,6 +19,8 @@ Todo lo que se puede hacer en el camping vive en **fichas**: un archivo por cosa
 | Un **tesoro**: algo único que se coge con su propia escena | `recuerdos/tesoros/mi-tesoro.js` y su ficha en `coleccion.js` | `TESOROS` en `recuerdos/tesoros/index.js` |
 | Otra manera de **celebrar una chapa** | una línea en `GESTOS`, en `recuerdos/chapas.js` | ahí mismo |
 | Una **hamaca** | el punto medio entre dos pinos | `SITIOS` en `hamacas/index.js` |
+| Algo para **colgarle a la bici** | su forma en `../bici-adornos.js` y su dibujo en `familias/bici.js` ([los pasos](#la-bici)) | `RETOS`, en `bici.js` |
+| Una **rampa** | una línea en `../rampas.js` | ahí mismo |
 | Un **sonido** o una **música** | una línea en `sonidos.js`, o `musica:` en la ficha | ahí mismo |
 | Un **gesto** de los vecinos | una línea en `gestos-vivos.js` | ahí mismo |
 
@@ -158,6 +160,22 @@ Si no vive en un sitio sino por todas partes, como él, `bichos/saltamontes.js` 
 ## Un perro
 
 `perros/fichas.js` dice de quién es, en qué caravana vive, dónde le gusta que le rasquen, hasta dónde te sigue y cómo duerme. Su cuerpo (raza, manto, collar) está en `bichos/perro.js`. El saludo, las caricias, el paseo con correa y la colección salen solos. Para contar con alguno desde un juego: `M.perros.amigo(8)` da el que esté suelto cerca y `M.perros.presta()` pide a quien lo pasea que le quite la correa.
+
+## La bici
+
+Se conduce en `../conducir.js` (velocidad, salto, derrape, choques), la mueve quien la monta en `../jinete.js` y se dibuja en `../bici.js`. Cuando se baja, se queda en el mundo: `../bici-suelta.js`. El polvo, las huellas, las rayas de aire y la cámara están en `../bici-efectos.js`; los ruidos, en `../bici-ruidos.js` (sueltos) y `../bici-sonido.js` (los que duran).
+
+**Un adorno**, en tres sitios:
+
+1. `../bici-adornos.js`: una función que recibe la bici y devuelve `{mallas, tick(dt,s), golpe(v)}`. Con `pieza()` hereda la pintura; `s` trae la velocidad, el viento, hacia dónde cae lo que cuelga (`s.W`) y cuánto han girado las ruedas. Añádela a `ADORNOS`.
+2. `familias/bici.js`: su nombre, la pista de cómo se gana y el dibujo a cera.
+3. `bici.js`: su línea en `RETOS`. `mide(b,dt,lleva)` devuelve lo que lleva y `meta` es cuánto hace falta; con `guarda`, se acumula de un día a otro. En `SUENA`, a qué suena al colgarse.
+
+Sale solo en el cuaderno, en la bici y en el tablero del taller, y se guarda con la partida.
+
+**Una rampa** es una línea en `../rampas.js`: dónde, hacia dónde se sube, si va sobre ladrillos o sobre cajas y su color. Necesita unos veinte metros libres antes y quince después. Pone sus estacas, guarda su récord y clava la banderita; la gente que pasea la rodea.
+
+`node prueba-bici.cjs` salta todas las rampas y gana todos los adornos jugando.
 
 ## Los recuerdos
 

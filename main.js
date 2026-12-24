@@ -1056,7 +1056,8 @@ function montar(si,desdeN5=false){
 }
 function alternarBici(){
  if(carrera)return pararRuta()
- if(!montada&&!partida.bici){if(near?.type==='bici')act();else ubicar(temasCinta[0],false);return}
+ // Al lado de la bici, R la coge aunque lo que se ofrezca en ese momento sea otra cosa.
+ if(!montada&&!partida.bici){const b=events.find(e=>e.type==='bici');if(b&&hypot(p.x-b.x,p.z-b.z)<b.r)act(b);else ubicar(temasCinta[0],false);return}
  montar(!montada)
 }
 const firmeBici=()=>pinaza.litros(p.x,p.z,.45)>2.4?'pinaza':paseo.superficie(p.x,p.y-Math.max(0,conduce.B.alto),p.z)
@@ -1839,7 +1840,7 @@ const repe=()=>{const L=Object.entries(vivo?.V.cromos||{}).sort((a,b)=>b[1]-a[1]
 const vestirBici=(estrena=false)=>player.bici.userData.adornar(partida.adornos||[],{carta:repe,estrena,suena:(id,f)=>{if(started&&!mode)ruidoBici(id,f)}})
 function ponAdorno(k,si,estrena=false){const L=(partida.adornos||[]).filter(q=>q!==k);if(si)L.push(k);partida.adornos=L;vestirBici(estrena);save()}
 // Suelta, la bici ya no cuelga de quien juega: entra por su cuenta en el pase de sombras de los cuerpos.
-let sombraDe=null,conPiezas=0
+let sombraDe=null,conPiezas=0,vestida
 function sombraBici(){
  const b=player.bici,sola=suelta.fuera,n=b.userData.percha?.todo.size||0
  if(sola===sombraDe&&n===conPiezas)return
@@ -1851,6 +1852,7 @@ function sombraBici(){
 // Antes de mover el cuerpo: las manos y los pies van a donde la bici está en este fotograma, no en el anterior.
 function biciSuelta(dt){
  // Los adornos que aún no se tienen se van haciendo de uno en uno: el día que se ganen no puede haber un tirón.
+ if(partida.adornos!==vestida){vestida=partida.adornos;vestirBici()}
  if(!faltan){const q=vestirBici();faltan=Object.keys(ADORNOS).filter(k=>!q.todo.has(k))}else if(faltan.length&&started&&!active&&(faltan.t=(faltan.t||0)+dt)>.5){faltan.t=0;player.bici.userData.percha?.haz(faltan.shift())}
  if(placa!==aspecto.nombre)player.bici.userData.matricula(placa=aspecto.nombre)
  if(!montada)player.bici.userData.pintar(colorBici())

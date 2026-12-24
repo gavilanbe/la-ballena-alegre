@@ -1,6 +1,7 @@
 // La gente que va de un sitio a otro: camina por las calles del plano, se cruza contigo y sigue.
 // A qué va cada cual está en recados.js. Aquí, por dónde se va, quién sale y cómo se aparta.
 import * as T from 'three'
+import {rampas} from '../../rampas.js'
 import {roads} from '../../model.js'
 import {coast} from '../../fisica.js'
 import {crearBici} from '../../bici.js'
@@ -85,13 +86,15 @@ export function crearPaso(K,M,gentio){
  // Dejar sitio: a ti lo primero, y a los demás también.
  function aparta(o,dt){
   const q=o.p,g=o.actor.root.rotation.y,fx=sin(g),fz=cos(g),largo=o.rec.bici?6.5:2.8;let quiere=0,freno=1
-  const mira=(x,z,r)=>{const dx=x-q.x,dz=z-q.z,f=dx*fx+dz*fz,l=-dx*fz+dz*fx;if(f>-.2&&f<largo&&abs(l)<r){const k=1-max(0,f)/largo;quiere+=(l>=0?-1:1)*(r-abs(l)+.25)*min(1,k*2.2);freno=min(freno,lim(.45+f/largo,.3,1));return f}return null}
+  const mira=(x,z,r,frena=true)=>{const dx=x-q.x,dz=z-q.z,f=dx*fx+dz*fz,l=-dx*fz+dz*fx;if(f>-.2&&f<largo&&abs(l)<r){const k=1-max(0,f)/largo;quiere+=(l>=0?-1:1)*(r-abs(l)+.25)*min(1,k*2.2);if(frena)freno=min(freno,lim(.45+f/largo,.3,1));return f}return null}
   if(K.modo==null||!K.modo){const f=mira(K.p.x,K.p.z,o.rec.bici?1.15:.95)
    if(f!=null){if(o.rec.bici&&!(o.avisa>0)&&f>1.5){o.avisa=6;o.rin=.55;G.suena(o,'riinriin',{hasta:22,fuerza:.8})}
     if(o.d<.95&&o.vel<.5&&!(o.cede>0)&&!(o.cedio>0)){o.cede=.7;o.cedio=4;if(o.rec.aparta&&random()<.8)G.dice(o,o.rec.aparta[random()*o.rec.aparta.length|0],{dur:1.7})}}}
   o.avisa=max(0,(o.avisa||0)-dt);o.cede=max(0,(o.cede||0)-dt);o.cedio=max(0,(o.cedio||0)-dt)
   for(const b of K.gente)if(abs(b.p.x-q.x)<largo&&abs(b.p.z-q.z)<largo)mira(b.p.x,b.p.z,.7)
   for(const b of gentio.vivos)if(b!==o&&b.guia!==o&&b!==o.guia&&!b.f.tumbado&&abs(b.p.x-q.x)<largo&&abs(b.p.z-q.z)<largo)mira(b.p.x,b.p.z,.66)
+  // Una rampa en medio de la calle se rodea por el lado más corto.
+  for(const r of rampas)if(abs(r.x-q.x)<largo+1&&abs(r.z-q.z)<largo+1)for(const k of [-.55,0,.55])mira(r.x+sin(r.giro)*k,r.z+cos(r.giro)*k,.98,false)
   o.desvio=hacia(o.desvio||0,lim(quiere,-1.5,1.5),quiere?3.6:1.1,dt);o.freno=hacia(o.freno??1,freno,5,dt)
   respeta(o)}
  // Si se le echa uno encima, da un paso atrás.

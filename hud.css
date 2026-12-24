@@ -165,6 +165,9 @@ body:not(.playing) #top,body.shooting #top{display:none}
 #helpkeys>.picto{width:44px;margin-bottom:5px}
 #helpkeys .fila{display:flex;align-items:center;gap:9px;font:900 18px/1 Rotulo}
 #helpkeys .fila .picto{width:38px}
+#helpkeys .deBici{display:grid;gap:4px}
+#helpkeys .deBici kbd{min-width:62px}
+@media(max-width:1020px){#helpkeys .deBici{display:none}}
 #verCesta{position:absolute;left:50%;top:var(--safe);transform:translateX(-50%);height:60px;padding:0 13px 0 9px;gap:11px;text-align:left}
 #verCesta[hidden]{display:none}
 #verCesta .picto{width:38px}

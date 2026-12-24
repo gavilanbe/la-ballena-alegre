@@ -10,13 +10,15 @@ const {sin,cos,PI,abs,min,max,exp,hypot,sqrt,sign}=Math,tau=2*PI,S=[-1,1]
 const hueso='#fff6e2',crema='#f6e7c6',amarillo='#ffc62e',azul='#2f7fd0',rojo='#e8402f',verde='#43a85a',rosa='#f0709c'
 const muelle=(k,c)=>({x:0,v:0,paso(dt,meta=0){const n=dt>1/90?2:1,h=dt/n;for(let i=0;i<n;i++){this.v+=(k*(meta-this.x)-c*this.v)*h;this.x+=this.v*h}return this.x}})
 // Tela y cinta: lo que ondea se dobla en la tarjeta gráfica. `aTira`: cuánto va por la cinta, su fase, su largo y su ancho.
+// Lo que mide la varilla del banderín: tiene que asomar por encima de la cabeza de quien monta.
+const VARILLA=1.40
 function telaTira(lona=false,mapa=null,acento){
  const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),u=m.userData.u={uW:{value:new T.Vector3(0,-1,0)},uAire:{value:0},uT:{value:0},uDobla:{value:new T.Vector2()},uMapa:{value:mapa},uAcento:acento||{value:new T.Color(rojo)}}
  m.onBeforeCompile=s=>{deshace(s);Object.assign(s.uniforms,u)
   s.vertexShader='attribute vec4 aTira;attribute vec3 aSale;uniform vec3 uW;uniform float uAire,uT;uniform vec2 uDobla;varying vec2 vTira;\n'+s.vertexShader.replace('#include <begin_vertex>',lona?`
-   vec3 transformed=position;float al=clamp((position.y-.24)/1.02,0.,1.2),f=aTira.x;vTira=vec2(aTira.x,aTira.y);
-   float on=sin(f*7.5-uT*(5.+13.*uAire)+aTira.y*1.4)*f*(.020+.030*uAire);
-   transformed.x+=on;transformed.y-=f*f*.075*(1.-uAire)+f*.012*sin(f*5.-uT*4.);transformed.z+=f*.05*(1.-uAire)*sin(uT*1.7);
+   vec3 transformed=position;float al=clamp((position.y-.24)/${VARILLA.toFixed(2)},0.,1.2),f=aTira.x;vTira=vec2(aTira.x,aTira.y);
+   float on=sin(f*7.5-uT*(5.+13.*uAire)+aTira.y*1.4)*f*(.022+.046*uAire);
+   transformed.x+=on+f*sin(uT*2.3+sin(uT*.9)*2.)*(.03+.07*uAire);transformed.y-=f*f*.105*(1.-uAire)+f*.012*sin(f*5.-uT*4.);transformed.z+=f*.05*(1.-uAire)*sin(uT*1.7);
    transformed.xz+=uDobla*al*al;transformed.y-=.35*dot(uDobla,uDobla)*al*al;`:`
    float f=aTira.x,F=aTira.y,L=aTira.z;vTira=vec2(f,F);
    vec3 sale=normalize(aSale),va=normalize(mix(sale,uW,smoothstep(0.,.5,f)));
@@ -85,18 +87,18 @@ function dibujoVela(){
  vela=new T.CanvasTexture(c);vela.anisotropy=8;return vela
 }
 function banderin({chasis,pieza,tela}){
- const P=[],N=[],C=[],A=[],Q=[],I=[],c=new T.Color(hueso),x0=.074,z0=-.452,alto=1.02,y0=.24
+ const P=[],N=[],C=[],A=[],Q=[],I=[],c=new T.Color(hueso),x0=.074,z0=-.452,alto=VARILLA,y0=.24
  // La varilla
  const m=12,q=6;for(let i=0;i<=m;i++)for(let j=0;j<q;j++){const a=j/q*tau,r=.0044-.0018*i/m;P.push(x0+r*cos(a),y0+alto*i/m,z0-.05*i/m+r*sin(a));N.push(cos(a),0,sin(a));C.push(c.r,c.g,c.b);A.push(0,0,0,0);Q.push(0,0,0)}
  for(let i=0;i<m;i++)for(let j=0;j<q;j++){const a=i*q+j,b=i*q+(j+1)%q;I.push(a,a+q,b,b,a+q,b+q)}
  // La tela, un triángulo que vuela hacia atrás
- const off=P.length/3,U=14,V=6;for(let i=0;i<=U;i++)for(let j=0;j<=V;j++){const f=i/U,g=(j/V-.5)*2*(1-f)*.074;P.push(x0,y0+alto-.080+g,z0-.050-.004-f*.235);N.push(1,.15,0);C.push(1,1,1);A.push(max(.002,f),(j/V-.5)*2*(1-f),0,0);Q.push(0,0,0)}
+ const off=P.length/3,U=14,V=6;for(let i=0;i<=U;i++)for(let j=0;j<=V;j++){const f=i/U,g=(j/V-.5)*2*(1-f)*.098;P.push(x0,y0+alto-.104+g,z0-.050-.004-f*.315);N.push(1,.15,0);C.push(1,1,1);A.push(max(.002,f),(j/V-.5)*2*(1-f),0,0);Q.push(0,0,0)}
  for(let i=0;i<U;i++)for(let j=0;j<V;j++){const a=off+i*(V+1)+j;I.push(a,a+V+1,a+1,a+1,a+V+1,a+V+2)}
- const g=new T.BufferGeometry();for(const [k,v,z] of [['position',P,3],['normal',N,3],['color',C,3],['aTira',A,4],['aSale',Q,3]])g.setAttribute(k,new T.Float32BufferAttribute(v,z));g.setIndex(I);g.boundingSphere=new T.Sphere(new T.Vector3(0,.8,-.5),1)
+ const g=new T.BufferGeometry();for(const [k,v,z] of [['position',P,3],['normal',N,3],['color',C,3],['aTira',A,4],['aSale',Q,3]])g.setAttribute(k,new T.Float32BufferAttribute(v,z));g.setIndex(I);g.boundingSphere=new T.Sphere(new T.Vector3(0,.95,-.5),1.2)
  const mat=telaTira(true,dibujoVela(),tela.userData.u.uAcento),u=mat.userData.u,b=new T.Mesh(g,mat);b.name='Banderín';b.castShadow=true;b.receiveShadow=true;chasis.add(b)
  const pie=pieza(chasis,'Pie del banderín',({de,tubo,bola})=>{de(t.cromo,hueso,()=>tubo([[x0-.012,.232,-.436,.0058],[x0,.232,z0,.0064],[x0,.275,z0-.002,.0064]],{n:8}))})
  const X=muelle(62,2.6),Z=muelle(54,2.4)
- return {mallas:[b,pie],tick(dt,s){if(dt>0){X.paso(dt,-s.lado*.10);Z.paso(dt,-.012*s.v-s.acel*.011)}u.uDobla.value.set(max(-.42,min(.42,X.x)),max(-.5,min(.5,Z.x)));u.uAire.value=s.viento;u.uT.value=s.t},golpe(v){Z.v-=v*.16;X.v+=v*.10*sign(sin(v*77))}}
+ return {mallas:[b,pie],tick(dt,s){if(dt>0){X.paso(dt,-s.lado*.13);Z.paso(dt,-.012*s.v-s.acel*.011)}u.uDobla.value.set(max(-.42,min(.42,X.x)),max(-.5,min(.5,Z.x)));u.uAire.value=s.viento;u.uT.value=s.t},golpe(v){Z.v-=v*.16;X.v+=v*.10*sign(sin(v*77))}}
 }
 // ── Alforjas de lona, con lo que hace falta para pasar el día fuera ─────────
 function alforjas({chasis,pieza}){

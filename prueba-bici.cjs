@@ -39,4 +39,40 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
   t.setKeys({});paso(20);if(t.pedalea)t.alternarBici();paso(60);una('al final')
   return {mal,nota}})
  console.log(JSON.stringify(r.nota));assert.deepEqual(r.mal,[])
+ // ── Lo que se gana montando, las rampas y el taller ──
+ const q=await ev(()=>{
+  const t=test,p=t.player.root.position,B=t.conduce.B,V=t.vivo,mal=[],nota={},ok=(si,...q)=>{if(!si)mal.push(q.map(x=>typeof x==='number'?+x.toFixed(3):x).join(' '))}
+  const {abs,hypot,max,min,sin,cos}=Math,paso=(n,h=1/60)=>t.sim(n,h),bici=t.player.bici,percha=()=>bici.userData.percha
+  const ir=(x,z,a)=>{t.setKeys({});if(t.pedalea)t.alternarBici();t.resetPose(x,z,a);paso(10);t.alternarBici();paso(50);ok(t.pedalea,'subirse')}
+  const limpio=()=>{delete V.V.hallado.ballenita;V.V.planes.ballenita&&(V.V.planes.ballenita.datos={});V.bici.carga();t.partida.adornos=[];paso(1)}
+  const pista=V.bici.pista,uw=i=>{const m=pista.mallas[i],g=m.rotation.y,dx=p.x-m.position.x,dz=p.z-m.position.z;return [dx*sin(g)+dz*cos(g),dx*cos(g)-dz*sin(g)]}
+  const ante=(i,u,w,r=0)=>{const m=pista.mallas[i],g=m.rotation.y;ir(m.position.x+sin(g)*u+cos(g)*w,m.position.z+cos(g)*u-sin(g)*w,g+r)}
+  // Cada rampa tiene sitio para cogerla y para caer, y deja apuntada su marca
+  limpio();nota.saltos=[]
+  for(let i=0;i<pista.mallas.length;i++){ante(i,-19,0);t.setKeys({KeyW:true,ShiftLeft:true});let largo=0,lado=0,choca=0;for(let k=0;k<300&&!largo;k++){paso(1);lado=max(lado,abs(uw(i)[1]));for(const e of B.sucesos){if(e.tipo==='choca')choca=e.f;if(e.tipo==='cae'&&uw(i)[0]>2)largo=e.largo}}
+   ok(!choca,'rampa libre',i,choca);ok(largo>6&&largo<11,'vuelo de la rampa',i,largo);ok(lado<.4,'sale recta',i,lado);paso(30);ok(pista.banderas[i].g.visible,'banderita',i);ok(abs(Object.values(V.V.planes.ballenita.datos).find(d=>abs(d-largo)<.06)-largo)<.06,'marca guardada',i,largo);nota.saltos.push(+largo.toFixed(1))}
+  // Saltando justo en el labio se llega más lejos
+  ante(2,-19,0);t.setKeys({KeyW:true,ShiftLeft:true});let hop=0,lejos=0;for(let k=0;k<320&&!lejos;k++){paso(1);if(!hop&&uw(2)[0]>.5){hop=1;t.conduce.salta();t.setKeys({KeyW:true,ShiftLeft:true,Space:true})}for(const e of B.sucesos)if(e.tipo==='cae'&&uw(2)[0]>2)lejos=e.largo}ok(lejos>nota.saltos[2]+2,'salto en el labio',lejos,nota.saltos[2]);nota.labio=lejos
+  // De lado y por detrás no se entra: choca la rueda, no el sillín
+  ante(2,0,-7,Math.PI/2);t.setKeys({KeyW:true});paso(150);ok(uw(2)[1]<-1.1,'de lado',uw(2)[1]);ante(2,7,0,Math.PI);t.setKeys({KeyW:true});paso(150);ok(uw(2)[0]>1.3,'por detrás',uw(2)[0])
+  // ── Cada adorno se gana haciendo lo suyo, y se queda puesto ──
+  const tiene=k=>!!V.V.hallado.ballenita?.[k],gana=(k,n=240)=>{for(let i=0;i<n&&!(tiene(k)&&t.partida.adornos.includes(k));i++)paso(1,1/30);ok(tiene(k),'se gana',k);ok(t.partida.adornos?.includes(k)&&percha().tiene(k),'se cuelga',k)}
+  limpio();ir(526,214,0);ok(!t.partida.adornos.length&&!percha().puestos.size,'empieza sin nada')
+  t.setKeys({KeyW:true,ShiftLeft:true});paso(130);gana('cromo')
+  limpio();ir(526,214,0);t.setKeys({KeyW:true,ShiftLeft:true});paso(150);t.setKeys({KeyX:true,KeyA:true});paso(70);gana('cuentas')
+  limpio();ir(526,214,-1.45);t.setKeys({KeyW:true,ShiftLeft:true});for(let i=0;i<300&&!B.sucesos.some(e=>e.tipo==='choca');i++)paso(1);t.setKeys({});gana('patito')
+  limpio();ante(1,-19,0);t.setKeys({KeyW:true,ShiftLeft:true});paso(260);t.setKeys({});gana('banderin')
+  limpio();ir(526,190,0);V.V.planes.ballenita.datos.metros=985;t.setKeys({KeyW:true});paso(160);t.setKeys({});gana('alforjas')
+  // Por la orilla, corrigiendo el rumbo como lo haría cualquiera
+  const mar=x=>{let z=505;while(z<575&&t.floorAt(x,z)>-.09)z+=.25;return z}
+  limpio();ir(330,mar(330)-2.4,1.57);for(let i=0;i<1100&&!tiene('molinillo');i++){const falta=mar(p.x+4)-2.4-p.z,quiere=Math.PI/2-max(-.7,min(.7,falta*.25)),e=Math.atan2(sin(quiere-B.rumbo),cos(quiere-B.rumbo));t.setKeys({KeyW:true,...(e>.05?{KeyA:true}:e<-.05?{KeyD:true}:{})});paso(1)}t.setKeys({});nota.orilla=[+p.x.toFixed(0),+p.z.toFixed(0)];gana('molinillo')
+  limpio();ir(526,190,0);t.motion.sinManos=0;t.setKeys({KeyW:true});let suelta=0;for(let i=0;i<700&&!tiene('cintas');i++){paso(1);suelta=max(suelta,t.motion.sinManos||0)}t.setKeys({});ok(suelta>0,'se suelta de manos',suelta);gana('cintas')
+  // ── Todo puesto: se mueve sin romper nada y vuelve igual al cargar ──
+  const todas=V.bici.piezas().map(q=>q.id);t.partida.adornos=todas.slice();ir(526,214,0);t.setKeys({KeyW:true,ShiftLeft:true});paso(200);t.setKeys({KeyX:true,KeyD:true});paso(40);t.setKeys({});paso(60)
+  ok(percha().puestos.size===todas.length,'todo puesto',percha().puestos.size);let rota=0,caras=0;bici.updateWorldMatrix(true,true);bici.traverse(o=>{if(!o.matrixWorld.elements.every(Number.isFinite))rota++;if(o.isMesh&&o.castShadow)caras++});ok(!rota,'mallas con números',rota);ok(!caras,'sin sombra pintada en el mapa del camping',caras)
+  t.partida.adornos=['luces','loquesea'];paso(2);ok(percha().puestos.size===1&&percha().tiene('luces'),'otra partida, otros adornos',[...percha().puestos].join())
+  // La sombra del apoyo la acompaña montada y aparcada
+  const velo=t.scene.getObjectByName('Contacto · bici');t.step(1,1/60);ok(velo.visible&&hypot(velo.position.x-p.x,velo.position.z-p.z)<.4,'contacto montada');t.alternarBici();paso(90);t.step(1,1/60);ok(velo.visible&&hypot(velo.position.x-t.suelta.S.x,velo.position.z-t.suelta.S.z)<.45,'contacto aparcada')
+  return {mal,nota}})
+ console.log(JSON.stringify(q.nota));assert.deepEqual(q.mal,[])
 })

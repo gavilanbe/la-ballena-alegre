@@ -26,7 +26,7 @@ function crearVisor(){
   const W=Math.round(w*k),H=Math.round(h*k)
   if(cv.width!==W||cv.height!==H){
    gl.setSize(W,H,false)
-   const f=h>w*1.6?.80:.875,R=max(.80,.62*w/h),alto=2*R*h/w
+   const f=.90,R=max(.80,.62*w/h),alto=2*R*h/w
    cam.right=R;cam.left=-R;cam.top=f*alto-.387;cam.bottom=cam.top-alto;cam.updateProjectionMatrix();cv.parentElement?.style.setProperty('--suelo',(f*100-6.5).toFixed(1)+'%')
   }
   return true

@@ -4,7 +4,7 @@
 // Va a pasos fijos y cortos: lo mismo a 30 que a 120 imágenes por segundo.
 import {floorAt,resolve,clamp} from './fisica.js'
 import {cota} from './relieve.js'
-import {alzaRampa} from './rampas.js'
+import {alzaRampa,cantoRampa} from './rampas.js'
 const {sin,cos,abs,min,max,ceil,exp,hypot,atan2,sign}=Math
 const vuelta=a=>atan2(sin(a),cos(a)),hacia=(a,b,k,h)=>a+(b-a)*(1-exp(-k*h))
 // agarra: lo que tarda la rueda en seguir al manillar; suelta: lo mismo con la rueda bloqueada; frena: m/s² derrapando.
@@ -74,7 +74,9 @@ export function crearConduccion({vetado=()=>false}={}){
   // ── Suelo, bordillos y vuelos
   let f=floorAt(p.x,p.z)
   const rampa=alzaRampa(p.x,p.z)>.002,escalon=f-p.y
-  if(vetado(p.x,p.z,f,p.y,B)||escalon>(rampa?.15:.33)&&!B.aire||B.aire&&escalon>(rampa?.17:.12)){
+  // La rueda de delante va .62 por delante del centro: es ella la que da con el canto de una rampa.
+  const canto=B.v?cantoRampa(p.x,p.z,sign(B.v)*sin(B.curso),sign(B.v)*cos(B.curso),.62):0
+  if(canto>p.y-f+.07||vetado(p.x,p.z,f,p.y,B)||escalon>(rampa?.15:.33)&&!B.aire||B.aire&&escalon>(rampa?.17:.12)){
    const vn=abs(B.v);p.x=x0;p.z=z0;f=floorAt(x0,z0);pasa('vetado',vn);if(vn>1.5)choque(vn,-dx,-dz);else B.v=0;if(abs(B.v)<.35)B.v=0
   }
   if(B.aire){

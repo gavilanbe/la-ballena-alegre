@@ -21,6 +21,14 @@ export function enRampa(x,z){
  }
  return null
 }
+// Yendo recto de (x,z) hasta `lejos` metros en la dirección (dx,dz), lo que levanta la rampa por donde se entra:
+// casi nada por delante, y el canto entero de lado o por detrás.
+export function cantoRampa(x,z,dx,dz,lejos){
+ if(enRampa(x,z))return 0
+ const q=enRampa(x+dx*lejos,z+dz*lejos);if(!q)return 0
+ let a=0,b=lejos;for(let i=0;i<9;i++){const m=(a+b)/2;if(enRampa(x+dx*m,z+dz*m))b=m;else a=m}
+ const e=enRampa(x+dx*b,z+dz*b)||q;return e.r.alto*perfil(e.u)
+}
 export function alzaRampa(x,z){const q=enRampa(x,z);return q?q.r.alto*perfil(q.u):0}
 // Un poco cóncava: empieza suave y al final empuja hacia arriba.
 export const perfil=u=>.55*u+.45*u*u
