@@ -1020,13 +1020,25 @@ export function material(s){
  return z>149&&z<364&&x>30&&x<564&&y<.054?'pinaza':'tierra'
 }
 
-export function crearEfectos(ctx,salida,enJuego=false,voces=salida){
+// Las ocho muestras largas que se repiten en las parcelas y la plaza
+// ocupan 6,63 MiB juntas. Separarlas de los pasos y las voces evita que
+// se expulsen entre sí y haya que reconstruirlas durante el paseo.
+export function prepararAmbiente(ctx){
+ const banco=new Map()
+ for(const id of ['musica-sobremesa1','musica-sobremesa2','musica-sobremesa3','musica-sobremesa4',
+                  'rumbaA','rumbaB','rumbaC','rumbaD']){
+  banco.set(id,sintetiza(ctx,id,0,'',false))
+ }
+ return banco
+}
+export function crearEfectos(ctx,salida,enJuego=false,voces=salida,banco){
  const perspectiva={mojado:.59,chancla:.58,step:.45,land:.69,skid:.54,wardrobe:.56,climb:.745,stroke:.68,lavacoches:.79,shower:.79,poolslide:.762,splash:.8,slide:.825,swing:.728,sail:.754}
  const cache=new Map(),activos=new Set(),ultimo=new Map(),vueltas=new Map()
  let memoria=0,parado=false,estado={},vuelo=false,proximaRacha=0
  let anteriorBrazo=null,peldaño=null,hamaca=0,impulso=0,turno=-1
- // Hasta 7 MiB de PCM independientemente de las combinaciones de calzado.
+ // Hasta 7 MiB de PCM para las variaciones, independientemente de las combinaciones de calzado.
  function muestra(id,suelo,pie,i){
+  if(banco&&i===0&&!pie&&!suelo&&banco.has(id))return banco.get(id)
   const k=id+'-'+suelo+'-'+Number(pie)+'-'+i
   let audio=cache.get(k)
   if(audio)cache.delete(k)

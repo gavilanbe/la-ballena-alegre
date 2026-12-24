@@ -114,6 +114,14 @@ export function* montarMundo(renderer,scene,camera,eco){
  // three rehace los esqueletos cuando cambia este contador, y lo cambia a medio dibujar. Sin adelantarlo, tras cada
  // repaso de sombras el fotograma siguiente repetía la pose del cuerpo con la cara ya puesta en la nueva.
  const dibuja=renderer.render;renderer.render=function(...a){this.info.render.frame++;return dibuja.apply(this,a)}
+ // Algunos lotes conservan instancias para otra cámara hasta onBeforeRender
+ // u onBeforeShadow. Si el pase queda vacío, evitar también el enlace de
+ // atributos y uniformes. Three sigue ejecutando ambos callbacks de salida.
+ const enviar=renderer.renderBufferDirect
+ if(enviar)renderer.renderBufferDirect=function(c,s,g,mat,o,grupo){
+  if(o.isInstancedMesh&&o.count===0||g.drawRange.count===0)return
+  return enviar.call(this,c,s,g,mat,o,grupo)
+ }
  sun.castShadow=true
  const filtro=filtroSolar(renderer,sun)
  scene.userData.filtroSol=filtro.aplicar

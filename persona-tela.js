@@ -2,6 +2,7 @@
 // dice qué es (tipo) y de qué ranura de la paleta toma el color; el dibujo de la tela se
 // calcula en reposo, como el de ella.
 import * as T from 'three'
+import {pesosActivos} from './sombras.js'
 import {reboteGente} from './luz-personas.js'
 import {CARA_Y,comun,cambia,oclusion,tonoPiel,pasoCalido,mejilla,mira,rasgosFrag,asienta} from './figura-tela.js'
 import {moldeGLSL} from './molde.js'
@@ -118,6 +119,7 @@ const nuca=`
 const vertice=`attribute vec4 ficha;attribute vec3 dato;attribute vec4 extra;varying float vSombra,vTipo,vRanura;varying vec3 vDato,vLocal;varying vec4 vHebra;
 `
 function vistePersona(s,u,suelto){
+ pesosActivos(s)
  Object.assign(s.uniforms,u.persona)
  if(suelto)for(const k of ['bultoA','bultoB','tronco','troncoV','saco','sacoV','conSaco'])s.uniforms[k]=suelto[k]
  s.vertexShader='uniform float sonrojo;uniform vec2 carne;\n'+(suelto?asienta:'')+vertice+cambia(s.vertexShader,[

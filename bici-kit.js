@@ -83,14 +83,39 @@ export function crearKit(q=1){
  const tapaAro=(x,y,z,R,ancho)=>{for(let i=0;i<48;i++)for(const s of [-1,0,1])tapa(x+s*ancho,y+R*cos(i/48*tau),z+R*sin(i/48*tau))}
  // Cuánto cielo ve cada punto: se cuenta la materia que hay cerca, hacia donde mira.
  function sombrear(fuerza=1){
-  const h=.017,mapa=new Map(),k=(x,y,z)=>floor(x/h)+200+(floor(y/h)+200)*512+(floor(z/h)+200)*262144,mete=(x,y,z)=>{const c=k(x,y,z);mapa.set(c,min(3,(mapa.get(c)||0)+1))}
+  // Solo importa si una celda está ocupada. Las piezas de la bici caben
+  // en una tabla local. Las estacas repartidas por el camping usan el
+  // índice disperso de siempre. Mantener el origen de la cuadrícula global.
+  const h=.017
+  let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity
+  for(const puntos of [P,extra])for(let i=0;i<puntos.length;i+=3){
+   const x=puntos[i],y=puntos[i+1],z=puntos[i+2]
+   x0=min(x0,x);y0=min(y0,y);z0=min(z0,z)
+   x1=max(x1,x);y1=max(y1,y);z1=max(z1,z)
+  }
+  if(!P.length)return
+  x0=floor(x0/h);y0=floor(y0/h);z0=floor(z0/h)
+  const nx=floor(x1/h)-x0+1,ny=floor(y1/h)-y0+1,nz=floor(z1/h)-z0+1
+  const total=nx*ny*nz,tabla=total<=1048576?new Uint8Array(total):null,mapa=tabla?null:new Set()
+  function k(x,y,z){
+   const i=floor(x/h)-x0,j=floor(y/h)-y0,l=floor(z/h)-z0
+   if(!tabla)return i+j*512+l*262144
+   if(i<0||i>=nx||j<0||j>=ny||l<0||l>=nz)return -1
+   return i+nx*(j+ny*l)
+  }
+  function mete(x,y,z){
+   const c=k(x,y,z)
+   if(tabla)tabla[c]=1
+   else mapa.add(c)
+  }
   for(let i=0;i<P.length;i+=3)mete(P[i],P[i+1],P[i+2]);for(let i=0;i<extra.length;i+=3)mete(extra[i],extra[i+1],extra[i+2])
   for(let i=0;i<I.length;i+=3){const A=I[i]*3,B=I[i+1]*3,Z=I[i+2]*3;mete((P[A]+P[B]+P[Z])/3,(P[A+1]+P[B+1]+P[Z+1])/3,(P[A+2]+P[B+2]+P[Z+2])/3)}
   const t1=V(),t2=V(),n=V();for(let i=0;i<P.length/3;i++){
    n.set(N[i*3],N[i*3+1],N[i*3+2]);t1.set(abs(n.y)<.9?0:1,abs(n.y)<.9?1:0,0).cross(n).normalize();t2.crossVectors(n,t1);let o=0
    for(let j=0;j<rayos.length;j++){
     const {f,L,g,c,s}=rayos[j],x=P[i*3]+L*(n.x*f+g*(t1.x*c+t2.x*s)),y=P[i*3+1]+L*(n.y*f+g*(t1.y*c+t2.y*s)),z=P[i*3+2]+L*(n.z*f+g*(t1.z*c+t2.z*s))
-    if(mapa.has(k(x,y,z)))o++
+    const celda=k(x,y,z)
+    if(tabla?celda>=0&&tabla[celda]:mapa.has(celda))o++
    }
    D[i*4+3]=max(.12,1-fuerza*1.25*o/rayos.length)*(.86+.14*n.y)
   }

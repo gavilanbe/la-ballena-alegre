@@ -25,6 +25,16 @@ const labios=Array.from({length:NB},(_,i)=>{
  return {u,f,up,perfil,oy:-.120+(up?.0460:.0780)*v,raiz:sqrt(f),borde:f**.55,brillo:f**.35}
 })
 const surcos=[1,.90,.45,.15].map(k=>({k,comisura:camp(k-.10,.16),bajo:camp(k-.17,.10),canal:paso(.05,.4,k)*(1-paso(.55,.95,k))}))
+// La esfera fija permite a Three descartar un rostro antes de pedir su
+// geometría. Resolver el gesto al leerla, antes de subir los atributos,
+// tanto para la sombra local como para una foto, un espejo o el color.
+class MallaRostro extends T.Mesh{
+ set geometry(g){this.geometriaBase=g;this.boundingSphere=g.boundingSphere??undefined}
+ get geometry(){
+  if(this.pendiente)this.esculpir()
+  return this.geometriaBase
+ }
+}
 // «rasgos» cambia la cara de cada cual; sin él sale la de Anahí.
 export function crearRostro(cabeza,datos,material,rasgos={}){
  const {ceja:GC=1,cejaY:YC=0,cejaArco:AC=1,cejaGiro:RC=0,pestana:GP=1,alto:AO=1,ancho:WO=1,boca:WB=1,labio:LB=1,parpado:PB=0,comisura:CO=0,nombre='Expresión de Anahí'}=rasgos
@@ -37,7 +47,7 @@ export function crearRostro(cabeza,datos,material,rasgos={}){
  const P=new Float32Array(n*3),N=new Float32Array(n*3),D=new Float32Array(n*3),S=new Float32Array(n),K=Float32Array.from(T0),g=new T.BufferGeometry()
  g.setIndex(I);for(const [k,a,t] of [['position',P,3],['normal',N,3],['dato',D,3],['sombra',S,1],['tipo',K,1]])g.setAttribute(k,new T.BufferAttribute(a,t).setUsage(T.DynamicDrawUsage))
  g.boundingSphere=new T.Sphere(new T.Vector3(0,-.04,.2),.26)
- const m=new T.Mesh(g,material);m.name=nombre;m.receiveShadow=true;cabeza.add(m)
+ const m=new MallaRostro(g,material);m.name=nombre;m.receiveShadow=true;cabeza.add(m)
  // Lo que mide un píxel a la distancia de la cámara: de lejos la boca no puede ser más fina.
  let pixel=0;const ojoCam=new T.Vector3(),sitio=new T.Vector3()
  m.onBeforeRender=(r,_,c)=>{pixel=2*ojoCam.setFromMatrixPosition(c.matrixWorld).distanceTo(sitio.setFromMatrixPosition(m.matrixWorld))/(c.projectionMatrix.elements[5]*r.domElement.height)}
@@ -59,6 +69,7 @@ export function crearRostro(cabeza,datos,material,rasgos={}){
   }
  }
  const normalCara=(j,x,y,peso)=>{const e=.004,a=(cara(x-e,y)-cara(x+e,y))/(2*e),b=(cara(x,y-e)-cara(x,y+e))/(2*e),l=sqrt(a*a+b*b+1),k=j*3,X=mez(N[k],a/l,peso),Y=mez(N[k+1],b/l,peso),Z=mez(N[k+2],1/l,peso),q=sqrt(X*X+Y*Y+Z*Z)||1;N[k]=X/q;N[k+1]=Y/q;N[k+2]=Z/q}
+ let cambiaTipo=true
  const CX=.104,CY=-.013,RG=.30,TAPA=.0031
  // Una esfera ancha que sigue la caída de la cara: entre el párpado y el globo no queda pozo.
  for(const l of lados){const x=l.s*CX,e=.02,a=(cara(x-e,CY)-cara(x+e,CY))/(2*e)*1.15,b=(cara(x,CY-e)-cara(x,CY+e))/(2*e),q=hypot(a,b,1),h=RG+.0006;l.gx=x-a/q*h;l.gy=CY-b/q*h;l.gz=cara(x,CY)-h/q}
@@ -73,10 +84,15 @@ export function crearRostro(cabeza,datos,material,rasgos={}){
   const linea=u=>cy+.0042*s*u+arco*(.31-u*u)-.0045*u*u*abre-.0045*(1-abr)
   const sube=u=>(1.13+.06*u*s-.05*u*u)*sigue*(1-PB*.35*(1-.5*u*u)),baja=u=>(.88-.05*u*s-.34*alegria*abr*(1-u*u)*.55)*sigueB
   const ix=cx+dx-s*.0035,iy=cy+.0025+.93*dy,fig=paso(.38,.72,abre)
+  // En el atributo de material solo cambia la apertura de los iris.
+  const tipo=Math.fround(1+.4*fig)
+  if(K[globo.i]!==tipo){
+   K.fill(tipo,globo.i,globo.i+globo.nx*globo.ny);cambiaTipo=true
+  }
   // Globo, de abajo arriba.
   for(let c=0;c<23;c++){
    const {u,f}=iris[c],x=cx+u*(w+.001),y=linea(u),y0=y-alto*f*baja(u)-.0022,y1=y+alto*f*sube(u)+.0022
-   for(let r=0;r<9;r++){const v=r/8,Y=mez(y0,y1,v),z=globoZ(l,x,Y),j=globo.i+c*9+r;pon(j,x,Y,z,x-ix,Y-iy,v,.96);K[j]=1+.4*fig;const k=j*3,h=RG;N[k]=(x-l.gx)/h;N[k+1]=(Y-l.gy)/h;N[k+2]=(z-l.gz)/h}
+   for(let r=0;r<9;r++){const v=r/8,Y=mez(y0,y1,v),z=globoZ(l,x,Y),j=globo.i+c*9+r;pon(j,x,Y,z,x-ix,Y-iy,v,.96);const k=j*3,h=RG;N[k]=(x-l.gx)/h;N[k+1]=(Y-l.gy)/h;N[k+2]=(z-l.gz)/h}
   }
   // Párpados: del borde del ojo a la piel, con su grosor y su pliegue.
   for(let c=0;c<NA;c++){
@@ -165,7 +181,32 @@ export function crearRostro(cabeza,datos,material,rasgos={}){
   alisa(boca.lengua)
  }
  // Lo que la piel de alrededor ha de saber: cuánto cae la quijada y cuánto se hinchan los carrillos.
- const carne=[0,0],atributos=Object.values(g.attributes)
+ const carne=[0,0],atributos=Object.values(g.attributes).filter(a=>a!==g.attributes.tipo)
  m.userData.boca={inicio:boca.aro.i,columnas:NB,filas:FB,labio:9}
- return {ojo,sonrisa,malla:m,lados,carne,fin(){for(const a of atributos)a.needsUpdate=true}}
+ // La animación, el habla y el rubor avanzan incluso fuera del plano.
+ // Guardar solo los valores del último gesto, sin retener el estado del actor.
+ for(const l of lados)l.gesto=new Float64Array(7)
+ const labiosAhora=new Float64Array(9)
+ m.esculpir=()=>{
+  m.pendiente=false
+  const b=labiosAhora
+  sonrisa(b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7],b[8])
+  for(const l of lados){
+   const a=l.gesto
+   ojo(l,a[0],a[1],a[2],a[3],a[4],a[5],a[6])
+  }
+  for(const a of atributos)a.needsUpdate=true
+  if(cambiaTipo){g.attributes.tipo.needsUpdate=true;cambiaTipo=false}
+ }
+ return {malla:m,lados,carne,
+  ojo(l,abre,dx,dy,alegria,ceja,inclina,curiosa){
+   const a=l.gesto
+   a[0]=abre;a[1]=dx;a[2]=dy;a[3]=alegria;a[4]=ceja;a[5]=inclina;a[6]=curiosa
+  },
+  sonrisa(apertura,redonda,risa,curva,lado,sesgo,habla,aprieta=0,saca=0){
+   const b=labiosAhora
+   b[0]=apertura;b[1]=redonda;b[2]=risa;b[3]=curva;b[4]=lado;b[5]=sesgo;b[6]=habla;b[7]=aprieta;b[8]=saca
+  },
+  fin(){m.pendiente=true}
+ }
 }

@@ -440,6 +440,10 @@ export function crearColmado(tienda,scene){
  }
  // Se ve desde la calle a través de los cristales: no se apaga con la caja.
  grupo.position.copy(tienda.position);grupo.rotation.copy(tienda.rotation);scene.add(grupo)
+ // Fijar solo el mobiliario y los envases. La raíz sigue recorriendo a
+ // los clientes que se añaden después. Los envases pueden cambiar de malla.
+ grupo.updateMatrixWorld(true)
+ grupo.traverse(o=>{o.matrixAutoUpdate=false;if(o!==grupo)o.matrixWorldAutoUpdate=false})
  const esquina=crearRincon(scene,{lamina,pinta,P,rnd,material})
  lamina.pintar();document.fonts?.ready.then(()=>Promise.all([document.fonts.load('900 40px Rotulo'),document.fonts.load('400 30px Mano'),document.fonts.load('700 20px Letra')])).then(()=>lamina.pintar())
 

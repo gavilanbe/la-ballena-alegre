@@ -9,11 +9,11 @@ import {periodico} from './vivo/gente/ajuar.js'
 
 // Las variantes se guardan por material. Evitar una cadena, dos listas y un
 // identificador nuevo por malla cada vez que se repasa todo el camping.
-function variante(o){
- const g=o.geometry.attributes
+function variante(o,geo){
+ const g=geo.attributes
  return (o.isInstancedMesh?1:0)|(o.instanceColor?2:0)|(o.receiveShadow?4:0)|
   (o.isSkinnedMesh?8:0)|(o.isPoints?16:0)|(o.isLine?32:0)|(o.isSprite?64:0)|
-  (g.uv?128:0)|(g.uv1?256:0)|(g.normal?512:0)|(o.geometry.morphAttributes?.position?1024:0)|
+  (g.uv?128:0)|(g.uv1?256:0)|(g.normal?512:0)|(geo.morphAttributes?.position?1024:0)|
   ((g.color?.itemSize||0)<<11)
 }
 export function precalentar(renderer,scene,camera){
@@ -38,8 +38,11 @@ export function precalentar(renderer,scene,camera){
   vistos.add(k);total++;cola.push([o,m,sombra])
  }
  function mira(o){
-  if(!o.material||!o.geometry)return
-  const k=variante(o),m=o.material
+  if(!o.material)return
+  // Para conocer los atributos no hace falta esculpir las caras ocultas.
+  const geo=o.geometriaBase||o.geometry
+  if(!geo)return
+  const k=variante(o,geo),m=o.material
   if(Array.isArray(m)){
    for(const a of m)anota(o,a,k,false)
    if(o.castShadow)for(const a of m)anota(o,o.customDepthMaterial||negro(a),k,true)

@@ -4164,6 +4164,8 @@ function* init(){
  // El montaje del cartel y de la segunda Anahí es indivisible. Hacerlo
  // durante la carga evita bloquear un fotograma al empezar a caminar.
  materiales.lanzar()
+ // Aprovechar el enlace de los programas en la GPU para llenar la caché.
+ audio.anticipar()
  yield [97,'Preparando el cartel…']
  fondo.preparar();menu.preparar()
  materiales.avanza(0,10)

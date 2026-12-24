@@ -1,6 +1,7 @@
 // Materiales de Anahí. El dibujo de la tela, las costuras y el brillo del pelo se
 // calculan sobre la postura de reposo: no se deslizan aunque la prenda se doble.
 import * as T from 'three'
+import {pesosActivos} from './sombras.js'
 import {reboteGente,deshaceGente} from './luz-personas.js'
 export const CARA_Y=1.234
 export const comun=`
@@ -341,7 +342,7 @@ function visteCristal(s,u){
    #include <opaque_fragment>`.replace('CARA',CARA_Y.toFixed(3))]])
  deshaceGente(s,u.lejos)
 }
-const hecho=(m,clave,f)=>{m.onBeforeCompile=f;m.customProgramCacheKey=()=>'anahi-'+clave;return m}
+const hecho=(m,clave,f)=>{m.onBeforeCompile=s=>{f(s);pesosActivos(s)};m.customProgramCacheKey=()=>'anahi-'+clave;return m}
 export function telasAnahi(){
  const u={sonrojo:{value:0},banador:{value:0},carne:{value:new T.Vector2()},mojada:{value:0},pelo:{value:0},lejos:{value:99}},matriz=()=>({value:new T.Matrix4()}),siete=()=>({value:Array.from({length:7},()=>new T.Vector4())})
  // Los bultos que el pelo ha de rodear los escribe peinado.js en cada cuadro.

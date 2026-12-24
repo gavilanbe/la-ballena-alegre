@@ -1,9 +1,9 @@
 import {interpreta,nivelDe} from './estudio.js'
 import {muestra} from './paisaje.js'
-import {buclesBici,crearAudioBici} from './bici-sonido.js'
+import {buclesBici,campana,crearAudioBici} from './bici-sonido.js'
 // Motor de música por zonas, con una sola pista larga en memoria una vez terminado el fundido.
 import {celesta} from './melodia.js'
-import {crearEfectos,ponerVoz} from './efectos.js'
+import {crearEfectos,ponerVoz,prepararAmbiente} from './efectos.js'
 import {crearPaisaje} from './paisaje.js'
 import {recintoSonoro} from './entradas.js'
 import temas from './temas.json'
@@ -91,12 +91,18 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
  }
 
  // Abrir el audio del aparato cuesta un décimo de segundo la primera vez: mejor al cargar que al pulsar.
- let previo=null,bancoBici
+ let previo=null,bancoBici,ambiente
  if(!externo&&prefs.sound)try{
   previo=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})
   // Dejar listos los nueve bucles sin arrancar el audio al dar el primer pedal.
   bancoBici=buclesBici(previo)
+  bancoBici.timbre=campana(previo)
  }catch{}
+ function anticipar(){
+  if(!previo||ambiente)return
+  try{ambiente=prepararAmbiente(previo)}
+  catch(error){console.warn('Se cargarán los sonidos al usarlos',error)}
+ }
  function preparar(){
   if(ctx)return true
   const AC=window.AudioContext||window.webkitAudioContext
@@ -111,7 +117,7 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
    musica=bus(principal,0);fondo=bus(principal,0);fxbus=bus(principal,0)
    duck=bus(musica);baile=bus(musica)
    voces=bus(principal,0)
-   efectos=crearEfectos(ctx,fxbus,!externo,voces)
+   efectos=crearEfectos(ctx,fxbus,!externo,voces,ambiente)
    if(!externo){
     const sala=ctx.createDelay(.12);sala.delayTime.value=.059
     ecoCorto=ctx.createGain();ecoCorto.gain.value=0
@@ -435,6 +441,6 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
  }
  document.addEventListener('visibilitychange',visibilidad)
  for(const ev of ['pointerdown','pointerup','keydown'])window.addEventListener(ev,despertar,{passive:true,capture:true})
- return {prepararToma,recogerNota,estudio,interpretar,acentos,escuchaN5,zonaCinta,silenciarCinta,pararBici:()=>rueda?.update(0,0,{bike:false}),activar,interruptor,update,fx,voz,escuchar,nota,detenerNotas,cortarBaile,nivel,tocar,sala,automatico:porZona,pausa,buscar,estado,radio,ir,
+ return {anticipar,prepararToma,recogerNota,estudio,interpretar,acentos,escuchaN5,zonaCinta,silenciarCinta,pararBici:()=>rueda?.update(0,0,{bike:false}),activar,interruptor,update,fx,voz,escuchar,nota,detenerNotas,cortarBaile,nivel,tocar,sala,automatico:porZona,pausa,buscar,estado,radio,ir,
  ...(DEBUG?{diagnostico:()=>({ctx,principal,activo,automatico,zona,interior,cue,ocupado,duck,fxbus,voces,musica,fondo,pista})}:{})}
 }

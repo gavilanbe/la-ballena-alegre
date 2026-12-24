@@ -212,3 +212,38 @@ hueso.position.x=3;mundo.updateMatrixWorld();esqueleto.update()
 assert.equal(esqueleto.boneMatrices[12],3)
 assert.equal(mundo.matrixWorldAutoUpdate,true)
 console.log('OK · una textura por pose, espejos y fotos independientes')
+
+// El gesto puede cambiar varias veces antes de volver al plano. Una foto,
+// una consulta de los labios o la sombra pueden ser su primera lectura.
+const {crearRostro}=require('./rostro.js')
+let lecturas=0
+const relieve={cara(x,y){lecturas++;return .2-x*x-y*y},oscuro:()=>1}
+const nuevoRostro=()=>crearRostro(new T.Group(),relieve,new T.MeshBasicMaterial())
+const espera=nuevoRostro(),seguido=nuevoRostro()
+function expresar(r,v,abre){
+ r.sonrisa(v,.1,.3,.01,.002,0,.7)
+ for(const l of r.lados)r.ojo(l,abre,.004*v,0,.1,.002,.001,0)
+ r.fin()
+}
+const cono=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camara.projectionMatrix,camara.matrixWorldInverse))
+espera.malla.position.x=500;espera.malla.updateMatrixWorld()
+for(const v of [.15,.3,.8]){
+ const antes=lecturas
+ expresar(espera,v,.8)
+ assert.equal(cono.intersectsObject(espera.malla),false)
+ assert.equal(lecturas,antes)
+ expresar(seguido,v,.8)
+ assert(seguido.malla.geometry.attributes.position.version>0)
+}
+espera.malla.position.x=0;espera.malla.updateMatrixWorld()
+assert(cono.intersectsObject(espera.malla))
+const canales=espera.malla.geometry.attributes,unaVez=lecturas
+for(const [nombre,a] of Object.entries(canales))assert.deepEqual(a.array,seguido.malla.geometry.attributes[nombre].array)
+assert.equal(espera.malla.geometry.attributes.position.version,1)
+assert.equal(lecturas,unaVez)
+const materialAntes=canales.tipo.version
+expresar(espera,.2,.9)
+assert.equal(espera.malla.geometry.attributes.tipo.version,materialAntes)
+expresar(espera,.2,.1)
+assert.equal(espera.malla.geometry.attributes.tipo.version,materialAntes+1)
+console.log('OK · última expresión al entrar en plano, una malla por gesto y apertura del iris')

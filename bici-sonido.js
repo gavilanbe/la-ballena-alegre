@@ -145,7 +145,7 @@ function aspereza(s){
  return .798
 }
 export function crearAudioBici(ctx,salida,banco){
- let parado=false,metal,sonando=null,ultimo=-Infinity,previo=0,
+ let parado=false,metal=banco?.timbre,sonando=null,ultimo=-Infinity,previo=0,
   carga=0,angulo=0,programado=-1,quieta=0
  const mezcla=ctx.createGain();mezcla.connect(salida)
  const activos=new Set()

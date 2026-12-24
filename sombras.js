@@ -1,4 +1,17 @@
 import * as T from 'three'
+// Cada matriz requiere cuatro lecturas de textura. Los vértices rígidos
+// solo usan el primer hueso. Con un peso nulo, reutilizar esa matriz no
+// cambia la suma de posiciones ni la de normales que calcula Three.
+export function pesosActivos(shader){
+ shader.vertexShader=shader.vertexShader.replace('#include <skinbase_vertex>',`
+ #ifdef USE_SKINNING
+  mat4 boneMatX=getBoneMatrix(skinIndex.x);
+  mat4 boneMatY=skinWeight.y==0.?boneMatX:getBoneMatrix(skinIndex.y);
+  mat4 boneMatZ=skinWeight.z==0.?boneMatX:getBoneMatrix(skinIndex.z);
+  mat4 boneMatW=skinWeight.w==0.?boneMatX:getBoneMatrix(skinIndex.w);
+ #endif`)
+}
+
 // Three cuenta cada render como otro fotograma. Entre la sombra local,
 // el espejo y el dibujo principal la pose no cambia. Preparar una sola
 // textura de huesos para todos ellos. Fuera del dibujo del juego (creador,
@@ -25,6 +38,7 @@ export function crearSombras(renderer,scene,camera,player,life){
  renderer.initRenderTarget(target)
  const casters=new T.Scene()
  const depth=new T.MeshBasicMaterial({side:T.DoubleSide,colorWrite:false})
+ depth.onBeforeCompile=pesosActivos
  const shadow=scene.userData.pasos
  shadow.uLocalDepth.value=target.depthTexture
  shadow.uLocalMatrix.value=matrix

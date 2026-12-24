@@ -1269,6 +1269,10 @@ export function crearEdificios(scene){
     geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
     const mesh=new T.Mesh(geo,mat);mesh.receiveShadow=mat!==signs;owner.add(mesh);
   }
+  // Los vértices están en coordenadas del mundo. Solo cambian la
+  // visibilidad de los techos y los atributos de instancia de las puertas.
+  base.updateMatrixWorld(true)
+  base.traverse(o=>{o.matrixAutoUpdate=o.matrixWorldAutoUpdate=false})
   function update(t,dt,camera,p){
     if(camera?.position){
       // La niebla ya es opaca a esta distancia.
