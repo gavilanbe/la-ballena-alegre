@@ -689,6 +689,7 @@ function info(id,desde){
 import {crearConduccion} from './conducir.js'
 import {crearSuelta} from './bici-suelta.js'
 import {crearApoyoBici} from './apoyo-bici.js'
+import {taller} from './taller-bici.js'
 import {cielo as cieloBici} from './bici-tela.js'
 import {ADORNOS} from './bici-adornos.js'
 import {cartaCromo} from './vivo/cromos.js'
@@ -1547,7 +1548,7 @@ function album(n=pagina,cual){
    retrato:()=>{close();openCamera(2);orbit=Math.max(1.81,Math.min(2.7,.99/camera.aspect))}
   })
   if($('buscaBici'))$('buscaBici').onclick=()=>ubicar(temasCinta[0],true)
-  quitarBici=paseo.taller(partida,pinturas,pinta,save,()=>audio.fx('tap'),prefs.quieto||movimientoSistema.matches)
+  quitarBici=taller(partida,pinturas,pinta,save,()=>audio.fx('tap'),prefs.quieto||movimientoSistema.matches,{piezas:vivo.bici.piezas(),lleva:()=>partida.adornos||[],pon:ponAdorno,cuelga:id=>vivo.bici.suenaA(id),carta:repe,suena:(id,f)=>id==='timbreBici'?audio.fx('bicibell'):ruidoBici(id,f),matricula:aspecto.nombre})
  }
  if(hojas)vivo.paginas.abrir(n,{ficha:ponerFicha,mando,cual})
  if(n===0){

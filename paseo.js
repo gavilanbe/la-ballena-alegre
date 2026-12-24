@@ -3,7 +3,6 @@ import {cota,inclinar} from './relieve.js'
 import {mando} from './panel.js'
 import {picto} from './pictos.js'
 import * as T from 'three'
-import {crearBici} from './bici.js'
 import {floorAt} from './fisica.js'
 import {esTierraN5} from './n5.js'
 import {frente} from './brisa.js'
@@ -42,67 +41,6 @@ export function retomar(a,p){
  p.set(x,floorAt(x,z),z)
  a.tiempo+=3;a.perdido=false;a.aviso='';a.retorno=true
  return atan2(X-x,Z-z)
-}
-// Conservar un solo visor, aunque se abra el taller varias veces.
-let visor
-function crearVisor(){
- const gl=new T.WebGLRenderer({alpha:true,antialias:true}),scene=new T.Scene()
- const bici=crearBici(),cam=new T.OrthographicCamera(-1,1,.54,-.54,.02,6)
- const sol=new T.DirectionalLight('#fff0d6',2.52)
- sol.position.set(1,3,4);scene.add(sol,new T.HemisphereLight('#fffefd','#f1e4c4',1.98),bici)
- cam.position.set(0,.676,3);cam.lookAt(0,.389,0)
- const cv=gl.domElement
- cv.id='vistaBici';cv.tabIndex=0;cv.setAttribute('aria-label','Vista de la bicicleta. Arrastra o usa las flechas para girar.')
- let giro=1.156,agarre=null,frame=0,parado=false,ultimo=0
- function pintar(){
-  const w=cv.clientWidth,h=cv.clientHeight
-  if(!w||!h)return
-  const factor=max(1,w/h)
-  if(cv.width!==w*2||cv.height!==h*2){
-   gl.setSize(w*2,h*2,false)
-   cam.top=max(.535,.81/factor);cam.bottom=-cam.top;cam.right=cam.top*factor;cam.left=-cam.right;cam.updateProjectionMatrix()
-  }
-  bici.rotation.y=giro;gl.render(scene,cam)
- }
- function girar(t){
-  if(!cv.isConnected||parado)return
-  if(t-ultimo>=33){giro+=Math.min(.03,(t-ultimo)*.00036);ultimo=t;pintar()}
-  frame=requestAnimationFrame(girar)
- }
- cv.onpointerdown=e=>{agarre=e.clientX;parado=true;cv.setPointerCapture(e.pointerId)}
- cv.onpointermove=e=>{if(agarre!=null){giro+=(e.clientX-agarre)*.017;agarre=e.clientX;pintar()}}
- cv.onlostpointercapture=()=>{agarre=null}
- cv.onkeydown=e=>{if(e.key.startsWith('Arrow')){parado=true;giro+=e.key==='ArrowRight'?.2:-.2;pintar();e.preventDefault()}}
- return (padre,color,quieto)=>{
-  padre.append(cv);bici.userData.pintar(color);pintar()
-  const tam=new ResizeObserver(pintar)
-  tam.observe(cv)
-  const visible=new IntersectionObserver(([entrada])=>{
-   cancelAnimationFrame(frame)
-   if(entrada.isIntersecting&&!parado&&!quieto&&cv.parentElement===padre)frame=requestAnimationFrame(girar)
-  })
-  visible.observe(cv)
-  return ()=>{tam.disconnect();visible.disconnect();cancelAnimationFrame(frame);cv.remove()}
- }
-}
-export function taller(partida,pinturas,pinta,guardar,fx,quieto=false){
- const nota=$('tallerNota'),sitio=$('garaje')
- if(!nota||!partida.bici)return
- const botones=Array.from(document.querySelectorAll('[data-pintura]')),pie=$('opColor')
- let candidato=partida.color,detener
- function ver(i){
-  candidato=i
-  const [nombre,color,precio]=pinturas[i],puede=pinta(i),puesta=i===partida.color
-  nota.textContent=nombre
-  pie.innerHTML=puesta?'':puede?mando('aplicar','ok','Pintarla'):'<p>'+(i===8?'Atrapa ocho estrellas en los recreativos':i===7?'Termina las tres rutas':i===6?'Toca en la última verbena':precio+' chapas')+'</p>'
-  if($('aplicar'))$('aplicar').onclick=()=>{partida.color=candidato;guardar();fx();ver(candidato)}
-  botones.forEach(b=>{b.classList.toggle('prueba',i===+b.dataset.pintura);b.setAttribute('aria-pressed',String(+b.dataset.pintura===partida.color))})
-  visor??=crearVisor()
-  detener?.();detener=visor(sitio,color,quieto)
- }
- botones.forEach(b=>b.onclick=()=>{ver(+b.dataset.pintura);fx()})
- ver(partida.color)
- return ()=>detener?.()
 }
 const encargos=[
  ['La ballena de la torre',188,154,39],['El cruce de N5',243,251,20],['La terraza de rayas',239,391,28],

@@ -212,9 +212,21 @@ input[type=range]::-moz-range-thumb{width:16px;height:24px;border:4px solid var(
 .mandosGiro button .picto{width:30px}
 #gestoAnahi{min-width:96px}
 @media(hover:hover){.mandosGiro button:hover{--chapa:var(--azul);color:#fff}}
-.garaje{position:relative;display:grid;place-content:center;justify-items:center;gap:16px;background:#1f4b36 linear-gradient(#2a5f46 0 74%,#b9ae94 74% 74.6%,#a49a81 74.6%);overflow:hidden}
+.garaje{position:relative;display:grid;place-content:center;justify-items:center;gap:16px;background:radial-gradient(ellipse 74% 38% at 50% calc(var(--suelo,74%) - 17%),#6fae8a59,transparent),linear-gradient(#2a5f46 0 var(--suelo,74%),#cbc1a6 0 calc(var(--suelo,74%) + 4px),#a49a81 0);overflow:hidden}
 .garaje .silueta{width:170px;color:#173a2a;--chapa:#2a5f46}
 #vistaBici{position:absolute;inset:0;width:100%!important;height:100%!important;cursor:grab;touch-action:none}
+/* El tablero de herramientas: colgado, en la bici (su silueta pintada) y por ganar (a lápiz) */
+.tablero{position:absolute;z-index:2;left:13px;right:13px;top:15px;max-width:380px;margin-inline:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:11px;border-radius:9px;background:radial-gradient(circle at 50% 34%,#b98d52 0 1.2px,#f6ddb0 1.5px 2px,transparent 2.4px) 0 0/13px 13px,linear-gradient(97deg,#e9c88f,#dfb878 46%,#e8c78e);box-shadow:inset 0 0 0 3px #f3d8a8,inset 0 0 0 4.5px #bb8f52,0 4px 0 #8a6330,0 10px 16px #0a1a2b5c}
+.tablero button{position:relative;aspect-ratio:1;border-radius:8px}
+.tablero button:before{content:'';position:absolute;z-index:1;left:50%;top:-1px;width:7px;height:9px;translate:-50%;border-radius:4px;background:linear-gradient(90deg,#f4f8f9,#8d9ba6);box-shadow:0 1px 1px #5a3a1288}
+.tablero canvas{position:absolute;inset:4px 3px 2px;width:calc(100% - 6px);height:calc(100% - 6px);transform-origin:50% 6%}
+.tablero .cuelga canvas{filter:drop-shadow(2px 4px 1px #5a3a1259)}
+.tablero .puesto canvas{filter:brightness(0) invert(1) drop-shadow(0 0 .6px #a9793a);opacity:.9}
+.tablero .falta canvas{filter:brightness(.42) sepia(1) contrast(1.4);opacity:.62}
+.tablero button:focus-visible{outline:3px solid var(--azul);outline-offset:1px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.tablero .cuelga:hover canvas{animation:cuelga .7s ease-out}}
+@keyframes cuelga{20%{transform:rotate(11deg)}45%{transform:rotate(-8deg)}70%{transform:rotate(4deg)}}
+.vuelaPieza{position:fixed;z-index:9999;pointer-events:none}.vuelaPieza canvas{width:100%;height:100%;filter:drop-shadow(2px 6px 2px #0a1a2b55)}
 .armario{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:18px 20px 0}
 .armario button{--chapa:#fdfcf5;flex-direction:column;gap:2px;padding:8px 4px 10px;border-radius:9px;background:var(--chapa);color:var(--negro);box-shadow:inset 0 0 0 2.5px #cfcab8,0 3px 0 #b8b39f;font:800 17px/1 Rotulo,sans-serif}
 .armario .recorte{width:min(82px,9vh)}
@@ -380,6 +392,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:24px;border:4px solid var(
  /* Ropa */
  .vitrina.deRopa{grid-template-columns:1.25fr 1fr}
  .toldo{height:42px}
+ .tablero{grid-template-columns:repeat(3,1fr);left:8px;right:8px;top:10px;gap:5px;padding:8px}
  #maniqui{inset:30px 0 52px;height:calc(100% - 82px)!important}
  .mandosGiro{bottom:9px}
  .mandosGiro button{min-width:40px;height:38px;padding:4px 5px}
@@ -509,6 +522,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:24px;border:4px solid var(
  .tiempos div{grid-auto-flow:column;align-items:center;gap:2px;padding:4px 2px 5px;font-size:15px}.tiempos i{width:22px}
  .deRutas~#ficha .arte{height:70px}
  .toldo{height:34px}
+ .tablero{grid-template-columns:repeat(4,1fr);left:8px;right:8px;top:8px;gap:4px;padding:7px}
  #maniqui{inset:22px 0 42px;height:calc(100% - 64px)!important}
  .mandosGiro{bottom:6px}
  .mandosGiro button{height:34px;min-width:38px;font-size:15px}

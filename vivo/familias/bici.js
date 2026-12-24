@@ -7,7 +7,7 @@ import {coast} from '../../fisica.js'
 const {sin,cos,PI,hypot}=Math,crema='#fdf1d2',menta='#2fb3a2',cromo='#c9d3da'
 const PIEZAS={
  cintas:['Cintas','Suéltate de manos'],
- cromo:['Un cromo en los radios','A 40 por hora'],
+ cromo:['Cromo en los radios','A 40 por hora'],
  cuentas:['Cuentas','Un buen derrape'],
  molinillo:['Molinillo','Rodando por la orilla'],
  banderin:['Banderín','Seis metros volando'],

@@ -4,6 +4,8 @@ import {rampas,enRampa} from '../rampas.js'
 import {crearRampas} from '../rampas3d.js'
 import {ADORNOS} from '../bici-adornos.js'
 import {coast} from '../fisica.js'
+import {dibujar,estampa} from './lapices.js'
+import ficha from './familias/bici.js'
 const {min,max,hypot,abs,exp}=Math
 // `mide(b,dt,lleva)`: b trae {v,B,motion,dt}. Lo que devuelva es lo que lleva; al llegar a `meta`, ganado.
 // `guarda`: se va sumando de un día a otro. Los que no miden nada se ganan de golpe (`de`).
@@ -25,11 +27,12 @@ export function crearRetos(K,M,{V,guardar}){
  const pista=crearRampas(K.scene);let datos=null,salto=null,cae=null,monta=null,enBase=-1,aCola=[],apunta=0
  const ya=k=>!!V.hallado.ballenita?.[k],D=()=>{const e=M.familia('ballenita').e;return e.datos??={}}
  const anima=(k,o)=>K.prefs.quieto?null:cartel.animate(k,{easing:'ease-out',...o})
+ const suenaA=k=>{M.sonar('bici:cuelga',{fuerza:.9});const S=SUENA[k]||[];for(let i=0;i<S.length;i+=2)M.sonar(S[i],{delay:.10+(S[i+1]||0),fuerza:.9})}
  // ── Ganar uno: primero salta a la bici, y luego llega la tarjeta
  function gana(k){
   if(ya(k)||aCola.some(q=>q.k===k))return;V.hallado.ballenita??={};aCola.push({k,t:k==='patito'?.55:.12})}
  function cuelga(k){
-  K.bici.pon(k,true);M.sonar('bici:cuelga',{fuerza:.9});const S=SUENA[k]||[];for(let i=0;i<S.length;i+=2)M.sonar(S[i],{delay:.10+(S[i+1]||0),fuerza:.9});K.bici.golpe(1.5)
+  K.bici.pon(k,true);suenaA(k);K.bici.golpe(1.5)
   M.luego(.42,()=>M.halla('ballenita',k))}
  // ── El vuelo: los metros van contando y, al caer, se quedan clavados en el sitio
  function coloca(x,y,z,k=1){
@@ -49,7 +52,9 @@ export function crearRetos(K,M,{V,guardar}){
  function carga(){datos=D();for(const k in lleva)delete lleva[k];rampas.forEach((r,i)=>{const d=datos['r'+r.id];if(d)pista.clava(i,d,K.bici.color,metros(d));else pista.banderas[i].g.visible=false})}
  // Junto a la bici aparcada, un botón para subirse. Siempre es lo último que se ofrece.
  const sitio=M.sitio({x:0,z:-999,r:2.0,prio:1.35,altura:1.42,texto:'Subir',icono:'bici',permite:()=>!!K.partida.bici&&K.bici.fuera&&!K.enBici&&!K.ocupada,usa:()=>K.montarse(true)})
- return {pista,RETOS,lleva,aterriza,vuela,gana,carga,get salto(){return salto},
+ return {pista,RETOS,lleva,aterriza,vuela,gana,carga,suenaA,get salto(){return salto},
+  // Para el tablero del taller
+  piezas:()=>ficha.piezas.map(k=>({id:k,nombre:ficha.nombre(k),pista:ficha.pista(k),tiene:ya(k),lienzo:color=>estampa(dibujar(d=>ficha.icono(d,k),{w:64,h:64,semilla:7+k.length*5}),{escala:3,color,fondo:false,clave:ficha.id+k})})),
   golpe(f){if(f>=RETOS.patito.meta)gana('patito')},
   tick(dt){
    if(!datos)carga()
