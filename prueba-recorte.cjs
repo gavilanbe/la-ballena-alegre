@@ -200,6 +200,21 @@ const esqueleto=new Esqueleto([hueso])
 esqueleto.computeBoneTexture()
 const motor={shadowMap:{needsUpdate:false},initRenderTarget(){},getRenderTarget(){return null},setRenderTarget(){},render(){esqueleto.update()}}
 const sombras=crearSombras(motor,mundo,camara,jugador,{campers:[]})
+let destino=camara,preparados=0
+motor.getRenderTarget=()=>destino
+motor.setRenderTarget=t=>{destino=t}
+motor.compile=(objeto,luz,escena)=>{
+ assert(destino.isWebGLRenderTarget)
+ assert(objeto.isInstancedMesh&&objeto.material===escena.overrideMaterial)
+ assert(luz.layers.test(objeto.layers))
+ preparados++
+}
+sombras.prepararFranja()
+assert.equal(preparados,1)
+assert.equal(destino,camara)
+motor.compile=()=>{throw Error('Enlace interrumpido')}
+assert.throws(()=>sombras.prepararFranja(),/Enlace interrumpido/)
+assert.equal(destino,camara)
 camara.position.set(0,0,10)
 for(const x of [1,2]){
  hueso.position.x=x
@@ -220,6 +235,10 @@ let lecturas=0
 const relieve={cara(x,y){lecturas++;return .2-x*x-y*y},oscuro:()=>1}
 const nuevoRostro=()=>crearRostro(new T.Group(),relieve,new T.MeshBasicMaterial())
 const espera=nuevoRostro(),seguido=nuevoRostro()
+const uno=espera.malla.geometriaBase,otro=seguido.malla.geometriaBase
+assert.notEqual(uno.index,otro.index)
+assert.equal(uno.index.array,otro.index.array)
+for(const k of Object.keys(uno.attributes))assert.notEqual(uno.attributes[k].array,otro.attributes[k].array)
 function expresar(r,v,abre){
  r.sonrisa(v,.1,.3,.01,.002,0,.7)
  for(const l of r.lados)r.ojo(l,abre,.004*v,0,.1,.002,.001,0)

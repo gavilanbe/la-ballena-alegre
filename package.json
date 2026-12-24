@@ -16,6 +16,8 @@
     "build": "node web.cjs",
     "dev": "node build.cjs --dev",
     "recorrido": "npm run dev && node prueba-recorte.cjs && node prueba-recorrido.cjs && node prueba-recorrido.cjs --tactil",
+    "comparar": "npm run dev && node prueba-vistas.cjs && node prueba-vistas.cjs --tactil",
+    "rendimiento": "npm run dev && node prueba-recorte.cjs && node prueba-camping.cjs --exigir && node prueba-camping.cjs --exigir --tactil && node prueba-recorrido.cjs --exigir && node prueba-recorrido.cjs --exigir --tactil && node prueba-presupuesto.cjs --exigir && node prueba-presupuesto.cjs --exigir --tactil",
     "referencia": "npm run dev && node prueba-apoyo.cjs && node prueba-lectura.cjs && node prueba-lectura.cjs --tactil && node prueba-vestuario.cjs && node ruta-anahi.cjs && node prueba-presupuesto.cjs && node prueba-presupuesto.cjs --tactil",
     "pulso": "npm run dev && node prueba-pulso.cjs && node prueba-pulso.cjs --tactil",
     "encuadre": "npm run dev && node prueba-encuadre.cjs && node prueba-encuadre.cjs --tactil",

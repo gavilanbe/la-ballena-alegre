@@ -4163,7 +4163,7 @@ function* init(){
  inputs();if(aspecto.look)creador.recuerdos();materiales=precalentar(renderer,scene,camera);tick(.001)
  // El montaje del cartel y de la segunda Anahí es indivisible. Hacerlo
  // durante la carga evita bloquear un fotograma al empezar a caminar.
- materiales.lanzar()
+ materiales.lanzar(shade.prepararFranja)
  // Aprovechar el enlace de los programas en la GPU para llenar la caché.
  audio.anticipar()
  yield [97,'Preparando el cartel…']

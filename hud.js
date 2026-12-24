@@ -4,11 +4,13 @@ import {picto} from './pictos.js'
 import {$} from './ui.js'
 
 export const enCalma=prefs=>prefs.quieto||matchMedia('(prefers-reduced-motion: reduce)').matches
-// Una placa cambia de cara girando sobre su eje, como las de un panel de salidas.
+// Guardar el giro de cada placa. Consultar getAnimations justo después
+// de cambiar el rótulo obligaría al navegador a resolver los estilos.
+const giros=new WeakMap()
 export function girar(el,prefs,ms=340){
  if(enCalma(prefs))return
- el.getAnimations().forEach(a=>a.cancel())
- el.animate([{transform:'perspective(460px) rotateX(-90deg)'},{transform:'perspective(460px) rotateX(15deg)',offset:.6},{transform:'perspective(460px) rotateX(-5deg)',offset:.82},{transform:'perspective(460px) rotateX(0)'}],{duration:ms,easing:'ease-out'})
+ giros.get(el)?.cancel()
+ giros.set(el,el.animate([{transform:'perspective(460px) rotateX(-90deg)'},{transform:'perspective(460px) rotateX(15deg)',offset:.6},{transform:'perspective(460px) rotateX(-5deg)',offset:.82},{transform:'perspective(460px) rotateX(0)'}],{duration:ms,easing:'ease-out'}))
 }
 const porTipo={
  bici:'bici',sonarN5:'campana',bell:'campana',alManillar:'bici',rutaBici:'bandera',ladder:'nadar',largo:'nadar',spa:'piscina',buscarPiscina:'piscina',

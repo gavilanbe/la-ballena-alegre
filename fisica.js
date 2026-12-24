@@ -191,17 +191,37 @@ export function coronacion(x,z){
  return x>306&&poolOutline.some((a,i)=>dist(x,z,a,poolOutline[(i+1)%poolOutline.length])<.317)
 }
 import {firme,grounds,dist,explanadaAgua} from './model.js'
-const roadIndex=new Map()
-for(let f of firme){
- let [a,b,r]=f
+// La pinaza consulta miles de cotas en cada salto. Por franja de 10 m
+// solo cuentan los lados del recinto que puede cortar el rayo horizontal.
+const bordes=new Map(),roadIndex=new Map()
+for(let i=0,j=grounds.length-1;i<grounds.length;j=i++){
+ const [a,b]=grounds[i],[c,d]=grounds[j]
+ if(b===d)continue
+ const lado={a,b,dx:c-a,dz:d-b,desde:min(b,d),hasta:max(b,d)}
+ for(let k=floor(lado.desde/10);k<=floor(lado.hasta/10);k++){
+  if(!bordes.has(k))bordes.set(k,[])
+  bordes.get(k).push(lado)
+ }
+}
+for(const [a,b,r,y] of firme){
+ const dx=b[0]-a[0],dz=b[1]-a[1]
+ const tramo={x:a[0],z:a[1],dx,dz,l2:dx*dx+dz*dz||1,r,y}
  for(let i=floor((min(a[0],b[0])-r)/10);i<=floor((max(a[0],b[0])+r)/10);i++)
  for(let j=floor((min(a[1],b[1])-r)/10);j<=floor((max(a[1],b[1])+r)/10);j++){
- let k=i+1024*j;if(!roadIndex.has(k))roadIndex.set(k,[]);roadIndex.get(k).push(f)
+ let k=i+1024*j;if(!roadIndex.has(k))roadIndex.set(k,[]);roadIndex.get(k).push(tramo)
  }
 }
 function terrain(x,z){
- let h=inside(x,z,grounds)?-.017:-.078
- for(let [a,b,r,y] of roadIndex.get(cell(x,z))||none)if(y>h&&dist(x,z,a,b)<r)h=y+.007
+ let dentro=false
+ for(const l of bordes.get(floor(z/10))||none){
+  if(z>=l.desde&&z<l.hasta&&x<l.dx*(z-l.b)/l.dz+l.a)dentro=!dentro
+ }
+ let h=dentro?-.017:-.078
+ for(const f of roadIndex.get(cell(x,z))||none){
+  if(f.y<=h)continue
+  const u=x-f.x,v=z-f.z,t=min(1,max(0,(u*f.dx+v*f.dz)/f.l2))
+  if(hypot(u-f.dx*t,v-f.dz*t)<f.r)h=f.y+.007
+ }
  return h
 }
 import {sueloAseos} from './aseos.js'

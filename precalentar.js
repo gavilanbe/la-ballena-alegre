@@ -1,5 +1,5 @@
 // Prepara los materiales antes de que hagan falta, unos pocos por fotograma y desde la portada.
-import {MeshLambertMaterial,MeshStandardMaterial,WebGLRenderTarget,MeshDepthMaterial,RGBADepthPacking,FrontSide,BackSide,DoubleSide} from 'three'
+import {Material,MeshLambertMaterial,MeshStandardMaterial,WebGLRenderTarget,MeshDepthMaterial,RGBADepthPacking,FrontSide,BackSide,DoubleSide} from 'three'
 
 import {deshace} from './luz-personas.js'
 import {materialConcha} from './vivo/conchas3d.js'
@@ -86,7 +86,7 @@ export function precalentar(renderer,scene,camera){
  }
  // Aprovechar el montaje del menú para que la GPU ya trabaje en los
  // programas del mundo. En equipos sin compilación paralela, por tandas.
- function lanzar(){
+ function lanzar(prepararFranja){
   if(!cola?.length)return
   // Estos objetos se crean por proximidad o al ganar un premio, fuera
   // del primer recorrido de la escena. El papel aporta el mismo canal UV
@@ -98,13 +98,46 @@ export function precalentar(renderer,scene,camera){
   const mural=materialMural(scene,{})
   mural.map=map
   const tardios=[hoja.material,lamina,cromo,mural,materialHamaca(0),materialConcha('cristal')]
-  // Si el enlace bloquea, repartirlos entre las primeras tandas de portada.
   const lote=tardios.map(m=>[hoja,m,false])
+  // Variantes de compilación con sus propios listeners y sin crear
+  // texturas, geometrías ni alterar materiales que ya están en escena.
+  const copia=(m,cambios)=>Object.assign(Object.create(m),{_listeners:undefined},cambios)
+  function varianteDe(busca,cambios,objeto){
+   const par=cola.find(([,m,s])=>!s&&busca(m))
+   if(!par)return
+   const [o,m]=par
+   lote.push([objeto||o,copia(m,cambios),false])
+  }
+  // Los comensales son transparentes sin recorte alfa. Three enlaza
+  // ambos lados por separado al entrar en el self.
+  for(const nombre of ['Persona','Rasgos']){
+   varianteDe(m=>m.name===nombre&&m.isMeshStandardMaterial&&!m.transparent,{transparent:true})
+  }
+  // Luciérnagas, casco y luces del ferri y objetos de colección.
+  const normal=Material.prototype.onBeforeCompile
+  // En vertical, desde la entrada ya se ven el rótulo, la sombrilla y
+  // el vidrio del carrito, además del globo de los planes.
+  lote.push([hoja,copia(lamina,{emissiveMap:null,onBeforeCompile:normal}),false],
+   [hoja,copia(lamina,{map:null,emissiveMap:null,onBeforeCompile:normal,side:DoubleSide,flatShading:true,vertexColors:true}),false],
+   [hoja,copia(lamina,{map:null,emissiveMap:null,transparent:true}),false])
+  varianteDe(m=>m.isSpriteMaterial&&m.map,{fog:false,toneMapped:false,alphaTest:0})
+  varianteDe(m=>m.isPointsMaterial&&m.map,{fog:false,vertexColors:true,toneMapped:false})
+  varianteDe(m=>m.isMeshLambertMaterial&&!m.map&&m.onBeforeCompile===normal,{fog:false,vertexColors:true,transparent:false,side:FrontSide},hoja)
+  varianteDe(m=>m.isMeshBasicMaterial&&!m.map&&m.onBeforeCompile===normal,{fog:false,vertexColors:false,transparent:true,toneMapped:false,side:FrontSide},hoja)
+  varianteDe(m=>m.isMeshPhongMaterial&&!m.map&&!m.envMap&&m.onBeforeCompile===normal,{vertexColors:true,transparent:false,side:DoubleSide},hoja)
+  // El tejido de las pistas se dibuja por ambos lados en un solo pase.
+  varianteDe(m=>m.isMeshLambertMaterial&&!m.map&&m.onBeforeCompile===normal,{map,vertexColors:false,transparent:true,side:DoubleSide,forceSinglePass:true},hoja)
+  // Los montículos de la orilla usan el shader del terreno, con el
+  // color de cada instancia ya incorporado en el color de los vértices.
+  const suelo=cola.find(([o,,s])=>!s&&o.isInstancedMesh&&o.instanceColor&&o.geometry.attributes.nivelLocal)
+  if(suelo)lote.push([Object.assign(Object.create(suelo[0]),{instanceColor:null}),suelo[1],false])
+  const programas=renderer.info.programs,desde=programas.length
+  prepararFranja()
+  // Si el enlace bloquea, repartirlos entre las primeras tandas de portada.
   if(!paralelo){cola.unshift(...lote);return}
   cola.push(...lote)
   // Limitar las consultas síncronas a los programas de la carga.
   // Al recorrer el mundo solo se lanzan las nuevas compilaciones.
-  const programas=renderer.info.programs,desde=programas.length
   compila(cola.filter(e=>!e[2]),false);compila(cola.filter(e=>e[2]),true)
   for(let i=desde;i<programas.length;i++)pendientes.push(programas[i])
   cola.length=0

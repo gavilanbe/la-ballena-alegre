@@ -53,6 +53,14 @@ export function crearSombras(renderer,scene,camera,player,life){
  // El faldón se proyecta en el pase local, con la misma onda que la lona visible.
  const franja=new T.InstancedMesh(new T.BoxGeometry(.381,.32,.094),depth,75)
  franja.layers.set(layer);franja.frustumCulled=false;casters.add(franja)
+ // El faldón es el único instanciado en este pase. Su programa necesita
+ // el destino local, sin las luces ni la niebla de la escena principal.
+ function prepararFranja(){
+  const anterior=renderer.getRenderTarget()
+  renderer.setRenderTarget(target)
+  try{renderer.compile(franja,light,casters)}
+  finally{renderer.setRenderTarget(anterior)}
+ }
  const m=new T.Matrix4()
  function proyectar(origin){
    franja.visible=Math.abs(origin.x-247)<30&&Math.abs(origin.z-402)<14
@@ -97,7 +105,7 @@ export function crearSombras(renderer,scene,camera,player,life){
    scene.matrixWorldAutoUpdate=auto;casters.matrixWorldAutoUpdate=true
   }
  }
- return {update,dibujar,ocultar,sumar:mark,restar(obj){const i=casters.children.indexOf(obj);if(i>=0)casters.children.splice(i,1)}}
+ return {update,dibujar,ocultar,prepararFranja,sumar:mark,restar(obj){const i=casters.children.indexOf(obj);if(i>=0)casters.children.splice(i,1)}}
 }
 
 export const declaraciones=`

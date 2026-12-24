@@ -41,4 +41,7 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
  },process.argv.includes('--bici'))
  console.log(JSON.stringify(datos))
  assert(datos.medidas.every(z=>z.triangulos.p50>0))
+ if(process.argv.includes('--exigir'))for(const z of datos.medidas){
+  assert(z.pantalla.p95<=(tactil?34:22)&&z.largos===0,'Se excede el presupuesto en '+z.zona)
+ }
 },{touch:tactil,width:tactil?390:1440,height:tactil?844:900,dpr:2,html,semilla:20050701})

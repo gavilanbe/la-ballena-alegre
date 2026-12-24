@@ -46,18 +46,29 @@ places.find(p=>p.id===23).info+=' En la foto 99 se ve el palo del centro de la b
 export const list=[19,1,2,41,20,6,3,40,42,43,39,37,38,27,4,5,25,15,16,17,30,21,23,29,11,7,33,24,36,22,26,8,31,9,35,44,45,10,13,32,34,18,46,12,28,14].map(id=>places[id-1])
 export const here=id=>places[id-1]
 export function atlas(){
-const cv=document.createElement('canvas')
-let g=cv.getContext('2d')
-cv.width=cv.height=2048;g.scale(3.2,3.2);g.translate(0,20)
-const poly=(points,color,w=0)=>{g.beginPath();for(let [x,z] of points)g.lineTo(x,z);if(w){g.lineWidth=w;g.strokeStyle=color;g.stroke()}else{g.fillStyle=color;g.fill()}}
-const dot=(x,z,r,c)=>{g.beginPath();g.arc(x,z,r,0,Math.PI*2);g.fillStyle=c;g.fill()}
-const rect=([x,z,w,d,a],c)=>{g.save();g.translate(x,z);g.rotate(a||0);g.fillStyle=c;g.fillRect(-w/2,-d/2,w,d);g.restore()}
+// El plano y el radar comparten las mismas figuras vectoriales, en el
+// mismo orden. Guardar sus límites para no enviar todo el camping al
+// canvas cada vez que gira la cámara o se mueve la bicicleta.
+const trazos=[]
+const anota=(x0,z0,x1,z1,dibuja)=>trazos.push({x0,z0,x1,z1,dibuja})
+const poly=(points,color,w=0)=>{
+ let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity
+ for(const [x,z] of points){x0=Math.min(x0,x);z0=Math.min(z0,z);x1=Math.max(x1,x);z1=Math.max(z1,z)}
+ anota(x0-w,z0-w,x1+w,z1+w,g=>{
+  g.beginPath();for(const [x,z] of points)g.lineTo(x,z)
+  if(w){g.lineWidth=w;g.strokeStyle=color;g.stroke()}else{g.fillStyle=color;g.fill()}
+ })
+}
+const dot=(x,z,r,c)=>anota(x-r,z-r,x+r,z+r,g=>{g.beginPath();g.arc(x,z,r,0,Math.PI*2);g.fillStyle=c;g.fill()})
+const rect=([x,z,w,d,a],c)=>{
+ const r=(Math.abs(w)+Math.abs(d))/2
+ anota(x-r,z-r,x+r,z+r,g=>{g.save();g.translate(x,z);g.rotate(a||0);g.fillStyle=c;g.fillRect(-w/2,-d/2,w,d);g.restore()})
+}
 // Los colores del panel de recepción: parcelas en verde casi negro sobre tierra
 // crema, pinos como bolas de oliva, tejados de teja y el mar en azul.
 const tinte={tierra:'#e6dbac',recinto:'#efe6bf',via:'#dccfa8',borde:'#c9ba8e',asfalto:'#c3bfba',parcela:'#1f4b36',luz:'#2b5c44',cesped:'#2c7d43',teja:'#c4492b',alero:'#fdf8e4',agua:'#3a9ce0',arena:'#f7ecbd'}
-const ondas=(z,color,ancho,paso=9)=>{g.beginPath();for(let x=-460;x<1100;x+=paso)g.quadraticCurveTo(x+paso*.25,z-2.6,x+paso*.5,z),g.quadraticCurveTo(x+paso*.75,z+2.6,x+paso,z);g.lineWidth=ancho;g.strokeStyle=color;g.stroke()}
-function pintar(){
-g.lineCap='round';g.lineJoin='round'
+const ondas=(z,color,ancho,paso=9)=>anota(-Infinity,z-4,Infinity,z+4,g=>{g.beginPath();for(let x=-460;x<1100;x+=paso)g.quadraticCurveTo(x+paso*.25,z-2.6,x+paso*.5,z),g.quadraticCurveTo(x+paso*.75,z+2.6,x+paso,z);g.lineWidth=ancho;g.strokeStyle=color;g.stroke()})
+function trazar(){
 rect([320,300,3200,2400],tinte.tierra)
 poly([[-1200,448],[1900,448],[1900,1400],[-1200,1400]],tinte.arena)
 for(const [n,color] of [[-2,'#fffbe9'],[1,'#8fd0f2'],[8,'#4aa3e0'],[30,'#2470ba']])poly([[-1200,shoreline[0][1]+n],...shoreline.map(([x,z])=>[x,z+n]),[645,533+n],[1900,533+n],[1900,1400],[-1200,1400]],color)
@@ -68,9 +79,9 @@ poly([[-19,488],[17,486],[38,492],[52,502],[60,513],[44,509],[24,496],[2,494],[-
 // Las manzanas son lo que queda entre calles: primero el recinto entero en
 // verde y encima cada vial con su bordillo claro.
 poly(grounds,tinte.luz)
-g.save();g.beginPath();for(const [x,z] of grounds)g.lineTo(x,z);g.closePath();g.clip()
+anota(-Infinity,-Infinity,Infinity,Infinity,g=>{g.save();g.beginPath();for(const [x,z] of grounds)g.lineTo(x,z);g.closePath();g.clip()})
 for(let k=-10;k<650;k+=10.4){poly([[k,60],[k,470]],'#24523c',.5);poly([[-5,k],[645,k]],'#24523c',.5)}
-g.restore()
+anota(-Infinity,-Infinity,Infinity,Infinity,g=>g.restore())
 for(const r of roads)poly(r.p,tinte.recinto,r.w+(r.surface==='asfalto'?3.4:2.2))
 poly(curving,tinte.recinto,2.4);poly(explanadaAgua,tinte.recinto,2.4)
 for(let {bounds:[x,z,X,Z],contorno} of lots){
@@ -129,7 +140,7 @@ for(const m of [1.5,0]){
 }
 for(let [x,z] of [[215,387],[587,347]])rect([x,z,8,20],'#e8b04a')
 }
-pintar()
+trazar()
 const photo=new Image()
 photo.decoding='async'
 function foto(draw,estado){
@@ -145,8 +156,12 @@ function foto(draw,estado){
 function base(c,w,h,centerX,centerZ,ratio,photoMode){
  c.save();c.fillStyle='#e6dbac';c.fillRect(0,0,w,h);c.translate(w/2,h/2);c.scale(ratio,ratio);c.translate(-centerX,-centerZ)
  if(photoMode&&photo.naturalWidth)c.drawImage(photo,-20,-80,680,650)
- // Se traza entero cada vez: los bordes salen limpios a cualquier tamaño.
- else{const antes=g;g=c;pintar();g=antes}
+ else{
+  // La semidiagonal cubre cualquier giro del radar. Margen para el suavizado.
+  const r=(Math.hypot(w,h)*.5+2)/ratio,x0=centerX-r,z0=centerZ-r,x1=centerX+r,z1=centerZ+r
+  c.lineCap='round';c.lineJoin='round'
+  for(const t of trazos)if(t.x0<=x1&&t.x1>=x0&&t.z0<=z1&&t.z1>=z0)t.dibuja(c)
+ }
  c.restore()
 }
 // «Usted se encuentra aquí»: el punto rojo del panel, con un pico hacia donde mira.

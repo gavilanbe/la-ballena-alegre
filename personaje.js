@@ -274,7 +274,7 @@ export function crearPersonaje() {
     if(!porte){face=faceSuya;rostroAhora=rostroSuyo;return}
     const k=JSON.stringify(l.cara);
     // Las caras probadas se guardan unas cuantas, y la más vieja se tira.
-    if(!caras.has(k)&&caras.size>7){const [v,o]=caras.entries().next().value;o.rostro.malla.removeFromParent();o.rostro.malla.geometry.dispose();caras.delete(v)}
+    if(!caras.has(k)&&caras.size>7){const [v,o]=caras.entries().next().value;o.rostro.malla.removeFromParent();o.rostro.malla.geometriaBase.dispose();caras.delete(v)}
     if(!caras.has(k)){const rostro=crearRostro(head,figura.datos,p.t.rostro,{...l.cara,nombre:'Rasgos propios'});rostro.malla.layers.mask=rostroSuyo.malla.layers.mask;mideLente(rostro.malla,head,figura.telas.u.lejos);caras.set(k,{rostro,gesto:crearExpresion(head,rostro)})}
     const c=caras.get(k);c.rostro.malla.visible=true;face=c.gesto;rostroAhora=c.rostro;
   }

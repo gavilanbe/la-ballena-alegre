@@ -9,21 +9,24 @@ export const molde=(f={})=>MOLDE.map(k=>f[k]||0)
 export const liso=m=>!m||m.every(v=>Math.abs(v)<1e-4)
 export function moldea(m,x,y,z,o){
  const s=x<0?-1:1,a=abs(x),delante=paso(.02,.12,z);let X=0,Y=0,Z=0
- {// Ojos: se corren, giran y crecen con su cuenca entera.
+ // Cada rostro usa solo parte de los rasgos. Evitar el cálculo del
+ // relieve donde todos sus coeficientes son cero, también al tomar las
+ // dos muestras vecinas para la normal.
+ if(delante&&(m[0]||m[1]||m[2]||m[3])){// Ojos: se corren, giran y crecen con su cuenca entera.
   const u=a-.104,v=y+.013,w=delante*(1-paso(.92,1.62,hypot(u/.082,v/.070)))
   if(w>0){const g=m[2],e=1+m[3],c=cos(g)*e,q=sin(g)*e;X+=s*w*paso(0,.05,a)*(m[0]+c*u-q*v-u);Y+=w*(m[1]+q*u+c*v-v);Z-=w*.42*m[0]}
  }
- {// Nariz: una bola que crece hacia delante y a los lados, y su puente.
+ if(m[4]||m[5]||m[6]){// Nariz: una bola que crece hacia delante y a los lados, y su puente.
   const u=x/.038,v=(y+.054)/.036,q=(z-.258)/.048,w=1-paso(.18,1.62,hypot(u,v,q));X+=x*m[4]*w;Z+=m[5]*w;Y+=m[6]*w
-  Z+=m[7]*exp(-(x*x)/.00062)*paso(-.070,-.030,y)*(1-paso(.012,.066,y))*delante
  }
- {const w=paso(-.015,-.135,y)*(1-paso(-.225,-.300,y));X+=x*m[8]*w;Z+=z*m[8]*.22*w*delante}
- {const u=x/.092,v=(y+.206)/.066,q=(z-.105)/.090,w=exp(-u*u-v*v-q*q);Y-=m[9]*w;Z+=m[9]*.42*w}
- {const u=(a-.128)/.074,v=(y+.090)/.062,q=(z-.130)/.085,w=exp(-u*u-v*v-q*q)*m[10];X+=s*.74*w;Z+=.58*w;Y-=.16*w}
- {const w=delante*(1-paso(.55,1.5,hypot(x/.092,(y+.126)/.052)));Y+=m[11]*w;X+=x*m[15]*w}
- {const u=a-.250,v=y+.048,q=z+.012,w=(1-paso(.052,.088,hypot(u*1.5,v,q)))*paso(.238,.264,a)*m[12];X+=s*u*1.4*w+s*.010*w;Y+=v*w;Z+=q*w}
- {const u=(a-.105)/.070,v=(y+.196)/.050,q=(z-.075)/.085,w=exp(-u*u-v*v-q*q)*m[13];X+=s*.50*w;Y-=.72*w;Z+=.24*w}
- Z+=m[14]*delante*exp(-(((y-.045)/.034)**2))*(1-paso(.12,.19,a))
+ if(m[7]&&delante)Z+=m[7]*exp(-(x*x)/.00062)*paso(-.070,-.030,y)*(1-paso(.012,.066,y))*delante
+ if(m[8]){const w=paso(-.015,-.135,y)*(1-paso(-.225,-.300,y));X+=x*m[8]*w;Z+=z*m[8]*.22*w*delante}
+ if(m[9]){const u=x/.092,v=(y+.206)/.066,q=(z-.105)/.090,w=exp(-u*u-v*v-q*q);Y-=m[9]*w;Z+=m[9]*.42*w}
+ if(m[10]){const u=(a-.128)/.074,v=(y+.090)/.062,q=(z-.130)/.085,w=exp(-u*u-v*v-q*q)*m[10];X+=s*.74*w;Z+=.58*w;Y-=.16*w}
+ if(delante&&(m[11]||m[15])){const w=delante*(1-paso(.55,1.5,hypot(x/.092,(y+.126)/.052)));Y+=m[11]*w;X+=x*m[15]*w}
+ if(m[12]){const u=a-.250,v=y+.048,q=z+.012,w=(1-paso(.052,.088,hypot(u*1.5,v,q)))*paso(.238,.264,a)*m[12];X+=s*u*1.4*w+s*.010*w;Y+=v*w;Z+=q*w}
+ if(m[13]){const u=(a-.105)/.070,v=(y+.196)/.050,q=(z-.075)/.085,w=exp(-u*u-v*v-q*q)*m[13];X+=s*.50*w;Y-=.72*w;Z+=.24*w}
+ if(m[14]&&delante)Z+=m[14]*delante*exp(-(((y-.045)/.034)**2))*(1-paso(.12,.19,a))
  o[0]=x+X;o[1]=y+Y;o[2]=z+Z;return o
 }
 // La normal, de tres puntos vecinos ya deformados.

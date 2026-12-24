@@ -100,7 +100,12 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
  }catch{}
  function anticipar(){
   if(!previo||ambiente)return
-  try{ambiente=prepararAmbiente(previo)}
+  try{
+   ambiente=prepararAmbiente(previo)
+   // Llenar la caché de los bucles del paisaje durante el enlace de
+   // shaders. El primer paso por la piscina y la orilla solo los consulta.
+   for(const nombre of ['brisa','pino','sala','fuente','vaso','chorro','rompiente','espuma'])muestra(previo,nombre,true)
+  }
   catch(error){console.warn('Se cargarán los sonidos al usarlos',error)}
  }
  function preparar(){

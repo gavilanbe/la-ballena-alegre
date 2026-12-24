@@ -35,17 +35,25 @@ class MallaRostro extends T.Mesh{
   return this.geometriaBase
  }
 }
-// «rasgos» cambia la cara de cada cual; sin él sale la de Anahí.
-export function crearRostro(cabeza,datos,material,rasgos={}){
- const {ceja:GC=1,cejaY:YC=0,cejaArco:AC=1,cejaGiro:RC=0,pestana:GP=1,alto:AO=1,ancho:WO=1,boca:WB=1,labio:LB=1,parpado:PB=0,comisura:CO=0,nombre='Expresión de Anahí'}=rasgos
- const {cara,oscuro}=datos,I=[],T0=[];let n=0
+// La conectividad es fija. Cada cara conserva su propio atributo de índice
+// para que Three pueda liberar sus buffers sin tocar los de las demás.
+const FO=12,FB=13
+function plantillaRostro(){
+ const I=[],T0=[]
+ let n=0
  const malla=(nx,ny,tipo,cerrada=false)=>{const i=n;for(let c=0;c<nx-(cerrada?0:1);c++)for(let f=0;f<ny-1;f++){const a=i+c*ny+f,b=i+((c+1)%nx)*ny+f;I.push(a,b,a+1,a+1,b,b+1)}n+=nx*ny;for(let k=0;k<nx*ny;k++)T0.push(tipo);return {i,nx,ny,cerrada}}
- const FO=12,FB=13
  const lados=[-1,1].map(s=>({s,globo:malla(23,9,1),aro:malla(NA,FO,0,true),pestana:malla(31,4,2),ceja:malla(17,5,3)}))
  // Columnas alrededor de los labios y filas de fuera adentro.
  const boca={aro:malla(NB,FB,0,true),fondo:malla(31,8,5),arriba:malla(31,4,6),abajo:malla(23,4,6),lengua:malla(17,8,7)}
- const P=new Float32Array(n*3),N=new Float32Array(n*3),D=new Float32Array(n*3),S=new Float32Array(n),K=Float32Array.from(T0),g=new T.BufferGeometry()
- g.setIndex(I);for(const [k,a,t] of [['position',P,3],['normal',N,3],['dato',D,3],['sombra',S,1],['tipo',K,1]])g.setAttribute(k,new T.BufferAttribute(a,t).setUsage(T.DynamicDrawUsage))
+ return {n,lados,boca,indices:Uint16Array.from(I),tipos:Float32Array.from(T0)}
+}
+const {n,lados:ojos,boca,indices,tipos}=plantillaRostro()
+// «rasgos» cambia la cara de cada cual; sin él sale la de Anahí.
+export function crearRostro(cabeza,datos,material,rasgos={}){
+ const {ceja:GC=1,cejaY:YC=0,cejaArco:AC=1,cejaGiro:RC=0,pestana:GP=1,alto:AO=1,ancho:WO=1,boca:WB=1,labio:LB=1,parpado:PB=0,comisura:CO=0,nombre='Expresión de Anahí'}=rasgos
+ const {cara,oscuro}=datos,lados=ojos.map(l=>({...l}))
+ const P=new Float32Array(n*3),N=new Float32Array(n*3),D=new Float32Array(n*3),S=new Float32Array(n),K=tipos.slice(),g=new T.BufferGeometry()
+ g.setIndex(new T.BufferAttribute(indices,1));for(const [k,a,t] of [['position',P,3],['normal',N,3],['dato',D,3],['sombra',S,1],['tipo',K,1]])g.setAttribute(k,new T.BufferAttribute(a,t).setUsage(T.DynamicDrawUsage))
  g.boundingSphere=new T.Sphere(new T.Vector3(0,-.04,.2),.26)
  const m=new MallaRostro(g,material);m.name=nombre;m.receiveShadow=true;cabeza.add(m)
  // Lo que mide un píxel a la distancia de la cámara: de lejos la boca no puede ser más fina.
