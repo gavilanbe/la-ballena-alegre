@@ -1,17 +1,26 @@
-// Las rampas caseras: un tablero sobre ladrillos. Aquí, dónde están y cuánto levantan; se dibujan en rampas3d.js.
-// `giro` es hacia dónde se sube (como el rumbo de quien juega). Añadir una es añadir una línea.
-const {sin,cos,hypot}=Math
-export const rampas=[]
-const R=()=>rampas.map(r=>({...r,s:sin(r.giro),c:cos(r.giro),r:hypot(r.largo,r.ancho)/2+.1}))
+// Las rampas caseras: un tablero sobre ladrillos o sobre cajas de refrescos. Aquí, dónde están y cuánto levantan;
+// se dibujan en rampas3d.js. `giro` es hacia dónde se sube (como el rumbo de quien juega). Añadir una es añadir una línea,
+// en un sitio con unos veinte metros libres antes y quince después. El `id` no se cambia: con él se guarda la mejor marca.
+const {sin,cos,hypot,PI}=Math
+const de=(id,x,z,giro,clase,color)=>({id,x,z,giro,clase,color,largo:1.56,ancho:1.12,alto:.43})
+export const rampas=[
+ de('pinos',232,307,PI/2,'ladrillos','#f4c542'),
+ de('levante',527.6,262,0,'cajas','#e8402f'),
+ de('playa',262,466,PI/2,'cajas','#2f7fd0'),
+ de('poniente',57,330,PI/2,'ladrillos','#ef7a3a')
+]
 let listas=null
-export function alzaRampa(x,z){
- listas??=R()
- for(const r of listas){
-  const dx=x-r.x,dz=z-r.z;if(dx>r.r||dx<-r.r||dz>r.r||dz<-r.r)continue
+const prepara=()=>rampas.map(r=>({...r,s:sin(r.giro),c:cos(r.giro),r:hypot(r.largo,r.ancho)/2+.1}))
+// En qué rampa se está: u va de 0 (entrada) a 1 (labio) y w, a lo ancho.
+export function enRampa(x,z){
+ listas??=prepara()
+ for(let i=0;i<listas.length;i++){
+  const r=listas[i],dx=x-r.x,dz=z-r.z;if(dx>r.r||dx<-r.r||dz>r.r||dz<-r.r)continue
   const u=(dx*r.s+dz*r.c)/r.largo+.5,w=dx*r.c-dz*r.s
-  if(u>=0&&u<=1&&w>-r.ancho/2&&w<r.ancho/2)return r.alto*perfil(u)
+  if(u>=0&&u<=1&&w>-r.ancho/2&&w<r.ancho/2)return {i,r,u,w}
  }
- return 0
+ return null
 }
+export function alzaRampa(x,z){const q=enRampa(x,z);return q?q.r.alto*perfil(q.u):0}
 // Un poco cóncava: empieza suave y al final empuja hacia arriba.
 export const perfil=u=>.55*u+.45*u*u

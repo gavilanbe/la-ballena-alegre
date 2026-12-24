@@ -31,6 +31,7 @@ import {crearAgua} from './agua.js'
 import {crearBanos} from './mar/index.js'
 import {crearFerry} from './mar/ferry.js'
 import {crearRecuerdos} from './recuerdos/index.js'
+import {crearRetos} from './bici.js'
 const {hypot,exp,sin,cos,atan2,min,max}=Math
 const mez=(a,b,f)=>a+(b-a)*f,hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt))
 for(const p of PLANES)if(p.musica)musica(p.id,p.musica)
@@ -62,6 +63,8 @@ export function crearVivo(K){
  const estreno=crearEstreno(K,M,{V,guardar,lista})
  Object.defineProperty(M,'celebrando',{get:()=>!!fiesta.activa})
  M.halla=hallazgos.halla;M.familia=id=>hallazgos.por[id]
+ // La bici: retos, rampas y récords.
+ const bici=M.bici=crearRetos(K,M,{V,guardar})
  let seguido=null,dialogo=null,revisa=0,flecha=null,visita=null,espera=null,golpe=0,golpeT=0,lento=0,factor=1,empezado=false
  const cola=[],antes={x:0,z:0};let tope=null,cine=false
 
@@ -214,7 +217,7 @@ export function crearVivo(K){
   if(!fiesta.activa){encuadrarCharla(dt);if(!dialogo)ratos.encuadra(dt)}
   // La cámara ya está en su sitio, pero sus matrices no: `lookAt` las deja con el giro de antes.
   K.camera.updateMatrixWorld()
-  aSalvo(()=>fauna.tick(dt),fauna.limpiar);aSalvo(()=>ferry.tick(dt));aSalvo(()=>hamacas.tick(dt),hamacas.limpiar);aSalvo(()=>gentio.tick(dt),()=>gentio.apaga(true));aSalvo(()=>perros.tick(dt),perros.limpiar);hallazgos.tick(dt);aSalvo(()=>ratos.tick(dt),ratos.limpiar);tiempo.tick(dt);petanca.avanza(dt);megafono.avanzar(dt);aSalvo(()=>banos.tick(dt),banos.limpiar);aSalvo(()=>mar.tick(dt),mar.limpiar);aSalvo(()=>recuerdos.tick(dt),recuerdos.limpiar)
+  aSalvo(()=>fauna.tick(dt),fauna.limpiar);aSalvo(()=>ferry.tick(dt));aSalvo(()=>hamacas.tick(dt),hamacas.limpiar);aSalvo(()=>gentio.tick(dt),()=>gentio.apaga(true));aSalvo(()=>perros.tick(dt),perros.limpiar);hallazgos.tick(dt);aSalvo(()=>bici.tick(dt),bici.limpiar);aSalvo(()=>ratos.tick(dt),ratos.limpiar);tiempo.tick(dt);petanca.avanza(dt);megafono.avanzar(dt);aSalvo(()=>banos.tick(dt),banos.limpiar);aSalvo(()=>mar.tick(dt),mar.limpiar);aSalvo(()=>recuerdos.tick(dt),recuerdos.limpiar)
   estreno.tick(dt,!dialogo&&!K.activo&&!K.panel&&!K.modo&&K.enSuelo&&!fiesta.activa&&!ratos.va)
   if(M.nocheEn&&!lista.some(r=>r.activa)&&!fiesta.activa&&M.dist(M.nocheEn)>62)M.cierraNoche(null)
   if(cine!==!!K.activo?.motor?.cine)document.body.classList.toggle('cine',cine=!cine)
@@ -252,7 +255,7 @@ export function crearVivo(K){
   dueno.clear();for(const b of K.gente)if(b.orden||b.pose.encargo)M.soltar(b.i,true)
   const n=leerVivo(K.partida.vivo)||vacio();for(const k of Object.keys(V))delete V[k];Object.assign(V,n);K.partida.vivo=V
   for(const r of lista){r.e=V.planes[r.plan.id]??={estado:0,n:0};r.e.datos??={}}
-  fauna.limpiar();gentio.limpiar();perros.limpiar();hamacas.limpiar();banos.limpiar();mar.limpiar();recuerdos.limpiar();hallazgos.cargar();empezado=false
+  fauna.limpiar();gentio.limpiar();perros.limpiar();hamacas.limpiar();banos.limpiar();mar.limpiar();recuerdos.limpiar();hallazgos.cargar();bici.limpiar();empezado=false
  }
  function buscar(f,k,nombre,t=0){const q=f.busca(M,k);if(q){espera=null;K.foco=visita={x:q.x,z:q.z,b:q.b,rato:q.rato,nombre}}else espera={f,k,nombre,t,mira:.5}}
  const paginas=crearPaginas(K,M,{V,lista,por,hallazgos,cromos,ofrece,cumplido,buscar,ir(r){close();const q=r.plan.puesto;if(r.activa){seguir(r);nota.abrir(r);r.sinFlecha=false;flecha=null;K.foco=null;return}visita={x:q.x,z:q.z,nombre:K.nombres[r.plan.de]||r.plan.titulo,b:K.gente[r.plan.de]};K.foco=visita}})
@@ -261,7 +264,7 @@ export function crearVivo(K){
  function jugarPong(m){const r=por.pong;if(!r.activa&&r.e.estado!==2){pong.entrar(m);empezar(r)}else pong.entrar(m)}
  // En la calle de petanca: con Biel si anda por allí; si no, a ver quién se acerca más.
  function jugarPetanca(u){const pista=[23.18,26.58,29.98].findIndex(q=>Math.abs(q-u)<.2),b=K.gente[15];petanca.entrar({pista:max(0,pista),rival:null})}
- return {M,V,K,repasa:DEBUG?()=>repasar({K,M,lista,hallazgos,ratos}):null,tick,estreno,ratos,tiempo,fauna,gentio,perros,hamacas,mar,banos,recuerdos,petanca,conga,megafono,jugarPetanca,hallazgos,
+ return {M,V,K,repasa:DEBUG?()=>repasar({K,M,lista,hallazgos,ratos}):null,tick,estreno,ratos,tiempo,fauna,gentio,perros,hamacas,mar,banos,recuerdos,petanca,conga,megafono,jugarPetanca,hallazgos,bici,
   // La foto recién hecha: dice si se la ha quedado el cuaderno.
   foto:(cuadro,marco)=>hallazgos.camara.dispara(cuadro,marco),get tope(){return tope},cargar,pong,jugarPong,recoloca(){flecha=null},por,lista,fiesta,cromos,bocas,globos,nota,dueno,paginas,empezar,cumplir,dejar,pedir,sigue,
   get dialogo(){return dialogo},get seguido(){return seguido},get cola(){return cola.length},

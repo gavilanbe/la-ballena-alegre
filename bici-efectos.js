@@ -9,6 +9,8 @@ const N=620,TIRAS=4
 const TINTAS=[[.022,.022,.028,.52,26],[.20,.135,.080,.42,20],[.50,.335,.175,.50,16],[.045,.050,.060,.34,9]]
 const POLVO={asfalto:['#e7e2d8','#cfc9bd','#b9b4aa'],grava:['#cdb084','#b8976a','#dcc49a'],arena:['#ecd8aa','#dcc18c','#f3e6c4'],pinaza:['#c79a63','#a97a47']}
 const AGUJAS=['#a8683a','#8f5530','#c08347','#b9763f']
+// Una raya que nace y muere en punta.
+function afilada(){const c=document.createElement('canvas');c.width=128;c.height=16;const x=c.getContext('2d'),im=x.createImageData(128,16);for(let j=0;j<16;j++)for(let i=0;i<128;i++){const u=i/127,v=abs(j/15-.5)*2,w=sin(PI*u)**1.6,k=(j*128+i)*4;im.data[k]=im.data[k+1]=im.data[k+2]=255;im.data[k+3]=255*max(0,1-v/max(.05,w))**.8*w}x.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
 export function crearEfectosBici({escena,motas,pinaza,quieto=()=>false,reloj=()=>0}){
  // ── Huellas: una sola malla, en rueda; la más vieja deja sitio a la nueva
  const pos=new Float32Array(N*12),dat=new Float32Array(N*16),g=new T.BufferGeometry(),ix=[]
@@ -34,10 +36,10 @@ export function crearEfectosBici({escena,motas,pinaza,quieto=()=>false,reloj=()=
   cab=(cab+1)%N;vivas=min(N,vivas+1);ultima=t;tiras[i]=ahora;g.attributes.position.needsUpdate=g.attributes.aHuella.needsUpdate=true
  }
  // ── Rayas de aire: finas, pocas y solo a tope
- const V=16,aire=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.42,depthWrite:false,fog:false}),V),rayas=Array.from({length:V},()=>({t:9})),o=new T.Object3D(),ojo=new T.Vector3(),dir=new T.Vector3(),ax=new T.Vector3(),ay=new T.Vector3(),az=new T.Vector3(),mz=new T.Matrix4()
+ const V=16,aire=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:'#ffffff',map:afilada(),transparent:true,opacity:.62,depthWrite:false,fog:false}),V),rayas=Array.from({length:V},()=>({t:9})),o=new T.Object3D(),ojo=new T.Vector3(),dir=new T.Vector3(),ax=new T.Vector3(),ay=new T.Vector3(),az=new T.Vector3(),mz=new T.Matrix4()
  aire.name='Aire';aire.frustumCulled=false;aire.visible=false;aire.renderOrder=7;escena.add(aire);let toca=0
  // ── Cámara: muelles que solo existen un momento
- const C={y:0,vy:0,z:0,vz:0,fov:0,vf:0,rol:0,tiembla:0,t:0}
+ const C={vuelo:0,y:0,vy:0,z:0,vz:0,fov:0,vf:0,rol:0,tiembla:0,t:0}
  let goteo=0,gotas=0,mojada=0,rastro=0
  const chorro=(x,z,y,o)=>motas()?.({x,y,z},o)
  function polvareda(firme,x,z,f,dx=0,dz=0){
@@ -93,8 +95,8 @@ export function crearEfectosBici({escena,motas,pinaza,quieto=()=>false,reloj=()=
   mat.uniforms.uT.value=t;m.visible=vivas>0&&t-ultima<30
   // Aire
   const corre=quieto()||!e.montada?0:clamp((abs(v)-8.3)/3,0,1);toca-=dt
-  if(corre>0&&toca<=0){const r=rayas.find(r=>r.t>=1);if(r){const la=(random()<.5?-1:1)*(.95+1.7*random()),lejos=1.5+4*random();Object.assign(r,{t:0,x:p.x+s*lejos+c*la,z:p.z+c*lejos-s*la,y:p.y+.30+2.0*random(),s:sin(e.curso),c:cos(e.curso),l:.7+1.1*random(),k:corre})}toca=.030+.045*random()}
-  let n=0;for(const r of rayas)if(r.t<1){r.t+=dt*2.1;const u=min(1,r.t),w=sin(PI*u);dir.set(r.s,0,r.c);o.position.set(r.x,r.y,r.z);ax.copy(dir);az.copy(ojo).sub(o.position).normalize();ay.crossVectors(az,ax).normalize();az.crossVectors(ax,ay);mz.makeBasis(ax,ay,az);o.quaternion.setFromRotationMatrix(mz);o.scale.set(r.l*(1.4+1.3*r.k)*(.4+.6*w),.0115*w*(.6+.4*r.k)+1e-5,1);o.updateMatrix();aire.setMatrixAt(n++,o.matrix)}
+  if(corre>0&&toca<=0){const r=rayas.find(r=>r.t>=1);if(r){const la=(random()<.5?-1:1)*(.95+1.7*random()),lejos=1.5+4*random();Object.assign(r,{t:0,x:p.x+s*lejos+c*la,z:p.z+c*lejos-s*la,y:p.y+.30+2.0*random(),s:sin(e.curso),c:cos(e.curso),l:.55+.75*random(),k:corre})}toca=.030+.045*random()}
+  let n=0;for(const r of rayas)if(r.t<1){r.t+=dt*2.1;const u=min(1,r.t),w=sin(PI*u);dir.set(r.s,0,r.c);o.position.set(r.x,r.y,r.z);ax.copy(dir);az.copy(ojo).sub(o.position).normalize();ay.crossVectors(az,ax).normalize();az.crossVectors(ax,ay);mz.makeBasis(ax,ay,az);o.quaternion.setFromRotationMatrix(mz);o.scale.set(r.l*(.9+.8*r.k)*(.4+.6*w),.026*w*(.6+.4*r.k)+1e-5,1);o.updateMatrix();aire.setMatrixAt(n++,o.matrix)}
   aire.count=n;aire.visible=n>0;if(n)aire.instanceMatrix.needsUpdate=true
  }
  function camara(cam,dt,e){
@@ -102,9 +104,11 @@ export function crearEfectosBici({escena,motas,pinaza,quieto=()=>false,reloj=()=
   const h=min(dt,1/30);if(h>0){C.vy+=(-190*C.y-15*C.vy)*h;C.y+=C.vy*h;C.vz+=(-120*C.z-14*C.vz)*h;C.z+=C.vz*h;C.vf+=(-60*C.fov-11*C.vf)*h;C.fov+=C.vf*h;C.tiembla*=exp(-9*h)}
   const meta=e.montada&&!quieto()?clamp(-e.bank*.24+e.deriva*.05*e.patina,-.085,.085):0;C.rol+=(meta-C.rol)*(1-exp(-6*dt))
   if(abs(C.rol)>.0004)cam.rotateZ(C.rol)
+  // Volando desde una rampa, la cámara se agacha y se queda atrás: se ve el aire que hay debajo.
+  const alza=e.vuela&&!quieto()?1:0;C.vuelo+=(alza-C.vuelo)*(1-exp(-(alza?7.5:4.5)*dt));if(C.vuelo>.002){const k=C.vuelo;cam.position.y-=.58*k;cam.translateZ(.55*k);cam.rotateX(.055*k)}
   if(abs(C.y)>1e-4||abs(C.z)>1e-4||C.tiembla>1e-4){const q=C.tiembla;cam.position.y+=C.y+q*sin(C.t*71);cam.translateZ(C.z);cam.translateX(q*sin(C.t*83+1))}
   if(abs(C.fov)>.02){cam.fov=clamp(cam.fov+C.fov,30,96);cam.updateProjectionMatrix()}
  }
- function limpia(){vivas=cab=0;dat.fill(0);g.attributes.aHuella.needsUpdate=true;m.visible=aire.visible=false;Object.assign(C,{y:0,vy:0,z:0,vz:0,fov:0,vf:0,rol:0,tiembla:0});for(const r of rayas)r.t=9}
+ function limpia(){vivas=cab=0;dat.fill(0);g.attributes.aHuella.needsUpdate=true;m.visible=aire.visible=false;Object.assign(C,{vuelo:0,y:0,vy:0,z:0,vz:0,fov:0,vf:0,rol:0,tiembla:0});for(const r of rayas)r.t=9}
  return {tick,camara,nota,limpia,polvareda,salpica,C,malla:m,get vivas(){return vivas},get mojada(){return mojada}}
 }

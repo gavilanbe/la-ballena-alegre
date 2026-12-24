@@ -163,13 +163,14 @@ function cuadro(c,x,y,lado,id,elegido){
 }
 let radar=document.getElementById('radar').getContext('2d')
 const RW=radar.canvas.width,RH=radar.canvas.height,RX=RW/2,RZ=RH/2,ESC=1.86
-let px=Infinity,pz=Infinity,py=Infinity,mark
+let px=Infinity,pz=Infinity,py=Infinity,mark,dondeBici=''
 const guiar=giros(roads)
 let orientacion=false
 // Lo que cabe en el panel pequeño: los sitios de paso, no los 46.
 const visibles=[1,2,3,7,8,11,12,13,14,18,19,20,21,22,23,24,29,31,33,36,40,41,46,5,25,15,16,17,30,27,37,38].map(here)
-function mini(p,yaw,target,orientado=false){
+function mini(p,yaw,target,orientado=false,bici=null){
  if(orientado!==orientacion){orientacion=orientado;px=Infinity}
+ const queda=bici?Math.round(bici.x*8)+','+Math.round(bici.z*8):'';if(queda!==dondeBici){dondeBici=queda;px=Infinity}
  if(Math.abs(p.x-px)<.032&&Math.abs(p.z-pz)<.032&&Math.abs(yaw-py)<.005&&(!target&&!mark||target&&mark&&mark.x===target.x&&mark.z===target.z))return
  px=p.x;pz=p.z;py=yaw;mark=target
  const giro=orientado?yaw+Math.PI:0,cos=Math.cos(giro),sen=Math.sin(giro)
@@ -200,6 +201,8 @@ function mini(p,yaw,target,orientado=false){
   radar.beginPath();radar.arc(x,y,9.4,0,7);radar.fillStyle='#1a4fa3';radar.fill()
   radar.beginPath();radar.arc(x,y,4,0,7);radar.fillStyle='#fbd21a';radar.fill()
  }
+ // Tu bici, donde se quedó.
+ if(bici){const [x,y]=punto(bici.x,bici.z);if(x>-12&&x<RW+12&&y>-12&&y<RH+12&&Math.hypot(x-RX,y-RZ)>17){radar.beginPath();radar.arc(x,y,15.5,0,7);radar.fillStyle='#fff';radar.fill();radar.beginPath();radar.arc(x,y,13,0,7);radar.fillStyle='#17a392';radar.fill();pintarPicto(radar,'bici',x-10.5,y-10.5,21,{tinta:'#fff',chapa:'#17a392'})}}
  aqui(radar,RX,RZ,yaw-giro,11)
 }
 function map(el,p,yaw,sel,select,freePoint){

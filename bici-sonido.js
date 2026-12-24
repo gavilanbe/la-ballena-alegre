@@ -60,7 +60,7 @@ export function campana(ctx){
 export function buclesBici(ctx){
  const sr=22050,rand=azar(725211)
  const crear=d=>ctx.createBuffer(1,Math.round(sr*d),sr)
- const rueda=crear(2.893),tierra=crear(3.127),cadena=crear(1.622),libre=crear(1.731),freno=crear(1.265),goma=crear(3.117),raspa=crear(1.537),viento=crear(3.411)
+ const rueda=crear(2.893),tierra=crear(3.127),cadena=crear(1.622),libre=crear(1.731),freno=crear(1.265),goma=crear(3.117),raspa=crear(1.537),viento=crear(3.411),carta=crear(1.6)
  // Goma: textura grave, ruido del dibujo de la cubierta y pequeñas
  // irregularidades de presión. La energía de los granos se mezcla aparte.
  for(let b of [rueda,tierra,freno]){
@@ -128,7 +128,9 @@ export function buclesBici(ctx){
   const f=Math.round(sr*.045);for(let j=0;j<f;j++){const u=j/f;a[j]=a[j]*u+a[a.length-f+j]*(1-u)}
   pico(a,.8)
  }
- return {rueda,tierra,cadena,libre,freno,goma,raspa,viento}
+ // Un cromo en los radios: cartón que dobla y suelta, veintidós veces por segundo.
+ {const a=carta.getChannelData(0),n=35;for(let j=0;j<n;j++){const t=(j+.5+.10*(rand()-.5))*carta.duration/n,g=.7+.3*rand();modo(a,sr,t,610*(1+.06*(rand()-.5)),g*.62,.0030);modo(a,sr,t+.0004,1490*(1+.05*(rand()-.5)),g*.34,.0016);modo(a,sr,t+.0006,2650,g*.16,.0009);for(let i=0;i<90;i++){const q=Math.round(t*sr)+i;if(q<a.length)a[q]+=(rand()-.5)*.5*g*exp(-i/16)}}pico(a,.75)}
+ return {rueda,tierra,cadena,libre,freno,goma,raspa,viento,carta}
 }
 
 function aspereza(s){
@@ -156,7 +158,7 @@ export function crearAudioBici(ctx,salida){
  function iniciar(n){
   banco??=buclesBici(ctx)
   const conjunto={}
-  for(const nombre of ['rueda','tierra','cadena','libre','freno','goma','raspa','viento']){
+  for(const nombre of ['rueda','tierra','cadena','libre','freno','goma','raspa','viento','carta']){
    const fuente=ctx.createBufferSource(),g=ctx.createGain()
    fuente.buffer=banco[nombre];fuente.loop=true
    if(nombre==='goma'||nombre==='raspa'||nombre==='viento')fuente.loopEnd=banco[nombre].duration-.045
@@ -221,6 +223,7 @@ export function crearAudioBici(ctx,salida){
   ajustar(r.goma,patina*(blando?0:.105)*(.55+.45*limitar(abs(s.deriva||0)*1.6)),.74+.34*rapidez+.08*limitar(abs(s.deriva||0)),n,.028)
   ajustar(r.raspa,patina*(blando?s.firmeBici==='pinaza'?.115:.150:.022),(s.firmeBici==='arena'?.62:s.firmeBici==='pinaza'?1.12:.86)+.30*rapidez,n,.028)
   ajustar(r.viento,.085*limitar((v-4.2)/8)**1.5*(vuela?1.35:1),.72+.62*rapidez,n,.16)
+  ajustar(r.carta,s.cromo?.052*limitar(v/.7)*(.55+.45*rapidez):0,.16+1.5*rapidez,n,.05)
   r.rueda.paneo?.pan.setTargetAtTime((s.giroBici||0)*.156,n,.086)
  }
  function timbre(vecino=false){

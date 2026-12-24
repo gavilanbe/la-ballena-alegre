@@ -5,6 +5,7 @@
 import * as T from 'three'
 import {crearKit} from './bici-kit.js'
 import {telaBici,TIPO as t} from './bici-tela.js'
+import {ADORNOS,crearPercha} from './bici-adornos.js'
 export {geometriaAccesorio} from './accesorios.js'
 const {sin,cos,PI,abs,min,max,exp,hypot,atan2}=Math,tau=2*PI
 export const RUEDA=.23,EJES=.43
@@ -186,10 +187,11 @@ function gasa(){
  const g=new T.RingGeometry(.030,.1575,48,1).rotateY(PI/2);return velo=g
 }
 function telaGasa(){
- const m=new T.MeshLambertMaterial({transparent:true,depthWrite:false,side:T.DoubleSide}),u=m.userData.u={uVelo:{value:0},uVuelta:{value:0}}
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader='varying vec2 vR;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vR=position.zy;');s.fragmentShader='varying vec2 vR;uniform float uVelo,uVuelta;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+ const m=new T.MeshLambertMaterial({transparent:true,depthWrite:false,side:T.DoubleSide}),u=m.userData.u={uVelo:{value:0},uVuelta:{value:0},uCuentas:{value:0}}
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader='varying vec2 vR;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vR=position.zy;');s.fragmentShader='varying vec2 vR;uniform float uVelo,uVuelta,uCuentas;\n'+s.fragmentShader.replace('#include <color_fragment>',`
   float r=length(vR),a=atan(vR.y,vR.x),e=.5+.5*sin(a*10.-uVuelta*3.),f=.5+.5*sin(a*27.+uVuelta*5.);float aro=smoothstep(.014,.004,abs(r-.112));
-  diffuseColor.rgb=mix(vec3(.62,.66,.67),vec3(1.,.50,.06),aro*.85);diffuseColor.a=uVelo*(.10+.10*e+.05*f+.30*aro+.16*smoothstep(.060,.030,r));`)}
+  diffuseColor.rgb=mix(vec3(.62,.66,.67),vec3(1.,.50,.06),aro*.85);diffuseColor.a=uVelo*(.10+.10*e+.05*f+.30*aro+.16*smoothstep(.060,.030,r));
+  float cu=smoothstep(.0130,.0085,abs(r-.139))*uCuentas;vec3 tc=.5+.5*cos(a*2.-uVuelta*1.7+vec3(0.,2.1,4.2));diffuseColor=mix(diffuseColor,vec4(mix(vec3(1.,.78,.25),tc,.55),.78*uVelo),cu);`)}
  m.customProgramCacheKey=()=>'bici-gasa';return m
 }
 // `sencilla`: para vecinos y aparcabicis, las mismas piezas en menos mallas y con menos caras.
@@ -221,6 +223,13 @@ export function crearBici(color='#16ad9d',{sencilla=false}={}){
   if(!chapa){lienzo=document.createElement('canvas');lienzo.width=256;lienzo.height=80;const x=new T.CanvasTexture(lienzo);x.colorSpace=T.SRGBColorSpace;x.anisotropy=8;chapa=new T.Mesh(new T.PlaneGeometry(.156,.0525),new T.MeshLambertMaterial({map:x}));chapa.position.set(0,.4818,-.6068);chapa.rotation.set(.12,PI,0,'YXZ');chapa.name='Matrícula';chapa.receiveShadow=true;chasis.add(chapa)}
   const c=lienzo.getContext('2d');c.fillStyle='#f8ecd0';c.fillRect(0,0,256,80);c.strokeStyle='#1b4d8c';c.lineWidth=6;c.beginPath();c.roundRect(6,6,244,68,12);c.stroke();c.fillStyle='#1b4d8c';c.textAlign='center';c.textBaseline='middle';const n=(nombre||'').toUpperCase().slice(0,12);let s=54;do c.font='900 '+s+'px Rotulo,"Arial Black",sans-serif';while(c.measureText(n).width>206&&(s-=3)>18);c.fillText(n,128,43);for(const [a,b] of [[18,18],[238,18],[18,62],[238,62]]){c.beginPath();c.arc(a,b,3.4,0,tau);c.fill()}chapa.material.map.needsUpdate=true
  }
+ // Lo que se le cuelga (bici-adornos.js): se hace todo de una vez, y luego solo se enseña lo que lleva puesto.
+ let percha=null
+ const adornar=(lista=[],{carta,suena=()=>{},estrena=false}={})=>{
+  percha??=crearPercha({manillar,chasis,tela,enP,carta,suena,ruedas:[atras.giro,delante.giro],pieza:(padre,nombre,f,eje)=>pieza(padre,nombre,[f],eje)})
+  percha.viste(lista,estrena);ua.uCuentas.value=lista.includes('cuentas')?1:0;return percha
+ }
+ const empuja={v:0,acel:0,lado:0,oscuro:0,vy:0,wT:0,wD:0,giroT:0,giroD:0,velo:0}
  let vibra=0,empuje=0,rampa=0,tono=color,giroD=0,giroT=0,rodD=0,rodT=0,angulo=5.164,vueltaDir=0,vel=0,apoyo=1,fuerza=0,cad=0,luz=0,tirita=0
  const M={asiento:muelle(420,16),bote:muelle(260,11),botez:muelle(190,9),lado:muelle(170,8),barro:muelle(120,6),goma:muelle(620,24),timbre:muelle(2600,16)}
  const pintar=(c,acento)=>{c=c||'#16ad9d';if(c!==tono){tono=c;u.uPintura.value.set(c)}u.uAcento.value.set(acento||acentos[c]||'#ef5b3f')}
@@ -241,8 +250,9 @@ export function crearBici(color='#16ad9d',{sencilla=false}={}){
   pie.rotation.x=1.46*(datos.pata??1);pie.rotation.z=0
  }
  pintar(color);dibujar()
- Object.assign(datos,{pintar,matricula,manillar,chasis,muelles:M,tela,pata:1,bloqueada:false,empuje:0,cuesta:0,ritmo:0,inclinacion:0,pedal:angulo,fuerza:0,apoyo:1,avance:0,giro:0,
-  golpe(v){M.goma.v+=v*.055;M.asiento.v+=v*.16;M.bote.v+=v*.16;M.botez.v-=v*.9;M.barro.v+=v*3},
+ Object.defineProperty(datos,'percha',{get:()=>percha})
+ Object.assign(datos,{pintar,matricula,adornar,manillar,chasis,muelles:M,tela,pata:1,bloqueada:false,empuje:0,cuesta:0,ritmo:0,inclinacion:0,pedal:angulo,fuerza:0,apoyo:1,avance:0,giro:0,
+  golpe(v){M.goma.v+=v*.055;M.asiento.v+=v*.16;M.bote.v+=v*.16;M.botez.v-=v*.9;M.barro.v+=v*3;percha?.golpe(v)},
   montar(dt,state,inicio,marchaAtras){
    if(state.colorBici)pintar(state.colorBici)
    tirita=state.pulsacion||0
@@ -275,6 +285,7 @@ export function crearBici(color='#16ad9d',{sencilla=false}={}){
    luz+=(osc*min(1,.35+v/4)*(1-.10*max(0,sin(vibra*1.7))*max(0,1-v/4))-luz)*(1-exp(-dt*9));u.uFoco.value=luz;datos.luz=luz
    datos.pedal=angulo;datos.fuerza=fuerza+.72*max(0,rampa)*empuje;datos.apoyo=apoyo;datos.avance=v;datos.giro=vueltaDir
    dibujar()
+   if(percha){Object.assign(empuja,{v,acel:emp,lado:steer*min(1,v/5)+(state.deriva||0)*.5,oscuro:osc,vy:state.vyBici||0,wT:quieta?0:sentido*v/R,wD:sentido*v/R,giroT,giroD,velo:ua.uVelo.value});percha.tick(dt,empuja)}
   },
   // Dónde pisa el pie y dónde agarra la mano, en los ejes de la bici
   contacto(s,pieP,mano){const p=pedales[s<0?0:1];pieP.copy(p.position).applyQuaternion(centro.quaternion).add(centro.position);mano.set(s*puñoX,puñoY,puñoZ).applyMatrix4(fueraPipa).applyQuaternion(manillar.quaternion).add(manillar.position);if(chasis.position.y){pieP.y+=chasis.position.y;mano.y+=chasis.position.y}return p.rotation.x+angulo}})

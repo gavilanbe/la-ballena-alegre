@@ -47,6 +47,9 @@ export function leerCopia(texto,{hallazgos,tasks,rutas,places}){
  const cabanas=leerCabanas(origen.cabanas);if(cabanas)a.cabanas=cabanas
  const pinones=leerPinones(origen.pinones);if(pinones)a.pinones=pinones
  const vivo=leerVivo(origen.vivo);if(vivo)a.vivo=vivo
+ // La bici: dónde se quedó y qué lleva colgado.
+ if(Array.isArray(origen.aparcada)&&origen.aparcada.length===4&&origen.aparcada.every(Number.isFinite)&&origen.aparcada[0]>-80&&origen.aparcada[0]<760&&origen.aparcada[1]>-150&&origen.aparcada[1]<740)a.aparcada=origen.aparcada
+ if(Array.isArray(origen.adornos))a.adornos=[...new Set(origen.adornos.filter(k=>typeof k==='string'&&/^[a-z]{1,16}$/.test(k)))].slice(0,24)
  const {picnic,colada}=origen
  if(valido(picnic)&&[1,2,3].includes(picnic.fase))a.picnic={fase:picnic.fase,sonidos:picnic.sonidos}
  if(valido(colada))a.colada={sonidos:colada.sonidos,recogida:colada.recogida===true,seca:colada.seca===true}

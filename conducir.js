@@ -25,9 +25,9 @@ export function crearConduccion({vetado=()=>false}={}){
   B.golpeado+=h;B.pide=max(0,B.pide-h)
   B.giro=hacia(B.giro,m.volante,m.volante?11:17,h)
   // ── Salto: un encogerse cortísimo y arriba. Mantener la tecla lo alarga.
-  if(B.pide>0&&B.agacha<0&&(!B.aire||B.tAire<.09&&!B.sale)){B.agacha=0;B.pide=0}
+  if(B.pide>0&&B.agacha<0&&(!B.aire||B.tAire<.10&&!B.sale?.salto)){B.agacha=0;B.pide=0}
   if(B.agacha>=0){B.agacha+=h;if(B.agacha>.052){
-   B.agacha=-1;const extra=max(0,B.vs);B.vy=SALTO+.24*min(1,abs(B.v)/8)+.75*extra;B.aire=true;B.tAire=0;B.cima=p.y;B.sale={x:p.x,z:p.z,y:p.y,v:B.v,salto:true};B.curso=B.rumbo-B.deriva;pasa('salta',B.vy,{v:B.v})}}
+   B.agacha=-1;const extra=max(0,B.vs);B.vy=SALTO+.24*min(1,abs(B.v)/8)+.75*extra;if(B.aire&&B.sale)B.sale.salto=true;else B.sale={x:p.x,z:p.z,y:p.y,v:B.v,salto:true,rampa:alzaRampa(p.x,p.z)>.05};B.aire=true;B.tAire=0;B.cima=p.y;B.curso=B.rumbo-B.deriva;pasa('salta',B.vy,{v:B.v,rampa:B.sale.rampa})}}
   // ── Gas, freno y rodar solo
   const v0=B.v
   if(!B.aire){
@@ -74,7 +74,7 @@ export function crearConduccion({vetado=()=>false}={}){
   // ── Suelo, bordillos y vuelos
   let f=floorAt(p.x,p.z)
   const rampa=alzaRampa(p.x,p.z)>.002,escalon=f-p.y
-  if(vetado(p.x,p.z,f,p.y,B)||!rampa&&escalon>.33&&!B.aire||B.aire&&escalon>.12&&!rampa){
+  if(vetado(p.x,p.z,f,p.y,B)||escalon>(rampa?.15:.33)&&!B.aire||B.aire&&escalon>(rampa?.17:.12)){
    const vn=abs(B.v);p.x=x0;p.z=z0;f=floorAt(x0,z0);pasa('vetado',vn);if(vn>1.5)choque(vn,-dx,-dz);else B.v=0;if(abs(B.v)<.35)B.v=0
   }
   if(B.aire){

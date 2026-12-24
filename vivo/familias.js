@@ -5,4 +5,5 @@ import conchas from './familias/conchas.js'
 import perros from './familias/perros.js'
 import ratos from './familias/ratos.js'
 import holas from './familias/holas.js'
-export const FAMILIAS=[bichos,perros,conchas,ratos,holas]
+import bici from './familias/bici.js'
+export const FAMILIAS=[bichos,perros,conchas,ratos,holas,bici]
