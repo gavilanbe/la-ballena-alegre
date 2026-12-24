@@ -106,6 +106,9 @@ export function* montarMundo(renderer,scene,camera,eco){
  yield [48,'Entre los pinos…']
  const sun=new T.DirectionalLight(),hemi=new T.HemisphereLight('#fff','#fff',1.65),rim=new T.DirectionalLight('#fff4d8',.42)
  rim.position.set(6,3,4)
+ // La raíz nunca se mueve. Si se recompone, Three fuerza también la
+ // actualización de cada cartel, lote y fachada aunque estén congelados.
+ scene.matrixAutoUpdate=false
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  renderer.shadowMap.autoUpdate=false
  // three rehace los esqueletos cuando cambia este contador, y lo cambia a medio dibujar. Sin adelantarlo, tras cada

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {matricesCompletas} from './recorte.js'
 
 // El arbolado del camping. Cada modelo es un árbol completo: un tronco que se
 // tuerce y se abre, ramas que llegan a cada borla y una copa de penachos.
@@ -294,7 +295,13 @@ function censo(scene){
   }
  }
  for(const q of scene.userData.copas||[])suma(q.forma,q.matrices,q.n)
- scene.traverse(o=>{if(o.isInstancedMesh&&!o.userData.campo&&(o.material===A.copa||o.material===A.palma)){o.updateMatrixWorld();suma(o.geometry,o.instanceMatrix.array,o.count,o.matrixWorld)}})
+ scene.traverse(o=>{
+  if(o.isInstancedMesh&&!o.userData.campo&&(o.material===A.copa||o.material===A.palma)){
+   o.updateMatrixWorld()
+   const matrices=matricesCompletas(o)
+   suma(o.geometry,matrices,matrices.length/16,o.matrixWorld)
+  }
+ })
  return C
 }
 export function copasEn(scene,x,z,casillas=1){

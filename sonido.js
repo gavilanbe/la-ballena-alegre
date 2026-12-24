@@ -1,6 +1,6 @@
 import {interpreta,nivelDe} from './estudio.js'
 import {muestra} from './paisaje.js'
-import {crearAudioBici} from './bici-sonido.js'
+import {buclesBici,crearAudioBici} from './bici-sonido.js'
 // Motor de música por zonas, con una sola pista larga en memoria una vez terminado el fundido.
 import {celesta} from './melodia.js'
 import {crearEfectos,ponerVoz} from './efectos.js'
@@ -91,7 +91,12 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
  }
 
  // Abrir el audio del aparato cuesta un décimo de segundo la primera vez: mejor al cargar que al pulsar.
- let previo=null;if(!externo&&prefs.sound)try{previo=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch{}
+ let previo=null,bancoBici
+ if(!externo&&prefs.sound)try{
+  previo=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})
+  // Dejar listos los nueve bucles sin arrancar el audio al dar el primer pedal.
+  bancoBici=buclesBici(previo)
+ }catch{}
  function preparar(){
   if(ctx)return true
   const AC=window.AudioContext||window.webkitAudioContext
@@ -112,7 +117,7 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
     ecoCorto=ctx.createGain();ecoCorto.gain.value=0
     fxbus.connect(sala).connect(ecoCorto).connect(principal)
    }
-   if(!externo)rueda=crearAudioBici(ctx,fxbus)
+   if(!externo)rueda=crearAudioBici(ctx,fxbus,bancoBici)
    ambienteVivo=bus(fondo);paisaje=crearPaisaje(ctx,ambienteVivo)
    volumenes(.004);intensidad()
    if(!externo)cargar('pasos').then(b=>cue=b).catch(err=>console.warn('Verbena',err))

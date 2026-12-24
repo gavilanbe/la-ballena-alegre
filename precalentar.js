@@ -1,45 +1,97 @@
 // Prepara los materiales antes de que hagan falta, unos pocos por fotograma y desde la portada.
-// Estrenar uno delante de quien juega cuesta entre 10 y 70 ms. Pedido con tiempo, casi nada: lo
-// compila la tarjeta gráfica por su cuenta y, cuando aparece, ya está.
 import {WebGLRenderTarget,MeshDepthMaterial,RGBADepthPacking,FrontSide,BackSide,DoubleSide} from 'three'
-// Lo que hace que un mismo material pida otro programa.
-const variante=(o,m)=>{const g=o.geometry.attributes;return m.uuid+'|'+[o.isInstancedMesh,o.instanceColor,o.receiveShadow,o.isSkinnedMesh,o.isPoints,o.isLine,o.isSprite,g.color?.itemSize,g.uv,g.uv1,g.normal,o.geometry.morphAttributes?.position].map(v=>v===true?1:v?typeof v==='number'?v:1:0).join('')}
-// `encargos`: lo que conviene tener hecho antes de que se pida (el menú, el fondo de los paneles…).
-// Se hacen de uno en uno, cuando ya no queda nada en la cola.
-export function precalentar(renderer,scene,camera,encargos=[]){
- const hecho=new Set(),sombras=new WebGLRenderTarget(4,4),negros=new Map(),sinNiebla=Object.create(scene);sinNiebla.fog=null;let cola=null,espera=0,cupo=2
- // Lo que no trae sombra propia la echa con el material negro de three, que cambia con la cara y el recorte.
+
+// Las variantes se guardan por material. Evitar una cadena, dos listas y un
+// identificador nuevo por malla cada vez que se repasa todo el camping.
+function variante(o){
+ const g=o.geometry.attributes
+ return (o.isInstancedMesh?1:0)|(o.instanceColor?2:0)|(o.receiveShadow?4:0)|
+  (o.isSkinnedMesh?8:0)|(o.isPoints?16:0)|(o.isLine?32:0)|(o.isSprite?64:0)|
+  (g.uv?128:0)|(g.uv1?256:0)|(g.normal?512:0)|(o.geometry.morphAttributes?.position?1024:0)|
+  ((g.color?.itemSize||0)<<11)
+}
+export function precalentar(renderer,scene,camera){
+ const hecho=new WeakMap(),sombras=new WebGLRenderTarget(4,4),negros=new Map()
+ let cola=null,espera=0,cupo=2,total=0
+ // compile solo busca luces en la escena de destino. Son las mismas tres
+ // para todos los lotes. No recorrer miles de huesos dos veces por tanda.
+ const destino=Object.create(scene),sinNiebla=Object.create(destino)
+ destino.children=scene.children.filter(o=>o.isLight)
+ sinNiebla.fog=null
+ const reverso={[FrontSide]:BackSide,[BackSide]:FrontSide,[DoubleSide]:DoubleSide}
  function negro(m){
-  const side=m.shadowSide??{[FrontSide]:BackSide,[BackSide]:FrontSide,[DoubleSide]:DoubleSide}[m.side],k=[side,m.map?.channel,m.alphaMap?.channel,m.alphaTest>0].join()
+  const side=m.shadowSide??reverso[m.side]
+  const k=side+4*((m.map?m.map.channel+1:0)+8*(m.alphaMap?m.alphaMap.channel+1:0)+(m.alphaTest>0?64:0))
   if(!negros.has(k))negros.set(k,new MeshDepthMaterial({depthPacking:RGBADepthPacking,side,map:m.map||null,alphaMap:m.alphaMap||null,alphaTest:m.alphaTest||0}))
-  return negros.get(k)}
+  return negros.get(k)
+ }
+ function anota(o,m,k,sombra){
+  let vistos=hecho.get(m)
+  if(!vistos)hecho.set(m,vistos=new Set())
+  if(vistos.has(k))return
+  vistos.add(k);total++;cola.push([o,m,sombra])
+ }
+ function mira(o){
+  if(!o.material||!o.geometry)return
+  const k=variante(o),m=o.material
+  if(Array.isArray(m)){
+   for(const a of m)anota(o,a,k,false)
+   if(o.castShadow)for(const a of m)anota(o,o.customDepthMaterial||negro(a),k,true)
+  }else{
+   anota(o,m,k,false)
+   if(o.castShadow)anota(o,o.customDepthMaterial||negro(m),k,true)
+  }
+ }
  function reune(){
   cola=[]
-  const mira=o=>{
-   if(!o.material||!o.geometry)return
-   for(const m of [].concat(o.material)){const k=variante(o,m);if(!hecho.has(k)){hecho.add(k);cola.push([o,m,false])}}
-   // Una copa echa su sombra con un material propio, que se pinta en otro lienzo.
-   if(o.castShadow)for(const m of [].concat(o.material)){const d=o.customDepthMaterial||negro(m),k=variante(o,d);if(!hecho.has(k)){hecho.add(k);cola.push([o,d,true])}}
-  }
   scene.traverse(mira)
-  // Lo que ya está a la vista se compila solo; primero, lo escondido.
+  // Lo que ya está a la vista se compila solo. Primero lo escondido.
   cola.sort((a,b)=>(a[0].visible?1:0)-(b[0].visible?1:0))
  }
- // El objeto tal cual, pero solo él y con ese material: ni hijos ni sitio en la escena.
  const doble=([o,m])=>{const q=Object.create(o);q.material=m;return q}
+ // compile pide el enlace pero Three deja la lectura de uniformes y los
+ // diagnósticos para el primer dibujo. No pedirlos con la GPU aún ocupada.
+ const gl=renderer.getContext(),paralelo=renderer.extensions.has('KHR_parallel_shader_compile')
+ const pendientes=[]
  function compila(L,aSombra){
   if(!L.length)return
   const q=L.map(doble),antes=renderer.getRenderTarget()
   if(aSombra)renderer.setRenderTarget(sombras)
-  renderer.compile({traverse:f=>q.forEach(f),traverseVisible(){}},camera,aSombra?sinNiebla:scene)
-  if(aSombra)renderer.setRenderTarget(antes)
+  try{renderer.compile({traverse:f=>q.forEach(f),traverseVisible(){}},camera,aSombra?sinNiebla:destino)}
+  finally{if(aSombra)renderer.setRenderTarget(antes)}
  }
- // Una tanda por fotograma, de lo que quepa en `ms`. Al acabar, vuelve a mirar de vez en cuando.
+ function terminar(ms){
+  const fin=performance.now()+ms
+  while(pendientes.length){
+   const p=pendientes[0]
+   if(p.program&&!p.isReady())break
+   pendientes.shift()
+   if(!p.program)continue
+   // Solo se omiten los logs de shaders enlazados con éxito. Ante un
+   // fallo se mantiene íntegro el diagnóstico de Three.
+   const debug=renderer.debug,comprobar=debug.checkShaderErrors
+   if(gl.getProgramParameter(p.program,gl.LINK_STATUS))debug.checkShaderErrors=false
+   try{p.getUniforms()}finally{debug.checkShaderErrors=comprobar}
+   if(performance.now()>=fin)break
+  }
+ }
+ // Aprovechar el montaje del menú para que la GPU ya trabaje en los
+ // programas del mundo. En equipos sin compilación paralela, por tandas.
+ function lanzar(){
+  if(!paralelo||!cola?.length)return
+  // Limitar las consultas síncronas a los programas de la carga.
+  // Al recorrer el mundo solo se lanzan las nuevas compilaciones.
+  const programas=renderer.info.programs,desde=programas.length
+  compila(cola.filter(e=>!e[2]),false);compila(cola.filter(e=>e[2]),true)
+  for(let i=desde;i<programas.length;i++)pendientes.push(programas[i])
+  cola.length=0
+ }
  function avanza(dt,ms=3.5){
+  if(pendientes.length)terminar(ms*.5)
   if(!cola){if((espera-=dt)>0)return;reune();return}
-  if(!cola.length){if(encargos.length)return encargos.shift()();cola=null;espera=2.5;return}
+  if(!cola.length){cola=null;espera=2.5;return}
   const t=performance.now(),L=cola.splice(0,Math.round(cupo));compila(L.filter(e=>!e[2]),false);compila(L.filter(e=>e[2]),true)
   const va=performance.now()-t;cupo=Math.max(1,Math.min(12,cupo*Math.min(1.6,Math.max(.4,ms/Math.max(va,.2)))))
  }
- return {avanza,get quedan(){return cola?.length??0},get hechos(){return hecho.size}}
+ return {avanza,lanzar,get quedan(){return (cola?.length??0)+pendientes.length},get hechos(){return total}}
 }

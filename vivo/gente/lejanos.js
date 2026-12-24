@@ -2,6 +2,7 @@
 // Todas las que comparten postura van en una sola malla, y cada cual lleva los colores de su ficha.
 // Cuando te acercas, gentio.js pone a la persona de verdad en el mismo sitio y la silueta se quita.
 import * as T from 'three'
+import {recortarInstancias} from '../../recorte.js'
 import {figurante} from './figurantes.js'
 const {PI,max}=Math
 // Articulaciones en centímetros, sacadas de las posturas de verdad: cuello, cabeza, cara y, por cada lado
@@ -50,8 +51,10 @@ export function crearLejanos(K,plazas,oficios){
   const A={};for(const n of ['cPiel','cPelo','cRopa','cBajo'])M.geometry.setAttribute(n,A[n]=new T.InstancedBufferAttribute(new Float32Array(L.length*3),3))
   L.forEach((s,i)=>{const f=figurante(s.id,s.sem,s.lugar==='playa'?'playa':'calle'),ropa=f.arriba?.colores?.[0]??f.piel,pon=(n,h)=>{col.set(h);A[n].setXYZ(i,col.r,col.g,col.b)};pon('cPiel',f.piel);pon('cPelo',f.pelo.color);pon('cRopa',ropa);pon('cBajo',f.abajo?.colores?.[0]??ropa)
    const z=f.alto/1.58;s.lejana={M,i,z,ve:false};M.setMatrixAt(i,nada)})
+  const colocar=recortarInstancias(K.scene,M,{movil:true,atributos:Object.values(A)})
+  for(const s of L)s.lejana.colocar=colocar
   K.scene.add(M);mallas.push(M)}
  // La enseña o la guarda. `y` es el suelo que pisa.
- function pon(s,ve,y){const l=s.lejana;if(!l||l.ve===ve)return;l.ve=ve;if(ve){m.compose(p.set(s.x,y,s.z),q.setFromAxisAngle(Y,s.a),e.setScalar(l.z));l.M.setMatrixAt(l.i,m)}else l.M.setMatrixAt(l.i,nada);l.M.instanceMatrix.needsUpdate=true}
+ function pon(s,ve,y){const l=s.lejana;if(!l||l.ve===ve)return;l.ve=ve;if(ve){m.compose(p.set(s.x,y,s.z),q.setFromAxisAngle(Y,s.a),e.setScalar(l.z));l.colocar(l.i,m)}else l.colocar(l.i,null)}
  return {pon,mallas,quita(){for(const M of mallas)K.scene.remove(M)},ve(si){for(const M of mallas)M.visible=si}}
 }

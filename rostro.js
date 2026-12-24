@@ -4,12 +4,16 @@
 import * as T from 'three'
 const {sin,cos,min,max,abs,sqrt,hypot,PI,exp,sign}=Math
 const lim=v=>max(0,min(1,v)),paso=(a,b,v)=>{const t=lim((v-a)/(b-a));return t*t*(3-2*t)},mez=(a,b,t)=>a+(b-a)*t,camp=(x,w)=>exp(-x*x/(w*w))
+// Las secciones de los labios y la garganta no dependen de la expresión.
+const NA=40,NB=48
+const lomoLabio=Array.from({length:5},(_,i)=>i?sin(PI*min(1,i/4*.80+.12))**.8:0)
+const fondoBoca=Array.from({length:8},(_,i)=>sin(PI*(i/7))**.55)
 // «rasgos» cambia la cara de cada cual; sin él sale la de Anahí.
 export function crearRostro(cabeza,datos,material,rasgos={}){
  const {ceja:GC=1,cejaY:YC=0,cejaArco:AC=1,cejaGiro:RC=0,pestana:GP=1,alto:AO=1,ancho:WO=1,boca:WB=1,labio:LB=1,parpado:PB=0,comisura:CO=0,nombre='Expresión de Anahí'}=rasgos
  const {cara,oscuro}=datos,I=[],T0=[];let n=0
  const malla=(nx,ny,tipo,cerrada=false)=>{const i=n;for(let c=0;c<nx-(cerrada?0:1);c++)for(let f=0;f<ny-1;f++){const a=i+c*ny+f,b=i+((c+1)%nx)*ny+f;I.push(a,b,a+1,a+1,b,b+1)}n+=nx*ny;for(let k=0;k<nx*ny;k++)T0.push(tipo);return {i,nx,ny,cerrada}}
- const NA=40,FO=12,NB=48,FB=13
+ const FO=12,FB=13
  const lados=[-1,1].map(s=>({s,globo:malla(23,9,1),aro:malla(NA,FO,0,true),pestana:malla(31,4,2),ceja:malla(17,5,3)}))
  // Columnas alrededor de los labios y filas de fuera adentro.
  const boca={aro:malla(NB,FB,0,true),fondo:malla(31,8,5),arriba:malla(31,4,6),abajo:malla(23,4,6),lengua:malla(17,8,7)}
@@ -22,15 +26,22 @@ export function crearRostro(cabeza,datos,material,rasgos={}){
  m.onBeforeRender=(r,_,c)=>{pixel=2*ojoCam.setFromMatrixPosition(c.matrixWorld).distanceTo(sitio.setFromMatrixPosition(m.matrixWorld))/(c.projectionMatrix.elements[5]*r.domElement.height)}
  const pon=(j,x,y,z,a=0,b=0,c=0,o=1)=>{const k=j*3;P[k]=x;P[k+1]=y;P[k+2]=z;D[k]=a;D[k+1]=b;D[k+2]=c;S[j]=o}
  // Normales a partir de los vecinos de la propia tira.
- function alisa(t,signo=1){
-  const {i,nx,ny,cerrada}=t
-  for(let c=0;c<nx;c++)for(let f=0;f<ny;f++){
-   const a=(i+(cerrada?(c+nx-1)%nx:max(0,c-1))*ny+f)*3,b=(i+(cerrada?(c+1)%nx:min(nx-1,c+1))*ny+f)*3,d=(i+c*ny+max(0,f-1))*3,e=(i+c*ny+min(ny-1,f+1))*3,o=(i+c*ny+f)*3
-   const x=P[b]-P[a],y=P[b+1]-P[a+1],z=P[b+2]-P[a+2],u=P[e]-P[d],v=P[e+1]-P[d+1],w=P[e+2]-P[d+2]
-   let p=(y*w-z*v)*signo,q=(z*u-x*w)*signo,r=(x*v-y*u)*signo;const l=hypot(p,q,r);if(l>1e-12){N[o]=p/l;N[o+1]=q/l;N[o+2]=r/l}else{N[o]=0;N[o+1]=0;N[o+2]=1}
+ function alisa(t){
+  const {i,nx,ny,cerrada}=t,paso=3*ny
+  for(let c=0;c<nx;c++){
+   // Las columnas vecinas son las mismas para toda la tira.
+   const inicio=i*3+c*paso,fin=inicio+paso
+   let a=c?inicio-paso:cerrada?inicio+(nx-1)*paso:inicio
+   let b=c<nx-1?fin:cerrada?i*3:inicio
+   for(let o=inicio;o<fin;o+=3,a+=3,b+=3){
+    const d=o===inicio?o:o-3,e=o+3===fin?o:o+3
+    const x=P[b]-P[a],y=P[b+1]-P[a+1],z=P[b+2]-P[a+2],u=P[e]-P[d],v=P[e+1]-P[d+1],w=P[e+2]-P[d+2]
+    const p=y*w-z*v,q=z*u-x*w,r=x*v-y*u,l=sqrt(p*p+q*q+r*r)
+    if(l>1e-12){N[o]=p/l;N[o+1]=q/l;N[o+2]=r/l}else{N[o]=0;N[o+1]=0;N[o+2]=1}
+   }
   }
  }
- const normalCara=(j,x,y,peso)=>{const e=.004,a=(cara(x-e,y)-cara(x+e,y))/(2*e),b=(cara(x,y-e)-cara(x,y+e))/(2*e),l=hypot(a,b,1),k=j*3,X=mez(N[k],a/l,peso),Y=mez(N[k+1],b/l,peso),Z=mez(N[k+2],1/l,peso),q=hypot(X,Y,Z)||1;N[k]=X/q;N[k+1]=Y/q;N[k+2]=Z/q}
+ const normalCara=(j,x,y,peso)=>{const e=.004,a=(cara(x-e,y)-cara(x+e,y))/(2*e),b=(cara(x,y-e)-cara(x,y+e))/(2*e),l=sqrt(a*a+b*b+1),k=j*3,X=mez(N[k],a/l,peso),Y=mez(N[k+1],b/l,peso),Z=mez(N[k+2],1/l,peso),q=sqrt(X*X+Y*Y+Z*Z)||1;N[k]=X/q;N[k+1]=Y/q;N[k+2]=Z/q}
  const CX=.104,CY=-.013,RG=.30,TAPA=.0031
  // Una esfera ancha que sigue la caída de la cara: entre el párpado y el globo no queda pozo.
  for(const l of lados){const x=l.s*CX,e=.02,a=(cara(x-e,CY)-cara(x+e,CY))/(2*e)*1.15,b=(cara(x,CY-e)-cara(x,CY+e))/(2*e),q=hypot(a,b,1),h=RG+.0006;l.gx=x-a/q*h;l.gy=CY-b/q*h;l.gz=cara(x,CY)-h/q}
@@ -105,7 +116,7 @@ export function crearRostro(cabeza,datos,material,rasgos={}){
     if(r<4){const k=[1,.90,.45,.15][r],px=mez(xl,OX,k),py=mez(yl,OY,k),comi=(1-f)*camp(k-.10,.16);// Surco bajo el labio y canal bajo la nariz: hacen que la boca salga de la cara.
      const bajoL=up?0:camp(k-.17,.10)*f**2,canal=up?camp(px,.0065)*paso(.05,.4,k)*(1-paso(.55,.95,k)):0
      pon(j,px,py,cara(px,py)+(r===0?-.0032:.0012)+morro*[0,.10,.42,.70][r]*f**.5-(.0026*comi*(.35+gesto)+.0016*bajoL+.0011*canal)*(r?1:0),0,0,.50*comi*(.30+.70*gesto)+.16*bajoL,oscuro(px,py));K[j]=0}
-    else if(q0<10){const v=(r-4)/4,py=mez(yl,y,v),px=mez(xl,x,v),lomo=v?sin(PI*min(1,v*.80+.12))**.8:0;pon(j,px,py,cara(px,py)+.0013+morro*(.80+.20*v)*f**.5+(up?.0046:.0066)*(.45+.55*LB)*f**.55*lomo-.0016*v,v<.05?.10:min(1,.25+v*1.2)*f**.35,up?-1.2:1.0,v,oscuro(px,py)*(up?.90:1)*(1-.30*paso(.72,1,v)));K[j]=4}
+    else if(q0<10){const v=(r-4)/4,py=mez(yl,y,v),px=mez(xl,x,v),lomo=lomoLabio[r-4];pon(j,px,py,cara(px,py)+.0013+morro*(.80+.20*v)*f**.5+(up?.0046:.0066)*(.45+.55*LB)*f**.55*lomo-.0016*v,v<.05?.10:min(1,.25+v*1.2)*f**.35,up?-1.2:1.0,v,oscuro(px,py)*(up?.90:1)*(1-.30*paso(.72,1,v)));K[j]=4}
     else{const v=q0-10;pon(j,x,y+(up?.0008:-.0006)*v,cara(x,y)+.0004+morro*f**.5-[.0004,.0042,.0125][v],[.55,.3,0][v],0,0,.7);K[j]=5}
    }
   }
@@ -113,7 +124,7 @@ export function crearRostro(cabeza,datos,material,rasgos={}){
   const hondo=min(.030,.006+h*.75)
   for(let c=0;c<31;c++){
    const a=PI*(c/30-.5),u=sin(a),f=cos(a),x=X(u*.985),y1=alza(u,f)+.0016,y0=cae(u,f)-.0014
-   for(let r=0;r<8;r++){const v=r/7,y=mez(y0,y1,v);pon(boca.fondo.i+c*8+r,x,y,cara(x,y)-.0042-hondo*sin(PI*v)**.55*f**.5,(1-v)*f*.8,0,0,.8)}
+   for(let r=0;r<8;r++){const v=r/7,y=mez(y0,y1,v);pon(boca.fondo.i+c*8+r,x,y,cara(x,y)-.0042-hondo*fondoBoca[r]*f**.5,(1-v)*f*.8,0,0,.8)}
    // Dientes de arriba, en arco y algo por detrás del labio.
    const q=dent*paso(1,.80,abs(u)),d=min(.0165,(y1-y0)*.60)*q*(1-.24*u*u),yb=y1-.0016-d,guarda=dent<.02?.018:0
    for(let r=0;r<4;r++){const v=[1,1,.35,0][r],y=mez(y1,yb,v);pon(boca.arriba.i+c*4+r,x,y+(r?0:.001),cara(x,y)-[.0110,.0056,.0048,.0062][r]-.0035*u*u-guarda,r===3?.25:1,0,0,1)}
@@ -137,7 +148,7 @@ export function crearRostro(cabeza,datos,material,rasgos={}){
   alisa(boca.lengua)
  }
  // Lo que la piel de alrededor ha de saber: cuánto cae la quijada y cuánto se hinchan los carrillos.
- const carne=[0,0]
+ const carne=[0,0],atributos=Object.values(g.attributes)
  m.userData.boca={inicio:boca.aro.i,columnas:NB,filas:FB,labio:9}
- return {ojo,sonrisa,malla:m,lados,carne,fin(){for(const a of Object.values(g.attributes))a.needsUpdate=true}}
+ return {ojo,sonrisa,malla:m,lados,carne,fin(){for(const a of atributos)a.needsUpdate=true}}
 }

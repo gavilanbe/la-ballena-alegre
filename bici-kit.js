@@ -5,6 +5,12 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 const {sin,cos,PI,max,min,abs,hypot,ceil,floor,round}=Math,tau=2*PI
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
+// Los quince rayos de oclusión son iguales para todos los vértices.
+const rayos=[]
+for(const [f,L] of [[.92,.030],[.80,.052],[.72,.085]])for(let j=0;j<5;j++){
+ const an=j*tau/5+f*3
+ rayos.push({f,L,g:Math.sqrt(1-f*f)*(j?1:0),c:cos(an),s:sin(an)})
+}
 export function crearKit(q=1){
  const P=[],N=[],C=[],D=[],I=[],tinte=new T.Color(),extra=[],a=V(),b=V(),c=V()
  let tipo=0,rgb=[1,1,1],M=null,MN=null
@@ -81,9 +87,12 @@ export function crearKit(q=1){
   for(let i=0;i<P.length;i+=3)mete(P[i],P[i+1],P[i+2]);for(let i=0;i<extra.length;i+=3)mete(extra[i],extra[i+1],extra[i+2])
   for(let i=0;i<I.length;i+=3){const A=I[i]*3,B=I[i+1]*3,Z=I[i+2]*3;mete((P[A]+P[B]+P[Z])/3,(P[A+1]+P[B+1]+P[Z+1])/3,(P[A+2]+P[B+2]+P[Z+2])/3)}
   const t1=V(),t2=V(),n=V();for(let i=0;i<P.length/3;i++){
-   n.set(N[i*3],N[i*3+1],N[i*3+2]);t1.set(abs(n.y)<.9?0:1,abs(n.y)<.9?1:0,0).cross(n).normalize();t2.crossVectors(n,t1);let o=0,w=0
-   for(const [f,L] of [[.92,.030],[.80,.052],[.72,.085]])for(let j=0;j<5;j++){const an=j*tau/5+f*3,g=Math.sqrt(1-f*f)*(j?1:0),x=P[i*3]+L*(n.x*f+g*(t1.x*cos(an)+t2.x*sin(an))),y=P[i*3+1]+L*(n.y*f+g*(t1.y*cos(an)+t2.y*sin(an))),z=P[i*3+2]+L*(n.z*f+g*(t1.z*cos(an)+t2.z*sin(an)));w++;if(mapa.has(k(x,y,z)))o++}
-   D[i*4+3]=max(.12,1-fuerza*1.25*o/w)*(.86+.14*n.y)
+   n.set(N[i*3],N[i*3+1],N[i*3+2]);t1.set(abs(n.y)<.9?0:1,abs(n.y)<.9?1:0,0).cross(n).normalize();t2.crossVectors(n,t1);let o=0
+   for(let j=0;j<rayos.length;j++){
+    const {f,L,g,c,s}=rayos[j],x=P[i*3]+L*(n.x*f+g*(t1.x*c+t2.x*s)),y=P[i*3+1]+L*(n.y*f+g*(t1.y*c+t2.y*s)),z=P[i*3+2]+L*(n.z*f+g*(t1.z*c+t2.z*s))
+    if(mapa.has(k(x,y,z)))o++
+   }
+   D[i*4+3]=max(.12,1-fuerza*1.25*o/rayos.length)*(.86+.14*n.y)
   }
  }
  function geometria({sombra=1}={}){

@@ -144,8 +144,8 @@ function aspereza(s){
  if(x>214&&x<349&&z>379&&z<445||y>.063)return .137
  return .798
 }
-export function crearAudioBici(ctx,salida){
- let parado=false,banco,metal,sonando=null,ultimo=-Infinity,previo=0,
+export function crearAudioBici(ctx,salida,banco){
+ let parado=false,metal,sonando=null,ultimo=-Infinity,previo=0,
   carga=0,angulo=0,programado=-1,quieta=0
  const mezcla=ctx.createGain();mezcla.connect(salida)
  const activos=new Set()

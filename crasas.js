@@ -1,3 +1,4 @@
+import {recortarInstancias} from './recorte.js'
 // Pitas y chumberas. Las pitas siguen las fotos 77, 83, 163 y 164: rosetas de
 // más de un metro, unas azuladas y otras con el canto amarillo, con las hojas
 // de fuera dobladas por la punta. Las chumberas son una licencia.
@@ -338,6 +339,7 @@ export function plantarJardin(scene,geo,lista,nombre='Jardín de los aseos'){
    o.setMatrixAt(i,m.compose(V(e.x,e.y,e.z),q,V(e.w,e.h,e.d??e.w)));o.setColorAt(i,c.set(e.c||'#fff'))})
   o.name=nombre;o.castShadow=o.receiveShadow=true;if(!planta&&!leno)o.customDepthMaterial=palma?A.sombraPalma:A.sombra
   o.renderOrder=planta||leno?0:14;o.computeBoundingSphere();o.matrixAutoUpdate=false;scene.add(o)
+  if(filas.length>1)recortarInstancias(scene,o,{otra:geo[g].userData.lejos,margen:.6})
   if(geo[g].userData.lejos)(scene.userData.jardines??=[]).push({o,cerca:geo[g],lejos:geo[g].userData.lejos})
  }
 }

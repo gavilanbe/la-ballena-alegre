@@ -2,10 +2,10 @@
 // que sigue a la cámara y en la que cada mata cae siempre en su casilla; se aplasta al pisarla y se levanta sola.
 // El mapa se pinta con el contorno del vuelo (recinto.js) y con huecos donde hay toallas, peanas y troncos.
 import * as T from 'three'
-import {mata,alfombra} from './prado.js'
+import {mata,alfombra,sembrar} from './prado.js'
 import {vientoGLSL} from './brisa.js'
 import {bordeAgua,soleraAgua,jardinerasAgua,hojaAgua,setoAgua,duchasAgua,brezos,quitasoles} from './recinto.js'
-const {sin,cos,hypot,PI}=Math,TAU=2*PI,X0=216,Z0=403,ANCHO=134,ALTO=44,F=8
+const {sin,cos,PI}=Math,TAU=2*PI,X0=216,Z0=403,ANCHO=134,ALTO=44,F=8
 function mapa(toallas){
  const cv=document.createElement('canvas');cv.width=ANCHO*F;cv.height=ALTO*F
  const c=cv.getContext('2d',{willReadFrequently:true}),poli=(P,s)=>{c.beginPath();for(const [x,z] of P)c.lineTo(x,z);c.closePath();c.fillStyle=s;c.fill()}
@@ -76,12 +76,7 @@ export function crearCesped(scene,toallas){
   }
   mat.customProgramCacheKey=()=>'cesped'
   const o=new T.Mesh(c.g,mat);o.name='Césped de la piscina · '+c.nombre;o.frustumCulled=false;o.receiveShadow=true;o.matrixAutoUpdate=false;o.renderOrder=3;o.userData.alfombra=true
-  const d=new T.Vector3()
-  o.onBeforeRender=(r,s,cam)=>{
-   const e=cam.matrixWorld.elements,x=e[12],z=e[14],R=c.lado*.8
-   if(e[13]>24||x<X0-R||x>X0+ANCHO+R||z<Z0-R||z>Z0+ALTO+R){c.g.instanceCount=0;return}
-   c.g.instanceCount=c.g.userData.todas;cam.getWorldDirection(d);const k=hypot(d.x,d.z)||1;foco.value.x=x+d.x/k*c.lado*.33;foco.value.y=z+d.z/k*c.lado*.33
-  }
+  sembrar(scene,c,foco,m.t,marco.value,{frente:.33,altura:24,radio:c.lado*.8,cesped:true})
   scene.add(o);return o
  })
  P.zonas.push({X0,Z0,X1:X0+ANCHO,Z1:Z0+ALTO,en})

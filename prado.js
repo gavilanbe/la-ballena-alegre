@@ -3,6 +3,7 @@
 // No está plantada brizna a brizna: dos alfombras siguen a la cámara y cada mata cae siempre en su casilla del
 // suelo, así que cuesta lo mismo se mire donde se mire. El mapa dice dónde nace y cuánto levanta.
 import * as T from 'three'
+import {antesDeProyectar} from './recorte.js'
 import {X0,Z0,ANCHO,ALTO,HIERBA} from './prado-datos.js'
 import {firme,cabins,vans,buildings,tents,cars} from './model.js'
 import {vientoGLSL} from './brisa.js'
@@ -58,6 +59,59 @@ export function alfombra(g,n,semilla){
  const r=sorteo(semilla),k=ceil(sqrt(n)),A=new Float32Array(k*k*4),B=new Float32Array(k*k*4)
  for(let i=0;i<k*k;i++){const a=r(0,TAU);A.set([((i%k)+r())/k,((i/k|0)+r())/k,r(),r()],i*4);B.set([cos(a),sin(a),r(),r()],i*4)}
  g.setAttribute('mata',new T.InstancedBufferAttribute(A,4));g.setAttribute('trazo',new T.InstancedBufferAttribute(B,4));g.instanceCount=0;g.userData.todas=k*k;return g
+}
+// Cada semilla se repite cada R metros. El shader elige la copia más
+// próxima al foco y descarta lo que está a más de .49 R. Reunimos una
+// ventana algo mayor que abarca todas las posiciones de un octavo de R.
+// El borde, el viento y las pisadas se siguen calculando vértice a vértice.
+export function sembrar(scene,c,foco,textura,marco,{frente=c.frente,altura=60,radio=c.lado,cesped=false}={}){
+ const g=c.g,{mata,trazo}=g.attributes,A=mata.array.slice(),B=trazo.array.slice()
+ const R=c.lado,k=sqrt(mata.count),vivas=new Uint8Array(mata.count)
+ const {data,width:w,height:h}=textura.image,{x:x0,y:z0,z:sx,w:sz}=marco
+ const d=new T.Vector3(),paso=R/8
+ let ix,iz,cuantas=0
+ mata.setUsage(T.DynamicDrawUsage);trazo.setUsage(T.DynamicDrawUsage)
+ function cabe(x,z,azar){
+  const u=(x-x0)*sx,v=(z-z0)*sz
+  if(u<-.00001||v<-.00001||u>1.00001||v>1.00001)return false
+  // Una muestra bilineal nunca supera la mayor de sus cuatro texelas.
+  // Dar margen al redondeo de la tarjeta y dejarle la decisión final.
+  const a=max(0,u*w-.5)|0,b=max(0,v*h-.5)|0,i=(min(h-1,b)*w+min(w-1,a))*2
+  const dx=a<w-1?2:0,dz=b<h-1?2*w:0
+  const umbral=c.rodal?.18:cesped?azar*.82+.12:azar+.015
+  return max(data[i],data[i+dx],data[i+dz],data[i+dx+dz])>=(umbral-.01)*255
+ }
+ function reunir(){
+  vivas.fill(0)
+  const finX=ceil((ix+5)*k/8),finZ=ceil((iz+5)*k/8)
+  for(let j=floor((iz-4)*k/8);j<finZ;j++){
+   const tz=floor(j/k),fila=(j-tz*k)*k
+   for(let i=floor((ix-4)*k/8);i<finX;i++){
+    const tx=floor(i/k),id=fila+i-tx*k,u=id*4
+    if(cabe((tx+A[u])*R,(tz+A[u+1])*R,A[u+2]))vivas[id]=1
+   }
+  }
+  // Mismo orden y los ocho valores originales de cada mata, sin duplicar
+  // las que podrían caer a uno u otro lado de la ventana.
+  let n=0
+  for(let i=0;i<vivas.length;i++)if(vivas[i]){
+   for(let j=i*4;j<i*4+4;j++){mata.array[n]=A[j];trazo.array[n++]=B[j]}
+  }
+  cuantas=n/4
+  if(n)for(const a of [mata,trazo]){
+   a.clearUpdateRanges();a.addUpdateRange(0,n);a.needsUpdate=true
+  }
+ }
+ antesDeProyectar(scene,cam=>{
+  const e=cam.matrixWorld.elements,x=e[12],z=e[14]
+  if(e[13]>altura||x<x0-radio||x>x0+1/sx+radio||z<z0-radio||z>z0+1/sz+radio){g.instanceCount=0;return}
+  cam.getWorldDirection(d)
+  const h=hypot(d.x,d.z)||1,f=foco.value
+  f.x=x+d.x/h*R*frente;f.y=z+d.z/h*R*frente
+  const i=floor(f.x/paso),j=floor(f.y/paso)
+  if(i!==ix||j!==iz){ix=i;iz=j;reunir()}
+  g.instanceCount=cuantas
+ })
 }
 // ── El rastro ── Una rejilla que da la vuelta sobre sí misma alrededor de quien juega: hacia dónde está tumbada
 // la hierba y cuánto.
@@ -130,13 +184,7 @@ export function crearPrado(scene,{sol,viento,ruido,bajo,ligera}){
   }
   m.customProgramCacheKey=()=>'prado'
   const o=new T.Mesh(c.g,m);o.name='Prado de levante · '+['cerca','lejos','matas'][i];o.frustumCulled=false;o.receiveShadow=true;o.matrixAutoUpdate=false;o.renderOrder=3
-  const d=new T.Vector3()
-  o.onBeforeRender=(r,s,cam)=>{
-   const e=cam.matrixWorld.elements,x=e[12],z=e[14],R=c.lado
-   // Fuera del prado no se dibuja ni una.
-   if(e[13]>60||x<X0-R||x>X0+ANCHO+R||z<Z0-R||z>Z0+ALTO+R){c.g.instanceCount=0;return}
-   c.g.instanceCount=c.g.userData.todas;cam.getWorldDirection(d);const k=hypot(d.x,d.z)||1;foco.value.x=x+d.x/k*R*c.frente;foco.value.y=z+d.z/k*R*c.frente
-  }
+  sembrar(scene,c,foco,prado,marco.value)
   scene.add(o);return o
  })
  // Otros trozos de hierba que también guardan la huella (cesped.js se apunta aquí).

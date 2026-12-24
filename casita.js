@@ -525,6 +525,10 @@ export function crearCasita(scene){
   const techo=capa(casa.techo,cerca),detail=capa(casa.detail,cerca)
   capa(bolsos.get(adorno),cerca)
   pivot.position.set(...casa.pivote);cerca.add(pivot);capa(casa.door,pivot)
+  // Todo queda fijo salvo el batiente. Al girar el pivote, Three
+  // sigue propagando su matriz a la hoja de la puerta.
+  home.updateMatrixWorld(true)
+  home.traverse(o=>{if(o!==pivot)o.matrixAutoUpdate=false})
   for(const [x,z,w,d,a,h] of casa.walls)walls.push([...mundo(b,x,z),w,d,a+b.a,h+b.h])
   const [rx,rz]=mundo(b,0,(b.alero+b.tras)*.5)
   casas.push({b,home,cerca,lejos,techo,detail,pivot,rx,rz})
