@@ -588,7 +588,7 @@ function atlasPanel(id=closest.id){
   for(let el of lista.children){el.classList.remove('sel');el.setAttribute('aria-pressed','false')}
   irA('caminar',calle?'Entrar en '+calle.codigo:'Caminar aquí');$('guide').hidden=$('moreInfo').hidden=true
  }
- mapUI=cart.map($('chart'),p,yaw,selected,choose,pinDrop)
+ mapUI=cart.map($('chart'),p,yaw,selected,choose,pinDrop,partida.bici&&suelta.fuera?suelta.S:null)
  const actualizarSitios=filtrosPlano(lista,sitios,ids=>{
   mapUI.filtrar(ids)
   if(ids?.size&&(pin||!ids.has(selected)))choose(ids.values().next().value)
@@ -692,7 +692,7 @@ import {crearApoyoBici} from './apoyo-bici.js'
 import {taller} from './taller-bici.js'
 import {cielo as cieloBici} from './bici-tela.js'
 import {ADORNOS} from './bici-adornos.js'
-import {cartaCromo} from './vivo/cromos.js'
+import {cartaCromo,CROMOS} from './vivo/cromos.js'
 import {crearEfectosBici} from './bici-efectos.js'
 import {alzaRampa} from './rampas.js'
 import {grabadora,nombreToma,respuesta} from './grabadora.js'
@@ -972,7 +972,7 @@ function actualizarHUD(){
  document.body.classList.toggle('ciclista',montada)
  document.body.classList.toggle('tocaN5',montada&&avisarBici())
  document.body.classList.toggle('corriendo',!!carrera)
- $('crono').hidden=!carrera
+ $('crono').hidden=!carrera;if(!carrera)$('parcial').hidden=true
  $('salirRuta').hidden=!carrera
  ayudaTeclas(montada,k=>familiar(prefs,k))
  if(suelta?.fuera)suelta.bici.visible=started
@@ -1158,6 +1158,9 @@ function pasar(){
  const a=carrera,r=a.ruta
  a.indice++;now=0;energia=Math.min(1,energia+.055)
  a.tramos.push(Math.round(a.tiempo*100));golpeImpulso(prefs)
+ // Contra tu mejor vuelta, en cada aro: verde por delante, rojo por detrás
+ const de=a.fantasma?a.mejor?.tramos?.[a.tramos.length-1]:null
+ if(de!=null&&a.indice<r.puntos.length){const d=(a.tramos.at(-1)-de)/100,e=$('parcial');e.textContent=(d>0?'+':'−')+Math.abs(d).toFixed(2).replace('.',',');e.className=d>0?'tarde':'';e.hidden=false;for(const q of e.getAnimations?.()||[]){q.cancel();q.play()}}
  if(a.indice<r.puntos.length){if(prefs.sound)audio.nota([0,4,5,2,1,0][(a.indice-1)%6]);return}
  const mejor=partida.marcas[r.id],primera=!pinta(7)
  const nuevo=!mejor||a.tiempo<mejor
@@ -1836,7 +1839,7 @@ function prepararVerano(){
 const quienPasa={x:0,z:0,y:0,vx:0,vz:0,aparta(dx,dz){const x=p.x,z=p.z;p.x+=dx;p.z+=dz;if(resolve(p,p.y,.29)){p.x=x;p.z=z}}}
 let placa='',faltan=null
 // Lo que lleva colgado (bici-adornos.js). Se gana en vivo/bici.js y se pone y se quita en el taller.
-const repe=()=>{const L=Object.entries(vivo?.V.cromos||{}).sort((a,b)=>b[1]-a[1]);return cartaCromo(L[0]?.[1]>1?+L[0][0]:47,2)}
+const repe=()=>{const L=Object.entries(vivo?.V.cromos||{}).filter(([n])=>CROMOS[n-1]).sort((a,b)=>b[1]-a[1]);return cartaCromo(L[0]?.[1]>1?+L[0][0]:47,2)}
 const vestirBici=(estrena=false)=>player.bici.userData.adornar(partida.adornos||[],{carta:repe,estrena,suena:(id,f)=>{if(started&&!mode)ruidoBici(id,f)}})
 function ponAdorno(k,si,estrena=false){const L=(partida.adornos||[]).filter(q=>q!==k);if(si)L.push(k);partida.adornos=L;vestirBici(estrena);save()}
 // Suelta, la bici ya no cuelga de quien juega: entra por su cuenta en el pase de sombras de los cuerpos.
@@ -1888,6 +1891,7 @@ function veranoTick(dt){
   $('crono').textContent=carrera.iniciada?reloj(carrera.tiempo):mobile()?'Mueve el mando':'Pedalea con W'
  }
  rally.update(t,dt,p,started&&!mode&&partida.bici&&(carrera||!historia||(!ensayando()&&(!cercaN5(p)||p.z>260||grabado(2)&&partida.ensayoN5!=null))),carrera,pasar)
+ if(carrera?.cruza){const gana=carrera.cruza>0;carrera.cruza=0;ruidoBici('bici:pasa',gana?1:.4);if(gana){energia=Math.min(1,energia+.06);tiembla(10)}}
  juguetes(t,dt,p,bearing,vel,jugando&&partida.cometa&&bolsa.has('t01')&&!swim&&!carrera&&!free&&techo(p.x,p.z)===Infinity,started&&partida.pato&&bolsa.has('t05')&&swim,player.root)
  if(pedidoOro&&jugando&&!panel&&partida.fin){
   pedidoOro=false

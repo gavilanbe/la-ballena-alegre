@@ -76,7 +76,7 @@ export function crearConduccion({vetado=()=>false}={}){
   const rampa=alzaRampa(p.x,p.z)>.002,escalon=f-p.y
   // La rueda de delante va .62 por delante del centro: es ella la que da con el canto de una rampa.
   const canto=B.v?cantoRampa(p.x,p.z,sign(B.v)*sin(B.curso),sign(B.v)*cos(B.curso),.62):0
-  if(canto>p.y-f+.07||vetado(p.x,p.z,f,p.y,B)||escalon>(rampa?.15:.33)&&!B.aire||B.aire&&escalon>(rampa?.17:.12)){
+  if(canto>max(0,p.y-f)+.07||vetado(p.x,p.z,f,p.y,B)||escalon>(rampa?.15:.33)&&!B.aire||B.aire&&escalon>(rampa?.17:.12)){
    const vn=abs(B.v);p.x=x0;p.z=z0;f=floorAt(x0,z0);pasa('vetado',vn);if(vn>1.5)choque(vn,-dx,-dz);else B.v=0;if(abs(B.v)<.35)B.v=0
   }
   if(B.aire){

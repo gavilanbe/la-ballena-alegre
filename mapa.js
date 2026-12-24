@@ -8,6 +8,7 @@ import {animacion,mostradorPizza,vistaPizza,recepcion} from './fachada.js'
 import {setosEnPlano,contiene} from './lindes.js'
 import {cercado} from './perimetro.js'
 import {pintarPicto} from './pictos.js'
+import {rampas} from './rampas.js'
 import {pictoSitio} from './sitios.js'
 import {autovia,caminoNorte,caminoOeste} from './alrededores.js'
 import {forest,vans,cars,buildings,grounds,shoreline,poolOutline,cabins,lots,roads,places,curving,courts,explanadaAgua} from './model.js'
@@ -205,7 +206,14 @@ function mini(p,yaw,target,orientado=false,bici=null){
  if(bici){const [x,y]=punto(bici.x,bici.z);if(x>-12&&x<RW+12&&y>-12&&y<RH+12&&Math.hypot(x-RX,y-RZ)>17){radar.beginPath();radar.arc(x,y,15.5,0,7);radar.fillStyle='#fff';radar.fill();radar.beginPath();radar.arc(x,y,13,0,7);radar.fillStyle='#17a392';radar.fill();pintarPicto(radar,'bici',x-10.5,y-10.5,21,{tinta:'#fff',chapa:'#17a392'})}}
  aqui(radar,RX,RZ,yaw-giro,11)
 }
-function map(el,p,yaw,sel,select,freePoint){
+// Una rampa, vista de lado: la tabla que sube y el salto que se da.
+function cuna(c,x,y,r,color){
+ c.save();c.translate(x,y);c.scale(r/10,r/10);c.lineJoin=c.lineCap='round'
+ c.beginPath();c.arc(0,0,10,0,7);c.fillStyle='#fff';c.fill();c.beginPath();c.arc(0,0,8.5,0,7);c.fillStyle=color;c.fill()
+ c.fillStyle='#fff';c.beginPath();c.moveTo(-6,4.6);c.quadraticCurveTo(-.6,3.6,1.6,-1.4);c.lineTo(1.6,4.6);c.closePath();c.fill()
+ c.strokeStyle='#fff';c.lineWidth=1.5;c.setLineDash([.1,2.7]);c.beginPath();c.moveTo(2.4,-4.2);c.quadraticCurveTo(5.4,-5,6.2,1.2);c.stroke();c.restore()
+}
+function map(el,p,yaw,sel,select,freePoint,bici=null){
  const c=el.getContext('2d')
  let filtro=null,activo=true
  let scale=1,center=[317,290],real=false,markers=[],carteles=[],ratio,w,h,down,pin,showPlots=false
@@ -254,7 +262,10 @@ function map(el,p,yaw,sel,select,freePoint){
   // y los botones antes de repartir los números alrededor de sus anclajes.
   const [px,pz]=point(p.x,p.z)
   const bloqueos=Array.from(el.parentElement.children).filter(o=>o!==el).map(o=>[o.offsetLeft,o.offsetTop,o.offsetLeft+o.offsetWidth,o.offsetTop+o.offsetHeight])
+  // La bici y las rampas van donde están; los sitios les dejan hueco.
+  const chico=w<400,mios=showPlots||real&&!bici?[]:[...(real||filtro?[]:rampas.map(r=>[...point(r.x,r.z),chico?7.5:11,r.color])),...(bici?[[...point(bici.x,bici.z),chico?8.5:12]]:[])].filter(([x,y])=>x>0&&y>0&&x<w&&y<h)
   const cabe=(x,y,r)=>x>=r+2&&y>=r+2&&x<w-r-2&&y<h-r-2&&
+    !mios.some(m=>(x-m[0])**2+(y-m[1])**2<(r+m[2]+1)**2)&&
     Math.hypot(x-px,y-pz)>r+10&&
     !bloqueos.some(([a,b,d,e])=>x>a-r&&x<d+r&&y>b-r&&y<e+r)&&
     !markers.some(m=>(x-m[0])**2+(y-m[1])**2<(r+m[3]+2)**2)
@@ -278,6 +289,7 @@ function map(el,p,yaw,sel,select,freePoint){
    c.fillStyle='#0a1a2b42';c.beginPath();c.roundRect(x-r-1,y-r+1.5,r*2+2,r*2+2,r*.3);c.fill()
    cuadro(c,x,y,r*2,id,active)
   }
+  for(const [x,y,r,color] of mios)if(color)cuna(c,x,y,r,color);else{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#fff';c.fill();c.beginPath();c.arc(x,y,r*.84,0,7);c.fillStyle='#17a392';c.fill();pintarPicto(c,'bici',x-r*.68,y-r*.68,r*1.36,{tinta:'#fff',chapa:'#17a392'})}
   if(pin){let [x,y]=point(...pin);c.beginPath();c.arc(x,y,12,0,7);c.fillStyle='#fff';c.fill();c.beginPath();c.arc(x,y,9,0,7);c.fillStyle='#1a4fa3';c.fill();c.beginPath();c.arc(x,y,3.6,0,7);c.fillStyle='#fbd21a';c.fill()}
   aqui(c,px,pz,yaw,8)
  }

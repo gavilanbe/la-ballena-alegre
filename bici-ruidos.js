@@ -23,10 +23,12 @@ export const RUIDOS_BICI={
  'bici:arranca':{dura:.40,vol:.14,hace(k){k.aire(0,380,1250,.24,.40,0,1.05,.03,3.6);k.metal(.004,980,.09,.09);k.pestillo(.010,.26);k.aire(.02,840,620,.07,.22,0,1.5,.004,5,58)}},
  'bici:tiron':{dura:.70,vol:.20,hace(k){k.granos(0,.09,14,980,.42);k.aire(0,1100,520,.09,.46,0,.8,.002,4.6);k.aire(.02,380,1900,.26,.66,-.15,.62,.07,2.4);k.aire(.16,1700,420,.44,.40,.2,.6,.06,3.2)}},
  'bici:viene':{dura:.52,vol:.13,hace(k){for(let i=0;i<17;i++){const t=.024*i*(1-.010*i),v=.12+.36*(i/17);k.aire(t,2800,1700,.008,v*k.r(.7,1.1),.3-.3*i/17,2.1,.0006,7)}k.aire(0,300,700,.40,.24,.2,1,.18,3)}},
+ // Pasar a tu propia sombra: aire que llega, se cruza y se queda atrás.
+ 'bici:pasa':{dura:.72,vol:.14,hace(k){k.aire(0,420,1250,.20,.40,-.35,1.1,.08,1.6);k.aire(.17,1300,340,.46,.44,.35,1.0,.02,2.8);k.tono(.15,392,262,.34,.16,.1,.04,3,2)}},
  // Un silbido con los dedos no: el de llamar a un perro, redondo y con el final hacia arriba.
  'bici:silbido':{dura:.66,vol:.13,hace(k){k.tono(0,1180,1480,.15,.50,0,.022,1.6,1,.006,6);k.aire(0,1300,1500,.15,.10,0,8,.03,2);k.tono(.19,1420,1960,.32,.52,0,.030,1.9,2,.008,6);k.aire(.19,1500,1980,.30,.10,0,8,.03,2)}},
  'bici:chispa':{dura:.30,vol:.12,hace(k){k.tono(0,1318,1318,.24,.30,-.1,.002,6);k.tono(.055,1976,1976,.22,.24,.1,.002,6)}},
- 'bici:cuenta':{dura:.09,vol:.05,hace(k){const f=k.r(2300,3300);k.tono(0,f,f*.97,.030,.40,k.r(-.2,.2),.0006,7);k.aire(0,3600,2500,.008,.30,0,1.4,.0004,7)}},
+ 'bici:cuenta':{dura:.09,vol:.05,hace(k){const f=k.r(1650,2450);k.tono(0,f,f*.97,.030,.40,k.r(-.2,.2),.0006,7);k.aire(0,3600,2500,.008,.30,0,1.4,.0004,7)}},
  // El pato de goma: aire que sale por un agujerito, y vuelve a entrar.
  'bici:cuac':{dura:.34,vol:.10,hace(k){k.tono(0,720,1180,.060,.42,0,.006,2.4,3,.05,38);k.tono(.058,1180,860,.085,.34,0,.004,3,3,.05,38);k.aire(.004,2400,3000,.12,.16,0,2.4,.01,3);k.tono(.200,640,820,.060,.12,0,.010,3,2)}},
  'bici:cuelga':{dura:.40,vol:.15,hace(k){k.pestillo(0,.6);k.madera(.012,420,.30);k.tono(.070,784,784,.12,.22,-.1,.003,6);k.tono(.130,1175,1175,.18,.22,.1,.003,5)}},

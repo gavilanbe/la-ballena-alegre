@@ -29,7 +29,10 @@ export function crearBocadillos(K){
   vivos.push(o);return o
  }
  function sonar(o){
-  const [id,tono]=vozDe(o.b),q=o.b==='yo'?K.p:o.b.p,s=perspectiva(K.p,q,K.guinada),pregunta=o.texto.includes('?'),fuerte=o.texto.includes('!')
+  const q=o.b==='yo'?K.p:o.b.p
+  // Una posición rota deja muda la frase, nunca parado el juego. En las pruebas, se dice de quién era.
+  if(!Number.isFinite(q.x+q.y+q.z+K.p.x+K.p.y+K.p.z+K.guinada)){if(DEBUG)console.error('Voz sin sitio '+JSON.stringify([o.texto,o.b==='yo'?'yo':o.b.i,[q.x,q.y,q.z].map(String),K.p.toArray().map(String),String(K.guinada)]));return}
+  const [id,tono]=vozDe(o.b),s=perspectiva(K.p,q,K.guinada),pregunta=o.texto.includes('?'),fuerte=o.texto.includes('!')
   K.audio.fx(id,{...s,tono:tono*(1+.03*(o.dados%2)),variante:pregunta&&o.dados===o.golpes-1?1:fuerte&&!o.dados?2:3})
  }
  function avanzar(dt){

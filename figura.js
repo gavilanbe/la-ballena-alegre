@@ -159,8 +159,9 @@ export function crearFigura({root,balanceo,hip,upper,head,pack,cantimplora,toall
   const e=state.estira||0;H.pecho.scale.set(1-.42*e,1+e,1-.42*e);H.cintura.scale.set(1-.55*e,1+e*.9,1-.55*e);H.arnes.scale.copy(H.pecho.scale)
   for(const m of manos){
    const {l,s,k}=m,q=l.arm.quaternion,cede=l.cede||1
-   // Con la mano libre, el brazo rodea lo que abulta la ropa
-   if(!state.swim)apartaBrazo(l,l.arm,l.fore,l.wrist,upper,bulto,l.palma.geometry==='libre'?1:0)
+   // Con la mano libre, el brazo rodea lo que abulta la ropa. Al soltar algo lo hace poco a poco, sin latigazo.
+   m.libre=l.palma.geometry!=='libre'?0:m.libre==null?1:min(1,m.libre+dt*4)
+   if(!state.swim)apartaBrazo(l,l.arm,l.fore,l.wrist,upper,bulto,m.libre)
    H['codo'+k].position.y=-.192*cede;H['giroA'+k].position.y=H['giroB'+k].position.y=-.145*cede
    // El hombro acompaña la dirección del brazo, no su vuelta.
    const tw=vuelta(q);q1.setFromAxisAngle(v1.set(0,1,0),-tw*.72);q2.copy(q).multiply(q1)

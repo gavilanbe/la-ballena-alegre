@@ -253,7 +253,7 @@ export function crearExtra(i=0,cocina=false){
         else{giro(arm.quaternion,-.62,-.035,.42+.2*k,'YZX');giro(elbow.quaternion,-1.05,0,0,'ZXY')}
       }
       const flota=.05*soplo(t*1.3,semilla+s*3)
-      sueltas[o]=state.agarre?.[o]==null?1:0;agarres[o]=state.agarre?.[o]??(juega&&s<0?1:mez(.02+flota+.10*mueve*(1-p.energia*.3)+.45*corre+.5*tr,M.agarre,w));abiertas[o]=M.abre*w;dedos.indice[o]=M.indice*w;dedos.pulgar[o]=M.pulgar*w
+      sueltas[o]=state.agarre?.[o]!=null?0:listo?min(1,sueltas[o]+dt*4):1;agarres[o]=state.agarre?.[o]??(juega&&s<0?1:mez(.02+flota+.10*mueve*(1-p.energia*.3)+.45*corre+.5*tr,M.agarre,w));abiertas[o]=M.abre*w;dedos.indice[o]=M.indice*w;dedos.pulgar[o]=M.pulgar*w
     }
     if(agua>=.5&&!state.postura)nadar(t,dt,state,v,resp)
     if(postura||cambio<1)fundir(dt)

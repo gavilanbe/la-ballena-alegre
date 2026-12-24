@@ -46,7 +46,7 @@ function cromo({chasis,pieza,carta}){
  const pinza=pieza(g,'Pinza',({de,caja,tubo})=>{de(t.madera,hueso,()=>{caja(.004,.012,0,.0075,.058,.0085,.002,0,0,.09,(x,y,z)=>[x+z,y]);caja(-.006,.012,0,.0075,.058,.0085,.002,0,0,-.09,(x,y,z)=>[x+z,y])});de(t.cromo,hueso,()=>tubo([[-.012,.010,.006,.0016],[.010,.010,.006,.0016],[.010,.010,-.006,.0016],[-.012,.010,-.006,.0016]],{n:5}))})
  const gc=new T.PlaneGeometry(.066,.088,4,1),p=gc.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,-.18*p.getX(i)**2*8);gc.computeVertexNormals();gc.translate(-.033,-.034,0)
  const map=carta?new T.CanvasTexture(carta()):null;if(map){map.colorSpace=T.SRGBColorSpace;map.anisotropy=8}
- const m=new T.Mesh(gc,new T.MeshLambertMaterial({map,color:map?'#ffffff':'#f7d9a0',side:T.DoubleSide}));m.name='Cromo en los radios';m.castShadow=true;g.add(m);let fase=0
+ const m=new T.Mesh(gc,new T.MeshLambertMaterial({map,color:map?'#ffffff':'#f7d9a0',side:T.DoubleSide}));m.name='Cromo en los radios';m.material.onBeforeCompile=deshace;m.castShadow=true;g.add(m);let fase=0
  return {mallas:[m,pinza],tick(dt,s){fase+=dt*min(90,s.v*14);const k=min(1,s.v/2.5);m.rotation.y=.16*k*(.5+.5*sin(fase))+.05*k*sin(fase*2.7);m.rotation.z=.05*k*sin(fase*1.31)},golpe(){fase+=1.4}}
 }
 // ── Cuentas de colores en los radios: despacio caen y suenan; deprisa se van todas afuera ──

@@ -55,6 +55,16 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
   ante(2,-19,0);t.setKeys({KeyW:true,ShiftLeft:true});let hop=0,lejos=0;for(let k=0;k<320&&!lejos;k++){paso(1);if(!hop&&uw(2)[0]>.5){hop=1;t.conduce.salta();t.setKeys({KeyW:true,ShiftLeft:true,Space:true})}for(const e of B.sucesos)if(e.tipo==='cae'&&uw(2)[0]>2)lejos=e.largo}ok(lejos>nota.saltos[2]+2,'salto en el labio',lejos,nota.saltos[2]);nota.labio=lejos
   // De lado y por detrás no se entra: choca la rueda, no el sillín
   ante(2,0,-7,Math.PI/2);t.setKeys({KeyW:true});paso(150);ok(uw(2)[1]<-1.1,'de lado',uw(2)[1]);ante(2,7,0,Math.PI);t.setKeys({KeyW:true});paso(150);ok(uw(2)[0]>1.3,'por detrás',uw(2)[0])
+  // Un bordillo del paseo se sube; un cromo que ya no existe no rompe la bici
+  ir(290.33,372,0);t.setKeys({KeyW:true});paso(130);ok(p.z>381,'sube el bordillo del paseo',p.z)
+  {const antes=V.V.cromos;V.V.cromos={999:4};t.partida.adornos=['cromo'];paso(2);ok(percha().tiene('cromo'),'cromo de otra versión');V.V.cromos=antes;t.partida.adornos=[]}
+  // Las tres carreras se pueden hacer: en línea recta de aro en aro no hay nada que las corte
+  for(const r of t.rutas){let x=r.x,z=r.z;r.puntos.forEach(([X,Z],i)=>{const d=hypot(X-x,Z-z),n=Math.ceil(d/.3);let y=t.floorAt(x,z);for(let j=1;j<=n;j++){const q=p.clone().set(x+(X-x)*j/n,0,z+(Z-z)*j/n),u=q.x,v=q.z,f=t.floorAt(u,v);if(f-y>.33||f<-.36){ok(0,r.id,'escalón antes del aro',i+1,u,v);break}y=f;if(t.resolve(q,f,.25)&&hypot(q.x-u,q.z-v)>.34){ok(0,r.id,'algo corta el paso al aro',i+1,u,v);break}}x=X;z=Z})}
+  // Contra tu mejor vuelta: en cada aro, por delante o por detrás; y adelantar a tu sombra se nota
+  {const r=t.rutas[0],piloto=(n,f)=>{for(let k=0;k<n&&t.carrera&&!f?.();k++){const c=t.carrera,[X,Z]=c.ruta.puntos[c.indice],e=Math.atan2(X-p.x,Z-p.z)-B.rumbo,g=Math.atan2(sin(e),cos(e));t.setKeys({KeyW:true,...(g>.04?{KeyA:true}:g<-.04?{KeyD:true}:{})});paso(1)}},parcial=document.getElementById('parcial')
+   const vuelta=v=>{const h=[[0,Math.round(r.x*100),Math.round(r.z*100),Math.round(r.yaw*100)]],tr=[];let x=r.x,z=r.z,s=0;for(const [X,Z] of r.puntos.slice(0,5)){const d=hypot(X-x,Z-z),a=Math.atan2(X-x,Z-z),n=Math.ceil(d);for(let j=1;j<=n;j++)h.push([Math.round((s+d*j/n/v)*100),Math.round((x+(X-x)*j/n)*100),Math.round((z+(Z-z)*j/n)*100),Math.round(a*100)]);s+=d/v;tr.push(Math.round(s*100));x=X;z=Z}return {huella:h,tramos:tr}}
+   const era=t.partida.vueltas;for(const [v,tarde] of [[40,true],[2,false]]){t.partida.vueltas={[r.id]:vuelta(v)};t.salida(r);let cruza=0;piloto(900,()=>{cruza=t.carrera.cruza||cruza;return t.carrera.indice===2});ok(!parcial.hidden&&parcial.classList.contains('tarde')===tarde&&parcial.textContent[0]===(tarde?'+':'−'),'parcial',v,parcial.textContent)}
+   t.partida.vueltas=era;t.setKeys({});t.abrir.pararRuta();document.getElementById('abandono').click();ok(!t.carrera&&parcial.hidden,'sin parcial al dejarlo')}
   // ── Cada adorno se gana haciendo lo suyo, y se queda puesto ──
   const tiene=k=>!!V.V.hallado.ballenita?.[k],gana=(k,n=240)=>{for(let i=0;i<n&&!(tiene(k)&&t.partida.adornos.includes(k));i++)paso(1,1/30);ok(tiene(k),'se gana',k);ok(t.partida.adornos?.includes(k)&&percha().tiene(k),'se cuelga',k)}
   limpio();ir(526,214,0);ok(!t.partida.adornos.length&&!percha().puestos.size,'empieza sin nada')

@@ -179,14 +179,21 @@ function sombraVuelta(grupo){
   }
  })
  bici.add(new T.Mesh(ciclista))
- const mate=new T.MeshBasicMaterial({transparent:true,opacity:.242,depthWrite:false,color:0x7ff5f0})
- bici.traverse(m=>{if(m.isMesh){m.material=mate;m.castShadow=false}})
+ // De aire: teñida por dentro y clara en el contorno. Una pasada previa, solo de profundidad, evita que
+ // unas piezas se vean a través de otras.
+ const mate=new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,color:0x12b5bd}),hondo=new T.MeshBasicMaterial({transparent:true,colorWrite:false})
+ mate.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNf,vVf;').replace('#include <project_vertex>','#include <project_vertex>\nvVf=-mvPosition.xyz;vNf=normalMatrix*normal;')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vNf,vVf;').replace('#include <opaque_fragment>','float borde=pow(1.-abs(dot(normalize(vNf),normalize(vVf))),1.7);outgoingLight=mix(outgoingLight,vec3(.93,1.,.98),smoothstep(.12,.72,borde));diffuseColor.a=min(1.,diffuseColor.a*(.62+2.1*borde));\n#include <opaque_fragment>')
+ }
+ const piezas=[];bici.traverse(m=>{if(m.isMesh)piezas.push(m)})
+ for(const m of piezas){m.material=mate;m.castShadow=false;m.renderOrder=31;const q=new T.Mesh(m.geometry,hondo);q.renderOrder=30;q.castShadow=false;m.add(q)}
  grupo.add(bici)
- let anterior=null,j=0
+ let anterior=null,j=0,lado=0,brilla=0
  return function correr(a,p,dt){
   const lista=a?.mejor?.huella
   if(!a?.fantasma||!lista?.length){bici.visible=false;return}
-  if(anterior!==a){anterior=a;j=0}
+  if(anterior!==a){anterior=a;j=0;lado=brilla=0}
   const reloj=a.tiempo*100
   while(j+2<lista.length&&lista[j+1][0]<reloj)j++
   const u=lista[j],v=lista[j+1]
@@ -194,9 +201,12 @@ function sombraVuelta(grupo){
   const k=min(1,max(0,(reloj-u[0])/max(.001,v[0]-u[0])))
   const x=(u[1]+(v[1]-u[1])*k)*.01,z=(u[2]+(v[2]-u[2])*k)*.01
   const d=hypot(x-p.x,z-p.z)
+  // Adelantar, o que te adelante, se nota: `cruza` lo recoge quien pone los ruidos.
+  if(d<7){const r=u[3]*.01,va=(x-p.x)*sin(r)+(z-p.z)*cos(r),l=va>.4?1:va<-.4?-1:0;if(l&&lado&&l!==lado){a.cruza=-l;brilla=1}if(l)lado=l}else lado=0
+  brilla=max(0,brilla-dt*2.4)
   bici.visible=d>.82&&d<60&&v[0]-u[0]<180
   if(!bici.visible)return
-  mate.opacity=min(.23,.175*(d-.82))
+  mate.opacity=min(.40,.30*(d-.82))+.35*brilla
   bici.position.set(x,floorAt(x,z),z);bici.rotation.set(-Math.atan(pendiente(x,z,sin(u[3]*.01),cos(u[3]*.01))),u[3]*.01+k*modulo((v[3]-u[3])*.01),0,"YXZ")
   bici.userData.montar(dt,{cadencia:hypot(v[1]-u[1],v[2]-u[2])/max(1,v[0]-u[0])},j===0)
  }
