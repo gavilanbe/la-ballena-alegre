@@ -13,7 +13,7 @@ export function crearJinete({root,bici,balanceo,hip,upper,head,hat,pack,flor,lim
  const i1=new T.Quaternion(),i2=new T.Quaternion(),i3=new T.Quaternion()
  // Desde dónde viene la bici cuando se sube, y dónde está respecto a quien la lleva.
  const desde={p:new T.Vector3(),q:new T.Quaternion()},sitio={p:new T.Vector3(),q:new T.Quaternion(),e:new T.Euler(0,0,0,'YXZ')}
- const A={aire:0,agacha:0,pie:0,patin:0,lado:1,libre:0,manos:0,risa:0,susto:0,cierra:0,atras:0},M={cuerpo:muelle(205,17),lanza:muelle(140,13),ladea:muelle(110,11),vaiven:muelle(150,13)}
+ const A={aire:0,agacha:0,pie:0,patin:0,lado:1,libre:0,ala:0,manos:0,risa:0,susto:0,cierra:0,atras:0},M={cuerpo:muelle(205,17),lanza:muelle(140,13),ladea:muelle(110,11),vaiven:muelle(150,13)}
  const tr={t:0,dur:0,tipo:'',nueva:false,cae:false}
  let montada=false,look=0,cabeceo=0,rato=0
  const enBici=v=>v.applyQuaternion(bici.quaternion).add(bici.position)
@@ -31,7 +31,7 @@ export function crearJinete({root,bici,balanceo,hip,upper,head,hat,pack,flor,lim
  // ── Montada ───────────────────────────────────────────────────────────────
  function montar(t,dt,state,talon){
   const entrada=tr.nueva;tr.nueva=false
-  if(entrada){recoge();look=cabeceo=0;for(const m of Object.values(M))m.pon();Object.assign(A,{aire:0,agacha:0,pie:0,patin:0,libre:0,manos:0});rato=0}
+  if(entrada){recoge();look=cabeceo=0;for(const m of Object.values(M))m.pon();Object.assign(A,{aire:0,agacha:0,pie:0,patin:0,libre:0,ala:0,manos:0});rato=0}
   rato+=dt
   const rumbo=root.rotation.y,atras=((state.vx||0)*sin(rumbo)+(state.vz||0)*cos(rumbo))<-.012
   const volando=!!state.aireBici,patina=state.patina||0,deriva=state.deriva||0
@@ -47,7 +47,7 @@ export function crearJinete({root,bici,balanceo,hip,upper,head,hat,pack,flor,lim
   const tira=(state.sprintBici||0)*u.empuje*(volando?0:1)
   A.aire+=((volando?1:0)-A.aire)*kk(volando?16:19);A.agacha+=((state.agachaBici||0)-A.agacha)*kk(42);A.pie+=(tira-A.pie)*kk(tira>A.pie?7:6)
   const saca=patina>.35&&avance>.8&&!volando?1:0;if(saca)A.lado=sign(state.giroBici||deriva)||A.lado
-  A.patin+=(saca-A.patin)*kk(saca?17:9);A.libre+=((state.libreBici||0)-A.libre)*kk(state.libreBici?6:12);A.manos+=((state.sinManos||0)-A.manos)*kk(state.sinManos?4.5:13)
+  A.patin+=(saca-A.patin)*kk(saca?17:9);A.libre+=((state.libreBici||0)-A.libre)*kk(state.libreBici?6:12);A.ala+=((state.alaBici||0)-A.ala)*kk(state.alaBici?17:12);A.manos+=((state.sinManos||0)-A.manos)*kk(state.sinManos?4.5:13)
   A.atras+=((atras&&avance>.12?1:0)-A.atras)*kk(6)
   // Golpes: cada uno empuja un muelle y el cuerpo entero responde a destiempo
   if(state.saleBici){M.cuerpo.v+=1.05;M.vaiven.v-=1.5}
@@ -73,10 +73,10 @@ export function crearJinete({root,bici,balanceo,hip,upper,head,hat,pack,flor,lim
   else{bici.position.copy(sitio.p);bici.quaternion.copy(sitio.q)}
   // Cadera y tronco
   hip.position.set(lado*.058*parar+.007*pul*rodar+.027*carga-.026*de*sin(pedal-.25)+A.lado*.052*A.patin,
-   .598-.102*parar+.0035*cos(2*pedal)*rodar+cuesta*(.019-.01*cos(2*pedal-.31))+.058*de+.012*de*cos(2*pedal-.5)+.050*vuela-.078*A.agacha+.020*A.libre-.036*A.patin+cuerpo,
+   .598-.102*parar+.0035*cos(2*pedal)*rodar+cuesta*(.019-.01*cos(2*pedal-.31))+.058*de+.012*de*cos(2*pedal-.5)+.050*vuela-.078*A.agacha+.020*A.libre+.062*A.ala-.036*A.patin+cuerpo,
    -.103+.133*parar+.033*cuesta-.014*descenso+.088*de-.045*vuela*lim(.5+vy*.2)-.030*A.agacha-.035*frenar-.05*mor)
   hip.rotation.set(.10*de-.06*vuela,-.056*rodar*pul+.20*A.lado*A.patin,-.048*carga+.05*de*sin(pedal-.25)+ladea*.4)
-  upper.rotation.set(.258+.087*aire+.024*fuerza-.193*parar+.012*inercia+.084*cuesta-.066*frenar-.056*descanso*aire+.112*cuesta-.067*descenso+.17*de+.20*A.agacha-.12*vuela*lim(vy*.3,-.6,1)-.17*A.manos-.10*A.libre+.06*A.patin+lanza-.35*morro,
+  upper.rotation.set(.258+.087*aire+.024*fuerza-.193*parar+.012*inercia+.084*cuesta-.066*frenar-.056*descanso*aire+.112*cuesta-.067*descenso+.17*de+.20*A.agacha-.12*vuela*lim(vy*.3,-.6,1)-.17*A.manos-.10*A.libre-.16*A.ala+.06*A.patin+lanza-.35*morro,
    .041*rodar*pul+giro*.556-.068*carga-.40*deriva*A.patin,-.119*bank+.021*rodar*pul+.049*cuesta*pul+.051*carga-.09*de*sin(pedal-.25)-.55*bank*A.patin+ladea,'YXZ')
   upper.position.y=.003*inercia+.002*bache+cuesta*(.013*cos(2*pedal)-.007)-.014*frenar-.013*descenso-.020*A.agacha
   state.esfuerzo=cuesta;state.descenso=descenso;state.alternancia=carga
@@ -95,7 +95,7 @@ export function crearJinete({root,bici,balanceo,hip,upper,head,hat,pack,flor,lim
   for(const l of limbs){
    const {s,thigh,knee,ankle,arm,fore,wrist}=l
    let ang=u.contacto(s,pie,mano)
-   const alSuelo=s===lado?parar:0,roza=s===A.lado?A.patin*(1-alSuelo):0,cuelga=A.libre*(1-alSuelo)
+   const alSuelo=s===lado?parar:0,roza=s===A.lado?A.patin*(1-alSuelo):0,cuelga=max(A.libre,A.ala)*(1-alSuelo)
    ang*=1-alSuelo;qPie.setFromAxisAngle(X,ang+.22*vuela*(1-alSuelo));ay.set(0,talon+.0155,-.047).applyQuaternion(qPie);pie.add(ay);enBici(pie);qPie.premultiply(bici.quaternion)
    if(alSuelo>0){
     const x=lado*.252,y=(talon+(state.peralte||0)*x-sin(bank)*x-balanceo.position.y)/cos(bank)
@@ -107,9 +107,12 @@ export function crearJinete({root,bici,balanceo,hip,upper,head,hat,pack,flor,lim
     const x=s*(.255+.035*roza),y=(talon+(state.peralte||0)*x-sin(bank)*x-balanceo.position.y)/cos(bank)+.006*sin(t*53+s)*lim(avance/4)
     pie.x=lerp(pie.x,x,roza)+.05*s*sin(PI*roza);pie.y=lerp(pie.y,y,roza);pie.z=lerp(pie.z,.072,roza);qa.setFromAxisAngle(Z,-bank).multiply(qb.setFromAxisAngle(X,-.24));qPie.slerp(qa,roza)
    }
-   if(cuelga>.003){const o=sin(t*5.2+s*1.4);suelta.set(s*(.225+.02*o),.345+.025*o,.270+.02*sin(t*4.1+s));pie.lerp(suelta,cuelga);qa.setFromAxisAngle(X,-.55+.12*o);qPie.slerp(qa,cuelga)}
+   if(cuelga>.003){const o=sin(t*5.2+s*1.4);suelta.set(s*(.225+.02*o),.345+.025*o,.270+.02*sin(t*4.1+s));qa.setFromAxisAngle(X,-.55+.12*o)
+    // Volando y con la tecla del freno: abiertas de par en par, con la punta hacia fuera
+    if(A.ala>.003){const u=ease(A.ala),w=sin(t*19+s*1.1);suelta.lerp(ay.set(s*.435,.500+.016*w,.060-.014*w*s),u);qa.slerp(qb.setFromEuler(sitio.e.set(-.42,s*.55,s*.80,'YXZ')),u)}
+    pie.lerp(suelta,cuelga);qPie.slerp(qa,cuelga)}
    pie.sub(hip.position).applyQuaternion(iHip);qPie.premultiply(iHip)
-   encajar(thigh,knee,ankle,pie,qPie,.218,.188,s*lerp(.19,.95,max(roza,.6*cuelga)),0,1)
+   encajar(thigh,knee,ankle,pie,qPie,.218,.188,s*lerp(.19,.95,max(roza,.6*cuelga,A.ala)),0,1)
    qMano.setFromAxisAngle(Y,giro);mano.add(ay.set(0,.026,-.036).applyQuaternion(qMano));enBici(mano);qMano.premultiply(bici.quaternion)
    mano.sub(hip.position).applyQuaternion(iHip).sub(upper.position).applyQuaternion(iUp);qMano.premultiply(iHip).premultiply(iUp)
    const abre=A.manos*(1-(l===pulsera?state.pulsacion||0:0))

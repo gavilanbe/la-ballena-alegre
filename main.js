@@ -1110,8 +1110,10 @@ function pedalear(dt){
  if(!recto)rectoDesde=t
  if(gas||frena||B.aire||motion.speed<4.6||B.sucesos.length||prefs.quieto)sueltoDesde=t
  Object.assign(motion,{aireBici:B.aire,vyBici:B.vy,alturaBici:B.alto,agachaBici:B.agacha>=0?1:0,deriva:B.deriva,patina:B.patina,caballito:B.caballito,morro:B.morro+B.cola,sprintBici:boost&&gas>0?1:0,
-  sinManos:t-rectoDesde>2.7?1:0,libreBici:t-sueltoDesde>.42||B.aire&&B.tAire>.10&&frena?1:0,bloqueada:B.patina>.3,firmeRueda:firme,aguaBici:agua,cromo:!!player.bici.userData.percha?.tiene('cromo')})
+  sinManos:t-rectoDesde>2.7?1:0,libreBici:t-sueltoDesde>.42||B.aire&&B.tAire>.10&&frena?1:0,alaBici:B.aire&&B.tAire>.05&&frena?1:0,bloqueada:B.patina>.3,firmeRueda:firme,aguaBici:agua,cromo:!!player.bici.userData.percha?.tiene('cromo')})
  for(const e of B.sucesos)sucesoBici(e,firme)
+ // Las piernas al aire, en un salto que lo merezca, van con su gritito: uno por vuelo.
+ if(!B.aire)yuju=false;else if(motion.alaBici&&!yuju&&B.alto>.35){yuju=true;audio.fx('vozAnahi',{tono:1.17,variante:2,respuesta:true});energia=Math.min(1,energia+.08)}
  const kmh=Math.round(motion.speed*3.6)
  velocidad(String(kmh),energia,agotada)
  document.body.classList.toggle('enMarcha',kmh>5)
@@ -1119,6 +1121,7 @@ function pedalear(dt){
 }
 // Lo que pasa conduciendo se nota en el cuerpo, en el oído, en la mano y en la pantalla.
 const ruidoBici=(id,f=1,s={})=>audio.fx(id,{pan:s.pan,ambiente:(s.ambiente??1)*(.30+.70*clamp(f,0,1)),tono:1.10-.17*clamp(f,0,1)+.03*(Math.random()-.5)})
+let yuju=false
 const CAE={asfalto:'bici:cae',grava:'bici:caeTierra',pinaza:'bici:caeBlando',arena:'bici:caeBlando'}
 const tiembla=ms=>{if(prefs.vibra!==false&&!prefs.quieto)navigator.vibrate?.(ms)}
 function sucesoBici(e,firme){
