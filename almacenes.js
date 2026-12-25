@@ -121,80 +121,15 @@ export function construirPoniente({frame,box,block,bricks,cyl,hit,obj,quad,textu
   })
  })
 
- // Foto 152. La planta alta se ve a cielo abierto. Los portantes quedan
- // por delante de la fábrica y los huecos dejan pasar la luz entre los pinos.
- const [ox,oz,ancho,prof,a]=obra
- const rejilla=texture(g=>{
-  g.fillStyle='#95634d';g.fillRect(0,0,256,256)
-  for(let i=0;i<8;i++)for(let j=0;j<8;j++){
-   const u=32*i,v=32*j
-   g.fillStyle='#ce9872';g.fillRect(u,v,31,2)
-   g.fillStyle='#573425';g.fillRect(u+3,v+4,25,24)
-   g.fillStyle='#282725';g.fillRect(u+6,v+5,22,18)
-   g.fillStyle='#b17754';g.fillRect(u+14,v+4,4,24);g.fillRect(u+3,v+14,25,4)
-  }
- })
- frame(ox,oz,a,()=>{
-  const techo=2.887
-  block(0,0,ancho,prof,techo-.16,cal)
-  box(0,.026,0,ancho+.064,.215,prof+.064,0x948876)
-  box(0,techo,0,ancho+.62,.265,prof+.664,0x948e80)
-  box(0,techo+.102,0,ancho+.66,.069,prof+.702,gris)
-  box(0,techo-.151,0,ancho+.51,.059,prof+.56,0x706960)
-  // Los paños inferiores blancos están divididos por pilares de hormigón.
-  for(let lado=0;lado<4;lado++)frame(0,0,-lado*pi/2,()=>{
-   const largo=lado%2?prof:ancho,z=(lado%2?ancho:prof)/2
-   const n=lado%2?3:4,paso=largo/n
-   for(let j=0;j<n;j++){
-    const x=(j+.5)*paso-largo/2,px=x-paso*.5
-    const puerta=lado===0&&j===2
-    box(px,1.411,z,.23,2.833,.249,0xc0bcae)
-    box(px,3.985,z,.235,2.061,.234,0xb7af9b)
-    if(!puerta){
-     quad(rejilla,x,1.913,z+.011,paso-.221,.866,0,0,0,(paso-.221)/1.44,.609)
-     box(x,1.457,z+.036,paso-.221,.061,.163,gris)
-    }else{
-     box(x,1.197,z+.023,1.074,2.248,.082,0x684638)
-     box(x,1.171,z+.078,.921,2.181,.037,0xe3deca)
-     box(x+.351,1.139,z+.126,.159,.05,.083,metal)
-     box(x,2.427,z+.121,1.362,.073,.301,gris)
-     box(x,.087,z+.278,1.489,.174,.655,gris)
-    }
-    box(x,.172,z+.023,paso-.222,.21,.057,0x988c79)
-    const p=paso-.23
-    if(lado===0&&j===1){
-     ladrillo(x-p*.39,z,p*.22,1.98,3.012)
-     ladrillo(x+p*.394,z,p*.212,1.98,3.012)
-     ladrillo(x,z,p*.576,.254,4.738)
-    }else if((j+lado)%3!==0){
-     ladrillo(x,z,p,1.345,3.012)
-     ladrillo(x,z,p,.154,4.838)
-     for(const s of [-1,1])ladrillo(x+s*.372*p,z,.256*p,.481,4.357)
-    }else ladrillo(x,z,p,1.98,3.012)
-   }
-  })
-  // Respiradero de zinc y marcas de escorrentía en el canto del forjado.
-  cyl(1.63,3.218,prof/2+.102,.074,.468,metal)
-  cyl(1.63,3.454,prof/2+.102,.147,.117,gris)
-  cyl(1.63,3.512,prof/2+.102,.166,.027,metal)
-  for(let i=0;i<21;i++){
-   const h=.07+.105*sin(i*1.41)**2
-   box(-5.4+i*.527,2.993-h/2,prof/2+.334,.09+.041*cos(i*2),h,.008,0x817c6e)
-  }
- })
+ // El edificio de la foto 152 (`obra`, la casa del loco) tiene módulo propio: casa-loco.js.
  // Sólo se recrea la franja visible de la malla de la foto 153.
  frame(111.35,173.87,-.044,()=>{
   for(let j=-6;j<=6;j++){
    cyl(j*2.35,.968,0,.043,2.082,metal)
    if(j===6)break
-   const y=.948+.041*sin(j*12.23)
-   box((j+.5)*2.35,y,0,2.343,1.744,.044,0x295a4c,0,0,.017*cos(j*.82))
    box((j+.5)*2.35,1.86,0,2.35,.025,.048,gris)
   }
   hit(0,0,28.28,.116,1.989)
-  for(let i=0;i<149;i++){
-   const x=13.816*sin(i*3.764),z=.594+sin(i*1.466)**2*2.26
-   obj('leaf',x,.216,z,.193,.378+.494*cos(i*.564)**2,.18,[0xbba657,0x909a51,0xbba164,0xc0ae6a][i%4],i,0,.354*sin(i))
-  }
+  // La hierba alta del pie se planta con la del pinar, en model.js; la tela verde, en loco-trastos.js.
  })
 }

@@ -41,6 +41,8 @@ function trazar(){
  // Bajo techo no cae pinaza: el súper (los demás locales ya están en `buildings`).
  tapar(216.05,207.3,24.9,14.6,.04,.3)
  for(const [x,z,w,d,a=0] of [[191.8,174.77,13.2,8.2],[203.55,174.77,10.5,8.2],[186.3,190.2,14.5,15.2],[164.24,174.98,15,11.2,-PI/4],[159.1,160.9,11,6.6],[169.9,161.4,7.4,7.4]])tapar(x,z,w,d,a,.2)
+ // La casa del loco, en tres trozos por el quiebro de delante. Un poco sí se cuela por debajo de la verja.
+ for(const [u,v,w,d] of [[-1.95,.45,7.1,7.2],[2.35,-.3,1.5,5.7],[4.15,-1.95,2.1,2.4]])tapar(110.65+u*cos(-.118)-v*sin(-.118),184.56+u*sin(-.118)+v*cos(-.118),w,d,-.118,.05)
  for(const [x,z,w,d,a] of cars)tapar(x,z,w,d,a,-.2)
  for(const [x,z,a] of vans)tapar(x,z,5.4,5.2,a)
  // Ruido suave para que se amontone en unos sitios y claree en otros.

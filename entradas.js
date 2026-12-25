@@ -5,6 +5,7 @@ const {PI,cos,sin,abs}=Math
 import {recepcion as fachada} from './fachada.js'
 import {sala,recreativas,billar,salidaPatio,porches,jonas,puertaJonas} from './patio.js'
 import {alojamientos,alojamientoEn,mundo,tarima} from './bungalos.js'
+import {BP,suelosBar,techosBar} from './barplaza-planta.js'
 export const entradas=[]
 function lugar(X,Z,a,grupo){
  const c=cos(a),s=sin(a)
@@ -35,6 +36,7 @@ lugar(269,388.4,-.04,'comedor')('Comedor',-.61,5.93,3.2,1.41,1.43)
 lugar(280.4,375.6,-.041,'autoservicio')('Autoservicio',4.91,0,2.94,1.76,1.73,-PI/2)
 lugar(280.4,375.6,-.041,'autoservicio')('Sala del self-service',0,20.12,2.6,1.34,1.53)
 lugar(245.05,389,0,'bar')('Bar de Poniente',0,3.67,3.6,1.42,1.44)
+lugar(BP.x,BP.z,BP.a,'bar')('El bar de la plaza',-9.35,1.65,3,1.32,1.55,PI/2)
 lugar(578,330,-.08,'bar')('Bar de levante',-1.773,4.97,2.14,1.27,1.97)
 for(const [id,X,Z,a,separacion,v] of [
  [1,141,292,-.11,3.245,4.88],
@@ -57,12 +59,12 @@ for(const s of [-1,1])plaza('Aseos 2',-4.52+s*2.236,3.163,1.23,1.13,1.218)
 // Suelos finos de los interiores. Las escaleras se calculan en sueloAseos.
 const comedores=[
  [265.47,388.54,-.04,9.475,6,.127],[280.66,381.91,-.041,4.985,13.88,.126],[245.05,389,0,9.46,3.7,.128],
- [578,330,-.08,9.32,6.05,.094,.82]
+ [578,330,-.08,9.32,6.05,.094,.82],...suelosBar
 ].map(([x,z,a,w,d,h,o=0])=>({x,z,c:cos(a),s:sin(a),w,d,h,o}))
 export function sueloInterior(x,z){
  const piso=tarima(x,z)
  if(piso!=null)return piso
- if(z<320||z>397||x<235||x>590)return null
+ if(z<320||z>397||x<226||x>590)return null
  for(const p of comedores){
   const dx=x-p.x,dz=z-p.z
   if(abs(dx*p.c+dz*p.s)<=p.w&&abs(dz*p.c-dx*p.s-p.o)<=p.d)return p.h
@@ -90,7 +92,7 @@ export function tapaVista(eye,p,x,z,a,w,d,h){
 // modelo exterior común y es fijo. Los demás tejados admiten vista de sección.
 const fijos=[
  [265.47,388.54,-.04,19.1,12.58,3.43],[280.66,381.91,-.041,10.36,27.98,3.09],
- [578,330,-.08,18.5,10.58,3.065],[265.78,396.06,-.04,19.2,3.48,3.31],[245.05,389,0,19.2,7.68,3.09]
+ [578,330,-.08,18.5,10.58,3.065],[265.78,396.06,-.04,19.2,3.48,3.31],[245.05,389,0,19.2,7.68,3.09],...techosBar
 ]
 const bajos=[
  [248.5,212.5,PI/2,25.5,11.5,2.921],[216,207.3,.04,22.9,14.7,3.05],
@@ -119,7 +121,7 @@ function limite(x,z,lista){
 import {techoAcampada,dentroParcela} from './acampada.js'
 export function techo(x,z){
  const acampada=techoAcampada(x,z);if(acampada!==Infinity)return acampada
- if(z<322||z>399||x<235||x>592)return Infinity
+ if(z<322||z>399||x<226||x>592)return Infinity
  return limite(x,z,fijosCamara)
 }
 // Altura de la cubierta que hay sobre un punto, de cualquier edificio. Al aire libre, Infinity.
@@ -170,7 +172,7 @@ export function limiteDintel(eye,end){
 
 // El oyente comparte el volumen de los interiores con la cámara.
 const recintosSonoros=[...bajosCamara.slice(0,14),...fijosCamara]
-const nombreRecinto=['recepcion','supermercado','juegos','billares','internet','oficina','botiquin','jonas','wc1','wc2','wc3','wc4','wc5','wc6','comedor','autoservicio','bar','comedor','bar']
+const nombreRecinto=['recepcion','supermercado','juegos','billares','internet','oficina','botiquin','jonas','wc1','wc2','wc3','wc4','wc5','wc6','comedor','autoservicio','bar','comedor','bar','bar',false,false]
 export function recintoSonoro(x,y,z){
  const q=dentroParcela(x,z);if(q&&y<q.y+2.55)return q.tienda?'lona':'chale'
  const b=alojamientoEn(x,z)

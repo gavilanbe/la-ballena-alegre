@@ -1,6 +1,10 @@
 // Sonidos y musiquillas del camping vivo. Cada uno es una ficha: cuánto dura, a qué volumen
 // y cómo se hace con las herramientas del sintetizador (efectos.js). Añadir uno es añadir una línea.
 import {RUIDOS_BICI} from '../bici-ruidos.js'
+import {RUIDOS_SELF} from '../self/ruidos.js'
+import {RUIDOS_SUPER} from '../super/ruidos.js'
+import {RUIDOS_ESCONDITE} from './escondite/ruidos.js'
+import {RUIDOS_BAR} from './barplaza/ruidos.js'
 const {sin,cos,PI,pow,abs,min,max,exp}=Math,hz=n=>440*2**((n-69)/12)
 const NOTA={C:0,D:2,E:4,F:5,G:7,A:9,B:11},midi=s=>{const m=/^([A-G])([#b]?)(\d)$/.exec(s);return NOTA[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12*(+m[3]+1)}
 
@@ -245,7 +249,7 @@ export const SONIDOS={
  saco:S(.42,.13,k=>{k.golpe(0,120,.8,0,1.1);k.aire(0,900,260,.20,.8,0,.8,.006,3);k.granos(.02,.16,10,1300,.35);k.pestillo(.07,.16)}),
  soga:S(.62,.050,k=>{for(let i=0;i<9;i++){const t=.02+i*.052+k.r(0,.02);k.tono(t,k.r(205,250)+i*7,k.r(180,215)+i*7,.045,.5*sin(PI*(i+1)/10),0,.004,4,0,2)}k.granos(.02,.44,16,820,.20)}),
  lona:S(.66,.17,k=>{k.golpe(0,96,.9,0,1.2);k.aire(0,520,190,.30,1,0,.8,.008,3);k.aire(.06,1500,700,.22,.35,.1,1.2,.02,3);k.tono(.16,150,118,.24,.28,0,.03,3)}),
- bostezo:S(1.5,.11,k=>{k.tono(.05,360,610,.55,.42,0,.20,1.2,0,3,5);k.tono(.55,610,300,.72,.40,0,.05,1.5,0,4,5);k.tono(.05,720,1220,.55,.12,0,.2,1.2);k.tono(.55,1220,600,.72,.11,0,.05,1.5);k.aire(.0,900,1700,.55,.5,0,1.4,.2,1.5);k.aire(.55,1700,600,.85,.6,0,1.2,.06,1.7)}),
+ bostezo:S(1.5,.11,k=>{k.tono(.05,360,610,.55,.42,0,.20,1.2,1,.03,5);k.tono(.55,610,300,.72,.40,0,.05,1.5,1,.04,5);k.tono(.05,720,1220,.55,.12,0,.2,1.2);k.tono(.55,1220,600,.72,.11,0,.05,1.5);k.aire(.0,900,1700,.55,.5,0,1.4,.2,1.5);k.aire(.55,1700,600,.85,.6,0,1.2,.06,1.7)}),
  estornudo:S(.92,.17,k=>{k.aire(0,700,2100,.34,.6,0,1.6,.22,2);k.tono(.04,420,640,.28,.28,0,.14,2);k.aire(.40,3600,1100,.28,1.5,0,.8,.004,3.2);k.golpe(.40,260,.7,0,.7);k.tono(.40,720,300,.24,.55,0,.004,3.4)}),
  mordida:S(.16,.12,k=>{k.golpe(0,210,.55,0,.5);k.aire(0,2600,1200,.03,.5,0,1.2,.001,5);k.granos(.01,.05,6,2100,.22)}),
  paloSuelo:S(.20,.12,k=>{k.tono(0,560,430,.06,.6,0,.001,7);k.tono(.001,1380,1220,.035,.3,0,.001,8);k.golpe(0,170,.35,0,.5);k.tono(.055,520,420,.045,.3,.1,.001,8)}),
@@ -286,7 +290,7 @@ export const SONIDOS={
  caracola:S(1.4,.10,k=>{k.aire(0,300,760,.6,.7,-.2,1.4,.25,2);k.aire(.45,720,260,.85,.6,.2,1.3,.2,2.2)})
 }
 // Lo que efectos.js necesita saber de cada uno, músicas incluidas.
-Object.assign(SONIDOS,RUIDOS_BICI)
+Object.assign(SONIDOS,RUIDOS_BICI,RUIDOS_BAR,RUIDOS_ESCONDITE,RUIDOS_SELF,RUIDOS_SUPER)
 export const duracionViva=id=>id.startsWith('musica-')?MUSICAS[id.slice(7)]?.dura:SONIDOS[id]?.dura
 export const volumenVivo=id=>id.startsWith('musica-')?.21:SONIDOS[id]?.vol
 export function tocarVivo(id,k){id.startsWith('musica-')?MUSICAS[id.slice(7)].toca(k):SONIDOS[id].hace(k)}

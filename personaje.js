@@ -574,7 +574,7 @@ export function crearPersonaje() {
   let torsion=0,contrapeso=0,flex=0,brusca=0;
   const iniBrazo=new T.Quaternion(),iniCodo=new T.Quaternion(),iniMano=new T.Quaternion();
   const ejeMano=new T.Vector3(0,0,1);
-  function tocar(f,peso,x,y,z,rx,ry=0,fuera=.63,alza=-.72,frente=-.44,rz=0){
+  function tocar(f,peso,x,y,z,rx,ry=0,fuera=.63,alza=-.72,frente=-.44,rz=0,goma=0){
     if(peso<.001)return;
     const {arm,fore,wrist,s}=f;
     iniBrazo.copy(arm.quaternion);iniCodo.copy(fore.quaternion);iniMano.copy(wrist.quaternion);
@@ -584,7 +584,10 @@ export function crearPersonaje() {
     localMano.setFromAxisAngle(vertical,ry);giroPuño.premultiply(localMano);
     puntoPuño.set(x,y,z).sub(hip.position).applyQuaternion(invHip).sub(upper.position).applyQuaternion(invUpper);
     giroPuño.premultiply(invHip).premultiply(invUpper);
-    encajar(arm,fore,wrist,puntoPuño,giroPuño,.192,.145,s*fuera,alza,frente);
+    // Con `goma` el brazo da de sí hasta donde haga falta: en primera persona solo se ve llegar la mano. Y encoge al soltar.
+    const da=goma?1+peso*(max(1,min(goma,puntoPuño.distanceTo(arm.position)/.337+.035))-1):1;
+    if(goma){f.cede=da;fore.position.y=-.192*da;wrist.position.y=-.145*da}
+    encajar(arm,fore,wrist,puntoPuño,giroPuño,.192*da,.145*da,s*fuera,alza,frente);
     arm.quaternion.slerp(iniBrazo,1-peso);fore.quaternion.slerp(iniCodo,1-peso);wrist.quaternion.slerp(iniMano,1-peso);
   }
   // Pulsar con el índice, juntar las manos bajo el caño, llevarlas a la boca,
@@ -900,7 +903,7 @@ export function crearPersonaje() {
       finSaludo:conversa?1.06:pose?2.98:state.greeting>=0?1.53:1e3,voz:entretenida?null:voz,propia:true,sentado:rest>.5,ocupadas:entretenida?[1,1]:[escuchar>.04,0],
       ocupado:entretenida||!!pose&&!state.probador||!onGround,libre:!!state.reposo&&!swim&&!state.focus&&!(state.greeting>=0||state.cameraTime>=0),cubierto:!!state.cubierto,tarde:state.tarde||0,retoca:retocar}),K=at.c;
     // La cara que pide un plan: {contenta, ceja, cierra, aprieta, tuerce, pasma, risa…}, sumada a la suya.
-    K.pasma=0;if(state.encargo?.cara)for(const n in state.encargo.cara)K[n]=(K[n]||0)+state.encargo.cara[n];
+    K.pasma=K.abre=0;if(state.encargo?.cara)for(const n in state.encargo.cara)K[n]=(K[n]||0)+state.encargo.cara[n];
     // Andando manda el paso: de los gestos solo llega un poco a la cadera.
     // `firme` en un encargo: nada de cambiar el peso de pierna (colgada de un canto, por ejemplo).
     const firme=1-(state.encargo?.firme||0),suelo=(1-.85*active)*firme,tronco=(1-.45*active)*firme,propia=mirando?0:K.miraW;
@@ -932,7 +935,7 @@ export function crearPersonaje() {
       muelle:juego,tobogan:slope,choque:shock,subida:rise,bajada:dive,correr:run*active,baile:yay,vuelo:glide,
       nado:strokeMotion,frio,respirar:mar.aire,paso:brake,accion:action,trepa:climb,equilibrio:balance,quieta,foto:picture,bebe:sip,
       come:meal,gira:turn,orienta:giroOjo,cabeceo:cabezaY,pose,dialogo,mirando,fotoTiempo,
-      trago:sed,sed:bebe,lavado:lav,lava,bano:ban,moja,barco:bar,bota,voz,ceja:(state.amiga?.ceja||0)+K.ceja,arquea:K.arquea,sesga:K.sesga,tuerce:K.tuerce,comparte:state.amiga?.sonrisa,reconoce:state.reconoce,contenta:K.contenta,bosteza:K.bosteza,cierra:K.cierra,saca:K.saca,aprieta:K.aprieta,hincha:K.hincha,rie:K.risa,tararea:K.tararea*(.55+.45*sin(t*3.1)),jadea:max(K.jadea,.95*max(0,at.fatiga-.16)*(1-run)*(1-rest)*(1-water)),bizca:K.bizca,pasma:K.pasma,compas:swing,propia:true,vista:state.encargo?.vista,adelanto:cabezaY-cabeceo});
+      trago:sed,sed:bebe,lavado:lav,lava,bano:ban,moja,barco:bar,bota,voz,ceja:(state.amiga?.ceja||0)+K.ceja,arquea:K.arquea,sesga:K.sesga,tuerce:K.tuerce,comparte:state.amiga?.sonrisa,reconoce:state.reconoce,contenta:K.contenta,bosteza:K.bosteza,cierra:K.cierra,saca:K.saca,aprieta:K.aprieta,hincha:K.hincha,rie:K.risa,tararea:K.tararea*(.55+.45*sin(t*3.1)),jadea:max(K.jadea,.95*max(0,at.fatiga-.16)*(1-run)*(1-rest)*(1-water)),bizca:K.bizca,pasma:K.pasma,abre:K.abre,compas:swing,propia:true,vista:state.encargo?.vista,adelanto:cabezaY-cabeceo});
     foreShift=damp(foreShift,speedBias*.041-.071*brake,12);
     const libre=(1-max(picture,meal,sip,bebe,lava,moja,climb,rest,water,yay,wash,glide));
     if(grounded)brinca=0;else if(vy>3)brinca=1;
@@ -1670,10 +1673,12 @@ export function crearPersonaje() {
         tocar(limb,k,lerp(o.x,bocaFaena.x+s*.03,b),lerp(o.y,bocaFaena.y-.045,b),lerp(o.z,bocaFaena.z+.035,b),lerp(o.rx,-2.5,b),o.ry||0,o.fuera,-.5,-.3,o.rz||0);
         if(k>.4)limb.palma.geometry=limb.punos[o.forma];
       }
+      // El brazo que dio de sí vuelve a su largo en cuanto nadie lo estira.
+      if(limb.cede>1){limb.cede=1;limb.fore.position.y=-.192;limb.wrist.position.y=-.145}
       if(encargo?.mano){
         const o=encargo.mano(s);
         if(o&&o.k>.001){
-          tocar(limb,o.k,o.x,o.y,o.z,o.rx||0,o.ry||0,o.fuera??.63,o.alza??-.72,o.frente??-.44,o.rz||0);
+          tocar(limb,o.k,o.x,o.y,o.z,o.rx||0,o.ry||0,o.fuera??.63,o.alza??-.72,o.frente??-.44,o.rz||0,o.goma);
           if(o.k>.4&&o.forma)limb.palma.geometry=limb.punos[o.forma];
         }
       }

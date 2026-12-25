@@ -16,7 +16,7 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
   window.tramo=n=>{
    t.setKeys({})
    if(t.accion()?.historia)document.querySelector('#dejarCharla')?.click()
-   if(t.accion()?.type==='self')document.querySelector('#dejarPedido')?.click()
+   if(t.accion()?.type==='self')document.querySelector('.jugando.enSelf .volverAca')?.click()
    t.resetActions()
    t.prefs.quieto=n==='tranquila'
    if(n==='n5'){ir(242.3,250.59,-PI/2);t.setKeys(w)}
@@ -61,7 +61,7 @@ require('./banco-prueba.cjs')(async({start,ev,assert})=>{
     if(!salida||!t.get().swim)throw Error('Salida de la piscina')
     t.act(salida)
    }
-   if(n==='bandeja'&&t.accion()?.espera)document.querySelector('[data-op="0"]').click()
+   if(n==='bandeja'&&i%13===0&&t.accion()?.type==='self'){const e=t.servicio;e.tecla({code:'KeyE',preventDefault(){},repeat:false});delete e.partida?.esc.teclas.KeyE}
    if(n==='mar'&&i===65)document.querySelector('#encuentro .pasar').click()
    if(n==='mar'&&i===128)document.querySelector('#encuentro [data-voz="0"]').click()
    sim(1)

@@ -248,7 +248,15 @@ function papel(tipo,r){
  eco(d,.026,.097)
  return d
 }
+// Las neveras del súper: el zumbido de la red (50 Hz y sus dobles), el ventilador y el aire. Los tonos dan vueltas
+// enteras en el bucle y se compensan en el empalme, para que no se oiga dónde vuelve a empezar.
+function neveras(tipo,r){
+ const L=floor(F*5.12),n=L+fundido,d=ruido(n,r,240,1500),a=rachas(n,r,.5,1.6)
+ for(let i=0;i<n;i++){const t=i/F,u=i>=L?(i-L)/fundido*tau*.25:0,k=i>=L?(1-sin(u))/max(.02,cos(u)):1;d[i]=d[i]*(.30+.10*a[i])+k*(1.05*sin(tau*50*t)+.95*sin(tau*100*t+.7)+.42*sin(tau*150*t+1.9)+.34*sin(tau*200*t+.2)+.13*sin(tau*300*t)+.08*sin(tau*400*t+1))*(1+.07*sin(tau*t/5.12*3))}
+ return d
+}
 const tipos={
+ neveras,
  papel,
  brisa:aire,pino:aire,sala:aire,rompiente:mar,espuma:mar,fuente:agua,vaso:agua,chorro:agua,
  gota:chapoteo,salpicadura:chapoteo,taza:menaje,vasoBar:menaje,teclas:menaje,billar:menaje,
@@ -559,6 +567,8 @@ export function crearPaisaje(ctx,salida){
   if(listo('lavabo',retrete,1.69,5.09)){
    detalle('gota',x+r(-2.87,2.87),z+r(-3.06,3.06),1,r(.762,1.239),.059,10,.207,grupo)
   }
+  // El pasillo de las neveras, al fondo a la izquierda, y los arcones del centro.
+  if(grupo==='supermercado'){const d=min(distancia(209.4,212.9),distancia(215.2,209.7)+1.5);plano('neveras','neveras',.0060+.0150*cercania(d,1.4,9.5),lado(209.8-x,212.4-z,3),1,true)}
   if(listo('interior',['recepcion','internet','juegos','oficina','supermercado','billares'].includes(grupo),3.22,8.48)){
    const bola=grupo==='billares',papeles=grupo==='recepcion'||grupo==='supermercado'
    const tipo=bola?'billar':papeles?'papel':'teclas'

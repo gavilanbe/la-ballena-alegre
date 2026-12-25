@@ -199,7 +199,7 @@ export function crearExpresion(cabeza,rostro=null){
   const circular=voz?max(voz.redondear,.41*asombro*+!habla):
     limitar(.62*tararea+beber+.46*bosteza+.20*canta-.55*respingo*(b?b.tirita:0)+1.05*sopla+.61*helado+.7*bocado+.72*sorpresa+.32*esfuerzo+.51*asombro)
   const abrir=voz?max(voz.abrir,.165*asombro*+!habla):pose==='calma'?0:
-    limitar(.20*tararea+rie*(.74+.18*sin(t*11.5))+.86*bosteza+(n?z*(.42*n.ta+.34*n.asoma+.46*n.cuelga+.82*n.rie)+.40*pasmo:0)+.92*canta+.42*respingo+.52*apuro+.16*(b?m*b.posa:0)+.57*saluda+.24*saluda*sin(reloj*9.15)+.43*salto+.36*ducha+.6*tiro+.47*baile+.22*bote+
+    limitar((estado.abre||0)+.20*tararea+rie*(.74+.18*sin(t*11.5))+.86*bosteza+(n?z*(.42*n.ta+.34*n.asoma+.46*n.cuelga+.82*n.rie)+.40*pasmo:0)+.92*canta+.42*respingo+.52*apuro+.16*(b?m*b.posa:0)+.57*saluda+.24*saluda*sin(reloj*9.15)+.43*salto+.36*ducha+.6*tiro+.47*baile+.22*bote+
      .78*muelle+.75*tobogan+.25*vuelo+.15*paso+.18*correr+goza*(.10+.16*bocanada)+jadea*(.20+.34*bocanada)+.14*nado+.476*frio+.377*aire+.28*beber+.15*sopla+.58*helado+.85*bocado+
      .29*asombro+(risita?.925+.065*sin(t*9.4):guino?.22:0))
   // La partitura ya está interpolada. No arrastrar la última vocal al

@@ -1,0 +1,51 @@
+/* El escondite: los párpados al contar, los dedos por los que se mira, los ruidos escritos y los dos botones de escondida */
+.jEscondite{cursor:default;overflow:hidden}
+.jEscondite .tapaojos{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.jEscondite .tapaojos[hidden],.jEscondite .dedosCara[hidden]{display:none}
+.jEscondite .tapaojos i{position:absolute;left:-14%;right:-14%;height:68%;background:radial-gradient(circle at 34% 78%,#6b2f2b80,#0000 34%),radial-gradient(circle at 70% 60%,#5a243066,#0000 30%),linear-gradient(#170a12,#2a1118 62%,#3b1a1c);box-shadow:0 0 34px 16px #1c0c12;will-change:transform}
+.jEscondite .tapaojos i:first-child{top:0;border-radius:0 0 50% 50%/0 0 34% 34%;transform:translateY(calc((var(--p,0) - 1)*112%))}
+.jEscondite .tapaojos i:last-child{bottom:0;height:56%;border-radius:50% 50% 0 0/26% 26% 0 0;transform:translateY(calc((1 - var(--p,0))*112%))}
+.jEscondite .tapaojos u{position:absolute;inset:0;opacity:calc(var(--p,0)*var(--p,0));background:radial-gradient(ellipse at 28% 36%,#f2a06522,#0000 26%),radial-gradient(ellipse at 74% 62%,#f7c87a1c,#0000 24%),radial-gradient(ellipse at 52% 24%,#d9587022,#0000 20%);animation:chiribitas 5s infinite alternate ease-in-out}
+@keyframes chiribitas{from{translate:-3% -2%;scale:1}to{translate:4% 3%;scale:1.16}}
+.jEscondite .dedosCara{position:absolute;inset:-6%;width:112%;height:112%;pointer-events:none;filter:blur(9px)}
+.jEscondite .dedosCara path{fill:url(#dedoLuz)}
+.jEscondite .numeroCuenta{position:absolute;left:50%;top:45%;translate:-50% -50%;rotate:var(--g,-3deg);font:900 min(33vh,40vw)/.9 Rotulo,Arial,sans-serif;color:#ffe9b8;text-shadow:0 0 .22em #f0a54a66;white-space:nowrap;pointer-events:none}
+.jEscondite .numeroCuenta{transition:filter .13s}
+.jEscondite.mirando .numeroCuenta{filter:opacity(0)}
+.jEscondite .numeroCuenta.largo{font-size:min(17vh,19vw)}
+.jEscondite .numeroCuenta.sale{animation:cuentaSale .56s cubic-bezier(.2,1.6,.4,1) both}
+.jEscondite .numeroCuenta.tacha{animation:cuentaTacha .5s both}
+.jEscondite .numeroCuenta.tacha:after{content:"";position:absolute;left:-12%;right:-12%;top:52%;height:.09em;border-radius:9px;background:#ff8a6b;rotate:-9deg}
+@keyframes cuentaSale{0%{scale:.4;opacity:0}40%{scale:1.1;opacity:1}72%{scale:1;opacity:1}100%{scale:.98;opacity:.55}}
+@keyframes cuentaTacha{0%{translate:-50% -50%}20%{translate:-54% -50%}45%{translate:-46% -50%}70%{translate:-52% -50%}100%{translate:-50% -40%;opacity:0}}
+.jEscondite .ruidoDicho{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;rotate:var(--g);font:900 clamp(21px,min(4.6vw,5.4vh),50px)/1 Rotulo,Arial,sans-serif;letter-spacing:.02em;color:var(--c,#fff6df);-webkit-text-stroke:.17em #22254a;paint-order:stroke fill;white-space:nowrap;pointer-events:none;animation:ruidoSale var(--d,1.2s) both}
+@keyframes ruidoSale{0%{scale:.3;opacity:0}14%{scale:1.18;opacity:1}24%{scale:.96}34%{scale:1.03;rotate:calc(var(--g) + 3deg)}46%{rotate:calc(var(--g) - 2deg)}70%{opacity:1;scale:1}100%{opacity:0;scale:1.12;translate:-50% -90%}}
+.jEscondite .mancha{position:absolute;inset:0;pointer-events:none;opacity:var(--k,0);box-shadow:inset 0 0 23vmin 5vmin #10081acc}
+.jEscondite .apuro{position:absolute;inset:0;pointer-events:none;opacity:var(--k,0);box-shadow:inset 0 0 15vmin 2vmin #e0503acc}
+.jEscondite .mandosDentro{position:absolute;left:50%;bottom:max(20px,calc(env(safe-area-inset-bottom) + 14px));translate:-50% 0;display:flex;gap:14px;align-items:end;transition:opacity .2s,translate .2s}
+.jEscondite .mandosDentro[hidden]{display:none}
+.jEscondite .mandosDentro button{--chapa:#fdfcf5;position:relative;display:grid;justify-items:center;gap:3px;min-width:92px;min-height:74px;padding:9px 13px 9px;border-radius:9px;background:var(--chapa);color:#22254a;font:800 16px/1 Rotulo,Arial,sans-serif;box-shadow:0 0 0 3px #22254a,0 5px 0 3px #22254a,0 10px 18px #0a1a2b66;transition:translate .09s,box-shadow .09s,background-color .12s;touch-action:none}
+.jEscondite .mandosDentro svg{width:36px;height:36px}
+.jEscondite .mandosDentro button.dada{translate:0 4px;--chapa:#ffe27a;box-shadow:0 0 0 3px #22254a,0 1px 0 3px #22254a}
+.jEscondite .mandosDentro .calla{min-width:124px;--chapa:#ffe9b8}
+.jEscondite .mandosDentro .corre{--chapa:#ff8a5c}
+.jEscondite .mandosDentro .corre.ahora{animation:correAhora .5s infinite alternate ease-in-out}
+.jEscondite .mandosDentro .calla.toca{animation:correAhora .22s infinite alternate ease-in-out;box-shadow:0 0 0 3px #22254a,0 5px 0 3px #22254a,0 0 0 9px #ffd84a,0 0 26px 14px #ffd84a99}
+@keyframes correAhora{to{scale:1.09;rotate:1.5deg}}
+.jEscondite .mandosDentro kbd{position:absolute;right:-7px;top:-9px;font-size:12px;box-shadow:0 0 0 2px #fdfcf5}
+.mobile .jEscondite .mandosDentro kbd{display:none}
+.jEscondite .aireBoca{position:absolute;left:8px;right:8px;bottom:5px;height:5px;border-radius:4px;background:#22254a33;overflow:hidden}
+.jEscondite .aireBoca i{display:block;height:100%;border-radius:4px;background:#2f86b4;transform-origin:0 50%;scale:var(--v,1) 1}
+.jEscondite .aireBoca.poco i{background:#e0503a}
+.jEscondite .mirilla{position:absolute;inset:0;pointer-events:none}
+.jEscondite .mirilla[hidden]{display:none}
+.jEscondite .mirilla svg{position:absolute;inset:0;width:100%;height:100%}
+.jEscondite .gritoGrande{position:absolute;left:50%;top:15%;translate:-50% -50%;width:min(92vw,1100px);rotate:-3deg;text-align:center;text-wrap:balance;font:900 clamp(30px,min(6.4vw,9vh),82px)/1.02 Rotulo,Arial,sans-serif;color:#ffd84a;-webkit-text-stroke:.16em #22254a;paint-order:stroke fill;pointer-events:none;animation:gritoGrande .5s cubic-bezier(.2,1.7,.4,1) backwards,gritoFuera .4s 1.75s forwards}
+.jEscondite .gritoGrande.suyo{color:#ff9b7d}
+.jEscondite .gritoGrande[hidden]{display:none}
+@keyframes gritoGrande{0%{scale:.2;opacity:0}100%{scale:1;opacity:1}}
+@keyframes gritoFuera{to{scale:1.05;opacity:0}}
+.b-quieto .jEscondite :is(.ruidoDicho,.numeroCuenta,.tapaojos u,.mandosDentro button,.gritoGrande){animation-duration:.01s;animation-iteration-count:1}
+.b-quieto .jEscondite .ruidoDicho{animation:none}
+@media(max-width:560px){.jEscondite .mandosDentro{gap:9px}.jEscondite .mandosDentro button{min-width:82px;min-height:78px;font-size:15px}.jEscondite .mandosDentro .calla{min-width:112px}.jEscondite .gritoGrande{top:17%}}
+@media(max-height:460px){.jEscondite .mandosDentro button{min-height:60px}.jEscondite .mandosDentro svg{width:26px;height:26px}}

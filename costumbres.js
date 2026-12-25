@@ -109,7 +109,7 @@ function brazo(b,j,x,z,flex){
 }
 export function equiparVecino(b){
  const f=b.f=huesos(b.actor)
- f.mesh.material.transparent=true;f.mesh.material.alphaTest=.024
+ f.mesh.material.transparent=f.mesh.material.forceSinglePass=true;f.mesh.material.alphaTest=.024
  detalleAmigo(b)
  b.original=b.say;b.factor=1;b.alerta=0
  if(b.i===3){b.say=b.original='¡Huele a pan! Me llevo dos barras a la tienda de N5.';b.obj=prop(f.m[0],'pan',pan)}

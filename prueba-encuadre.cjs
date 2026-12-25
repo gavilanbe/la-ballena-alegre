@@ -43,11 +43,15 @@ require('./banco-prueba.cjs')(async({start,ev,p,key,assert})=>{
   const e=t.events.find(o=>o.type==='seat'&&o.tocon)
   t.resetPose(e.x+1,e.z,0);avanza(.14);t.proximity();t.act(e);avanza(3.2)
   const silla=t.apoyos.asiento.visible
-  t.resetPose(279.65,369.97,-1.52);avanza(.33);t.proximity();t.act(t.proxima());avanza(2.94)
-  return {apoyo,aire,vuelta,silla,manos:t.apoyos.manos.some(m=>m.visible),barra:t.accion()?.fase}
+  // La mano que se apoya es la de la campanilla de recepción. En el self son las de primera persona: allí no queda ninguna huella.
+  const c=t.events.find(o=>o.type==='bell');t.resetActions();t.resetPose(c.x,c.z,c.rumbo??0);avanza(.33);t.proximity();t.act(t.proxima())
+  let manos=false;for(let i=0;i<30&&!manos;i++){avanza(.05);manos=t.apoyos.manos.some(m=>m.visible)}
+  t.resetActions();t.resetPose(279.65,369.97,-1.52);avanza(.33);t.proximity();t.act(t.proxima());avanza(2.94)
+  return {apoyo,aire,vuelta,silla,manos,self:[t.accion()?.type,t.apoyos.asiento.visible||t.apoyos.manos.some(m=>m.visible)]}
  })
  console.log(contactos)
  assert(contactos.apoyo&&contactos.vuelta&&contactos.silla&&contactos.manos)
+ assert.deepEqual(contactos.self,['self',false])
  assert.deepEqual(contactos.aire,[0,true])
  await ev(()=>{
   const t=test;t.resetPose(314,532,1.57);t.postalOrilla();avanza(2)

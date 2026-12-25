@@ -5,6 +5,7 @@ import * as T from 'three'
 import {floorAt,resolve,marcarSuelo} from './fisica.js'
 import {grosor,campoGLSL,pinazaGLSL} from './suelo.js'
 import {antesDeProyectar} from './recorte.js'
+import {dentroSelf} from './mostrador.js'
 import {declaraciones} from './sombras.js'
 const {floor,max,min,abs,hypot,round,ceil,sin,cos}=Math
 export const CELDA=.1
@@ -39,6 +40,8 @@ export function crearPinaza(scene){
    q.y[n]=u%2?q.y[n-1]:v%2?q.y[n-N]:floorAt(x,z)
   }
   marcarSuelo(q.b,i*N,j*N,N,CELDA,.02)
+  // En el autoservicio se barre: ni cae pinaza ni entra empujada por los pies.
+  if((i+1)*N*CELDA>274&&i*N*CELDA<287&&(j+1)*N*CELDA>367&&j*N*CELDA<397)for(let n=0;n<N*N;n++)if(dentroSelf((i*N+n%N+.5)*CELDA,(j*N+floor(n/N)+.5)*CELDA)){q.h[n]=0;q.b[n]=1}
   q.hay=hay;trozos.set(k,q);return q
  }
  function subir(q){

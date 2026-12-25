@@ -1,293 +1,143 @@
-// Comprar en primera persona: se mira el estante, se cogen las cosas y caen en la
-// cesta. En la caja se pasan una a una por el lector y se paga con monedas.
+// Comprar en primera persona, con tus dos manos: la izquierda lleva la cesta y la derecha coge. Aquí se reparte
+// entre los puestos (estantes, arcón, mostrador, fruta, torre, caja…) y se lleva lo que comparten: la cámara, la cesta y los rótulos.
 import * as T from 'three'
-import {articulos,dinero,recados,secciones,mundoSuper} from './surtido.js'
+import {articulos,recados,rincones,mundoSuper} from './surtido.js'
 import {picto} from './pictos.js'
-const {PI,sin,cos,min,max,abs,exp,atan,tan,random}=Math
-const sat=u=>max(0,min(1,u)),suave=u=>(u=sat(u))*u*(3-2*u)
-// Sitio de cada tabla en la tienda. n es el lado desde el que se mira.
-export const expositores={
- pan:{c:[-6.46,1.376,-4.72],n:1,ids:[0,1,12],dx:.56,lejos:1.72,alto:.72},
- fruta:{c:[-6.44,.985,1.76],n:-1,ids:[3,2,13],dx:.58,lejos:1.36,alto:.78},
- bebida:{c:[-2.72,.872,2.56],n:1,ids:[4,5,14],dx:.46,lejos:1.5,alto:.82},
- desayuno:{c:[-1.776,1.137,-3.13],n:1,ids:[6,7,15],dx:.5,lejos:1.46,alto:.36},
- costa:{c:[8.29,.80,5.42],n:-1,ids:[8,9,16],dx:.54,lejos:1.5,alto:.62},
- helado:{c:[1.3,.872,2.56],n:1,ids:[10,11,17],dx:.42,lejos:1.42,alto:.76},
-}
-const enCinta=[7.86,1.09,-.2],lector=[8.42,1.09,-.2],bolsa=[9.25,1.09,-.2]
-const monedas=[200,100,50,20,10,5]
-const textoMoneda=['2 €','1 €','50','20','10','5']
-function caraMoneda(i){
- const c=document.createElement('canvas');c.width=c.height=128
- const g=c.getContext('2d'),oro='#e2b23c',plata='#d9dee0',cobre='#d0793f'
- const [borde,centro]=i===0?[plata,oro]:i===1?[oro,plata]:i<5?[oro,'#efc65a']:[cobre,'#de8c52']
- g.fillStyle=borde;g.fillRect(0,0,128,128);g.fillStyle=centro;g.beginPath();g.arc(64,64,i<2?46:55,0,7);g.fill()
- g.strokeStyle='#0003';g.lineWidth=3;g.stroke()
- g.textAlign='center';g.textBaseline='middle';g.font=`900 ${i<2?50:62}px Rotulo,Arial`;g.fillStyle='#fff9';g.fillText(textoMoneda[i],65,69);g.fillStyle='#4a3413';g.fillText(textoMoneda[i],64,67)
- const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return [t,borde]
-}
-export function crearMostrador({scene,camera,tienda,genero,cesta,cestaEn,prefs,audio,datos,save,salir,siguiente,verLista,pagado,refrescar}){
- let e=null,modo='',t=0,ui,fila=[],vuelos=[],C,aspecto=0,foco=-1
- const P=new T.Vector3(),Q=new T.Vector3(),desdeP=new T.Vector3(),desdeQ=new T.Quaternion(),miraQ=new T.Quaternion(),M4=new T.Matrix4()
- const donde=new Array(articulos.length).fill('estante')
- const escalaD=()=>camera.aspect<.87?.66:1
- const sitio=(k,i)=>{const x=expositores[k];return [x.c[0]+x.n*(i-1)*x.dx*escalaD(),x.c[1],x.c[2]]}
- function posar(id,x,y,z,k=1,giro=0){
-  const m=genero[id],p=m.userData.pose,s=p.e*k
-  if(m.parent!==tienda)tienda.add(m)
-  m.position.set(x,y+p.y*k,z);m.scale.setScalar(s);m.rotation.set(p.rx,p.ry+giro,p.rz);m.visible=true
+import {crearEscena} from './vivo/escena.js'
+import {crearManos,PEGADA} from './super/manos.js'
+import {crearCuerpo} from './super/cuerpo.js'
+import {crearHuecos} from './super/huecos.js'
+import {crearEstante,expositores} from './super/estante.js'
+import {crearArcon} from './super/arcon.js'
+import {crearCestas,cestaDeMano} from './super/cestas.js'
+import {crearCaja} from './super/caja.js'
+import {crearTorre} from './super/torre.js'
+import {crearCorte} from './super/corte.js'
+import {crearBascula} from './super/bascula.js'
+import {crearCuscurro} from './super/cuscurro.js'
+import {crearAmbiente} from './super/ambiente.js'
+import {crearBallenita} from './super/ballenita.js'
+import {fichas} from './super/genero.js'
+import {BASCULA,CESTAS,TORRE} from './super/sitio.js'
+import {Muelle,V,PI,sin,cos,tan,min,max,abs,exp,sat,suave,mez,hacia,lim} from './super/comun.js'
+export {expositores}
+export function crearMostrador(K){
+ const {scene,camera,player,tienda,genero,cesta,prefs,audio,datos}=K
+ let e=null,puesto=null,modo=''
+ const P=V(),Q=V(),W=V(),q0=new T.Quaternion(),q1=new T.Quaternion(),eu=new T.Euler(0,0,0,'YXZ'),M4=new T.Matrix4()
+ const ui={},v={ojo:V(),mira:V(),fov:50,plano:'',T:.6},cam={p:V(),q:new T.Quaternion(),f:50,dp:V(),dq:new T.Quaternion(),df:50,k:1,T:.6,plano:null,gx:0,gy:0}
+ const memo=K.memo
+ const S={...K,memo,sitio:K.colmado.sitio,gente:K.colmado.gente,t:0,desde:0,ui,cestaK:.92,cestaV:V(),
+  get ancho(){return camera.aspect<.87},get bajo(){return innerHeight<=520&&camera.aspect>=.87},get modo(){return modo},get e(){return e},get vista(){return cam},
+  mundo:(x,y,z,o=V())=>{const [a,b]=mundoSuper(x,z);return o.set(a,y,b)},
+  // Píxeles por metro en un punto del mundo.
+  px:p=>{const m=camera.matrixWorld.elements,d=-(m[8]*(p.x-m[12])+m[9]*(p.y-m[13])+m[10]*(p.z-m[14]));return innerHeight/(2*tan(camera.fov*PI/360)*max(.1,d))},
+  suena(id,{tono=1,vol=1,delay=0,pan=0,en}={}){if(en){W.copy(en);tienda.localToWorld(W).project(camera);pan=lim(W.x*.5,-.5,.5)}audio.fx(id,{tono,ambiente:vol,delay,pan})},
+  // Con mando: pon(volumen, agudos, segundos) y corta().
+  sigue(id,{tono=1,vol=1,agudos}={}){const m={vol,agudos,pon(){},corta(){}};audio.fx(id,{tono,mando:m});return m},
+  // Cada cosa cae con lo suyo: la lata a lata y la bolsa a bolsa. En la cesta ('cae') o encima de la cinta ('pone').
+  cae(id,vol=1,donde='cae'){const f=fichas[id];S.suena('s:'+donde+'-'+f.suena.slice(2),{tono:1.10-.20*f.peso+.05*Math.random(),vol:vol*(.72+.38*f.peso)})},
+  motas(p,o){K.vivo?.()?.M.motas(p,o)},
+  dice(b,texto,o){return K.vivo?.()?.M.dice?.(b,texto,o)},
+  // Lo dice quien ande más cerca.
+  alguien(texto,q){const c=tienda.worldToLocal(P.copy(camera.position));q=q||S.gente.lista.filter(p=>p.k!=='quim'&&!p.oculta).sort((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)-Math.hypot(b.x-c.x,b.z-c.z))[0];S.gente.di(q,texto,S.dice)},
+  golpe(k,x=0){if(prefs.quieto)return;sacudeV.v+=k*.9;ladeaV.v+=x},
+  grito(s,clase=''){ui.gritoTienda.textContent=s;ui.gritoTienda.className=clase;if(s&&!prefs.quieto)ui.gritoTienda.animate([{scale:.5,opacity:0},{scale:1.12,opacity:1,offset:.6},{scale:1}],{duration:260})},
+  boton(ic,txt,si=true){const b=ui.sigueTienda;b.hidden=!si;if(b.dataset.k===ic+txt)return;b.dataset.k=ic+txt;b.children[0].innerHTML=picto(ic);b.children[1].textContent=txt},
+  nota(p){ui.nota.hidden=!p;if(p)ui.nota.classList.toggle('hecha',p.ids.every(i=>datos().cesta.includes(i)));if(p)ui.nota.innerHTML=`<h3>${recados[p.r][0]}</h3><ul>${p.ids.map(i=>`<li class="${datos().cesta.includes(i)?'ya':''}">${articulos[i].nombre}</li>`).join('')}</ul>`},
+  etiquetas(lista){ui.etiquetas.replaceChildren();return lista.map(o=>{const b=document.createElement('button');ui.etiquetas.append(b);return {...o,b}})},
+  principal(){if(e&&S.desde>.25)puesto.principal?.()},
+  modoA(m){modo=m;ui.el.dataset.modo=m},
+  // Dónde apunta el dedo: un rayo desde la cámara, cortado con un plano de la tienda (y=alto o z=fondo, en local).
+  rayo(r,eje,alto,o=V()){P.set(r.x,r.y,.5).unproject(camera);tienda.worldToLocal(P);tienda.worldToLocal(Q.copy(camera.position));P.sub(Q);const k=(alto-Q[eje])/(P[eje]||1e-6);return o.copy(Q).addScaledVector(P,k)},
+  // Cuántos píxeles separan el dedo de un punto local de la tienda.
+  dista(r,p){tienda.localToWorld(W.copy(p)).project(camera);return Math.hypot((W.x-r.x)*innerWidth/2,(W.y-r.y)*innerHeight/2)}
  }
- function crearUI(){
-  const el=document.createElement('section');el.id='tienda3d';el.hidden=true
-  el.innerHTML=`<header><button class="volverAca" id="dejarEstante" title="Volver al pasillo · Esc" aria-label="Volver al pasillo">${picto('volver')}</button><h2></h2></header><div id="etiquetas"></div><aside class="notaSuper"></aside><strong id="gritoTienda" role="status"></strong><footer><b id="sumaTienda"></b><button class="cream" id="listaTienda"><i>${picto('lista')}</i><span>Lista</span><kbd>H</kbd></button><button class="primary" id="sigueTienda"><i></i><span></span><kbd>E</kbd></button></footer>`
-  document.body.append(el);ui={el,titulo:el.querySelector('h2'),nota:el.querySelector('aside')}
-  for(const n of el.querySelectorAll('[id]'))ui[n.id]=n
-  ui.dejarEstante.onclick=salir;ui.listaTienda.onclick=()=>{salir();verLista()};ui.sigueTienda.onclick=()=>principal()
+ K.colmado.dice=(b,texto,o)=>e||modo?null:S.dice(b,texto,o)
+ const sacudeV=new Muelle(0,19,.32),ladeaV=new Muelle(0,15,.35)
+ const manos=S.manos=crearManos(scene,camera,player.figura),{D,I}=manos,cuerpo=S.cuerpo=crearCuerpo(manos)
+ // ── La cesta: la lleva la mano izquierda por el asa, se balancea, y lo de dentro se recoloca con cada golpe ──
+ const colgada=new Muelle(0,13,.34),mecida=new Muelle(0,9,.26),dentro=Array.from({length:6},()=>({y:new Muelle(0,20,.36),g:new Muelle(0,16,.32)})),mia=cestaDeMano(S.sitio.mate),bolsa=mia.grupo;scene.add(bolsa)
+ // Seis huecos: tres a lo ancho y dos a lo hondo. Lo primero que se coge va al fondo a la derecha.
+ const hueco=(j,o)=>o.set((1-j%3)*.112,.012,(j<3?-.055:.058)).sub(mia.origen)
+ S.cestaEn=(j,o)=>bolsa.localToWorld(hueco(j,o)).add(W.set(0,dentro[j].y.x*S.cestaK,0))
+ S.giroCesta=(j,q)=>q.copy(bolsa.quaternion).multiply(q1.setFromEuler(eu.set(.10*sin(j*2.1)+dentro[j].g.x*.5,PI*.9+.5*sin(j*1.9),(j%3-1)*-.10+dentro[j].g.x)))
+ S.pesa=(j,peso)=>{colgada.v-=.55+1.5*peso;mecida.v+=(.5+1.6*peso)*(j%2?-1:1);dentro.forEach((q,i)=>{if(i===j){q.y.v-=.1}else{q.y.v+=(.25+.55*peso)*(.6+.5*sin(i*3+j));q.g.v+=(1.2+2.4*peso)*sin(i*2.3+j*1.7)}});if(datos().cesta.length>1)S.suena('s:recoloca',{delay:.05,vol:.35+.5*peso});S.golpe(.3*peso)}
+ S.enCesta=(id,j)=>{const m=genero[id];if(m.parent!==bolsa)bolsa.add(m);m.visible=true;m.scale.setScalar(.92*m.userData.caben);hueco(j,m.position).y+=dentro[j].y.x;m.rotation.set(.10*sin(j*2.1)+dentro[j].g.x*.5,PI*.9+.5*sin(j*1.9),(j%3-1)*-.10+dentro[j].g.x,'YXZ')}
+ S.bolsa=bolsa
+ let asoma=0,orilla=0,apoya=0,cuelga=0;const brazoP=V(),apoyoP=V(),apoyoQ=new T.Quaternion(),ARR=V(0,1,0)
+ function colocaCesta(dt,k){
+  const an=S.ancho,h=tan(camera.fov*PI/360),D0=puesto.cercaCesta||.86,w=h*camera.aspect*D0,sube=puesto.conCesta?1:0;asoma=hacia(asoma,sube,7,dt)
+  colgada.v+=S.cestaV.y*2;mecida.v+=S.cestaV.x*2;S.cestaV.set(0,0,0);colgada.va(0,dt);mecida.va(0,dt);for(const q of dentro){q.y.va(0,dt);q.g.va(0,dt)}
+  bolsa.visible=asoma>.02;if(!bolsa.visible){if(sube)asoma=.03;return}
+  // Si la derecha tiene que cruzar por delante, la cesta se hace a un lado.
+  orilla=hacia(orilla,D.ocupada||!puesto.conCesta?0:sat((-.02-D.meta.x/(h*camera.aspect*max(.2,-D.meta.z)))/.42),8,dt);const fu=max(puesto.cestaFuera||0,orilla),x=-w*((an?.80:.86)+(an?.06:.13)*fu),y=-h*D0*((an?.50:.60)+(an?.12:.20)*fu)+colgada.x*.045-(1-asoma*k)*.42
+  P.set(x+mecida.x*.012,y,-D0).applyMatrix4(camera.matrixWorld);bolsa.position.copy(P);bolsa.scale.setScalar(S.cestaK)
+  // Cuelga a plomo, con la boca un poco vuelta hacia ti.
+  camera.getWorldDirection(W);bolsa.quaternion.setFromEuler(eu.set(0,Math.atan2(-W.x,-W.z)+.20,0,'YXZ')).multiply(q0.setFromEuler(eu.set(.22+.5*max(0,-W.y-.4),0,-.05+mecida.x*.05+colgada.x*.10,'YXZ')))
+  // Donde hay mesa, la cesta se deja encima; la mano se queda en el asa.
+  const ap=puesto.apoyo;apoya=hacia(apoya,ap&&S.desde>.45?1:0,5,dt);if(ap){const u=suave(apoya);apoyoQ.setFromAxisAngle(ARR,ap.a+mecida.x*.02).premultiply(tienda.quaternion);S.mundo(ap.x,ap.y+.16*sin(PI*u)+max(0,-colgada.x)*.004,ap.z,apoyoP).add(Q.copy(mia.origen).multiplyScalar(S.cestaK).applyQuaternion(apoyoQ));bolsa.position.lerp(apoyoP,u);bolsa.quaternion.slerp(apoyoQ,u)}
+  // Si hacen falta las dos manos, la cesta se cuelga del antebrazo izquierdo, como hace todo el mundo, y se va con él.
+  const dos=S.dosManos&&!ap;S.dosManos=false;cuelga=hacia(cuelga,dos?1:0,dos?17:12,dt);mia.levanta(suave(cuelga*1.6));if(cuelga>.01){const u=suave(cuelga);manos.grupo.worldToLocal(I.fore.localToWorld(brazoP.set(0,-.02,0))).applyMatrix4(camera.matrixWorld);camera.getWorldDirection(W);q0.setFromEuler(eu.set(0,Math.atan2(-W.x,-W.z)+1.35,.07*sin(S.t*8),'YXZ'));bolsa.quaternion.slerp(q0,u);brazoP.sub(W.copy(mia.alto).multiplyScalar(S.cestaK).applyQuaternion(q0)).y-=.03;bolsa.position.lerp(brazoP,u)}
+  bolsa.updateMatrixWorld(true)
+  datos().cesta.forEach((id,j)=>{if(!puesto.vuela?.(id)&&!(pan.activo&&id===0))S.enCesta(id,j)})
+  // La mano izquierda, cerrada sobre el asa.
+  if(!I.ocupada){const c=camera.matrixWorld.elements;P.copy(bolsa.position);P.x+=c[0]*-.012+c[4]*.022-W.x*.070;P.y+=c[1]*-.012+c[5]*.022-W.y*.070;P.z+=c[2]*-.012+c[6]*.022-W.z*.070;manos.lleva(I,P,-.22,-.46,.35,PEGADA);I.agarra('barra',1)}
  }
- function crearCaja(){
-  C={g:new T.Group(),plato:[],tipos:[]};C.g.visible=false;scene.add(C.g)
-  const cuero=new T.Mesh(new T.BoxGeometry(1,.03,1),new T.MeshLambertMaterial({color:0xb5402f})),borde=new T.Mesh(new T.BoxGeometry(1,.02,1),new T.MeshLambertMaterial({color:0xfbd21a}))
-  C.g.add(cuero,borde);C.cuero=cuero;C.borde=borde
-  const r=[.052,.047,.049,.045,.04,.043]
-  for(let i=0;i<6;i++){
-   const [map,c]=caraMoneda(i),lado=new T.MeshPhongMaterial({color:c,shininess:80,specular:0x777777}),tapa=new T.MeshPhongMaterial({map,shininess:70,specular:0x555555})
-   const m=new T.Mesh(new T.CylinderGeometry(r[i],r[i],.011,34).rotateY(PI/2),[lado,tapa,tapa]);m.castShadow=true;C.tipos.push(m)
-   for(let j=0;j<3;j++){const q=m.clone();q.position.set(0,j*.012,0);C.g.add(q);(C.montones??=[]).push([i,j,q])}
-  }
-  const plato=new T.Mesh(new T.CylinderGeometry(.15,.13,.02,34),new T.MeshPhongMaterial({color:0x173f5f,shininess:60}));plato.position.set(8.05,1.115,-.13);plato.visible=false;tienda.add(plato);C.bandeja=plato
-  const b=document.createElement('canvas');b.width=256;b.height=136;const g=b.getContext('2d')
-  C.imprimir=n=>{const [papel,marco]=n===5?['#b9c7a8','#8da583']:n===10?['#e2b3a2','#c97b66']:['#a9c3df','#6f94bd']
-  g.fillStyle=papel;g.fillRect(0,0,256,136);g.fillStyle=marco;g.fillRect(8,8,240,120);g.fillStyle='#dfe8cf';g.fillRect(16,16,224,104);g.strokeStyle='#6f8f79';g.lineWidth=5;for(let i=0;i<4;i++){g.beginPath();g.arc(166,132,28+i*17,PI,0);g.stroke()}
-  g.fillStyle='#3d5b48';g.font='900 56px Arial';g.textAlign='left';g.fillText(n,26,68);g.font='900 20px Arial';g.fillText('EURO',28,102);if(C.billete)C.billete.material.map.needsUpdate=true}
-  C.imprimir(5)
-  const map=new T.CanvasTexture(b);map.colorSpace=T.SRGBColorSpace
-  C.billete=new T.Mesh(new T.PlaneGeometry(.24,.128,8,1),new T.MeshLambertMaterial({map,side:T.DoubleSide}));C.billete.visible=false;tienda.add(C.billete)
- }
- const listaPendiente=()=>{const r=recados.findIndex((_,i)=>!(datos().sellos&1<<i));return r<0?null:{r,ids:recados[r].slice(1),faltan:recados[r].slice(1).filter(i=>!datos().cesta.includes(i))}}
- function grito(s,clase=''){ui.gritoTienda.textContent=s;ui.gritoTienda.className=clase;if(s&&!prefs.quieto)ui.gritoTienda.animate([{scale:.5,opacity:0},{scale:1.12,opacity:1,offset:.6},{scale:1}],{duration:260})}
- function boton(ic,txt){const b=ui.sigueTienda;b.children[0].innerHTML=picto(ic);b.children[1].textContent=txt}
- function pintar(){
-  const d=datos(),n=d.cesta.length,p=listaPendiente()
-  if(modo==='lineal'){
-   ui.titulo.textContent=secciones[e.seccion][0]
-   ui.sumaTienda.innerHTML=`<small>${n}/6</small>${dinero(d.cesta.reduce((s,i)=>s+articulos[i].precio,0))}`
-   for(const [j,{id,b}] of fila.entries()){
-    const en=d.cesta.includes(id),a=articulos[id]
-    b.setAttribute('aria-pressed',en);b.disabled=!en&&n>=6;b.classList.toggle('pedido',!!p?.faltan.includes(id))
-    b.innerHTML=`<span><kbd>${j+1}</kbd><b>${a.nombre}</b><em>${en?'En la cesta':dinero(a.precio)}</em></span>`
-   }
-   const aqui=p?.faltan.some(i=>articulos[i].seccion===e.seccion),q=p?.faltan.find(i=>articulos[i].seccion!==e.seccion)
-   e.sigue=!aqui&&q!=null?articulos[q].seccion:p&&!p.faltan.length||!p&&n?'caja':''
-   boton(e.sigue==='caja'?'euro':'caminar',e.sigue==='caja'?'Ir a caja':e.sigue?secciones[e.sigue][0]:'Seguir')
-   ui.nota.hidden=!p
-   if(p)ui.nota.innerHTML=`<h3>${recados[p.r][0]}</h3><ul>${p.ids.map(i=>`<li class="${d.cesta.includes(i)?'ya':''}">${articulos[i].nombre}</li>`).join('')}</ul>`
-  }else{
-   ui.titulo.textContent='Caja 2';ui.nota.hidden=true
-   ui.sumaTienda.innerHTML=modo==='cinta'?`<small>Total</small>${dinero(e.importe)}`:`<small>Faltan</small>${dinero(max(0,e.total-e.dado))}`
-   ui.sigueTienda.hidden=e.fin!=null
-   if(modo==='cinta')boton('cesta','Pasar');else boton('euro',`Billete de ${papelDe()} €`)
-  }
- }
- function etiquetas(lista){
-  ui.etiquetas.replaceChildren();return lista.map(o=>{const b=document.createElement('button');ui.etiquetas.append(b);return {...o,b}})
- }
+ S.reposaMano=()=>{const an=S.ancho,h=tan(camera.fov*PI/360)*.62,r=esc.raton,x=r.visto&&!r.tactil?r.x:.3,y=r.visto&&!r.tactil?r.y:-.4;manos.ante(D,h*camera.aspect*(an?.62:.44)+x*.07,-h*1.10+max(-.1,y)*.06,-.62,.42,.34,-.12);D.agarra('tranquila',1)}
+ // ── Rótulos ──
+ const esc=S.esc=crearEscena({get t(){return S.t}},{clase:'enTienda',salir:()=>{const f=e?.fin!=null&&K.pagado;K.salir();/* Ya has pagado: por mucha prisa que lleves, la compra es tuya. */if(f){memo.veces=min(9999,(memo.veces||0)+1);f()}}})
+ {const el=ui.el=esc.el;el.id='tienda3d';el.firstChild.id='dejarEstante';el.firstChild.title='Volver al pasillo · Esc';el.firstChild.setAttribute('aria-label','Volver al pasillo')
+  const c=document.createElement('div');c.className='rotulos';c.innerHTML=`<header><h2></h2></header><div id="etiquetas"></div><aside class="notaSuper"></aside><strong id="gritoTienda" role="status"></strong><footer><b id="sumaTienda"></b><button class="cream" id="listaTienda"><i>${picto('lista')}</i><span>Lista</span><kbd>H</kbd></button><button class="primary" id="sigueTienda"><i></i><span></span><kbd>E</kbd></button></footer>`
+  el.insertBefore(c,el.lastChild);ui.dejarEstante=el.firstChild;ui.titulo=c.querySelector('h2');ui.nota=c.querySelector('aside');for(const n of c.querySelectorAll('[id]'))ui[n.id]=n
+  // Los botones se quedan con su pulsación; lo demás es de la escena (la tapa, la escarcha, las latas…). El de cortar jamón se mantiene apretado: ese también es de la escena.
+  c.addEventListener('pointerdown',ev=>{const b=ev.target.closest('button');if(b&&!ev.alFondo&&!(b===ui.sigueTienda&&puesto===puestos.corte&&puesto.fase==='corta'))ev.stopPropagation()})
+  ui.listaTienda.onclick=()=>{K.salir();K.verLista()};ui.sigueTienda.onclick=()=>S.principal()}
+ const huecos=S.huecos=crearHuecos(ui,()=>S.bajo&&modo!=='cinta'&&modo!=='pago',()=>S.ancho)
+ const arcon=S.arcon=crearArcon(S),estante=crearEstante(S,arcon),puestos={estante,cestas:crearCestas(S),caja:crearCaja(S),torre:crearTorre(S),corte:crearCorte(S),bascula:crearBascula(S)}
+ S.puestos=puestos
+ const pan=S.pan=crearCuscurro(S),aire=crearAmbiente(S),ballenita=S.ballenita=crearBallenita(S);Object.defineProperty(S,'puestoAbierto',{get:()=>puesto})
+ // Lo que no se tiene delante se dibuja con muchas menos piezas; el puesto abierto, siempre entero.
+ const ALLI={bascula:BASCULA,cestas:CESTAS,torre:TORRE,corte:{x:-5,z:-4.6},caja:{x:8.8,z:-.4}};let ojeo=0
+ function aligera(dt){if((ojeo-=dt)>0)return;ojeo=.2;tienda.worldToLocal(P.copy(camera.position));for(const k in ALLI)puestos[k].deLejos(puesto===puestos[k]?0:Math.hypot(P.x-ALLI[k].x,P.z-ALLI[k].z)+.01)}
  function abrir(){
-  if(!ui)crearUI()
-  t=0;ui.el.hidden=false;grito('');desdeP.copy(camera.position);desdeQ.copy(camera.quaternion);desde=camera.fov
-  document.body.classList.add('enPistas');aspecto=0
+  ojeo=0;aligera(1);S.desde=0;S.grito('');ui.nota.hidden=true;ui.sigueTienda.hidden=false;ui.listaTienda.hidden=false;ui.etiquetas.replaceChildren();manos.viste();manos.muestra(true);D.raiz.visible=I.raiz.visible=true;I.ocupada=false;D.alza=I.alza=0;ui.el.classList.remove('hielo')
+  if(player.figura.telas?.u?.lejos)player.figura.telas.u.lejos.value=9
+  cam.p.copy(camera.position);cam.q.copy(camera.quaternion);cam.f=camera.fov;cam.plano=null;cam.entro=false;asoma=apoya=cuelga=0;S.dosManos=false;cuerpo.suelta();S.ido=false;ui.etiquetas.classList.remove('coge');mia.tinte(memo.cesta||0)
+  esc.abrir({pulsa:r=>{puesto?.pulsa?.(r)},mueve:r=>puesto?.mueve?.(r),suelta:r=>puesto?.suelta?.(r),tecla:(c,ev)=>teclea(c,ev),levanta:c=>puesto?.levanta?.(c)});document.body.classList.add('enPistas')
  }
- let desde=50
  function empezar(ev){
-  e=ev;e.deporte=true;e.duration=Infinity;e.t=0
-  if(e.type==='lineal'){
-   abrir();modo='lineal';foco=-1;ui.el.dataset.modo=modo
-   fila=etiquetas(expositores[e.seccion].ids.map(id=>({id})))
-   for(const [i,o] of fila.entries()){o.b.dataset.tomar=o.id;o.b.onclick=()=>tomar(o.id);o.b.onpointerenter=()=>{foco=i};o.b.onpointerleave=()=>{foco=-1};o.b.onfocus=()=>{if(o.b.matches(':focus-visible'))foco=i}}
-  }else{
-   abrir();if(!C)crearCaja()
-   modo='cinta';ui.el.dataset.modo=modo;fila=etiquetas([{lector:true}]);fila[0].b.onclick=pasar;fila[0].b.setAttribute('aria-label','Pasar por el lector');fila[0].b.dataset.pasar=''
-   Object.assign(e,{importe:0,pasados:0,dado:0,total:datos().cesta.reduce((s,i)=>s+articulos[i].precio,0),mano:0,sale:[],fin:null})
-   e.cola=datos().cesta.map((id,i)=>({id,x:enCinta[0]-.9-i*.27,s:-1}))
-   C.plato.forEach(m=>tienda.remove(m));C.plato=[];C.billete.visible=false
-  }
-  pintar();return e
+  if(e)cerrar()
+  e=ev;e.deporte=true;e.duration=Infinity;e.t=0;puesto=e.type==='cobro'?puestos.caja:puestos[e.seccion]||estante
+  abrir();S.modoA(e.type==='cobro'?'cinta':puesto===estante?'lineal':e.seccion);puesto.empieza(e);huecos.mide()
+  // Las manos entran desde abajo.
+  camera.updateMatrixWorld();manos.ante(D,.34,-.72,-.40,.3,.3,0,{ya:true,seco:true});manos.ante(I,-.34,-.72,-.40,.3,-.3,0,{ya:true,seco:true});return e
  }
  function cerrar(){
   if(!e)return
-  for(const v of vuelos)v.fin?.()
-  vuelos=[];e=null;modo='';ui.el.hidden=true;document.body.classList.remove('enPistas')
-  if(C){C.g.visible=C.bandeja.visible=C.billete.visible=false;for(const m of C.plato)tienda.remove(m);C.plato=[]}
+  pan.acaba();puesto.acaba();S.gente.calla=false;e=null;puesto=null;modo='';S.ido=false;ui.etiquetas.classList.remove('tapado','coge');ui.etiquetas.replaceChildren();manos.muestra(false);esc.cerrar();document.body.classList.remove('enPistas');bolsa.visible=false
  }
- // ——— El estante ———
- function tomar(id){
-  if(modo!=='lineal'||t<.25||vuelos.some(v=>v.id===id))return
-  const d=datos(),j=d.cesta.indexOf(id),m=genero[id],k=e.seccion,i=expositores[k].ids.indexOf(id)
-  if(j<0){
-   if(d.cesta.length>=6)return
-   d.cesta.push(id)
-   vuelos.push({id,t:0,T:prefs.quieto?.25:.62,de:m.getWorldPosition(new T.Vector3()),a:v=>cestaEn(d.cesta.indexOf(id),v),s0:m.scale.x,s1:.92*m.userData.caben,giro:.8,cae:()=>{audio.fx('mochila',{tono:1.1+.05*d.cesta.length});e&&(e.bote=1)}})
-   audio.fx('toque')
-  }else{
-   m.getWorldPosition(P);d.cesta.splice(j,1)
-   vuelos.push({id,t:0,T:prefs.quieto?.2:.5,de:P.clone(),a:v=>tienda.localToWorld(v.set(...sitio(k,i))),s0:.92*m.userData.caben,s1:m.userData.pose.e,giro:-.6,cae:()=>audio.fx('posa')})
-   audio.fx('tap')
-  }
-  const p=listaPendiente();if(j<0&&p&&!p.faltan.length&&p.ids.includes(id)){audio.fx('ding');grito('¡Lista completa!','mio');setTimeout(()=>modo==='lineal'&&grito(''),1300)}
-  save();refrescar();pintar()
- }
- function principal(){
-  if(!e||t<.25)return
-  if(modo==='lineal'){const k=e.sigue;salir();if(k)siguiente(k)}
-  else if(modo==='cinta')pasar()
-  else if(e.fin==null)billete()
- }
- // ——— La caja ———
- function pasar(){
-  if(modo!=='cinta'||t<.4||e.gesto>0)return
-  const q=e.cola[0];if(!q||q.x<enCinta[0]-.12)return
-  e.cola.shift();q.s=0;e.sale.push(q);e.gesto=.26;e.mano=1
- }
- function moneda(i){
-  if(modo!=='pago'||e.fin!=null||t<.2||C.plato.length>26)return
-  const m=C.tipos[i].clone(),n=C.plato.length,a=n*2.4,r=.02+.028*Math.sqrt(n%13)
-  tienda.add(m);C.plato.push(m);C.montones.find(q=>q[0]===i&&q[1]===2)[2].getWorldPosition(P);tienda.worldToLocal(P);m.position.copy(P)
-  vuelos.push({moneda:m,t:0,T:prefs.quieto?.2:.42,p0:P.clone(),p1:new T.Vector3(8.05+r*cos(a),1.133+.011*Math.floor(n/7),-.13+r*sin(a)*.9),cae:()=>audio.fx('chapa',{tono:1.5-.12*i})})
-  e.dado+=monedas[i];if(e.dado>=e.total)cobrado();pintar()
- }
- // El billete más pequeño que cubre lo que falta.
- const papelDe=()=>[5,10,20].find(n=>n*100>=e.total-e.dado)||20
- function billete(){
-  // Quien venga pasando cosas deprisa no paga sin querer.
-  if(modo!=='pago'||e.fin!=null||t<.9)return
-  const n=C.billete;n.visible=true;C.imprimir(papelDe());e.dado+=100*papelDe()
-  P.set(0,-.3,-.6).applyMatrix4(camera.matrixWorld);tienda.worldToLocal(P)
-  vuelos.push({moneda:n,papel:true,t:0,T:.55,p0:P.clone(),p1:new T.Vector3(8.05,1.142+.011*Math.ceil(C.plato.length/7),-.13),cae:()=>audio.fx('papel')})
-  cobrado();pintar()
- }
- function cobrado(){
-  e.fin=0;const v=e.dado-e.total;e.cambio=v
-  setTimeout(()=>{if(!e||modo!=='pago')return;audio.fx(v?'atm':'win');grito(v?'Cambio '+dinero(v):'¡Justo!',v?'':'mio')},480)
- }
- function tecla(ev){
-  if(ev.repeat){ev.preventDefault();return}
-  const c=ev.code,n=/^(Digit|Numpad)[1-6]$/.test(c)?+c.at(-1)-1:-1
-  if(c==='Escape')salir()
-  else if(c==='KeyH'){if(modo==='lineal'){salir();verLista()}}
-  else if(n>=0){if(modo==='lineal'){if(fila[n])tomar(fila[n].id)}else if(modo==='pago')moneda(n)}
-  else if(modo==='lineal'&&['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(c)){foco=c==='ArrowLeft'||c==='KeyA'?max(0,foco<0?0:foco-1):min(2,foco+1);fila[foco].b.focus({preventScroll:true});audio.fx('tap',{tono:1.3})}
-  else if(c==='Space'||c==='Enter'){if(modo==='lineal'&&foco>=0)tomar(fila[foco].id);else principal()}
-  else if(c==='KeyE')principal()
-  else return
-  ev.preventDefault()
- }
- function avanzar(dt){
-  t+=dt
-  for(const v of vuelos){v.t+=dt;if(v.t>=v.T&&!v.listo){v.listo=true;v.cae?.()}}
-  vuelos=vuelos.filter(v=>!v.listo||v.moneda&&(v.moneda.position.copy(v.p1),v.moneda.rotation.set(v.papel?-PI/2:0,v.papel?0:v.p1.x*40,v.papel?.12:0),false))
-  if(modo==='lineal')e.bote=max(0,(e.bote||0)-dt*3)
-  else if(modo==='cinta'){
-   e.gesto=max(0,(e.gesto||0)-dt)
-   e.cola.forEach((q,i)=>{const m=enCinta[0]-i*.27;q.x+=min(m-q.x,dt*1.15)})
-   for(const q of e.sale){const a=q.s;q.s+=dt/.62;if(a<.42&&q.s>=.42){e.importe+=articulos[q.id].precio;e.pasados++;e.luz=.18;audio.fx('ding',{tono:1.5});pintar()}}
-   e.luz=max(0,(e.luz||0)-dt)
-   if(!e.cola.length&&e.sale.every(q=>q.s>=1.25)){
-    modo='pago';ui.el.dataset.modo=modo;t=0;audio.fx('cremallera');C.bandeja.visible=true
-    fila=etiquetas(monedas.map((_,i)=>({moneda:i})));for(const o of fila){o.b.dataset.moneda=monedas[o.moneda];o.b.setAttribute('aria-label',textoMoneda[o.moneda]+(o.moneda>1?' céntimos':''));o.b.innerHTML=`<kbd>${o.moneda+1}</kbd>`;o.b.onclick=()=>moneda(o.moneda)}
-    pintar()
-   }
-  }else if(modo==='pago'&&e.fin!=null){
-   e.fin+=dt
-   if(e.fin>(e.cambio?2:1.75)){const d=pagado;salir();d()}
-  }
-  if(e)e.mano=e.gesto>0?sin(PI*(1-e.gesto/.26)):0
- }
- function encuadrar(_,dt,player){
+ function teclea(c,ev){if(!e)return;if(c==='KeyH'&&!ui.listaTienda.hidden&&getComputedStyle(ui.listaTienda).display!=='none'){K.salir();K.verLista();return}if(c==='KeyM'&&pan.muerde())return;if(puesto.teclea?.(c,ev))ev?.preventDefault?.()}
+ function avanzar(dt){S.desde+=dt;S.gente.calla=S.ancho;puesto.avanza(dt)}
+ function encuadrar(_,dt){
   if(!e)return
-  player.root.visible=false
-  const ancho=camera.aspect<.87
-  let fov,mira
-  if(modo==='lineal'){
-   const x=expositores[e.seccion],lejos=x.lejos,s=escalaD()
-   P.set(...mundoXYZ(x.c[0]+x.n*(ancho?0:.12),x.c[1]+x.alto,x.c[2]+x.n*lejos))
-   Q.set(...mundoXYZ(x.c[0]+x.n*(ancho?0:.12),x.c[1]+(ancho?.0:.03),x.c[2]))
-   const d=P.distanceTo(Q);fov=2*atan((x.dx*s*(ancho?1.62:2.35))/d/camera.aspect)*180/PI;fov=max(ancho?50:38,min(74,fov))
-  }else{
-   const pago=modo==='pago'
-   P.set(...mundoXYZ(pago?8.02:7.86,pago?1.98:1.96,pago?1.14:1.2));Q.set(...mundoXYZ(pago?8.12:7.98,pago?(ancho?1.14:1.2):1.2,-.42))
-   fov=ancho?74:50
-  }
-  M4.lookAt(P,Q,camera.up);miraQ.setFromRotationMatrix(M4)
-  if(e.vista!==modo){e.vista=modo;desdeP.copy(e.ult?.p||desdeP);desdeQ.copy(e.ult?.q||desdeQ);desde=e.ult?.f||desde;e.entra=0}
-  e.entra=min(1,(e.entra||0)+dt/(prefs.quieto?.01:.6));const k=suave(e.entra)
-  camera.position.copy(desdeP).lerp(P,k);camera.quaternion.copy(desdeQ).slerp(miraQ,k)
-  camera.fov=desde+(fov-desde)*k;camera.updateProjectionMatrix();camera.updateMatrixWorld()
-  e.ult={p:camera.position.clone(),q:camera.quaternion.clone(),f:camera.fov}
-  ui.el.classList.toggle('lista',e.entra>.85)
-  const D=.74,h=D*tan(camera.fov*PI/360),w=h*camera.aspect
-  if(modo==='lineal'){
-   // La cesta, colgada del brazo: abajo, dentro del campo y nunca tapando un precio.
-   const b=prefs.quieto?0:(e.bote||0)*.012*sin((e.bote||0)*9)
-   cesta.visible=true;if(cesta.parent!==scene)scene.add(cesta)
-   P.set(ancho?0:w*.74,-h*(ancho?.64:.56)+b+(1-k)*-.3,-D).applyMatrix4(camera.matrixWorld)
-   const z=ancho?.72:.74;cesta.scale.setScalar(z)
-   cesta.quaternion.copy(camera.quaternion).multiply(miraQ.setFromEuler(new T.Euler(ancho?.86:.98,PI/2-(ancho?.2:.05),0,'XYZ')))
-   cesta.position.copy(P).add(Q.set(0,.27*z,0).applyQuaternion(cesta.quaternion));cesta.updateMatrixWorld(true)
-   colocarGenero(dt)
-  }else{
-   cesta.visible=false
-   if(modo==='pago'){
-    const col=ancho?3:6,dx=min(.15,w*2*(ancho?.27:.115)),dz=dx*.86
-    C.g.visible=true;C.g.position.set(ancho?0:-w*.12,-h*(ancho?.50:.62)-(1-sat(t/.35))*.3,-D).applyMatrix4(camera.matrixWorld)
-    C.g.quaternion.copy(camera.quaternion).multiply(miraQ.setFromEuler(new T.Euler(.86,0,0)))
-    const fz=ancho?2:1;C.cuero.scale.set(col*dx+.05,1,fz*dz+.06);C.cuero.position.y=-.022;C.borde.scale.set(col*dx+.075,1,fz*dz+.085);C.borde.position.y=-.034
-    for(const [i,j,m] of C.montones)m.position.set((i%col-(col-1)/2)*dx,j*.012,(Math.floor(i/col)-(fz-1)/2)*dz)
-    C.g.updateMatrixWorld(true)
-   }else C.g.visible=false
-   colocarCaja()
-  }
-  rotular()
+  S.t+=dt;player.root.visible=false
+  huecos.avanza(dt);v.T=.6;puesto.vista(v)
+  S.mundo(v.ojo.x,v.ojo.y,v.ojo.z,P);S.mundo(v.mira.x,v.mira.y,v.mira.z,Q);M4.lookAt(P,Q,camera.up);q0.setFromRotationMatrix(M4)
+  if(cam.plano!==v.plano){cam.plano=v.plano;cam.dp.copy(cam.p);cam.dq.copy(cam.q);cam.df=cam.f;cam.k=0;cam.T=v.T}
+  cam.k=min(1,cam.k+dt/(prefs.quieto?.01:cam.T));const k=suave(cam.k)
+  cam.p.copy(cam.dp).lerp(P,k);cam.q.copy(cam.dq).slerp(q0,k);cam.f=cam.df+(v.fov-cam.df)*k
+  // La cabeza sigue un pelo al dedo, respira, y nota los golpes.
+  const r=esc.raton,si=!prefs.quieto&&r.visto&&!r.tactil?1:0;cam.gx=hacia(cam.gx,si*r.x,4,dt);cam.gy=hacia(cam.gy,si*r.y,4,dt);sacudeV.va(0,dt);ladeaV.va(0,dt)
+  cuerpo.avanza(dt,cam,camera.position,camera.quaternion,prefs.quieto,puesto.vuelve??1,puesto.tope);camera.quaternion.multiply(q1.setFromEuler(eu.set((prefs.quieto?0:.0030*sin(S.t*1.15))+cam.gy*.018-sacudeV.x*.013,-cam.gx*.026,ladeaV.x*.010+(prefs.quieto?0:.0016*sin(S.t*.8)),'YXZ')))
+  camera.fov=cam.f;camera.updateProjectionMatrix();camera.updateMatrixWorld()
+  S.entra=k;ui.el.classList.toggle('lista',cam.k>.80)
+  if(k>=1)cam.entro=true;colocaCesta(dt,cam.entro?1:k);puesto.coloca(dt,k);pan.coloca(dt);manos.avanza(dt,prefs.quieto);puesto.tras?.(dt,k);puesto.rotula?.();pan.rotula()
+  // Inclinado sobre el género, los carteles se quitan de delante y vuelven contigo.
+  const ido=cuerpo.va.length()>(S.ido?.045:.07);if(ido!==!!S.ido)ui.etiquetas.classList.toggle('coge',S.ido=ido)
  }
- const mundoXYZ=(x,y,z)=>{const [a,b]=mundoSuper(x,z);return [a,y,b]}
- function colocarGenero(){
-  const d=datos()
-  for(const v of vuelos)if(v.id!=null&&!v.listo){
-   const m=genero[v.id],k=suave(v.t/v.T);if(m.parent!==scene)scene.add(m)
-   v.a(Q);m.position.copy(v.de).lerp(Q,k);m.position.y+=.24*sin(PI*k);m.scale.setScalar(v.s0+(v.s1-v.s0)*k)
-   m.rotation.set(m.userData.pose.rx,v.giro*k*PI,m.userData.pose.rz*(1-k)+.4*sin(PI*k));m.visible=true
-  }
-  const ids=expositores[e.seccion].ids
-  for(const [i,id] of ids.entries())if(!d.cesta.includes(id)&&!vuelos.some(v=>v.id===id)){
-   const [x,y,z]=sitio(e.seccion,i),alza=genero[id].userData.alza=(genero[id].userData.alza||0)+((foco===i?1:0)-(genero[id].userData.alza||0))*.2
-   posar(id,x,y+.045*alza,z+expositores[e.seccion].n*.05*alza,1+.09*alza,(expositores[e.seccion].n<0?PI:0)+.35*alza*sin(t*2.2))
-  }
- }
- function colocarCaja(){
-  for(const m of genero)m.visible=false
-  if(modo==='cinta'){
-   e.cola.forEach(q=>posar(q.id,q.x,enCinta[1],enCinta[2],.92))
-   for(const q of e.sale){const s=q.s;if(s>=1.25)continue
-    const a=suave(s/.42),b=suave((s-.45)/.7),x=enCinta[0]+(lector[0]-enCinta[0])*a+(bolsa[0]-lector[0])*b
-    posar(q.id,x,enCinta[1]+.16*sin(PI*sat(s/.9)),enCinta[2]-.02,.92,-1.4*b)}
-  }
-  for(const v of vuelos)if(v.moneda){const k=suave(v.t/v.T);v.moneda.position.copy(v.p0).lerp(v.p1,k);v.moneda.position.y+=.13*sin(PI*k);v.moneda.rotation.set(v.papel?-PI/2-.6*(1-k):k*PI*4,0,v.papel?.12:0)}
- }
- function rotular(){
-  const W=innerWidth,H=innerHeight,pon=(b,v,w,h)=>{v.project(camera);b.style.transform=`translate(${((v.x+1)/2*W-w/2).toFixed(1)}px,${((1-v.y)/2*H).toFixed(1)}px)`;b.style.width=w.toFixed(0)+'px';b.style.height=h.toFixed(0)+'px'}
-  if(modo==='lineal'){
-   const x=expositores[e.seccion]
-   tienda.localToWorld(P.set(...sitio(e.seccion,0)));tienda.localToWorld(Q.set(...sitio(e.seccion,1)));const paso=abs(P.project(camera).x-Q.project(camera).x)*W/2
-   fila.forEach(({b},i)=>{const [a,y,z]=sitio(e.seccion,i);tienda.localToWorld(P.set(a,y,z));const alto=P.clone().setY(P.y+.36).project(camera).y;const v=P.clone().project(camera);const h=(alto-v.y)*H/2;b.style.setProperty('--sube',h.toFixed(0)+'px');pon(b,P,min(270,paso*.94),0);b.style.height=''})
-  }else if(modo==='cinta'){tienda.localToWorld(P.set(enCinta[0],1.42,enCinta[2]));pon(fila[0].b,P,H*.24,H*.26)}
-  else for(const [i,j,m] of C.montones)if(j===2){m.getWorldPosition(P);const a=P.clone().project(camera);m.getWorldPosition(Q);Q.add(new T.Vector3(.066,0,0).applyQuaternion(camera.quaternion)).project(camera);const r=(Q.x-a.x)*W;P.copy(a).unproject(camera);pon(fila[i].b,P,r,r);fila[i].b.style.marginTop=-r/2+'px'}
- }
- // Fuera del mostrador, lo que no va en la cesta espera en su tabla.
- function reponer(dentro){
-  const d=datos()
-  for(const [k,x] of Object.entries(expositores))for(const [i,id] of x.ids.entries()){
-   if(d.cesta.includes(id))continue
-   const m=genero[id];if(!dentro){m.visible=false;continue}
-   posar(id,...sitio(k,i),1,x.n<0?PI:0)
-  }
- }
- return {empezar,cerrar,avanzar,encuadrar,tecla,reponer,vuela:id=>vuelos.some(v=>v.id===id&&!v.listo),get abierto(){return !!e},get estado(){return {modo,e,t,vuelos:vuelos.length}}}
+ return {empezar,cerrar,avanzar,encuadrar,
+  // Lo que sigue vivo aunque no se esté comprando: la torre, y lo que quede por el suelo.
+  vive(t,dt,u,yo){aligera(dt);aire.vive(dt,yo,!!u);ballenita.vive(dt);puestos.torre.vive(t,dt,u);puestos.bascula.limpia();if(!e)pan.limpia()},recoge(){puestos.torre.arregla();ballenita.raiz.visible=false},cargar(){puestos.torre.arregla();puestos.bascula.cargar();ballenita.cargar()},
+  tecla:ev=>esc.tecla(ev),reponer(d,u,dt){estante.reponer(d,u,dt);arcon.avanza(dt,d&&!!u&&Math.hypot(u.x+.7,u.z-3)<7);ui.etiquetas.classList.toggle('tapado',!!e&&arcon.tapada)},vuela:id=>!!puesto?.vuela?.(id),S,get abierto(){return !!e},get estado(){return {modo,e,t:S.desde,vuelos:estante.vuelos.length}}}
 }

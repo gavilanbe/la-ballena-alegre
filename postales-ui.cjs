@@ -4,7 +4,7 @@ require('./banco-prueba.cjs')(async({start,ev})=>{
  await start()
  await ev(()=>{test.stop();test.audio.activar(false)})
  const fotos=[]
- for(let id=1;id<=46;id++){
+ for(let id=1;id<=47;id++){
   const data=await ev(id=>{
    const t=test
    t.start(id);t.sim(8);t.eye(...t.encuadre(id));return t.raw()

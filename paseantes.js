@@ -434,12 +434,11 @@ export function crearPaseantes(scene,textos){
    let elapsed=b.pending+dt
    b.pending=0;b.interval=.1
    b.conocido=!!campers.verano?.amistad?.includes(b.i)
-   // Con un encargo de un plan, manda el encargo y no el paseo.
-   const paso=b.orden?obedecer:avanzar
-   while(elapsed>.100001){(b.orden?obedecer:paso)(b,.1,p,eye,vx,vz);elapsed-=.1}
+   // Con un encargo de un plan, manda el encargo y no el paseo. Puede acabarse, o empezar, a media puesta al día: se mira en cada paso.
+   while(elapsed>.100001){(b.orden?obedecer:avanzar)(b,.1,p,eye,vx,vz);elapsed-=.1}
    const conAnahi=action?.type==='talk'&&action.vecino===b
    if(conAnahi){b.talk=1;b.speed=0;b.saludoHace=48;b.asiente=0}
-   const sight=(b.orden?obedecer:paso)(b,elapsed,p,eye,vx,vz)
+   const sight=(b.orden?obedecer:avanzar)(b,elapsed,p,eye,vx,vz)
    pose.voz=conAnahi?action.turno?.otro:null
    if(conAnahi){
     pose.action=pose.voz?.habla?'talk':'idle'

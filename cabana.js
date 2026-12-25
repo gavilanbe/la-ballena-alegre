@@ -195,7 +195,8 @@ export function crearCabanas({scene,renderer,pinaza,partida,save,events,sonar,av
    const y=floorAt(X,Z);lo=min(lo,y);hi=max(hi,y);if(hi-lo>.07)return 0
    gruesa+=max(pinaza.alto(X,Z),0);n++
   }
-  for(const e of events)if(e.pin!=='pin'&&!e.nueva&&hypot(e.x-x,e.z-z)<min(2.1,e.r))return 0
+  // Lo que va encima de quien juega (la masa de Tito, una porción) no ocupa el claro.
+  for(const e of events)if(e.pin!=='pin'&&!e.nueva&&!e.encima&&hypot(e.x-x,e.z-z)<min(2.1,e.r))return 0
   for(const o of casas)if(hypot(o.x-x,o.z-z)<4.4)return 0
   return gruesa/n
  }

@@ -5,6 +5,7 @@ import {mando,montarPanel,vestirPanel,filtrosPlano,buscadorPlano} from './panel.
 import {casete,sonidosCinta} from './casete.js'
 import {pictoSitio,encuadre} from './sitios.js'
 import {rinconesBar,cartaBar,atenderBar} from './merienda.js'
+import {cercaBarPlaza,asientosTerraza} from './barplaza-planta.js'
 import {bajada as tramoEscena,enBajada,tabla as tablaEscena,alpha as ejeEscena} from './escenario.js'
 import {llamar,dibujar,billar} from './actividades-patio.js'
 import {planoPatio,archivoJonas} from './croquis-patio.js'
@@ -66,7 +67,7 @@ import {techo,cubierta,topeSalto,limiteDintel} from './entradas.js'
 import {accesos} from './recorridos.js'
 import {asoma,fronda} from './arboles.js'
 import {compras} from './compras.js'
-import {mundoSuper,dentroSuper,localSuper,secciones} from './surtido.js'
+import {mundoSuper,dentroSuper,localSuper,secciones,rincones} from './surtido.js'
 let mercado
 import {camino} from './camino.js'
 import {etiquetas,titulo,fase} from './acciones-ui.js'
@@ -128,7 +129,7 @@ let creador,alCrear=null,entrada,partidos,ponienteBar,pizzeria,lavar,manantial,c
 import {crearSeguimiento,tejado} from './camara.js'
 const seguimiento=crearSeguimiento()
 let pieBici=1,buscarPie=true,salidaParque=null
-let ultimoArrastre=-10,bajada=-10,subida=-10,recentrar=-10,rumboCentro=0,rumboAntes=0
+let asomado=0,ultimoArrastre=-10,bajada=-10,subida=-10,recentrar=-10,rumboCentro=0,rumboAntes=0
 const motion={pulsoCorporal:true},pulsoCorporal=crearPulso()
 let sucesoAntes=''
 const gestos=['sonrisa','saludo','guino','risa','calma','curiosa','atenta','asombro','orgullo','nostalgia']
@@ -203,6 +204,7 @@ function gameItems(){
    pasos:p=>{const [u,z]=localSelf(p.x,p.z);return [...(z>-.12?[self(.72,-1)]:[]),self(-.522,-5.67)]}
  })
  rinconesBar(spot)
+ asientosTerraza(spot)
  for(const [x,z] of mesasSelf)for(const s of [-1,1]){
   const [u,v]=self(x+.93*s,z)
   spot(u,v,1.67,'Sentarse a la mesa','seat',{seat:[u,.594,v,-s*PI/2+.041],permite:p=>dentroSelf(p.x,p.z)&&localSelf(p.x,p.z)[1]>7.1&&!servicio.cola.reservada(u,v)})
@@ -279,7 +281,7 @@ function gameItems(){
  spot(285.43,404.11,5.43,'Buscar la entrada','buscarPiscina',{pin:'pin',permite:p=>p.z<405.19})
  for(let x of [266.5,270,273.5,277]){let z=401.3;spot(x,z+1,2.29,'Sentarse en la terraza','seat',{seat:[x,.63,z+1.11,0]})}
  spot(142.94,190.5,10.43,'Las cinco bóvedas','info',{pin:'info',altura:2.26,lugar:42,permite:p=>p.x>143.89&&p.z<200.5})
- spot(113.87,188.44,9.21,'El edificio de mahones','info',{pin:'info',altura:2.39,lugar:43,permite:p=>p.z>188.64})
+ spot(113.87,188.44,9.21,'La casa del loco','info',{pin:'info',altura:2.39,lugar:43,permite:p=>p.z>188.64})
  spot(156.99,212.02,6.39,'La esquina de la foto 70','cotejo',{num:70,altura:2.64,permite:p=>p.z>212.38})
  spot(mostradorPizza.x-.27,mostradorPizza.z,5.96,'Pedir una pizza','pizzeria',{
   pin:'meal',altura:1.55,prio:-.36,
@@ -419,16 +421,11 @@ function volverAtras(){
  else close()
 }
 // Quién lleva el juego de cada acción con cámara y mandos propios.
-const motorDe=a=>a.type==='vivo'?a.motor:a.type==='lineal'||a.type==='cobro'?mercado.mostrador:partidos
+const motorDe=a=>a.type==='vivo'?a.motor:a.type==='self'?servicio:a.type==='lineal'||a.type==='cobro'?mercado.mostrador:partidos
 function resetActions(){
  if(active?.deporte)motorDe(active).cerrar()
  fotoPendiente=false;photoAt=-10;pulsacionBici=null
  if(active?.type==='self'){
-  servicio.terminar()
-  if(active.silla!=null&&active.edad>3.32){
-   const [x,z]=self(active.signo*.94,9.27)
-   p.set(x,floorAt(x,z),z);cameraFloor.copy(p)
-  }
   vel.set(0,0,0);keys={};space=false;stick.x=stick.y=0
  }
  if(active?.historia){
@@ -491,12 +488,16 @@ function start(id){
   zoom=viewLen=camera.aspect<.82?6.08:4.118
  }
  if(id===46||id===18){pitch=.24;zoom=viewLen=camera.aspect<.82?4.65:3.85}
- if(id===41){pitch=.095;zoom=viewLen=camera.aspect<.82?4.65:3.58}
+ if(id===41){pitch=.19;zoom=viewLen=camera.aspect<.82?4.65:3.58}
  if(id===40){pitch=.123;zoom=viewLen=camera.aspect<.82?5.11:4.33}
  if(id===27){pitch=-.034;zoom=viewLen=camera.aspect<.82?6.72:5.27}
  if(id===37||id===38||id===39){pitch=.083;zoom=viewLen=id===38?3.29:3.74}
  if(id===38&&camera.aspect<.82){
   yaw=bearing=-2.579;pitch=.023;zoom=viewLen=5.484
+ }
+ if(id===47){
+  pitch=.085;zoom=viewLen=3.5
+  if(camera.aspect<.82){yaw=bearing=yaw+.075;pitch=.11;zoom=viewLen=5.1}
  }
  if(id===33||id===36){pitch=.099;zoom=viewLen=3.35}
  if(id===33&&camera.aspect<.86){
@@ -636,13 +637,14 @@ function info(id,desde){
  let msg=task(id)?.[3]||''
  let detail=[5,15,16,17,25,30].includes(id)?'Las fotos 72, 75–77 y 120–122 sirven de referencia para los interiores. La asignación de las cabinas a cada edificio es aproximada.':id===35?'Se usa como referencia la planta del Chalet Finlandés de la web histórica.':''
  const huellas={
+  47:'El pilar de ladrillo, el alero de tejas y el frente abierto salen de la foto 96; la barra en L, de la web de 2006; los taburetes y el porche, de las fotos 115 y 116. El reparto de dentro, la carta y la clientela son del juego.',
   44:'El plano del chalé finlandés muestra dos dormitorios al fondo y la entrada acristalada hacia la calle. La foto 106 sitúa la tablilla D en el cruce. Las medidas y el ajuar son aproximados.',
   45:'La foto y el plano del Campitel muestran una habitación adelantada junto a la terraza. Los huecos bajo las copas, los colores y el mobiliario se han interpretado para el juego.',
   28:'La web del camping muestra una casita amarilla sobre apoyos con un peldaño frente a la puerta. La vegetación oculta varias cubiertas en el vuelo de julio.',
   9:'Las franjas claras de los porches quedan en los bordes exteriores de las dos hileras. Se han usado las fotos del finlandés y del Campitel como guía para las fachadas.',
 
   42:'La planta de Francesc Mitjans sitúa los almacenes al oeste del supermercado. La figura 86 del estudio de Ariana Luna Martich muestra cinco bóvedas y dos puertas en los extremos. La cubierta original está documentada, aunque pudo cambiar antes de 2005.',
-  43:'La foto 152 sí muestra este edificio. Es distinto del que se ve junto a las plazas en la foto 70. Hemos estimado su posición al oeste de los almacenes por la malla, el pinar y las caravanas de las fotos 151 a 153. No conocemos su función ni la parcela exacta.',
+  43:'La foto 152 sí muestra este edificio, que en el camping se conocía como la casa del loco. Un campista recuerda que por detrás era distinto: hueco, con una verja metálica, su candado y la misma losa fina y gris haciendo de techo. El interior y sus trastos son inventados. Es distinto del que se ve junto a las plazas en la foto 70. Hemos estimado su posición al oeste de los almacenes por la malla, el pinar y las caravanas de las fotos 151 a 153. No conocemos su función ni la parcela exacta.',
   46:'Un campista recuerda varias pistas de petanca juntas a la derecha del tenis. El claro aparece en el vuelo de 2005. El número, la longitud y el equipamiento son aproximaciones para el juego.',
   41:'Un campista recuerda el orden de los locales desde la fuente. Primero la pizzería, luego Animación y por último Recepción. El rótulo y la ventanilla se inspiran en la foto del camping. Las medidas del porche, la cocina y las recetas son aproximaciones.',
   40:'La solera y las franjas transversales del vuelo de julio encajan con los paños de la foto 70. La web del camping muestra dos coches rojos y el muro en cuatro idiomas. Combinar el rótulo y las lonas en una misma fecha es una interpretación.',
@@ -1343,7 +1345,7 @@ function cargarVerano(doc){
  retener();pedidoOro=false;pagina=0;proximaPista=null;hastaPista=-1;visita=null;escuchaRemota=false
  for(const k of Object.keys(partida))delete partida[k]
  delete partida.saltos;Object.assign(partida,a);prefs.stamps=doc.stamps;life.campers.reiniciar();ponerMarcas()
- vivo.cargar()
+ vivo.cargar();mercado.cargar()
  bolsa.clear();partida.items.forEach(id=>bolsa.add(id))
  if(!pinta(partida.color))partida.color=0
  if(partida.pos){
@@ -1794,7 +1796,7 @@ function prepararVivo(){
   mojar(k=1){humedad=Math.max(humedad,k)},
   // Andar mandado por un plan: a tantos metros por segundo, para que muevan las piernas.
   anda(v,dt){motion.speed=v;motion.walked=v*dt},
-  marcoFoto:()=>marcoFoto(prefs.formato),lente:()=>fov(58),techoHUD:()=>vivo?.pong.abierto?vivo.pong.techo:mobile()?92:70,montarse(si){if(montada!==si)montar(si)},
+  marcoFoto:()=>marcoFoto(prefs.formato),lente:()=>fov(58),techoHUD:()=>vivo?.pong.abierto?vivo.pong.techo:mercado?.mostrador.abierto?26:mobile()?92:70,montarse(si){if(montada!==si)montar(si)},
   avisa:(texto,n)=>toast(texto,n),
   anuncio({plan,e,record,oro}){premio(record?'¡Tu mejor marca!':plan.titulo,(plan.escribe&&e.marca!=null?plan.escribe(e.marca):'¡Otra vez!')+(oro?' · Un sobre':''),'<canvas id="pegaAviso"></canvas>');vivo.paginas.pegatina($('pegaAviso'),plan)},
   cerrar:()=>close(),abrirPagina(n,cual){if(!panel&&started&&!active)album(n,cual)},abrirSobre(){close();vivo.fiesta.sobre()},
@@ -2083,7 +2085,7 @@ function irSuper(k,[x,z,a]){
  const meta=mundoSuper(x,z),ruta=rutaSuper(p,meta)
  if(!ruta){toast('Acércate un poco más por el pasillo.',2.4);return}
  const e={type:'pasilloSuper',seccion:k,frente:a-.04,
-  label:k==='caja'?'Caja 2':secciones[k][0],zoom:3.15,cam:.237}
+  label:k==='caja'?'Caja 2':(secciones[k]||rincones[k])[0],zoom:3.15,cam:.237}
  if(!ruta.length)return ejecutar(e)
  let largo=0,prev=[p.x,p.z]
  for(const q of ruta){largo+=hypot(q[0]-prev[0],q[1]-prev[1]);prev=q}
@@ -2184,21 +2186,13 @@ function ejecutar(e){
   })
   return
  }
- if(e.type==='pizzeria'){
-  active=null;now=0;vel.set(0,0,0)
-  cartaPizza(sheet,sabor=>{
-   close()
-   active={type:'pizza',sabor,t:0,duration:3.86,lookAt:PI/2,rumbo:PI/2+(camera.aspect<.82?.565:.72),cam:camera.aspect<.82?.272:.224,zoom:camera.aspect<.82?4.23:2.89}
-   audio.fx('ding')
-  })
-  return
- }
+ if(e.type==='pizzeria'){active=null;now=0;vel.set(0,0,0);vivo.M.pizza.pide();return}
  if(e.type==='pasilloSuper'){
   active=null;now=0;keys={};drag=null;space=false;stick.x=stick.y=0;vel.set(0,0,0)
   active=mercado.llegar(e);return
  }
  if(e.type==='self'){
-  active={...e};servicio.iniciar(active);now=0;return
+  active={...e,t:0,duration:Infinity,deporte:true};servicio.iniciar(active);now=0;return
  }
  if(e.type==='pasoPiscina'){
   active=null;now=0;if(!e.salir&&guide===8)guide=0
@@ -2455,13 +2449,9 @@ function runAction(dt){
  let e=active
  e.t+=dt
  if(e.type==='vivo')return e.motor.avanzar(dt,e)||'idle'
+ if(e.type==='self')return servicio.avanzar(dt,e)||'idle'
  if(e.deporte){motorDe(e).avanzar(dt,e);return 'idle'}
  if(e.type==='route')return avanzar(e,dt)
- if(e.type==='self'){
-  const [pose,giro]=servicio.avanzar(e,dt,p,motion,bearing)
-  bearing=giro;orientar(e,dt)
-  return pose
- }
  if(e.trago)return beber(e,dt)
  if(e.lavado)return lavarse(e,dt)
  if(e.remojo)return remojarse(e,dt)
@@ -2648,6 +2638,7 @@ function proximity(){
  else if(dentroSuper(p.x,p.z))o=here(3)
  else if(dentroSelf(p.x,p.z))o=here(33)
  else if(dentroBar(p.x,p.z))o=here(36)
+ else if(cercaBarPlaza(p.x,p.z))o=here(47)
  if(dentroAgua(p.x,p.z)){
   if(p.x>286&&p.x<304&&p.z>=414&&p.z<443)o=here(31)
   else{
@@ -2718,6 +2709,7 @@ function proximity(){
  if(!elegida&&visitaCerca)chosen=visitaCerca
  if(!chosen)chosen=posibles.find(o=>o.historia)
  if(montada&&avisarBici()&&!chosen&&!active)chosen={type:'sonarN5',label:'Grabar el timbre'}
+ if(!chosen&&!montada)chosen=mercado.sigue(p)
  if(!chosen&&closestDistance<9)chosen={type:'info',label:'Ver historia'}
  // Con las manos ocupadas en un plan sólo se ofrece lo suyo.
  if(vivo?.M.absorto){posibles=posibles.filter(e=>e.type==='vivo');chosen=posibles[0]||null}
@@ -3078,11 +3070,6 @@ function situar(dt){
   if(l>.12){boomTarget.set(eye.x+leadX*(1+.25/l),eye.y,eye.z+leadZ*(1+.25/l));k=clamp((boom(eye,boomTarget,.16)-.25)/l,0,1)}
   eye.x+=leadX*k+cos(yaw)*seguimiento.lateral;eye.z+=leadZ*k-sin(yaw)*seguimiento.lateral
  }
- if(active?.type==='self'&&!active.libre){
-  const k=suave(active.t/.44)
-  eye.x-=k*(active.fase==='guias'?Math.min(.556,.153+camera.aspect*.316):0)
-  eye.y-=k*(active.fase==='mesa'?.356:.214)
- }
  if(active?.type==='bell'&&!first&&!active.libre){
   const k=suave(active.t/.41)
   eye.x+=.144*k;eye.z-=.066*k;eye.y+=.18*k
@@ -3206,6 +3193,9 @@ function situar(dt){
  const libre=drag||Math.abs(orbitVel)>.16||t-ultimoArrastre<.51||active?.libre||prefs.quieto
  const ajuste=seguimiento.hombro(dt,eye,heading,up,largo,!pasillo||libre||up<-.04||up>.68)
  if(pasillo&&!prefs.quieto)heading+=ajuste
+ // Delante de un mostrador, la cámara sube y se hace un poco a un lado: si no, la cabeza de quien juega tapa a quien atiende.
+ const atiende=vivo?.M?.pizza;asomado=mix(asomado,pasillo&&!active&&!drag&&t-ultimoArrastre>5&&atiende?.asoma||0,1-exp(-dt*2.4))
+ if(asomado>.002&&!first){const s=asomado*atiende.lado*(camera.aspect<1?.10:.30);up=mix(up,Math.max(up,.35),asomado);eye.x-=cos(heading)*s;eye.z+=sin(heading)*s}
  if(ride&&active.ride?.casa&&!active.libre&&!prefs.quieto){
   const ventana=active.back?.ventana||0
   eye.y+=ventana*.152
@@ -3228,7 +3218,7 @@ function situar(dt){
  boomTarget.y=Math.max(boomTarget.y,.31+cota(boomTarget.x,boomTarget.z))
  const enTorre=p.x>=292&&p.x<298.24&&p.z>431.62&&p.z<437.69&&p.y>.31
  // Al tirar de la cadena la lente no sale de la cabina: la hoja entreabierta no la frena.
- const sinBarrera=!!active?.barco||escalones&&cos(heading+ejeEscena)<.06&&sin(heading+ejeEscena)<.04||ride||active?.type==='self'&&active.fase==='guias'&&!active.libre||active?.type==='dance'||enTorre&&(boomTarget.x>p.x-.47&&boomTarget.z>p.z-.2||active?.type==='route')
+ const sinBarrera=!!active?.barco||escalones&&cos(heading+ejeEscena)<.06&&sin(heading+ejeEscena)<.04||ride||active?.type==='dance'||enTorre&&(boomTarget.x>p.x-.47&&boomTarget.z>p.z-.2||active?.type==='route')
  const alcance=eye.distanceTo(boomTarget)
  const raso=!sinBarrera&&!first&&!active&&!ride&&!interlocutor&&!equipoN5.activa&&!free&&cubierta(p.x,p.z)===Infinity
  let duro=sinBarrera?alcance:Math.min(boom(eye,boomTarget,.14,raso?2:0),limiteDintel(eye,boomTarget))
@@ -3450,11 +3440,6 @@ function inputs(){
  if(panel==='super'&&mercado.tecla(e)){e.preventDefault();return}
  if(panel==='accionesCerca'&&teclasCerca?.(e))return
  if(e.code==='Escape'&&e.repeat)return
- if(!panel&&active?.type==='self'){
-   e.preventDefault()
-   if(!e.repeat)servicio.tecla(opcionesBrisa.tecla(e.code))
-   return
- }
  if(panel&&e.code==='Tab'&&panel!=='comparar'){
   const b=[...$('sheet').querySelectorAll('button:not(:disabled),input,select,summary,[tabindex="0"]'),...$('secciones').querySelectorAll('button')].filter(o=>o.getClientRects().length)
   if(b.length){
@@ -3896,8 +3881,10 @@ function abrirRamas(dt){
 const lenteMeta=new T.Vector2(),lenteAhora=new T.Vector2(),lenteEra=new T.Vector3()
 function aclararLente(dt){
  const va=lenteEra.distanceTo(camera.position)/Math.max(dt,.001);lenteEra.copy(camera.position)
- if(mode||!started||active?.publico)lenteMeta.set(0,0)
- else if(vivo.K.activo||active?.deporte){if(va>2.2&&va<60)lenteMeta.set(.75,1.35);else lenteMeta.set(0,0)}
+ // El autoservicio entra con un corte de cámara: lo que quedase de seguirla andando se comería los brazos.
+ if(active?.type==='self')lenteAhora.set(0,0)
+ if(mode||!started||active?.publico||active?.type==='self')lenteMeta.set(0,0)
+ else if(vivo.K.activo||active?.deporte){if(va>(vivo.K.activo?.motor?.roza||2.2)&&va<60)lenteMeta.set(.75,1.35);else lenteMeta.set(0,0)}
  lenteAhora.lerp(lenteMeta,1-exp(-dt*14));lente.value.copy(lenteAhora)
 }
 let proximaRadio=0,materiales=null
@@ -3913,7 +3900,9 @@ function frame(ms){
  if(!last||andando||dt>=.032){
   last=ms
   if(started)ritmo.muestra(dt,!mode&&!active?.ride)
-  tick(dt)
+  // Un tropiezo en un fotograma no puede dejar el juego congelado para siempre: el siguiente se pide igual.
+  try{tick(dt)}finally{requestAnimationFrame(frame)}
+  return
  }
  requestAnimationFrame(frame)
 }
@@ -3984,6 +3973,7 @@ function entrarDesdePlano(){
   elegirGesto(0);return
  }
  if(hash.has('petanca'))return start(46)
+ if(hash.has('barplaza'))return start(47)
  if(hash.has('tenis'))return start(18)
  if(hash.has('pizzeria')||hash.has('pizzería'))return start(41)
  if(hash.has('bungalo')){
@@ -4001,7 +3991,7 @@ function entrarDesdePlano(){
  if(hash.has('campitel'))return start(45)
  if(hash.has('sport'))return start(28)
  if(hash.has('almacenes'))return start(42)
- if(hash.has('mahones'))return start(43)
+ if(hash.has('mahones')||hash.has('casadelloco'))return start(43)
  if(hash.has('lavacoches'))return start(40)
  if(hash.has('jonas')||hash.has('discoteca'))return start(27)
  if(hash.has('patio'))return start(39)
@@ -4144,11 +4134,11 @@ function* init(){
  apoyos=crearApoyos(scene,shadow,feet);apoyoBici=crearApoyoBici(scene,player.bici)
  ritmo=controlRitmo(renderer,prefs,resize,$('stats'))
  yield [87,'Preparando la mochila…']
- cart=atlas();audio=crearSonido(prefs,save,refresh,false,equipo.caravanas);diario=detallesVivos(scene,audio);servicio=prepararServicio(scene,audio,()=>{resetActions();proximity()})
+ cart=atlas();audio=crearSonido(prefs,save,refresh,false,equipo.caravanas);diario=detallesVivos(scene,audio);servicio=prepararServicio(scene,audio,()=>{resetActions();proximity()},()=>vivo)
  partidos=crearPartidos(scene,player,camera,prefs,audio,save,()=>{resetActions();proximity()})
  mercado=compras({scene,player,audio,partida,spot,sheet,close,save,toast,ir:irSuper,
   puedeAbrir:()=>!panel&&!active&&!mode&&ground&&!montada&&!carrera,
-  camera,prefs,salir:()=>{resetActions();proximity()},
+  camera,prefs,vivo:()=>vivo,salir:()=>{resetActions();proximity()},
   comer:()=>ejecutar({type:'ice',pose:'ice',rumbo:bearing,label:'Tomar el polo'})})
  gameItems();prepararVerano();prepararVivo()
  fondo=crearFondo(renderer)

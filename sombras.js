@@ -88,12 +88,21 @@ export function crearSombras(renderer,scene,camera,player,life){
   renderer.shadowMap.needsUpdate=pending
   shadow.uLocalSun.value=.388-.072*day
  }
+ // Lo escondido ni se ve ni hace sombra: se coloca una vez y ya no se recalcula hasta que vuelve a verse.
+ // Quien juega, siempre: en primera persona no se dibuja, pero sus manos siguen contando.
+ const puestos=new WeakSet()
+ function recolocar(){
+  for(const o of scene.children){
+   if(!o.visible&&o!==player.root&&puestos.has(o))continue
+   puestos.add(o);o.updateMatrixWorld(true)
+  }
+ }
  // Las personas del pase local son referencias a los mismos nodos del
  // mundo. Calcular sus huesos una vez para la sombra y la imagen del juego.
  // Las fotos independientes mantienen la actualización normal de Three.
  function dibujar(origin,day,eco,antes){
   const auto=scene.matrixWorldAutoUpdate,previo=pase
-  if(auto)scene.updateMatrixWorld()
+  if(auto)recolocar()
   scene.matrixWorldAutoUpdate=casters.matrixWorldAutoUpdate=false
   pase=++siguiente
   try{

@@ -15,7 +15,8 @@ import guitarra from './ratos/guitarra.js'
 import tormenta from './ratos/tormenta.js'
 import siesta from './ratos/siesta.js'
 import {guerra,volcar} from './ratos/bano.js'
-export const RATOS=[pelota,palo,cambio,pompas,globos,gaviota,flotador,cometa,guitarra,siesta,guerra,volcar,tormenta,megafonia]
+import atreves from './ratos/atreves.js'
+export const RATOS=[pelota,palo,cambio,pompas,globos,gaviota,flotador,cometa,guitarra,siesta,guerra,volcar,tormenta,megafonia,atreves]
 const {random,sin,cos,atan2,abs,max,exp}=Math
 
 // ocupado(): hay un plan entre manos que no admite distracciones. reserva(): vecinos que no se tocan.
@@ -61,9 +62,12 @@ export function crearRatos(K,M,{V,ocupado,reserva}){
   const P=va?.interes,C=K.camera,d=P?M.dist(P):99,g=P?atan2(P.x-K.p.x,P.z-K.p.z):0
   const si=P&&!K.activo&&!K.modo&&!K.panel&&!K.prefs.first&&!K.enBici&&!K.enAgua&&d>.9&&d<(va.f.cerca||13)&&K.motion.speed<.35&&abs(M.vuelta(g-K.guinada))<1.35
   ojo.t=si?ojo.t+dt:0;const mete=si&&ojo.t>.28;ojo.k+=((mete?1:0)-ojo.k)*(1-exp(-(mete?2.8:6.5)*dt));if(ojo.k<.004){ojo.k=0;ojo.puesto=false;return}
-  if(si){const alto=C.aspect<.85,ang=alto?.62:.52,D=alto?4.5:3.5
-   if(!ojo.puesto){ojo.puesto=true;let n0=-9;for(const l of [1,-1]){let s=.4;for(;s<D+.2;s+=.2){ojo.p.set(K.p.x-sin(g+l*ang)*s,0,K.p.z-cos(g+l*ang)*s);if(M.choca(ojo.p,K.p.y+1.2,.16)||M.suelo(ojo.p.x,ojo.p.z)>K.p.y+.9)break}const n=Math.min(s,D)-abs(M.vuelta(g+l*ang-K.guinada))*.5;if(n>n0){n0=n;ojo.l=l;ojo.d=Math.min(s-.2,D)}}ojo.g=g}
-   ojo.g+=M.vuelta(g-ojo.g)*(1-exp(-3*dt));const h=ojo.g+ojo.l*ang,w=alto?.52:Math.min(.62,.34+.5/max(1,d)),lejos=Math.min(d,5);ojo.p.set(K.p.x-sin(h)*ojo.d,K.p.y+(alto?1.72:1.42),K.p.z-cos(h)*ojo.d);ojo.m.set(K.p.x+sin(g)*lejos*w,K.p.y+.82,K.p.z+cos(g)*lejos*w)}
+  if(si){const alto=C.aspect<.85,ang=alto?.62:.52,D=alto?4.5:3.5,corto=alto?2.6:1.1
+   if(!ojo.puesto){ojo.puesto=true;let n0=-9;for(const l of [1,-1]){let s=.4;for(;s<D+.2;s+=.2){ojo.p.set(K.p.x-sin(g+l*ang)*s,0,K.p.z-cos(g+l*ang)*s);if(M.choca(ojo.p,K.p.y+1.2,.16)||M.suelo(ojo.p.x,ojo.p.z)>K.p.y+.9)break}const n=Math.min(s,D)-abs(M.vuelta(g+l*ang-K.guinada))*.5;if(n>n0){n0=n;ojo.l=l;ojo.d=Math.min(s-.2,D)}}ojo.g=g;ojo.r=ojo.d;if(ojo.d<corto){ojo.k=0;ojo.t=-1.2;ojo.puesto=false;return}}
+   ojo.g+=M.vuelta(g-ojo.g)*(1-exp(-3*dt));const h=ojo.g+ojo.l*ang,w=alto?.52:Math.min(.62,.34+.5/max(1,d)),lejos=Math.min(d,5)*ojo.r/D
+   // Lo que pasa se mueve y el brazo gira con ello: se recoge antes de atravesar una pared o un toldo. Si no cabe, manda la cámara de paseo.
+   let s=.4;for(;s<ojo.d;s+=.2){ojo.p.set(K.p.x-sin(h)*s,0,K.p.z-cos(h)*s);if(M.choca(ojo.p,K.p.y+1.2,.16))break}const r=s<ojo.d?s-.2:ojo.d;ojo.r+=(r-ojo.r)*(1-exp(-(r<ojo.r?18:2.5)*dt));if(ojo.r<corto)ojo.t=-1.2
+   ojo.p.set(K.p.x-sin(h)*ojo.r,K.p.y+(alto?1.72:1.42),K.p.z-cos(h)*ojo.r);ojo.m.set(K.p.x+sin(g)*lejos*w,K.p.y+.82,K.p.z+cos(g)*lejos*w)}
   const k=ojo.k*ojo.k*(3-2*ojo.k);ojo.a.lookAt(ojo.p,ojo.m,C.up);ojo.q.setFromRotationMatrix(ojo.a);C.position.lerp(ojo.p,k);C.quaternion.slerp(ojo.q,k)}
  return {tick,encuadra,por,lista:RATOS,acaba,limpiar(){acaba();for(const q of [...llevan])deja(q);espera=22;busca=null;evita.clear()},
   // Para el cuaderno: ir a donde suele pasar y que pase al llegar.

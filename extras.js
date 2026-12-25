@@ -326,7 +326,7 @@ export function crearExtra(i=0,cocina=false){
   function fundir(dt){
     if(cambio<1){cambio=min(1,cambio+dt/tarda);const k=suave(cambio);for(let i=0;i<nudos.length;i++)nudos[i].quaternion.copy(qa.copy(foto[i]).slerp(nudos[i].quaternion,k));hip.position.lerpVectors(fotoP,v1.copy(hip.position),k);hip.position.y+=bote*sin(PI*k)}
   }
-  function cambia(state){const q=state.postura||null,n=q?.clave,f=state.funde;if(n===postura?.clave&&!f)return;if(listo&&detalle>-1){for(let i=0;i<nudos.length;i++)foto[i].copy(nudos[i].quaternion);fotoP.copy(hip.position);if(state.desde){hip.parent.updateWorldMatrix(true,false);hip.parent.worldToLocal(fotoP.copy(state.desde))}cambio=q?.ya&&!f?1:0;tarda=f||(q?.tarda??state.tardaPostura??.9);bote=q?.bote??0}state.funde=0;state.desde=null;postura=q&&{clave:n}}
+  function cambia(state){const q=state.postura||null,n=q?.clave,f=state.funde;if(n===postura?.clave&&!f)return;if(listo&&detalle>-1){for(let i=0;i<nudos.length;i++)foto[i].copy(nudos[i].quaternion);fotoP.copy(hip.position);if(state.desde){hip.parent.updateWorldMatrix(true,false);hip.parent.worldToLocal(fotoP.copy(state.desde))}cambio=q?.ya&&!f?1:0;tarda=max(1e-3,f||(q?.tarda??state.tardaPostura??.9));bote=q?.bote??0}state.funde=0;state.desde=null;postura=q&&{clave:n}}
   // Tumbado, el pelo cae hacia el suelo de verdad y no hacia los pies.
   function caer(dt){
     qT.copy(hip.quaternion).multiply(body.quaternion).multiply(neck.quaternion).multiply(head.quaternion);caida.set(0,-1,0).applyQuaternion(qT.invert());const k=1-exp(-dt*7)

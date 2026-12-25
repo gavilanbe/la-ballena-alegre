@@ -188,7 +188,7 @@ function gasa(){
  const g=new T.RingGeometry(.030,.1575,48,1).rotateY(PI/2);return velo=g
 }
 function telaGasa(){
- const m=new T.MeshLambertMaterial({transparent:true,depthWrite:false,side:T.DoubleSide}),u=m.userData.u={uVelo:{value:0},uVuelta:{value:0},uCuentas:{value:0}}
+ const m=new T.MeshLambertMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true}),u=m.userData.u={uVelo:{value:0},uVuelta:{value:0},uCuentas:{value:0}}
  m.onBeforeCompile=s=>{deshace(s);Object.assign(s.uniforms,u);s.vertexShader='varying vec2 vR;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vR=position.zy;');s.fragmentShader='varying vec2 vR;uniform float uVelo,uVuelta,uCuentas;\n'+s.fragmentShader.replace('#include <color_fragment>',`
   float r=length(vR),a=atan(vR.y,vR.x),e=.5+.5*sin(a*10.-uVuelta*3.),f=.5+.5*sin(a*27.+uVuelta*5.);float aro=smoothstep(.014,.004,abs(r-.112));
   diffuseColor.rgb=mix(vec3(.62,.66,.67),vec3(1.,.50,.06),aro*.85);diffuseColor.a=uVelo*(.10+.10*e+.05*f+.30*aro+.16*smoothstep(.060,.030,r));

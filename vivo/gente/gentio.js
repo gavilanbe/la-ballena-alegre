@@ -76,7 +76,7 @@ export function crearGentio(K,M){
  function viste(id,sem,lugar){
   const clave=id+sem+lugar;for(let i=armario.length-1;i>=0;i--)if(armario[i].clave===clave)return armario.splice(i,1)[0] // El último en irse: si vuelve enseguida, está como estaba.
   const a=crearExtra(200+(++tocan),figurante(id,sem,lugar));a.clave=clave;a.root.name='Figurante · '+id
-  const m=a.cuerpo.malla.material;m.transparent=true;m.alphaTest=.024
+  const m=a.cuerpo.malla.material;m.transparent=m.forceSinglePass=true;m.alphaTest=.024
   a.sombra=sombra.clone();a.sombra.material=sombra.material.clone();a.sombra.visible=false;K.scene.add(a.sombra);K.sombrea?.(a.root,true);return a}
  function cuelgaRopa(a){a.root.visible=a.sombra.visible=false;K.scene.remove(a.root);armario.push(a);if(armario.length>(K.tactil?10:18)){const v=armario.shift();K.sombrea?.(v.root,false);K.scene.remove(v.sombra);v.sombra.material.dispose();v.cuerpo.retirar()}}
  // Pone a alguien en escena. `q` es su sitio; `mas`, lo que quiera añadir quien llama. Si ya estaba a la vista haciendo

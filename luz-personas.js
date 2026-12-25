@@ -2,7 +2,7 @@ import {Vector2,Vector4} from 'three'
 import {contact} from './mundo.js'
 import {inclinar} from './relieve.js'
 import {floorAt,clamp} from './fisica.js'
-import {campana,guias} from './contactos.js'
+import {campana} from './contactos.js'
 const {exp,PI,max,min,abs,sin,cos}=Math
 // Luz de relleno cálida, más intensa en los planos que miran a cámara.
 // Usar la reflectancia local mantiene el dibujo oscuro de cejas y pupilas.
@@ -82,8 +82,7 @@ export function crearApoyos(scene,shadow,feet){
    s.material.opacity=.88*exp(-22*dy)*(1-dy/.168)
   }
   const silla=activo?.seat
-  const apoyo=silla?silla[1]:activo?.type==='self'?.598:0
-  const peso=silla?clamp(1-abs(p.y-apoyo)*6,0,1):activo?.type==='self'?m.seatMix||0:0
+  const apoyo=silla?silla[1]:0,peso=silla?clamp(1-abs(p.y-apoyo)*6,0,1):0
   asiento.visible=suelo&&peso>.02&&!activo?.hamaca
   if(asiento.visible){
    const atras=activo.tocon?.201:.074
@@ -91,17 +90,17 @@ export function crearApoyos(scene,shadow,feet){
    asiento.scale.set(.78,.67,1);asiento.rotation.set(-PI*.5,rumbo,0,'YXZ')
    asiento.material.opacity=.76*peso
   }
-  const timbre=activo?.type==='bell',guia=activo?.type==='self'&&activo.fase==='guias'
+  const timbre=activo?.type==='bell'
   for(let j=0;j<2;j++){
    const s=manos[j]
    s.visible=false
-   if(!suelo||!(guia||timbre&&j===1))continue
+   if(!suelo||!timbre||j!==1)continue
    const mano=player.limbs[j].wrist
    mano.updateWorldMatrix(true,false)
    s.position.set(0,-.013,.061).applyMatrix4(mano.matrixWorld)
    const pos=s.position
-   if(timbre&&(pos.x<campana.x-.146||abs(pos.z-campana.z)>.278))continue
-   const y=timbre?campana.y-.123:guias.altura+.074
+   if(pos.x<campana.x-.146||abs(pos.z-campana.z)>.278)continue
+   const y=campana.y-.123
    const d=max(0,pos.y-y)
    if(d>.195)continue
    pos.y=y;s.visible=true;s.material.opacity=.55*exp(-14*d)*(1-d/.195)

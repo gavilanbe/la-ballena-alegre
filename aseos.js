@@ -8,6 +8,7 @@ import {tapaVista} from './entradas.js'
 import {escalonar} from './detalle.js'
 import * as T from 'three'
 import {cota} from './relieve.js'
+import {WC2,pilaLarga,cabinaSecreta} from './vivo/escondite/aseo.js'
 
 // Los seis emplazamientos se basan en el croquis archivado y los vuelos.
 // La asignación de los detalles a cada edificio y el reparto de cabinas
@@ -433,7 +434,7 @@ export function crearAseos(scene) {
   const pomoPuerta=unir([torno([[.020,0],[.019,.004],[.010,.007],[.009,.020],[.017,.026],[.021,.034],[.018,.042],[0,.045]],14),poner(0,0,0,pi/2)])
   // Una hilera de cabinas. El marco amarillo corre entero por arriba, con el
   // montante abierto sobre cada puerta y una pilastra alicatada entre dos postes.
-  function stalls(length,depth=1.64,phase=0,azul=false){
+  function stalls(length,depth=1.64,phase=0,azul=false,secreta=false){
     const count=Math.max(2,Math.round(length/1.26)),step=length/count
     const hoja=azul?'#a9c5cd':id===4?'#c9d3ac':'#f0dd92',marco=azul?'#c3d3d6':id===4?'#dfe0b8':'#ecd987'
     const media=.095,poste=.058,vano=step-2*(media+poste)
@@ -468,6 +469,8 @@ export function crearAseos(scene) {
       // Las bisagras van a la izquierda, salvo en las duchas gris azulado.
       const m=azul&&open&&ducha?-1:1,a=open?m<0?pi/2+.09:depth<1.6?-1.532:-1.484:0
       const hinge=m>0?left+media+poste+.004:left+step-media-poste-.004
+      const mia=secreta&&k===1,lote=batches
+      if(mia){frame(x,0,0,()=>{toilet(0,.068,step,depth);inodoros.pop()});batches=[]}
       frame(hinge,depth-.012,a,()=>{
         const wd=vano-.010,c=m*wd/2,u=m*(wd-.075)
         for(const v of [.38,1.52]){pipe(-.002*m,v,.024,.018,.085,plata,.018,0,CROMO);b(.018*m,v,.0195,.030,.062,.004,plata,CROMO)}
@@ -479,6 +482,7 @@ export function crearAseos(scene) {
         tub(u,1.075,.0215,.026,.003,open?'#4f9a63':'#cc4433',.026,pi/2,PINTURA)
         wall(c,0,wd,.052,0,1.80)
       })
+      if(mia){cabinaSecreta({punto,punto0:(x,z)=>[ox+x*cos(angle)-z*sin(angle),oz+z*cos(angle)+x*sin(angle)],hinge,centro:x,depth,ancho:vano,step,montar,batches,tiposMando,mandos,bloque});batches=lote}
       near=prev
     }
   }
@@ -885,6 +889,7 @@ export function crearAseos(scene) {
     shed(4.708,.039,9.047,d+.496,2.95,white)
     partition(4.672,-q+.091,8.885,.166,white,2)
     for(let j=0;j<4;j++)machine(group,2.113+j*1.164,-q+.676,j===1||j===3)
+    {const prev=near;near=true;pilaLarga({frame,b,tub,add,tube,wall,pon,piezas,grifos,floron,punto,mando,pilas,bocas,agarres,P1,poner,light,ladrillo:brick,LISO,LADRILLO,AZULEJO,LOZA,PINTURA,CROMO});near=prev}
     b(3.887,1.654,-q+.328,4.728,.077,.448,white)
     for(let j=0;j<5;j++){
       const x=1.937+.243*j
@@ -957,7 +962,7 @@ export function crearAseos(scene) {
         for(const lado of [-1,1])b(s*2.251+lado*.632,1.153,q-.622,.069,2.306,.196,frameColor)
         vanity(s*2.217,-q+.399,4.193,0,3)
         frame(s*.189,.216,-s*pi/2,()=>stalls(3.84,1.45,s>0?1:0))
-        frame(s*4.305,.216,s*pi/2,()=>stalls(3.84,1.437,0))
+        frame(s*4.305,.216,s*pi/2,()=>stalls(3.84,1.437,0,false,s>0))
         icon(s*1.24,1.755,q-.518,s>0?1:0)
         drain(s*2.27,-.031,5.214)
       }
@@ -1135,5 +1140,6 @@ export function crearAseos(scene) {
   }
   // Vuelca la jabonera: a 2,3 radianes la boquilla mira a la mano.
   const volcar=(bola,ang)=>colocar(bola,puesto.multiplyMatrices(bola.m,giro.makeRotationX(ang)))
+  Object.assign(WC2,{colocar,girar})
   return {walls,update,duchas,mojar,lavabos,maquinas,placas,espejos,cabinas,pilas,inodoros,girar,abrir,volcar,colocar,lluvia,streams,material,sueltos:tiposMando}
 }

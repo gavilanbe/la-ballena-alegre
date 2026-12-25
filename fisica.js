@@ -12,6 +12,7 @@ import {cuerdaN5} from './lindes.js'
 import {callesN,esTierraN5} from './n5.js'
 import {sueloPiscina} from './piscina.js'
 import {choques} from './alrededores.js'
+import {nivelAlcorque} from './alcorque.js'
 import {crasas,shoreline,forest,buildings,cabins,cars,lots,poolOutline,courts} from './model.js'
 import {Vector3} from 'three'
 const {cos,sin,abs,min,max,sqrt,hypot,floor}=Math
@@ -35,7 +36,7 @@ function wall(x,z,X,Z,h,w=.075){add((X+x)/2,(Z+z)/2,hypot(X-x,Z-z),w,Math.atan2(
 for(let [x,z,r] of forest)tree(x,z,.11+.028*r).fino=1
 // Las pitas pinchan: se rodean.
 for(const [x,z,r,h] of crasas)tree(x,z,r,h)
-for(let b of [...buildings,...cabins])if(!b.bungalo&&![287,221.4].includes(b[0]))add(...b,b[0]===188.5?22:b[2]<8?2.8:4)
+for(let b of [...buildings,...cabins])if(!b.bungalo&&![287,221.4,241].includes(b[0]))add(...b,b[0]===188.5?22:b[2]<8?2.8:4)
 cierresParcelas(add)
 for(let c of cars)add(...c,c.alto+c.base)
 for(let {bounds:[x,z,X,Z],partial,side} of lots.filter(l=>!l.lev&&!l.cruce)){let k=side==='S'?z:Z,h=partial?.59:.9
@@ -246,6 +247,7 @@ export function nivelLocal(x,z){
   if(x>292.4&&z<416)return inside(x,z,explanadaAgua)?.086:max(-.02,terrain(x,z))
   if(z<445)return .155
  }
+ const hoyo=nivelAlcorque(x,z);if(hoyo!=null)return hoyo
  if(x>209&&x<225&&z>366&&z<398)return .132
  if(x>241&&x<258&&z>236&&z<245)return .115
  if(esTierraN5(x,z))return .06

@@ -129,31 +129,6 @@ export function crearTocon(scene){
   cara(d,e,f,g,0x9d613e);cara(e,b,f,null,0xe6b77a)
  }
 
- // Tierra entre las cuatro losas, sombreada bajo el arranque de las raíces.
- const borde=a=>.555+.036*sin(5*a)+.02*sin(11*a)+.027*cos(3*a)+.009*cos(19*a)
- pieza()
- for(let j=0;j<N;j++){
-  const a=da*j,b=da*(j+1),r=borde(a),s=borde(b)
-  const orilla=radial(a,r,.013),otra=radial(b,s,.013)
-  cara(radial(a,r+.039,.002),radial(b,s+.039,.002),otra,orilla,0x966242,.54,1.08)
-  cara(orilla,otra,radial(b,.35,.006),radial(a,.35,.006),0x92603e,1+.2*azar(),.32)
- }
- for(let i=0;i<raices.length;i++){
-  const a=raices[i],l=.22+.09*azar()
-  pieza()
-  let anterior
-  for(const [t,h,w] of [[0,.31,.069],[.29,.19,.113],[.58,.088,.085],[.89,.038,.045],[1,.003,.031]]){
-   const b=a+sin(7*i+4*t)*.116*t
-   const puntos=[]
-   for(let j=0;j<=6;j++){
-    const u=j/6*PI
-    puntos.push(suma(radial(b,.298+t*l,-.003+sin(u)*h),radial(b+PI/2,cos(u)*w,0)))
-    if(anterior&&j)cara(anterior[j-1],anterior[j],puntos[j],puntos[j-1],
-     [0x563323,0x895035,0x9e6843,0x87553a,0x71412b,0x4c3124][j-1],.81,1)
-   }
-   anterior=puntos
-  }
- }
  // Un viejo nudo lateral con el centro hundido y un labio de madera seca.
  pieza()
  const na=4.94
@@ -166,25 +141,7 @@ export function crearTocon(scene){
    cara(nudo(a,...p),nudo(b,...p),nudo(b,...q),k<5?nudo(a,...q):null,[0,0x6a3924,0x95623c,0xcf9259,0x91542e,0x47261d][k])
   }
  }
- // Briznas y pequeñas acículas arrastradas al hueco por el viento.
- for(let j=0;j<68;j++){
-  pieza()
-  const a=azar()*tau,v=radial(a,borde(a)-.02-.066*azar(),.015),b=a+.64+azar()*2
-  const c=elige([0xc89352,0xc28342,0x6b4028,0x704526,0xe3ad63])
-  cara(v,suma(v,radial(b,.046+.057*azar(),.003)),suma(v,radial(b+1.6,.005,.002)),null,c)
- }
- for(const a of [.77,1.81,3.54,4.67,5.75]){
-  pieza()
-  const base=radial(a,borde(a)-.074,.01)
-  for(let k=0;k<8;k++){
-   const b=a+azar()*tau,r=.038+.073*azar(),h=.049+.126*azar()
-   const p=suma(base,radial(b,.043*azar(),0)),q=suma(p,radial(b+PI/2,.017+.009*azar(),0))
-   const m=radial(b,.29*r,h*.71)
-   const c=elige([0x738a38,0x899942,0x688034,0x859440])
-   cara(p,q,suma(q,m),suma(p,m),c,.46,1.06)
-   cara(suma(p,m),suma(q,m),suma(p,radial(b,r,h)),null,c,1.06,1.51)
-  }
- }
+ // La tierra, las raíces y la broza van en su alcorque (alcorque.js).
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(colores,3))

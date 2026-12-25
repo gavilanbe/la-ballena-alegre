@@ -16,6 +16,30 @@ function variante(o,geo){
   (g.uv?128:0)|(g.uv1?256:0)|(g.normal?512:0)|(geo.morphAttributes?.position?1024:0)|
   ((g.color?.itemSize||0)<<11)
 }
+// Dos cosas que no se ven y que se pagan en cada fotograma. Si una malla repetida y una suelta comparten
+// material, Three vuelve a buscar el programa cada vez que pasa de una a otra: las repetidas llevan un gemelo
+// que lee todo del original (color, mapas, opacidad, uniformes) y solo tiene de suyo el programa. Y un cristal
+// de dos caras se pinta dos veces, con cambio de programa entre medias; si no escribe profundidad, de una vez
+// queda igual. Va después del primer fotograma, que es cuando los porches ponen su luz a los materiales.
+function unSoloPrograma(scene){
+ const usos=new Map()
+ scene.traverse(o=>{
+  const m=o.material
+  if(!o.isMesh||!m||Array.isArray(m))return
+  if(m.transparent&&m.side===DoubleSide&&!m.depthWrite&&!m.forceSinglePass){m.forceSinglePass=true;m.needsUpdate=true}
+  if(m.isShaderMaterial||m.isMeshBasicMaterial)return
+  // Sueltas, repetidas y repetidas con color propio: tres programas distintos.
+  let u=usos.get(m);if(!u)usos.set(m,u=[[],[],[]])
+  u[o.isInstancedMesh?o.instanceColor||o.userData.campo?2:1:0].push(o)
+ })
+ for(const [m,u] of usos){
+  const clases=u.filter(L=>L.length)
+  for(const L of clases.slice(1)){
+   const g=Object.assign(Object.create(m),{_listeners:undefined})
+   for(const o of L)o.material=g
+  }
+ }
+}
 export function precalentar(renderer,scene,camera){
  const hecho=new WeakMap(),sombras=new WebGLRenderTarget(4,4),negros=new Map()
  let cola=null,espera=0,cupo=2,total=0
@@ -88,6 +112,7 @@ export function precalentar(renderer,scene,camera){
  // programas del mundo. En equipos sin compilación paralela, por tandas.
  function lanzar(prepararFranja){
   if(!cola?.length)return
+  unSoloPrograma(scene)
   // Estos objetos se crean por proximidad o al ganar un premio, fuera
   // del primer recorrido de la escena. El papel aporta el mismo canal UV
   // que las láminas y el cromo. Solo se enlazan programas, no hay dibujo.

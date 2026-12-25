@@ -7,7 +7,7 @@ export function figura(nombre,etiqueta='span'){
  return `<${etiqueta} aria-hidden="true" class="recorte" style="background-position:${i%6*20}% ${Math.floor(i/6)*100/8}%"></${etiqueta}>`
 }
 export function postal(n){
- if(!n||n<1||n>46)return ''
+ if(!n||n<1||n>47)return ''
  return `<span aria-hidden="true" class="ventana" data-vista="${n}" style="background-position:${(n-1)%5*25}% ${Math.floor((n-1)/5)*100/9}%"></span>`
 }
 export function movimiento(prefs){

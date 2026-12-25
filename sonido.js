@@ -34,7 +34,7 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
   }
   return false
  }
- let teclado,bajar=0,demostracion=false,ctx,principal,musica,fondo,fxbus,voces,efectos,paisaje,baile,duck,cue,reloj=0
+ let hilo=null,teclado,bajar=0,demostracion=false,ctx,principal,musica,fondo,fxbus,voces,efectos,paisaje,baile,duck,cue,reloj=0
  let enUso=false,enRadio=externo,automatico=!externo,enPausa=externo,activo=null,solicitud=0,repetir=false,umbral=-1
  let zona='torre',destino='torre',cambio=0,proximo=0,reanudar=0,retraso=0
  let actual=externo?nombres[0]:null,buscando=false,pista=null,espera=null,pendiente=null,ultimo=null,intervalo=-1,interior=false
@@ -119,7 +119,9 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
    lim.threshold.value=-5;lim.knee.value=5;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.158
    lim.connect(ctx.destination)
    principal=bus(lim,0)
-   musica=bus(principal,0);fondo=bus(principal,0);fxbus=bus(principal,0)
+   // En el súper la música sale de los altavoces del techo: sin graves ni brillo, como un hilo musical.
+   const techo=ctx.createBiquadFilter(),cono=ctx.createBiquadFilter();techo.type='highpass';techo.frequency.value=10;techo.Q.value=-3;cono.type='lowpass';cono.frequency.value=20000;cono.Q.value=-3;techo.connect(cono).connect(principal);hilo=[techo.frequency,cono.frequency,false]
+   musica=bus(techo,0);fondo=bus(principal,0);fxbus=bus(principal,0)
    duck=bus(musica);baile=bus(musica)
    voces=bus(principal,0)
    efectos=crearEfectos(ctx,fxbus,!externo,voces,ambiente)
@@ -422,11 +424,13 @@ export function crearSonido(prefs,save,refrescar,externo=false,caravanas=[]){
    const antes=interior
    interior=recintoSonoro(s.x,s.y||0,s.z)
    if(ecoCorto)suave(ecoCorto.gain,String(interior).startsWith('wc')?.188:interior?.044:0,.14)
+   {const si=interior==='supermercado';if(hilo[2]!==si){hilo[2]=si;suave(hilo[0],si?460:10,si?.22:.5);suave(hilo[1],si?2900:20000,si?.22:.5)}}
    if(!externo)paisajeDetalle(s,n)
    const z=s.tour?'torre':lugar(s.x,s.z,s.tarde,interior,s.tipo)
    const viaje=!!ultimo&&Math.hypot(s.x-ultimo.x,s.z-ultimo.z)>14
    if(!externo&&ultimo&&!viaje&&!s.tour&&s.tipo!=='door'&&Math.abs(s.speed)>.09&&antes!==interior&&n-umbral>.72){
-    fx('door',{sale:!interior,inside:interior||antes})
+    // Las hojas del súper son de cristal y ya suenan solas al abrirse (super/ambiente.js).
+    if((interior||antes)!=='supermercado')fx('door',{sale:!interior,inside:interior||antes})
    }
    ultimo={x:s.x,z:s.z}
    if(destino!==z){destino=z;cambio=viaje?n-5:n}

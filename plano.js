@@ -6,6 +6,7 @@ import {cercado} from './perimetro.js'
 import {N5,callesN,rotularCalles,tablillaEn,tramoConNombre} from './n5.js'
 import baseActual from './data.json'
 import {contiene,parcelasActuales,setosEnPlano} from './lindes.js'
+import {dentroBarPlaza} from './barplaza-planta.js'
 const current={...baseActual,lots:parcelasActuales}
 import prev from './anterior.json'
 import docs from './comparaciones.json'
@@ -31,8 +32,8 @@ $('content').innerHTML=`<header class="cab"><i>${picto('plano')}</i><h2>Calles y
 const im=new Image(),cv=$('chart'),g=cv.getContext('2d')
 const colors={asfalto:'#5ad5fa',tierra:'#ffbf4a',mixto:'#fc7258',dudoso:'#fce1c4'}
 const names={asfalto:'Asfalto',tierra:'Tierra',mixto:'Firme mixto',dudoso:'Firme dudoso'}
-const dibujoSitio={N5:'calle','Porches al pinar':'bungalo','Porches a la piscina':'bungalo',Campitel:'caravana',Sport:'bungalo',Torre:'torre','Recepción':'recepcion','Animación':'libreta',Lavacoches:'lavacoches',Almacenes:'almacen','Edificio de mahones':'info','Pizzería':'pizza','Lavandería':'lavadora','Bar de Levante':'bar',Tenis:'tenis',Petanca:'petanca',Piscinas:'piscina',Escenario:'baile',Parque:'columpio',Duchas:'ducha','Self-service':'comer','Bar de Poniente':'bar',Comedor:'restaurante','Recreativos y billar':'billar',Locutorio:'telefono',Patio:'sentarse','Jonás · aprox.':'disco','Súper':'super','Pipicán':'pino','Fútbol':'balon','Espigón':'espigon',Riera:'mar',Fuente:'fuente',Entrada:'entrar',Casetas:'bungalo'}
-const sites=[['Porches al pinar',322,375.6],['Porches a la piscina',324.9,399.8],['Campitel',538,373.5],['Sport',552,99],['Torre',188.5,158.3],['Recepción',recepcion.x,recepcion.z+recepcion.puerta],['Animación',animacion.x,animacion.z],['N5',N5.x,N5.z],['Lavacoches',141.9,211.96],['Almacenes',141,186],['Edificio de mahones',110.65,184.56],['Pizzería',mostradorPizza.x,mostradorPizza.z],['WC 1',141,292],['Lavandería',241,362],['WC 3',293,251],['WC 4',413,324],['WC 5',468,174],['WC 6',581,313],['Bar de Levante',578,330],['Tenis',360,148],['Petanca',...campo(grava.u,grava.v)],['Piscinas',286,423],['Escenario',221,405],['Parque',215,385],['Parque',587,347],['Duchas',172.6,421.53],['Self-service',285.38,375.4],['Bar de Poniente',245.05,392.67],['Comedor',265.47,388.54],['Recreativos y billar',186.3,190.2],['Locutorio',191.8,174.77],['Patio',204.31,190.27],['Jonás · aprox.',164.24,174.98],['Súper',216,207.3],['Pipicán',119,318],['Fútbol',555,43],['Espigón',159,541],['Riera',31,448],['Fuente',247.8,242.93],['Entrada',235,192],['Casetas',578,225]]
+const dibujoSitio={N5:'calle','Porches al pinar':'bungalo','Porches a la piscina':'bungalo',Campitel:'caravana',Sport:'bungalo',Torre:'torre','Recepción':'recepcion','Animación':'libreta',Lavacoches:'lavacoches',Almacenes:'almacen','Casa del loco':'info','Pizzería':'pizza','Lavandería':'lavadora','Bar de Levante':'bar',Tenis:'tenis',Petanca:'petanca',Piscinas:'piscina',Escenario:'baile',Parque:'columpio',Duchas:'ducha','Self-service':'comer','Bar de Poniente':'bar','El bar de la plaza':'bar',Comedor:'restaurante','Recreativos y billar':'billar',Locutorio:'telefono',Patio:'sentarse','Jonás · aprox.':'disco','Súper':'super','Pipicán':'pino','Fútbol':'balon','Espigón':'espigon',Riera:'mar',Fuente:'fuente',Entrada:'entrar',Casetas:'bungalo'}
+const sites=[['Porches al pinar',322,375.6],['Porches a la piscina',324.9,399.8],['Campitel',538,373.5],['Sport',552,99],['Torre',188.5,158.3],['Recepción',recepcion.x,recepcion.z+recepcion.puerta],['Animación',animacion.x,animacion.z],['N5',N5.x,N5.z],['Lavacoches',141.9,211.96],['Almacenes',141,186],['Casa del loco',110.65,184.56],['Pizzería',mostradorPizza.x,mostradorPizza.z],['WC 1',141,292],['Lavandería',241,362],['WC 3',293,251],['WC 4',413,324],['WC 5',468,174],['WC 6',581,313],['Bar de Levante',578,330],['Tenis',360,148],['Petanca',...campo(grava.u,grava.v)],['Piscinas',286,423],['Escenario',221,405],['Parque',215,385],['Parque',587,347],['Duchas',172.6,421.53],['Self-service',285.38,375.4],['Bar de Poniente',245.05,392.67],['El bar de la plaza',235.4,374],['Comedor',265.47,388.54],['Recreativos y billar',186.3,190.2],['Locutorio',191.8,174.77],['Patio',204.31,190.27],['Jonás · aprox.',164.24,174.98],['Súper',216,207.3],['Pipicán',119,318],['Fútbol',555,43],['Espigón',159,541],['Riera',31,448],['Fuente',247.8,242.93],['Entrada',235,192],['Casetas',578,225]]
 const bounds=[[317,275,644,605],[234,207,156,132],[239,254,79,63],[119,344,224,241],[368,253,291,219],[555,251,132,260],[272,398,176,112],[445,88,235,185],[350,453,568,225],[220,318,156,182],[266,383,82,58],[349,388,114,52],[245,232,55,53],[367,147,73,60]]
 
 const turn=[[238,236],[244,237],[246,242],[248,244],[251,244],[254,243],[257,244],[257,248],[256.6,251.2],[255.8,253.4],[254,255.7],[251,257.4],[249,259],[249,263],[242.6,263],[241.4,254],[240.2,246]]
@@ -63,8 +64,9 @@ const fichas=[
  [30,581,313.23,'WC 6 · Tras el bar','Dos alas de ladrillo con cubiertas bajas y pasos sin escalones al suroeste. Las placas de WC dan a los accesos. Bajo la marquesina hay lavaderos. Las fotos muestran una torre blanca y el testimonio de un campista sitúa aseos detrás del bar.',[119,120,121,122]],
  [21,172.6,421.53,'Duchas · Poniente','Paredes blancas curvas, recorrido entre setos y pavimento sin escalones hacia el paseo. La orientación del grupo y el reparto de duchas son aproximados.',[87,93,163]],
  [36,245.05,392.67,'Bar de Poniente','Desde el parque, sigue los toldos a rayas. La cristalera de la terraza da directamente al bar. La barra en L y el rótulo TAKE AWAY aparecen en la foto 185. La palmera y las sillas azules se ven en las fotos de la terraza. El self-service está en la calle de los contenedores.',[185,186,176]],
+ [47,235.4,374,'El bar de la plaza','A la izquierda del tocón. Por fuera, el pilar de ladrillo y el alero de tejas de la foto 96. Por dentro, la barra en L, los taburetes y las repisas de botellas. Se entra por cualquiera de los tres vanos de las persianas.',[96,114,116]],
 ]
-const dibujoFicha=['caminar','wc','lavadora','wc','wc','wc','wc','ducha','bar']
+const dibujoFicha=['caminar','wc','lavadora','wc','wc','wc','wc','ducha','bar','bar']
 function elegirFicha(ficha){
  const [,u,v]=fichas[ficha]
  if(mode!=='new')switchMode('new')
@@ -336,6 +338,7 @@ function pick(u,v){
  if(mode==='new'&&scale>2.65&&u>235.6&&u<254.5&&v>385.33&&v<400.63){
   elegirFicha(fichas.findIndex(o=>o[0]===36));return
  }
+ if(mode==='new'&&scale>2.65&&dentroBarPlaza(u,v)){elegirFicha(fichas.findIndex(o=>o[0]===47));return}
  const data=active()
  const lot=data.lots.find(l=>contiene(l,u,v))
  let nearest=Infinity,road=null

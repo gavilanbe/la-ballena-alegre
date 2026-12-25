@@ -9,6 +9,9 @@ import {salidaPatio} from './patio.js'
 import {articulos,dinero} from './surtido.js'
 import {crearExtra} from './extras.js'
 import {crearRincon} from './rincon.js'
+import {obra,crearSitio} from './super/sitio.js'
+import {tablero,senales} from './super/senales.js'
+import {crearGente} from './super/gente.js'
 const {PI,sin,cos,min,max,abs,floor,hypot,atan2,round}=Math
 const SUELO=.084,TECHO=3.17
 const filas=[-5.62,-1.94,1.02,4.44]
@@ -20,7 +23,7 @@ const pies=`float alPie(vec2 p){float d=9.;vec2 q;${bultos.map(([x,z,w,h])=>`q=a
 // ——— Luz de fluorescente ———
 // Los tubos no son luces de verdad: iluminan desde arriba y se reflejan en lo
 // que brilla (suelo, vidrio, latas) cruzando el rayo reflejado con el techo.
-function alumbrar(mat,scene,local,{vidrio=false}={}){
+export function alumbrar(mat,scene,local,{vidrio=false}={}){
  mat.onBeforeCompile=s=>{
   if(!vidrio)scene.userData.filtroSol?.(s)
   s.uniforms.uTienda={value:local}
@@ -71,6 +74,7 @@ export function crearColmado(tienda,scene){
  let semilla=2001;const rnd=(a=0,b=1)=>a+(b-a)*((semilla=Math.imul(semilla,1664525)+1013904223>>>0)/4294967296)
  const pinta=(id,w,h,f)=>lamina.zona(id,w,h,(a,b)=>{semilla=[...id].reduce((s,c)=>s*31+c.charCodeAt(0)|0,7);f(a,b)})
  const veta=pinta('veta',420,120,(w,h)=>{rect(0,0,w,h,'#f3d9ac');for(let i=0;i<46;i++){const y=rnd(0,h),k=rnd(2,9);g.globalAlpha=rnd(.10,.34);linea(i%3?'#d3a561':'#fff0cf',rnd(.8,2.6),...Array.from({length:9},(_,j)=>[j*w/8,y+k*sin(j*.9+i)]));}g.globalAlpha=1})
+ const melamina=tablero({pinta,g,rect,punto,linea,rnd})
  const mimbre=pinta('mimbre',160,80,(w,h)=>{rect(0,0,w,h,'#a8733a');for(let j=0;j<8;j++)for(let i=-1;i<17;i++){punto(i*10+(j%2)*5+5,j*10+5,5.2,j%2?'#dcae69':'#cd9b55',3.7);punto(i*10+(j%2)*5+4,j*10+3.6,3,'#edc98a',1)}})
  const rotulo=(id,w,h,t,bg,fg,o={})=>pinta('r_'+id,w,h,()=>{rect(0,0,w,h,bg);if(o.marco)for(const [m,c] of [[0,o.marco],[7,bg]])rect(m,m,w-2*m,h-2*m,c);letra(t,w/2,h*(o.sub?.40:.53),h*(o.sub?.46:.62),fg,{ancho:w*.9,tipo:o.tipo,peso:o.peso});if(o.sub)letra(o.sub,w/2,h*.78,h*.21,o.fg2||fg,{ancho:w*.86,tipo:'Letra,Arial',peso:700})})
  const precios=new Map(),precio=(c,grande=false)=>{const k=c+(grande?'g':'');if(!precios.has(k))precios.set(k,pinta('p_'+k,grande?150:92,grande?84:46,(w,h)=>{rect(0,0,w,h,grande?'#ffe14a':'#fffdf4');if(grande)letra(dinero(c).replace(' €',''),w*.42,h*.52,h*.74,rojo,{ancho:w*.7,borde:'#fff'}),letra('€',w*.87,h*.40,h*.5,rojo);else{rect(0,0,w,8,'#e03a2c');letra(dinero(c),w/2,h*.60,h*.62,'#20242a',{ancho:w*.9})}}));return precios.get(k)}
@@ -100,7 +104,7 @@ export function crearColmado(tienda,scene){
  const cartelon=(x,y,z,c,o={})=>f.plano(precio(c,true),x,y,z,o.w||.26,(o.w||.26)*.56,o)
 
  // ——— La nave ———
- const pavimento=pinta('suelo',256,256,(w,h)=>{rect(0,0,w,h,'#b9ad97');for(let j=0;j<2;j++)for(let i=0;i<2;i++){rect(i*128+1,j*128+1,126,126,['#dfd5bf','#d9ceb6','#dcd1ba','#e3dac6'][i+2*j]);for(let k=0;k<260;k++)punto(i*128+rnd(3,125),j*128+rnd(3,125),rnd(.5,1.9),['#c2b392','#f3ecdc','#a99b80','#cbb68f'][k%4])}})
+ const pavimento=pinta('suelo',256,256,(w,h)=>{rect(0,0,w,h,'#b98f55');for(let j=0;j<2;j++)for(let i=0;i<2;i++){rect(i*128+1,j*128+1,126,126,['#e2c288','#dab87b','#dfbe83','#e8ca94'][i+2*j]);for(let k=0;k<260;k++)punto(i*128+rnd(3,125),j*128+rnd(3,125),rnd(.5,1.9),['#c2b392','#f3ecdc','#a99b80','#cbb68f'][k%4])}})
  for(let i=0;i<22;i++)for(let j=0;j<14;j++)f.pon(new T.PlaneGeometry(1.008,1.008),'#fff',{x:-10.56+i*1.0055,y:SUELO,z:-6.53+j*1.005,rx:-PI/2,rz:((i*7+j*3)%4)*PI/2,zona:pavimento,brillo:.62})
  // Techo de lamas con jácenas blancas y las hileras de tubos de la foto.
  f.pon(new T.PlaneGeometry(22.1,14.0),'#f3f6f8',{y:TECHO,rx:PI/2,brillo:0,luz:.34,sombra:-.38})
@@ -178,7 +182,7 @@ export function crearColmado(tienda,scene){
     });marco=M})
    // Cabeceras: madera, rótulo de sección y montón de oferta.
    for(const s of [-1,1]){
-    f.caja(haya,s*(w/2+.02),1.0,0,.04,1.86,d,{zona:veta,brillo:.25,r:.0})
+    f.caja('#fff',s*(w/2+.02),1.0,0,.04,1.86,d,{zona:melamina,brillo:.4});for(const q of [-1,1])f.caja('#cfa468',s*(w/2+.02),1.0,q*(d/2+.002),.041,1.86,.006,{brillo:.4})
     if(titulo)en(s*(w/2+.042),0,0,s*PI/2,()=>f.plano(rotulo(titulo,420,104,titulo,color,'#fffbe8',{sub}),0,1.72,0,.86,.213,{brillo:.3}))
    }
    f.caja(color,0,1.955,0,w+.04,.05,d*.5+.02,{r:.01,brillo:.4})
@@ -208,11 +212,10 @@ export function crearColmado(tienda,scene){
   [['guisantes','maiz'],['atun','mejillones'],['frito','tomate'],['mosquitos','camping'],['lavavajillas','lejia']],
   [['mermelada','miel'],['mayonesa','garbanzos'],['aceite','vinagre'],['bronceador','aftersun'],['mosquitos','bronceador']],
   [['onduladas'],['fritas'],['palomitas','gusanitos'],['aros','copos'],['aftersun','bronceador']]]]
- gondola(-.889,-3.491,7.098,0,despensa,{titulo:'DESPENSA',sub:'Galetes · Cereals',color:rojo,hueco:(s,i,j)=>s>0&&i===2&&j===1})
+ gondola(-.889,-3.491,7.098,0,despensa,{titulo:'DESPENSA',sub:'Galetes · Cereals',color:rojo,hueco:(s,i,j)=>s>0&&i>1&&j===1})
  gondola(-.889,-.732,7.098,0,bebidas,{titulo:'BEBIDAS',sub:'Aigua · Refrescos',color:azul})
  gondola(-10.62,.341,8.072,PI/2,conservas,{titulo:'',color:verde,dos:false})
  // El hueco de la despensa es el de las muestras: un forro de papel de cuadros.
- f.plano(pinta('cuadros',160,60,(w,h)=>{rect(0,0,w,h,'#fff');for(let i=0;i<16;i++){g.fillStyle='#d8342a66';if(i%2)g.fillRect(i*10,0,10,h);if(i%2&&i<6)g.fillRect(0,i*10,w,10)}}),-1.776,1.134,-3.23,1.68,.42,{rx:-PI/2})
 
  // ——— Mostrador de pan y charcutería ———
  en(-6.827,0,-4.798,0,()=>{
@@ -244,7 +247,7 @@ export function crearColmado(tienda,scene){
   })
   // Encima: cesto de muestras, balanza, caja de caramelos y rollo de papel.
   f.caja('#fff',.367,1.365,.078,1.86,.022,.38,{zona:mimbre,r:.008});for(const s of [-1,1])f.tubo('#b98245',[[.367-.94,1.385,.078+s*.19],[.367+.94,1.385,.078+s*.19]],.013,{n:2});for(const s of [-1,1])f.tubo('#b98245',[[.367+s*.94,1.385,-.11],[.367+s*.94,1.385,.268]],.013,{n:2})
-  en(2.05,1.36,-.12,0,()=>{f.caja('#e9ecec',0,.07,0,.34,.13,.32,{r:.03,brillo:.7});f.caja(acero,0,.155,.02,.37,.016,.27,{r:.006,brillo:1});f.caja('#e9ecec',0,.27,-.14,.06,.28,.05);f.caja('#e9ecec',0,.46,-.13,.36,.17,.07,{r:.02,brillo:.6});for(const s of [-1,1])f.plano(rotulo('balanza',150,56,'0,000 kg','#12302a','#8dff9d',{tipo:'monospace'}),0,.46,-.13+s*.037,.28,.10,{ry:s>0?0:PI,luz:.5})})
+  // La báscula, la cortadora y las piezas de la charcutería están en super/corte.js: se mueven.
   en(-2.0,1.36,-.12,0,()=>{f.cil(acero,0,.10,0,.012,.2,{brillo:1});f.cil('#f7f1df',0,.10,0,.075,.32,{rz:PI/2,n:16});for(const s of [-1,1])f.caja(roble,s*.19,.08,0,.02,.19,.14)})
   for(let i=0;i<3;i++)en(-1.45+i*.23,1.36,-.13,0,()=>{v.cil('#fff',0,.11,0,.085,.2,{n:16,brillo:1});f.cil(rojo,0,.22,0,.088,.025,{n:16,brillo:.6});for(let k=0;k<34;k++)f.bola([rojo,amarillo,'#3aa655','#f58a1f','#e85f9a'][(k+i)%5],sin(k*2.4)*.06*((k%5+1)/5),.02+k*.0045,cos(k*2.4)*.06*((k%5+1)/5),.017,.017,.017,{n:6,brillo:.8})})
  })
@@ -310,21 +313,18 @@ export function crearColmado(tienda,scene){
   for(const s of [-1,1]){f.caja(azul,s*(w/2-.03),.50,0,.05,.66,d,{brillo:.6});f.caja('#f7f8f4',s*(w/2-.045),.87,0,.075,.12,d,{r:.02,brillo:.5})}
   f.caja('#f7f8f4',0,.86,0,.09,.13,d,{r:.02,brillo:.5});f.caja('#e6f2f6',0,.70,0,w-.1,.03,d-.12,{luz:.15,brillo:.4})
   for(const s of [-1,1])for(const [x,t,c] of [[-1.79,'BEGUDES FRESQUES','#fff'],[1.79,'GELATS I POLOS',amarillo]])f.en(0,0,0,s>0?0:PI,()=>f.plano(rotulo('arc'+t[0],620,92,t,azul,c),x*s,.487,d/2-.003,2.1,.31,{brillo:.4}))
-  // Botellas de pie, por colores, hundidas en hielo.
+  // Botellas de pie, por colores, hundidas en hielo; donde corre la tapa de cristal, un poco más.
   const tipos=['cola','cola','lima','lima','agua','agua','agua','naranjada','naranjada']
   for(let i=0;i<32;i++)for(let k=0;k<8;k++){
    const x=-3.45+i*.106,z=-.41+k*.115;if(z>.02&&abs(x+1.803)<.80||x>-.1)continue
    if(rnd()<.05)continue
-   pon(tipos[min(8,floor(i/3.6))],x,.715-.02+rnd(0,.012),z,{ry:rnd(0,6),luz:rnd(.94,1.05)})
+   pon(tipos[min(8,floor(i/3.6))],x,.695-(abs(x+1.803)<.87?.068:0)+rnd(0,.012),z,{ry:rnd(0,6),luz:rnd(.94,1.05)})
   }
   for(let i=0;i<120;i++)pon('hielo',rnd(-3.42,-.12),.735+rnd(0,.02),rnd(-.44,.44),{ry:rnd(0,6),k:rnd(.8,1.2)})
-  // El hueco del frente, colmado de hielo, para las muestras.
-  f.caja('#e2f3f9',-1.803,.84,.235,1.62,.05,.40,{r:.02,luz:.2,brillo:.6});for(let i=0;i<70;i++)pon('hielo',-1.803+rnd(-.80,.80),.852,.235+rnd(-.19,.19),{ry:rnd(0,6),k:rnd(.6,.95)})
   // Helados: cajas por sabores y tarrinas, con las tapas de cristal corridas.
   const sabores=[['#ff8a1f','#fff','TARONJA','citrico'],['#e8415e','#fff','MADUIXA','fresa'],['#5a2f1a','#ffd9a0','XOCO','bol'],['#1f8fd0','#fff','GEL','burbujas'],['#ffd23b','#17693a','LLIMONA','limon'],['#f3e4c6','#6b3a22','NATA','estrella']]
   sabores.forEach(([c,b,n,q],i)=>{const zt=pinta('h_'+n,170,110,(w,h)=>{rect(0,0,w,h,c);punto(w*.72,h*.55,h*.42,'#fff');D[q](w*.72,h*.55,h*.28);letra(n,w*.33,h*.5,h*.34,b,{ancho:w*.55,giro:-.2})})
    for(let k=0;k<4;k++)for(let a=0;a<2;a++){const x=.22+i*.565+a*.265,z=-.36+k*.17;if(z>-.01&&abs(x-2.217)<.75)continue;const y=.735+(k%2)*.02;f.caja(c,x,y+.05,z,.25,.10,.155,{r:.006,brillo:.3});f.plano(zt,x,y+.1012,z,.24,.148,{rx:-PI/2,brillo:.4});f.plano(zt,x,y+.05,z+.0785,.24,.095)}})
-  f.caja('#eaf6fa',2.217,.84,.235,1.5,.05,.40,{r:.02,luz:.2,brillo:.6});for(let i=0;i<50;i++)pon('hielo',2.217+rnd(-.72,.72),.848,.235+rnd(-.19,.19),{ry:rnd(0,6),k:rnd(.4,.7)})
   for(let i=0;i<4;i++){const x=.47+i*.88;v.pon(new T.PlaneGeometry(.86,.5),'#fff',{x,y:.945,z:-.26,rx:-PI/2,brillo:1});for(const s of [-1,1])f.caja(acero,x,.945,-.26+s*.25,.86,.016,.016,{brillo:1});f.caja(oscuro,x,.957,-.05,.2,.02,.022,{r:.005})}
   for(const [x,c] of [[-3.0,85],[-.55,50],[.8,65],[3.2,110]])cartelon(x,.985,.505,c,{rx:-.5,w:.24})
  })
@@ -336,18 +336,18 @@ export function crearColmado(tienda,scene){
  // ——— Fruta ———
  en(-6.13,0,1.93,0,()=>{
   f.caja('#5b4632',0,.14,0,1.94,.12,.9);f.caja('#fff',0,.42,0,2.0,.48,.96,{zona:veta,r:.01});for(let i=0;i<11;i++)for(const s of [-1,1])f.caja('#b98245',-.96+i*.192,.42,s*.484,.012,.46,.008)
-  const caj=[['naranja','fresco','limon'],['durazno','manzana','pimiento']]
+  const caj=[['manzana','pimiento','limon'],['durazno','','naranja']]
   for(const s of [-1,1])f.en(0,0,0,s>0?0:PI,()=>{const M=marco;marco=marco.clone().multiply(new T.Matrix4().makeRotationY(s>0?0:PI))
    caj[s>0?0:1].forEach((id,i)=>{const x=(i-1)*.66;en(x,.745,.36,0,()=>{
     // Caja de madera inclinada hacia quien compra.
     const rx=.42;f.caja('#fff',0,.0,0,.645,.02,.40,{zona:veta,rx});for(const k of [-1,1])f.caja('#fff',k*.318,.045,0,.018,.11,.40,{zona:veta,rx});f.caja('#fff',0,-.04,.187,.645,.115,.018,{zona:veta,rx:.1})
-    for(let a=0;a<6;a++)for(let b=0;b<4;b++)pon(id,-.265+a*.102+(b%2)*.02+rnd(-.008,.008),.018-(b-1.5)*.043,(b-1.5)*.094,{ry:rnd(0,6),rx:rnd(-.3,.3),luz:rnd(.88,1.06)})
-    for(let a=0;a<5;a++)for(let b=0;b<3;b++)if(rnd()>.2)pon(id,-.21+a*.105+rnd(-.008,.008),.085-(b-1)*.043,(b-1)*.094,{ry:rnd(0,6),rx:rnd(-.3,.3),luz:rnd(.95,1.1)})
-    cartelon(.0,-.045,.202,[89,129,99,149,119,179][i+(s>0?0:3)],{w:.2})})
+    if(id)for(let a=0;a<6;a++)for(let b=0;b<4;b++)pon(id,-.265+a*.102+(b%2)*.02+rnd(-.008,.008),.018-(b-1.5)*.043,(b-1.5)*.094,{ry:rnd(0,6),rx:rnd(-.3,.3),luz:rnd(.88,1.06)})
+    if(id)for(let a=0;a<5;a++)for(let b=0;b<3;b++)if(rnd()>.2)pon(id,-.21+a*.105+rnd(-.008,.008),.085-(b-1)*.043,(b-1)*.094,{ry:rnd(0,6),rx:rnd(-.3,.3),luz:rnd(.95,1.1)})
+    if(s>0)cartelon(.0,-.045,.202,[89,129,99][i],{w:.2})})
    });marco=M})
   // La cumbre, con paja, es para las muestras; a los lados, sandías y lechugas.
   f.caja('#fff',0,.94,0,1.98,.05,.44,{zona:veta,r:.01});f.caja('#fff',-.22,.972,-.14,1.50,.022,.24,{zona:mimbre})
-  for(const [id,x,z,k] of [['sandia',-.80,.10,.95],['mediasandia',-.44,.13,1],['lechuga',-.12,.13,1.1],['lechuga',.11,.12,1],['lechuga',.33,.14,1.1],['platano',.62,.10,1.3],['platano',.84,.11,1.2]])pon(id,x,.966,z,{k,ry:id==='mediasandia'?0:rnd(-.4,.4)})
+  for(const [id,x,z,k] of [['lechuga',-.84,.17,1.05],['lechuga',-.62,.18,1],['mediasandia',-.30,.17,.9],['lechuga',.02,.18,1.0],['lechuga',.26,.17,1.1],['lechuga',.50,.18,1]])pon(id,x,.966,z,{k,ry:id==='mediasandia'?0:rnd(-.4,.4)})
  })
  // Balanza de colgar y bolsas de papel junto a la fruta.
  en(-7.278,0,2.331,0,()=>{f.caja(acero,.2,2.02,0,.24,.02,.02,{brillo:1});f.cil(acero,.30,1.94,0,.006,.16);f.cil('#f4f2e8',.30,1.77,0,.105,.05,{rx:PI/2,n:22,brillo:.5});f.pon(new T.TorusGeometry(.105,.01,6,24),rojo,{x:.30,y:1.77,z:.026});f.torno(acero,[[0,0],[.10,.012],[.14,.05]],{x:.30,y:1.40,n:18,brillo:1});for(let i=0;i<3;i++)f.tubo(acero,[[.30+.14*cos(i*2.1),1.45,.14*sin(i*2.1)],[.30,1.66,0]],.003,{n:2,k:4})})
@@ -395,22 +395,27 @@ export function crearColmado(tienda,scene){
   f.caja('#1c242b',0,.13,0,3.2,.1,.70);f.caja('#fff',-.05,.50,0,3.25,.66,.76,{zona:veta,r:.01,brillo:.3});f.caja(azul,0,.90,0,3.40,.15,.86,{r:.03,brillo:.5});f.caja(acero,0,.985,0,3.42,.024,.88,{brillo:.95})
   for(const s of [-1,1])f.en(0,0,0,s>0?0:PI,()=>f.plano(rotulo('ballena',420,120,'La Ballena Alegre','#f3d9ac',azul,{tipo:'Mano,cursive',peso:400}),s*-.55,.52,.383,1.7,.42))
   // Cinta de goma, con lustre, y sus guías
-  f.caja('#20272b',-.627,1.062,0,2.08,.05,.74,{r:.018,brillo:.55});for(let i=0;i<26;i++)f.caja('#2f383d',-1.62+i*.08,1.0875,0,.006,.002,.72)
+  f.caja('#20272b',-.627,1.062,0,2.08,.05,.74,{r:.018,brillo:.55});if(!abierta)for(let i=0;i<26;i++)f.caja('#2f383d',-1.62+i*.08,1.0875,0,.006,.002,.72)
   for(const s of [-1,1])f.caja(acero,-.627,1.078,s*.395,2.12,.05,.024,{r:.008,brillo:1})
-  f.caja(acero,.484,1.072,0,.13,.034,.76,{brillo:1});f.caja('#101518',.484,1.0905,.14,.09,.003,.28,{brillo:1});f.caja('#ff3a2a',.484,1.0925,.14,.07,.002,.012,{luz:1.2})
+  f.caja(acero,.484,1.072,0,.13,.034,.76,{brillo:1});f.caja('#101518',.484,1.0905,.14,.09,.003,.28,{brillo:1});f.caja('#ff3a2a',.484,1.0925,.14,.009,.002,.24,{luz:1.2})
   f.caja(acero,1.2,1.055,0,.94,.03,.74,{brillo:.9});for(let i=0;i<9;i++)f.cil('#dfe4e5',.80+i*.1,1.075,0,.018,.7,{rx:PI/2,n:8,brillo:1})
-  // Registradora
-  en(.70,1.06,-.27,0,()=>{f.caja('#d9d5c8',0,.09,0,.42,.16,.30,{r:.025,brillo:.3});f.caja('#c6c1b2',0,.21,.02,.38,.10,.24,{r:.02,rx:.4});for(let a=0;a<7;a++)for(let b=0;b<4;b++)f.caja(a>5?rojo:a>4?verde:'#f7f4ea',-.15+a*.05,.262-b*.018,-.04+b*.045,.036,.014,.030,{rx:.4,r:.004});f.caja('#fffdf4',-.12,.30,-.10,.07,.10,.004,{rx:-.3})})
+  // Registradora: el teclado mira a la cajera; al cliente le toca la espalda, con su rejilla y la pegatina
+  en(.82,1.06,-.29,0,()=>{f.caja('#cfcabb',0,.050,0,.42,.092,.32,{r:.012,brillo:.35});f.caja('#8f8b7e',0,.099,0,.405,.008,.305);f.caja('#e6e1d3',0,.152,.012,.40,.10,.27,{r:.03,brillo:.45});f.caja('#d3cdbc',0,.212,-.022,.37,.055,.20,{r:.02,rx:-.34,brillo:.4})
+   for(let a=0;a<7;a++)for(let b=0;b<4;b++)f.caja(a>5?rojo:a>4?verde:'#f7f4ea',-.15+a*.05,.249-(b-1.5)*-.015,-.034+(b-1.5)*.043,.036,.014,.030,{rx:-.34,r:.004})
+   f.caja('#3a4449',-.11,.232,.072,.155,.075,.125,{r:.012,brillo:.6});f.caja('#10161a',-.11,.2705,.062,.115,.004,.014);f.caja('#fffdf4',-.11,.279,.062,.104,.016,.0015);f.caja('#566168',-.11,.246,.137,.12,.02,.006,{r:.003})
+   for(let i=0;i<8;i++)f.caja('#8f8b7e',.035+i*.019,.150,.1475,.009,.056,.004);f.plano(rotulo('gracies',230,74,'GRÀCIES!',azul,'#fff',{sub:'Caixa '+(3-j)}),-.105,.147,.1485,.165,.056)})
   f.caja('#9aa3a6',.799,1.42,-.129,.03,.46,.03,{brillo:.8});f.caja('#23292d',.799,1.703,-.129,.06,.17,.36,{r:.012})
   // Farola con el número: encendida solo en la que cobra.
   f.cil(blanco,.91,1.9,.357,.022,1.8,{n:10,brillo:.4});f.caja(abierta?'#fff6c8':'#d8d6cc',.91,2.62,.357,.30,.30,.30,{r:.03,luz:abierta?.7:0});const zn=pinta('n'+j,90,90,(w,h)=>{rect(0,0,w,h,abierta?'#fff3b8':'#dcd9cf');letra(3-j,w/2,h*.54,h*.86,abierta?rojo:'#8b8a83')});for(let c=0;c<4;c++)f.en(.91,2.62,.357,c*PI/2,()=>f.plano(zn,0,0,.1512,.26,.26,{luz:abierta?.5:0}))
   if(!abierta){f.caja(rojo,-.35,1.16,0,.04,.14,.70,{r:.01});f.plano(rotulo('cerrada',300,62,'CAJA CERRADA',rojo,'#fff'),-.372,1.17,0,.62,.12,{ry:-PI/2});f.tubo(rojo,[[-1.6,1.0,.42],[-1.0,.90,.44],[-.4,1.0,.42]],.012,{n:12})}
-  else{for(let i=0;i<2;i++)f.pon(new T.CylinderGeometry(.017,.017,.6,3),amarillo,{x:-1.5+i*.16,y:1.1,z:0,rx:PI/2,brillo:.5})}
+  
   // Tentaciones: chicles, chocolatinas y pilas en la cabecera.
   en(-1.80,0,0,-PI/2,()=>{f.caja('#fff',0,.72,-.05,.66,1.22,.05,{zona:veta});f.plano(rotulo('dolços',220,60,'DOLÇOS','#e8415e','#fff'),0,1.27,-.02,.56,.15);for(let r=0;r<5;r++){const y=.42+r*.165;f.caja(acero,0,y,.03,.62,.012,.15,{brillo:.8});for(let i=0;i<6;i++){const c=[rojo,amarillo,'#2fa36b','#1f8fd0','#e8415e','#f58a1f'][(i+r*2+j)%6];for(let k=0;k<3;k++)f.caja(c,-.26+i*.104,y+.045+k*.008,.06-k*.042,.085,.075,.016,{rx:-.3,r:.004,brillo:.7});f.caja('#fffdf4',-.26+i*.104,y+.05,.071,.06,.024,.002,{rx:-.3})}}})
   // Bolsas de plástico en su gancho
   en(1.52,1.07,.24,0,()=>{f.caja(acero,0,.13,0,.02,.26,.02,{brillo:1});for(let i=0;i<4;i++)f.caja('#f7f8f4',.018+i*.008,.09,0,.005,.24,.24,{brillo:.7});f.plano(rotulo('bolsa',150,150,'','#f7f8f4',azul),.05,.09,0,.2,.2,{ry:PI/2})})
  })
+ obra({f,v,en,pon,pinta,rotulo,cartelon,rect,punto,linea,letra,D,rnd,veta,mimbre,etiqueta})
+ senales({f,en,pinta,g,rect,punto,linea,forma,letra,D})
  // Torre de cestas junto a la entrada, con asas.
  for(let j=0;j<2;j++)en(6.441+j*.554,.09,-4.795,0,()=>{for(let i=0;i<7;i++){const y=.06+i*.075;f.caja(j?rojo:'#1d6fb8',0,y,0,.46,.022,.36,{r:.008,brillo:.4});for(const s of [-1,1]){f.caja(j?rojo:'#1d6fb8',s*.225,y+.03,0,.012,.05,.35,{brillo:.4});f.caja(j?rojo:'#1d6fb8',0,y+.03,s*.175,.45,.05,.012,{brillo:.4})}}for(const s of [-1,1])f.tubo('#23292d',[[-.2,.58,s*.05],[-.1,.66,s*.02],[.1,.66,s*.02],[.2,.58,s*.05]],.009,{n:8})})
  // Felpudos y papelera
@@ -448,24 +453,15 @@ export function crearColmado(tienda,scene){
  lamina.pintar();document.fonts?.ready.then(()=>Promise.all([document.fonts.load('900 40px Rotulo'),document.fonts.load('400 30px Mano'),document.fonts.load('700 20px Letra')])).then(()=>lamina.pintar())
 
  // ——— Gente ———
- // Detrás del mostrador hay tarima: se la ve de pecho para arriba.
- const gente=[{a:crearExtra(9,'pizzeria'),x:-6.1,y:.17,z:-5.52,ry:0,tipo:'sirve'}]
- for(const [i,x,z,ry] of [[4,-5.15,-3.93,PI-.12],[7,-8.75,-3.95,PI+.1],[2,-4.62,4.62,-.25],[8,2.05,.92,.2]])gente.push({a:crearExtra(i),x,z,ry,tipo:'compra',i})
- for(const q of gente){q.a.root.position.set(q.x,SUELO+(q.y||0),q.z);q.a.root.rotation.y=q.ry;grupo.add(q.a.root)}
- const giro=a=>atan2(sin(a),cos(a))
- let cerca=null
+ const gente=crearGente(grupo,SUELO),tienda3=crearSitio(grupo,scene,m=>alumbrar(m,scene,local)),delante=new T.Vector3()
+ let cerca=null,dice=null
  function actualizar(t,dt,p,camera){
   const c=X.copy(camera.position).applyMatrix4(local),u=Y.set(p.x,0,p.z).applyMatrix4(local)
   const d=hypot(max(0,abs(c.x)-11),max(0,abs(c.z)-7)),k=d<5
   grupo.visible=d<62;esquina.visible=d<90;if(!grupo.visible)return
   if(k!==cerca){cerca=k;for(const [m,q] of mallas)m.geometry=k?q.cerca:q.lejos}
   const px=u.x,pz=u.z
-  gente.forEach((q,i)=>{
-   const l=hypot(px-q.x,pz-q.z),mira=l<2.6&&l>.05,rumbo=giro(atan2(px-q.x,pz-q.z)-q.ry),ve=mira&&abs(rumbo)<1.75
-   const ritmo=t*.31+i*1.9,habla=q.tipo==='sirve'?sin(ritmo*2)>.1:i===1&&sin(ritmo*2)<-.2
-   q.a.root.visible=d<16
-   if(d<16)q.a.update(t,dt,{detalle:l<5?1:0,lookYaw:ve?max(-.8,min(.8,rumbo)):.42*sin(ritmo),lookPitch:ve?0:.14+.12*sin(ritmo*1.7),action:habla?'talk':'idle'})
-  })
+  gente.actualizar(t,dt,{px,pz,lejos:d>=16,dice});if(d<16)tienda3.avanza(t)
  }
- return {grupo,actualizar,gente,cuenta:n,lamina,envases,material}
+ return {grupo,actualizar,gente,sitio:tienda3,cuenta:n,lamina,envases,material,set dice(f){dice=f}}
 }

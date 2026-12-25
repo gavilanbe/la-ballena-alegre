@@ -1,0 +1,26 @@
+/* El bar de la plaza: el cartel fluorescente del precio, los mandos y la escarcha del pinchazo de frío */
+.jBar{cursor:pointer}
+.barUI{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.barUI [hidden]{display:none!important}
+.barUI button{pointer-events:auto;touch-action:none}
+.precio{--c:#ffe636;position:absolute;translate:-50% -100%;min-width:128px;padding:21px 27px 23px;text-align:center;color:#22254a;filter:drop-shadow(0 5px 0 #0a1a2b33) drop-shadow(0 8px 10px #0a1a2b40);transform-origin:50% 100%}
+.precio::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--c);clip-path:polygon(50% 0,58% 11%,69% 3%,73% 15%,86% 10%,86% 23%,98% 25%,93% 37%,100% 47%,92% 56%,99% 68%,88% 72%,88% 85%,76% 83%,70% 95%,60% 87%,50% 100%,41% 88%,30% 96%,25% 84%,12% 87%,13% 74%,1% 70%,8% 58%,0 48%,8% 38%,2% 26%,14% 24%,14% 11%,27% 16%,31% 4%,42% 12%)}
+.precio[data-c="1"]{--c:#ff9d3c}.precio[data-c="2"]{--c:#8df06a}.precio[data-c="3"]{--c:#ff8fc0}
+.precio b{display:block;font:400 29px/1 Mano,cursive;white-space:nowrap}
+.precio span{display:block;margin-top:3px;font:900 23px/1 Rotulo,Arial,sans-serif;color:#c62219;white-space:nowrap}
+.barUI .lado{position:absolute;top:50%;translate:0 -50%;width:62px;height:74px;padding:9px;border:0;border-radius:14px;background:#fffdf6;color:#22254a;box-shadow:0 0 0 3px #22254a,0 6px 0 2px #22254a55}
+.barUI .lado svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.barUI .lado.izq{left:max(18px,env(safe-area-inset-left))}.barUI .lado.der{right:max(18px,env(safe-area-inset-right))}
+.barUI .hundido{translate:0 calc(-50% + 4px);box-shadow:0 0 0 3px #22254a,0 2px 0 2px #22254a55}
+.mando{position:absolute;bottom:max(26px,calc(env(safe-area-inset-bottom) + 16px));width:92px;height:92px;padding:18px;border:0;border-radius:50%;background:var(--m,#5fb7ea);color:#fffdf6;box-shadow:0 0 0 4px #fffdf6,0 0 0 7px #22254a,0 9px 0 6px #22254a44}
+.mando svg{display:block;width:100%;height:100%}
+.mando.limon{--m:#f2cf1d;left:calc(50% - 176px)}.mando.fresa{--m:#ec4a6c;right:calc(50% - 176px)}.mando.sopla{right:max(34px,calc(env(safe-area-inset-right) + 22px))}
+.barUI .mando.hundido{translate:0 5px;box-shadow:0 0 0 4px #fffdf6,0 0 0 7px #22254a,0 4px 0 6px #22254a44}
+.mando kbd{position:absolute;right:-12px;top:-10px;color:#fffdf6;font-size:17px}.mobile .mando kbd{display:none}
+.girosBar{position:absolute;left:50%;top:max(20px,env(safe-area-inset-top));translate:-50%;text-align:center;color:#fff;-webkit-text-stroke:8px #22254a;paint-order:stroke fill}
+.girosBar b{display:block;font:900 clamp(58px,10vmin,96px)/.9 Rotulo,Arial,sans-serif;font-variant-numeric:tabular-nums;color:#ffd84a}.girosBar span{font:900 23px/1 Rotulo,Arial,sans-serif;-webkit-text-stroke-width:6px}
+.escarcha{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#ffffff00 34%,#dff3ff73 62%,#f4fbffe6 100%),repeating-conic-gradient(from 3deg at 50% 46%,#ffffff00 0 5deg,#ffffff52 7deg,#ffffff00 11deg);mix-blend-mode:screen}
+/* La del arcón: vaho y escarcha en los bordes, sin rayos. */
+.escarcha.hielo{background:radial-gradient(ellipse at 50% 48%,#ffffff00 46%,#e3f4ff5c 70%,#f6fcffe0 104%),radial-gradient(circle at 0 0,#ffffffc4 0,#ffffff00 30%),radial-gradient(circle at 100% 0,#ffffffb8 0,#ffffff00 26%),radial-gradient(circle at 0 100%,#ffffffb8 0,#ffffff00 26%),radial-gradient(circle at 100% 100%,#ffffffc4 0,#ffffff00 32%);mix-blend-mode:normal}
+@media(orientation:portrait){.precio{min-width:108px;padding:18px 23px 20px}.precio b{font-size:25px}.precio span{font-size:20px}.barUI .lado{top:auto;bottom:max(34px,calc(env(safe-area-inset-bottom) + 20px));translate:none;width:66px;height:66px}.barUI .lado.hundido{translate:0 4px}.mando{width:86px;height:86px}.mando.limon{left:22px}.mando.fresa{right:22px}}
+@media(max-height:480px){.precio{padding:15px 21px 17px}.precio b{font-size:23px}.precio span{font-size:19px}.mando{width:72px;height:72px;padding:14px}}

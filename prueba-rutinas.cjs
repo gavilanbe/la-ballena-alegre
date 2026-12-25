@@ -46,24 +46,36 @@ require('./banco-prueba.cjs')(async({start,ev,p,key,assert})=>{
  assert.equal(accion,'self')
  if(touch)await p.tap('#act');else await key('e')
  const cola=await ev(hz=>{
-  const t=test,[primero,segundo]=t.servicio.cola.clientes
-  let fila=10,jugadora=10,elegidos=0,paso=0
-  for(let i=0;i<23*hz;i++){
+  const t=test,S=()=>t.servicio.partida,gente=()=>t.servicio.cola.clientes,toca=()=>{t.servicio.tecla({code:'KeyE',preventDefault(){},repeat:false});delete S()?.esc.teclas.KeyE}
+  const fases=[],pasos=gente().map(()=>[])
+  let fila=10,jugadora=10,susto=0
+  // Dos bañistas van por delante con su bandeja; quien juega va detrás, tocando siempre la misma tecla.
+  for(let i=0;i<140*hz;i++){
    tic()
-   const o=t.accion()
-   if(primero.v<9)fila=Math.min(fila,primero.v-segundo.v)
-   if(segundo.v<6)paso=Math.max(paso,segundo.u)
-   if(o?.fase==='guias'&&o.soporte?.x&&segundo.v<9){
-    const v=(o.soporte.x-280.4)*Math.sin(.041)+(o.soporte.z-375.6)*Math.cos(.041)
-    jugadora=Math.min(jugadora,segundo.v-v)
-   }
-   if(o?.espera){elegidos++;t.servicio.tecla('Digit1')}
+   const q=S(),L=gente(),enCola=L.filter(b=>b.fase==='cola'||b.fase==='paga')
+   L.forEach((b,k)=>{if(pasos[k].at(-1)!==b.fase)pasos[k].push(b.fase)})
+   if(enCola.length===2)fila=Math.min(fila,Math.abs(enCola[0].z-enCola[1].z))
+   if(!q){if(fases.length)break;continue}
+   if(q.fase!==fases.at(-1))fases.push(q.fase)
+   if(i%Math.round(hz*.45)===0)toca()
+   if(q.enRail&&q.z!=null)for(const b of enCola)jugadora=Math.min(jugadora,Math.abs(b.z-q.z))
   }
-  return {fila,jugadora,elegidos,paso,fin:t.accion()?.fase,clientes:t.servicio.cola.clientes.map(b=>[b.lista,b.sentado])}
+  const sentados=gente().map(b=>[b.fase,b.sentada])
+  // Otro día, otra gente en la cola. Empujar a quien va delante: se para a un palmo, y quien se lleva el toque da un respingo.
+  ir(279.65,369.97,-1.52);t.act(t.opciones().find(e=>e.type==='self'))
+  for(let i=0;i<8*hz&&!S();i++)tic()
+  const otra=gente().map(b=>b.fase)
+  t.servicio.taller.desde('rail',gente()[1].z-1.3)
+  let tope=10
+  for(let i=0;i<2*hz;i++){S().esc.teclas.KeyA=true;tic();for(const b of gente())tope=Math.min(tope,Math.abs(b.z-S().z));susto=Math.max(susto,...gente().map(b=>b.susto||0))}
+  t.resetActions()
+  return {fases,pasos,fila,jugadora,sentados,otra,tope,susto}
  },hz)
  console.log('Self-service',JSON.stringify(cola))
- assert(cola.fila>1.2&&cola.jugadora>1.1&&cola.elegidos===4&&cola.paso<.1&&cola.fin==='mesa')
- assert.deepEqual(cola.clientes,[[[0,2,4],1],[[1,3,5],1]])
+ assert.deepEqual(cola.fases,['pila','mantel','cubiertos','rail','caja','andar','comer','recoger'])
+ assert.deepEqual(cola.pasos,Array(2).fill(['cola','paga','va','sienta','come']));assert.deepEqual(cola.otra,['cola','cola'])
+ assert(cola.fila>.95&&cola.jugadora>.77&&cola.sentados.every(([f,s])=>f==='come'&&s===1))
+ assert(cola.tope>.77&&cola.susto>0)
  const vuelta=await ev(()=>{
   const t=test,a=t.partida
   ir(246.3,215.16,1.56)

@@ -1,12 +1,13 @@
-// El género del súper: dieciocho artículos con su envase, su etiqueta y su volumen.
+// El género del súper: cada artículo con su envase, su etiqueta y su volumen (los nuevos, en super/genero.js).
 // Una malla por artículo, que pasa del estante a la cesta, a la cinta y a la bolsa.
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {etiquetas,recetas as nuevas,poses} from './super/genero.js'
 const {PI,sin,cos,abs,min,max}=Math
-const LADO=1024,zonas=[]
+const LADO=1024,ALTO=2048,zonas=[]
 const crema='#fff4d7',rojo='#df3327',azul='#16357a',verde='#0f7d6f',amarillo='#fbd21a',negro='#22262c'
-export function crearGenero(){
- const lienzo=document.createElement('canvas');lienzo.width=lienzo.height=LADO
+export function crearGenero(vestir=m=>m){
+ const lienzo=document.createElement('canvas');lienzo.width=LADO;lienzo.height=ALTO
  const g=lienzo.getContext('2d'),mapa=new T.CanvasTexture(lienzo);mapa.colorSpace=T.SRGBColorSpace;mapa.anisotropy=8
  zonas.length=0
  let u=0,v=0,fila=0
@@ -33,20 +34,21 @@ export function crearGenero(){
   tarrina:zona(300,110,(w,h)=>{fondo(w,h,'#ff8fb0');for(let x=0;x<w;x+=30){g.fillStyle='#fff';g.fillRect(x,0,15,h)}punto(w/2,h/2,96,'#fff',44);letra('Fresa',w/2,46,42,'#e0446f');letra('i nata',w/2,78,22,'#e0446f')}),
   tapa:zona(150,150,(w,h)=>{fondo(w,h,'#fff');punto(75,75,75,'#e0446f');punto(75,75,64,'#ffd5e0');letra('Fresa',75,76,38,'#e0446f',-.12)}),
   chapa:zona(60,60,(w,h)=>{fondo(w,h,'#fff');letra('★',30,32,44,rojo)}),
+  ...etiquetas({g,zona,fondo,letra,punto,gajo})
  }
- const material=new T.MeshPhongMaterial({map:mapa,vertexColors:true,shininess:46,specular:0x2a2a2a,side:T.DoubleSide})
- let partes
+ const material=vestir(new T.MeshLambertMaterial({map:mapa,vertexColors:true,side:T.DoubleSide}))
+ let partes,lustre=.3
  const M=new T.Matrix4(),E=new T.Euler(),Q=new T.Quaternion()
  function pon(geo,color,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx,z0=liso){
   let o=geo.index?geo.toNonIndexed():geo
   o.applyMatrix4(M.compose(new T.Vector3(x,y,z),Q.setFromEuler(E.set(rx,ry,rz)),new T.Vector3(sx,sy,sz)))
-  const n=o.attributes.position.count,c=new T.Color(color),a=new Float32Array(3*n),uv=o.attributes.uv
+  const n=o.attributes.position.count,c=new T.Color(color),a=new Float32Array(3*n),b=new Float32Array(2*n),uv=o.attributes.uv
   for(let i=0;i<n;i++){
-   a.set([c.r,c.g,c.b],3*i)
-   if(z0===liso)uv.setXY(i,8/LADO,1-8/LADO)
-   else uv.setXY(i,(z0.x+uv.getX(i)*z0.w)/LADO,1-(z0.y+(1-uv.getY(i))*z0.h)/LADO)
+   a.set([c.r,c.g,c.b],3*i);b[2*i]=lustre
+   if(z0===liso)uv.setXY(i,8/LADO,1-8/ALTO)
+   else uv.setXY(i,(z0.x+uv.getX(i)*z0.w)/LADO,1-(z0.y+(1-uv.getY(i))*z0.h)/ALTO)
   }
-  o.setAttribute('color',new T.BufferAttribute(a,3));partes.push(o);return o
+  o.setAttribute('color',new T.BufferAttribute(a,3));o.setAttribute('acabado',new T.BufferAttribute(b,2));partes.push(o);return o
  }
  const caja=(c,x,y,z,w,h,d,...r)=>pon(new T.BoxGeometry(w,h,d),c,x,y,z,...r)
  const bola=(c,x,y,z,a,b=a,d=a,rx=0,ry=0,rz=0,k=20)=>pon(new T.SphereGeometry(1,k,Math.ceil(k*.6)),c,x,y,z,rx,ry,rz,a,b,d)
@@ -55,13 +57,15 @@ export function crearGenero(){
  // Etiqueta pegada a un envase redondo, centrada al frente
  const pega=(z,r,y,h,arco=2.5,r2=r,c='#fff')=>{for(const f of [0,PI])pon(new T.CylinderGeometry(r2,r,h,20,1,true,-arco/2,arco),c,0,y,0,0,f,0,1,1,1,z)}
  const cara=(z,x,y,q,w,h)=>{pon(new T.PlaneGeometry(w,h),'#fff',x,y,q,0,0,0,1,1,1,z);pon(new T.PlaneGeometry(w,h),'#fff',x,y,-q,0,PI,0,1,1,1,z)}
- const curva=(c,puntos,r,n=26)=>pon(new T.TubeGeometry(new T.CatmullRomCurve3(puntos.map(p=>new T.Vector3(...p))),n,r,9),c)
+ const curva=(c,puntos,r,n=26,q=9)=>pon(new T.TubeGeometry(new T.CatmullRomCurve3(puntos.map(p=>new T.Vector3(...p))),n,r,q),c)
  function botella(vidrio,tapon,z,r=.052,h=.3){
-  torno(vidrio,[[0,0],[r*.8,0],[r,.012],[r,h*.55],[r*.9,h*.66],[r*.42,h*.82],[r*.36,h*.86],[r*.36,h*.93],[0,h*.93]])
+  lustre=1;torno(vidrio,[[0,0],[r*.8,0],[r,.012],[r,h*.55],[r*.9,h*.66],[r*.42,h*.82],[r*.36,h*.86],[r*.36,h*.93],[0,h*.93]])
   pon(new T.CylinderGeometry(r*.44,r*.44,h*.085,18),tapon,0,h*.945,0)
   toro('#ffffff',0,h*.60,0,r*.965,.0022)
-  pega(z,r+.001,h*.32,h*.32)
+  lustre=.35;pega(z,r+.001,h*.32,h*.32)
  }
+ // Cuánto brilla cada cosa: el pan nada, la fruta un poco, la lata y el plástico mucho.
+ const LUSTRE=[.10,.30,.28,.5,1,.2,.18,.55,.55,.85,.7,.35,.12,.35,1,.65,.9,.4]
  const recetas=[
   // 0 Barra de pan, con sus cortes
   ()=>{bola('#d98e36',0,.2,0,.042,.21,.038);bola('#e9ac52',0,.2,.007,.036,.19,.034)
@@ -126,15 +130,17 @@ export function crearGenero(){
   ()=>{torno('#ff8fb0',[[0,0],[.047,0],[.06,.085],[.064,.085],[.064,.092],[0,.092]]);pon(new T.CylinderGeometry(.0605,.0478,.08,30,1,true),'#fff',0,.043,0,0,0,0,1,1,1,L.tarrina)
    pon(new T.CylinderGeometry(.066,.066,.012,30),'#e0446f',0,.095,0);const t=new T.CircleGeometry(.062,30);pon(t,'#fff',0,.1016,0,-PI/2,0,0,1,1,1,L.tapa);caja('#e3b47a',.03,.106,.01,.018,.005,.09,0,.6,0)},
  ]
+ for(const [i,f] of Object.entries(nuevas({pon,caja,bola,torno,toro,pega,cara,curva,botella,brillo:v=>{lustre=v}},L)))recetas[i]=f
  // Escala de escaparate, giro de reposo y altura del giro: la barra va tumbada.
- const pose={0:{e:1.12,rz:-PI/2+.05,rx:0,y:.043},1:{e:1.45},2:{e:1.35},3:{e:1.12},4:{e:1.05},5:{e:1.1},6:{e:1.12},7:{e:1.18},8:{e:1.1},9:{e:1.18},10:{e:1.35},11:{e:1.15},12:{e:1.35,rx:.42,y:.045},13:{e:1.25},14:{e:1.05},15:{e:1.12},16:{e:1.12},17:{e:1.45}}
+ const pose={0:{e:1.12,rz:-PI/2+.05,rx:0,y:.043},1:{e:1.45},2:{e:1.35},3:{e:1.12},4:{e:1.05},5:{e:1.1},6:{e:1.12},7:{e:1.18},8:{e:1.1},9:{e:1.18},10:{e:1.35},11:{e:1.15},12:{e:1.35,rx:.42,y:.045},13:{e:1.25},14:{e:1.05},15:{e:1.12},16:{e:1.12},17:{e:1.45},...poses}
  const mallas=recetas.map((f,i)=>{
-  partes=[];f()
-  for(const p of partes)for(const k of Object.keys(p.attributes))if(!['position','normal','uv','color'].includes(k))p.deleteAttribute(k)
+  partes=[];lustre=LUSTRE[i]??.3;f()
+  for(const p of partes)for(const k of Object.keys(p.attributes))if(!['position','normal','uv','color','acabado'].includes(k))p.deleteAttribute(k)
   const geo=mergeGeometries(partes);geo.computeBoundingBox();partes=null
   const m=new T.Mesh(geo,material),b=geo.boundingBox
   m.name='Género · '+i;m.castShadow=true;m.visible=false;m.userData.nivelFijo=true
   m.userData.pose={e:1,rx:0,ry:0,rz:0,y:0,...pose[i]}
+  m.userData.id=i;m.userData.caja=b
   m.userData.caben=min(1,.2/(b.max.y-b.min.y),.135/(b.max.x-b.min.x),.135/(b.max.z-b.min.z))
   return m
  })

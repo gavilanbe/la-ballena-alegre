@@ -49,6 +49,17 @@ function abomba(B,p,n){
  const A=[e1[0]-e0[0],e1[1]-e0[1],e1[2]-e0[2]],Z=[e2[0]-e0[0],e2[1]-e0[1],e2[2]-e0[2]],m=[A[1]*Z[2]-A[2]*Z[1],A[2]*Z[0]-A[0]*Z[2],A[0]*Z[1]-A[1]*Z[0]],k=(Math.hypot(...m)||1)*Math.sign(m[0]*a+m[1]*b+m[2]*c||1)
  for(let i=0;i<3;i++){p[i]=e0[i];n[i]=m[i]/k}
 }
+// Sin camiseta la cinturilla se ve entera: va por fuera de la barriga y la piel que tapa se mete hacia dentro.
+const AL_AIRE=['tronco','corto','bermuda','largo','falda','cordonB']
+function cine(zona,p,i){
+ const y=p[i+1];if(y<.505||y>.60)return
+ const t=lim((y-.52)/.055),c=.009+.002*t,S=(a,b)=>{const u=lim((y-a)/(b-a));return u*u*(3-2*u)}
+ if(zona==='tronco'){const k=1-.17*S(.576,.538);p[i]*=k;p[i+2]=c+(p[i+2]-c)*k;return}
+ const h=zona==='cordonB'?.0095:.0050,f=((abs(p[i])/(.1575-.010*t+h))**2.28+(abs(p[i+2]-c)/(.1305-.006*t+h))**2.28)**(1/2.28)
+ if(f<1&&f>.3){const k=1+(1/f-1)*S(.505,.540);p[i]*=k;p[i+2]=c+(p[i+2]-c)*k}
+ // El corte del patrón va a dientes: el borde se iguala a una sola altura.
+ if(zona!=='cordonB')p[i+1]=min(.5765,y+.0135*S(.545,.563))
+}
 // ── Lo que abulta la ropa ───────────────────────────────────────────────────
 // Medio ancho y medio fondo de cada prenda por alturas, desde la cadera. Con esto un brazo que
 // cuelga o se balancea rodea la ropa: los dedos no se meten por el bajo de la camiseta.
@@ -168,8 +179,8 @@ export function componer(look,reparto=null){
   inicio+=parte.nv
   const barba=PELOS_CARA.includes(zona),cede=mio&&(carnal||barba||zona==='gafas'||zona==='gafasol')
   const recoge=pelo&&!barba&&M[8]<0&&!SUELTOS.includes(zona),aplana=pelo&&!barba&&aprieta
-  const ajusta=pelon&&(zona==='felpa'||zona==='visera'),abulta=panza&&zona!=='cuerpo'
-  if(!cede&&!recoge&&!aplana&&!ajusta&&!abulta)continue
+  const ajusta=pelon&&(zona==='felpa'||zona==='visera'),abulta=panza&&zona!=='cuerpo',aire=!look.arriba&&AL_AIRE.includes(zona)
+  if(!cede&&!recoge&&!aplana&&!ajusta&&!abulta&&!aire)continue
   for(let v=desde;v<inicio;v++){
    const a=origen[v-desde]
    if(cede&&p[v*3+1]>.90){moldeaCon(M,p[v*3],p[v*3+1]-CARA_Y,p[v*3+2],N[a*3],N[a*3+1],N[a*3+2],dp,dn);p[v*3]=dp[0];p[v*3+1]=dp[1]+CARA_Y;p[v*3+2]=dp[2];for(let e=0;e<3;e++)nn[v*4+e]=Math.round(dn[e]*127)}
@@ -178,6 +189,7 @@ export function componer(look,reparto=null){
    if(aplana)aplasta(aprieta,p,v)
    // Sin pelo debajo, la felpa se ajusta a la piel.
    if(ajusta){const l=hypot(p[v*3],p[v*3+2]+.024),k=1-.066*(1-lim((l-.31)/.10));p[v*3]*=k;p[v*3+2]=(p[v*3+2]+.024)*k-.024}
+   if(aire)cine(zona,p,v*3)
    if(abulta&&p[v*3+1]<.84&&p[v*3+1]>.36){const q=[p[v*3],p[v*3+1],p[v*3+2]],m=[N[a*3],N[a*3+1],N[a*3+2]];abomba(panza,q,m);for(let e=0;e<3;e++){p[v*3+e]=q[e];nn[v*4+e]=Math.round(m[e]*127)}}
   }
  }
@@ -285,6 +297,6 @@ export function vestirPersona(padre,j,look,medidas={}){
  }
  repartir()
  return {malla,cara,H,u:t.u,materiales:t,repartir,detalle,poner,medidas:m,get look(){return look},get gesto(){return gesto},get cerca(){return cerca},
-  opacidad(){t.rostro.transparent=t.cuerpo.transparent;t.rostro.opacity=t.cuerpo.opacity;t.rostro.alphaTest=t.cuerpo.alphaTest;if(rostro)rostro.malla.visible=cerca&&malla.visible},
+  opacidad(){t.rostro.transparent=t.cuerpo.transparent;t.rostro.forceSinglePass=t.cuerpo.forceSinglePass;t.rostro.opacity=t.cuerpo.opacity;t.rostro.alphaTest=t.cuerpo.alphaTest;if(rostro)rostro.malla.visible=cerca&&malla.visible},
   retirar(){if(ropa)ropa.usos--;padre.remove(malla);j.head.remove(cara);malla.skeleton.dispose();rostro?.malla.geometriaBase.dispose();t.cuerpo.dispose();t.rostro.dispose()}}
 }

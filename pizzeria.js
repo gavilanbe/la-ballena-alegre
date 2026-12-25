@@ -2,6 +2,7 @@ import {mostrador} from './panel.js'
 import * as T from 'three'
 
 import {animacion,mostradorPizza,recepcion} from './fachada.js'
+import {tablon} from './pizza/papeles.js'
 const {sin,cos,PI}=Math
 const arena=0xf5ebce,hierro=0x203a3d,acero=0xc4c5b7,arcilla=0xad624b
 const variedades=[
@@ -9,14 +10,7 @@ const variedades=[
  ['Jamón y champiñón','Jamón cocido, champiñones y queso',0xee8664],
  ['De la huerta','Pimiento, aceitunas y calabacín',0x435039]
 ]
-function letreros(canvas){
- const {g,tex}=canvas(1024,256)
- g.fillStyle='#fffae7';g.fillRect(0,0,1024,256)
- g.fillStyle='#19282b';g.lineJoin='round';g.textAlign='center'
- g.font='900 179px Georgia, serif';g.lineWidth=7;g.strokeStyle=g.fillStyle
- g.strokeText('PIZZAS',511,192,727);g.fillText('PIZZAS',511,192,727)
- return new T.MeshLambertMaterial({map:tex,emissive:0x171306})
-}
+const letreros=()=>{const map=tablon();return new T.MeshLambertMaterial({map,emissive:0x706955,emissiveMap:map})}
 function colores(canvas){
  const {g,tex}=canvas(1024,192)
  g.fillStyle='#2e556a';g.fillRect(0,0,1024,192)
@@ -72,54 +66,16 @@ export function montarPizzeria({frame,box,block,bricks,cyl,beam,canvas,quad,hit,
  }
  // Cocina y mostrador de las pizzas, alineados con el puesto de recogida.
  frame(u,0,0,()=>{
-  quad(letreros(canvas),1.354,2.764,.146,3.319,.587)
-  beam(-.706,2.764,.108,.738,.562,.031,0xffedb5)
-  box(-.311,2.768,.116,.047,.663,.064,hierro)
-  label(-.823,2.159,.107,.483,.174,'PER EMPORTAR',arena,hierro,0,null,116)
+  // El tablón de la foto a la derecha; a su izquierda, el cristal con los tubos encendidos (pizza/cocina.js).
+  quad(letreros(canvas),1.688,2.764,.146,2.70,.60)
+  label(.02,2.262,.052,.50,.13,'PER EMPORTAR',arena,hierro,0,null,116)
   for(const y of [2.431,3.093])box(.968,y,.112,4.21,.071,.087,hierro)
   box(1.782,1.748,.083,.062,1.456,.09,hierro)
-  box(2.392,1.743,-.017,1.166,1.431,.032,0x30534c)
-  label(2.392,2.139,.058,1.032,.256,'PIZZES',arena,hierro,0,null,185)
-  for(let i=0;i<3;i++)label(2.392,1.819-.252*i,.051,1.024,.168,variedades[i][0],0x27554e,borde,0,null,212)
+  // El azulejo de siempre queda de zócalo y cenefa; lo de arriba, en blanco roto, lo pone la cocina.
   tiles(.986,-3.032,4.164,3.076)
   box(.976,2.47,-3.021,4.135,.069,.028,0xbc5933)
   box(3.045,1.55,-1.515,.025,2.95,2.967,0xffe9ba)
-  block(.984,-2.433,4.124,.895,.816,acero)
-  box(.984,.924,-2.372,4.135,.079,1.024,borde)
-  // Horno de dos cámaras, mandos, pala y cajas de cartón.
-  box(.364,1.53,-2.389,2.129,1.161,1.004,0x748584)
-  for(let j=0;j<2;j++){
-   const y=1.219+j*.556
-   box(.364,y,-1.863,2.055,.518,.059,acero)
-   box(.214,y,-1.821,1.642,.376,.036,0x303936)
-   box(.214,y-.033,-1.784,1.461,.218,.044,0x6b3223)
-   beam(.214,y-.056,-1.753,1.408,.024,.011,0xff9239)
-   box(.214,y+.135,-1.693,1.291,.035,.056,hierro)
-   for(const x of [-.384,.804])box(x,y+.135,-1.753,.042,.032,.144,hierro)
-   for(const d of [-1,1])cyl(1.182,y+.092*d,-1.779,.056,.073,hierro,PI/2)
-   beam(1.295,y+.094,-1.799,.047,.048,.021,0xff4b2c)
-  }
-  for(let i=0;i<8;i++){
-   const y=.986+i*.052,x=1.879+.027*cos(i*6.86)
-   box(x,y,-2.137,.526,.049,.52,0xe6bf80)
-   box(x,y+.021,-2.132,.544,.015,.547,borde)
-   box(x,y,-1.872,.23,.026,.008,0xc8482c)
-  }
-  box(-.884,1.98,-1.927,.038,1.502,.034,0xb9773b,0,0,.146)
-  cyl(-.796,1.313,-1.923,.223,.034,acero,PI/2)
-  box(.979,1.089,-.419,4.063,.052,.77,borde)
-  for(let i=0;i<3;i++){
-   const x=.338+i*.337
-   cyl(x,1.132,-.229,.158,.021,hierro)
-   cyl(x,1.153,-.229,.144,.029,0xe78c38)
-   cyl(x,1.174,-.229,.13,.013,0xffdd85)
-   for(let k=0;k<8;k++)cyl(x+.098*cos(k*2.7),1.185,-.229+.098*sin(k*2.7),.023,.012,k%3?variedades[i][2]:0xd54520)
-  }
-  for(let k=0;k<3;k++){
-   const x=-.945+k*.149
-   cyl(x,1.188,-.215,.049,.137,k===0?0xc3351c:k===1?0xf5bd36:0x738b45)
-   cyl(x,1.277,-.215,.022,.041,borde)
-  }
+  hit(.984,-2.433,4.124,.895,.816);hit(-.04,.47,.46,.34,.33)
   for(const x of [-.016,1.991]){
    box(x,2.83,-.85,1.71,.077,.18,acero)
    beam(x,2.782,-.85,1.618,.032,.133,0xfff3b9)
@@ -156,56 +112,9 @@ export function porcion(i,{add,box,ball}){
  }
 }
 
-import {crearExtra} from './extras.js'
+// Tito y su cocina viven en pizza/: aquí solo se le abre la puerta a main.js.
+import {crearPuesto} from './pizza/puesto.js'
 export function atenderPizza(scene){
- const {x,z}=mostradorPizza
- const personal=crearExtra(11,'pizzeria'),r=personal.root
- r.position.set(x+.897,.262,z+.209);r.rotation.y=-PI/2-.23;r.name='Pizzería · cocina'
- const caja=new T.Group()
- caja.rotation.y=-PI/2;caja.name='Pizzería · caja de cartón';scene.add(r,caja)
- const tapa=new T.Group()
- caja.add(tapa);tapa.position.set(0,.038,-.197)
- const cubo=new T.BoxGeometry(),disco=new T.CylinderGeometry(1,1,1,24)
- const tintas=new Map()
- function pieza(p,x,y,z,w,h,d,c,forma=cubo){
-  if(!tintas.has(c))tintas.set(c,new T.MeshLambertMaterial({color:c}))
-  const m=new T.Mesh(forma,tintas.get(c))
-  m.scale.set(w,h,d);m.position.set(x,y,z);p.add(m);return m
- }
- pieza(caja,0,.005,0,.4,.01,.4,0xbf8651)
- for(const s of [-1,1]){
-  pieza(caja,.198*s,.022,0,.008,.044,.4,arena)
-  pieza(caja,0,.022,.198*s,.4,.044,.008,arena)
-  pieza(caja,0,.024,.203*s,.204,.014,.003,0xc3402a)
- }
- pieza(tapa,0,0,.198,.407,.011,.403,0xf6d8a2)
- pieza(tapa,0,.009,.193,.088,.007,.088,0xc74635,disco)
- pieza(caja,0,.02,0,.183,.022,.183,0xd58432,disco)
- pieza(caja,0,.032,0,.166,.014,.166,0xe97025,disco)
- pieza(caja,0,.039,0,.15,.007,.15,0xffdb70,disco)
- const ingredientes=[]
- for(let j=0;j<14;j++){
-  const a=j*2.4,d=.029+j*.008
-  ingredientes.push(pieza(caja,d*cos(a),.045,d*sin(a),.021,.009,.021,j%3?0x398351:0xc43719,disco))
- }
- const limite=t=>Math.max(0,Math.min(1,t)),suave=t=>{const f=limite(t);return f*f*(3-2*f)}
- return (t,dt,p,camera,e)=>{
-  const cerca=Math.abs(camera.position.x-x)<31&&Math.abs(camera.position.z-z)<31
-  r.visible=cerca;caja.visible=cerca&&e?.type==='pizza'
-  if(!cerca)return
-  const dx=p.x-r.position.x,dz=p.z-r.position.z
-  const atiende=dx<0&&dx*dx+dz*dz<28
-  const reloj=caja.visible?e.t:0
-  const servir=suave(reloj/.72)*suave((1.79-reloj)/.74)
-  personal.update(t,dt,{detalle:atiende?1:.32,lookYaw:atiende?Math.min(.67,Math.max(-.57,Math.atan2(dz,-dx)+.23)):.22*sin(.63*t),lookPitch:atiende?.177:.318,action:servir>.4?'talk':'idle',pasar:servir})
-  if(!caja.visible)return
-  caja.scale.setScalar(suave(reloj/.29)*suave((e.duration-reloj)/.35))
-  caja.position.set(x+.537-.574*suave(reloj/.85),1.116-.055*suave((reloj-.6)/.28),z-.26)
-  tapa.rotation.x=1.84*suave((reloj-.72)/.46)*suave((e.duration-reloj-.16)/.43)
-  // El color de los ingredientes no se comparte con la tapa.
-  if(caja.userData.sabor!==e.sabor){
-   caja.userData.sabor=e.sabor
-   for(const [k,m] of ingredientes.entries())m.material.color.set(k%3?variedades[e.sabor][2]:0xc43719)
-  }
- }
+ const puesto=crearPuesto(scene)
+ return (t,dt,p,camera,e)=>puesto.tick(t,dt,p,camera,e)
 }

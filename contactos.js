@@ -8,7 +8,6 @@ export const hundir=t=>.022*pulso(t,.48,tiempos.campana,.619,.753)
 export const teclaBici=t=>pulso(t,.012,tiempos.bici,.16,.29)
 export const camaraLista=t=>pulso(t,.066,.298,.546,.788)
 export const trago=t=>pulso(t,.797,.91,1.035,1.219)+.65*pulso(t,1.226,1.31,1.407,1.562)
-export const guias={centro:-1.045,altura:.897,ancho:.735,fondo:.441}
 
 export const teclaCinta=t=>pulso(t,.018,tiempos.cinta,.196,.29)
 

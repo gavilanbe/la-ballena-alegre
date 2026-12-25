@@ -17,7 +17,7 @@ async function lamina(){
  }
 }
 // Se dibuja al guardar, a resolución de impresión, sin capturar la pantalla.
-export async function guardarTique({ultimo,sellos}){
+export async function guardarTique({ultimo,sellos},retratos){
  const poner=await lamina(),papel=document.createElement('canvas'),fila=74,h=792+ultimo.length*fila
  papel.width=1440;papel.height=h*2
  const g=papel.getContext('2d')
@@ -44,7 +44,7 @@ export async function guardarTique({ultimo,sellos}){
  let y=333,total=0
  for(const i of ultimo){
   const a=articulos[i]
-  poner(g,a.forma,119,y-3,94)
+  a.forma?poner(g,a.forma,119,y-3,94):g.drawImage(retratos.lienzo(i),119-41,y-3-41,82,82)
   letras(a.nombre,176,y+9,'900 27px Rotulo',negro,'left')
   letras(dinero(a.precio),634,y+9,'900 27px Rotulo',negro,'right')
   y+=fila;total+=a.precio

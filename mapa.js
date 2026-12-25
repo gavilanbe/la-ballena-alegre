@@ -11,6 +11,7 @@ import {pintarPicto} from './pictos.js'
 import {rampas} from './rampas.js'
 import {pictoSitio} from './sitios.js'
 import {autovia,caminoNorte,caminoOeste} from './alrededores.js'
+import {BP,enBar} from './barplaza-planta.js'
 import {forest,vans,cars,buildings,grounds,shoreline,poolOutline,cabins,lots,roads,places,curving,courts,explanadaAgua} from './model.js'
 import {clamp} from './fisica.js'
 function ap(id,title,x,z,eye,target,pics,info){
@@ -30,20 +31,21 @@ ap(39,'Patio del supermercado',204.31,190.27,[212.869,194.932],[195.323,187.759]
 ap(40,'Lavacoches',lavado.x+3.34,lavado.z,[lavado.x+5.88,lavado.z+.14],[lavado.x,lavado.z-.15],[70,69,138],'Desde N5 pasa por delante del súper y del portón de madera. Al fondo de la calle, gira a la derecha junto a los contenedores. Entra entre los dos coches para usar las mangueras.')
 ap(41,'Pizzería',mostradorPizza.x-.64,mostradorPizza.z,vistaPizza,[mostradorPizza.x,mostradorPizza.z],[138,1992,140],'Desde la fuente de N5, sigue por el paseo de entrada. Primero verás PIZZAS bajo la visera. Al lado está Animación y después viene la puerta de Recepción. Elige una pizza en la ventanilla.')
 ap(42,'Almacenes',141,186,[151.59,193.76],[141.36,186.16],[70,69,151],'Al pasar las plazas del lavacoches, sigue por el ramal de la derecha. Los cinco tramos de cubierta curva marcan la hilera de almacenes. Al otro lado de la calle se llegaba a la zona comercial.')
-ap(43,'El edificio de mahones',110.65,184.56,[119.42,194.44],[111.87,185.17],[152,153,151],'Entre las caravanas y la malla verde asoma el piso de ladrillo. Busca la celosía sobre el zócalo blanco y los huecos por los que se ven los pinos. Su uso sigue sin identificar.')
+ap(43,'La casa del loco',110.65,184.56,[119.42,194.44],[111.87,185.17],[152,153,151],'El edificio de mahones a medio hacer, entre las caravanas y la malla verde. Todos los críos del camping la llamaban así y nadie vio nunca al loco. Por delante, yeso, celosía y grafiti; dale la vuelta y verás la verja con su candado y lo hueca que está por dentro.')
 ap(44,'Bungalós del pinar',309,383.7,[306.28,377.91],[309,383.7],[106,128,170],'Al otro lado de la fila que mira a las piscinas, las puertas dan al pinar y a la calle de tierra T38. La dirección del porche procede de un recuerdo. Las posiciones se han estimado sobre el vuelo de julio de 2005.')
 ap(45,'Campitel',538,373.5,[542.76,373.025],[538,373.5],[113,118],'En la zona de Levante se han recreado las casitas de tejado bajo con el porche a un lado, tal como aparece en la foto del Campitel. No se conoce el modelo exacto de cada alojamiento.')
 import {alojamientos,mundo} from './bungalos.js'
 ap(46,'Petanca',...campo(grava.u,grava.v),inicioPetanca,campo(grava.u,4.27),[131,132],'En el claro a la derecha del tenis, al otro lado del camino de la puerta, encontrarás varias pistas. Elige un círculo de lanzamiento. Ajusta la dirección y la fuerza para dejar tus bolas junto al boliche.')
+ap(47,'El bar de la plaza',...enBar(-9.4,0),enBar(-15.1,.9),enBar(-6,1.2),[96,114,115,116],'A la izquierda del tocón, mirando desde la plaza. En la foto 96 se ven el pilar de ladrillo, el alero de tejas y el frente abierto. En la 114 y la 116, los taburetes esperan del revés encima de la barra. La barra en L de pino y acero sigue una vista del interior que publicó el camping en 2006. La carta, la decoración y la gente son inventadas.')
 const changes={
  28:{title:'Bungalós Sport',eye:[550.51,93.01],target:[545.74,93.82],info:'Dos hileras junto a las pistas, con el porche de madera elevado, las paredes amarillas y la cubierta de teja del modelo Sport. El número de casitas y la orientación son aproximados.'},
  24:{pics:[176,186,177]},
  7:{x:265.5,eye:[268.47,396.86],target:[268.1,388.37],pics:[183,184,188,177],info:'El restaurante de manteles blancos tenía salida hacia la terraza. Las fotografías del comedor orientan la disposición de sus mesas.'},
- 1:{x:233.4,eye:[233.4,179.1],target:[233.4,195],z:191},10:{eye:[570.03,244.4],target:[581,245]},2:{x:recepcion.x+.8,z:recepcion.z+recepcion.puerta},4:{info:'En julio se distinguen caravanas con avances, setos y entradas de grava. Se han interpretado ' + lots.filter(l=>!l.pinar&&!l.lev).length+' contornos en poniente. Los límites bajo los pinos y los vehículos son aproximaciones sin numeración oficial.'},5:{title:'WC 1 · Poniente'},6:{info:'El eje de asfalto cruza el camino que atraviesa el pinar hacia levante. Las copas ocultan parcelas y parte de los cruces en los vuelos aéreos. Sus límites son aproximados.'},7:{eye:[268.7,398.72],target:[269,386]},11:{eye:[577.3,338],target:[578,328],x:578,z:330},12:{eye:[555,50],target:[552,13]},15:{eye:[293,268],target:[293,254],title:'WC 3 · El pinar'},16:{eye:[413,342.9],target:[413,328],title:'WC 4 · Centro'},17:{eye:[467.6,194],target:[468,177],title:'WC 5 · Norte'},18:{title:'Pistas de tenis',eye:inicioTenis,target:campo(8,-6.5),info:'Dos pistas verdes de fondo rojizo, cerradas con malla. Entra por las puertas laterales o acércate a la línea de fondo para entrenar. Al lado, hacia los pinos, está la petanca.'},19:{eye:[184.6,135],target:[188.5,158.3]},21:{info:'Dos hileras de duchas con paredes blancas curvadas quedaban entre setos cerca del mar. Las fotos y el vuelo del 3 de julio sitúan el conjunto. El número de cabinas y la curvatura son estimaciones.'},22:{eye:[225.3,403.9]},23:{eye:[220.95,393.3],target:[215,392.8]},24:{eye:[250,405.6],target:[246,395]},25:{title:'WC 2 · Lavandería'},26:{eye:[299.3,399.1],target:[301,396]},9:{title:'Alojamientos de playa',eye:[401,399],target:[406,390],info:'La calle de las piscinas y el camino del pinar rodean dos filas de bungalós que se dan la espalda. Los modelos y ajuares por posición son aproximados.'}
+ 1:{x:233.4,eye:[233.4,179.1],target:[233.4,195],z:191},10:{eye:[570.03,244.4],target:[581,245]},2:{x:recepcion.x+.8,z:recepcion.z+recepcion.puerta},4:{info:'En julio se distinguen caravanas con avances, setos y entradas de grava. Se han interpretado ' + lots.filter(l=>!l.pinar&&!l.lev).length+' contornos en poniente. Los límites bajo los pinos y los vehículos son aproximaciones sin numeración oficial.'},5:{title:'WC 1 · Poniente'},6:{info:'El eje de asfalto cruza el camino que atraviesa el pinar hacia levante. Las copas ocultan parcelas y parte de los cruces en los vuelos aéreos. Sus límites son aproximados.'},7:{eye:[268.7,398.72],target:[269,386]},11:{eye:[577.3,338],target:[578,328],x:578,z:330},12:{eye:[555,50],target:[552,13]},15:{eye:[293,268],target:[293,254],title:'WC 3 · El pinar'},16:{eye:[413,342.9],target:[413,328],title:'WC 4 · Centro'},17:{eye:[467.6,194],target:[468,177],title:'WC 5 · Norte'},18:{title:'Pistas de tenis',eye:inicioTenis,target:campo(8,-6.5),info:'Dos pistas verdes de fondo rojizo, cerradas con malla. Entra por las puertas laterales o acércate a la línea de fondo para entrenar. Al lado, hacia los pinos, está la petanca.'},19:{eye:[184.6,135],target:[188.5,158.3]},21:{info:'Dos hileras de duchas con paredes blancas curvadas quedaban entre setos cerca del mar. Las fotos y el vuelo del 3 de julio sitúan el conjunto. El número de cabinas y la curvatura son estimaciones.'},22:{eye:[225.3,403.9]},23:{eye:[220.95,393.3],target:[217.7,386.0]},24:{eye:[250,405.6],target:[246,395]},25:{eye:[233.6,354.9],target:[239.5,358.7],title:'WC 2 · Lavandería'},26:{eye:[299.3,399.1],target:[301,396]},9:{title:'Alojamientos de playa',eye:[401,399],target:[406,390],info:'La calle de las piscinas y el camino del pinar rodean dos filas de bungalós que se dan la espalda. Los modelos y ajuares por posición son aproximados.'}
 }
 for(let p of places)Object.assign(p,changes[p.id]||{})
 places.find(p=>p.id===23).info+=' En la foto 99 se ve el palo del centro de la bola. Un campista recuerda que se bajaba por él y que el tobogán azul era más alto. Las medidas y la pasarela superior son interpretaciones. Junto al tobogán azul, el camino de tierra subía hacia las caravanas según recuerda un campista. La pendiente se ha estimado.'
-export const list=[19,1,2,41,20,6,3,40,42,43,39,37,38,27,4,5,25,15,16,17,30,21,23,29,11,7,33,24,36,22,26,8,31,9,35,44,45,10,13,32,34,18,46,12,28,14].map(id=>places[id-1])
+export const list=[19,1,2,41,20,6,3,40,42,43,39,37,38,27,4,5,25,15,16,17,30,21,23,47,29,11,7,33,24,36,22,26,8,31,9,35,44,45,10,13,32,34,18,46,12,28,14].map(id=>places[id-1])
 export const here=id=>places[id-1]
 export function atlas(){
 // El plano y el radar comparten las mismas figuras vectoriales, en el
@@ -105,6 +107,7 @@ for(let b of [...buildings,...cabins,[248.5,212.5,11,25],[259.1,210.4,10,21],[20
 for(const b of alojamientos)rect([...mundo(b,0,b.hasta-.49),b.ancho,.99,b.a],'#f4c86d')
 rect([animacion.x-1.23,animacion.z,2.46,2.42],'#16357a')
 rect([mostradorPizza.x-1.23,mostradorPizza.z+1,2.46,4.32],'#fdf8e4')
+rect([...enBar(-9.1,0),1.5,9.4,BP.a],'#f4c86d')
 rect([lavado.x+3.54,lavado.z-2.74,7.23,15.08],'#9fc4dc')
 rect([lavado.x,lavado.z-2.74,.58,15.08],'#fdf8e4')
 rect([204.1,190.37,21.34,18.3],tinte.alero)
@@ -182,8 +185,8 @@ const RW=radar.canvas.width,RH=radar.canvas.height,RX=RW/2,RZ=RH/2,ESC=1.86
 let px=Infinity,pz=Infinity,py=Infinity,mark,dondeBici=''
 const guiar=giros(roads)
 let orientacion=false
-// Lo que cabe en el panel pequeño: los sitios de paso, no los 46.
-const visibles=[1,2,3,7,8,11,12,13,14,18,19,20,21,22,23,24,29,31,33,36,40,41,46,5,25,15,16,17,30,27,37,38].map(here)
+// Lo que cabe en el panel pequeño: los sitios de paso, no los 47.
+const visibles=[1,2,3,7,8,11,12,13,14,18,19,20,21,22,23,24,29,31,33,36,40,41,46,5,25,15,16,17,30,27,37,38,47].map(here)
 function mini(p,yaw,target,orientado=false,bici=null){
  if(orientado!==orientacion){orientacion=orientado;px=Infinity}
  const queda=bici?Math.round(bici.x*8)+','+Math.round(bici.z*8):'';if(queda!==dondeBici){dondeBici=queda;px=Infinity}

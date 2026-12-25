@@ -7,10 +7,10 @@ export function crearBocadillos(K){
  const capa=document.createElement('div');capa.id='bocadillos';document.body.append(capa)
  const vivos=[]
  // Lo que un bocadillo no debe tapar: el plano, la nota del plan, los botones y los demás bocadillos.
- const NO=['.corner','#nota','#rumboRuta','#top'];let muros=[],medidos=-9
+ const NO=['.corner','#nota','#rumboRuta','#top','.jugando:not([hidden]) .volverAca'],TIENDA='#tienda3d:not([hidden]) :is(h2,.notaSuper,#sumaTienda,#etiquetas span)';let muros=[],medidos=-9
  function mide(){
   if(K.t-medidos<.35&&K.t>=medidos)return;medidos=K.t;muros=[]
-  for(const q of NO){const e=document.querySelector(q);if(!e||e.hidden)continue;const r=e.getBoundingClientRect();if(r.width>8&&r.height>8&&getComputedStyle(e).visibility!=='hidden')muros.push([r.left,r.top,r.right,r.bottom])}
+  for(const e of [...NO.map(q=>document.querySelector(q)),...document.querySelectorAll(TIENDA)]){if(!e||e.hidden)continue;const r=e.getBoundingClientRect();if(r.width>8&&r.height>8&&getComputedStyle(e).visibility!=='hidden')muros.push([r.left,r.top,r.right,r.bottom])}
  }
  // El sitio libre más cercano: se prueban los huecos pegados a cada cosa que estorba.
  function aparta(l,t,w,h,lista){
@@ -40,6 +40,9 @@ export function crearBocadillos(K){
   const puestos=[];if(vivos.length)mide()
   for(const o of [...vivos]){
    const antes=o.t;o.t+=dt;if(o.t<0)continue
+   // De una punta a otra del camping no se lee lo que dice un vecino: ni al irse por el plano ni al dejarlo hablando.
+   const s=o.b.p,lejos=o.b!=='yo'&&!o.en&&K.gente[o.b.i]===o.b&&min(Math.hypot(s.x-K.p.x,s.z-K.p.z),Math.hypot(s.x-K.camera.position.x,s.z-K.camera.position.z))>45
+   if(lejos){o.el.hidden=true;if(o.t>=o.dur){quita(o,true);o.al?.()}continue}
    if(antes<0||o.el.hidden){o.el.hidden=false;if(!K.prefs.quieto)o.el.firstChild.animate([{scale:.3,rotate:'-7deg',opacity:0},{scale:1.09,rotate:'2deg',opacity:1,offset:.55},{scale:.97,rotate:'-.6deg',offset:.8},{scale:1,rotate:'0deg'}],{duration:290,easing:'ease-out'});o.w=o.el.offsetWidth;o.h=o.el.offsetHeight}
    if(o.voz&&o.dados<o.golpes&&o.t>=o.dados*.92){sonar(o);o.dados++}
    const habla=o.t<o.dur-.45

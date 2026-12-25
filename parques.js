@@ -405,7 +405,7 @@ export function crearParques(scene){
   pivot.position.set(p.x,p.y,p.z);pivot.rotation.y=p.yaw
   const mesh=b.mesh(mat,'Columpio · cadenas y asiento')
   pivot.add(mesh);parent.add(pivot)
-  const s={mesh,phase:rand(0,tau),activo:false}
+  const s=mesh.userData.vaiven={mesh,phase:rand(0,tau),activo:false}
   swings.push(s)
   const suelo=move(p,0,-high,0)
   for(const k of [-1,1])huella(move(suelo,.124*k,0,.15*k),.187,.859)

@@ -52,8 +52,8 @@ export function visibilidad(scene,roots){
       const geom=m.isInstancedMesh?m:m.geometry
       if(!geom.boundingBox)geom.computeBoundingBox()
       if(m.isInstancedMesh&&!m.boundingSphere)m.computeBoundingSphere()
-      const box=geom.boundingBox.clone().applyMatrix4(m.matrixWorld).expandByScalar(2.6)
-      piezas.push({m,box,r:m.userData.nivelFijo?null:cortes.get(geom),mask:m.layers.mask})
+      const box=geom.boundingBox.clone().applyMatrix4(m.matrixWorld).expandByScalar(m.userData.margen??2.6)
+      piezas.push({m,box,r:m.userData.nivelFijo?null:cortes.get(geom),mask:m.layers.mask,menudo:m.userData.menudo||1})
     })
   }
   return camera=>{
@@ -65,7 +65,7 @@ export function visibilidad(scene,roots){
     const fog=scene.fog?.far||Infinity
     const e=camera.matrixWorldInverse.elements
     for(let i=0;i<piezas.length;i++){
-      const {m,box,r,mask}=piezas[i],a=box.min,b=box.max
+      const {m,box,r,mask,menudo}=piezas[i],a=box.min,b=box.max
       const d=box.clampPoint(c,v).distanceToSquared(c)
       const z=-(e[2]*(e[2]>0?b.x:a.x)+e[6]*(e[6]>0?b.y:a.y)+e[10]*(e[10]>0?b.z:a.z)+e[14])
       if((!m.castShadow||d>8500)&&(z>fog||!f.intersectsBox(box))){
@@ -74,7 +74,7 @@ export function visibilidad(scene,roots){
       }
       m.layers.mask=mask
       if(!r)continue
-      const q=d*scale*scale
+      const q=d*scale*scale*menudo
       const n=r[q>21025?0:q>9216?1:q>3600?2:q>1296?3:q>529?4:5]
       if(m.isInstancedMesh)m.count=n
       else m.geometry.drawRange.count=n

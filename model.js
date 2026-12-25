@@ -1,3 +1,4 @@
+import {HUECO,LEVANTA,faltaLosa} from './alcorque.js'
 import {instalarTerraza} from './terraza-poniente.js'
 import {trasera as traseraEscenario} from './escenario.js'
 import {bordeAgua,palmeraAgua} from './recinto.js'
@@ -29,6 +30,7 @@ import {cochesLavado} from './lavacoches.js'
 import {pinosPatio} from './patio.js'
 import {ensanche,relleno} from './pinar2005.js'
 import {rodear} from './alrededores.js'
+import {dentroSelf} from './mostrador.js'
 let seed=418
 function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const rr=(a,b)=>a+(b-a)*rand(),pick=a=>a[Math.floor(rand()*a.length)]
@@ -41,7 +43,10 @@ function frame(x,z,a,fn){
  const old=root;root=root.clone().multiply(new T.Matrix4().makeRotationY(-a).setPosition(x,0,z));fn();root=old
 }
 const pos=new T.Vector3(),euler=new T.Euler(),rot=new T.Quaternion(),sc=new T.Vector3()
+// Dentro de la casa del loco no crece la hierba del pinar: el sorteo sigue igual, pero no se planta (casa-loco.js).
+const bajoLosa=(g,x,z)=>x>105&&x<117&&z>180&&z<190&&/^(hierba|liebre|rock)$/.test(g)&&(z-184.56)*.993+(x-110.65)*.118>-3.6&&(z-184.56)*.993+(x-110.65)*.118<Math.min(4.4,5.7-1.25*((x-110.65)*.993-(z-184.56)*.118))
 function obj(g,x,y,z,w,h,d,col,a=0,tilt=0,lean=0){
+ if(bajoLosa(g,x,z))return
  if(!parts[part])parts[part]={}
  let l=parts[part][g]??={shape:geo[g],m:[],c:[]}
  const mat=new T.Matrix4().compose(pos.set(x,y,z),rot.setFromEuler(euler.set(tilt,-a,lean,'YXZ')),sc.set(w,h,d)).premultiply(root)
@@ -51,8 +56,9 @@ const box=(x,y,z,w,h,d,c,a=0,tilt=0,lean=0)=>obj('box',x,y,z,w,h,d,c,a,tilt,lean
 const slab=(x,z,w,d,c,y=.03,a=0)=>box(x,y-.025,z,w,.05,d,c,a)
 const post=(x,z,y,h,d,c)=>obj('cyl',x,y+h/2,z,d,h,d,c)
 const disc=(x,z,d,c,y=.04)=>obj('round',x,y-.025,z,d,.05,d,c)
-function poly(p,c,y=0){
+function poly(p,c,y=0,hueco){
  let shape=new T.Shape(p.map(([x,z])=>new T.Vector2(x,-z)))
+ if(hueco)shape.holes.push(new T.Path(hueco.map(([x,z])=>new T.Vector2(x,-z))))
  let g='base'+serial++;geo[g]=new T.ShapeGeometry(shape).rotateX(-pi/2)
  obj(g,0,y,0,1,1,1,c)
 }
@@ -182,7 +188,8 @@ structure(373,87,39,12,4,1,-.54)
 for(let [x,z,w,d,a] of [[293,251,19,15,-.09],[413,324,14,24,.03],[468,174,19,29,-.03]])reserve(x,z,w+1,d+1,a)
 area('Restaurante de playa')
 structure(262,364,23,6,3.8,0,0,'#c59167')
-structure(241,373.5,19,14,4.2,1,-.09,'#c5835a')
+// El bar de la plaza se construye aparte y con su hueco (barplaza.js): aquí solo reserva el sitio.
+reserve(241,373.5,20,15,-.09);buildings.push([241,373.5,19,14,-.09])
 structure(250,379.5,12,11,3.7,0,0,'#bb8059')
 reserve(269,388.4,27,13,-.04);reserve(280,378,9.5,20,-.12)
 sign(265.29,397.01,3.55,10.6,.89,'RESTAURANTE',-.04)
@@ -369,8 +376,9 @@ for(let k of [-1,1])sign(188.5+.019*k,158.3+.24*k,20.01,5.37,1.7,'CAMPING',k<0?p
 reserve(172.6,421.4,6.1,7)
 area('Plaza pavimentada de animación')
 reserve(221.6,388,22.9,39.5);reserve(244,397,32,14)
-poly([[217.2,370.6],[230,369.3],[230,386.2],[238,389],[239.8,401],[226,408],[218.9,400]],'#dbc1ac',.105)
-for(let j=0;j<12;j++)for(let k=0;k<31;k++)slab(218.1+j,371.6+k,.973,.973,(k>19&&j>4&&j<10?[pave,'#e1b5a4','#e7c1af','#dfb8a6']:['#e4d6ba','#dfd0b2','#e8dcc3','#dccdb0'])[(j*19+k*7+j*k)%4],.113)
+poly([[217.2,370.6],[230,369.3],[230,386.2],[238,389],[239.8,401],[226,408],[218.9,400]],'#dbc1ac',.105,HUECO)
+// Al pie del tocón faltan cuatro losas: es su alcorque. A la de al lado la ha levantado una raíz.
+for(let j=0;j<12;j++)for(let k=0;k<31;k++)if(!faltaLosa(j,k)){const suelta=j===LEVANTA.j&&k===LEVANTA.k;box(218.1+j,.113-.025+(suelta?LEVANTA.y:0),371.6+k,.973,.05,.973,(k>19&&j>4&&j<10?[pave,'#e1b5a4','#e7c1af','#dfb8a6']:['#e4d6ba','#dfd0b2','#e8dcc3','#dccdb0'])[(j*19+k*7+j*k)%4],0,suelta?LEVANTA.tilt:0,suelta?LEVANTA.lean:0)}
 area('Escenario y bastidor')
 buildings.push([221.4,405.44,9,5.3,1.025])
 frame(221.4,405.44,1.025,()=>{
@@ -813,8 +821,10 @@ for(let j=0;j<4300;j++){
   const [u,v]=desdeCampo(x,z)
   if(u>19.83&&u<32&&v>0&&v<19.1){for(let i=0;i<12;i++)rand();continue}
  }
- for(let k=-1;k<=1;k++){let a=rr(0,6);obj((x*3.7+z*1.9+k*.31)%1<.34?'liebre':'hierba',x+.27*k,-.01,z+rr(-.24,.24),.34,rr(.13,.5)*.8,.34,pick(['#b9b168','#a39f55','#83934c','#cbbd7c']),a)}
+ for(let k=-1;k<=1;k++){let a=rr(0,6);obj((x*3.7+z*1.9+k*.31)%1<.34?'liebre':'hierba',x+.27*k,dentroSelf(x,z)?-9:-.01,z+rr(-.24,.24),.34,rr(.13,.5)*.8,.34,pick(['#b9b168','#a39f55','#83934c','#cbbd7c']),a)}
 }
+// La hierba alta y reseca al pie de la malla de la foto 153, detrás de la casa del loco. No gasta sorteos.
+frame(111.35,173.87,-.044,()=>{for(let i=0;i<230;i++){const f=sin(i*1.466)**2,h=(.44+.44*cos(i*.564)**2)*(1.14-.5*f);obj(i%9===4?'liebre':'hierba',13.8*sin(i*3.764),-.01,.26+f*2.5,.52+.18*sin(i*2.1),h,.52+.18*cos(i*1.7),['#c9b061','#b2a054','#d2bd78','#9c9a4c','#bda860','#8f9449'][i%6],i*1.31)}})
 area('Jardines · pies de los bungalós')
 {
  const respaldo=seed

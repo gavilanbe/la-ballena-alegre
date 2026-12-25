@@ -265,3 +265,24 @@
 /* Los metros de un salto con la bici */
 .vuelo{position:fixed;z-index:6;pointer-events:none;translate:-50% -50%;transform:scale(var(--k,1));font:900 clamp(34px,4.4vw,56px)/1 Rotulo,Arial,sans-serif;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap;rotate:-3deg;-webkit-text-stroke:9px var(--marino);paint-order:stroke fill;will-change:left,top}
 .vuelo.marca{color:var(--amarillo)}
+/* ── La casa del loco: tres gestos a mano, y el eco, que se va deshaciendo ── */
+.jLoco{cursor:grab}
+.jLoco .mandos{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:calc(var(--bajo) + 4px);display:grid;gap:12px;translate:120px 0;transition:translate .34s cubic-bezier(.3,1.45,.5,1)}
+.jLoco .mandos.va{translate:0 0}
+.jLoco .mandos button{--chapa:#fdfcf5;position:relative;width:66px;height:62px;padding:9px;border-radius:9px;background:var(--chapa);color:var(--negro);box-shadow:var(--relieve),0 0 0 4px var(--amarillo),0 5px 0 4px var(--canto),var(--alza);touch-action:none;transition:scale .1s,translate .1s}
+.jLoco .mandos button.va{scale:.94;translate:0 4px;--chapa:var(--amarillo)}
+.jLoco .mandos svg{width:100%;height:100%}
+.jLoco .mandos kbd{position:absolute;left:-11px;top:-9px;font-size:14px}
+.mobile .jLoco .mandos kbd{display:none}
+.dicho.grito p{font:900 26px/1.02 Rotulo,Arial,sans-serif;padding:12px 20px 13px;border-radius:14px;background:#fff6cf;animation:lataVoz .11s infinite alternate}
+.dicho.eco p{background:#1b2036d9;color:#e9ecf6;font-weight:600;font-style:italic;box-shadow:0 0 0 1.5px #aeb7d480}
+.dicho.eco p:after,.dicho.eco p:before{display:none}
+.dicho.e1 p{font-size:20px}.dicho.e2 p{font-size:16px;opacity:.82}.dicho.e3 p{font-size:13px;opacity:.62}
+.dicho.grande p{font-size:25px;font-weight:900;opacity:1}
+.dicho.raro p{background:#0c0f1cf2;font-size:19px;letter-spacing:.4px;box-shadow:0 0 0 2px #d9ff72a8}
+.b-quieto .dicho.grito p{animation:none}
+.dicho.susurro p{font-size:15px;font-style:italic;font-weight:600;background:#f3f1e6ee;padding:7px 11px 8px;color:#3b3f52}
+.dicho.cuentan p{font:900 34px/1 Rotulo,Arial,sans-serif;padding:9px 16px 10px;background:var(--amarillo)}
+.jAtreves{cursor:grab}
+/* La tierra del tocón: el cursor es la punta del palito. */
+.jLoco.tierra{cursor:none}.jLoco.tierra button{cursor:pointer}

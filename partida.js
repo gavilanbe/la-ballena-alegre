@@ -1,11 +1,15 @@
 // Formato de intercambio local. Se importan únicamente valores y referencias válidas.
 const validar=b=>{if(!b)throw Error('Datos incompatibles')}
 import {leerMontaje} from './partitura.js'
-import {leerCompra} from './surtido.js'
+import {leerCompra,leerSuper} from './surtido.js'
 import {leerFila} from './historias.js'
 import {leerCabanas} from './cabana.js'
 import {leerPinones} from './pinones.js'
+import {leerLoco,leerAlcorque} from './vivo/loco/memoria.js'
+import {leerMasa} from './pizza/guarda.js'
 import {leerVivo} from './vivo/guardar.js'
+import {leerSelf} from './self/recuerdo.js'
+import {leerBar} from './vivo/barplaza/memoria.js'
 export function leerCopia(texto,{hallazgos,tasks,rutas,places}){
  const doc=JSON.parse(texto)
  validar(doc?.juego==='La última verbena'&&doc.version===1&&doc.aventura)
@@ -44,9 +48,14 @@ export function leerCopia(texto,{hallazgos,tasks,rutas,places}){
  if(origen.carrete)a.carrete=unicos(origen.carrete,i=>Number.isInteger(i)&&i>=0&&i<6)
  const valido=q=>q&&Number.isInteger(q.sonidos)&&q.sonidos>=0&&q.sonidos<=a.sonidos.length
  if(origen.compra)a.compra=leerCompra(origen.compra)
+ if(origen.super){const q=leerSuper(origen.super);if(Object.keys(q).length)a.super=q}
  const cabanas=leerCabanas(origen.cabanas);if(cabanas)a.cabanas=cabanas
  const pinones=leerPinones(origen.pinones);if(pinones)a.pinones=pinones
+ const loco=leerLoco(origen.loco);if(loco)a.loco=loco
+ const alcorque=leerAlcorque(origen.alcorque);if(alcorque)a.alcorque=alcorque
+ const masa=leerMasa(origen.masa);if(masa)a.masa=masa
  const vivo=leerVivo(origen.vivo);if(vivo)a.vivo=vivo
+ const self=leerSelf(origen.self);if(self)a.self=self
  // La bici: dónde se quedó y qué lleva colgado.
  if(Array.isArray(origen.aparcada)&&origen.aparcada.length===4&&origen.aparcada.every(Number.isFinite)&&origen.aparcada[0]>-80&&origen.aparcada[0]<760&&origen.aparcada[1]>-150&&origen.aparcada[1]<740)a.aparcada=origen.aparcada
  if(Array.isArray(origen.adornos))a.adornos=[...new Set(origen.adornos.filter(k=>typeof k==='string'&&/^[a-z]{1,16}$/.test(k)))].slice(0,24)
@@ -77,6 +86,7 @@ export function leerCopia(texto,{hallazgos,tasks,rutas,places}){
  if(origen.oroVisto===true)a.oroVisto=true
  if(origen.luzManual===true)a.luzManual=true
  if(origen.margen===true)a.margen=true
+ if(origen.barPlaza)a.barPlaza=leerBar(origen.barPlaza)
  leerFila(a,origen);leerMontaje(a,origen)
  const q=origen.pos
  if(q!=null){

@@ -32,6 +32,9 @@ import {crearBanos} from './mar/index.js'
 import {crearFerry} from './mar/ferry.js'
 import {crearRecuerdos} from './recuerdos/index.js'
 import {crearRetos} from './bici.js'
+import {crearLoco} from './loco/index.js'
+import {crearLocal} from './barplaza/index.js'
+import {crearPizza} from '../pizza/index.js'
 const {hypot,exp,sin,cos,atan2,min,max}=Math
 const mez=(a,b,f)=>a+(b-a)*f,hacia=(v,m,k,dt)=>v+(m-v)*(1-exp(-k*dt))
 for(const p of PLANES)if(p.musica)musica(p.id,p.musica)
@@ -60,6 +63,11 @@ export function crearVivo(K){
  const ratos=M.ratos=crearRatos(K,M,{V,ocupado:()=>lista.some(r=>r.activa&&!r.plan.paseo),reserva:()=>lista.flatMap(r=>r.activa&&r.plan.reserva?.(M,r.e)||[])})
  // La gente de fondo: la playa, las parcelas, la calle.
  const mar=M.mar=crearAgua(K),hamacas=M.hamacas=crearHamacas(K,M),gentio=M.gentio=crearGentio(K,M),perros=M.perros=crearPerros(K,M),banos=M.banos=crearBanos(K,M),recuerdos=M.recuerdos=crearRecuerdos(K,M),ferry=M.ferry=crearFerry(K,M)
+ const loco=M.loco=crearLoco(K,M)   // la casa del loco
+ // El bar de la plaza: su gente y todo lo que se hace en la barra.
+ const local=M.local=crearLocal(K,M)
+ // El pizzero, su puesto y la masa que a veces regala.
+ const pizza=M.pizza=crearPizza(K,M)
  const estreno=crearEstreno(K,M,{V,guardar,lista})
  Object.defineProperty(M,'celebrando',{get:()=>!!fiesta.activa})
  M.halla=hallazgos.halla;M.familia=id=>hallazgos.por[id]
@@ -71,7 +79,7 @@ export function crearVivo(K){
  // ── Lo que un plan puede pedir, además de lo que hay en mundo.js ──
  Object.assign(M,{V,
   dice:(b,texto,o)=>bocas.dice(typeof b==='number'?K.gente[b]:b,texto,o),calla:b=>bocas.calla(typeof b==='number'?K.gente[b]:b),hablan:()=>bocas.textos.length,
-  conversa,tomar(r,ids){for(const i of ids)dueno.set(i,r.plan.id)},libre:i=>!dueno.has(i)&&!K.gente[i].orden,
+  conversa,empieza(r){if(!r.activa&&!dialogo&&ofrece(r))empezar(r,r.e.estado===2)},tomar(r,ids){for(const i of ids)dueno.set(i,r.plan.id)},libre:i=>!dueno.has(i)&&!K.gente[i].orden,
   // Pedirlo prestado un momento, aunque esté en su puesto esperando con un plan. `prestar` da cómo soltarlo (luego vuelve solo), o null si no puede.
   prestable(i){const b=K.gente[i],r=lista.find(r=>r.plan.id===dueno.get(i));return !b.wet&&(M.libre(i)||!!r&&!r.activa&&!r.ocupa&&!!b.orden?.espera)},
   prestar(i){if(!M.prestable(i))return null;const r=lista.find(r=>r.plan.id===dueno.get(i));if(r){r.ocupa=true;return()=>{r.ocupa=false}}dueno.set(i,'prestado');return()=>{if(dueno.get(i)==='prestado'){dueno.delete(i);if(K.gente[i].orden)M.soltar(i)}}},
@@ -104,6 +112,7 @@ export function crearVivo(K){
  // ¿Tapa a quien juega, o a cualquiera de las dos personas que hablan? `q`: dónde está; `b`: quién es, si es del reparto.
  function estorba(q,b){
   const tras=plano.fin>0?plano.b:null,otro=dialogo?dialogo.b:tras||K.activo?.vecino||K.activo?.motor?.vecino;if(!dialogo&&!tras&&!K.activo||b&&(b===otro||b===dialogo?.habla))return false
+  if(!b&&K.activo?.motor?.aparta&&Math.hypot(q.x-K.p.x,q.z-K.p.z)<K.activo.motor.aparta)return true   // un retrato: la gente de fondo que pase, fuera
   const C=K.camera.position,o=otro?.p||K.p,X=(K.p.x+o.x)/2-C.x,Z=(K.p.z+o.z)/2-C.z,n=X*X+Z*Z;if(n>24||n<.1)return false
   const l=Math.sqrt(n),u=((q.x-C.x)*X+(q.z-C.z)*Z)/n,lado=p=>((p.x-C.x)*Z-(p.z-C.z)*X)/l,s=lado(q),a=lado(K.p),c=lado(o)
   // En una charla, el primer plano queda libre de lado a lado: medio cuerpo cortado en el borde distrae.
@@ -196,7 +205,7 @@ export function crearVivo(K){
  }
  function llamar(r,dt){
   // De lejos hacen señas; de cerca miran a quien se acerca.
-  const b=K.gente[r.plan.de],o=b.orden,d=M.dist(b.p);if(!o?.espera)return
+  const b=K.gente[r.plan.de],o=b.orden,d=M.dist(b.p);if(!o?.espera||r.suyo)return   // `suyo`: su plan ya lo tiene entretenido
   o.mira=d<8?undefined:null;o.fijo=d>7.5;if(d>7.5)o.rumbo=r.plan.puesto.rumbo;else if(d<5.5)o.rumbo=undefined
   if(r.e.estado||dialogo){if(o.accion==='wave')o.accion=r.plan.puesto.accion||'idle';return}
   r.seña=(r.seña??1.5)-dt;if(o.accion==='wave'){if(r.seña<-2)Object.assign(o,{accion:r.plan.puesto.accion||'idle'}),r.seña=5+4*Math.random()}
@@ -217,7 +226,9 @@ export function crearVivo(K){
   if(!fiesta.activa){encuadrarCharla(dt);if(!dialogo)ratos.encuadra(dt)}
   // La cámara ya está en su sitio, pero sus matrices no: `lookAt` las deja con el giro de antes.
   K.camera.updateMatrixWorld()
-  aSalvo(()=>fauna.tick(dt),fauna.limpiar);aSalvo(()=>ferry.tick(dt));aSalvo(()=>hamacas.tick(dt),hamacas.limpiar);aSalvo(()=>gentio.tick(dt),()=>gentio.apaga(true));aSalvo(()=>perros.tick(dt),perros.limpiar);hallazgos.tick(dt);aSalvo(()=>bici.tick(dt),bici.limpiar);aSalvo(()=>ratos.tick(dt),ratos.limpiar);tiempo.tick(dt);petanca.avanza(dt);megafono.avanzar(dt);aSalvo(()=>banos.tick(dt),banos.limpiar);aSalvo(()=>mar.tick(dt),mar.limpiar);aSalvo(()=>recuerdos.tick(dt),recuerdos.limpiar)
+  aSalvo(()=>fauna.tick(dt),fauna.limpiar);aSalvo(()=>ferry.tick(dt));aSalvo(()=>hamacas.tick(dt),hamacas.limpiar);aSalvo(()=>gentio.tick(dt),()=>gentio.apaga(true));aSalvo(()=>perros.tick(dt),perros.limpiar);hallazgos.tick(dt);aSalvo(()=>bici.tick(dt),bici.limpiar);aSalvo(()=>ratos.tick(dt),ratos.limpiar);tiempo.tick(dt);petanca.avanza(dt);megafono.avanzar(dt);aSalvo(()=>banos.tick(dt),banos.limpiar);aSalvo(()=>mar.tick(dt),mar.limpiar);aSalvo(()=>recuerdos.tick(dt),recuerdos.limpiar);aSalvo(()=>pizza.tick(dt),pizza.limpiar)
+  aSalvo(()=>loco.tick(dt),loco.limpiar)
+  aSalvo(()=>local.tick(dt),local.limpiar)
   estreno.tick(dt,!dialogo&&!K.activo&&!K.panel&&!K.modo&&!K.enBici&&K.enSuelo&&!fiesta.activa&&!ratos.va)
   if(M.nocheEn&&!lista.some(r=>r.activa)&&!fiesta.activa&&M.dist(M.nocheEn)>62)M.cierraNoche(null)
   if(cine!==!!K.activo?.motor?.cine)document.body.classList.toggle('cine',cine=!cine)
@@ -255,7 +266,9 @@ export function crearVivo(K){
   dueno.clear();for(const b of K.gente)if(b.orden||b.pose.encargo)M.soltar(b.i,true)
   const n=leerVivo(K.partida.vivo)||vacio();for(const k of Object.keys(V))delete V[k];Object.assign(V,n);K.partida.vivo=V
   for(const r of lista){r.e=V.planes[r.plan.id]??={estado:0,n:0};r.e.datos??={}}
-  fauna.limpiar();gentio.limpiar();perros.limpiar();hamacas.limpiar();banos.limpiar();mar.limpiar();recuerdos.limpiar();hallazgos.cargar();bici.limpiar();empezado=false
+  fauna.limpiar();gentio.limpiar();perros.limpiar();hamacas.limpiar();banos.limpiar();mar.limpiar();recuerdos.limpiar();hallazgos.cargar();bici.limpiar();pizza.cargar();empezado=false
+  loco.cargar()
+  local.limpiar()
  }
  function buscar(f,k,nombre,t=0){const q=f.busca(M,k);if(q){espera=null;K.foco=visita={x:q.x,z:q.z,b:q.b,rato:q.rato,nombre}}else espera={f,k,nombre,t,mira:.5}}
  const paginas=crearPaginas(K,M,{V,lista,por,hallazgos,cromos,ofrece,cumplido,buscar,ir(r){close();const q=r.plan.puesto;if(r.activa){seguir(r);nota.abrir(r);r.sinFlecha=false;flecha=null;K.foco=null;return}visita={x:q.x,z:q.z,nombre:K.nombres[r.plan.de]||r.plan.titulo,b:K.gente[r.plan.de]};K.foco=visita}})

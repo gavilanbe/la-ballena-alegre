@@ -31,6 +31,24 @@ Entre las piscinas y las casetas de levante había un prado seco con sus caravan
 
 La piscina sigue la misma foto: la solera curva, el césped regado con sus toallas, las tres islas con palmeras, el seto del sur y de levante, la caseta y el aparcamiento de fuera. El contorno está en `recinto.js`; el césped, en `cesped.js`; las plantas, en `jardines-piscina.js`. Las especies, las alturas y el uso de la caseta como puesto de socorro son una interpretación.
 
+## Siete recuerdos del camping
+
+[Self-service](https://gavilanbe.github.io/la-ballena-alegre/#self) · [Supermercado](https://gavilanbe.github.io/la-ballena-alegre/#super) · [La casa del loco](https://gavilanbe.github.io/la-ballena-alegre/#casadelloco) · [El bar de la plaza](https://gavilanbe.github.io/la-ballena-alegre/#barplaza) · [El tocón](https://gavilanbe.github.io/la-ballena-alegre/#tocon) · [El pizzero](https://gavilanbe.github.io/la-ballena-alegre/#pizzeria) · Escondite en [los lavabos](https://gavilanbe.github.io/la-ballena-alegre/#lugar=25) y en [el parque](https://gavilanbe.github.io/la-ballena-alegre/#lugar=23)
+
+En todos se juega con **Espacio** o con un dedo: un toque hace lo que toca y mantener hace más. **Esc** o la flecha de arriba salen en cualquier momento.
+
+- **El self-service**. De la pila de bandejas mojadas al carro de recoger: mantel, cubiertos, la bandeja por el raíl, raciones más o menos generosas, el grifo de los refrescos, la caja y una mesa donde comérselo.
+- **El supermercado**. El género se coge del estante con la mano y pesa en la cesta. Hay báscula, un arcón con vaho donde se dibuja con el dedo, charcutería, una torre de latas que no conviene tocar y una ballenita de moneda en la puerta.
+- **La casa del loco**. Es el edificio de mahones. Por detrás está hueca, con una verja, su cadena y su candado bajo una losa fina. Se puede llamar al timbre, sacudir la verja, tirar una piedrecita y asomarse. La pandilla tiene un reto.
+- **El escondite**. Se cuenta con los ojos tapados, aunque se puede mirar entre los dedos, o se busca sitio y se aguanta la risa. Acaba en carrera hasta la pared.
+- **El tocón** tiene su cuadrado de tierra sin baldosas. En cuclillas, con un palito, lo que dibujas se queda en la partida.
+- **El bar de la plaza** está a la izquierda del tocón. Ayuda a subir la persiana y ya se queda abierto: barra con taburetes que giran, bebidas, bravas, dominó y terraza.
+- **El pizzero**. Tito hace la pizza contigo y a veces te regala masa. Se amasa, se estira, se lanza, se pone en la cara, se le da forma y se hornea.
+
+La verja con candado y el hueco de detrás, el cuadrado de tierra, el bar abierto y la masa del pizzero salen del recuerdo de un campista; el resto de lo que hay dentro es inventado. La [foto 96](https://www.flickr.com/photos/oele/387181581/) enseña la plaza y el frente del bar.
+
+El código está en `self/`, `super/`, `pizza/`, `vivo/barplaza/`, `vivo/escondite/` y `vivo/loco/`. `tacto.js` reúne el vapor, los líquidos y los bocados que comparten todos. Se prueban con `npm test`, `npm run super`, `npm run loco`, `npm run escondite`, `npm run barplaza` y `npm run pizzeria`. `npm run descuidos` repite lo que pasa al irse a destiempo, insistir donde no toca o cambiar de verano.
+
 ## Las pistas del pinar · 6.40.0
 
 [Petanca](https://gavilanbe.github.io/la-ballena-alegre/#petanca) · [Tenis](https://gavilanbe.github.io/la-ballena-alegre/#tenis) · [Plano de la zona](https://gavilanbe.github.io/la-ballena-alegre/plano.html#petanca)
@@ -115,7 +133,7 @@ Pulsa **J** para abrir la cinta. En la columna de placas están también el plan
 
 En **Ropa** gira a Anahí con el dedo, el ratón o las flechas. El probador combina la camiseta de rayas, la blusa y el sombrero. Las gafas cambian al bañador. **Deshacer** recupera el conjunto que llevabas al entrar. **T** sigue siendo el cambio rápido. En **Retrato** hay diez expresiones.
 
-El plano muestra 45 vistas de la reconstrucción. Filtra por actividad o guarda lugares con el corazón de cada foto. La distancia es en línea recta. La línea discontinua sigue la red de calles disponible y puede terminar antes de llegar al destino. Amplía con dos dedos o la rueda. La brújula vuelve a Anahí.
+El plano muestra los 47 sitios de la reconstrucción. Filtra por actividad o guarda lugares con el corazón de cada foto. La distancia es en línea recta. La línea discontinua sigue la red de calles disponible y puede terminar antes de llegar al destino. Amplía con dos dedos o la rueda. La brújula vuelve a Anahí.
 
 Para las pruebas usa `npm run interfaces`. Las cuatro láminas WebP van incluidas en el juego. Solo para regenerarlas hace falta instalar `sharp` aparte, definir `CHROME_BIN` y ejecutar `node hornear-ui.cjs`, `npm run dev` y `node postales-ui.cjs`.
 
@@ -141,15 +159,15 @@ Los porches de la primera fila miran a la calle de las piscinas. Los de detrás 
 
 El sentido de las dos filas procede del recuerdo de un campista. La foto y el plano de cada tipo de alojamiento se consultan desde su ficha. La asignación de los modelos a cada parcela, sus medidas y el mobiliario son aproximados.
 
-[**El edificio de mahones**](https://gavilanbe.github.io/la-ballena-alegre/#mahones) · [**Los almacenes**](https://gavilanbe.github.io/la-ballena-alegre/#almacenes)
+[**La casa del loco**](https://gavilanbe.github.io/la-ballena-alegre/#casadelloco) · [**Los almacenes**](https://gavilanbe.github.io/la-ballena-alegre/#almacenes)
 
-Sigue la calle del súper hasta el lavacoches. Pasa las cinco bóvedas y adéntrate en el pinar. Pulsa **E** junto al edificio o toca su nombre para abrir la ficha y comparar las fotos.
+Sigue la calle del súper hasta el lavacoches. Pasa las cinco bóvedas y adéntrate en el pinar. El edificio de mahones a medio hacer es la casa del loco. Pulsa **E** delante o toca su nombre para abrir la ficha y comparar las fotos; lo bueno está por detrás.
 
 La [foto 152](https://www.flickr.com/photos/oele/387187145/) muestra los bajos blancos con celosías y la planta de ladrillo sin terminar. Su situación entre los pinos es aproximada y se desconoce su uso. El portón de madera junto al lavacoches se ve en [otra foto](https://www.flickr.com/photos/oele/387178883/). Las cinco bóvedas siguen las figuras 24 y 86 del [estudio de Ariana Luna Martich](https://dau.url.edu/bitstream/handle/20.500.14342/2714/Luna-Martich-MPIA.pdf?isAllowed=y&sequence=5#page=63).
 
 [**Ir a la pizzería**](https://gavilanbe.github.io/la-ballena-alegre/#pizzeria) · [Ver el recorrido en el plano](https://gavilanbe.github.io/la-ballena-alegre/plano.html#pizzeria)
 
-La parada 41 del plano te deja delante de **PIZZAS**, junto a Animación. Pulsa **E** o toca **Pedir una pizza** y elige una de las tres recetas. Con **I** puedes consultar las fuentes.
+La parada 41 del plano te deja delante de **PIZZAS**, junto a Animación. Pulsa **E** o toca **Pedir una pizza**, señala una de las tres del mostrador y hazla con Tito: los puñados, la pala y el punto del horno los pones tú. Con **I** puedes consultar las fuentes.
 
 El orden de los locales en el paseo procede del recuerdo de un campista. El plano de 2001 señala Animación con el 2. La foto de la web del camping muestra el puesto en servicio. Las dimensiones son aproximadas y la carta se ha inventado para el juego.
 
@@ -191,7 +209,7 @@ Viladecans, julio de 2005. Anahí y Mar quieren guardar cinco sonidos del verano
 
 Muévete con WASD o las flechas. Mantén X para pasear o Mayús para correr. Anahí adapta los pasos al asfalto, a la tierra de N5, a la arena y a la pendiente de Poniente. Arrastra para girar la cámara, pulsa E para interactuar y Z para cambiar de acción. Usa J para abrir la cinta y las demás secciones y R para subir a la bici cuando la encuentres; montando, Espacio salta y X derrapa. En móvil, usa la palanca y los botones de la pantalla.
 
-En la [calle de los contenedores](https://gavilanbe.github.io/la-ballena-alegre/#self=calle) busca el letrero [SELF-SERVICE](https://gavilanbe.github.io/la-ballena-alegre/#self). Coge una bandeja, elige los platos con 1 y 2 o tocando el menú y busca mesa. El [bar de Poniente](https://gavilanbe.github.io/la-ballena-alegre/#self=bar) abre hacia la terraza. [Doce vistas del antes y el después](https://gavilanbe.github.io/la-ballena-alegre/self-service.html) permiten comparar las dos versiones.
+En la [calle de los contenedores](https://gavilanbe.github.io/la-ballena-alegre/#self=calle) busca el letrero [SELF-SERVICE](https://gavilanbe.github.io/la-ballena-alegre/#self). Coge una bandeja, llévala por el raíl, sírvete lo que quieras, paga y busca mesa. El [bar de Poniente](https://gavilanbe.github.io/la-ballena-alegre/#self=bar) abre hacia la terraza. [Doce vistas del antes y el después](https://gavilanbe.github.io/la-ballena-alegre/self-service.html) permiten comparar las dos versiones.
 
 ## Cómo se reconstruyó
 

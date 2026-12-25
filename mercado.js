@@ -12,6 +12,10 @@ export function equiparMercado({hit}){
  hit(.472,6.105,4.413,.716,1.7)
  for(let j=0;j<3;j++)hit(7.936,-2.613+j*2.176,3.411,.87,1.074)
  for(let i=0;i<2;i++)hit(6.441+i*.554,-4.795,.486,.417,.71)
- // Quien compra y quien despacha.
- for(const [x,z] of [[-5.15,-3.93],[-8.75,-3.95],[-4.62,4.62],[2.05,.92]])hit(x,z,.36,.36,1.4)
+ // La torre de latas, la mesa de la báscula, los carros y las cestas de la puerta.
+ hit(3.30,-.73,.84,.84,1.2);hit(-7.72,1.56,.74,.62,1.0);hit(10.52,3.92,.62,1.9,1.0);hit(5.92,6.24,.54,.66,1.0)
+ // La ballenita mecánica, delante de los azulejos, con su caja de monedas.
+ hit(6.95,8.02,.78,1.34,1.05);hit(6.55,8.42,.18,.18,1.3)
+ // Quien compra y quien repone.
+ for(const [x,z] of [[1.92,.12],[1.02,-2.42],[2.86,3.10],[3.42,3.34],[9.42,.60],[-8.75,-3.95]])hit(x,z,.36,.36,1.4)
 }

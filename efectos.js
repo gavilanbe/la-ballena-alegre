@@ -129,7 +129,7 @@ export function sintetiza(ctx,id,variante,suelo,pie){
   tono(t+.003,3.61*f,3.66*f,.109,g*.163,p,.0019,5)
   granos(t+.003,.049,8,2619,g*.31,p)
  }
- function loza(t,f,g,p){
+ function loza(t,f,g,p=0){
   // El borde de la fuente y el tintineo del acero se apagan a distinta velocidad.
   const k=r(1.001,1.007)
   tono(t,f,f,.283,g*.52,p,.0014,6)
@@ -145,7 +145,7 @@ export function sintetiza(ctx,id,variante,suelo,pie){
   tono(t,f*3.71,f*3.713,d*.39,g*.21,p,.001,7)
   aire(t,3180,1320,.051,.23*g,p,1.5,.001)
  }
- function burbuja(t,f,g,p,d=.087){
+ function burbuja(t,f,g,p=0,d=.087){
   tono(t,.77*f,1.61*f,d,g,p,.009,5,1)
   tono(t,1.56*f,3.21*f,d*.6,g*.18,p,.004,6,1)
  }
@@ -984,6 +984,8 @@ export function sintetiza(ctx,id,variante,suelo,pie){
   pico=max(pico,abs(L[i]),abs(R[i]))
  }
  const gain=1/max(.01,pico)
+ // Un dato que no es un número envenena el compresor y deja mudo el juego entero: ese ruido se queda callado.
+ if(!(gain>0)){L.fill(0);R.fill(0);return audio}
  for(let i=0;i<n;i++){L[i]*=gain;R[i]*=gain}
  return audio
 }

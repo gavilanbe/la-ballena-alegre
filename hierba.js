@@ -10,11 +10,11 @@ function mata(n,colas,s){
  const punto=(x,y,z,N,c)=>{pos.push(x,y,z);nor.push(...N);rgb.push(...c);return pos.length/3-1}
  const tinte=(k,t)=>[(.40+.86*k*k)*t,(.46+.70*k)*t,(.42+.30*k)*t]
  // Una brizna de `cortes` tramos: nace a `r` del centro, se abre `cae` y gira un poco sobre sí.
- function brizna({a,r,l,cae,w,t,cortes,gira=0}){
+ function brizna({a,r,l,cae,w,t,cortes,gira=0,tallo=false}){
   const c=cos(a),q=sin(a),N=[c*.42,.9,q*.42];let ant=null
   for(const k of cortes){
-   const d=r+cae*k*k,y=l*(k-.13*k*k),h=w*(1-.80*k*k),b=a+gira*k,u=-sin(b)*h,v=cos(b)*h
-   if(k===1){ix.push(ant[0],ant[1],punto(c*d,y,q*d,N,tinte(1,t)));break}
+   const d=r+cae*k*k,y=l*(k-.13*k*k),h=w*(1-(tallo?.30:.80)*k*k),b=a+gira*k,u=-sin(b)*h,v=cos(b)*h
+   if(k===1&&!tallo){ix.push(ant[0],ant[1],punto(c*d,y,q*d,N,tinte(1,t)));break}
    const p=[punto(c*d-u,y,q*d-v,N,tinte(k,t)),punto(c*d+u,y,q*d+v,N,tinte(k,t))]
    if(ant)ix.push(ant[0],ant[1],p[1],ant[0],p[1],p[0]);ant=p
   }
@@ -22,7 +22,8 @@ function mata(n,colas,s){
  for(let i=0;i<n;i++){const l=az(.50,1);brizna({a:i*2.4+az(-.35,.35),r:az(.01,.10),l,cae:l*az(.16,.58),w:az(.026,.047),t:az(.84,1.14),cortes:[0,.42,.76,1],gira:az(-.7,.7)})}
  for(let i=0;i<colas;i++){
   const a=i*2.1+az(0,.9),r=az(.02,.11),l=az(1.12,1.46),cae=az(.10,.34),X=cos(a)*(r+cae),Z=sin(a)*(r+cae),Y=l*.87
-  brizna({a,r,l:l*.98,cae,w:.017,t:1.05,cortes:[0,.5,1]})
+  // El tallo llega con cuerpo hasta la borla: afilado como una brizna, a cuatro pasos no se veía y la borla flotaba.
+  brizna({a,r,l:l*.98,cae,w:.021,t:1.3,cortes:[0,.5,1],tallo:true})
   // La borla: un huevo de pelusa crema, algo vencido hacia donde cae el tallo.
   const R=az(.062,.080),H=az(.17,.22),V=[],x=cos(a)*.05,z=sin(a)*.05
   for(const [k,f,c] of [[0,.62,[1.05,1.02,1.7]],[.42,1,[1.42,1.40,2.6]],[.80,.72,[1.62,1.60,3.1]]])V.push(Array.from({length:6},(_,j)=>{const b=j*1.0472+k;return punto(X+x*k+cos(b)*R*f,Y+H*k,Z+z*k+sin(b)*R*f,[cos(b)*.7,.35+k*.6,sin(b)*.7],c)}))
